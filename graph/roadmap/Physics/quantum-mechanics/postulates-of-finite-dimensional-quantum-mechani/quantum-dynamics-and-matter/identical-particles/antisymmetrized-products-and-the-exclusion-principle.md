@@ -18,14 +18,6 @@ Consequently $\mathcal A(\psi_1\otimes\cdots\otimes\psi_n)=0$ if and only if $\p
 
 Taking the states of $n$ identical fermions to be the range of $\mathcal A$, as Feynman's rule that the amplitude changes sign under exchange of two fermions requires, the theorem says that the antisymmetrized product of states with two equal entries is the zero vector, and more generally that an antisymmetrized product of dependent states is not a state at all. Since $\mathcal A$ is self-adjoint and $\mathcal A(\psi\otimes\psi\otimes x)=0$ for every $x\in\mathcal H^{\otimes(n-2)}$, every fermion state $\Psi=\mathcal A\Psi$ has amplitude $\langle\psi\otimes\psi\otimes x,\Psi\rangle=\langle\mathcal A(\psi\otimes\psi\otimes x),\Psi\rangle=0$: no state puts two fermions in the same one-particle state. For two particles $\mathcal A(\psi\otimes\varphi)=\tfrac12(\psi\otimes\varphi-\varphi\otimes\psi)$ and the squared norm is $\tfrac12(\|\psi\|^2\|\varphi\|^2-|\langle\psi,\varphi\rangle|^2)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Each $P_\sigma$ is unitary with $P_\sigma^*=P_{\sigma^{-1}}$ and $P_\sigma P_\tau=P_{\sigma\tau}$, which gives $\mathcal A^*=\mathcal A$ and $\mathcal A^2=\mathcal A$ by reindexing the double sum. Hence $\|\mathcal Ax\|^2=\langle x,\mathcal Ax\rangle$, and for $x=\psi_1\otimes\cdots\otimes\psi_n$

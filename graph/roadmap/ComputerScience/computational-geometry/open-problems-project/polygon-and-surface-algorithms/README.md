@@ -1,14 +1,26 @@
 # Polygon and surface algorithms
 
 - TOPP 1: [Minimum-weight triangulations](minimum-weight-triangulations.md)
-- TOPP 10: [A simpler linear-time polygon triangulation](a-simpler-linear-time-polygon-triangulation.md)
-- TOPP 16: [Counting polygonizations of a point set](counting-polygonizations-of-a-point-set.md)
+- [Simpler deterministic linear-time polygon triangulation](simpler-deterministic-linear-time-polygon-triangulation.md) (TOPP 10)
+- [Simple polygonalizations of a planar point set](simple-polygonalizations-of-a-planar-point-set.md) (TOPP 16)
+- [Counting simple polygonalizations in polynomial time](counting-simple-polygonalizations-in-polynomial-time.md) (TOPP 16)
 - TOPP 17: [Recognizing visibility graphs with a given boundary](recognizing-visibility-graphs-with-a-given-boundary.md)
-- TOPP 21: [Shortest paths among polygonal obstacles](shortest-paths-among-polygonal-obstacles.md)
+- [Shortest path maps among polygonal obstacles](shortest-path-maps-among-polygonal-obstacles.md) (TOPP 21)
+- [Shortest path maps from a triangulation of the free space](shortest-path-maps-from-a-triangulation-of-the-free-space.md) (TOPP 21)
 - TOPP 22: [Paths with the fewest links](paths-with-the-fewest-links.md)
-- TOPP 23: [Inward-facing half-plane lights at polygon vertices](inward-facing-half-plane-lights-at-polygon-vertices.md)
-- TOPP 24: [Minimum-vertex curve simplification](minimum-vertex-curve-simplification.md)
+- [Inward-facing half-plane lights at polygon vertices](worst-case-number-of-inward-facing-vertex-pi-floodlights.md) (TOPP 23)
+- [Inward-facing vertex π-floodlights](inward-facing-vertex-pi-floodlights.md) — defines the lights used in TOPP 23 and their edge-aligned special case.
+- [Edge-aligned inward-facing π-floodlights at two thirds of the vertices suffice](edge-aligned-pi-floodlights-at-two-thirds-of-the-vertices.md) — gives the upper bound for TOPP 23.
+- [Polygons that need nine fourteenths of their vertices as inward-facing π-floodlights](polygons-needing-nine-fourteenths-of-their-vertices-as-floodlights.md) — gives the lower bound for TOPP 23.
+- [Error of a vertex-restricted approximation of a polygonal chain](error-of-a-vertex-restricted-approximation-of-a-polygonal-chain.md) (TOPP 24)
+- [Minimum-vertex approximation of a polygonal chain in near-linear time](minimum-vertex-approximation-of-a-polygonal-chain-in-near-linear-time.md) (TOPP 24)
 - TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - TOPP 26: [Reconstructing a surface from samples](reconstructing-a-surface-from-samples.md)
-- TOPP 27: [Extending a boundary quadrangulation to hexahedra](extending-a-boundary-quadrangulation-to-hexahedra.md)
+- [Topological hexahedral mesh extending a boundary quadrilateral mesh](topological-hexahedral-mesh-extending-a-boundary-quadrilateral-mesh.md) (TOPP 27)
+- [Straight-edged and planar-faced hexahedral meshes](straight-edged-and-planar-faced-hexahedral-meshes.md) (TOPP 27)
+- [Planar-faced hexahedral mesh extending an even boundary quadrangulation](planar-faced-hexahedral-mesh-extending-an-even-boundary-quadrangulation.md) (TOPP 27)
 - TOPP 36: [A linear-time hull in the input array](a-linear-time-hull-in-the-input-array.md)
+- [Minimum-weight triangulation of a planar point set](minimum-weight-triangulation-of-a-planar-point-set.md) — defines the fixed vertex set and total Euclidean edge length.
+- [Positive planar 1-in-3-SAT is NP-complete](positive-planar-1-in-3-sat-is-np-complete.md) — states the embedded satisfiability problem used in the reduction.
+- [Minimum-weight triangulation of a simple polygon](minimum-weight-triangulation-of-a-simple-polygon.md) — gives the cubic-time subproblem under exact length arithmetic.
+- [Length gap in the minimum-weight triangulation reduction](length-gap-in-the-triangulation-reduction.md) — separates satisfiable and unsatisfiable instances before rounding the decision threshold.

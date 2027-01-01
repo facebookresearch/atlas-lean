@@ -41,7 +41,7 @@ import MathlibExt.RingTheory.RegularLocalRing.IsDomain
 import MathlibExt.RingTheory.RegularLocalRing.UFD
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Mathlib.RingTheory.Ideal.Height
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+import Mathlib.RingTheory.Ideal.UFD
 import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
@@ -60,59 +60,6 @@ open IsLocalRing
 
 namespace PowerSeriesDVRRegularAux
 
-/-- A localization of an integrally closed local ring of Krull dimension
-at most two, at a prime other than the maximal ideal, is regular local. -/
-private theorem isRegularLocalRing_localization_of_ne_maximalIdeal_of_ringKrullDim_le_two
-    {R₀ : Type*} [CommRing R₀] [IsDomain R₀] [IsNoetherianRing R₀] [IsLocalRing R₀]
-    [IsIntegrallyClosed R₀] (hdim : ringKrullDim R₀ ≤ (2 : WithBot ℕ∞))
-    (𝔯 : Ideal R₀) [𝔯.IsPrime] (h𝔯 : 𝔯 ≠ maximalIdeal R₀) :
-    IsRegularLocalRing (Localization.AtPrime 𝔯) := by
-  classical
-  set A := Localization.AtPrime 𝔯
-  have hlt : 𝔯 < maximalIdeal R₀ :=
-    lt_of_le_of_ne (IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) h𝔯
-  have h1 : 𝔯.height + 1 ≤ (maximalIdeal R₀).height :=
-    Ideal.height_add_one_le_of_lt_of_isPrime hlt
-  have hm : (maximalIdeal R₀).height ≤ 2 := by
-    have h2 := IsLocalRing.maximalIdeal_height_eq_ringKrullDim (R := R₀)
-    rw [← h2] at hdim
-    exact WithBot.coe_le_coe.mp hdim
-  have hrh : 𝔯.height ≤ 1 := by
-    have h3 : 𝔯.height + 1 ≤ 2 := h1.trans hm
-    have hne : 𝔯.height ≠ ⊤ := by
-      intro htop; rw [htop] at h3; exact absurd h3 (by decide)
-    obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hne
-    rw [← hn] at h3 ⊢
-    have hcast : (n : ℕ∞) + 1 = ((n + 1 : ℕ) : ℕ∞) := by push_cast; rfl
-    rw [hcast] at h3
-    have h4 : n + 1 ≤ 2 := by exact_mod_cast h3
-    exact_mod_cast (by omega : n ≤ 1)
-  have hdimA : ringKrullDim A ≤ 1 := by
-    rw [IsLocalization.AtPrime.ringKrullDim_eq_height 𝔯 A]
-    exact_mod_cast hrh
-  haveI : IsIntegrallyClosed A :=
-    isIntegrallyClosed_of_isLocalization A 𝔯.primeCompl
-      (Ideal.primeCompl_le_nonZeroDivisors 𝔯)
-  by_cases hF : IsField A
-  · letI : Field A := hF.toField
-    infer_instance
-  · haveI : Ring.DimensionLEOne A := by
-      refine ⟨fun {p} hp0 hp => ?_⟩
-      haveI : p.IsPrime := hp
-      have hb : (⊥ : Ideal A) < p := bot_lt_iff_ne_bot.mpr hp0
-      have hh : (⊥ : Ideal A).height + 1 ≤ p.height :=
-        Ideal.height_add_one_le_of_lt_of_isPrime hb
-      rw [Ideal.height_bot, zero_add] at hh
-      have hle : (p.height : WithBot ℕ∞) ≤ ringKrullDim A :=
-        Ideal.height_le_ringKrullDim_of_isPrime
-      have hge : (1 : WithBot ℕ∞) ≤ p.height := by exact_mod_cast hh
-      exact Ideal.isMaximal_of_height_eq_ringKrullDim (le_antisymm hle (hdimA.trans hge))
-    haveI : IsNoetherianRing A := IsLocalization.isNoetherianRing 𝔯.primeCompl A inferInstance
-    have hded : IsDedekindDomain A := { }
-    haveI : IsDiscreteValuationRing A :=
-      ((IsDiscreteValuationRing.TFAE A hF).out 1 3).mpr hded
-    infer_instance
-
 /-- A regular local ring of Krull dimension at most two is a regular ring. -/
 private theorem isRegularRing_of_ringKrullDim_le_two
     (R : Type*) [CommRing R] [IsRegularLocalRing R] (hdim : ringKrullDim R ≤ 2) :
@@ -120,7 +67,6 @@ private theorem isRegularRing_of_ringKrullDim_le_two
   haveI : IsDomain R := IsRegularLocalRing.isDomain R
   haveI : UniqueFactorizationMonoid R :=
     IsRegularLocalRing.uniqueFactorizationMonoid_of_ringKrullDim_le_two R hdim
-  haveI : IsIntegrallyClosed R := inferInstance
   rw [isRegularRing_iff]
   intro p _
   by_cases h : p = maximalIdeal R
@@ -128,7 +74,23 @@ private theorem isRegularRing_of_ringKrullDim_le_two
     exact IsRegularLocalRing.of_ringEquiv
       (IsLocalization.atUnits R (maximalIdeal R).primeCompl
         (fun x ↦ by simp; exact fun a ↦ a)).toRingEquiv
-  · exact isRegularLocalRing_localization_of_ne_maximalIdeal_of_ringKrullDim_le_two hdim p h
+  · have h1 : p.height + 1 ≤ (maximalIdeal R).height :=
+      Ideal.height_add_one_le_of_lt_of_isPrime
+        (lt_of_le_of_ne (IsLocalRing.le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) h)
+    have hm : (maximalIdeal R).height ≤ 1 + 1 := by
+      rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim] at hdim
+      exact (WithBot.coe_le_coe.mp hdim).trans_eq one_add_one_eq_two.symm
+    refine IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _ ?_
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p, ← Localization.AtPrime.map_eq_maximalIdeal]
+    rcases Order.le_one_iff.mp ((ENat.add_le_add_iff_right ENat.one_ne_top).mp (h1.trans hm)) with
+      hp | hp
+    · simp [Ideal.height_eq_zero_iff_eq_bot.mp hp]
+    · obtain ⟨x, hx⟩ := UniqueFactorizationMonoid.isPrincipal_of_height_eq_one hp
+      have hmap := congrArg (Ideal.map (algebraMap R (Localization.AtPrime p))) hx
+      rw [Ideal.submodule_span_eq, Ideal.map_span, Set.image_singleton] at hmap
+      rw [hp, hmap]
+      exact_mod_cast (Submodule.spanFinrank_span_le_ncard_of_finite
+        (Set.finite_singleton _)).trans_eq (Set.ncard_singleton _)
 
 end PowerSeriesDVRRegularAux
 

@@ -51,7 +51,7 @@ example : fvMagOrigin (minusField 2) 1 (bondFinsetTouch 2 1) 1 0 =
 -- minus measures differ in every box `Λ_n ⊆ ℤ²`.
 example : ∃ β > 0, ∀ n, plusMeasure 2 n β 0 ≠ minusMeasure 2 n β 0 := by
   obtain ⟨β, hβ, c, hc, hbound⟩ := pup_exists_uniform_fvMagnetization
-  refine ⟨β, hβ, fun n => peierls_lro_criterion le_rfl n β ?_⟩
+  refine ⟨β, hβ, fun n => peierls_lro_criterion n β ?_⟩
   rw [fvMagOrigin_plus_eq_integral]
   exact lt_of_lt_of_le hc (hbound n)
 

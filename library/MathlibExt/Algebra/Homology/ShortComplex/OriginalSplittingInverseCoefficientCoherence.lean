@@ -16,7 +16,8 @@ public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingFaithful
 
 An additive functor preserves inverse-defect coordinates and the
 forward and inverse maps of the coordinate isomorphism. Faithful
-additive functors reflect vanishing of inverse defects.
+functors that preserve zero morphisms reflect vanishing of inverse
+defects; faithful additive functors are a special case.
 -/
 
 @[expose] public noncomputable section
@@ -63,14 +64,17 @@ theorem map_isoMk_inv
         (H.mapIso p) (H.mapIso q) (H.map d))
   rw [map_homMk, map_inverseDefect]
 
-/-- A faithful additive functor reflects vanishing of the inverse-defect coordinate. -/
-theorem map_inverseDefect_eq_zero_iff [H.Faithful]
+omit [H.Additive] in
+/-- A faithful functor that preserves zero morphisms reflects vanishing of the inverse-defect
+coordinate. Faithful additive functors are a special case. -/
+theorem map_inverseDefect_eq_zero_iff [H.PreservesZeroMorphisms] [H.Faithful]
     (p : S.X₁ ≅ T.X₁) (q : S.X₃ ≅ T.X₃) (d : S.X₃ ⟶ T.X₁) :
     inverseDefect (S := S.map H) (T := T.map H)
       (H.mapIso p) (H.mapIso q) (H.map d) = 0 ↔
       inverseDefect p q d = 0 := by
-  rw [← map_inverseDefect, ← H.map_zero]
-  exact Functor.map_injective_iff H (inverseDefect p q d) 0
+  change -(H.map q.inv ≫ H.map d ≫ H.map p.inv) = 0 ↔ -(q.inv ≫ d ≫ p.inv) = 0
+  rw [neg_eq_zero, neg_eq_zero, ← H.map_comp, ← H.map_comp, ← H.map_zero]
+  exact Functor.map_injective_iff H (q.inv ≫ d ≫ p.inv) 0
 
 /-- The inverse defect vanishes exactly when the forward defect vanishes. -/
 theorem inverseDefect_eq_zero_iff

@@ -21,13 +21,11 @@ Conventions: for commutative rings the corresponding problem, whether two finite
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-For a finitely presented group $G = \langle g_1, \dots, g_k \mid r_1, \dots, r_l \rangle$, the integral group ring $\mathbb{Z}G$ is a finitely presented $\mathbb{Z}$-algebra, with generators $x_i, y_i$ for $g_i$ and $g_i^{-1}$ and relations $x_i y_i = y_i x_i = 1$ and $r_j(x, y) = 1$, computable from the group presentation. The augmentation $\mathbb{Z}G \to \mathbb{Z}$ is an isomorphism when $G$ is trivial, and $\mathbb{Z}G$ is a free abelian group of rank $|G|$, so $\mathbb{Z}G \cong \mathbb{Z}$ exactly when $G = \{1\}$. An algorithm for isomorphism would therefore decide whether a finitely presented group is trivial, contradicting the Adian–Rabin theorem. The argument only compares algebras with $\mathbb{Z}$.
-
-A good expansion adds and links a page for the undecidability of the triviality problem for finitely presented groups (Adian–Rabin), which this argument reduces from.
+- [Triviality of finitely presented groups is undecidable](../../../GroupTheory/presentations-and-decision-problems/isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
+- [Homomorphisms out of a presented group (von Dyck's theorem)](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
+- [Augmentation of a group algebra and its kernel](../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/group-algebra-augmentation-ideal.md)
+- [Single-tape and multi-stack machines decide the same predicates](../../../TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-decidable-iff-tm2-decidable.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

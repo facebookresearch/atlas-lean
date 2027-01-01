@@ -13,14 +13,12 @@ For a nonempty reduced word $w$ in a free group $F(S)$, the Brooks big counting 
 
     When $w$ has no nontrivial self-overlap (a proper nonempty prefix equal to a suffix), $C_w(u) = c_w(u)$ for every reduced word $u$, so $H_w = h_w$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Free group](../../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

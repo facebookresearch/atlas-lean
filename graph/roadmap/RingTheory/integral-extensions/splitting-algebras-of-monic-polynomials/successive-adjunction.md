@@ -9,20 +9,22 @@ In $A_{i-1}[T]$, divide the image of $f_i(T)$ by $T-u_i$ to obtain the residual 
 ## Depends on
 
 - [The coefficient presentation of the splitting algebra](presentation.md)
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-
-## Expansion
-
-Use root adjunction for a monic polynomial, exact division by the corresponding linear factor, and extension of a map one stage at a time for a given complete ordered factorization.
+- [When adjoining a root of a monic polynomial gives a nonzero ring](nonzero-root-adjunction.md)
+- [The residue class of the variable is a root](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/residue-class-is-a-root.md) — the evaluation identity over commutative rings in the remarks.
+- [The factor theorem for a linear polynomial](../../../Algebra/polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Uniqueness of quotient and remainder for a monic divisor](../../../Algebra/polynomials/univariate-polynomial-arithmetic/monic-division-uniqueness.md)
+- [Evaluating polynomial classes at a prescribed root](evaluating-polynomial-classes.md)
+- [Maps from a root adjunction are determined by the coefficients and the root](maps-from-a-root-adjunction.md)
 
 ## Sources
 

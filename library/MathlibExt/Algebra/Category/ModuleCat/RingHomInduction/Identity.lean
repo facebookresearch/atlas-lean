@@ -50,10 +50,6 @@ def mapEquiv (e : M ≃ₗ[k] N) : Carrier φ M ≃ₗ[R] Carrier φ N := by
 theorem mapEquiv_tensor (e : M ≃ₗ[k] N) (r : R) (m : M) :
     mapEquiv φ e (tensor φ M r m) = tensor φ N r (e m) := map_tensor φ e.toLinearMap r m
 
-theorem mapEquiv_symm_tensor (e : M ≃ₗ[k] N) (r : R) (n : N) :
-    (mapEquiv φ e).symm (tensor φ N r n) = tensor φ M r (e.symm n) :=
-  map_tensor φ e.symm.toLinearMap r n
-
 end CoefficientEquivalence
 
 section Identity

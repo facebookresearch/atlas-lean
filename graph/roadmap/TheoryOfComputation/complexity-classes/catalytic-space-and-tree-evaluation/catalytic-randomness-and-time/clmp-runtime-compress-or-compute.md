@@ -13,7 +13,7 @@ Because $M$'s own configuration graph $G_x$ can have non-reachable predecessor b
 
 - [Deterministic catalytic space (CSPACE)](cspace.md)
 - [Catalytic logspace (CL)](cl.md)
-- [Configuration graph of a space-bounded machine](../../space-and-time-complexity/configuration-graph-of-a-space-bounded-machine.md)
+- [Configuration graph at a given space bound](../../space-and-time-complexity/config-graph.md)
 
 ## Sources
 

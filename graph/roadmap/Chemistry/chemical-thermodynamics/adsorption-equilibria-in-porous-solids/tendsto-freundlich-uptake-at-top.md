@@ -1,4 +1,4 @@
-# Tendsto freundlich Uptake at Top
+# Positive real power tends to infinity at infinity
 
-For `0 < K_F` and `0 < n`, uptake tends to `+∞` as `C_e → +∞`. This limit of the total
-function concerns physical concentrations and rules out a finite saturation capacity.
+For every strictly positive real number $y > 0$, the real power function $x \mapsto x^y$
+tends to $+\infty$ as $x \to +\infty$.

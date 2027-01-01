@@ -135,7 +135,6 @@ public theorem weightedConsecutiveConstant_squareSet_oddSquare_largePrime (n p :
     := by
   have hn0 : n ≠ 0 := by omega
   let : NeZero n := ⟨hn0⟩
-  have hpn : p ∣ n := (dvd_pow_self p (by decide : 4 ≠ 0)).trans hdiv
   let r := n.factorization p
   have hr : 4 ≤ r := (hp.pow_dvd_iff_le_factorization hn0).mp hdiv
   have hrEven : Even r := Nat.isSquare_iff_even_factorization.mp hnSquare p hp
@@ -145,7 +144,7 @@ public theorem weightedConsecutiveConstant_squareSet_oddSquare_largePrime (n p :
       (squareWeightedBlock_five_primePower p r hp hpSeven hr hrEven
         (fun i => (ZMod.cast (S i) : ZMod (p ^ r))))
     obtain ⟨a, ha, hsum'⟩ := lift_weights_on_finset
-      (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn rfl)
+      (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp rfl)
       (Finset.Icc s t) hb hsum
     exact hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨s, t, hst, a, ha, hsum'⟩
   refine ⟨⟨5, hfive⟩, (weightedConsecutiveConstant_eq_iff_isLeast (by decide)).mpr

@@ -4,7 +4,7 @@ Fix a polynomial `size` with
 natural coefficients, so that the table length at security parameter `s` is exactly
 `size.eval s` (hence nondecreasing in `s`), not merely polynomially bounded, and fix a
 collision-resistant keyed node-hash family. A prover's random tape determines
-one root and a transcript of polynomially many openings at adaptively chosen positions, possibly
+one root and an arbitrary finite transcript of openings at adaptively chosen positions (no polynomial query-count hypothesis is needed for consistency or the collision reduction), possibly
 from several runs using that same root. The explicit extractor returns one table agreeing with
 every accepted opening, unless the explicit reduction finds a hash collision. The probability
 of extraction failure is at most the reduction's collision-finding advantage and is negligible.

@@ -15,9 +15,26 @@ For each $x\in[-\pi,\pi]$, the sequence $(S_N f(x))_{N\ge0}$ has no finite limit
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
+## Proof depends on
+
+- [The Fejér kernel](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-kernel.md)
+- [Continuity of the Fejér kernel](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-kernel-continuous.md)
+- [The Fejér kernel has $L^1$ norm one](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-norm-fejer-kernel.md)
+- [Fourier characters at a difference](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fourier-sub-eq.md)
+- [Integral of a Fourier character](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md)
+- [The alternating harmonic series is not absolutely summable](../../../../sequences-and-series/convergence/alternating-harmonic-series/not-summable-abs-alternating-harmonic.md)
+- [Multiplication by a character shifts Fourier coefficients](../../fourier-coefficients/fourier-coefficients-of-products-on-the-circle/fourier-coeff-modulate.md)
+- [Geometric series convergence](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [$L^p$ is complete for $1\le p\le\infty$](../../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md)
+- [A Fourier coefficient is bounded by the $L^1$ norm](../../fourier-coefficients/riemann-lebesgue-lemma/norm-fourier-coeff-le-integral-norm.md)
+- [From one period of Lebesgue measure to circle measure](circle-measure-from-one-period.md)
+- [Circle Fourier coefficients over any period](circle-fourier-coefficients-over-any-period.md)
+
 ## Expansion
 
 Attach a construction of Kolmogorov’s integrable function with everywhere divergent symmetric sums, recorded in Kinnunen, §2.10, Remark 2.51(1), p. 36.
+
+The missing step is to construct a $2\pi$-periodic trigonometric polynomial $P$ of arbitrarily small $L^1$ norm on $[-\pi,\pi]$ with all frequencies above any prescribed cutoff, such that for every $x\in[-\pi,\pi]$ some integers $N>M\ge0$ satisfy $|S_N P(x)-S_M P(x)|>1$.
 
 ## Sources
 
@@ -25,5 +42,5 @@ Attach a construction of Kolmogorov’s integrable function with everywhere dive
 
 ## Related topics
 
-- [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
+- [Divergence of Fourier sums on a countable dense set](divergence-of-fourier-sums-on-a-countable-dense-set.md)
 - [Carleson's theorem](../carleson-ae-tendsto.md)

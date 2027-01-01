@@ -21,16 +21,14 @@ where $\phi_{w,u}$ is the normalized [implicit angular phase](implicit-angular-p
 
 ## Proof depends on
 
-None.
+- [Residue at a simple pole as a limit](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-at-a-simple-pole.md)
+- [Residue of $f/g$ at a simple zero of $g$](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-of-a-quotient-at-a-simple-zero.md)
 
 ## Proof outline
 
 At a simple pole the residue is $\Psi_{r_d}(z')=-g(z')^{-r_d}\Psi_1(z')$ with $\Psi_1(z')=-P(z',g(z'))/(g(z')\,\partial_dQ(z',g(z')))$. With $z_j=w_je^{i\theta_j}$, $d\log z'=i^{d-1}\,d\theta$, and $(z')^{-r'}g(z')^{-r_d}=w^{-r}e^{-|r_d|\sigma\phi_{w,u}(\theta)}$, since $r'/r_d=u'/u_d$.
 
-## Expansion
-
-A good expansion adds a page for the residue of a function with a simple pole at $a$ as the limit of $(t-a)f(t)$ as $t\to a$, and links it under `## Proof depends on`.
-
 ## Sources
 
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, authors’ PDF: [§3.2, (3.7)–(3.8), p. 80](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=80) for the simple-pole limit and [§9.1, proof of Lemma 9.18, p. 271](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=271) for the residue calculation of order $p$, used here with $p=1$.
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §9.1: (9.13) and Theorem 9.17 with (9.14), printed pp. 270–271; Lemma 9.18 with (9.15), its leading coefficient and its proof by the residue formula, printed p. 271, here with a pole of order $p=1$, when $\Psi_1$ is that leading coefficient; and the proof of Theorem 9.5, (9.16) with its amplitude $A(\theta)=\Psi_p(w^\circ e^{i\theta})$ and phase $\phi(\theta)=\operatorname{sgn}(r_d)\bigl(\log(g(w^\circ e^{i\theta})/w_d)+i(r^\circ\cdot\theta)/r_d\bigr)$, printed p. 272. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=271)

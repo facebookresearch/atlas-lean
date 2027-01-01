@@ -1,15 +1,6 @@
 # Translation of a scalar distribution
 
-Write $\mathcal D(U)=C_c^\infty(U;\mathbb C)$ for the smooth compactly supported tests on an open set $U\subset\mathbb R^d$ with $d\ge1$. A scalar distribution acts complex-linearly and continuously on these tests. For a distribution $u$ on $\mathbb R^d$ and $a\in\mathbb R^d$, its translate acts on each test $\varphi$ by $\langle u(\cdot-a),\varphi\rangle=\langle u,x\mapsto\varphi(x+a)\rangle$.
-
-## Depends on
-
-- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
-- [The homeomorphism of an invertible affine map](../affine-homeomorph.md)
-
-## Proof depends on
-
-- [Continuous affine pullback on the test-function space](../affine-precomp-clm-2.md): the translation acts on the test by the affine map with identity linear part and offset a. It is continuous on the test space; complex linearity follows from pointwise composition.
+Write $\mathcal D(U)=C_c^\infty(U;\mathbb C)$ for the smooth compactly supported tests on an open set $U\subset\mathbb R^d$ with $d\ge1$. A scalar distribution acts complex-linearly and continuously on these tests, in their [LF topology](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md). For a distribution $u$ on $\mathbb R^d$ and $a\in\mathbb R^d$, its translate acts on each test $\varphi$ by $\langle u(\cdot-a),\varphi\rangle=\langle u,x\mapsto\varphi(x+a)\rangle$. The map on tests is the [pullback](../affine-precomp-clm-2.md) by the [affine homeomorphism](../affine-homeomorph.md) $x\mapsto x+a$. The same definition applies on any real normed space.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/billiard-flow-in-a-triangle/lines-through-unfolded-vertices.md"}], "id": "af_f1f42bb8b33a941ef46d664a", "object": [{"location": {"declaration": "MathlibExt.Dynamics.TriangleBilliard.countable_vertexImages_and_measure_lines_eq_zero"}}]}

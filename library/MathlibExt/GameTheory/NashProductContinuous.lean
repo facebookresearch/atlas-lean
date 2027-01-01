@@ -18,8 +18,10 @@ import Mathlib.Tactic.FunProp
 For a disagreement point $d$ in the plane, the Nash product $H(s) = (s_1 - d_1)(s_2 - d_2)$ is
 continuous on $\mathbb{R}^2$ (`continuous_sub_mul_sub`). `continuous_nashProduct` states this for
 the two-person bargaining problems whose feasible set is a compact convex set in the plane that
-contains the disagreement point and a pair strictly better than it for both players. The library's
-bargaining problems are `MathlibExt.GameTheory.NashBargaining.Problem`.
+contains the disagreement point and a pair strictly better than it for both players. Its
+hypotheses are explicit binders: the library's bargaining problems
+(`MathlibExt.GameTheory.NashBargaining.Problem`) assume instead that every feasible pair is at
+least the disagreement point, which need not be feasible.
 
 ## Implementation notes
 

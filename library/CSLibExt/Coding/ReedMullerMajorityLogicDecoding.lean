@@ -1038,6 +1038,16 @@ private lemma pairs_all {n r : ℕ} {w q} (H : Placed n r w q) (hn : n = 2 * (n 
     have h₂ := (ht.frame 2 (Or.inl (by decide))).trans H.size
     simp [Val.eval, operand, h₂, ht.pos, ← hn]
 
+/-- Given a `k`-step body execution `run` from `s` to `t` with `t idx = i` (`hi`),
+if `cost` allows three more steps and `post` proves `P` after incrementing `idx`,
+the loop step establishes the next index and `P` within budget `C`. -/
+private lemma Within.forStep {body s t k idx i C} {P : Registers → Prop}
+    (run : Runs body s t k) (hi : t idx = i) (cost : k + 3 ≤ C)
+    (post : P (Function.update t idx (i + 1))) :
+    Within (.seq body (incR idx)) s C (fun u ↦ u idx = i + 1 ∧ P u) :=
+  ⟨_, _, run.seq (putCanon rfl (by simp [Val.eval, operand, hi])), cost,
+    Function.update_self .., post⟩
+
 private lemma forR {idx bound n C : ℕ} {s body} (I : ℕ → Registers → Prop)
     (init : I 0 (Function.update s idx 0))
     (indices : ∀ j t, I j t → t idx = j ∧ t bound = n)
@@ -1210,42 +1220,25 @@ private lemma proj_level_head {q t n k mask} (hb : mask < n) (T : Tables n q)
   have hnext : a / 2 = mask / 2 ^ (k + 1) := by simp [a, Nat.div_div_eq_div_mul, pow_succ]
   change t 14 = a at ht
   have he : (mask.testBit k = true) ↔ a % 2 = 1 := by simp [a, Nat.testBit_eq_decide_div_mod_eq]
-  cases hbit : mask.testBit k with
-  | false =>
-    have hz : a - (a / 2 + a / 2) = 0 :=
-        (show ∀ x : ℕ, x%2 ≠ 1 → x - (x / 2 + x / 2) = 0 by omega) a
-      (fun h ↦ Bool.noConfusion (hbit.symm.trans (he.mpr h)))
+  have hz : a - (a / 2 + a / 2) = 0 ↔ mask.testBit k ≠ true := by rw [Ne, he]; omega
+  cases hbit : mask.testBit k
+  all_goals
     refine ⟨_, _, by
       apply Runs.seq
       · ram_straight simp (disch := omega) [dst, Val.eval, operand, h7, ht, hq]
       · apply Runs.seq
-        · apply Runs.yes (by simp (disch := omega) [Val.eval, operand, ht, hz])
-          ram_straight simp (disch := omega) [dst, Val.eval, operand, hd]
-        · ram_straight simp (disch := omega) [dst, Val.eval, operand], ?_, ?_⟩
-    · decide
-    · refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro z hz'; unfold projKeep at hz'; simp (disch := omega) [hf z hz']
-      · simpa using hd
-      · simpa using hnext
-      · simp [hbit]
-      · intro x hx; simpa (disch := omega) using hdata x (by omega)
-  | true =>
-    have hz : a - (a / 2 + a / 2) ≠ 0 :=
-        (show ∀ x : ℕ, x%2 = 1 → x - (x / 2 + x / 2) ≠ 0 by omega) a (he.mp hbit)
-    refine ⟨_, _, by
-      apply Runs.seq
-      · ram_straight simp (disch := omega) [dst, Val.eval, operand, h7, ht, hq]
-      · apply Runs.seq
-        · apply Runs.no (by simpa (disch := omega) [Val.eval, operand, ht] using hz)
-          ram_straight simp (disch := omega) [dst, Val.eval, operand]
-        · ram_straight simp (disch := omega) [dst, Val.eval, operand], ?_, ?_⟩
-    · decide
-    · refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro z hz'; unfold projKeep at hz'; simp (disch := omega) [hf z hz']
-      · simpa using hd
-      · simpa using hnext
-      · simp [hbit]
-      · intro x hx; simpa (disch := omega) using hdata x (by omega)
+        · first
+          | apply Runs.yes (by simpa [Val.eval, operand, ht, hbit] using hz)
+            ram_straight simp (disch := omega) [dst, Val.eval, operand, hd]
+          | apply Runs.no (by simpa [Val.eval, operand, ht, hbit] using hz)
+            ram_straight simp (disch := omega) [dst, Val.eval, operand]
+        · ram_straight simp (disch := omega) [dst, Val.eval, operand], by decide, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · intro z hz'; unfold projKeep at hz'; simp (disch := omega) [hf z hz']
+    · simpa using hd
+    · simpa using hnext
+    · simp [hbit]
+    · intro x hx; simpa (disch := omega) using hdata x (by omega)
 
 private lemma chunk_for {q t k n mask} (T : Tables n q) (H : Chunk q mask n k 0 t)
     (hcap : 2 ^ k + 2 ^ k ≤ n) :
@@ -1389,31 +1382,21 @@ private lemma scatter_spec {q mask n} {f : ℕ → ZMod 2} (L : Layout n q)
     have hlt := (proj_le mask i).trans_lt hi
     have hv := hdata (proj mask i) hlt
     rcases bit_cases (f i) with he | he
-    · rw [he] at hval
-      refine ⟨_, _, by
+    all_goals
+      rw [he] at hval
+      refine Within.forStep (by
         apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, hi', h3, hval]
-          · exact Runs.yes (by rfl) Runs.skip
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hi'], by decide, ?_⟩
-      refine ⟨by simp, ⟨?_, ?_⟩⟩
+        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hi', h3, hval]
+        · first
+          | exact Runs.yes rfl Runs.skip
+          | apply Runs.no (by simp [Val.eval, operand])
+            ram_straight simp (disch := omega) [Val.eval, operand, dst, hi', h5, h6, hpi])
+        (by simp (disch := omega) [hi']) (by decide) ⟨?_, ?_⟩
       · intro z h; unfold outside at h; simpa (disch := omega) using hf z h
-      · intro x hx; simpa (disch := omega) [parsum, sum_range_succ, he] using hdata x hx
-    · rw [he] at hval
-      refine ⟨_, _, by
-        apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, hi', h3, hval]
-          · apply Runs.no (by simp [Val.eval, operand])
-            ram_straight simp (disch := omega) [Val.eval, operand, dst, hi', h5, h6, hpi, hv]
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hi'], by decide, ?_⟩
-      refine ⟨by simp, ⟨?_, ?_⟩⟩
-      · intro z h; unfold outside at h; simpa (disch := omega) using hf z h
-      · intro x hx; by_cases hit : proj mask i = x
-        · subst x
-          simpa (disch := omega) [parsum, sum_range_succ, he] using
-              toggle_val (parsum mask i (proj mask i) f)
-        · simpa (disch := omega) [parsum, sum_range_succ, he, hit] using hdata x hx)
+      intro x hx
+      by_cases hit : proj mask i = x
+      · subst x; simp (disch := omega) [hv, parsum, sum_range_succ, he, toggle_val]
+      · simpa (disch := omega) [parsum, sum_range_succ, he, hit] using hdata x hx)
   exact run.weaken le_rfl fun _ h ↦ h.2
 
 -- Count each face once, at its unique index with no free bits set.
@@ -1448,32 +1431,18 @@ private lemma totals_spec {q n mask} {b : ℕ → ℕ} (L : Layout n q)
     have hP := (hf (64 + 2 * n + i) (Or.inr (by omega))).trans (hp i hi)
     have hB := (hf (64 + 3 * n + i) (Or.inr (by omega))).trans (hv i hi)
     by_cases h : i ≤ proj mask i
-    · refine ⟨_, _, by
+    all_goals
+      refine Within.forStep (by
         apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hP]
-          · apply Runs.yes (by simpa [Val.eval, operand, hx] using Nat.sub_eq_zero_of_le h)
-            ram_straight simp (disch := omega) [Val.eval, operand, dst, h6, hx, hB, ho, hn]
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hx], by decide, ?_⟩
-      refine ⟨by simp, ⟨?_, ?_, ?_⟩⟩
+        · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hP]
+        · first
+          | exact Runs.no (by simpa [Val.eval, operand, hx, Nat.sub_eq_zero_iff_le] using h) .skip
+          | apply Runs.yes (by simpa [Val.eval, operand, hx] using Nat.sub_eq_zero_of_le h)
+            ram_straight simp (disch := omega) [Val.eval, operand, dst, h6, hx, hB])
+        (by simp [hx]) (by decide) ⟨?_, ?_, ?_⟩
       · intro z hz; unfold protectedCell at hz; simpa (disch := omega) using hf z hz
-      · simp [numOnes, sum_range_succ, h]
-      · rw [show numFaces mask (i + 1) = numFaces mask i + 1 by
-          unfold numFaces; rw [sum_range_succ, ite_eq_left h]]
-        simp
-    · refine ⟨_, _, by
-        apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hP]
-          · exact Runs.no (by simpa [Val.eval, operand, hx] using
-              Nat.sub_ne_zero_of_lt (lt_of_not_ge h)) Runs.skip
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hx], by decide, ?_⟩
-      refine ⟨by simp, ⟨?_, ?_, ?_⟩⟩
-      · intro z hz; unfold protectedCell at hz; simpa (disch := omega) using hf z hz
-      · simpa [numOnes, sum_range_succ, h] using ho
-      · rw [show numFaces mask (i + 1) = numFaces mask i by
-          unfold numFaces; rw [sum_range_succ, ite_eq_right h, add_zero]]
-        simpa using hn)
+      · simp [ho, numOnes, sum_range_succ, h]
+      · simp [hn, numFaces, sum_range_succ, h, -sum_boole])
   exact run.weaken le_rfl fun _ h ↦ h.2
 
 private lemma counts_vote {m : ℕ} (s : Fin (2 ^ m)) (f : Bits m) :
@@ -1534,35 +1503,22 @@ private lemma super_spec {q n mask} {g : ℕ → ZMod 2} (L : Layout n q) (hs : 
         (hP i hi)
     have hprev : t (b + i) = (g i).val := by simpa [d] using ht i hi
     by_cases h : hit mask i
-    · have hz := Nat.sub_eq_zero_of_le h
-      refine ⟨_, _, by
+    all_goals
+      refine Within.forStep (by
         apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hv]
-          · apply Runs.yes (by simpa [Val.eval, operand, hm] using hz)
-            ram_straight simp (disch := omega) [Val.eval, operand, dst, hx, h4, hprev]
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hx], by decide, ?_⟩
-      refine ⟨by simp (disch := omega), ⟨?_, ?_⟩⟩
-      · intro z hz'; unfold outside at hz'; simpa (disch := omega) using hf z hz'
-      · intro x hh
-        by_cases e : i = x
-        · subst x; simpa (disch := omega) [d, h] using flip_sub (g i)
-        · have same : x < i + 1 ↔ x < i := by omega
-          simpa (disch := omega) [d, same] using ht x hh
-    · have hz := Nat.sub_ne_zero_of_lt (lt_of_not_ge h)
-      refine ⟨_, _, by
-        apply Runs.seq
-        · apply Runs.seq
-          · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hv]
-          · exact Runs.no (by simpa [Val.eval, operand, hm] using hz) Runs.skip
-        · ram_straight simp (disch := omega) [Val.eval, operand, dst, hx], by decide, ?_⟩
-      refine ⟨by simp, ⟨?_, ?_⟩⟩
-      · intro z hz'; unfold outside at hz'; simpa (disch := omega) using hf z hz'
-      · intro x hh
-        by_cases e : i = x
-        · subst x; simpa (disch := omega) [d, h] using ht i hh
-        · have same : x < i + 1 ↔ x < i := by omega
-          simpa (disch := omega) [d, same] using ht x hh)
+        · ram_straight simp (disch := omega) [Val.eval, operand, dst, h5, hx, hv]
+        · first
+          | exact Runs.no (by simpa [Val.eval, operand, hm, Nat.sub_eq_zero_iff_le, hit] using h)
+              Runs.skip
+          | apply Runs.yes (by simpa [Val.eval, operand, hm] using Nat.sub_eq_zero_of_le h)
+            ram_straight simp (disch := omega) [Val.eval, operand, dst, hx, h4])
+        (by simp (disch := omega) [hx]) (by decide) ⟨?_, ?_⟩
+      · intro z hz; unfold outside at hz; simpa (disch := omega) using hf z hz
+      intro x hh
+      by_cases e : i = x
+      · subst x; simp (disch := omega) [hprev, d, h, flip_sub]
+      · have same : x < i + 1 ↔ x < i := by omega
+        simpa (disch := omega) [d, same] using ht x hh)
   exact run.weaken le_rfl fun t ⟨_, hf, h⟩ ↦ ⟨hf, fun j hj ↦ by simpa [d, hj] using h j hj⟩
 
 private abbrev mainKeep (n z : ℕ) := z ≤ 11 ∨ 64 ≤ z ∧ (z < 64 + 2 * n ∨ 64 + 4 * n ≤ z)

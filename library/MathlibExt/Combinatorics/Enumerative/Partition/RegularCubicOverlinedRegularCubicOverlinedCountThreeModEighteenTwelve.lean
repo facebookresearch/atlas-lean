@@ -43,13 +43,15 @@ private noncomputable def inverseEuler (k : ℕ) : ℤ⟦X⟧ := invOfUnit (𝔣
 private lemma inverseEuler_mul (k : ℕ) (hk : 0 < k) : inverseEuler k * 𝔣 k = 1 := by
   exact invOfUnit_mul _ _ (constantCoeff_qEulerProduct hk)
 
-private lemma euler_isUnit (k : ℕ) (hk : 0 < k) : IsUnit (𝔣 k) := by
-  rw [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
-  exact isUnit_one
+/-- For any ring $R$ and positive integer $k$, the image of the Euler product
+$f_k = \prod_{m\ge1}(1-q^{km})$ under coefficientwise integer casting is a unit in $R[[q]]$. -/
+public lemma euler_isUnit (R : Type*) [Ring R] (k : ℕ) (hk : 0 < k) :
+    IsUnit (map (Int.castRingHom R) (𝔣 k)) :=
+  (qEulerProduct_isUnit k hk).map _
 
 private lemma expand_inverseEuler (a k : ℕ) (ha : a ≠ 0) (hk : 0 < k) :
     expand a ha (inverseEuler k) = inverseEuler (a * k) := by
-  apply (euler_isUnit (a * k) (Nat.mul_pos (Nat.pos_of_ne_zero ha) hk)).mul_right_cancel
+  apply (qEulerProduct_isUnit (a * k) (Nat.mul_pos (Nat.pos_of_ne_zero ha) hk)).mul_right_cancel
   rw [inverseEuler_mul _ (Nat.mul_pos (Nat.pos_of_ne_zero ha) hk),
     ← expand_qEulerProduct a k ha (Nat.ne_of_gt hk), ← map_mul, inverseEuler_mul k hk, map_one]
 
@@ -75,15 +77,6 @@ private lemma cubicRatio_lift : ∃ G : ℤ⟦X⟧, cubicRatio = 1 + 3 * G := by
     rw [← mul_pow, mul_comm, inverseEuler_mul 1 (by decide), one_pow]
   dsimp only [cubicRatio]
   linear_combination hmul + hi
-
-private lemma map_square (k : ℕ) (hk : 0 < k) :
-    map (Int.castRingHom (ZMod 2)) (𝔣 k) ^ 2 =
-      map (Int.castRingHom (ZMod 2)) (𝔣 (2 * k)) := by
-  ext n
-  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 2).mpr
-  simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    (by decide) hk (by decide) (by decide) (by decide) n
 
 private lemma map_ninth :
     map (Int.castRingHom (ZMod 9)) (𝔣 2) ^ 9 =
@@ -126,7 +119,7 @@ private lemma cubicRatio_norm_mod_nine :
       map (Int.castRingHom (ZMod 9)) (𝔣 12) =
       map (Int.castRingHom (ZMod 9)) (𝔣 4) ^ 3 := by
   let ρ := map (Int.castRingHom (ZMod 9))
-  have hunit (k : ℕ) (hk : 0 < k) : IsUnit (ρ (𝔣 k)) := (euler_isUnit k hk).map ρ
+  have hunit (k : ℕ) (hk : 0 < k) : IsUnit (ρ (𝔣 k)) := euler_isUnit _ k hk
   apply ((hunit 6 (by decide)).pow 3).mul_right_cancel
   conv_lhs => rw [← map_ninth]
   have h := congrArg ρ cubicRatio_signed
@@ -147,7 +140,7 @@ private lemma cubicRatio_coeff_nine (n : ℕ) : (9 : ℤ) ∣ coeff (4 * n + 2) 
     simpa only [map_ofNat, map_zero] using congrArg (C (R := ZMod 9))
       (show (9 : ZMod 9) = 0 by decide)
   have hlin : A * T = A + T - 1 := by rw [hA, hT]; ring_nf; rw [hz, mul_zero, add_zero]
-  have hunit (k : ℕ) (hk : 0 < k) : IsUnit (ρ (𝔣 k)) := (euler_isUnit k hk).map ρ
+  have hunit (k : ℕ) (hk : 0 < k) : IsUnit (ρ (𝔣 k)) := euler_isUnit _ k hk
   have hshape : A + T - 1 = ρ (expand 4 (by decide) (𝔣 1 ^ 3 * inverseEuler 3)) := by
     rw [← hlin, map_mul, map_pow, expand_qEulerProduct 4 1 (by decide) (by decide),
       expand_inverseEuler 4 3 (by decide) (by decide)]
@@ -222,15 +215,15 @@ private lemma odd_coefficient (n : ℕ) : regularCubicOverlinedCount 3 (2 * n + 
     have hinj : Function.Injective φ := IsFractionRing.injective _ _
     have hn (k : ℕ) (hk : 0 < k) : φ (𝔣 k) ≠ 0 := by
       intro hzero
-      exact (euler_isUnit k hk).ne_zero (hinj (by simpa only [map_zero] using hzero))
+      exact (qEulerProduct_isUnit k hk).ne_zero (hinj (by simpa only [map_zero] using hzero))
     have hJ (k : ℕ) (hk : 0 < k) : φ (inverseEuler k) = (φ (𝔣 k))⁻¹ := by
       apply (mul_right_cancel₀ (hn k hk))
       rw [inv_mul_cancel₀ (hn k hk), ← map_mul, inverseEuler_mul k hk, map_one]
     have hD : φ (invOfUnit (𝔣 1 ^ 2 * 𝔣 4 * 𝔣 6) 1) =
         (φ (𝔣 1) ^ 2 * φ (𝔣 4) * φ (𝔣 6))⁻¹ := by
       rw [← map_pow, ← map_mul, ← map_mul]
-      have hu := (((euler_isUnit 1 (by decide)).pow 2).mul
-        (euler_isUnit 4 (by decide))).mul (euler_isUnit 6 (by decide))
+      have hu := (((qEulerProduct_isUnit 1 (by decide)).pow 2).mul
+        (qEulerProduct_isUnit 4 (by decide))).mul (qEulerProduct_isUnit 6 (by decide))
       have hnD : φ (𝔣 1 ^ 2 * 𝔣 4 * 𝔣 6) ≠ 0 := (hu.map φ).ne_zero
       apply (mul_right_cancel₀ hnD)
       rw [inv_mul_cancel₀ hnD, ← map_mul, invOfUnit_mul _ _
@@ -281,8 +274,9 @@ private lemma auxiliarySeries_mod_two :
   let P := f 2 ^ 4 * f 4 * f 6 ^ 4 * f 8 * f 12 * f 24 ^ 2
   let N := f 2 ^ 2 * f 8 ^ 4 * f 12 ^ 6
   let M := f 4 ^ 6 * f 6 ^ 2 * f 24 ^ 4
-  have hu (k : ℕ) (hk : 0 < k) : IsUnit (f k) := (euler_isUnit k hk).map ρ
-  have hs (k : ℕ) (hk : 0 < k) : f k ^ 2 = f (2 * k) := map_square k hk
+  have hu (k : ℕ) (hk : 0 < k) : IsUnit (f k) := euler_isUnit _ k hk
+  have hs (k : ℕ) (hk : 0 < k) : f k ^ 2 = f (2 * k) :=
+    (map_qEulerProduct_double_zmod_two k hk).symm
   have h4 : f 4 ^ 2 = f 8 := hs 4 (by decide)
   have h8 : f 8 ^ 2 = f 16 := hs 8 (by decide)
   have h12 : f 12 ^ 2 = f 24 := hs 12 (by decide)
@@ -343,8 +337,9 @@ private lemma oddSeries_mod_two :
   let P := f 2 * f 4 ^ 2 * f 6 * f 8 ^ 2 * f 12 ^ 2 * f 24 ^ 2
   let N := f 2 ^ 2 * f 8 ^ 4 * f 12 ^ 6
   let M := f 4 ^ 6 * f 6 ^ 2 * f 24 ^ 4
-  have hu (k : ℕ) (hk : 0 < k) : IsUnit (f k) := (euler_isUnit k hk).map ρ
-  have hs (k : ℕ) (hk : 0 < k) : f k ^ 2 = f (2 * k) := map_square k hk
+  have hu (k : ℕ) (hk : 0 < k) : IsUnit (f k) := euler_isUnit _ k hk
+  have hs (k : ℕ) (hk : 0 < k) : f k ^ 2 = f (2 * k) :=
+    (map_qEulerProduct_double_zmod_two k hk).symm
   have h4 : f 4 ^ 2 = f 8 := hs 4 (by decide)
   have h8 : f 8 ^ 2 = f 16 := hs 8 (by decide)
   have h12 : f 12 ^ 2 = f 24 := hs 12 (by decide)
@@ -375,13 +370,13 @@ private lemma oddSeries_mod_two :
     dsimp only [P, N]
     ring_nf
     simp only [← h4, ← h12, hs 6 (by decide)]
-    ring
+    ring_nf
   have ho : f 12 * f 2 * M = (f 6 ^ 3 * f 24) * P := by
     dsimp only [P, M]
     ring_nf
     rw [show f 6 ^ 4 = (f 6 ^ 2) ^ 2 by ring, hs 6 (by decide)]
     simp only [← h4, ← h12]
-    ring
+    ring_nf
   have hP : IsUnit P := by
     dsimp only [P]
     exact (((((hu 2 (by decide)).mul ((hu 4 (by decide)).pow 2)).mul

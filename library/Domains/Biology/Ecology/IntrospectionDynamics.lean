@@ -357,7 +357,7 @@ theorem payoff_eq_dotProduct_of_isPrimitive {b c : ℝ} {p q v : Fin 4 → ℝ} 
   have hD : pdDet p q 1 ≠ 0 := by
     rw [MemoryOneQuadraticRatio.pdDet_one]
     exact neg_ne_zero.mpr ((MemoryOneQuadraticRatio.payoffDenominator_ne_zero_iff hp hq).2 huniq)
-  rw [dotProduct_eq_div_pdDet hp hq hv hD]
+  rw [dotProduct_eq_div_pdDet hv hD]
   rfl
 
 /-! ### Introspection dynamics is a Markov kernel -/

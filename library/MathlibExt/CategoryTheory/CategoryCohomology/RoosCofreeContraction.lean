@@ -125,6 +125,17 @@ def roosCofreeExtraCodegeneracy (n : ℕ) :
       roosπ RV (F.precomp p.2.op) ≫ discreteCofreeπ A V p.1 ⟨p.1, 𝟙 p.1⟩) ≫
         (discreteCofreeObjIso A V (F.left.unop)).inv) ≫ (roosObjIso RV n).inv
 
+private theorem roosCofreeLift_π {n : ℕ} {Z : A}
+    (g : ∀ (H : ComposableArrows Iᵒᵖ n) (p : discreteCofreeIndex H.left.unop),
+      Z ⟶ V.obj (Discrete.mk p.1))
+    (F : ComposableArrows Iᵒᵖ n) (p : discreteCofreeIndex F.left.unop) :
+    (Pi.lift (f := roosFamily RV n) (fun H ↦
+        Pi.lift (g H) ≫ (discreteCofreeObjIso A V H.left.unop).inv) ≫
+        (roosObjIso RV n).inv) ≫ roosπ RV F ≫ discreteCofreeπ A V F.left.unop p =
+      g F p := by
+  erw [Category.assoc, roosObjIso_inv_π_assoc RV F, Pi.lift_comp_π_assoc, Category.assoc,
+    ← discreteCofreeObjIso_hom_π A V F.left.unop p, Iso.inv_hom_id_assoc, Pi.lift_comp_π]
+
 /-- The double coordinate is the inserted chain evaluated at the identity. -/
 @[reassoc]
 theorem roosCofreeExtraCodegeneracy_π {n : ℕ} (F : ComposableArrows Iᵒᵖ n)
@@ -132,55 +143,8 @@ theorem roosCofreeExtraCodegeneracy_π {n : ℕ} (F : ComposableArrows Iᵒᵖ n
     roosCofreeExtraCodegeneracy V n ≫ roosπ RV F ≫
         discreteCofreeπ A V (F.left.unop) p =
       roosπ RV (F.precomp p.2.op) ≫ discreteCofreeπ A V p.1 ⟨p.1, 𝟙 p.1⟩ := by
-  let X₀ : A := (roosCosimplicial RV).obj (SimplexCategory.mk n)
-  let X₁ : A := (roosCosimplicial RV).obj (SimplexCategory.mk (n + 1))
-  let inner : ∀ H : ComposableArrows Iᵒᵖ n,
-      X₁ ⟶ ∏ᶜ (fun p : discreteCofreeIndex H.left.unop ↦ V.obj (Discrete.mk p.1)) :=
-    fun H ↦ Pi.lift (fun p : discreteCofreeIndex H.left.unop ↦
-      roosCofreeCoordinate V (n + 1) p.1 ⟨H.precomp p.2.op, 𝟙 p.1⟩)
-  let l : ∀ H : ComposableArrows Iᵒᵖ n, X₁ ⟶ roosFamily RV n H :=
-    fun H ↦ inner H ≫ (discreteCofreeObjIso A V H.left.unop).inv
-  let t : X₁ ⟶ ∏ᶜ (roosFamily RV n) := Pi.lift l
-  let eR : X₀ ≅ ∏ᶜ (roosFamily RV n) := roosObjIso RV n
-  let qR : X₀ ⟶ Functor.obj RV F.left.unop := roosπ RV F
-  let pR : (∏ᶜ (roosFamily RV n)) ⟶ Functor.obj RV F.left.unop := Pi.π (roosFamily RV n) F
-  let eC : Functor.obj RV F.left.unop ≅
-      ∏ᶜ (fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1)) :=
-    discreteCofreeObjIso A V F.left.unop
-  let qC : Functor.obj RV F.left.unop ⟶ V.obj (Discrete.mk p.1) :=
-    discreteCofreeπ A V F.left.unop p
-  let pC : (∏ᶜ (fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1))) ⟶
-      V.obj (Discrete.mk p.1) := Pi.π _ p
-  have hR : eR.hom ≫ pR = qR := roosObjIso_hom_π RV F
-  have hC : eC.hom ≫ pC = qC := discreteCofreeObjIso_hom_π A V F.left.unop p
-  have hRi : eR.inv ≫ qR = pR := by
-    calc
-      eR.inv ≫ qR = eR.inv ≫ (eR.hom ≫ pR) := congrArg (fun k => eR.inv ≫ k) hR.symm
-      _ = (eR.inv ≫ eR.hom) ≫ pR := (Category.assoc _ _ _).symm
-      _ = 𝟙 _ ≫ pR := congrArg (fun k => k ≫ pR) eR.inv_hom_id
-      _ = pR := Category.id_comp _
-  have hCi : eC.inv ≫ qC = pC := by
-    calc
-      eC.inv ≫ qC = eC.inv ≫ (eC.hom ≫ pC) := congrArg (fun k => eC.inv ≫ k) hC.symm
-      _ = (eC.inv ≫ eC.hom) ≫ pC := (Category.assoc _ _ _).symm
-      _ = 𝟙 _ ≫ pC := congrArg (fun k => k ≫ pC) eC.inv_hom_id
-      _ = pC := Category.id_comp _
-  have ht : t ≫ pR = l F := Pi.lift_comp_π (f := roosFamily RV n) l F
-  have hi : inner F ≫ pC = roosCofreeCoordinate V (n + 1) p.1
-      ⟨F.precomp p.2.op, 𝟙 p.1⟩ :=
-    Pi.lift_comp_π (f := fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1))
-      (fun p : discreteCofreeIndex F.left.unop ↦
-        roosCofreeCoordinate V (n + 1) p.1 ⟨F.precomp p.2.op, 𝟙 p.1⟩) p
-  change (t ≫ eR.inv) ≫ qR ≫ qC = roosCofreeCoordinate V (n + 1) p.1
-    ⟨F.precomp p.2.op, 𝟙 p.1⟩
-  calc
-    (t ≫ eR.inv) ≫ qR ≫ qC = t ≫ (eR.inv ≫ qR) ≫ qC := by simp only [Category.assoc]
-    _ = t ≫ pR ≫ qC := congrArg (fun k => t ≫ k ≫ qC) hRi
-    _ = (t ≫ pR) ≫ qC := (Category.assoc _ _ _).symm
-    _ = l F ≫ qC := congrArg (fun k => k ≫ qC) ht
-    _ = inner F ≫ (eC.inv ≫ qC) := Category.assoc _ _ _
-    _ = inner F ≫ pC := congrArg (fun k => inner F ≫ k) hCi
-    _ = roosCofreeCoordinate V (n + 1) p.1 ⟨F.precomp p.2.op, 𝟙 p.1⟩ := hi
+  exact roosCofreeLift_π V (fun H q ↦
+    roosCofreeCoordinate V (n + 1) q.1 ⟨H.precomp q.2.op, 𝟙 q.1⟩) F p
 
 /-- Terminal insertion has the same homogeneous coordinate as its inserted identity slot. -/
 @[reassoc]
@@ -189,6 +153,15 @@ theorem roosCofreeExtraCodegeneracy_coordinate (n : ℕ) (j : I)
     roosCofreeExtraCodegeneracy V n ≫ roosCofreeCoordinate V n j z =
       roosCofreeCoordinate V (n + 1) j ⟨z.1.precomp z.2.op, 𝟙 j⟩ :=
   roosCofreeExtraCodegeneracy_π V z.1 ⟨j, z.2⟩
+
+private theorem roosCofree_coface_extra_coordinate {n : ℕ} (i : Fin (n + 2)) (j : I)
+    (z : Σ H : ComposableArrows Iᵒᵖ n, H.left.unop ⟶ j) :
+    ((roosCosimplicial RV).map (SimplexCategory.δ i) ≫ roosCofreeExtraCodegeneracy V n) ≫
+        roosCofreeCoordinate V n j z =
+      roosCofreeCoordinate V n j
+        ⟨(nerve Iᵒᵖ).δ i (z.1.precomp z.2.op),
+          (nerve.faceLeftHom i (z.1.precomp z.2.op)).unop ≫ 𝟙 j⟩ := by
+  rw [Category.assoc, roosCofreeExtraCodegeneracy_coordinate, roosCofreeCoordinate_coface]
 
 /-- The first coface followed by terminal insertion is the identity. -/
 theorem roosCofree_coface_zero_extra (n : ℕ) :
@@ -207,21 +180,7 @@ theorem roosCofree_coface_zero_extra (n : ℕ) :
   have hz : (⟨(nerve Iᵒᵖ).δ (0 : Fin (n + 2)) G,
       (nerve.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :
       Σ H : ComposableArrows Iᵒᵖ n, H.left.unop ⟶ j) = ⟨F, f⟩ := Sigma.ext hG ha
-  let d := (roosCosimplicial RV).map (SimplexCategory.δ (0 : Fin (n + 2)))
-  let e := roosCofreeExtraCodegeneracy V n
-  change (d ≫ e) ≫ roosCofreeCoordinate V n j ⟨F, f⟩ =
-    𝟙 _ ≫ roosCofreeCoordinate V n j ⟨F, f⟩
-  calc
-    (d ≫ e) ≫ roosCofreeCoordinate V n j ⟨F, f⟩ =
-        d ≫ (e ≫ roosCofreeCoordinate V n j ⟨F, f⟩) := Category.assoc _ _ _
-    _ = d ≫ roosCofreeCoordinate V (n + 1) j ⟨G, 𝟙 j⟩ :=
-      congrArg (fun k => d ≫ k) (roosCofreeExtraCodegeneracy_coordinate V n j ⟨F, f⟩)
-    _ = roosCofreeCoordinate V n j
-        ⟨(nerve Iᵒᵖ).δ (0 : Fin (n + 2)) G,
-          (nerve.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :=
-      roosCofreeCoordinate_coface V (0 : Fin (n + 2)) j ⟨G, 𝟙 j⟩
-    _ = roosCofreeCoordinate V n j ⟨F, f⟩ := congrArg (roosCofreeCoordinate V n j) hz
-    _ = 𝟙 _ ≫ roosCofreeCoordinate V n j ⟨F, f⟩ := (Category.id_comp _).symm
+  rw [roosCofree_coface_extra_coordinate, hz, Category.id_comp]
 
 /-- Every coface of the insertion is evaluated on the face of the longer chain. -/
 theorem roosCofree_coface_extra_π {n : ℕ} (i : Fin (n + 2))
@@ -283,53 +242,7 @@ theorem roosCofreeSection_π (F : ComposableArrows Iᵒᵖ 0)
     (p : discreteCofreeIndex (F.left.unop)) :
     roosCofreeSection V ≫ roosπ RV F ≫ discreteCofreeπ A V (F.left.unop) p =
       Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1 := by
-  let P : A := ∏ᶜ (fun j : I ↦ V.obj (Discrete.mk j))
-  let X : A := (roosCosimplicial RV).obj (SimplexCategory.mk 0)
-  let inner : ∀ H : ComposableArrows Iᵒᵖ 0,
-      P ⟶ ∏ᶜ (fun p : discreteCofreeIndex H.left.unop ↦ V.obj (Discrete.mk p.1)) :=
-    fun H ↦ Pi.lift (fun p : discreteCofreeIndex H.left.unop ↦
-      Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1)
-  let l : ∀ H : ComposableArrows Iᵒᵖ 0, P ⟶ roosFamily RV 0 H :=
-    fun H ↦ inner H ≫ (discreteCofreeObjIso A V H.left.unop).inv
-  let t : P ⟶ ∏ᶜ (roosFamily RV 0) := Pi.lift l
-  let eR : X ≅ ∏ᶜ (roosFamily RV 0) := roosObjIso RV 0
-  let qR : X ⟶ Functor.obj RV F.left.unop := roosπ RV F
-  let pR : (∏ᶜ (roosFamily RV 0)) ⟶ Functor.obj RV F.left.unop := Pi.π (roosFamily RV 0) F
-  let eC : Functor.obj RV F.left.unop ≅
-      ∏ᶜ (fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1)) :=
-    discreteCofreeObjIso A V F.left.unop
-  let qC : Functor.obj RV F.left.unop ⟶ V.obj (Discrete.mk p.1) :=
-    discreteCofreeπ A V F.left.unop p
-  let pC : (∏ᶜ (fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1))) ⟶
-      V.obj (Discrete.mk p.1) := Pi.π _ p
-  have hR : eR.hom ≫ pR = qR := roosObjIso_hom_π RV F
-  have hC : eC.hom ≫ pC = qC := discreteCofreeObjIso_hom_π A V F.left.unop p
-  have hRi : eR.inv ≫ qR = pR := by
-    calc
-      eR.inv ≫ qR = eR.inv ≫ (eR.hom ≫ pR) := congrArg (fun k => eR.inv ≫ k) hR.symm
-      _ = (eR.inv ≫ eR.hom) ≫ pR := (Category.assoc _ _ _).symm
-      _ = 𝟙 _ ≫ pR := congrArg (fun k => k ≫ pR) eR.inv_hom_id
-      _ = pR := Category.id_comp _
-  have hCi : eC.inv ≫ qC = pC := by
-    calc
-      eC.inv ≫ qC = eC.inv ≫ (eC.hom ≫ pC) := congrArg (fun k => eC.inv ≫ k) hC.symm
-      _ = (eC.inv ≫ eC.hom) ≫ pC := (Category.assoc _ _ _).symm
-      _ = 𝟙 _ ≫ pC := congrArg (fun k => k ≫ pC) eC.inv_hom_id
-      _ = pC := Category.id_comp _
-  have ht : t ≫ pR = l F := Pi.lift_comp_π (f := roosFamily RV 0) l F
-  have hi : inner F ≫ pC = Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1 :=
-    Pi.lift_comp_π (f := fun p : discreteCofreeIndex F.left.unop ↦ V.obj (Discrete.mk p.1))
-      (fun p : discreteCofreeIndex F.left.unop ↦
-        Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1) p
-  change (t ≫ eR.inv) ≫ qR ≫ qC = Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1
-  calc
-    (t ≫ eR.inv) ≫ qR ≫ qC = t ≫ (eR.inv ≫ qR) ≫ qC := by simp only [Category.assoc]
-    _ = t ≫ pR ≫ qC := congrArg (fun k => t ≫ k ≫ qC) hRi
-    _ = (t ≫ pR) ≫ qC := (Category.assoc _ _ _).symm
-    _ = l F ≫ qC := congrArg (fun k => k ≫ qC) ht
-    _ = inner F ≫ (eC.inv ≫ qC) := Category.assoc _ _ _
-    _ = inner F ≫ pC := congrArg (fun k => inner F ≫ k) hCi
-    _ = Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) p.1 := hi
+  exact roosCofreeLift_π V (fun _ q ↦ Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) q.1) F p
 
 /-- The section repeats the target coordinate in every homogeneous slot. -/
 @[reassoc]
@@ -378,25 +291,13 @@ theorem roosCofree_coface_one_extra :
       (nerve.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :
       Σ H : ComposableArrows Iᵒᵖ 0, H.left.unop ⟶ j) =
       ⟨ComposableArrows.mk₀ (op j), 𝟙 j⟩ := Sigma.ext hG ha
-  let d := (roosCosimplicial RV).map (SimplexCategory.δ (1 : Fin 2))
-  let e := roosCofreeExtraCodegeneracy V 0
+  rw [roosCofree_coface_extra_coordinate, hz]
   let r := roosCofreeRetraction V
   let a := roosCofreeSection V
   let π := Pi.π (fun j : I ↦ V.obj (Discrete.mk j)) j
-  change (d ≫ e) ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩ =
-    (r ≫ a) ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩
   calc
-    (d ≫ e) ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩ =
-        d ≫ (e ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩) := Category.assoc _ _ _
-    _ = d ≫ roosCofreeCoordinate V 1 j ⟨G, 𝟙 j⟩ :=
-      congrArg (fun k => d ≫ k) (roosCofreeExtraCodegeneracy_coordinate V 0 j ⟨F, f⟩)
-    _ = roosCofreeCoordinate V 0 j
-        ⟨(nerve Iᵒᵖ).δ (1 : Fin 2) G,
-          (nerve.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :=
-      roosCofreeCoordinate_coface V (1 : Fin 2) j ⟨G, 𝟙 j⟩
-    _ = roosCofreeCoordinate V 0 j ⟨ComposableArrows.mk₀ (op j), 𝟙 j⟩ :=
-      congrArg (roosCofreeCoordinate V 0 j) hz
-    _ = r ≫ π := (roosCofreeRetraction_π V j).symm
+    roosCofreeCoordinate V 0 j ⟨ComposableArrows.mk₀ (op j), 𝟙 j⟩ = r ≫ π :=
+      (roosCofreeRetraction_π V j).symm
     _ = r ≫ (a ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩) :=
       congrArg (fun k => r ≫ k) (roosCofreeSection_coordinate V j ⟨F, f⟩).symm
     _ = (r ≫ a) ≫ roosCofreeCoordinate V 0 j ⟨F, f⟩ := (Category.assoc _ _ _).symm
@@ -443,23 +344,12 @@ theorem roosCofree_coface_succ_extra (n : ℕ) (i : Fin (n + 2)) :
       (nerve.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :
       Σ K : ComposableArrows Iᵒᵖ (n + 1), K.left.unop ⟶ j) =
       ⟨H.precomp a.op, 𝟙 j⟩ := Sigma.ext hG ha
+  rw [roosCofree_coface_extra_coordinate, hz]
   let d₀ := (roosCosimplicial RV).map (SimplexCategory.δ i)
-  let d₁ := (roosCosimplicial RV).map (SimplexCategory.δ i.succ)
   let e₀ := roosCofreeExtraCodegeneracy V n
-  let e₁ := roosCofreeExtraCodegeneracy V (n + 1)
-  change (d₁ ≫ e₁) ≫ roosCofreeCoordinate V (n + 1) j ⟨F, f⟩ =
-    (e₀ ≫ d₀) ≫ roosCofreeCoordinate V (n + 1) j ⟨F, f⟩
   calc
-    (d₁ ≫ e₁) ≫ roosCofreeCoordinate V (n + 1) j ⟨F, f⟩ =
-        d₁ ≫ (e₁ ≫ roosCofreeCoordinate V (n + 1) j ⟨F, f⟩) := Category.assoc _ _ _
-    _ = d₁ ≫ roosCofreeCoordinate V (n + 2) j ⟨G, 𝟙 j⟩ :=
-      congrArg (fun k => d₁ ≫ k) (roosCofreeExtraCodegeneracy_coordinate V (n + 1) j ⟨F, f⟩)
-    _ = roosCofreeCoordinate V (n + 1) j
-        ⟨(nerve Iᵒᵖ).δ i.succ G, (nerve.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :=
-      roosCofreeCoordinate_coface V i.succ j ⟨G, 𝟙 j⟩
-    _ = roosCofreeCoordinate V (n + 1) j ⟨H.precomp a.op, 𝟙 j⟩ :=
-      congrArg (roosCofreeCoordinate V (n + 1) j) hz
-    _ = e₀ ≫ roosCofreeCoordinate V n j ⟨H, a⟩ :=
+    roosCofreeCoordinate V (n + 1) j ⟨H.precomp a.op, 𝟙 j⟩ =
+        e₀ ≫ roosCofreeCoordinate V n j ⟨H, a⟩ :=
       (roosCofreeExtraCodegeneracy_coordinate V n j ⟨H, a⟩).symm
     _ = e₀ ≫ (d₀ ≫ roosCofreeCoordinate V (n + 1) j ⟨F, f⟩) :=
       congrArg (fun k => e₀ ≫ k) (roosCofreeCoordinate_coface V i j ⟨F, f⟩).symm

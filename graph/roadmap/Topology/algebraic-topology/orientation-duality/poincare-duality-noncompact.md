@@ -8,7 +8,14 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K; Direct limits over a directed set are exact: a directed system of exact sequences of modules over a ring has an exact direct limit sequence; Mayer–Vietoris exact sequence for singular cohomology with compact supports of open subsets $U, V$ of a manifold: $\cdots \to H^k_c(U \cap V) \to H^k_c(U) \oplus H^k_c(V) \to H^k_c(U \cup V) \to H^{k+1}_c(U \cap V) \to \cdots$; For a topological space that is the union of a directed family of open subsets, the inclusions induce an isomorphism from the direct limit of their singular homology groups onto the singular homology of the space.
+- Prove that for compact $K \subseteq L \subseteq M$ with inclusion $i$ of pairs, $i_*(\mu_L) \frown x = \mu_L \frown i^*(x)$ for all $x \in H^k(M, M \setminus K; R)$ (used without proof in Hatcher, Section 3.3, p. 245).
+- Prove that the identity map of the $n$-simplex $\Delta^n$ is a relative cycle whose class $[\Delta^n]$ generates $H_n(\Delta^n, \partial\Delta^n; R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that regarding $\mathbb{R}^n$ as the interior of $\Delta^n$ identifies $D_{\mathbb{R}^n}$ with the map $H^k(\Delta^n, \partial\Delta^n; R) \to H_{n-k}(\Delta^n; R)$ given by cap product with a unit times $[\Delta^n]$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that $H^n(\Delta^n, \partial\Delta^n; R) \cong \operatorname{Hom}(H_n(\Delta^n, \partial\Delta^n; R), R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that the last vertex of $\Delta^n$ represents a generator of $H_0(\Delta^n; R)$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that every open subset of $\mathbb{R}^n$ is a countable union of nonempty bounded convex open sets (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that a closed manifold is a finite union of open subsets homeomorphic to $\mathbb{R}^n$ (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
+- Prove that every [compact subset](../../compactness/compact-subsets/compact-subset.md) of a union of an increasing sequence, more generally a totally ordered family, of open sets is contained in some member of the family (used without proof in Hatcher, Section 3.3, proof of Theorem 3.35, p. 248).
 
 ## Depends on
 
@@ -18,12 +25,18 @@ A good expansion of this node links each result it uses: Singular cohomology wit
 - [Relative cap pairings](relative-cap-product.md)
 - [Topological manifold](../../manifolds-geometric-topology/topological-manifold.md)
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
+- [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](../homology-cohomology/part-01/cohomology-compact-supports.md)
+- [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
+- [Directed sets, directed systems and direct limits of abelian groups](../homology-cohomology/part-01/direct-limit-abelian-groups.md)
 
 ## Proof depends on
 
 - [Original Grp Cat five Lemma](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
 - [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
+- [Mayer–Vietoris diagram for Poincaré duality with compact supports over a union of two open sets](mayer-vietoris-duality-diagram.md)
+- [The direct limit of singular homology over a directed family of subspaces containing all compact sets](../homology-cohomology/part-01/singular-homology-directed-union.md)
+- [Excision in relative singular homology](../homology-cohomology/excision.md)
 
 ## Sources
 

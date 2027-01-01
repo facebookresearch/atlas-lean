@@ -1,7 +1,7 @@
 # Coverability is decidable for well-structured transition systems
 
-Let $(S, \to, \le)$ be a [well-structured transition system](well-structured-transition-systems.md). It has *effective pred-basis* if an
-algorithm maps each state $s$ to $\mathrm{pb}(s)$, a finite basis of the upward closure ${\uparrow}\mathrm{Pred}({\uparrow}s)$; this requires no strong
+Let $(S, \to, \le)$ be a [well-structured transition system](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/wsts.md). It has *effective pred-basis* if an
+algorithm maps each state $s$ to $\mathrm{pb}(s)$, a finite [basis](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/README.md#notation) of the upward closure ${\uparrow}\mathrm{Pred}({\uparrow}s)$; this requires no strong
 compatibility, because $\mathrm{pb}$ describes the upward closure of the one-step predecessors rather than the predecessors themselves.
 
 - Every upward-closed set has a finite basis, and every increasing sequence $I_0 \subseteq I_1 \subseteq \cdots$ of upward-closed sets is
@@ -15,11 +15,13 @@ basis of any upward-closed $I$, and the covering problem is decidable: $t$ can b
 
 ## Depends on
 
-- [Well-structured transition systems](well-structured-transition-systems.md)
+- [Well-structured transition systems](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/wsts.md)
+- [Covering](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/can-cover.md)
 
 ## Proof depends on
 
-- [Well-structured transition systems](well-structured-transition-systems.md)
+- [Well-structured transition systems](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/wsts.md)
+- [Covering](../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/can-cover.md)
 
 ## Sources
 

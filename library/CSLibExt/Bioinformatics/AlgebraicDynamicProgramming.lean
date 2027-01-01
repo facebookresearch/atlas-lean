@@ -689,10 +689,16 @@ private theorem interleave_termWords {items : List (Item G.V A)} {ys ws : List (
         simp only [termWords] at h
         simp [Item.slot, interleave, ntCalls, ih h]
 
+-- If `termWords` succeeds, there is one piece per item. The input length splits between
+-- terminals and nonterminals, with a positive terminal share if a terminal rejects the empty word.
 private theorem length_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
-    (h : G.termWords items ys = some ws) : ys.length = items.length := by
+    (h : G.termWords items ys = some ws) :
+    ys.length = items.length ∧
+      ys.flatten.length = ws.flatten.length +
+        ((G.ntCalls Prod.mk items ys).map Prod.snd).flatten.length ∧
+      ((∃ acc, Item.term acc ∈ items ∧ acc [] = false) → 0 < ws.flatten.length) := by
   induction items generalizing ys ws with
-  | nil => cases ys <;> simp_all [termWords]
+  | nil => cases ys <;> simp_all [termWords, ntCalls]
   | cons i items ih =>
     cases ys with
     | nil => cases i <;> simp [termWords] at h
@@ -702,11 +708,23 @@ private theorem length_termWords {items : List (Item G.V A)} {ys ws : List (List
         by_cases hy : acc y = true
         · simp only [termWords, hy, ↓reduceIte] at h
           obtain ⟨ws', h', rfl⟩ := Option.map_eq_some_iff.mp h
-          simp [ih h']
+          obtain ⟨hlen, hsum, hpos⟩ := ih h'
+          simp only [List.length_cons, hlen, ntCalls, List.flatten_cons, List.length_append,
+            hsum, Nat.add_assoc, true_and]
+          rintro ⟨a, ha, ha0⟩
+          rcases List.mem_cons.mp ha with he | ha
+          · cases he
+            refine Nat.add_pos_left (List.length_pos_iff.mpr ?_) _
+            rintro rfl
+            simp [ha0] at hy
+          · exact (hpos ⟨a, ha, ha0⟩).trans_le (Nat.le_add_left ..)
         · simp [termWords, hy] at h
       | nt v =>
         simp only [termWords] at h
-        simp [ih h]
+        obtain ⟨hlen, hsum, hpos⟩ := ih h
+        simp only [List.length_cons, hlen, ntCalls, List.map_cons, List.flatten_cons,
+          List.length_append, hsum, List.mem_cons, reduceCtorEq, false_or, true_and]
+        exact ⟨Nat.add_left_comm .., hpos⟩
 
 private theorem derivesArgs_of {items : List (Item G.V A)} {ys ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : G.termWords items ys = some ws)
@@ -792,110 +810,6 @@ theorem derives_of_mem_candidates {n : ℕ} {v : G.V} {u : List A} {t : Tree S.S
       · rw [Tree.yield_node, hpieces]
         exact (mem_cuts.mp hys).2
 
-private theorem length_lt_of_productive {items : List (Item G.V A)} {ys ws : List (List A)}
-    (h : G.termWords items ys = some ws)
-    (hp : ∃ acc, Item.term acc ∈ items ∧ acc [] = false) :
-    ∀ q ∈ G.ntCalls Prod.mk items ys, q.2.length < ys.flatten.length := by
-  induction items generalizing ys ws with
-  | nil => simp at hp
-  | cons i items ih =>
-    cases ys with
-    | nil => cases i <;> simp [termWords] at h
-    | cons y ys =>
-      have hle : ∀ {its : List (Item G.V A)} {zs : List (List A)},
-          ∀ q ∈ G.ntCalls Prod.mk its zs, q.2.length ≤ zs.flatten.length := by
-        intro its zs
-        induction its generalizing zs with
-        | nil => simp [ntCalls]
-        | cons j its ihj =>
-          cases zs with
-          | nil => cases j <;> simp [ntCalls]
-          | cons z zs =>
-            cases j with
-            | term _ =>
-              intro q hq
-              have := ihj q (by simpa [ntCalls] using hq)
-              simp only [List.flatten_cons, List.length_append]
-              omega
-            | nt w =>
-              intro q hq
-              simp only [ntCalls, List.mem_cons] at hq
-              rcases hq with rfl | hq
-              · simp
-              · have := ihj q hq
-                simp only [List.flatten_cons, List.length_append]
-                omega
-      have hne : ∀ {its : List (Item G.V A)} {zs ws' : List (List A)},
-          G.termWords its zs = some ws' → (∃ acc, Item.term acc ∈ its ∧ acc [] = false) →
-            zs.flatten ≠ [] := by
-        intro its zs ws' hw hacc
-        induction its generalizing zs ws' with
-        | nil => simp at hacc
-        | cons j its ihj =>
-          cases zs with
-          | nil => cases j <;> simp [termWords] at hw
-          | cons z zs =>
-            cases j with
-            | term acc' =>
-              by_cases hz : acc' z = true
-              · simp only [termWords, hz, ↓reduceIte] at hw
-                obtain ⟨ws'', hw', rfl⟩ := Option.map_eq_some_iff.mp hw
-                obtain ⟨acc, hmem, hacc⟩ := hacc
-                rcases List.mem_cons.mp hmem with he | hmem
-                · cases he
-                  intro hnil
-                  simp only [List.flatten_cons, List.append_eq_nil_iff] at hnil
-                  rw [hnil.1] at hz
-                  simp_all
-                · intro hnil
-                  simp only [List.flatten_cons, List.append_eq_nil_iff] at hnil
-                  exact ihj hw' ⟨acc, hmem, hacc⟩ hnil.2
-              · simp [termWords, hz] at hw
-            | nt w =>
-              simp only [termWords] at hw
-              obtain ⟨acc, hmem, hacc⟩ := hacc
-              rcases List.mem_cons.mp hmem with he | hmem
-              · cases he
-              · intro hnil
-                simp only [List.flatten_cons, List.append_eq_nil_iff] at hnil
-                exact ihj hw ⟨acc, hmem, hacc⟩ hnil.2
-      cases i with
-      | term acc' =>
-        by_cases hy : acc' y = true
-        · simp only [termWords, hy, ↓reduceIte] at h
-          obtain ⟨ws', h', rfl⟩ := Option.map_eq_some_iff.mp h
-          intro q hq
-          simp only [ntCalls] at hq
-          obtain ⟨acc, hmem, hacc⟩ := hp
-          rcases List.mem_cons.mp hmem with he | hmem
-          · cases he
-            have hy0 : y ≠ [] := by
-              rintro rfl
-              simp_all
-            have := hle q hq
-            have : 0 < y.length := List.length_pos_iff.mpr hy0
-            simp only [List.flatten_cons, List.length_append]
-            omega
-          · have := ih h' ⟨acc, hmem, hacc⟩ q hq
-            simp only [List.flatten_cons, List.length_append]
-            omega
-        · simp [termWords, hy] at h
-      | nt w =>
-        simp only [termWords] at h
-        obtain ⟨acc, hmem, hacc⟩ := hp
-        rcases List.mem_cons.mp hmem with he | hmem
-        · cases he
-        · intro q hq
-          simp only [ntCalls, List.mem_cons] at hq
-          have hpos : 0 < ys.flatten.length :=
-            List.length_pos_iff.mpr (hne h ⟨acc, hmem, hacc⟩)
-          rcases hq with rfl | hq
-          · simp only [List.flatten_cons, List.length_append]
-            omega
-          · have := ih h ⟨acc, hmem, hacc⟩ q hq
-            simp only [List.flatten_cons, List.length_append]
-            omega
-
 private theorem forall₂_imp_mem₂ {α : Type*} {β : Type*} {R R' : α → β → Prop}
     {l₁ : List α} {l₂ : List β} (h : List.Forall₂ R l₁ l₂)
     (H : ∀ a b, a ∈ l₁ → b ∈ l₂ → R a b → R' a b) : List.Forall₂ R' l₁ l₂ := by
@@ -922,10 +836,11 @@ theorem productive_of_consuming (hG : G.Consuming) : G.Productive := by
   | node _ p hp _ _ hargs hguard =>
     obtain ⟨h1, h2⟩ := G.of_derivesArgs hargs
     obtain ⟨q, hq, htq⟩ := exists_of_forall₂ h2 ht
-    obtain ⟨acc, hacc, hacc0⟩ := hG v p hp ⟨q.1, G.mem_items_of_mem_ntCalls hq⟩
-    have := G.length_lt_of_productive h1 ⟨acc, hacc, hacc0⟩ q hq
-    rw [Tree.yield_node, ← p.sorts, htq.2]
-    exact this
+    obtain ⟨-, hsum, hpos⟩ := G.length_termWords h1
+    have hw := hpos (hG v p hp ⟨q.1, G.mem_items_of_mem_ntCalls hq⟩)
+    have hsub := List.sublist_flatten_of_mem (List.mem_map_of_mem (f := Prod.snd) hq)
+    rw [Tree.yield_node, ← p.sorts, htq.2, hsum]
+    exact hsub.length_le.trans_lt (Nat.lt_add_of_pos_left hw)
 
 -- Every candidate at depth `n` has height at most `n`.
 theorem height_le_of_mem_candidates {n : ℕ} {v : G.V} {u : List A} {t : Tree S.Sym A}
@@ -966,7 +881,7 @@ theorem mem_candidates_of_derives {n : ℕ} {v : G.V} {t : Tree S.Sym A}
       simp only [candidates, List.mem_flatMap]
       refine ⟨p, hp, ys, ?_, ?_⟩
       · rw [mem_cuts, Tree.yield_node, ← hys]
-        exact ⟨G.length_termWords h1, rfl⟩
+        exact ⟨(G.length_termWords h1).1, rfl⟩
       · simp only [hguard, ↓reduceIte]
         rw [matchArgs_eq, h1]
         simp only [Option.map_some, Option.getD_some, List.map_map, List.mem_map,
@@ -1290,45 +1205,7 @@ private theorem forall₂_mem_of_max? {Ans : Type w} [LinearOrder Ans] {ms : Lis
 
 private theorem max?_append_eq {Ans : Type w} [LinearOrder Ans] (z z' : List Ans) :
     (z ++ z').max? = (z.max?.toList ++ z'.max?.toList).max? := by
-  cases hz : z.max? with
-  | none =>
-    rw [List.max?_eq_none_iff] at hz
-    subst hz
-    cases hz' : z'.max? with
-    | none => simpa using hz'
-    | some m' => simpa [List.max?_singleton] using hz'
-  | some m =>
-    cases hz' : z'.max? with
-    | none =>
-      rw [List.max?_eq_none_iff] at hz'
-      subst hz'
-      simpa [List.max?_singleton] using hz
-    | some m' =>
-      have e : ([m] ++ [m']).max? = some (max m m') := by
-        rw [List.max?_eq_some_iff]
-        refine ⟨?_, ?_⟩
-        · rcases le_total m m' with h | h
-          · simp [max_eq_right h]
-          · simp [max_eq_left h]
-        · intro b hb
-          simp only [List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
-            or_false] at hb
-          rcases hb with rfl | rfl
-          · exact le_max_left _ _
-          · exact le_max_right _ _
-      simp only [Option.toList_some]
-      rw [e, List.max?_eq_some_iff]
-      obtain ⟨hm1, hm2⟩ := List.max?_eq_some_iff.mp hz
-      obtain ⟨hm1', hm2'⟩ := List.max?_eq_some_iff.mp hz'
-      refine ⟨?_, fun b hb => ?_⟩
-      · rcases le_total m m' with h | h
-        · rw [max_eq_right h]
-          exact List.mem_append_right _ hm1'
-        · rw [max_eq_left h]
-          exact List.mem_append_left _ hm1
-      · rcases List.mem_append.mp hb with hb | hb
-        · exact le_trans (hm2 b hb) (le_max_left _ _)
-        · exact le_trans (hm2' b hb) (le_max_right _ _)
+  cases z <;> cases z' <;> simp [-List.max?_cons, List.max?_cons', List.foldl_assoc]
 
 /-- **Maximization algebras with monotone functions satisfy Bellman's principle.** Let the answers
 form a linear order and the objective return the maximum: `h [] = []` and `h z = [max z]` for

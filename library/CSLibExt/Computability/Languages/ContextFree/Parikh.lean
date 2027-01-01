@@ -103,15 +103,6 @@ theorem parikhImage_empty [DecidableEq T] :
   obtain ⟨x, hx, -⟩ := h
   exact Language.notMem_zero x hx
 
-/-- The Parikh image of a singleton language is the singleton of the
-Parikh vector.
-Source: Parikh, "On context-free languages", Journal of the ACM 13
-(1966), 570-581. -/
-theorem parikhImage_singleton [DecidableEq T] (w : List T) :
-    parikhImage ({w} : Language T) = {parikhVector w} := by
-  change (fun w => parikhVector w) '' ({w} : Set (List T)) = {parikhVector w}
-  exact Set.image_singleton
-
 /-- The linear combination of a list of period vectors with a
 coefficient list `c`: pair the two lists position by position and
 sum the scaled periods, and reject mismatched lengths by

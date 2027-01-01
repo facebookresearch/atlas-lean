@@ -38,7 +38,9 @@ module
 
 public import MathlibExt.Geometry.LiouvilleArnold
 
+import MathlibExt.Analysis.ODE.BoundedFlow
 import MathlibExt.Analysis.ODE.SmoothDependence
+import MathlibExt.LinearAlgebra.Dual.EvaluationMaps
 
 /-!
 # Liouville–Arnold theorem
@@ -190,66 +192,6 @@ private lemma autonomous_unique {V : E n → E n} (hV : LocallyLipschitz V)
   exact ⟨L, S, fun _ _ ↦ hL, fun t ht ↦
     ⟨Or.inl ⟨t, Ioo_subset_Icc_self ht, rfl⟩, Or.inr ⟨t, Ioo_subset_Icc_self ht, rfl⟩⟩⟩
 
-private lemma bounded_field_solution {V : E n → E n} (hV : LocallyLipschitz V)
-    {B : ℝ} (hB : ∀ x, ‖V x‖ ≤ B) (x : E n) :
-    ∃ f : ℝ → E n, f 0 = x ∧ ∀ t, HasDerivAt f (V (f t)) t := by
-  -- Solve on growing symmetric intervals and use uniqueness on their overlaps.
-  let C : NNReal := ⟨B, (norm_nonneg _).trans (hB x)⟩
-  let I (r : NNReal) := Icc (-(r : ℝ) - 1) ((r : ℝ) + 1)
-  let J (r : NNReal) := Ioo (-(r : ℝ) - 1) ((r : ℝ) + 1)
-  have hJ (r : NNReal) (t : ℝ) : t ∈ J r ↔ |t| < (r : ℝ) + 1 := by
-    rw [abs_lt, neg_add']
-    rfl
-  have hJ0 (r : NNReal) : 0 ∈ J r := by
-    rw [hJ, abs_zero]
-    positivity
-  have hsol (r : NNReal) : ∃ f : ℝ → E n, f 0 = x ∧
-      ∀ t ∈ I r, HasDerivWithinAt f (V (f t)) (I r) t := by
-    let A := C * (r + 1)
-    obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-      (isCompact_closedBall x (A : ℝ)) hV.locallyLipschitzOn
-    let t₀ : I r := ⟨0, Ioo_subset_Icc_self (hJ0 r)⟩
-    have hPic : IsPicardLindelof (fun _ ↦ V) t₀ x A 0 C K := by
-      refine ⟨fun _ _ ↦ hK, fun _ _ ↦ continuousOn_const, fun _ _ y _ ↦ hB y, ?_⟩
-      change (C : ℝ) * max ((r : ℝ) + 1 - 0) (0 - (-(r : ℝ) - 1)) ≤ (A : ℝ) - 0
-      rw [show (0 : ℝ) - (-(r : ℝ) - 1) = (r : ℝ) + 1 by ring]
-      simp [A]
-    exact hPic.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
-  choose γ h0 hd using hsol
-  have hderiv (r : NNReal) (t : ℝ) (ht : t ∈ J r) :
-      HasDerivAt (γ r) (V (γ r t)) t :=
-    (hd r t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
-  have hagree (r q : NNReal) (t : ℝ) (hr : t ∈ J r) (hq : t ∈ J q) : γ r t = γ q t := by
-    let m := min r q
-    have hIr : I m ⊆ I r := Icc_subset_Icc (by dsimp [m]; gcongr; exact min_le_left _ _)
-      (by dsimp [m]; gcongr; exact min_le_left _ _)
-    have hIq : I m ⊆ I q := Icc_subset_Icc (by dsimp [m]; gcongr; exact min_le_right _ _)
-      (by dsimp [m]; gcongr; exact min_le_right _ _)
-    have hJr : J m ⊆ J r := Ioo_subset_Ioo (by dsimp [m]; gcongr; exact min_le_left _ _)
-      (by dsimp [m]; gcongr; exact min_le_left _ _)
-    have hJq : J m ⊆ J q := Ioo_subset_Ioo (by dsimp [m]; gcongr; exact min_le_right _ _)
-      (by dsimp [m]; gcongr; exact min_le_right _ _)
-    let D := γ r '' I m ∪ γ q '' I m
-    have hc : IsCompact D :=
-      (isCompact_Icc.image_of_continuousOn ((HasDerivWithinAt.continuousOn (hd r)).mono hIr)).union
-        (isCompact_Icc.image_of_continuousOn ((HasDerivWithinAt.continuousOn (hd q)).mono hIq))
-    obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hc hV.locallyLipschitzOn
-    have ht : t ∈ J m := by
-      rcases min_cases r q with ⟨hm, -⟩ | ⟨hm, -⟩
-      · simpa only [m, hm] using hr
-      · simpa only [m, hm] using hq
-    exact ODE_solution_unique_of_mem_Ioo (v := fun _ ↦ V) (s := fun _ ↦ D)
-      (fun _ _ ↦ hK) (hJ0 m)
-      (fun u hu ↦ ⟨hderiv r u (hJr hu), Or.inl ⟨u, Ioo_subset_Icc_self hu, rfl⟩⟩)
-      (fun u hu ↦ ⟨hderiv q u (hJq hu), Or.inr ⟨u, Ioo_subset_Icc_self hu, rfl⟩⟩)
-      ((h0 r).trans (h0 q).symm) ht
-  let R (t : ℝ) : NNReal := ⟨|t|, abs_nonneg _⟩
-  have hR (t : ℝ) : t ∈ J (R t) := (hJ _ _).mpr (lt_add_one _)
-  refine ⟨fun t ↦ γ (R t) t, h0 _, fun t ↦ ?_⟩
-  refine (hderiv (R t) t (hR t)).congr_of_eventuallyEq ?_
-  filter_upwards [isOpen_Ioo.mem_nhds (hR t)] with u hu
-  exact hagree (R u) (R t) u (hR u) hu
-
 private lemma curve_preserves_level {F : Fin n → E n → ℝ} {c : Fin n → ℝ}
     {W : Set (E n)} (hW : IsOpen W) (hsub : levelSet F c ⊆ W)
     (hclosed : IsClosed (levelSet F c)) {V : E n → E n}
@@ -317,13 +259,9 @@ private lemma integrable_action {S : Set (E n)}
       (∀ x, HasFDerivAt (fun a ↦ (act a x : E n)) (X x) 0) := by
   obtain ⟨C, hC⟩ := hB
   have hV (a : Fin n → ℝ) : ContDiff ℝ 1 (fun x ↦ X x a) := hX.clm_apply contDiff_const
-  have hflow (a : Fin n → ℝ) (y : E n) := bounded_field_solution (hV a).locallyLipschitz
-    (B := C * ‖a‖)
-    (fun x ↦ ((X x).le_opNorm a).trans (mul_le_mul_of_nonneg_right (hC x) (norm_nonneg a))) y
-  choose γ hγ0 hγd using hflow
-  let φ (a : Fin n → ℝ) (t : ℝ) (x : E n) := γ a x t
-  have hφ0 (a x) : φ a 0 x = x := hγ0 a x
-  have hφd (a x t) : HasDerivAt (fun s ↦ φ a s x) (X (φ a t x) a) t := hγd a x t
+  choose φ hφ0 hφd _ using fun a : Fin n → ℝ ↦
+    ODE.exists_global_flow_of_bounded (hV a).locallyLipschitz (B := C * ‖a‖)
+      fun x ↦ ((X x).le_opNorm a).trans (mul_le_mul_of_nonneg_right (hC x) (norm_nonneg a))
   have hφS (a) (x : S) (t) : φ a t x ∈ S :=
     hinv a _ (hφd a x) (by simp [hφ0]) t
   let act (a : Fin n → ℝ) (x : S) : S := ⟨φ a 1 x, hφS a x 1⟩
@@ -388,25 +326,6 @@ private lemma integrable_action {S : Set (E n)}
   rw [hφ0] at he'
   simpa only [one_smul] using he'.unique he
 
-private lemma stack_surjective (d : Fin n → E n →L[ℝ] ℝ) (hd : LinearIndependent ℝ d) :
-    Surjective (ContinuousLinearMap.pi d) := by
-  classical
-  let D := (ContinuousLinearMap.pi d).toLinearMap
-  change Surjective D
-  apply LinearMap.dualMap_injective_iff.mp
-  apply (injective_iff_map_eq_zero _).mpr
-  intro l hl
-  let b := Pi.basisFun ℝ (Fin n)
-  have hsum : ∑ i, l (b i) • d i = 0 := by
-    ext v
-    have hrepr := b.sum_repr (D v)
-    have he := congrArg l hrepr
-    have hz : l (D v) = 0 := DFunLike.congr_fun hl v
-    rw [hz] at he
-    simpa [b, D, smul_eq_mul, mul_comm] using he
-  have hz := Fintype.linearIndependent_iff.mp hd (fun i ↦ l (b i)) hsum
-  exact b.ext fun i ↦ hz i
-
 private lemma level_orbit_chart {F : Fin n → E n → ℝ} {c : Fin n → ℝ} {x : levelSet F c}
     (φ : (Fin n → ℝ) → levelSet F c) (hφ0 : φ 0 = x)
     (hφ : ContDiff ℝ 1 (fun a ↦ (φ a : E n)))
@@ -423,7 +342,9 @@ private lemma level_orbit_chart {F : Fin n → E n → ℝ} {c : Fin n → ℝ} 
   have hR (a) : R (X a) = a := DFunLike.congr_fun hR₀ a
   let d := fun i ↦ fderiv ℝ (F i) x
   let D := ContinuousLinearMap.pi d
-  have hsurj : Surjective D := stack_surjective d hli
+  have hsurj : Surjective D := (Module.linearIndependent_iff_surjective_pi _).mp <|
+    hli.map' (ContinuousLinearMap.coeLM ℝ)
+      (LinearMap.ker_eq_bot.mpr ContinuousLinearMap.coe_injective)
   have hrange : LinearMap.range X.toLinearMap = LinearMap.ker D.toLinearMap := by
     apply Submodule.eq_of_le_of_finrank_le
     · rintro _ ⟨a, rfl⟩

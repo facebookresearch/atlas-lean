@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/is-relatively-injective.md"}], "id": "af_528d9185f1d305cbe0322aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BanachGModule.IsRelativelyInjective"}}]}

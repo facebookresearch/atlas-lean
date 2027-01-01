@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.PairEncodingConverter
 /-!
 # Encoding converters for the Cook-Levin reduction
 
-Three small explicit `Turing.FinTM2` machines that translate between formal-math's canonical
+Three small explicit `Turing.FinTM2` machines that translate between the canonical
 `BitstringEncoding`s and the raw encodings the ported Cook-Levin construction works with:
 
 * `ToCanonical.computable`: the `w # y` form `Verifier.pairEncode (x, w)` to the canonical

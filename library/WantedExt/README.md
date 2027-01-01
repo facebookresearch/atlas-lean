@@ -1,51 +1,54 @@
 # WantedExt
 
-WantedExt holds target statements: established results awaiting Lean proofs, and open problems.
-It is separate from the proved libraries so wishlist declarations cannot enter them
-transitively.
-
-A `theorem_wanted` states its target; it neither proves nor assumes it. A `theorem_wanted`
-named `*_holds` or `*_refuted` names its target statement (for `*_refuted`, the negation of
-the named proposition), not that statement's status: the name does not say that the statement
-has been proved or refuted. Where a docstring states a status, it attributes it to a source and
-that source's date.
-
-Use `theorem_wanted` for propositions and `def_wanted` for missing data or
-constructions. Every module using either command must directly import
-`Batteries.Util.ProofWanted`. Do not use `sorry`, `sorryAx`, `admit`, custom
-axioms, or `native_decide` here. Reuse the proved models' definitions rather
-than duplicating them here.
+Target statements: established results awaiting Lean proofs, and open problems.
+They live apart so that no proved library can pick one up through an import.
 [Library roles](../../docs/contributing/code-style.md#library-roles) says what
 WantedExt may import, and what may import it.
 
-Proved results leave WantedExt. A pull request that proves a wanted statement,
-under any name, deletes the `theorem_wanted` and puts a theorem with the same
-full name, statement and docstring in the proving module, so its page stays
-linked. A module that no wanted statement needs is deleted, after what it
-proves moves to a proved library. `scripts/checks/check_wanted_modules.py`
-flags a WantedExt module that declares nothing, and a `theorem_wanted` whose
-full name is also a proved theorem.
+## Stating a target
+
+- `theorem_wanted` states a proposition, without proving or assuming it.
+  `def_wanted` stands for missing data or a missing construction.
+- A module that uses either must import `Batteries.Util.ProofWanted` directly.
+- Reuse the proved models' definitions rather than copying them here.
+- Don't use `sorry`, `sorryAx`, `admit`, custom axioms or `native_decide`.
+- A name ending in `_holds` or `_refuted` gives the target, not its status: a
+  `*_refuted` target is the negation of the named proposition, and neither ending
+  says that anything has been proved or refuted. A docstring that gives a status
+  attributes it to a source and that source's date.
+
+## Retiring a proved target
+
+When you prove a `theorem_wanted`, retire it in the same pull request, even if your proof
+has a different name:
+
+1. Delete the `theorem_wanted`.
+2. In the module that proves it, put a theorem with the target's full name, statement and
+   docstring, so that its graph page stays linked. If your proof has another name, use it
+   to prove this theorem.
+3. Delete each `WantedExt` module that no remaining target needs, after moving what it
+   proves to a proved library.
+
+`scripts/checks/check_wanted_modules.py` flags modules that declare nothing or
+that no target needs, and targets already proved under the same full name.
 
 ## Splitting an NP-completeness proof
 
-For a decision language `X`, `Cslib.Complexity.NPHard X` means that **every** language
-in NP has a polynomial-time many-one reduction **to** `X`; it does not require `X ∈ NP`.
-`Cslib.Complexity.NPComplete X` requires both. For a fixed language, record these two
-proof obligations separately:
+These names are in `Cslib.Complexity`. `NPHard X` says that every language in NP
+has a polynomial-time many-one reduction *to* `X`, not that `X` is in NP;
+`NPComplete X` needs both. For a fixed language `X`, state two targets:
 
-1. `X ∈ Cslib.Complexity.NP`: give a polynomially bounded certificate and a verifier
-   that runs in polynomial time on the actual encoding.
-2. `Cslib.Complexity.PolyManyOneRed S X`, for a named, already proved NP-complete
-   language `S`. Preserve the answer on every input, including malformed encodings.
+1. `X ∈ NP`: a polynomially bounded certificate, and a verifier that runs in
+   polynomial time on the actual encoding.
+2. `PolyManyOneRed S X`, from a named language `S` already proved NP-complete. It
+   must preserve the answer on every input, malformed encodings included. For
+   CONNECTED DOMINATING SET, reduce from VERTEX COVER, not to it.
 
-Use `Cslib.Complexity.NPHard.of_polyManyOneRed` to transfer the source's hardness and
-`Cslib.Complexity.NPComplete.mk` to combine it with membership. The graph keeps the
-original NP-completeness article and records both leaves as proof prerequisites. Do
-not add a third ready `theorem_wanted` for the combined result. For example, the
-reduction for CONNECTED DOMINATING SET runs from VERTEX COVER to CONNECTED DOMINATING
-SET, not the other way around.
+`NPHard.of_polyManyOneRed` and `NPComplete.mk` then combine them. Don't add a third
+ready `theorem_wanted` for the combined result: the graph keeps the original
+NP-completeness page, with both targets as proof prerequisites.
 
-When the statement asserts that *some fixed grammar* has an NP-complete membership
-language, both obligations must use that same grammar. Construct the grammar together
-with its reduction, then show that its language belongs to NP; two independent
-existence claims about possibly different grammars do not suffice.
+If the claim is that *some fixed grammar* has an NP-complete membership language,
+both targets must be about the same grammar. Construct it with its reduction, then
+show that its language is in NP: two separate existence claims could be about
+different grammars.

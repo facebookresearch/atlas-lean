@@ -11,10 +11,11 @@ Let $L$ be action-friendly. For every formula $F$ of its action model extension 
 ## Proof depends on
 
 - [Reduction axioms for epistemic action logic](reduction-axioms.md)
+- [Simultaneous congruence at disjoint action formula positions](simultaneous-congruence-at-disjoint-action-formula-positions.md) — admissible replacement in the scope of a fixed action modality.
 
 ## Expansion
 
-State the proof prerequisites for eliminating all action modalities in this presentation: admissible replacement in an action's scope, and a well-founded reduction that covers the falsity and implication primitives as well as atoms, knowledge, and nested actions (including the preconditions of every event). The local axioms alone are not an induction argument; the proof must justify the recursive calls and how it transports the equivalences through the constructors without adding a rule to the calculus.
+A well-founded reduction is still needed for atoms, falsity, implication, individual knowledge and nested action modalities, including the preconditions of every event.
 
 ## Sources
 

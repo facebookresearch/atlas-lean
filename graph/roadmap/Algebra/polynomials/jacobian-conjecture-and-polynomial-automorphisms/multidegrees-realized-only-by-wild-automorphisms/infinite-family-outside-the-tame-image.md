@@ -35,10 +35,14 @@ In particular, infinitely many distinct ordered triples occur for polynomial aut
 
 - Lemma 7 computes the ordered degrees of the iterates of $T\circ N$, where $N$ is Nagata's polynomial automorphism and $T(x,y,z)=(z,y,x)$, giving the family in the automorphism image.
 - Theorem 2 tests tame realizability for $3\le d_1<d_2\le d_3$ with $d_1,d_2$ odd and coprime by asking whether $d_3$ is a nonnegative integer combination of $d_1,d_2$; the last coordinate of the displayed family fails that test.
+- [Ordered multidegrees of iterates of the Nagata composite](nagata-composite-iterate-multidegrees.md)
+- [Tame multidegrees with two odd coprime initial degrees](tame-multidegrees-odd-coprime-initial-degrees.md)
+- [Nonnegative combination obstruction for the degree family](degree-family-nonnegative-combination-obstruction.md)
 
 ## Expansion
 
-Formalize the inclusion displayed at the end of the proof of Karaś–Zygadło, Theorem 1, using the ordered coordinate multidegree.
+
+The quadratic invariant supports the ordered degree calculation for the iterates, and the arithmetic obstruction supplies the nonmembership test in the tame multidegree criterion. Develop the polynomial automorphism and tame-subgroup definitions, the degree induction, and the reduction argument proving necessity in the criterion.
 
 ## Related
 

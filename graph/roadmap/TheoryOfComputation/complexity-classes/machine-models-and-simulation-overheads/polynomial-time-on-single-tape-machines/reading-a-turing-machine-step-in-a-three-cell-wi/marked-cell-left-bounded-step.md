@@ -7,4 +7,4 @@ the unused part of the tape is needed; in particular this applies to blank-padde
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The half-line local update with the missing neighbour treated as blank is proved correct here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The half-line local update with the missing neighbour treated as blank is proved correct here.

@@ -126,6 +126,22 @@ lemma branchVoltage_eq_tail_sub_head {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ## C. Branch reversal -/
 
+/-- For finite node and branch types with decidable equality, swapping the tail and head of
+branch `e₀` negates column `e₀` of the electrical incidence matrix and leaves every other column
+unchanged. -/
+private lemma electricalIncidence_reversedBranch_apply {V : Type*} [Fintype V] [DecidableEq V]
+    {E : Type*} [Fintype E] [DecidableEq E] (tail head : E → V) (e₀ : E) (n : V) (e : E) :
+    electricalIncidence (Function.update tail e₀ (head e₀))
+        (Function.update head e₀ (tail e₀)) n e =
+      if e = e₀ then -electricalIncidence tail head n e else electricalIncidence tail head n e := by
+  split_ifs with he
+  · subst he
+    rw [electricalIncidence_apply, electricalIncidence_apply,
+      Function.update_self, Function.update_self]
+    ring
+  · rw [electricalIncidence_apply, electricalIncidence_apply,
+      Function.update_of_ne he, Function.update_of_ne he]
+
 /-- Reversing one branch together with its current preserves node current
 balance: the reversed incidence applied to the reversed current is the
 original nodal injection. -/
@@ -138,15 +154,7 @@ lemma mulVec_reversedBranch_eq {V : Type*} [Fintype V] [DecidableEq V] {E : Type
   simp only [Matrix.mulVec, dotProduct]
   apply Finset.sum_congr rfl
   intro e _
-  by_cases he : e = e₀
-  · subst he
-    simp only [Function.update_self]
-    rw [electricalIncidence_apply, electricalIncidence_apply,
-      Function.update_self, Function.update_self]
-    ring
-  · simp only [Function.update_of_ne he]
-    rw [electricalIncidence_apply, electricalIncidence_apply,
-      Function.update_of_ne he, Function.update_of_ne he]
+  by_cases he : e = e₀ <;> simp [electricalIncidence_reversedBranch_apply, he]
 
 /-- Reversing one branch negates its potential-defined voltage and leaves
 every other branch voltage unchanged. -/
@@ -157,20 +165,8 @@ lemma transpose_mulVec_reversedBranch_eq {V : Type*} [Fintype V] [DecidableEq V]
       Function.update ((electricalIncidence tail head).transpose *ᵥ phi) e₀
         (-((electricalIncidence tail head).transpose *ᵥ phi) e₀) := by
   funext e
-  by_cases he : e = e₀
-  · subst he
-    simp only [Function.update_self, Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [electricalIncidence_apply, electricalIncidence_apply,
-      Function.update_self, Function.update_self]
-    ring
-  · simp only [Function.update_of_ne he, Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [electricalIncidence_apply, electricalIncidence_apply,
-      Function.update_of_ne he, Function.update_of_ne he]
+  by_cases he : e = e₀ <;>
+    simp [Matrix.mulVec, dotProduct, electricalIncidence_reversedBranch_apply, he]
 
 /-- Reversing one branch together with its voltage and current preserves
 total branch power. -/

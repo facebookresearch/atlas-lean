@@ -502,20 +502,6 @@ private lemma grad_gravPotential (g : ℝ) (x : Space) :
     fderiv_eval_apply, smul_eq_mul]
   fin_cases i <;> simp [basis_apply]
 
-/-- The rotation field is divergence free. -/
-private lemma div_smul_rotVelocity (ρ Ω : ℝ) (x : Space) :
-    Space.div (fun x' => ρ • rotVelocity Ω x') x = 0 := by
-  have hd : Differentiable ℝ (fun x' => ρ • rotVelocity Ω x') :=
-    (rotVelocity_differentiable Ω).const_smul ρ
-  have h : ∀ i, ∂[i] (fun x' => ρ • rotVelocity Ω x') x = ρ • rotVelocity Ω (basis i) := by
-    intro i
-    change fderiv ℝ (ρ • rotVelocity Ω) x (basis i) = _
-    rw [fderiv_const_smul ((rotVelocity_differentiable Ω) x), _root_.smul_apply,
-      ← Space.deriv_eq, deriv_rotVelocity]
-  unfold Space.div
-  simp only [deriv_euclid hd, h, Fin.sum_univ_three]
-  simp [rotVelocity, basis_apply]
-
 /-- The rotating fixture satisfies Physlib's Euler equations with the balancing pressure. -/
 lemma rotFlow_euler (ρ Ω g : ℝ) :
     Euler 3 (rotFlow ρ Ω g) (fun _ => rotPressure ρ Ω g) := by
@@ -525,7 +511,10 @@ lemma rotFlow_euler (ρ Ω g : ℝ) :
     intro t x _ _
     simp only [rotFlow]
     rw [Time.deriv_const, zero_add]
-    exact div_smul_rotVelocity ρ Ω x
+    have hd := rotVelocity_differentiable Ω
+    refine (congrFun (Space.div_smul _ ρ hd) x).trans ?_
+    simp only [Pi.smul_apply, Space.div, deriv_euclid hd, deriv_rotVelocity, Fin.sum_univ_three]
+    simp [rotVelocity, basis_apply]
   -- Check the convective form, which is equivalent for these differentiable fields.
   refine (euler_iff_convectiveEuler 3 (rotFlow ρ Ω g) (fun _ => rotPressure ρ Ω g)
     (fun _ _ => differentiableAt_const ρ)
@@ -707,21 +696,6 @@ private lemma div_couetteVelocity (Uwall H : ℝ) (x : Space) :
     Fin.sum_univ_three, couetteVelocity_basis]
   simp
 
-/-- The plane Couette mass flux `ρ u` is divergence free. -/
-private lemma div_smul_couetteVelocity (ρ Uwall H : ℝ) (x : Space) :
-    (∇ ⬝ fun x' => ρ • couetteVelocity Uwall H x') x = 0 := by
-  have hd : Differentiable ℝ (fun x' => ρ • couetteVelocity Uwall H x') :=
-    (couetteVelocity_differentiable Uwall H).const_smul ρ
-  have h : ∀ i, ∂[i] (fun x' => ρ • couetteVelocity Uwall H x') x =
-      ρ • couetteVelocity Uwall H (basis i) := by
-    intro i
-    change fderiv ℝ (ρ • couetteVelocity Uwall H) x (basis i) = _
-    rw [fderiv_const_smul ((couetteVelocity_differentiable Uwall H) x), _root_.smul_apply,
-      ← Space.deriv_eq, deriv_couetteVelocity]
-  unfold Space.div
-  simp only [deriv_euclid hd, h, Fin.sum_univ_three]
-  simp [couetteVelocity_basis]
-
 /-- The velocity gradient of plane Couette flow has the single nonzero entry
 `∂₁ u₀ = Uwall / H`. -/
 private lemma velocityGradient_couette (ρ Uwall H : ℝ) (t : Time) (x : Space) (i j : Fin 3) :
@@ -757,7 +731,8 @@ lemma couetteFlow_smoothContinuityEquation (ρ μ lam p₀ Uwall H : ℝ) :
     fun t => (couetteVelocity_differentiable Uwall H).const_smul ρ, fun t x => ?_⟩
   simp only [FluidFlow.continuityResidual, couetteFlow, couetteFluid]
   rw [Time.deriv_const, zero_add]
-  exact div_smul_couetteVelocity ρ Uwall H x
+  refine (congrFun (Space.div_smul _ ρ (couetteVelocity_differentiable Uwall H)) x).trans ?_
+  simp [div_couetteVelocity]
 
 /-- Plane Couette flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/
@@ -913,21 +888,6 @@ private lemma div_planePoiseuilleVelocity (G μ H : ℝ) (x : Space) :
   unfold Space.div
   simp [Fin.sum_univ_three, deriv_planePoiseuilleVelocity]
 
-private lemma div_smul_planePoiseuilleVelocity (ρ G μ H : ℝ) (x : Space) :
-    (∇ ⬝ fun x' => ρ • planePoiseuilleVelocity G μ H x') x = 0 := by
-  have hd : Differentiable ℝ (fun x' => ρ • planePoiseuilleVelocity G μ H x') :=
-    (planePoiseuilleVelocity_differentiable G μ H).const_smul ρ
-  have h : ∀ i, ∂[i] (fun x' => ρ • planePoiseuilleVelocity G μ H x') x =
-      ρ • ∂[i] (planePoiseuilleVelocity G μ H) x := by
-    intro i
-    change fderiv ℝ (ρ • planePoiseuilleVelocity G μ H) x (basis i) = _
-    rw [fderiv_const_smul ((planePoiseuilleVelocity_differentiable G μ H) x), _root_.smul_apply,
-      ← Space.deriv_eq]
-  unfold Space.div
-  simp only [deriv_euclid hd, h, Fin.sum_univ_three]
-  simp [← deriv_euclid (planePoiseuilleVelocity_differentiable G μ H),
-    deriv_planePoiseuilleVelocity]
-
 private lemma velocityGradient_planePoiseuille (ρ G μ H : ℝ) (t : Time) (x : Space)
     (i j : Fin 3) :
     FluidFlow.velocityGradient 3 (planePoiseuilleFluid ρ G μ H) t x i j =
@@ -962,7 +922,8 @@ lemma planePoiseuilleFlow_smoothContinuityEquation (ρ μ lam p₀ G H : ℝ) :
     fun t => (planePoiseuilleVelocity_differentiable G μ H).const_smul ρ, fun t x => ?_⟩
   simp only [FluidFlow.continuityResidual, planePoiseuilleFlow, planePoiseuilleFluid]
   rw [Time.deriv_const, zero_add]
-  exact div_smul_planePoiseuilleVelocity ρ G μ H x
+  refine (congrFun (Space.div_smul _ ρ (planePoiseuilleVelocity_differentiable G μ H)) x).trans ?_
+  simp [div_planePoiseuilleVelocity]
 
 /-- Plane Poiseuille flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/
@@ -1190,21 +1151,6 @@ private lemma div_pipePoiseuilleVelocity (G μ R : ℝ) (x : Space) :
   unfold Space.div
   simp [Fin.sum_univ_three, deriv_pipePoiseuilleVelocity]
 
-private lemma div_smul_pipePoiseuilleVelocity (ρ G μ R : ℝ) (x : Space) :
-    (∇ ⬝ fun x' => ρ • pipePoiseuilleVelocity G μ R x') x = 0 := by
-  have hd : Differentiable ℝ (fun x' => ρ • pipePoiseuilleVelocity G μ R x') :=
-    (pipePoiseuilleVelocity_differentiable G μ R).const_smul ρ
-  have h : ∀ i, ∂[i] (fun x' => ρ • pipePoiseuilleVelocity G μ R x') x =
-      ρ • ∂[i] (pipePoiseuilleVelocity G μ R) x := by
-    intro i
-    change fderiv ℝ (ρ • pipePoiseuilleVelocity G μ R) x (basis i) = _
-    rw [fderiv_const_smul ((pipePoiseuilleVelocity_differentiable G μ R) x), _root_.smul_apply,
-      ← Space.deriv_eq]
-  unfold Space.div
-  simp only [deriv_euclid hd, h, Fin.sum_univ_three]
-  simp [← deriv_euclid (pipePoiseuilleVelocity_differentiable G μ R),
-    deriv_pipePoiseuilleVelocity]
-
 /-- The Newtonian stress of the Poiseuille velocity for any pressure field `q`. -/
 private lemma pipe_newtonianStress {μ : ℝ} (hμ : μ ≠ 0) (ρ lam G R : ℝ) (q : Space → ℝ)
     (t : Time) (x : Space) :
@@ -1257,7 +1203,8 @@ lemma pipePoiseuilleFlow_smoothContinuityEquation (ρ μ lam p₀ G R : ℝ) :
     fun t => (pipePoiseuilleVelocity_differentiable G μ R).const_smul ρ, fun t x => ?_⟩
   simp only [FluidFlow.continuityResidual, pipePoiseuilleFlow, pipePoiseuilleFluid]
   rw [Time.deriv_const, zero_add]
-  exact div_smul_pipePoiseuilleVelocity ρ G μ R x
+  refine (congrFun (Space.div_smul _ ρ (pipePoiseuilleVelocity_differentiable G μ R)) x).trans ?_
+  simp [div_pipePoiseuilleVelocity]
 
 /-- Cylindrical Poiseuille flow is smoothly incompressible: the velocity is differentiable and
 divergence free. -/

@@ -6,7 +6,7 @@ $$
 \frac{d z_{\alpha,i}}{dt} = z_{\alpha,i}\left[ b\,\frac{\beta z_{\alpha,i} + z_{\bar\alpha,i}}{z_{\alpha,i} + z_{\bar\alpha,i}} - d - c\,(z_{\alpha,i} + z_{\bar\alpha,i}) - p\,\frac{z_{\bar\alpha,i}}{z_{\alpha,i} + z_{\bar\alpha,i}} \right] + p\,\frac{z_{A,\bar i}\, z_{a,\bar i}}{z_{A,\bar i} + z_{a,\bar i}},
 $$
 
-where $b > 0$ is the birth rate between unlike mates, $\beta \ge 1$ the mating-preference factor (like mates are $\beta$ times more likely to produce viable offspring), $0 \le d < b$ the intrinsic death rate, $c > 0$ the competition intensity, and $p \ge 0$ the migration rate (an individual migrates at a rate proportional to the frequency of the other type in its patch). Coordinates are ordered $(z_{A,1}, z_{a,1}, z_{A,2}, z_{a,2})$. Set $\zeta = (\beta b - d)/c$.
+where $b > 0$ is the birth rate between unlike mates, $\beta \ge 1$ the mating-preference factor (like mates are $\beta$ times more likely to produce viable offspring), $0 \le d < b$ the intrinsic death rate, $c > 0$ the competition intensity, and $p > 0$ the migration rate (an individual migrates at a rate proportional to the frequency of the other type in its patch). Coordinates are ordered $(z_{A,1}, z_{a,1}, z_{A,2}, z_{a,2})$. Set $\zeta = (\beta b - d)/c$.
 
 **Theorem (equilibria).**
 

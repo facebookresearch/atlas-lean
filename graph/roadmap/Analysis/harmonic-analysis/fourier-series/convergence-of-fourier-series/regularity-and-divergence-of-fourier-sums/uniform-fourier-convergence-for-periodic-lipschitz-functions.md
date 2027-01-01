@@ -18,9 +18,13 @@ $$
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
+## Proof depends on
+
+- [Sine and cosine decomposition of the weighted Dirichlet kernel](weighted-dirichlet-kernel-decomposition.md)
+
 ## Expansion
 
-Supply a proof of the uniform convergence of the ordinary partial sums under the global Lipschitz bound stated in Kinnunen, §2.10, Remark 2.50(1), p. 35.
+Use the sine and cosine decomposition of the weighted Dirichlet kernel from Kinnunen, §2.10, proof of Theorem 2.49, pp. 34–35, to split the centered Fourier error into two oscillatory integrals. The remaining step for Remark 2.50(1) is to prove that these integrals tend to zero uniformly in the center $x\in[-\pi,\pi]$, using the Lipschitz bound and accounting for shifts across the endpoints of the period.
 
 ## Sources
 

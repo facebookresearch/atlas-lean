@@ -81,4 +81,13 @@ example : Tendsto (fun n : ℕ => (∏ ν ∈ Finset.Icc 1 n, (ν.factorial : �
   convert tendsto_prod_factorial_mul_div 1 (by decide) using 1
   norm_num
 
+-- The logarithmic Stirling remainder is eventually below one.
+example : ∀ᶠ n : ℕ in atTop, stirlingRemainder n < 1 :=
+  tendsto_stirlingRemainder_zero.eventually (gt_mem_nhds one_pos)
+
+-- At `k = 1`, the summed remainders minus `log n / 12` converge to `log F₁`.
+example : Tendsto (fun n : ℕ => (∑ ν ∈ Finset.Icc 1 n, stirlingRemainder ν) - Real.log n / 12)
+    atTop (𝓝 (Real.log (factorialProductConstant 1))) := by
+  simpa using tendsto_sum_stirlingRemainder_mul_sub_log_div 1 one_pos
+
 end MathlibExtTest.NumberTheory.BinomialProductAsymptoticsTendstoProdMultinomialDiv

@@ -1088,6 +1088,53 @@ theorem CursorMovementInRange.result {κ ν}
   simp only [CursorInRange, advance]
   constructor <;> omega
 
+private abbrev PhaseSafe {κ ν} (phase : TraceResult (SortSlice κ ν)) (size : Nat) : Prop :=
+  ∃ updated, phase.result = some updated ∧ phase.trace.allAccessesInBounds ∧
+    updated.entries.size = size
+
+private lemma PhaseSafe.bind {κ ν} {phase : TraceResult (SortSlice κ ν)} {size : Nat}
+    {next : SortSlice κ ν → TraceResult (SortSlice κ ν)} (hphase : PhaseSafe phase size)
+    (hnext : ∀ first, first.entries.size = size → PhaseSafe (next first) first.entries.size) :
+    PhaseSafe (phase.bind next) size := by
+  obtain ⟨first, hfirst, hbounds, hsize⟩ := hphase
+  obtain ⟨updated, hrest, hrestBounds, hrestSize⟩ := hnext first hsize
+  refine ⟨updated, (phase.bind_result_of_eq_some next first hfirst).trans hrest, ?_,
+    hrestSize.trans hsize⟩
+  rw [TraceResult.trace_bind, hfirst]
+  exact (AccessTrace.allAccessesInBounds_compose _ _).2 ⟨hbounds, hrestBounds⟩
+
+private lemma PhaseSafe.of_copyFrom {κ ν} {destination source : SortSlice κ ν} {dst src : Int}
+    {phase : TraceResult (SortSlice κ ν)} (hdst : IndexInBounds destination dst)
+    (hsrc : IndexInBounds source src) (herase : phase.erase = destination.copyFrom? source dst src)
+    (hbounds : phase.trace.allAccessesInBounds) : PhaseSafe phase destination.entries.size := by
+  obtain ⟨updated, hcopy⟩ := copyFrom_eq_some_of_bounds destination source dst src hdst hsrc
+  exact ⟨updated, herase.trans hcopy, hbounds,
+    copyFrom_entries_size_of_eq_some destination source updated dst src hcopy⟩
+
+private lemma copyKeysFromTraced_safe {κ ν} {destination source : SortSlice κ ν} {dst src : Int}
+    (hdst : IndexInBounds destination dst) (hsrc : IndexInBounds source src) :
+    PhaseSafe (copyKeysFromTraced? destination source dst src) destination.entries.size :=
+  PhaseSafe.of_copyFrom hdst hsrc (erase_copyKeysFromTraced ..)
+    (copyKeysFromTraced_allAccessesInBounds _ _ _ _ hdst hsrc)
+
+private lemma copyValuesFromTraced_safe {κ ν} {destination source : SortSlice κ ν} {dst src : Int}
+    (hdst : IndexInBounds destination dst) (hsrc : IndexInBounds source src) :
+    PhaseSafe (copyValuesFromTraced? destination source dst src) destination.entries.size :=
+  PhaseSafe.of_copyFrom hdst hsrc (erase_copyValuesFromTraced ..)
+    (copyValuesFromTraced_allAccessesInBounds _ _ _ _ hdst hsrc)
+
+private lemma PhaseSafe.withValues {κ ν} (valuesPresent : Bool)
+    {keys values : TraceResult (SortSlice κ ν)} {size : Nat}
+    (hkeys : PhaseSafe keys size) (hvalues : PhaseSafe values size) :
+    PhaseSafe (keys.bind fun keyResult =>
+      if valuesPresent then values else TraceResult.pure keyResult) size := by
+  apply PhaseSafe.bind hkeys
+  intro keyResult hsize
+  rw [hsize]
+  cases valuesPresent with
+  | false => exact ⟨keyResult, rfl, AccessTrace.allAccessesInBounds_empty, hsize⟩
+  | true => exact hvalues
+
 /-- The key phase of `memcpy` succeeds on exact valid ranges, records only
 in-bounds accesses, and preserves the destination extent. -/
 theorem memcpyKeysTraced_safe {κ ν} (count : Nat)
@@ -1102,32 +1149,10 @@ theorem memcpyKeysTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨destination, rfl, by simp [memcpyKeysTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstHead := hdst.head
-      have hsrcHead := hsrc.head
-      rcases copyFrom_eq_some_of_bounds destination source dst src hdstHead
-          hsrcHead with ⟨first, hcopy⟩
-      have hfirst :
-          (copyKeysFromTraced? destination source dst src).result = some first := by
-        change (copyKeysFromTraced? destination source dst src).erase = some first
-        rw [erase_copyKeysFromTraced]
-        exact hcopy
-      have hfirstSize : first.entries.size = destination.entries.size :=
-        copyFrom_entries_size_of_eq_some destination source first dst src hcopy
-      have hdstTail : RangeInBounds first (dst + 1) count :=
-        hdst.tail.of_size_eq hfirstSize
-      have hsrcTail : RangeInBounds source (src + 1) count := hsrc.tail
-      rcases ih first (dst + 1) (src + 1) hdstTail hsrcTail with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memcpyKeysTraced?, TraceResult.bind, hfirst] using hrest
-      · have htrace :
-            (memcpyKeysTraced? (count + 1) destination source dst src).trace =
-              (copyKeysFromTraced? destination source dst src).trace.compose
-                (memcpyKeysTraced? count first source (dst + 1) (src + 1)).trace := by
-          simp [memcpyKeysTraced?, TraceResult.trace_bind, hfirst]
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyKeysFromTraced_allAccessesInBounds destination source dst src
-          hdstHead hsrcHead, hrestBounds⟩
+      rw [memcpyKeysTraced?]
+      apply PhaseSafe.bind (copyKeysFromTraced_safe hdst.head hsrc.head)
+      intro first hsize
+      exact ih first _ _ (hdst.tail.of_size_eq hsize) hsrc.tail
 
 /-- The optional-values phase of `memcpy` has the same success, bounds, and
 extent facts as the key phase. -/
@@ -1143,32 +1168,10 @@ theorem memcpyValuesTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨destination, rfl, by simp [memcpyValuesTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstHead := hdst.head
-      have hsrcHead := hsrc.head
-      rcases copyFrom_eq_some_of_bounds destination source dst src hdstHead
-          hsrcHead with ⟨first, hcopy⟩
-      have hfirst :
-          (copyValuesFromTraced? destination source dst src).result = some first := by
-        change (copyValuesFromTraced? destination source dst src).erase = some first
-        rw [erase_copyValuesFromTraced]
-        exact hcopy
-      have hfirstSize : first.entries.size = destination.entries.size :=
-        copyFrom_entries_size_of_eq_some destination source first dst src hcopy
-      have hdstTail : RangeInBounds first (dst + 1) count :=
-        hdst.tail.of_size_eq hfirstSize
-      have hsrcTail : RangeInBounds source (src + 1) count := hsrc.tail
-      rcases ih first (dst + 1) (src + 1) hdstTail hsrcTail with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memcpyValuesTraced?, TraceResult.bind, hfirst] using hrest
-      · have htrace :
-            (memcpyValuesTraced? (count + 1) destination source dst src).trace =
-              (copyValuesFromTraced? destination source dst src).trace.compose
-                (memcpyValuesTraced? count first source (dst + 1) (src + 1)).trace := by
-          simp [memcpyValuesTraced?, TraceResult.trace_bind, hfirst]
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyValuesFromTraced_allAccessesInBounds destination source dst src
-          hdstHead hsrcHead, hrestBounds⟩
+      rw [memcpyValuesTraced?]
+      apply PhaseSafe.bind (copyValuesFromTraced_safe hdst.head hsrc.head)
+      intro first hsize
+      exact ih first _ _ (hdst.tail.of_size_eq hsize) hsrc.tail
 
 /-- Complete `memcpy` safety under its backing-domain condition and exact
 source and destination ranges. -/
@@ -1184,27 +1187,10 @@ theorem memcpyTraced_safe {κ ν}
           some updated ∧
         (memcpyTraced? valuesPresent count destination source dst src).trace.allAccessesInBounds ∧
         updated.entries.size = destination.entries.size := by
-  rcases memcpyKeysTraced_safe count destination source.store dst src hdst hsrc with
-    ⟨keyResult, hkeys, hkeysBounds, hkeysSize⟩
-  cases valuesPresent with
-  | false =>
-      refine ⟨keyResult, ?_, ?_, hkeysSize⟩
-      · simp [memcpyTraced?, hadmissible, TraceResult.bind, TraceResult.pure,
-          hkeys]
-      · simpa [memcpyTraced?, hadmissible, TraceResult.trace_bind, hkeys,
-          TraceResult.pure] using hkeysBounds
-  | true =>
-      rcases memcpyValuesTraced_safe count destination source.store dst src hdst hsrc with
-        ⟨valuesResult, hvalues, hvaluesBounds, hvaluesSize⟩
-      refine ⟨valuesResult, ?_, ?_, hvaluesSize⟩
-      · simpa [memcpyTraced?, hadmissible, TraceResult.bind, hkeys] using hvalues
-      · have htrace :
-            (memcpyTraced? true count destination source dst src).trace =
-              (memcpyKeysTraced? count destination source.store dst src).trace.compose
-                (memcpyValuesTraced? count destination source.store dst src).trace := by
-          simp [memcpyTraced?, hadmissible, TraceResult.trace_bind, hkeys]
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨hkeysBounds, hvaluesBounds⟩
+  rw [memcpyTraced?, ite_eq_left hadmissible]
+  exact PhaseSafe.withValues valuesPresent
+    (memcpyKeysTraced_safe count destination source.store dst src hdst hsrc)
+    (memcpyValuesTraced_safe count destination source.store dst src hdst hsrc)
 
 /-- Source-level bulk ordering: all key-array events precede the optional
 values-array phase, and that second phase is selected solely by the explicit
@@ -1254,33 +1240,10 @@ theorem memmoveForwardKeysTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨slice, rfl, by simp [memmoveForwardKeysTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstHead := hdst.head
-      have hsrcHead := hsrc.head
-      rcases copyFrom_eq_some_of_bounds slice slice dst src hdstHead hsrcHead with
-        ⟨first, hcopy⟩
-      have hfirst :
-          (copyKeysFromTraced? slice slice dst src).result = some first := by
-        change (copyKeysFromTraced? slice slice dst src).erase = some first
-        rw [erase_copyKeysFromTraced]
-        exact hcopy
-      have hfirstSize : first.entries.size = slice.entries.size :=
-        copyFrom_entries_size_of_eq_some slice slice first dst src hcopy
-      have hdstTail : RangeInBounds first (dst + 1) count :=
-        hdst.tail.of_size_eq hfirstSize
-      have hsrcTail : RangeInBounds first (src + 1) count :=
-        hsrc.tail.of_size_eq hfirstSize
-      rcases ih first (dst + 1) (src + 1) hdstTail hsrcTail with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memmoveForwardKeysTraced?, TraceResult.bind, hfirst] using hrest
-      · have htrace :
-            (memmoveForwardKeysTraced? (count + 1) slice dst src).trace =
-              (copyKeysFromTraced? slice slice dst src).trace.compose
-                (memmoveForwardKeysTraced? count first (dst + 1) (src + 1)).trace := by
-          simp [memmoveForwardKeysTraced?, TraceResult.trace_bind, hfirst]
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyKeysFromTraced_allAccessesInBounds slice slice dst src
-          hdstHead hsrcHead, hrestBounds⟩
+      rw [memmoveForwardKeysTraced?]
+      apply PhaseSafe.bind (copyKeysFromTraced_safe hdst.head hsrc.head)
+      intro first hsize
+      exact ih first _ _ (hdst.tail.of_size_eq hsize) (hsrc.tail.of_size_eq hsize)
 
 /-- Forward synchronized-values traversal is safe on the same ranges. -/
 theorem memmoveForwardValuesTraced_safe {κ ν} (count : Nat)
@@ -1295,33 +1258,10 @@ theorem memmoveForwardValuesTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨slice, rfl, by simp [memmoveForwardValuesTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstHead := hdst.head
-      have hsrcHead := hsrc.head
-      rcases copyFrom_eq_some_of_bounds slice slice dst src hdstHead hsrcHead with
-        ⟨first, hcopy⟩
-      have hfirst :
-          (copyValuesFromTraced? slice slice dst src).result = some first := by
-        change (copyValuesFromTraced? slice slice dst src).erase = some first
-        rw [erase_copyValuesFromTraced]
-        exact hcopy
-      have hfirstSize : first.entries.size = slice.entries.size :=
-        copyFrom_entries_size_of_eq_some slice slice first dst src hcopy
-      have hdstTail : RangeInBounds first (dst + 1) count :=
-        hdst.tail.of_size_eq hfirstSize
-      have hsrcTail : RangeInBounds first (src + 1) count :=
-        hsrc.tail.of_size_eq hfirstSize
-      rcases ih first (dst + 1) (src + 1) hdstTail hsrcTail with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memmoveForwardValuesTraced?, TraceResult.bind, hfirst] using hrest
-      · have htrace :
-            (memmoveForwardValuesTraced? (count + 1) slice dst src).trace =
-              (copyValuesFromTraced? slice slice dst src).trace.compose
-                (memmoveForwardValuesTraced? count first (dst + 1) (src + 1)).trace := by
-          simp [memmoveForwardValuesTraced?, TraceResult.trace_bind, hfirst]
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyValuesFromTraced_allAccessesInBounds slice slice dst src
-          hdstHead hsrcHead, hrestBounds⟩
+      rw [memmoveForwardValuesTraced?]
+      apply PhaseSafe.bind (copyValuesFromTraced_safe hdst.head hsrc.head)
+      intro first hsize
+      exact ih first _ _ (hdst.tail.of_size_eq hsize) (hsrc.tail.of_size_eq hsize)
 
 /-- Backward key traversal starts at the last cell of each range and remains
 safe while recursing toward the first. -/
@@ -1337,43 +1277,10 @@ theorem memmoveBackwardKeysTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨slice, rfl, by simp [memmoveBackwardKeysTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstLast := hdst.last
-      have hsrcLast := hsrc.last
-      rcases copyFrom_eq_some_of_bounds slice slice
-          (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast with
-        ⟨first, hcopy⟩
-      have hfirst :
-          (copyKeysFromTraced? slice slice (dst + Int.ofNat count)
-            (src + Int.ofNat count)).result = some first := by
-        change (copyKeysFromTraced? slice slice (dst + Int.ofNat count)
-          (src + Int.ofNat count)).erase = some first
-        rw [erase_copyKeysFromTraced]
-        exact hcopy
-      have hfirst' :
-          (copyKeysFromTraced? slice slice (dst + (count : Int))
-            (src + (count : Int))).result = some first := by
-        simpa using hfirst
-      have hfirstSize : first.entries.size = slice.entries.size :=
-        copyFrom_entries_size_of_eq_some slice slice first
-          (dst + Int.ofNat count) (src + Int.ofNat count) hcopy
-      have hdstPrefix : RangeInBounds first dst count :=
-        hdst.prefix.of_size_eq hfirstSize
-      have hsrcPrefix : RangeInBounds first src count :=
-        hsrc.prefix.of_size_eq hfirstSize
-      rcases ih first dst src hdstPrefix hsrcPrefix with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memmoveBackwardKeysTraced?, TraceResult.bind, hfirst'] using hrest
-      · have htrace :
-            (memmoveBackwardKeysTraced? (count + 1) slice dst src).trace =
-              (copyKeysFromTraced? slice slice (dst + Int.ofNat count)
-                (src + Int.ofNat count)).trace.compose
-                (memmoveBackwardKeysTraced? count first dst src).trace := by
-          simp [memmoveBackwardKeysTraced?, TraceResult.trace_bind, hfirst']
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyKeysFromTraced_allAccessesInBounds slice slice
-          (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast,
-          hrestBounds⟩
+      rw [memmoveBackwardKeysTraced?]
+      apply PhaseSafe.bind (copyKeysFromTraced_safe hdst.last hsrc.last)
+      intro first hsize
+      exact ih first dst src (hdst.prefix.of_size_eq hsize) (hsrc.prefix.of_size_eq hsize)
 
 /-- Backward synchronized-values traversal uses the identical last-to-first
 event order. -/
@@ -1389,43 +1296,10 @@ theorem memmoveBackwardValuesTraced_safe {κ ν} (count : Nat)
   | zero =>
       exact ⟨slice, rfl, by simp [memmoveBackwardValuesTraced?, TraceResult.pure], rfl⟩
   | succ count ih =>
-      have hdstLast := hdst.last
-      have hsrcLast := hsrc.last
-      rcases copyFrom_eq_some_of_bounds slice slice
-          (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast with
-        ⟨first, hcopy⟩
-      have hfirst :
-          (copyValuesFromTraced? slice slice (dst + Int.ofNat count)
-            (src + Int.ofNat count)).result = some first := by
-        change (copyValuesFromTraced? slice slice (dst + Int.ofNat count)
-          (src + Int.ofNat count)).erase = some first
-        rw [erase_copyValuesFromTraced]
-        exact hcopy
-      have hfirst' :
-          (copyValuesFromTraced? slice slice (dst + (count : Int))
-            (src + (count : Int))).result = some first := by
-        simpa using hfirst
-      have hfirstSize : first.entries.size = slice.entries.size :=
-        copyFrom_entries_size_of_eq_some slice slice first
-          (dst + Int.ofNat count) (src + Int.ofNat count) hcopy
-      have hdstPrefix : RangeInBounds first dst count :=
-        hdst.prefix.of_size_eq hfirstSize
-      have hsrcPrefix : RangeInBounds first src count :=
-        hsrc.prefix.of_size_eq hfirstSize
-      rcases ih first dst src hdstPrefix hsrcPrefix with
-        ⟨updated, hrest, hrestBounds, hrestSize⟩
-      refine ⟨updated, ?_, ?_, hrestSize.trans hfirstSize⟩
-      · simpa [memmoveBackwardValuesTraced?, TraceResult.bind, hfirst'] using hrest
-      · have htrace :
-            (memmoveBackwardValuesTraced? (count + 1) slice dst src).trace =
-              (copyValuesFromTraced? slice slice (dst + Int.ofNat count)
-                (src + Int.ofNat count)).trace.compose
-                (memmoveBackwardValuesTraced? count first dst src).trace := by
-          simp [memmoveBackwardValuesTraced?, TraceResult.trace_bind, hfirst']
-        rw [htrace, AccessTrace.allAccessesInBounds_compose]
-        exact ⟨copyValuesFromTraced_allAccessesInBounds slice slice
-          (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast,
-          hrestBounds⟩
+      rw [memmoveBackwardValuesTraced?]
+      apply PhaseSafe.bind (copyValuesFromTraced_safe hdst.last hsrc.last)
+      intro first hsize
+      exact ih first dst src (hdst.prefix.of_size_eq hsize) (hsrc.prefix.of_size_eq hsize)
 
 /-- Complete overlap-safe movement theorem.  The actual direction branch is
 retained, and the optional values phase follows that same branch. -/
@@ -1438,49 +1312,16 @@ theorem memmoveTraced_safe {κ ν}
       (memmoveTraced? valuesPresent slice dst src count).result = some updated ∧
         (memmoveTraced? valuesPresent slice dst src count).trace.allAccessesInBounds ∧
         updated.entries.size = slice.entries.size := by
-  cases hdir : memmoveDirection dst src with
+  unfold memmoveTraced?
+  cases memmoveDirection dst src with
   | forward =>
-      rcases memmoveForwardKeysTraced_safe count slice dst src hdst hsrc with
-        ⟨keyResult, hkeys, hkeysBounds, hkeysSize⟩
-      cases valuesPresent with
-      | false =>
-          refine ⟨keyResult, ?_, ?_, hkeysSize⟩
-          · simp [memmoveTraced?, hdir, TraceResult.bind, TraceResult.pure, hkeys]
-          · simpa [memmoveTraced?, hdir, TraceResult.trace_bind, TraceResult.pure,
-              hkeys] using hkeysBounds
-      | true =>
-          rcases memmoveForwardValuesTraced_safe count slice dst src hdst hsrc with
-            ⟨valuesResult, hvalues, hvaluesBounds, hvaluesSize⟩
-          refine ⟨valuesResult, ?_, ?_, hvaluesSize⟩
-          · simpa [memmoveTraced?, hdir, TraceResult.bind, hkeys] using hvalues
-          · have htrace :
-                (memmoveTraced? true slice dst src count).trace =
-                  (memmoveForwardKeysTraced? count slice dst src).trace.compose
-                    (memmoveForwardValuesTraced? count slice dst src).trace := by
-              simp [memmoveTraced?, hdir, TraceResult.trace_bind, hkeys]
-            rw [htrace, AccessTrace.allAccessesInBounds_compose]
-            exact ⟨hkeysBounds, hvaluesBounds⟩
+      exact PhaseSafe.withValues valuesPresent
+        (memmoveForwardKeysTraced_safe count slice dst src hdst hsrc)
+        (memmoveForwardValuesTraced_safe count slice dst src hdst hsrc)
   | backward =>
-      rcases memmoveBackwardKeysTraced_safe count slice dst src hdst hsrc with
-        ⟨keyResult, hkeys, hkeysBounds, hkeysSize⟩
-      cases valuesPresent with
-      | false =>
-          refine ⟨keyResult, ?_, ?_, hkeysSize⟩
-          · simp [memmoveTraced?, hdir, TraceResult.bind, TraceResult.pure, hkeys]
-          · simpa [memmoveTraced?, hdir, TraceResult.trace_bind, TraceResult.pure,
-              hkeys] using hkeysBounds
-      | true =>
-          rcases memmoveBackwardValuesTraced_safe count slice dst src hdst hsrc with
-            ⟨valuesResult, hvalues, hvaluesBounds, hvaluesSize⟩
-          refine ⟨valuesResult, ?_, ?_, hvaluesSize⟩
-          · simpa [memmoveTraced?, hdir, TraceResult.bind, hkeys] using hvalues
-          · have htrace :
-                (memmoveTraced? true slice dst src count).trace =
-                  (memmoveBackwardKeysTraced? count slice dst src).trace.compose
-                    (memmoveBackwardValuesTraced? count slice dst src).trace := by
-              simp [memmoveTraced?, hdir, TraceResult.trace_bind, hkeys]
-            rw [htrace, AccessTrace.allAccessesInBounds_compose]
-            exact ⟨hkeysBounds, hvaluesBounds⟩
+      exact PhaseSafe.withValues valuesPresent
+        (memmoveBackwardKeysTraced_safe count slice dst src hdst hsrc)
+        (memmoveBackwardValuesTraced_safe count slice dst src hdst hsrc)
 
 /-- Exact key-before-values phase order for `memmove`, with both phases using
 the source-selected traversal direction. -/
@@ -1630,19 +1471,8 @@ theorem copyFromTraced_safe {κ ν}
           some updated ∧
         (copyFromTraced? valuesPresent destination source dst src).trace.allAccessesInBounds ∧
         updated.entries.size = destination.entries.size := by
-  rcases copyFrom_eq_some_of_bounds destination source dst src hdst hsrc with
-    ⟨updated, hcopy⟩
-  have hresult :
-      (copyFromTraced? valuesPresent destination source dst src).result =
-        some updated := by
-    change (copyFromTraced? valuesPresent destination source dst src).erase =
-      some updated
-    rw [erase_copyFromTraced]
-    exact hcopy
-  exact ⟨updated, hresult,
-    copyFromTraced_allAccessesInBounds valuesPresent destination source dst src
-      hdst hsrc,
-    copyFrom_entries_size_of_eq_some destination source updated dst src hcopy⟩
+  exact PhaseSafe.of_copyFrom hdst hsrc (erase_copyFromTraced valuesPresent ..)
+    (copyFromTraced_allAccessesInBounds valuesPresent destination source dst src hdst hsrc)
 
 theorem copyTraced_safe {κ ν}
     (valuesPresent : Bool) (slice : SortSlice κ ν) (dst src : Int)

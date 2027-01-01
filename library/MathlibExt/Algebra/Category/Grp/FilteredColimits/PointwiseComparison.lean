@@ -150,7 +150,9 @@ theorem groupCoconeComparisonDesc_fubini_word (F : ℕ ⥤ ℕ ⥤ GrpCat.{v}) (
   exact (groupCoconeComparisonDesc_joint_fac F c i j).trans
     (fubini_pointwise_joint_fac F c i j).symm
 
-/-- A proved actual whole pointwise Iso gives BOTH original cocone comparison Iso functions. -/
+/-- Any isomorphism `e : F.flip ⋙ natQuotientColimit ≅ c.pt` gives an isomorphism of the outer
+colimits: the Fubini isomorphism followed by the map induced by `e`. Its forward map is the original
+cocone comparison when `e.hom = pointwiseComparison F c` (see `groupCoconeComparisonIso_hom`). -/
 def groupCoconeComparisonIso (F : ℕ ⥤ ℕ ⥤ GrpCat.{v}) (c : Cocone F)
     (e : F.flip ⋙ natQuotientColimit ≅ c.pt) :
     iteratedColimitFunctor.obj F ≅ GrpCat.FilteredColimits.colimit c.pt :=

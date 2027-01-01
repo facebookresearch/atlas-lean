@@ -18,9 +18,8 @@ public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompl
 
 In three-field notation: `1|p-batch;r_i|Σw_iT_i`.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedTardinessWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that `UnboundedParallelBatchingReleaseWeightedTardinessMemNP` (membership
+in NP) and `UnboundedParallelBatchingReleaseWeightedTardinessHardness` (reduction from SAT) use.
 `UnboundedParallelBatchingReleaseWeightedLateJobsDefs` and
 `UnboundedParallelBatchingWeightedTardinessDefs` build on them.
 

@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.TumorBirthDeathMutations
-public import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
 
 /-!
 # Exact expected site frequency spectra of birth–death tumours
@@ -26,7 +25,8 @@ whole tumour:
   `w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy`;
 * Proposition 2(2), eq. (22): the expected spectrum at the time `τ_N` the tumour first has `N`
   cells, conditioned on `τ_N < ∞`, is `(w / q₀) ∑_{k=1}^{N-1} (1 - p₀^{N-k}) h^{(j,N-j)}_{(1,k)}`,
-  where `h` solves the harmonic system (23) with the boundary conditions (52).
+  where `h` solves the harmonic system (23) with the boundary conditions (52); it is proved in
+  `Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrumHittingTime`.
 
 The fixed-time expectation for the skeleton (Proposition 1(1), eq. (12)) is proved in
 `Domains.Biology.CancerGenomics.TumorSkeletonFixedTimeSpectrum`.
@@ -72,26 +72,5 @@ public theorem_wanted lintegral_siteFrequencySpectrum_fixedTime
     ∫⁻ ω, P.siteFrequencySpectrum ω (P.fixedTime N) j
         ∂(noiseLaw μ)[|Survives 1 P.divisionRate P.deathRate (P.fixedTime N)] =
       ENNReal.ofReal (w * N * totalSpectrumIntegral P.extinctionProb N j)
-
-/-- **The expected fixed-size spectrum of the whole tumour** (Gunnarsson–Leder–Foo,
-Proposition 2(2), eq. (22)). Let `P` be birth–death parameters (`0 ≤ d₀ < r₀`, `p₀ = d₀ / r₀`,
-`q₀ = 1 - p₀`), let `μ` be a probability law on `ℕ` for the number of new mutations of each
-daughter cell, with mean `∫ n dμ = w / 2`, and let `τ_N = inf {t ≥ 0 | Z₀(t) = N}`. For `N ≥ 2`
-and `1 ≤ j ≤ N`, the expected number of mutations carried by exactly `j` cells at time `τ_N`,
-conditioned on `τ_N < ∞`, is
-`E[S_j(τ_N) | τ_N < ∞] = (w / q₀) ∑_{k=1}^{N-1} (1 - p₀^{N-k}) h^{(j,N-j)}_{(1,k)}`, where
-`h^{(j,N-j)} = absorptionProb N p₀ j (N - j)` is the unique solution on
-`S_N = {(ℓ, m) | ℓ + m ≤ N}` of the harmonic system (23) with the boundary conditions (52)
-(`IsFixedSizeHarmonic`, `eq_absorptionProb`). Without cell death (`d₀ = 0`, so `p₀ = 0` and
-`q₀ = 1`) the right side is `w N / (j (j+1))` for `1 ≤ j ≤ N - 1` (`fixedSizeSpectrum_zero`).
-
-Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2), eqs. (22)
-and (23), and Appendix B, eq. (52). -/
-public theorem_wanted lintegral_siteFrequencySpectrum_hittingTime
-    (P : BirthDeathParams) (μ : Measure ℕ) [IsProbabilityMeasure μ] (w : ℝ)
-    (hμ : ∫⁻ n, (n : ℝ≥0∞) ∂μ = ENNReal.ofReal (w / 2)) {N j : ℕ} (hN : 2 ≤ N) (hj : 1 ≤ j)
-    (hjN : j ≤ N) :
-    ∫⁻ ω, P.siteFrequencySpectrum ω (P.hittingTime ω N) j ∂(noiseLaw μ)[|P.reachesSize N] =
-      ENNReal.ofReal (w / P.survivalProb * fixedSizeSpectrum N P.extinctionProb j)
 
 end WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted

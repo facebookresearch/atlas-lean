@@ -9,7 +9,7 @@ This is the theorem of Kra, Moreira, Richter and Robertson.
 
 As of 7 December 2026, `restrictedSumsetShiftInDenseSet_holds` is proved in B. Kra, J. Moreira, F.
 K. Richter and D. Robertson, A proof of Erdős's B + B + t conjecture, Commun. Amer. Math. Soc. 4
-(2024), 480–494, Theorem 1.2(i) (read in arXiv:2206.12377v2); not proved here.
+(2024), 480–494, Theorem 1.2(i) (not read; unverified); not proved here.
 
 ## Sources
 

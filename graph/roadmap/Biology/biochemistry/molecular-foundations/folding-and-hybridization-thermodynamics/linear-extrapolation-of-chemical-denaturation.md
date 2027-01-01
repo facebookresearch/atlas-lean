@@ -20,7 +20,7 @@ $$f_U([D])=\frac{1}{1+\exp\!\big((\Delta G_w-m[D])/RT\big)},$$
 
 and if $\Delta G_w\ge0$ the midpoint $f_U=1/2$ lies at $[D]_{1/2}=\Delta G_w/m\ge0$; it is a physical midpoint only if it falls inside the concentration range where the linear model is assumed. If the affine model is extrapolated to $[D]=0$, a negative intercept predicts more than half unfolded there; this prediction is not a separate measurement.
 
-**Status.** Item 1 follows from the two-state assumption and linear mixing of species signals. Item 2 is an empirical model: its linearity was established by fitting experimental denaturation curves, and $\Delta G_w$ is an extrapolation outside the transition zone. The correlation of $m$ values with the change in solvent-accessible surface area on unfolding is an empirical finding across proteins, not a consequence of the model.
+**Status.** Item 1 follows from the two-state assumption and linear mixing of species signals. Item 2 is an empirical model: its linearity was established by fitting experimental denaturation curves, and the intercept $\Delta G_w$ is extrapolated if zero lies outside the modelled concentration range. The correlation of $m$ values with the change in solvent-accessible surface area on unfolding is an empirical finding across proteins, not a consequence of the model.
 
 ## Context
 
@@ -29,6 +29,7 @@ Undergraduate to graduate biochemistry; the linear extrapolation method is the m
 ## Depends on
 
 - [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
+- [Affine free-energy model for chemical denaturation](affine-free-energy-model-for-chemical-denaturation.md)
 
 ## Proof depends on
 
@@ -36,9 +37,12 @@ None.
 
 ## Expansion
 
+
 Item 1 needs only the two-state model and linear signal mixing at each $[D]$; the logistic form and midpoint in item 2 are algebra under the assumed affine $\Delta G$.
 
 Remaining decomposition before the page can be marked ready: (i) a definition page for the two-state signal model with denaturant-dependent baselines; (ii) a separate page for nonlinear least-squares estimation of $(\Delta G_w,m)$ with explicit noise assumptions, if estimation properties are to be stated; (iii) explicit labelling, on any formal page, that linear dependence on $[D]$, transfer of $\Delta G_w$ to zero denaturant and the surface-area correlation are empirical inputs. Any mechanistic justification of linearity (for example via transfer free energies of exposed groups) is a separate model whose assumptions are empirical.
+
+The standalone affine free-energy definition distinguishes the modeled concentration range $I$ from the domain of the affine function. Its value at zero denaturant is an extrapolation when $0\notin I$. Items (i)–(iii) remain open.
 
 ## Sources
 

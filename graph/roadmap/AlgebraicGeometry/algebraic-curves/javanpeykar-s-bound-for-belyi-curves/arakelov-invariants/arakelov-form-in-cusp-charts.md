@@ -18,15 +18,14 @@ $$0 \le F_y \le \frac{128 \exp(3\pi) (\deg \pi)^4}{\pi^2 g}.$$
 - [Bound for the Arakelov form of a Belyi cover in the hyperbolic metric](../green-functions-and-the-jorgenson-kramer-bound/jorgenson-kramer-bound.md)
 
 The other inputs are listed under Expansion.
+- [Hyperbolic area in a Belyi cusp chart](hyperbolic-area-in-a-belyi-cusp-chart.md)
+- [Arakelov density in a punctured Belyi cusp chart](arakelov-density-in-a-punctured-belyi-cusp-chart.md)
+- [Height and radius bounds on the outer cusp annulus](height-and-radius-bounds-on-the-outer-cusp-annulus.md)
+- [Maximum-principle reduction to the outer cusp annulus](maximum-principle-reduction-to-the-outer-cusp-annulus.md)
 
 ## Expansion
 
-A good expansion has pages for: Lemma 3.4.2, $i \, dw_y \, d\overline{w_y} = \frac{2\pi^2
-y_\kappa^2 \lvert w_y \rvert^2}{e_y^2} \mu_{\mathrm{hyp}}$ on $\dot V_y$, with $y_\kappa(\tau) =
-\Im(\gamma_\kappa^{-1} \tau)$ (p. 108); the subharmonicity of $F_y$ (Jorgenson and Kramer 2004,
-p. 8, and Bruin 2010, p. 58, as cited on p. 109; not read here); and the maximum principle for
-subharmonic functions, which reduces the bound to $V_y \setminus V_y(2)$, where $y_\kappa^{-2} < 4$
-and $\lvert w_y \rvert^{-2} \le \exp(3\pi)$ (pp. 109–110).
+The punctured-chart area identity gives the formula for $F_y$ in terms of the hyperbolic density. On the outer cusp annulus, the height and radius bounds, together with the hyperbolic estimate, give the stated constant. The maximum-principle reduction carries that bound to the full chart once subharmonicity at and away from the cusp is supplied. This subharmonicity remains a separate input: Proposition 3.4.3 (p. 109) cites Jorgenson and Kramer (2004, p. 8) and refers also to Bruin (2010, p. 58). The existing hyperbolic bound also remains a planned input.
 
 ## Sources
 

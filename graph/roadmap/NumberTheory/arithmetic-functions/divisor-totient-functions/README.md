@@ -13,3 +13,5 @@
 - [Residues of rounded quotients n/k](residues-of-rounded-quotients-n-k/README.md)
 - [Values of n + φ(n)](values-of-n-n/README.md)
 - [Elementary lower bound for Euler's totient](totient-mul-one-add-log-ge.md)
+- [Divisors of a product of coprime integers](divisors-of-a-product-of-coprime-integers/README.md)
+- [Carmichael's function](carmichael-s-function/README.md)

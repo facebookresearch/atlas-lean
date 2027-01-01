@@ -53,7 +53,7 @@ private theorem coral : (∀ i j : Fin (2 ^ 1), i ≠ j → 0 < diffMatrix 2 1 1
         Set.EqOn z'.2.1 z.2.1 (Set.Ioo (0 - δ) (0 + δ)) ∧
         Set.EqOn z'.2.2 z.2.2 (Set.Ioo (0 - δ) (0 + δ)) :=
   existsUnique_solution 2 1 1 1 1 (-1) 1 Nat.prime_two
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0
+    (by norm_num) 0
     ![1, 2] ![1, 3] ![2, 1]
 
 example (i j : Fin (2 ^ 1)) (hij : i ≠ j) : 0 < diffMatrix 2 1 1 i j :=

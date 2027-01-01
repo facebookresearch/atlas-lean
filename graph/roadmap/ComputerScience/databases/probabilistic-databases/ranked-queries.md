@@ -4,7 +4,7 @@ Let $Q$ be a Boolean positive existential formula over a finite relational vocab
 
 ## Depends on
 
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Positive existential calculus equals unions of conjunctive queries and SPJRU](../relational-calculus/positive-existential-calculus-equals-unions-of-conjunctive-queries.md)
 
 ## Proof depends on
 

@@ -26,11 +26,17 @@ namespace MathlibExtTest.Analysis.FunctionalAnalysis.SupportVectorExpansion
 /-- A concrete RKHS: the rank-one kernel `k(a, b) = f a * f b` on two points. -/
 abbrev H₁ (f : Fin 2 → ℝ) := RKHS.OfKernel (RKHS.outerKernel ℝ f)
 
-/-- The support vector expansion on a concrete RKHS. -/
+/-- The support vector expansion on a concrete RKHS, for a minimizer at a fixed offset. -/
+example (f : Fin 2 → ℝ) (x : Fin 2 → Fin 2) (y : Fin 2 → ℝ) (g : H₁ f) (b : ℝ)
+    (hg : ∀ h : H₁ f, svmRisk (H₁ f) x y 1 g b ≤ svmRisk (H₁ f) x y 1 h b) :
+    ∃ α : Fin 2 → ℝ, g = kernelExpansion (H₁ f) x α :=
+  exists_eq_kernelExpansion_of_isMinimizer_svmRisk hg
+
+/-- The special case of a joint minimizer over functions and offsets. -/
 example (f : Fin 2 → ℝ) (x : Fin 2 → Fin 2) (y : Fin 2 → ℝ) (g : H₁ f) (b : ℝ)
     (hg : ∀ (h : H₁ f) (c : ℝ), svmRisk (H₁ f) x y 1 g b ≤ svmRisk (H₁ f) x y 1 h c) :
     ∃ α : Fin 2 → ℝ, g = kernelExpansion (H₁ f) x α :=
-  exists_eq_kernelExpansion_of_isMinimizer_svmRisk hg
+  exists_eq_kernelExpansion_of_isMinimizer_svmRisk fun h => hg h b
 
 /-- Non-vacuity of the minimizer hypothesis: with no training data the objective is `‖f‖²`,
 minimized by `f = 0` with any offset. -/

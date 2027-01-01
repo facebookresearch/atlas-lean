@@ -46,6 +46,7 @@ with the Euclidean norm. All eigenvalues of $A$ are real. Suppose that an eigenv
 $A$ lies at the least possible distance from $\tilde\lambda$, that $A$ has an eigenvalue other than
 $\lambda$, and that $\delta$ is the smallest of the distances $|\mu - \tilde\lambda|$ over the
 eigenvalues $\mu \ne \lambda$ of $A$. Then
+
 $$|\tilde\lambda - \lambda| \le \frac{\|r\|^2}{\delta}.$$
 
 Source: [Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition (§3.2.2,

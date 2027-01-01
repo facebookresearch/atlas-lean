@@ -19,9 +19,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FinCases
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
-import MathlibExt.NumberTheory.GeneralizedMarkovCongruence
+import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 import Mathlib.Data.Nat.Prime.Int
@@ -194,41 +193,23 @@ private theorem congruence_count_le {k b : ℕ} (hb0 : b ≠ 0) (hb4 : ¬ 4 ∣ 
       rw [prod_attach b.primeFactors (fun p : ℕ => if p = 2 then 1 else 2)]
       simp [prod_ite, prod_const]
 
-private theorem cohn_middle_bounds {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
-    (h : IsGenCohnTriple k P Q R a b c) (hPlo : -(k : ℤ) ≤ P 0 0)
-    (hRhi : ((k : ℤ) + 2) * R 0 0 ≤ R 0 1) :
-    0 < Q 0 0 ∧ ((k : ℤ) + 2) * Q 0 0 < Q 0 1 := by
-  obtain ⟨hP, hQ, hR, he, hp, hq, hr, ht⟩ := h
+private theorem cohn_middle_lt {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : IsGenCohnTriple k P Q R a b c) (hRhi : ((k : ℤ) + 2) * R 0 0 ≤ R 0 1) :
+    ((k : ℤ) + 2) * Q 0 0 < Q 0 1 := by
+  obtain ⟨_, _, hR, he, hp, hq, hr, ht⟩ := h
   obtain ⟨ha0, hb0, hc0, _⟩ := isGenMarkovTriple_iff.mp ht
   have ha : (0 : ℤ) < a := by exact_mod_cast ha0
   have hb : (0 : ℤ) < b := by exact_mod_cast hb0
   have hc : (0 : ℤ) < c := by exact_mod_cast hc0
   have hk : (0 : ℤ) ≤ k := Int.natCast_nonneg k
   have hprod : P * R = Q + genCohnS k := (eq_sub_iff_add_eq.mp he).symm
-  have hleft : P.adjugate * (Q + genCohnS k) = R := by
-    rw [← hprod, ← mul_assoc, Matrix.adjugate_mul, hP.det_eq_one, one_smul, one_mul]
   have hright : (Q + genCohnS k) * R.adjugate = P := by
     rw [← hprod, mul_assoc, Matrix.mul_adjugate, hR.det_eq_one, one_smul, mul_one]
-  have hl := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) hleft
   have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) hright
   simp only [Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.add_apply, genCohnS, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero,
-    Matrix.cons_val_one, add_zero] at hl hh
-  have tp : P 0 0 + P 1 1 = (3 + 3 * (k : ℤ)) * a - k := by
-    obtain ⟨n, hn, _, htrace⟩ := hP.2
-    rw [← hn, hp, Matrix.trace_fin_two] at htrace
-    exact htrace
-  have tq : Q 0 0 + Q 1 1 = (3 + 3 * (k : ℤ)) * b - k := by
-    obtain ⟨n, hn, _, htrace⟩ := hQ.2
-    rw [← hn, hq, Matrix.trace_fin_two] at htrace
-    exact htrace
-  simp only [hp, hq, hr] at hl hh hRhi ⊢
-  have hpositive : 0 < (a : ℤ) * Q 0 0 := by
-    calc
-      0 < (P 0 0 + k) * b + c :=
-        add_pos_of_nonneg_of_pos (mul_nonneg (by omega) hb.le) hc
-      _ = (a : ℤ) * Q 0 0 := by linear_combination -hl - (a : ℤ) * tq + (b : ℤ) * tp
-  refine ⟨(mul_pos_iff_of_pos_left ha).mp hpositive, ?_⟩
+    Matrix.cons_val_one, add_zero] at hh
+  simp only [hp, hq, hr] at hh hRhi ⊢
   have hbc := mul_le_mul_of_nonneg_left hRhi hb.le
   have hscaled := congrArg (fun z : ℤ => ((k : ℤ) + 2) * z) hh
   have hka : 0 < ((k : ℤ) + 2) * a := mul_pos (by omega) ha
@@ -237,12 +218,13 @@ private theorem cohn_middle_bounds {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 
     nlinarith
   exact (mul_lt_mul_iff_left₀ hc).mp hlt
 
+-- On the left subtree the upper bound is stronger than the general interior bound.
 private theorem left_cohn_bounds (k : ℕ) (w : List Bool) :
     let T := genCohnTree k (-(k : ℤ)) (false :: w);
     0 < T.2.1 0 0 ∧ ((k : ℤ) + 2) * T.2.1 0 0 < T.2.1 0 1 := by
-  have hinvariant (w : List Bool) :
+  have hinvariant :
       let T := genCohnTree k (-(k : ℤ)) (false :: w);
-      -(k : ℤ) ≤ T.1 0 0 ∧ ((k : ℤ) + 2) * T.2.2 0 0 ≤ T.2.2 0 1 := by
+      ((k : ℤ) + 2) * T.2.2 0 0 ≤ T.2.2 0 1 := by
     induction w using List.reverseRecOn with
     | nil =>
       norm_num [genCohnTree_foldl, genCohnStep_false, wideGenCohnTree_nil,
@@ -250,103 +232,31 @@ private theorem left_cohn_bounds (k : ℕ) (w : List Bool) :
       ring_nf
       omega
     | append_singleton w d ih =>
-      have ht := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)
-      have hmid := cohn_middle_bounds ht ih.1 ih.2
       have hstep : genCohnTree k (-(k : ℤ)) (false :: (w ++ [d])) =
           genCohnStep k d (genCohnTree k (-(k : ℤ)) (false :: w)) := by
         simpa only [genCohnTree_eq_wideGenCohnTree, List.cons_append] using
           wideGenCohnTree_append_singleton k (-(k : ℤ)) (false :: false :: w) d
-      dsimp only at ih hmid ⊢
       rw [hstep]
-      generalize genCohnTree k (-(k : ℤ)) (false :: w) = T at ih hmid ⊢
-      obtain ⟨P, Q, R⟩ := T
-      dsimp only at ih hmid
       cases d
-      · simp only [genCohnStep_false]
-        exact ⟨ih.1, hmid.2.le⟩
-      · simp only [genCohnStep_true]
-        exact ⟨by have hk := Int.natCast_nonneg k; omega, ih.2⟩
-  have ht := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)
-  exact cohn_middle_bounds ht (hinvariant w).1 (hinvariant w).2
-
-private theorem reflect_markov_tree (k : ℕ) (w : List Bool) :
-    genMarkovTree k (w.map Bool.not) =
-      ((genMarkovTree k w).2.2, (genMarkovTree k w).2.1, (genMarkovTree k w).1) := by
-  induction w using List.reverseRecOn with
-  | nil => simp [genMarkovTree_nil]
-  | append_singleton w d ih =>
-    simp only [List.map_append, List.map_cons, List.map_nil, genMarkovTree_append_singleton, ih]
-    generalize genMarkovTree k w = T
-    obtain ⟨a, b, c⟩ := T
-    cases d <;> simp [genMarkovVieta, Nat.mul_comm, Nat.mul_left_comm,
-      Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+      · exact (cohn_middle_lt (genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)) ih).le
+      · exact ih
+  exact ⟨(genCohnTree_interior_bounds k (false :: w)).2.1.1,
+    cohn_middle_lt (genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)) hinvariant⟩
 
 private theorem left_cohn_root (k : ℕ) (w : List Bool) :
-    let T := genCohnTree k (-(k : ℤ)) (false :: w)
-    let u := (T.2.1 0 0).toNat
+    let u := genCohnTreeResidue k (false :: w)
     0 < u ∧ 2 * u + k < (genMarkovTree k (false :: w)).2.1 ∧
       (genMarkovTree k (false :: w)).2.1 ∣ u ^ 2 + k * u + 1 := by
-  have ht := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)
-  have hbds := left_cohn_bounds k w
-  generalize genCohnTree k (-(k : ℤ)) (false :: w) = T at ht hbds ⊢
-  generalize genMarkovTree k (false :: w) = U at ht ⊢
-  obtain ⟨P, Q, R⟩ := T
-  obtain ⟨a, b, c⟩ := U
-  dsimp only at ht hbds ⊢
-  have hq := ht.2.2.2.2.2.1
-  have hQ := ht.2.1
-  have hu : ((Q 0 0).toNat : ℤ) = Q 0 0 := Int.toNat_of_nonneg hbds.1.le
-  have hupos : 0 < (Q 0 0).toNat := by omega
-  refine ⟨hupos, ?_, ?_⟩
-  · have hbound := hbds.2
-    rw [hq, ← hu] at hbound
-    have hk : (0 : ℤ) ≤ k := Int.natCast_nonneg k
-    have humul : (k : ℤ) ≤ k * ((Q 0 0).toNat : ℤ) := by
-      nlinarith [Int.natCast_nonneg ((Q 0 0).toNat - 1)]
-    have hi : 2 * ((Q 0 0).toNat : ℤ) + k < b := by nlinarith
-    exact_mod_cast hi
-  · obtain ⟨n, hn, _, htrace⟩ := hQ.2
-    rw [← hn, hq, Matrix.trace_fin_two] at htrace
-    have hdet := hQ.det_eq_one
-    rw [Matrix.det_fin_two, hq] at hdet
-    have hd : (b : ℤ) ∣ Q 0 0 ^ 2 + k * Q 0 0 + 1 := by
-      refine ⟨(3 + 3 * (k : ℤ)) * Q 0 0 - Q 1 0, ?_⟩
-      linear_combination -hdet + Q 0 0 * htrace
-    rw [← hu] at hd
-    exact_mod_cast hd
-
-private theorem left_paths_eq_of_entries {k b : ℕ} (hb : 0 < b) (w w' : List Bool)
-    (h01 : (genCohnTree k (-(k : ℤ)) (false :: w)).2.1 0 1 = b)
-    (h01' : (genCohnTree k (-(k : ℤ)) (false :: w')).2.1 0 1 = b)
-    (h00 : (genCohnTree k (-(k : ℤ)) (false :: w)).2.1 0 0 =
-      (genCohnTree k (-(k : ℤ)) (false :: w')).2.1 0 0) : w = w' := by
-  have hQ := (genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)).2.1
-  have hQ' := (genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w')).2.1
-  suffices hm : (genCohnTree k (-(k : ℤ)) (false :: w)).2.1 =
-      (genCohnTree k (-(k : ℤ)) (false :: w')).2.1 by
-    exact (List.cons.inj (genCohnTree_snd_injective k (-(k : ℤ)) hm)).2
-  generalize (genCohnTree k (-(k : ℤ)) (false :: w)).2.1 = Q at hQ h01 h00 ⊢
-  generalize (genCohnTree k (-(k : ℤ)) (false :: w')).2.1 = Q' at hQ' h01' h00 ⊢
-  have ht : Q.trace = Q'.trace := by
-    obtain ⟨n, hn, _, htrace⟩ := hQ.2
-    obtain ⟨n', hn', _, htrace'⟩ := hQ'.2
-    have he : n = n' := by exact_mod_cast hn.symm.trans (h01.trans (h01'.symm.trans hn'))
-    rw [htrace, htrace', he]
-  have h11 : Q 1 1 = Q' 1 1 := by
-    rw [Matrix.trace_fin_two, Matrix.trace_fin_two, h00] at ht
-    omega
-  have h10 : Q 1 0 = Q' 1 0 := by
-    have hd := hQ.det_eq_one.trans hQ'.det_eq_one.symm
-    rw [Matrix.det_fin_two, Matrix.det_fin_two, h00, h11, h01, h01'] at hd
-    apply (Int.mul_eq_mul_left_iff (c := (b : ℤ)) (by exact_mod_cast hb.ne')).mp
-    omega
-  apply Matrix.ext
-  intro i j
-  fin_cases i <;> fin_cases j
-  · exact h00
-  · exact h01.trans h01'.symm
-  · exact h10
-  · exact h11
+  obtain ⟨hpos, hbound⟩ := left_cohn_bounds k w
+  have hu := genCohnTreeResidue_cast k (false :: w)
+  rw [← hu] at hpos hbound
+  rw [(genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w)).upper_right_entries.2.1] at hbound
+  refine ⟨by exact_mod_cast hpos, ?_,
+    (Finset.mem_filter.mp (genCohnTreeResidue_mem_roots k (false :: w))).2⟩
+  have h : (k + 2) * genCohnTreeResidue k (false :: w) < (genMarkovTree k (false :: w)).2.1 := by
+    exact_mod_cast hbound
+  have hu' : 1 ≤ genCohnTreeResidue k (false :: w) := by omega
+  nlinarith [Nat.mul_le_mul_left k hu']
 
 private def smallRoots (k b : ℕ) : Finset ℕ :=
   (Finset.range b).filter fun x => 0 < x ∧ 2 * x + k < b ∧ b ∣ x ^ 2 + k * x + 1
@@ -431,7 +341,7 @@ private theorem triple_path {k a b c : ℕ} (hb : 1 < b) (ht : IsGenMarkovTriple
     cases d
     · exact ⟨w, Or.inl hw⟩
     · refine ⟨w.map Bool.not, Or.inr ?_⟩
-      have hr := reflect_markov_tree k (true :: w)
+      have hr := genMarkovTree_reflect_not k (true :: w)
       rw [hw] at hr
       simpa only [List.map_cons, Bool.not_true] using hr
 
@@ -485,8 +395,7 @@ private theorem triples_card_le {k b : ℕ} (hb : 1 < b) :
       · exact (hbroot hroot.2.1).elim
       · exact h
     choose w hw using hex
-    have hroot (q : S) :
-        ((genCohnTree k (-(k : ℤ)) (false :: w q)).2.1 0 0).toNat ∈ smallRoots k b := by
+    have hroot (q : S) : genCohnTreeResidue k (false :: w q) ∈ smallRoots k b := by
       have hr := left_cohn_root k (w q)
       dsimp only at hr
       rw [encoding_middle (hw q)] at hr
@@ -494,19 +403,9 @@ private theorem triples_card_le {k b : ℕ} (hb : 1 < b) :
     let f : S → smallRoots k b := fun q => ⟨_, hroot q⟩
     have hinj : Function.Injective f := by
       intro q q' he
-      have hu := congrArg Subtype.val he
-      change ((genCohnTree k (-(k : ℤ)) (false :: w q)).2.1 0 0).toNat =
-        ((genCohnTree k (-(k : ℤ)) (false :: w q')).2.1 0 0).toNat at hu
-      have h01 (r : S) : (genCohnTree k (-(k : ℤ)) (false :: w r)).2.1 0 1 = b := by
-        have ht := (genCohnTree_isGenCohnTriple k (-(k : ℤ)) (false :: w r)).upper_right_entries
-        exact ht.2.1.trans (by exact_mod_cast encoding_middle (hw r))
-      have h00 : (genCohnTree k (-(k : ℤ)) (false :: w q)).2.1 0 0 =
-          (genCohnTree k (-(k : ℤ)) (false :: w q')).2.1 0 0 := by
-        have hpos := (left_cohn_bounds k (w q)).1.le
-        have hpos' := (left_cohn_bounds k (w q')).1.le
-        rw [← Int.toNat_of_nonneg hpos, ← Int.toNat_of_nonneg hpos']
-        exact_mod_cast hu
-      have hww := left_paths_eq_of_entries (by omega : 0 < b) (w q) (w q') (h01 q) (h01 q') h00
+      have hww := (List.cons.inj (genCohnTree_path_eq_of_residue_eq
+        ((encoding_middle (hw q)).trans (encoding_middle (hw q')).symm)
+        (congrArg Subtype.val he))).2
       apply Subtype.ext
       apply sorted_pair_eq (hw q)
       · simpa only [hww] using hw q'

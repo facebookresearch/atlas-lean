@@ -17,14 +17,15 @@ The same estimate holds for the projections onto the defect spaces $M_z^\perp=\k
 
 ## Proof depends on
 
+- [Shifted norm identity for symmetric operators](../../spectral-theory/partial-hilbert-operators/cayley-isometries-and-defect-spaces/shifted-norm-identity-for-symmetric-operators.md) and
+  [closedness of the shifted ranges at $\pm i$](../../spectral-theory/partial-hilbert-operators/cayley-isometries-and-defect-spaces/closedness-of-a-symmetric-operator-and-its-cayley-isometry.md), applied to $(A-\operatorname{Re}z\,I)/|\operatorname{Im}z|$.
+- [The shifted range of the half-line differentiator as the kernel of a functional](shifted-range-of-the-half-line-differentiator.md)
 - [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 - [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
 
 ## Expansion
 
-- For nonreal $z$, the norm identity for $A-zI$ on $D(A)$ and the closedness of $M_z$ (Teschl, Lemma 2.7 and (2.46), pp. 74–75).
 - A densely defined symmetric operator is closable, and its closure is symmetric.
-- For the closure of $i\,d/dx$ on $C_c^\infty(0,\infty)$ and $\operatorname{Im}z>0$, the description of $M_z$ as the kernel of the bounded functional $h\mapsto\int_0^\infty e^{izx}h(x)\,dx$.
 - The norm of the difference of the orthogonal projections onto the lines of two unit vectors $u,v$ is $\sqrt{1-|\langle u,v\rangle|^2}$.
 
 ## Sources

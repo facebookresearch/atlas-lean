@@ -9,7 +9,7 @@ a \equiv d \equiv 1 \bmod 2, \ b \equiv c \equiv 0 \bmod 2 \right\}.$$
 Let $Y(2) = \Gamma(2) \backslash \mathbb{H}$ and let $X(2)$ be the compact Riemann surface obtained
 by adding the cusps $0$, $1$ and $\infty$; the modular lambda function induces an isomorphism
 $\lambda \colon X(2) \to \mathbb{P}^1(\mathbb{C})$. For each cusp $\kappa$ fix $\gamma_\kappa \in
-\mathrm{SL}_2(\mathbb{Z})$ with $\gamma_\kappa(\kappa) = \infty$. Let $\dot B_\kappa$ be the image
+\mathrm{SL}_2(\mathbb{Z})$ with $\gamma_\kappa(\infty) = \kappa$. Let $\dot B_\kappa$ be the image
 in $Y(2)$ of the strip $\dot S_\infty = \{x + iy : -1 \le x < 1, \ y > \tfrac12\}$ under $\tau
 \mapsto \Gamma(2) \gamma_\kappa \tau$, and $B_\kappa = \dot B_\kappa \cup \{\kappa\}$. The function
 $z_\kappa(\tau) = \exp(\pi i \gamma_\kappa^{-1} \tau + \pi/2)$ induces a chart $z_\kappa \colon
@@ -50,4 +50,6 @@ cover with $Y$ of genus $g$, from the Riemann–Hurwitz formula (p. 106).
 - A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140, <https://doi.org/10.2140/ant.2014.8.89>, §3.2, pp. 105–106 (atlas of $X(2)$, Definition 3.2.1, cusp charts, Lemma
   3.2.2), Definition 3.4.4, p. 110, and proof of Theorem 4.5.1, p. 122 (composition with
   $\lambda^{-1}$). The printed chart formula $\exp(\pi i \gamma_k^{-1} \tau + \pi/2)$ on p. 106
-  writes $k$ for $\kappa$.
+  writes $k$ for $\kappa$. The source asks for $\gamma_\kappa(\kappa) = \infty$, but its strips and
+  charts need $\gamma_\kappa(\infty) = \kappa$: for $\kappa = 0$ the matrix
+  $\begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$ sends $0$ to $\infty$ and moves the strip near $1$.

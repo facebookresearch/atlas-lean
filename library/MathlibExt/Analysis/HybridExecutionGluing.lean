@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Data.Finset.Max
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Abel
@@ -21,10 +22,10 @@ import Mathlib.Tactic.Abel
 /-!
 # Gluing the flow segments of a hybrid execution
 
-On a finite chain of closed intervals with at least one positive-length interval, C¹ flow
-segments for continuous fields glue when consecutive endpoint states match. That matching
-propagates across zero-length slots; the last positive-length slot containing a time selects
-its field.
+On a finite chain of intervals with finite right endpoints, at least one of positive length, C¹
+flow segments of per-segment vector fields glue when consecutive endpoint states match; no
+continuity of the fields is needed. That matching propagates across zero-length slots; the last
+positive-length slot containing a time selects its field.
 -/
 
 open Set MeasureTheory
@@ -53,7 +54,7 @@ private theorem first_stop_above {N : ℕ} {a b : Fin (N + 1) → ℝ}
 
 /-- Matching consecutive boundary values also matches on overlaps across degenerate intervals. -/
 private theorem eq_of_mem_chain {N : ℕ} {E : Type*} {a b : Fin (N + 1) → ℝ}
-    {x : Fin (N + 1) → ℝ → E} (ha : Monotone a) (hb : Monotone b)
+    {x : Fin (N + 1) → ℝ → E} (hb : Monotone b)
     (hjoin : ∀ i : Fin N, b i.castSucc = a i.succ)
     (hmatch : ∀ i : Fin N, x i.succ (a i.succ) = x i.castSucc (b i.castSucc))
     {t : ℝ} (i j : Fin (N + 1)) (hi : t ∈ Icc (a i) (b i))
@@ -80,9 +81,22 @@ private theorem eq_of_mem_chain {N : ℕ} {E : Type*} {a b : Fin (N + 1) → ℝ
         omega
       have htk : t ≤ b k.castSucc := hi.2.trans (hb hik)
       have ht : t = a k.succ := le_antisymm (htk.trans_eq (hjoin k)) hj.1
+      have hak : a k.castSucc ≤ t := by
+        rcases eq_or_lt_of_le hik with h | h
+        · rw [← h]; exact hi.1
+        · have hk0 : 0 < k.val := by
+            have : i.val < k.val := h
+            omega
+          let m : Fin N := ⟨k.val - 1, by omega⟩
+          have hm : m.succ = k.castSucc := by ext; simp [m]; omega
+          have hmk : m.castSucc ≤ k.castSucc := by
+            change k.val - 1 ≤ k.val
+            omega
+          rw [← hm, ← hjoin m]
+          exact (hb hmk).trans ((hjoin k).trans_le hj.1)
       calc
         x i t = x k.castSucc t :=
-          ih i hik hi ⟨(ha (Fin.castSucc_lt_succ (i := k)).le).trans hj.1, htk⟩
+          ih i hik hi ⟨hak, htk⟩
         _ = x k.succ t := by rw [ht, ← hjoin k, ← hmatch k, hjoin k]
 
 /-- Integrable increments on the segments give the primitive from the initial time. -/
@@ -116,20 +130,24 @@ private theorem integral_from_start {N : ℕ} {E : Type*}
 /-- **Gluing the flow segments of a hybrid execution.** Let `tr` be a hybrid trajectory
 (`ControlTheory.Hybrid.Trajectory`) over a finite hybrid time set with intervals `Iᵢ`,
 `i = 0, …, N`, indexed by `Fin (N + 1)` through `slot`. Write `τᵢ` for the start of `Iᵢ` and
-`xᵢ` for the continuous-state curve `tr.state` of segment `i`. Assume every interval is closed
-with a finite right endpoint `b i`, so `Iᵢ = [τᵢ, τ'ᵢ]` with `τ'ᵢ = b i` (consecutive intervals
-share endpoints by `ControlTheory.Hybrid.TimeSet.joins`), and at least one has positive length.
-Let each `xᵢ` be continuously differentiable on `Iᵢ` with `ẋᵢ(t) = fᵢ(xᵢ(t))` there (one-sided
-within `Iᵢ` at its endpoints) for continuous vector fields `fᵢ` given per segment, and let
-consecutive segments match (`xᵢ₊₁(τᵢ₊₁) = xᵢ(τ'ᵢ)`). Then the values on the intervals of positive
-length glue into a continuous trajectory `z` on `[τ₀, τ'_N]`; with `σ(t)` the index of the last
-positive-length interval containing `t`, `z` satisfies the integral equation
+`xᵢ` for the continuous-state curve `tr.state` of segment `i`. Assume every interval has a
+finite right endpoint `b i`, write `τ'ᵢ = b i`, and assume at least one interval has positive
+length. By `ControlTheory.Hybrid.TimeSet.joins`, every interval but the last is closed,
+`Iᵢ = [τᵢ, τ'ᵢ]`, and consecutive intervals share endpoints; the last may be right-open or
+right-closed, and the statement works on the closed interval `[τᵢ, τ'ᵢ]` in every case.
+Let each `xᵢ` be continuously differentiable on `[τᵢ, τ'ᵢ]` with `ẋᵢ(t) = fᵢ(xᵢ(t))` there
+(one-sided within `[τᵢ, τ'ᵢ]` at its endpoints) for vector fields `fᵢ` given per segment, and let
+consecutive segments match (`xᵢ₊₁(τᵢ₊₁) = xᵢ(τ'ᵢ)`). No continuity of `fᵢ` is assumed: along the
+segment `fᵢ ∘ xᵢ = ẋᵢ` is already continuous on `[τᵢ, τ'ᵢ]`. Then the values on the intervals
+of positive length glue into a continuous trajectory `z` on `[τ₀, τ'_N]`; with `σ(t)` the index
+of the last positive-length interval containing `t`, `z` satisfies the integral equation
 `z(t) = z(τ₀) + ∫ f_{σ(s)}(z(s)) ds` over `[τ₀, t]`, hence is Lipschitz and differentiable with
 `ż(t) = f_{σ(t)}(z(t))` away from the switching times. At a switching time `τ'ᵢ < τ'_N` that
 ends a positive-length interval `i`, `z` has left derivative `fᵢ(xᵢ(τ'ᵢ))` and right derivative
 `fⱼ(xⱼ(τⱼ))` for the next positive-length interval `j`. The total elapsed time telescopes, and
 the positive-length intervals cover `[τ₀, τ'_N]` with overlaps only at endpoints. The modes of
-`tr` play no role: the fields are supplied per segment.
+`tr` play no role: the fields are supplied per segment. The setting with every interval closed
+and continuous vector fields is a special case.
 
 Source: J. Lygeros, *Lecture Notes on Hybrid Systems*, ENSIETA, 2004,
 `https://people.eecs.berkeley.edu/~sastry/ee291e/lygeros.pdf`, Definitions
@@ -144,9 +162,8 @@ theorem hybrid_execution_gluing
       ⟨k.val, WithTop.coe_le_coe.mpr (Nat.lt_succ_iff.mp k.isLt)⟩
     let τ (k : Fin (N + 1)) : ℝ := (tr.time.interval (slot k)).start
     let x (k : Fin (N + 1)) : ℝ → EuclideanSpace ℝ (Fin n) := tr.state (slot k)
-    (∀ i, (tr.time.interval (slot i)).rightClosed ∧ (tr.time.interval (slot i)).stop = b i) →
+    (∀ i, (tr.time.interval (slot i)).stop = b i) →
     (∃ i, τ i < b i) →
-    (∀ i, Continuous (f i)) →
     (∀ i, ContDiffOn ℝ 1 (x i) (Icc (τ i) (b i))) →
     (∀ i, ∀ t ∈ Icc (τ i) (b i), HasDerivWithinAt (x i) (f i (x i t)) (Icc (τ i) (b i)) t) →
     (∀ i : Fin N, x i.succ (τ i.succ) = x i.castSucc (b i.castSucc)) →
@@ -171,14 +188,14 @@ theorem hybrid_execution_gluing
           HasDerivWithinAt z (f i (x i (b i))) (Iic (b i)) (b i) ∧
           HasDerivWithinAt z (f j (x j (τ j))) (Ici (b i)) (b i) := by
   classical
-  intro slot τ x hclosed hpositive hf hx hd hmatch
+  intro slot τ x hclosed hpositive hx hd hmatch
   have hle (i : Fin (N + 1)) : τ i ≤ b i := by
     have hi := (tr.time.interval (slot i)).start_le_stop
-    rw [(hclosed i).2] at hi
+    rw [hclosed i] at hi
     exact WithTop.coe_le_coe.mp hi
   have hjoin (i : Fin N) : b i.castSucc = τ i.succ := by
     have hi := (tr.time.joins (slot i.castSucc) (slot i.succ).property).2
-    rw [(hclosed i.castSucc).2] at hi
+    rw [hclosed i.castSucc] at hi
     exact WithTop.coe_injective hi
   have ha : Monotone τ := Fin.monotone_iff_le_succ.mpr fun i =>
     (hle i.castSucc).trans_eq (hjoin i)
@@ -244,7 +261,7 @@ theorem hybrid_execution_gluing
     exact ⟨hp, hmem, fun j hj hj' => Finset.le_max' _ _ ((hactive _ _).mpr ⟨hj, hj'⟩)⟩
   let z (t : ℝ) := x (σ t) t
   have hagree (i : Fin (N + 1)) {t : ℝ} (ht : t ∈ Icc (τ i) (b i)) : z t = x i t :=
-    eq_of_mem_chain ha hb hjoin hmatch _ _ (hσ t (hinglobal i ht)).2.1 ht
+    eq_of_mem_chain hb hjoin hmatch _ _ (hσ t (hinglobal i ht)).2.1 ht
   have hσ_inter (i : Fin (N + 1)) {t : ℝ} (ht : t ∈ Ioo (τ i) (b i)) : σ t = i := by
     have hm : t ∈ Icc (τ i) (b i) := Ioo_subset_Icc_self ht
     have hs := (hσ t (hinglobal i hm)).2.1
@@ -254,8 +271,13 @@ theorem hybrid_execution_gluing
     · exact ht.2.ne (hsep h hm hs).1
   let g (t : ℝ) := f (σ t) (z t)
   have hcont (i : Fin (N + 1)) : ContinuousOn (x i) (Icc (τ i) (b i)) := (hx i).continuousOn
-  have hfield (i : Fin (N + 1)) : ContinuousOn (fun s => f i (x i s)) (Icc (τ i) (b i)) :=
-    (hf i).comp_continuousOn (hcont i)
+  have hfield (i : Fin (N + 1)) : ContinuousOn (fun s => f i (x i s)) (Icc (τ i) (b i)) := by
+    rcases (hle i).lt_or_eq with hlt | heq
+    · have hU := uniqueDiffOn_Icc hlt
+      refine ((hx i).continuousOn_derivWithin hU le_rfl).congr fun t ht => ?_
+      exact ((hd i t ht).derivWithin (hU t ht)).symm
+    · rw [heq, Icc_self]
+      exact continuousOn_singleton _ _
   have hderivAt (i : Fin (N + 1)) {s : ℝ} (hs : s ∈ Ioo (τ i) (b i)) :
       HasDerivAt (x i) (f i (x i s)) s :=
     (hd i s (Ioo_subset_Icc_self hs)).hasDerivAt (Icc_mem_nhds hs.1 hs.2)

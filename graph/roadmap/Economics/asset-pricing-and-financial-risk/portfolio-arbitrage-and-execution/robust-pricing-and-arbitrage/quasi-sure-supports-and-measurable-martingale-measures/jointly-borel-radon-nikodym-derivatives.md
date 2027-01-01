@@ -17,12 +17,16 @@ such that, for all $\omega, \omega' \in \Omega$ and $P, P' \in \mathcal P(\Omega
 
 ## Proof depends on
 
-This is a result of Doob, resting on the Borel σ-field of $\Omega_1$ being countably generated: Dellacherie and Meyer, *Probabilities and Potential B*, Theorem V.58, p. 52, and the remark after it. It is applied with $\Omega = \Omega_t$.
-
-## Expansion
-
-A proof needs this result of Doob, from Dellacherie and Meyer, *Probabilities and Potential B*, Theorem V.58 and the remark after it, on its own page linked here. Until it is in place, this page is not ready.
+- [Joint measurability of the kernel Radon–Nikodym derivative](../../../../../Probability/kernels/recovering-a-kernel-from-its-radon-nikodym-deriv/joint-measurability-of-the-kernel-radon-nikodym-derivative.md)
+- [The kernel Radon–Nikodym derivative at a fixed input](../../../../../Probability/kernels/recovering-a-kernel-from-its-radon-nikodym-deriv/the-kernel-radon-nikodym-derivative-at-a-fixed-input.md)
+- [The kernel Radon–Nikodym derivative is almost everywhere finite](../../../../../Probability/kernels/recovering-a-kernel-from-its-radon-nikodym-deriv/the-kernel-radon-nikodym-derivative-is-almost-everywhere-finite.md)
+- [Polish spaces](../../../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
+- [The Borel σ-algebra of a second-countable space is countably generated](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/countably-generated-borel-sigma-algebra.md)
+- [Borel σ-algebra of a countable product of second-countable spaces](../../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md)
+- [The Borel σ-algebra of the space of probability measures](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md)
+- [Borel measurability of a stochastic kernel from a generating class](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-measurability-of-stochastic-kernels.md)
 
 ## Sources
 
 - B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 4.2, Lemma 4.7 (PDF p. 22).
+- Dellacherie and Meyer, *Probabilities and Potential B*, a result of Doob: Theorem V.58, p. 52, and the remark after it (not read; unverified).

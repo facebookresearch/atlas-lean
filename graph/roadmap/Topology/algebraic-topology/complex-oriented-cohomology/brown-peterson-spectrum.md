@@ -19,7 +19,7 @@ its strict coordinate changes.
 
 ## Proof depends on
 
-- [Complex cobordism cooperations](mu-cooperations.md)
+- [The Landweber–Novikov theorem on complex cobordism cooperations](complex-cobordism-cooperations/landweber-novikov-theorem.md)
 
 ## Sources
 

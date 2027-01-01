@@ -21,8 +21,10 @@ tensor quotient and rational skew projector are the native ones.
 
 The affine weight comparison below is computed from the original QA
 weight isomorphism and the native shifts. No arbitrary affine cotangent
-identification or de Rham map is introduced. The constructors and the
-quasi-isomorphism of these computed comparisons remain direct Wanted work.
+identification or de Rham map is introduced. For a commutative ℚ-algebra
+base, the theorem `resolved_native_exterior_form_comparison_quasiIso` in
+`ResolvedNativeExteriorComparison` applies to every instance of
+`ResolvedExteriorFormComparison`. Constructing that comparison is separate.
 
 Sources: PTVV arXiv:1111.3209v4, Section 1.1 and Proposition 1.14;
 HAG II arXiv:math/0404373v7, Section 1.4.1. Native exterior-algebra,
@@ -197,7 +199,11 @@ structure ModuleExteriorSquare [Algebra ℚ k] (C : DGCat k) (o : C)
     dgComp k (p := 0) (q := 0) (n := 0) projection inclusion (by omega) -
       moduleSkewProjector C o T unit unit_eq B P
 
-/-- The resolution exterior comparison is fixed on the entire native balanced tensor quotient. -/
+/-- The resolution exterior comparison is fixed, up to chain homotopy, on the entire native
+balanced tensor quotient: `w` is the wedge map on that quotient, and the exterior projection
+followed by `map` is homotopic to `w`. The exterior module splits the skew projector only up to DG
+homotopy, so equality is not required. The homotopy is on the balanced quotient itself, not only
+after the quotient map from the tensor product over `k`. -/
 structure ResolvedExteriorFormComparison [Algebra ℚ k]
     (N : ShuffleAlgebraFunctor k) {Q : AlgebraReplacementFunctor k}
     (D : AffineDRSystem Q) (A : SAlg k) (P : ResolvedCotangentModule N D A)
@@ -209,12 +215,14 @@ structure ResolvedExteriorFormComparison [Algebra ℚ k]
       T unit unit_eq B P.module) (W : NormalizedFormWedge (D.forms A)) where
   map : DerivedCoefficientTensorModels.value (coefficientCategory N (Q.functor.obj A))
     PUnit.unit E.module.obj ⟶ normalizedForms (D.forms A) 2
-  normalized : quotientMap (coefficientCategory N (Q.functor.obj A)) PUnit.unit
-      (T.action P.module.obj) (T.action P.module.obj) ≫
-    (T.value P.module P.module).comparison.inv ≫
-    moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
-      ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ map =
-      (P.value.hom ⊗ₘ P.value.hom) ≫ W.map
+  normalized : ∃ w : balancedTensor (coefficientCategory N (Q.functor.obj A)) PUnit.unit
+      (T.action P.module.obj) (T.action P.module.obj) ⟶ normalizedForms (D.forms A) 2,
+    quotientMap (coefficientCategory N (Q.functor.obj A)) PUnit.unit
+        (T.action P.module.obj) (T.action P.module.obj) ≫ w =
+      (P.value.hom ⊗ₘ P.value.hom) ≫ W.map ∧
+    Nonempty (Homotopy ((T.value P.module P.module).comparison.inv ≫
+      moduleComponent ((DGFunctor.homEquivDGCycles k _ _).symm
+        ⟨E.projection, E.projection_closed⟩) (op PUnit.unit) ≫ map) w)
 
 /-- Unshifting the original QA weight isomorphism computes the affine form comparison. -/
 def affineFormWeightMap {Q : AlgebraReplacementFunctor k} (D : AffineDRSystem Q) (A : SAlg k) :

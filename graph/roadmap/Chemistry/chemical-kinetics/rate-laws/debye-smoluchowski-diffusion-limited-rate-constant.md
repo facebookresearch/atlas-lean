@@ -11,11 +11,10 @@ which for $U = 0$ is $4\pi D R\, k_r/(k_r + 4\pi D R)$ (Collins and Kimball 1949
 - [Is Steady Profile](../../../Biology/biophysics/diffusion-limited-rate/is-steady-profile.md)
 - [Inv Beta](../../../Biology/biophysics/diffusion-limited-rate/inv-beta.md)
 
-## Expansion
+## Proof depends on
 
-1. The model: the radial Smoluchowski equation with a potential, steady states with constant flux, and the radiation boundary condition $J = k_r c(R)$ at $R$ with the bulk condition at infinity, with the hypotheses above.
-2. The substitution $c = e^{-U/k_B T}\phi$, which turns the flux into $4\pi D r^2 e^{-U/k_B T}\phi'$, and the integration from $R$ to $\infty$.
-3. Solving the radiation (Robin) condition for $J$, and the $U = 0$ specialization.
+- [Steady radial current with an interaction potential](../../../Biology/biophysics/diffusion-limited-rate/current-eq.md)
+- [Smoluchowski's steady radial current](../../../Biology/biophysics/diffusion-limited-rate/current-eq-smoluchowski.md)
 
 ## Sources
 

@@ -1,27 +1,44 @@
 # Whether a two-tape automaton accepts a word paired with a cyclic shift is undecidable
 
-For a finite automaton reading pairs of letters, it is undecidable whether it accepts some word of the form $xc^n \times c^n x$, or some pair of conjugate words, although whether a deterministic automaton accepts two distinct conjugates is decidable.
+The two tapes advance together. For words $x=x_1\cdots x_m$ and $y=y_1\cdots y_m$ of the same length $m\ge 0$,
+$x\times y$ denotes the word $[x_1,y_1]\cdots[x_m,y_m]$ of letter pairs. The words are *conjugate* if
+$x=uv$ and $y=vu$ for some words $u,v$. Either factor may be empty, and the two words need not be distinct.
 
-**Theorem.** For words $w = a_1 \cdots a_n$ and $x = b_1 \cdots b_n$ of the same length, let $w \times x = [a_1, b_1] \cdots [a_n, b_n]$ be the word over pairs of letters. Words $x, y$ are *conjugate* if $x = uv$ and $y = vu$ for some words $u, v$. Then:
+**Theorem (ACCEPTS-GENERAL-SHIFT).** There is no algorithm that, given a finite automaton $M$ over a
+finite alphabet of pairs $\Sigma\times\Sigma$, decides whether
 
-1. (ACCEPTS-SHIFT) there is no algorithm that decides, given an alphabet $\Gamma$, a letter $c \notin \Gamma$ and a finite automaton $M$ over the alphabet $(\Gamma \cup \{c\})^2$, whether $M$ accepts a word $xc^n \times c^n x$ for some $x \in \Gamma^*$ and $n \ge 0$ (Theorem 2 of the source);
-2. (ACCEPTS-GENERAL-SHIFT) there is no algorithm that decides, given a finite automaton $M$ over an alphabet $\Sigma^2$, whether $M$ accepts $x \times y$ for some conjugates $x, y \in \Sigma^*$ (Theorem 7).
+$$
+(uv)\times(vu)\in L(M)\qquad\text{for some }u,v\in\Sigma^*.
+$$
 
-Under the extra requirement $n \ge |x|$ the first problem becomes decidable in cubic time (Theorem 4), and whether a deterministic finite automaton accepts two distinct conjugates $uv \ne vu$ is decidable (Theorem 8). As a consequence, it is undecidable whether a $k$-automatic set of rationals contains a power of $k$ (Theorems 5 and 6); see [the companion page](whether-a-k-automatic-set-of-rationals-contains.md), which also fixes the conventions on denominators and exponents. As inputs, finite automata are given as [encoded NFAs](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md), as on that page.
+Here $M$ is given as an [encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
+and $L(M)$ is its accepted language.
+
+## Remarks
+
+The source's claims beyond the statement above. Endrullis, Shallit and Smith first test the
+[shift problem with a padding letter](accepts-shift.md) for a shift of zero: the pairs $x\times x$
+with $x$ over the unpadded alphabet form a regular language. If this test fails, they
+[filter the automaton](filtering-padded-conjugates.md) before testing for conjugate words
+(§5, proof of Theorem 7).
+
+In contrast, given a deterministic finite automaton over $\Sigma$, one can decide whether it accepts
+both $uv$ and $vu$ as separate words for some $u,v\in\Sigma^*$ with $uv\ne vu$ (§5, Theorem 8).
 
 ## Depends on
 
 - [Encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
+- [Language of an encoded NFA](../../../decision-procedures/encoded-finite-automata/language-2.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The proof of part 1 reduces REWRITE-POWER: given length-preserving string rewriting rules over an alphabet $\Sigma$ with letters $a, b$, is there $n \ge 1$ with $a^n \Rightarrow^* b^n$? Its undecidability comes from simulating Turing machines with length-preserving rewriting (Lemma 1). For $\Gamma = \Sigma \cup \{d\}$, a regular language over pairs is built from the identity pairs $[e, e]$, $e \in \Sigma$, the pairs $[r, \ell]$ for rules $\ell \to r$ written letter by letter, and delimiters $d$ and $c$; a word $xc^n \times c^n x$ in it is forced, by the shift of $x$ by $n$ positions, to spell a rewriting sequence $a^m \Rightarrow \cdots \Rightarrow b^m$ in which each block is the rewriting of the previous one. Part 2 reduces part 1 by modifying the automaton so that, among pairs of conjugates, it can only accept pairs of the shifted form (Theorem 7). A good expansion links a page for the undecidability of REWRITE-POWER (Lemma 1 of the source), proved by simulating Turing machines on the blank tape with length-preserving rewriting.
+- [Acceptance of a shift by a padding letter is undecidable](accepts-shift.md)
+- [Emptiness of NFAs is decidable](../../../decision-procedures/encoded-finite-automata/tm2-decidable-language-eq-zero.md)
+- [Filtering conjugate pairs by a padding letter](filtering-padded-conjugates.md)
 
 ## Sources
 
-- J. Endrullis, J. Shallit and T. Smith, "Undecidability and Finite Automata", in *Developments in Language Theory (DLT 2017)*, Lecture Notes in Computer Science 10396, Springer, 2017, pp. 160–172, doi:[10.1007/978-3-319-62809-7_11](https://doi.org/10.1007/978-3-319-62809-7_11); read as arXiv:1702.01394v2, whose numbering is used here: Lemma 1, Theorems 2, 4, 5, 6, 7 and 8.
+- J. Endrullis, J. Shallit and T. Smith, *Undecidability and Finite Automata*, DLT 2017, LNCS 10396.
+  Read in [arXiv:1702.01394v2](https://arxiv.org/abs/1702.01394v2): §3, definition of the product of words;
+  §5, definition of conjugates, Theorem 7 and its proof, and Theorem 8.

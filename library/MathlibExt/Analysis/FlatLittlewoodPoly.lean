@@ -128,7 +128,7 @@ private lemma signPoly_coeff (d : ℕ) (f : ℕ → ℤ) (i : ℕ) :
   rw [Finset.sum_ite_eq]
   simp only [Finset.mem_range]
 
-private lemma signPoly_natDegree (d : ℕ) (f : ℕ → ℤ) (hf : ∀ j ≤ d, f j = 1 ∨ f j = -1) :
+private lemma signPoly_natDegree (d : ℕ) (f : ℕ → ℤ) (hf : f d ≠ 0) :
     (signPoly d f).natDegree = d := by
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
   · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
@@ -137,13 +137,13 @@ private lemma signPoly_natDegree (d : ℕ) (f : ℕ → ℤ) (hf : ∀ j ≤ d, 
     simp only [show ¬N < d + 1 by omega, ↓reduceIte]
   · rw [signPoly_coeff]
     simp only [show d < d + 1 by omega, ↓reduceIte]
-    rcases hf d le_rfl with h | h <;> simp [h]
+    exact_mod_cast hf
 
 private lemma signPoly_coeff_sign (d : ℕ) (f : ℕ → ℤ) (hf : ∀ j ≤ d, f j = 1 ∨ f j = -1) :
     ∀ i ≤ (signPoly d f).natDegree,
       (signPoly d f).coeff i = 1 ∨ (signPoly d f).coeff i = -1 := by
   intro i hi
-  rw [signPoly_natDegree d f hf] at hi
+  rw [signPoly_natDegree d f (by rcases hf d le_rfl with h | h <;> simp [h])] at hi
   rw [signPoly_coeff]
   simp only [show i < d + 1 by omega, ↓reduceIte]
   rcases hf i hi with h | h <;> simp [h]
@@ -168,7 +168,7 @@ private lemma headSign_sum (d : ℕ) (z : ℂ) :
     Finset.sum_neg_distrib, pow_zero, one_mul]
   ring
 
-private lemma headSign_ne_zero {d : ℕ} (hd : 2 ≤ d) {z : ℂ} (hz : ‖z‖ = 1) :
+private lemma headSign_ne_zero {d : ℕ} (hd : d ≠ 1) {z : ℂ} (hz : ‖z‖ = 1) :
     ∑ j ∈ range (d + 1), (headSign j : ℂ) * z ^ j ≠ 0 := by
   rw [headSign_sum]
   intro h
@@ -196,7 +196,7 @@ private lemma headSign_ne_zero {d : ℕ} (hd : 2 ≤ d) {z : ℂ} (hz : ‖z‖ 
   have : d + 1 = 2 := by exact_mod_cast hS
   omega
 
-private lemma headSign_lower {d : ℕ} (hd : 2 ≤ d) :
+private lemma headSign_lower {d : ℕ} (hd : d ≠ 1) :
     ∃ c > 0, ∀ z : ℂ, ‖z‖ = 1 → c ≤ ‖∑ j ∈ range (d + 1), (headSign j : ℂ) * z ^ j‖ := by
   have hK : IsCompact (Metric.sphere (0 : ℂ) 1) := isCompact_sphere 0 1
   have hne : (Metric.sphere (0 : ℂ) 1).Nonempty := ⟨1, by simp⟩
@@ -206,23 +206,25 @@ private lemma headSign_lower {d : ℕ} (hd : 2 ≤ d) :
   refine ⟨_, norm_pos_iff.mpr (headSign_ne_zero hd (by simpa using hz₀)), fun z hz => ?_⟩
   exact isMinOn_iff.mp hmin z (by simpa using hz)
 
-private lemma headSign_norm_le (n : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
+private lemma headSign_norm_le (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖∑ j ∈ range (n + 1), (headSign j : ℂ) * z ^ j‖ ≤ n + 1 := by
   calc _ ≤ ∑ j ∈ range (n + 1), ‖(headSign j : ℂ) * z ^ j‖ := norm_sum_le _ _
-    _ = ∑ j ∈ range (n + 1), (1 : ℝ) := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [norm_mul, norm_pow, hz, one_pow, mul_one]
-        rcases headSign_sign j with h | h <;> simp [h]
+    _ ≤ ∑ j ∈ range (n + 1), (1 : ℝ) := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        rw [norm_mul, norm_pow]
+        have hh : ‖(headSign j : ℂ)‖ = 1 := by rcases headSign_sign j with h | h <;> simp [h]
+        rw [hh, one_mul]
+        exact pow_le_one₀ (norm_nonneg _) hz
     _ = n + 1 := by simp
 
-private lemma small_lower (D : ℕ) : ∃ δ > 0, ∀ d, 2 ≤ d → d < D → ∀ z : ℂ, ‖z‖ = 1 →
+private lemma small_lower (D : ℕ) : ∃ δ > 0, ∀ d, d ≠ 1 → d < D → ∀ z : ℂ, ‖z‖ = 1 →
     δ * √d ≤ ‖∑ j ∈ range (d + 1), (headSign j : ℂ) * z ^ j‖ := by
   induction D with
   | zero => exact ⟨1, one_pos, fun d _ h => absurd h (Nat.not_lt_zero d)⟩
   | succ D ih =>
     obtain ⟨δ, hδ, h⟩ := ih
     by_cases hD : 2 ≤ D
-    · obtain ⟨c, hc, hcz⟩ := headSign_lower hD
+    · obtain ⟨c, hc, hcz⟩ := headSign_lower (by omega : D ≠ 1)
       have hsD : 0 < √(D : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast (by omega : 0 < D))
       refine ⟨min δ (c / √D), lt_min hδ (div_pos hc hsD), fun d hd hdD z hz => ?_⟩
       by_cases hlt : d < D
@@ -234,7 +236,13 @@ private lemma small_lower (D : ℕ) : ∃ δ > 0, ∀ d, 2 ≤ d → d < D → �
               mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.sqrt_nonneg _)
           _ = c := div_mul_cancel₀ c hsD.ne'
           _ ≤ _ := hcz z hz
-    · exact ⟨δ, hδ, fun d hd hdD z hz => h d hd (by omega) z hz⟩
+    · refine ⟨δ, hδ, fun d hd hdD z hz => ?_⟩
+      by_cases hlt : d < D
+      · exact h d hd hlt z hz
+      · have hd0 : d = 0 := by omega
+        subst hd0
+        simp only [Nat.cast_zero, Real.sqrt_zero, mul_zero]
+        exact norm_nonneg _
 
 /-! ### Large degrees: the centered Laurent polynomial -/
 
@@ -367,7 +375,7 @@ private lemma re_eq (m : ℕ) (C : Finset ℕ) (e eo : ℕ → ℤ) (hC : C ⊆ 
     · simp only [plusSign, minusSign, hkC, hev, ↓reduceIte, Int.cast_neg]
       ring
 
-private lemma im_eq (m : ℕ) (C : Finset ℕ) (e eo : ℕ → ℤ) (hC : C ⊆ evenRange m) (θ : ℝ) :
+private lemma im_eq (m : ℕ) (C : Finset ℕ) (e eo : ℕ → ℤ) (hC : ∀ k ∈ C, Even k) (θ : ℝ) :
     ∑ k ∈ Icc 1 (2 * m), ((plusSign e eo k : ℝ) - minusSign C e eo k) * sin (k * θ) =
       2 * (∑ k ∈ evenRange m \ C, (e k : ℝ) * sin (k * θ) +
         ∑ k ∈ oddRange m, (eo k : ℝ) * sin (k * θ)) := by
@@ -384,7 +392,7 @@ private lemma im_eq (m : ℕ) (C : Finset ℕ) (e eo : ℕ → ℤ) (hC : C ⊆ 
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Finset.mem_Icc] at hk
   by_cases hkC : k ∈ C
-  · have hev : Even k := (Finset.mem_filter.mp (hC hkC)).2
+  · have hev : Even k := hC k hkC
     have hnE : k ∉ evenRange m \ C := fun h => (Finset.mem_sdiff.mp h).2 hkC
     have hnO : k ∉ oddRange m := fun h =>
       (Nat.not_even_iff_odd.mpr (Finset.mem_filter.mp h).2) hev
@@ -406,9 +414,28 @@ private lemma im_eq (m : ℕ) (C : Finset ℕ) (e eo : ℕ → ℤ) (hC : C ⊆ 
 /-! ### Reflection into $[0, \pi/2]$ -/
 
 private lemma exists_reflect (p : ℝ → Prop) {θ : ℝ} (hθ : p θ)
-    (hper : ∀ x (j : ℤ), p x → p (x + j * (2 * π)))
     (hneg : ∀ x, p x → p (-x)) (hpi : ∀ x, p x → p (π - x)) :
     ∃ y, 0 ≤ y ∧ y ≤ π / 2 ∧ p y := by
+  have hπ : ∀ x, p x → p (x + π) := fun x hx => by
+    have := hpi (-x) (hneg x hx)
+    rwa [sub_neg_eq_add, add_comm] at this
+  have hπ' : ∀ x, p x → p (x - π) := fun x hx => by
+    have := hneg _ (hpi x hx)
+    rwa [neg_sub] at this
+  have hper : ∀ x (j : ℤ), p x → p (x + j * (2 * π)) := by
+    intro x j hx
+    induction j using Int.induction_on with
+    | zero => simpa using hx
+    | succ k ih =>
+      have := hπ _ (hπ _ ih)
+      convert this using 1
+      push_cast
+      ring
+    | pred k ih =>
+      have := hπ' _ (hπ' _ ih)
+      convert this using 1
+      push_cast
+      ring
   have h2π : 0 < 2 * π := by positivity
   have hj1 : ((⌊θ / (2 * π)⌋ : ℤ) : ℝ) ≤ θ / (2 * π) := Int.floor_le _
   have hj2 : θ / (2 * π) < ((⌊θ / (2 * π)⌋ : ℤ) : ℝ) + 1 := Int.lt_floor_add_one _
@@ -425,22 +452,6 @@ private lemma exists_reflect (p : ℝ → Prop) {θ : ℝ} (hθ : p θ)
   by_cases hy : y ≤ π / 2
   · exact ⟨y, hy0, hy, hpy⟩
   · exact ⟨π - y, by linarith, by linarith, hpi y hpy⟩
-
-private lemma cos_sum_periodic (C : Finset ℕ) (w : ℕ → ℝ) (x : ℝ) (j : ℤ) :
-    ∑ k ∈ C, w k * cos (k * (x + j * (2 * π))) = ∑ k ∈ C, w k * cos (k * x) := by
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have : (k : ℝ) * (x + j * (2 * π)) = k * x + ((k * j : ℤ) : ℝ) * (2 * π) := by
-    push_cast
-    ring
-  rw [this, Real.cos_add_int_mul_two_pi]
-
-private lemma sin_sum_periodic (S : Finset ℕ) (w : ℕ → ℝ) (x : ℝ) (j : ℤ) :
-    ∑ k ∈ S, w k * sin (k * (x + j * (2 * π))) = ∑ k ∈ S, w k * sin (k * x) := by
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have : (k : ℝ) * (x + j * (2 * π)) = k * x + ((k * j : ℤ) : ℝ) * (2 * π) := by
-    push_cast
-    ring
-  rw [this, Real.sin_add_int_mul_two_pi]
 
 private lemma cos_sum_neg (C : Finset ℕ) (w : ℕ → ℝ) (x : ℝ) :
     ∑ k ∈ C, w k * cos (k * -x) = ∑ k ∈ C, w k * cos (k * x) := by
@@ -524,7 +535,7 @@ private lemma large_core :
   have hre := laurent_re (2 * m) (plusSign e eo) (minusSign C e eo) θ
   rw [re_eq m C e eo hCsub θ] at hre
   have him := laurent_im (2 * m) (plusSign e eo) (minusSign C e eo) θ
-  rw [im_eq m C e eo hCsub θ] at him
+  rw [im_eq m C e eo hCev θ] at him
   have hc1 := hcub θ
   have hse1 := hseub θ
   have hso1 := hsoub θ
@@ -540,9 +551,6 @@ private lemma large_core :
       (fun x => |∑ k ∈ C, (e k : ℝ) * cos (k * x)| = |c| ∧
         |∑ k ∈ oddRange m, (eo k : ℝ) * sin (k * x)| = |so|)
       ⟨rfl, rfl⟩
-      (fun x j hx => by
-        rw [cos_sum_periodic, sin_sum_periodic]
-        exact hx)
       (fun x hx => by
         rw [cos_sum_neg, sin_sum_neg, abs_neg]
         exact hx)
@@ -691,8 +699,8 @@ public theorem theorem_1_1 :
   have hsq0 : 0 ≤ √(n : ℝ) := Real.sqrt_nonneg _
   by_cases hnd : d₀ ≤ n
   · obtain ⟨f, hf, hfz⟩ := hlarge n hnd
-    refine ⟨signPoly n f, signPoly_coeff_sign n f hf, signPoly_natDegree n f hf,
-      fun z hz => ?_⟩
+    refine ⟨signPoly n f, signPoly_coeff_sign n f hf,
+      signPoly_natDegree n f (by rcases hf n le_rfl with h | h <;> simp [h]), fun z hz => ?_⟩
     rw [signPoly_eval]
     obtain ⟨h1, h2⟩ := hfz z hz
     constructor
@@ -700,13 +708,14 @@ public theorem theorem_1_1 :
     · exact h2.trans (mul_le_mul_of_nonneg_right (by linarith) hsq0)
   · have hsign : ∀ j ≤ n, headSign j = 1 ∨ headSign j = -1 := fun j _ => headSign_sign j
     refine ⟨signPoly n headSign, signPoly_coeff_sign n headSign hsign,
-      signPoly_natDegree n headSign hsign, fun z hz => ?_⟩
+      signPoly_natDegree n headSign (by rcases hsign n le_rfl with h | h <;> simp [h]),
+      fun z hz => ?_⟩
     rw [signPoly_eval]
     constructor
     · exact (mul_le_mul_of_nonneg_right (min_le_right _ _) hsq0).trans
-        (hsmall n hn (by omega) z hz)
+        (hsmall n (by omega) (by omega) z hz)
     · have hd : ((n : ℝ) + 1) ≤ d₀ := by exact_mod_cast (by omega : n + 1 ≤ d₀)
-      calc ‖∑ j ∈ range (n + 1), (headSign j : ℂ) * z ^ j‖ ≤ n + 1 := headSign_norm_le n hz
+      calc ‖∑ j ∈ range (n + 1), (headSign j : ℂ) * z ^ j‖ ≤ n + 1 := headSign_norm_le n hz.le
         _ ≤ d₀ := hd
         _ ≤ d₀ * √(n : ℝ) := le_mul_of_one_le_right (Nat.cast_nonneg _) hsq
         _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) hsq0

@@ -15,7 +15,7 @@ public import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWei
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.PolyComponents
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.Karp.ColorComplete
+public import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.BinaryNatEncoding
 import Mathlib.Tactic.Linarith
@@ -1062,7 +1062,7 @@ private theorem encColorToMPM_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
 -- Main NP-hardness theorem
 -- ============================================================================
 
-private theorem reduceCol_good (x : List Bool) :
+theorem reduceCol_good (x : List Bool) :
     ∃ n es, reduceCol x = encodeE n es ∧ 3 ≤ n ∧ 1 ≤ es.length ∧
       ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 := by
   unfold reduceCol

@@ -34,11 +34,11 @@ example : principalPart ((2 : ℕ) : ℂ) (Finsupp.single 0 (-((2 : ℕ) : ℂ))
 -- The page's case: disjoint nonempty blocks covering the positive integers, enumerated once, and
 -- a positive real `x` that is not an integer.
 example {B : ℕ → Finset ℕ+} (hdisj : Pairwise (Disjoint on B)) (hne : ∀ j, (B j).Nonempty)
-    (hcover : ∀ p : ℕ+, ∃ j, p ∈ B j) {x : ℝ} (_hx : 0 < x) (hxn : ∀ n : ℤ, x ≠ n) (a : ℝ) :
+    (hcover : ∀ p : ℕ+, ∃ j, p ∈ B j) {x : ℝ} (_hx : 0 < x) (_hxn : ∀ n : ℤ, x ≠ n) (a : ℝ) :
     ¬ OrderedHasSum (fun j => (∑ p ∈ B j,
       principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) x).re) a := by
-  refine not_orderedHasSum_re_sum_principalPart ?_ (fun p => by simpa using hxn (p : ℕ)) a
-  refine Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_
+  refine not_orderedHasSum_re_sum_principalPart ?_ a
+  refine (Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_).2
   · exact Pairwise.range_pairwise fun i j hij => Finset.disjoint_coe.2 (hdisj hij)
   · intro p
     obtain ⟨j, hj⟩ := hcover p
@@ -50,19 +50,17 @@ example {B : ℕ → Finset ℕ+} (hdisj : Pairwise (Disjoint on B)) (hne : ∀ 
 -- Without grouping: the blocks `{j + 1}` at `x = 1/2`.
 example (a : ℝ) : ¬ OrderedHasSum (fun j => (∑ p ∈ ({Nat.succPNat j} : Finset ℕ+),
     principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) ((1 / 2 : ℝ) : ℂ)).re) a := by
-  refine not_orderedHasSum_re_sum_principalPart ?_ (fun p hp => ?_) a
-  · refine Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_
-    · refine Pairwise.range_pairwise fun i j hij => ?_
-      simpa [Function.onFun] using Nat.succPNat_injective.ne hij
-    · exact fun p => ⟨_, ⟨p.natPred, rfl⟩, by simp⟩
-    · rintro ⟨j, hj⟩
-      simp at hj
-  · have : (1 : ℝ) ≤ ((p : ℕ) : ℝ) := Nat.one_le_cast.2 p.pos
-    linarith
+  refine not_orderedHasSum_re_sum_principalPart ?_ a
+  refine (Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_).2
+  · refine Pairwise.range_pairwise fun i j hij => ?_
+    simpa [Function.onFun] using Nat.succPNat_injective.ne hij
+  · exact fun p => ⟨_, ⟨p.natPred, rfl⟩, by simp⟩
+  · rintro ⟨j, hj⟩
+    simp at hj
 
 -- The complex partial sums converge to no complex number either.
 example {B : ℕ → Finset ℕ+} (hB : Setoid.IsPartition (Set.range fun j => (B j : Set ℕ+)))
-    {x : ℝ} (hx : ∀ p : ℕ+, x ≠ (p : ℕ)) (c : ℂ) :
+    {x : ℝ} (c : ℂ) :
     ¬ Tendsto (fun N => ∑ j ∈ Finset.range N, ∑ p ∈ B j,
       principalPart ((p : ℕ) : ℂ) (Finsupp.single 0 (-((p : ℕ) : ℂ))) x) atTop (𝓝 c) :=
-  not_tendsto_sum_sum_principalPart hB hx c
+  not_tendsto_sum_sum_principalPart hB.2 (x := x) c

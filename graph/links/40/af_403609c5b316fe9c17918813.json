@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/first-lyapunov-coefficient.md"}], "id": "af_403609c5b316fe9c17918813", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.PlanarHopfNormalFormWanted.firstLyapunovCoefficient"}}]}

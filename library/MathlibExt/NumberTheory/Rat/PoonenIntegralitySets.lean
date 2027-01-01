@@ -49,11 +49,10 @@ theorem, the sets $U_p$ and his Lemma 2.3. As $\infty \notin \Delta_{a,b}$, Prop
 $S_{a,b} + S_{a,b} = \bigcap_{p \in \Delta_{a,b}} \mathbb{Z}_{(p)}$. This gives $\supseteq$ with
 $n = 0$, and $\subseteq$ because the intersection is a ring containing the integers.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.5, p. 3 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If
-$a, b \in \mathbb{Q}^\times$ and either $a > 0$ or $b > 0$, then
-$T_{a,b} = \bigcap_{p \in \Delta_{a,b}} \mathbb{Z}_{(p)}$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.5, p. 3)][poonen2009characterizing]: for $a, b \in \mathbb{Q}^\times$ with
+$a > 0$ or $b > 0$, $T_{a,b}$ is the intersection of the local rings $\mathbb{Z}_{(p)}$ over
+$p \in \Delta_{a,b}$. -/
 theorem integralitySet_eq_integralAtPrimes {a b : ℚ} (ha : a ≠ 0) (hb : b ≠ 0)
     (hab : 0 < a ∨ 0 < b) :
     integralitySet a b = integralAtPrimes (quaternionRamifiedPrimes a b) := by
@@ -135,14 +134,12 @@ $7 \cdot (1/7)^2 \cdot 105 = 15$ and the pair $(15, 15)$), and $a = p$ with $b$ 
 that is not a square modulo $p$ for odd $p$ (`Rat.mem_quaternionRamifiedPrimes_iff_of_ne_two`). So
 an element of the intersection lies in $\mathbb{Z}_{(p)}$ for every prime $p$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.7 and its proof, p. 4 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "We have
-$\bigcap_{a,b \in \mathbb{Q}_{>0}} T_{a,b} = \mathbb{Z}$", and "By Lemma 2.5, it suffices to show
-that for each $p \in \mathcal{P}$ there exist $a, b \in \mathbb{Q}_{>0}$ such that $H_{a,b}$ is
-ramified at $p$. If $p = 2$, take $a = b = 7$. If $p > 2$, take $a = p$ and choose
-$b \in \mathbb{Z}_{>0}$ with $\operatorname{red}_p(b) \in \mathbb{F}_p^\times -
-\mathbb{F}_p^{\times 2}$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.7 and its proof, p. 4)][poonen2009characterizing]: the intersection of the
+$T_{a,b}$ over $a, b \in \mathbb{Q}_{>0}$ is $\mathbb{Z}$; by Lemma 2.5 it is enough that each
+prime $p$ ramifies in some $H_{a,b}$ with $a, b > 0$, which holds with $a = b = 7$ for $p = 2$ and,
+for odd $p$, with $a = p$ and a positive integer $b$ whose reduction is a nonsquare in
+$\mathbb{F}_p^\times$. -/
 theorem iInter_integralitySet_eq_range_intCast :
     ⋂ (a : ℚ) (_ : 0 < a) (b : ℚ) (_ : 0 < b), integralitySet a b =
       Set.range ((↑) : ℤ → ℚ) := by

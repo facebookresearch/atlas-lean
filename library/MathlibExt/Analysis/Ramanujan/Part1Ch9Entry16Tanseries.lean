@@ -29,6 +29,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Ramanujan.SinSinc
 import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
+import MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
 
 @[expose] public section
 
@@ -48,9 +49,9 @@ open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 
 open scoped BigOperators
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
-  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem cosDivSinc continuousOn_cosDivSinc
-  cosDivSinc_eq_mul_div mulLogSin hasDerivAt_mulLogSin continuousOn_mulLogSin)
+open MathlibExt.Analysis.Ramanujan.SinSinc (norm_lt_one_and_ne_zero_of_mem_Ioo
+  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem)
+open MathlibExt.Analysis.Ramanujan.CosDivSincIntegral (arcsinIntegralSeries_one)
 
 noncomputable section
 
@@ -179,18 +180,6 @@ private lemma chap9H_continuousOn : ContinuousOn chap9H (Set.Icc 0 (Real.pi / 4)
   unfold chap9H
   exact h
 
-private lemma chap9_sin_two_mul_hasDerivAt (x : ℝ) :
-    HasDerivAt (fun x : ℝ => Real.sin (2 * x)) (Real.cos (2 * x) * 2) x :=
-  (Real.hasDerivAt_sin (2 * x)).comp x (hasDerivAt_const_mul 2)
-
-private lemma chap9_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
-      ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x := by
-  have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
-  have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
-  exact houter.comp x (Real.hasDerivAt_cos x)
-
 /-- For $\theta \in (0, \pi/2)$, the function $y \mapsto F(\sin y)$, where $F$ is
 `arcsinIntegralSeries`, has derivative $\frac{\arcsin(\sin \theta)}{\sin \theta} \cos \theta$
 at $\theta$. -/
@@ -213,18 +202,7 @@ private lemma chap9_Fsin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 
   have hmem := mem_pi_div_two_of_pi_div_four hx
   have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
-  exact houter.comp x (chap9_sin_two_mul_hasDerivAt x)
-
-private lemma chap9_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    HasDerivAt (fun x : ℝ => Real.log (2 * Real.cos x))
-      ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))) x := by
-  have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hcos_pos : 0 < Real.cos x := (sin_cos_mem_Ioo hmem.1).2.1
-  have hne : 2 * Real.cos x ≠ 0 := ne_of_gt (by linarith)
-  have houter := Real.hasDerivAt_log hne
-  have hinner : HasDerivAt (fun x : ℝ => 2 * Real.cos x) (2 * (-Real.sin x)) x :=
-    (Real.hasDerivAt_cos x).const_mul 2
-  exact houter.comp x hinner
+  exact houter.comp x ((Real.hasDerivAt_sin (2 * x)).comp x (hasDerivAt_const_mul 2))
 
 private lemma chap9H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt chap9H 0 x := by
@@ -236,10 +214,15 @@ private lemma chap9H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 
   have harcsin_cos := arcsin_cos_of_mem hx
   have harcsin_sin2 : Real.arcsin (Real.sin (2 * x)) = 2 * x :=
     Real.arcsin_sin (by linarith [hmem.2.1, Real.pi_pos]) hmem.2.2.le
-  have hFcos := chap9_Fcos_hasDerivAt hx
+  have hFcos : HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
+      ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x :=
+    (hasDerivAt_arcsinIntegralSeries hnorm.2.1 hcos_ne).comp x (Real.hasDerivAt_cos x)
   have hFsin := chap9_Fsin_hasDerivAt hx
   have hFsin2 := chap9_Fsin2_hasDerivAt hx
-  have hlog := chap9_log_hasDerivAt hx
+  have hlog : HasDerivAt (fun x : ℝ => Real.log (2 * Real.cos x))
+      ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))) x := by
+    have houter := Real.hasDerivAt_log (mul_ne_zero two_ne_zero hcos_ne)
+    exact houter.comp x ((Real.hasDerivAt_cos x).const_mul 2)
   have hhalf : HasDerivAt (fun x : ℝ => (1 / 2 : ℝ) * arcsinIntegralSeries (Real.sin (2 * x)))
       ((1 / 2 : ℝ) *
         ((Real.arcsin (Real.sin (2 * x)) / Real.sin (2 * x)) *
@@ -269,96 +252,8 @@ private lemma chap9H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 
   rw [hDzero] at hH
   exact hH
 
-private def chap9Phi (θ : ℝ) : ℝ := arcsinIntegralSeries (Real.sin θ)
-
-private lemma chap9Phi_continuousOn :
-    ContinuousOn chap9Phi (Set.Icc 0 (Real.pi / 2)) := by
-  unfold chap9Phi
-  exact continuousOn_arcsinIntegralSeries.comp Real.continuous_sin.continuousOn
-    (fun θ _ => Real.sin_mem_Icc θ)
-
-private lemma chap9Phi_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
-    HasDerivAt chap9Phi (cosDivSinc θ) θ := by
-  have hcomp := chap9_Fsin_hasDerivAt_of_mem hθ
-  have harcsin := Real.arcsin_sin (by linarith [hθ.1, Real.pi_pos]) hθ.2.le
-  rw [harcsin] at hcomp
-  have hDeq : (θ / Real.sin θ) * Real.cos θ = cosDivSinc θ := by
-    rw [cosDivSinc_eq_mul_div hθ]
-    ring
-  rw [hDeq] at hcomp
-  exact hcomp
-
-private lemma chap9Phi_integral_eq :
-    (∫ θ in (0 : ℝ)..(Real.pi / 2), cosDivSinc θ) = arcsinIntegralSeries 1 := by
-  have hpi := Real.pi_pos
-  have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
-  have hcont := chap9Phi_continuousOn
-  have hderiv : ∀ θ ∈ Set.Ioo 0 (Real.pi / 2),
-      HasDerivAt chap9Phi (cosDivSinc θ) θ :=
-    fun θ hθ => chap9Phi_hasDerivAt hθ
-  have hint : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hcont
-    hderiv hint
-  have hsin_pi2 : Real.sin (Real.pi / 2) = 1 := Real.sin_pi_div_two
-  have hPhi_pi2 : chap9Phi (Real.pi / 2) = arcsinIntegralSeries 1 := by
-    unfold chap9Phi
-    rw [hsin_pi2]
-  have hPhi0 : chap9Phi 0 = 0 := by
-    unfold chap9Phi
-    rw [Real.sin_zero, arcsinIntegralSeries_zero]
-  rw [hPhi_pi2, hPhi0, sub_zero] at hFTC
-  exact hFTC
-
-private lemma chap9A_integral_eq :
-    (∫ θ in (0 : ℝ)..(Real.pi / 2),
-      (Real.log (Real.sin θ) + cosDivSinc θ)) = 0 := by
-  have hpi := Real.pi_pos
-  have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
-  have hcont := continuousOn_mulLogSin
-  have hderiv : ∀ θ ∈ Set.Ioo 0 (Real.pi / 2),
-      HasDerivAt mulLogSin (Real.log (Real.sin θ) + cosDivSinc θ) θ :=
-    fun θ hθ => hasDerivAt_mulLogSin hθ
-  have hlog_int : IntervalIntegrable (fun θ : ℝ => Real.log (Real.sin θ))
-      MeasureTheory.volume 0 (Real.pi / 2) :=
-    intervalIntegrable_log_sin
-  have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
-  have hint : IntervalIntegrable
-      (fun θ : ℝ => Real.log (Real.sin θ) + cosDivSinc θ)
-      MeasureTheory.volume 0 (Real.pi / 2) :=
-    hlog_int.add hD_int
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hcont
-    hderiv hint
-  have hApi2 : mulLogSin (Real.pi / 2) = 0 := by
-    unfold mulLogSin
-    rw [Real.sin_pi_div_two, Real.log_one, mul_zero]
-  have hA0 : mulLogSin 0 = 0 := by
-    unfold mulLogSin
-    rw [zero_mul]
-  rw [hApi2, hA0, sub_zero] at hFTC
-  exact hFTC
-
-private lemma chap9F_one_eq : arcsinIntegralSeries 1 = (Real.pi / 2) * Real.log 2 := by
-  have hpi := Real.pi_pos
-  have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
-  have hlog_int : IntervalIntegrable (fun θ : ℝ => Real.log (Real.sin θ))
-      MeasureTheory.volume 0 (Real.pi / 2) :=
-    intervalIntegrable_log_sin
-  have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
-  have hadd := intervalIntegral.integral_add hlog_int hD_int
-  have hA0 := chap9A_integral_eq
-  have hPhi := chap9Phi_integral_eq
-  have hlog_val : (∫ x in (0 : ℝ)..(Real.pi / 2), Real.log (Real.sin x))
-      = -Real.log 2 * Real.pi / 2 :=
-    integral_log_sin_zero_pi_div_two
-  rw [hadd] at hA0
-  rw [hlog_val, hPhi] at hA0
-  linarith [hA0]
-
 private lemma chap9H_zero : chap9H 0 = 0 := by
-  have hF1 := chap9F_one_eq
+  have hF1 := arcsinIntegralSeries_one
   unfold chap9H
   rw [Real.cos_zero, Real.sin_zero, show (2 : ℝ) * 0 = 0 by ring, Real.sin_zero,
     mul_one, arcsinIntegralSeries_zero, hF1]

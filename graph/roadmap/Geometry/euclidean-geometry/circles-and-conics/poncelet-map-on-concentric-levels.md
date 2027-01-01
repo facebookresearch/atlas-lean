@@ -12,17 +12,25 @@ Then $P:U\to U$ is a smooth diffeomorphism preserving each $C_R$ for $R>|a|+r$. 
 
 ## Depends on
 
+- [Centre and signed radius](../spheres/spheres-with-a-centre-and-radius/centre-and-signed-radius.md): the inner circle $D$ and the outer circles $C_R$.
+- [Tangency of an affine subspace](../spheres/tangency-to-a-sphere-at-a-point/tangency-of-an-affine-subspace.md): tangency of a line at a point of $D$.
+- [Oriented angle of two vectors](../angles/euclidean-affine-spaces/oriented-angles/oriented-angle-of-vectors.md): the counterclockwise order starting at $x$.
 - [Diffeomorphism of class C^n](../../differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/diffeomorphism/diffeomorphism-of-class-cn.md): take $n=\infty$ on the open region $U$.
 
 ## Proof depends on
 
-- [Tangent length and the power of a point](power-of-a-point/tangent-length-and-power.md): identify the distance from the starting point to either point of contact.
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): continue each transverse choice of contact point locally.
+- [Two tangents from an exterior point](two-tangents-from-an-exterior-point.md): the count of lines through $x$ tangent to $D$.
+- [Which points of a line lie on a sphere?](line-sphere-intersection.md): the possible intersections of each tangent with $C_{|x|}$.
+- [An interior point lies strictly between the ends of a secant](interior-point-of-a-secant.md): the position of each contact relative to both endpoints.
+- [Smooth signed tangency branches on the exterior of a circle](smooth-signed-tangency-branches-on-the-exterior-of-a-circle.md): smoothness of the two signed contact maps on $U$.
+- [Ordering the two directed tangent chords on any enclosing circle](ordering-the-two-directed-tangent-chords-on-any-enclosing-circle.md): the order of the endpoints on $C_{|x|}$ and the side of each directed chord.
+- [The secant construction](../spheres/the-second-intersection-with-a-sphere/the-secant-construction.md): the second intersection as a function of the starting point and direction.
+- [Composition of continuously differentiable maps on sets](../../../Analysis/calculus-in-normed-spaces/smooth-maps/composition-on-sets.md): smoothness of both endpoint maps on the full region $U$, not just on each circle.
 
 ## Expansion
 
-- Solve for the two points of contact on $D$ using perpendicularity to the radii. Check transversality using $|x-a|>r$, and put each contact strictly inside the outer disk before taking the second intersection.
-- Show that the first endpoint gives the directed chord with $D$ on its left. Reverse the chord to obtain the opposite choice at the other end. Prove smoothness of both branches as the point and the radius vary, using the strict order of the endpoints to keep the local choices consistent.
+- Incidence on each level: for $x\in U$, exactly two lines through $x$ are tangent to $D$. Each meets $C_{|x|}$ in exactly one further point, and the two further points are distinct.
+- Reversal on each level: with $Q(x)$ the second endpoint in counterclockwise order from $x$, the inverse identities are $Q(P(x))=x$ and $P(Q(x))=x$.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/is-cpn.md"}], "id": "af_7863f533905b5840cf89acf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Phylogenetics.CherryPicking.IsCPN"}}]}

@@ -69,12 +69,6 @@ private theorem binValuation_right (L : Language T) (B : h.NT) :
     binValuation g h L (.right B) = languageFrom h B :=
   rfl
 
-private theorem evalForm_binValuation_left (L : Language T) (u : List (Symbol T g.NT)) :
-    evalForm (binValuation g h L) (u.map (mapSymbol BinNT.left)) =
-      evalForm (languageFrom g) u := by
-  rw [evalForm_map]
-  rfl
-
 private theorem evalForm_binValuation_right (L : Language T) (u : List (Symbol T h.NT)) :
     evalForm (binValuation g h L) (u.map (mapSymbol BinNT.right)) =
       evalForm (languageFrom h) u := by

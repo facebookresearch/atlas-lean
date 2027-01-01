@@ -6,10 +6,6 @@ $$\Pr(k \mid x_h) = \frac{p_k f(x_h \mid \omega_k)}{\sum_{j=1}^{K} p_j f(x_h \mi
 
 and the site's posterior probability of positive selection is the sum over classes with $\omega_k > 1$. The Bayes empirical Bayes (BEB) method replaces the plug-in estimates of the $\omega$-distribution parameters by an average over a discretized prior on them, weighted by their posterior given the whole alignment, which accounts for sampling error in the estimates; it reports for each site $\Pr(\omega > 1 \mid x)$ and the posterior mean and standard deviation of $\omega$. Site identification is performed only after the likelihood ratio test has supported positive selection.
 
-## Depends on
-
-- [Site-model likelihood ratio tests for positive selection](site-model-likelihood-ratio-tests.md)
-
 ## Expansion
 
 The NEB formula is Bayes' theorem with the mixture proportions as prior class probabilities. When the alignment is small, the maximum-likelihood estimate of the selected class's $\omega$ and proportion can be very unstable, and plugging it in produces overconfident site posteriors; BEB integrates this uncertainty out, which is why it should be used instead of NEB. In the worked example under M8, 14 sites had posterior probability above $0.5$ for $\omega > 1$, but posteriors such as $0.564$ with posterior mean $\omega = 1.468$ (SD $0.634$) at a single site are weak evidence, consistent with the conflicting M1a–M2a and M7–M8 test results for that gene.

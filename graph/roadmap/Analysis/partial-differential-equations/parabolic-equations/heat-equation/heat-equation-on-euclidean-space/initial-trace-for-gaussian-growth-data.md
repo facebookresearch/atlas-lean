@@ -24,10 +24,8 @@ Thus $u$, with initial values $u(0,x)=f(x)$, solves $\partial_t u=\tfrac12\Delta
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
 - [The heat kernel has total mass one](../integral-heat-kernel.md)
 - [The heat kernel is positive](../heat-kernel-pos.md)
-
-## Expansion
-
-Attach uniform continuity of continuous functions on compact sets, used in the proof of Driver’s Proposition 45.6 (p. 953), and the Gaussian tail bound of Lemma 45.5 (pp. 952–953).
+- [Gaussian tail integral against data of Gaussian growth](gaussian-tail-integral-with-a-gaussian-weight.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md): applied to $f$ on the compact set of the points at a distance at most $1$ from $K$.
 
 ## Sources
 

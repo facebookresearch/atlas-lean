@@ -5,6 +5,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Radius of convergence from consecutive coefficient ratios](radius-of-convergence-from-consecutive-coefficient-ratios.md)
 - [Taylor coefficient bounds transfer to the relative holomorphic hull](taylor-coefficient-bounds-transfer-to-the-relative-holomorphic-hull.md)
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
+- [Complex power series and the radius of convergence](complex-power-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)
 - [Newton's identities for summable sequences](newton-s-identities-for-summable-sequences/README.md)
 - [Positive-side Frobenius solution pairs](positive-side-frobenius-pairs/README.md)
@@ -18,6 +19,15 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Cauchy–Hadamard formula for a complex power series](cauchy-hadamard-complex-power-series.md)
 - [The sum of a power series is analytic on its ball of convergence](sum-analytic-on-ball-of-convergence.md)
 - [Substituting a bounded operator into a scalar power series](power-series-at-a-bounded-operator.md)
+- [Binomial power series](binomial-power-series/README.md)
+- [Formal exponential series](formal-exponential-series/README.md)
+- [Geometric series at a unit](geometric-series-at-a-unit/README.md)
+
+## Taylor coefficients in several variables
+
+- [Iterated Fréchet derivatives of an analytic map are analytic](iterated-derivatives-of-an-analytic-map.md)
+- [Joint analyticity of multilinear evaluation](multilinear-evaluation.md)
+- [The iterated derivative as a sum over permutations](symmetrising-a-multilinear-coefficient.md)
 
 ## Geometric series in several variables
 
@@ -26,3 +36,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 ## Differential equations for power series
 
 - [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)
+
+## Convergence in a complex disc
+
+- [Coefficient bounds on smaller discs characterize power series convergence](coefficient-bounds-on-smaller-discs-characterize-power-series-convergence.md)

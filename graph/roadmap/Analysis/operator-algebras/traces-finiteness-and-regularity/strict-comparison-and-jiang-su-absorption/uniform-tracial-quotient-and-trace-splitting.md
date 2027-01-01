@@ -17,3 +17,4 @@ For each positive integer $m$, uniform trace splitting here asks for a family of
 - [Definitions in `Model.lean`, lines 469–470](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/Model.lean#L469-L470).
 - [Definitions in `Model.lean`, lines 813–832](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/Model.lean#L813-L832).
 - [Definitions in `Model.lean`, lines 956–967](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/Model.lean#L956-L967).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

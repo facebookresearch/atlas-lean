@@ -67,8 +67,8 @@ smooth if it is $C^\infty$ in the variable of $G_\infty$ and locally constant in
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   J. W. Cogdell, H. H. Kim and M. R. Murty, *Lectures on Automorphic L-functions*, Fields Institute
-  Monographs 20, American Mathematical Society, 2004, <https://doi.org/10.1090/fim/020>; author's version
-  <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 2, §1 (the adelic norm
+  Monographs 20, American Mathematical Society, 2004, <https://doi.org/10.1090/fim/020>; author's version:
+  Lecture 2, §1 (the adelic norm
   $\prod_v \max_{i,j}\{\lvert g_{i,j} \rvert_v, \lvert (g^{-1})_{i,j} \rvert_v\}$, p. 16), §2 and
   Definition 2.2 (automorphic forms on $\mathrm{GL}_n$, $\mathcal{A}(\omega)$), §4 ($L^2(\omega)$), §5 and
   Definition 2.5 with the remark after it (cusp forms; maximal parabolic subgroups suffice); Lecture 3,

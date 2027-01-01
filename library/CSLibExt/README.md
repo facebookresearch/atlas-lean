@@ -1,9 +1,7 @@
 # CSLibExt
 
-`CSLibExt` contains reusable, fully proved computer-science developments that
-extend CSLib and may build on Mathlib and `MathlibExt`.
+Reusable, fully proved computer science that extends CSLib. Tests and diagnostics
+go in [`CSLibExtTest`](../tests/CSLibExtTest/README.md).
 
-Keep imports narrow and put tests and diagnostics in `CSLibExtTest`. Every
-module must be free of `sorry`, `sorryAx`, `admit`, custom axioms, and
-`native_decide`. It must not import `PhyslibExt`, `Domains`, `WantedExt`, or
-any test library.
+[Library roles](../../docs/contributing/code-style.md#library-roles) says what
+belongs in each library and what it may import.

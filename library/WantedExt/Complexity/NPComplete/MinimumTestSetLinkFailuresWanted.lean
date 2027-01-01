@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumTestSetLinkFailuresDefs
+public import CSLibExt.Complexity.NPComplete.MinimumTestSetLinkFailuresSatDecPolyManyOneRedMinimumTestSetLinkFailures
 
 @[expose] public section
 
@@ -69,13 +70,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumTestSetLinkFailures_mem_NP :
     minimumTestSetLinkFailuresDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM TEST SET FOR LOCATING SINGLE LINK FAILURES.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Ibaraki, Kameda and Toida (1981); Johnson (1985). -/
-public theorem_wanted satDec_polyManyOneRed_minimumTestSetLinkFailures :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumTestSetLinkFailuresDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTestSetLinkFailures

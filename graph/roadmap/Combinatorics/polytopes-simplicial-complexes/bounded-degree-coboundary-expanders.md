@@ -24,3 +24,4 @@ Supply a bridge from the combinatorial face interface to reduced cochains (const
 
 - [Claimed statement: `OAI.CoboundaryExpanders.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoboundaryExpanders.lean#L91-L93)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/177.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

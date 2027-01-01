@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/time-frequency-representations/density-of-translates-in-the-square-integrable-space.md"}], "id": "af_f4779f383c4a40b658e2f879", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"relation": "variant", "atlas": "MathlibExt.Analysis.Fourier.WienerWanted.wiener_tauberian_L1"}]}}}

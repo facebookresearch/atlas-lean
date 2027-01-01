@@ -19,8 +19,9 @@ Shruthi Menezes, and M. S. Mahadeva Naika, *On [j, k]-Overpartitions with Even P
 INTEGERS 25 (2025), Article A69, with their generating function identities and values at `0`,
 and Chan's matrix with the cubic coefficient vectors built from it. Here `f_k = qEulerProduct k`,
 written `𝔣 k`, and the quotients are taken in `ℤ⟦X⟧`, whose denominators have constant
-coefficient `1`. The congruences of that paper are stated in
-`WantedExt.NumberTheory.PedOverpartitionsDissectionsWanted`.
+coefficient `1`. The five congruences of Theorem 7 are proved in
+`MathlibExt.NumberTheory.PedNineEighteenCongruences`. The remaining congruence targets are
+stated in `WantedExt.NumberTheory.PedOverpartitionsDissectionsWanted`.
 -/
 
 open PowerSeries

@@ -5,4 +5,7 @@ These pages cover the sign of the wave-energy flux at a spacetime face and the r
 - [Spacetime boundary types for a wave speed](spacetime-boundary-types-for-a-wave-speed.md)
 - [Sign of the normalized wave flux form](sign-of-the-normalized-wave-flux-form.md)
 - [Zero incoming data on a bounded spacetime domain](zero-incoming-data-on-a-bounded-spacetime-domain.md)
-- [Backward-cone uniqueness with a stationary wall](backward-cone-uniqueness-with-a-stationary-wall.md)
+- [Zero wave-energy flux on an incoming face](zero-wave-energy-flux-on-an-incoming-face.md)
+- [Wave-energy balance below a horizontal cut](wave-energy-balance-below-a-horizontal-cut.md)
+- [Zero wave-energy flux through a stationary wall](zero-wave-energy-flux-through-a-stationary-wall.md)
+- [Backward-cone uniqueness with a stationary wall](uniqueness-in-a-backward-cone-clipped-by-a-stationary-wall.md)

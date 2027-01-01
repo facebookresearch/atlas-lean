@@ -22,4 +22,4 @@ in the sense that if either limit exists then so does the other and they are equ
 ## Sources
 
 - K. Sigman, [*Continuous-time Markov chains*](https://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf), Columbia University, 2009, §1.15, Theorem 1.3, pp. 22–24 (lack of anticipation and the bounded-observable PASTA statement; proof omitted there).
-- O. Kella and O. Boxma, [*Useful martingales for stochastic storage processes with Lévy-type input*](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FEA409971092AE26F7D4EC674888E3F8/S0021900200119631a.pdf/useful-martingales-for-stochastic-storage-processes-with-levy-type-input.pdf), *Journal of Applied Probability* 50 (2013), §4, Lemma 4, (5), and Remark 2, pp. 447–448 (the change of normalization for bounded càdlàg observables).
+- O. Kella and O. Boxma, [*Useful martingales for stochastic storage processes with Lévy-type input*](https://doi.org/10.1239/jap/1371648952), *Journal of Applied Probability* 50 (2013), §4, Lemma 4, (5), and Remark 2, pp. 447–448 (the change of normalization for bounded càdlàg observables).

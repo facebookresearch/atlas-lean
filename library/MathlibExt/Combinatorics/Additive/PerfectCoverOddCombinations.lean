@@ -15,7 +15,9 @@ import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
 /-!
 # Odd combinations of disjoint parts of a perfect cover
 
-For a perfect cover `S` of a finite abelian group of order `2^n`, disjoint subsets of `S` have
+For a perfect cover `S` of a finite abelian group `G` (the bijection with subsets of `S` still
+forces `|G| = 2^|S|`, without taking `|G| = 2^n` as a separate premise), disjoint subsets of `S`
+have
 only zero as a common odd combination. In particular, an element of `S` outside a subset of `S`
 is not an odd combination of that subset. The proof uses perfectness directly, without needing the
 order of the group: rescale the active entries by odd integers and use uniqueness of subset sums.
@@ -103,24 +105,23 @@ private theorem oddCombinations_inter_eq_singleton {G : Type*} [AddCommGroup G] 
     subst g
     exact ⟨zero_mem_oddCombinations A, zero_mem_oddCombinations B⟩
 
-/-- **Odd combinations of disjoint parts of a perfect cover.** Let $G$ be an abelian group of
-order $2^n$ and $S$ a perfect cover of $G$. For a finite $A \subseteq G$, let $\mathcal{T}(A)$ be
+/-- **Odd combinations of disjoint parts of a perfect cover.** Let $G$ be a finite abelian group
+and $S$ a perfect cover of $G$. For a finite $A \subseteq G$, let $\mathcal{T}(A)$ be
 the set of combinations $\sum_{x \in A} c_x x$ in which every integer coefficient $c_x$ is $0$
 or odd. Then: (a) for disjoint $A, B \subseteq S$, $\mathcal{T}(A) \cap \mathcal{T}(B) = \{0\}$;
 (b) if $A \subseteq S$ and $s \in S \setminus A$, then $s \notin \mathcal{T}(A)$.
 
 Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
 of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 15 (a), (b)
-(`jis-2025-25.7.8-thm-15`). -/
+(`jis-2025-25.7.8-thm-15`).
+The source assumes $|G| = 2^n$; the result for any finite abelian group $G$ is derived here. -/
 public theorem oddCombinations_inter_of_isPerfectCover {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n) {S : Finset G}
+    [DecidableEq G] [Fintype G] {S : Finset G}
     (hS : IsPerfectCover S) :
     (∀ A B : Finset G, A ⊆ S → B ⊆ S → Disjoint A B →
       oddCombinations A ∩ oddCombinations B = {0}) ∧
     ∀ A : Finset G, A ⊆ S → ∀ s ∈ S, s ∉ A → s ∉ oddCombinations A := by
   classical
-  -- The source's order hypothesis is retained; perfectness alone suffices for the argument.
-  have _ := hG
   refine ⟨fun _ _ => oddCombinations_inter_eq_singleton hS, ?_⟩
   intro A hA s hs hnot hsA
   have hinter := oddCombinations_inter_eq_singleton hS hA

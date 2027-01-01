@@ -140,13 +140,26 @@ theorem alphaBetaList_false_le (a b : α) :
       · exact min_le_left _ _
       · exact (alphaBetaList_false_le a _ ts).trans (min_le_left b _)
 
-private theorem max_cut (a b v m L : α) (hab : a ≤ b)
+/-- **A cut of the maximizer's scan keeps the clamped value, for a ≤ b in a linear order.** Let
+$a \le b$, $v$, $m$ and $L$ be values in a linear order with
+$\max(a, \min(b, v)) = \max(a, \min(b, m))$ and $b \le \max(a, v)$. Then
+$\max(a, \min(b, \max(a, v))) = \max(a, \min(b, \max(m, L)))$.
+
+Source: derived here. -/
+theorem max_cut (a b v m L : α) (hab : a ≤ b)
     (ih : max a (min b v) = max a (min b m)) (hc : b ≤ max a v) :
     max a (min b (max a v)) = max a (min b (max m L)) := by
   simp only [max_def, min_def] at *
   split_ifs at * <;> order
 
-private theorem max_rec (a b v m L r : α) (hab : a ≤ b)
+/-- **A continued scan of the maximizer keeps the clamped value, for a ≤ b in a linear order.**
+Let $a \le b$, $v$, $m$, $L$ and $r$ be values in a linear order with
+$\max(a, \min(b, v)) = \max(a, \min(b, m))$, $\max(a, v) \le r$ and
+$\max(\max(a, v), \min(b, r)) = \max(\max(a, v), \min(b, L))$. Then
+$\max(a, \min(b, r)) = \max(a, \min(b, \max(m, L)))$.
+
+Source: derived here. -/
+theorem max_rec (a b v m L r : α) (hab : a ≤ b)
     (ih : max a (min b v) = max a (min b m)) (hr : max a v ≤ r)
     (h : max (max a v) (min b r) = max (max a v) (min b L)) :
     max a (min b r) = max a (min b (max m L)) := by
@@ -164,13 +177,26 @@ private theorem max_rec (a b v m L r : α) (hab : a ≤ b)
     rw [max_eq_right ((le_max_left a v).trans hlo), h, min_max_distrib_left, ← max_assoc, ← ih,
       min_eq_right ((le_max_right a v).trans hb)]
 
-private theorem min_cut (a b v m L : α) (hab : a ≤ b)
+/-- **A cut of the minimizer's scan keeps the clamped value, for a ≤ b in a linear order.** Let
+$a \le b$, $v$, $m$ and $L$ be values in a linear order with
+$\max(a, \min(b, v)) = \max(a, \min(b, m))$ and $\min(b, v) \le a$. Then
+$\max(a, \min(b, \min(b, v))) = \max(a, \min(b, \min(m, L)))$.
+
+Source: derived here. -/
+theorem min_cut (a b v m L : α) (hab : a ≤ b)
     (ih : max a (min b v) = max a (min b m)) (hc : min b v ≤ a) :
     max a (min b (min b v)) = max a (min b (min m L)) := by
   simp only [max_def, min_def] at *
   split_ifs at * <;> order
 
-private theorem min_rec (a b v m L r : α)
+/-- **A continued scan of the minimizer keeps the clamped value, in a linear order.** Let $a$, $b$,
+$v$, $m$, $L$ and $r$ be values in a linear order with
+$\max(a, \min(b, v)) = \max(a, \min(b, m))$, $a < \min(b, v)$, $r \le \min(b, v)$ and
+$\max(a, \min(\min(b, v), r)) = \max(a, \min(\min(b, v), L))$. Then
+$\max(a, \min(b, r)) = \max(a, \min(b, \min(m, L)))$.
+
+Source: derived here. -/
+theorem min_rec (a b v m L r : α)
     (ih : max a (min b v) = max a (min b m)) (hc : a < min b v) (hr : r ≤ min b v)
     (h : max a (min (min b v) r) = max a (min (min b v) L)) :
     max a (min b r) = max a (min b (min m L)) := by

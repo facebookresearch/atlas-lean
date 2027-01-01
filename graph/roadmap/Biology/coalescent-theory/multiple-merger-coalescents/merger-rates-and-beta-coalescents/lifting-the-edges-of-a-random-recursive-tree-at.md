@@ -21,12 +21,24 @@ restriction of the Bolthausen–Sznitman coalescent to $[n]$.
 
 ## Depends on
 
+- [Recursive trees on partition blocks ordered by least element](recursive-tree-on-a-partition.md)
+- [Edge lifting and the resulting partition](lifting-an-edge-of-a-uniform-random-recursive-tr.md)
+- [Independence of a family of random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Exponential probability law](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
 - [Finite partition-valued coalescent rate matrix](../../coalescents/the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Uniform-Lambda merger rates](merger-rate-beta-lambda-one.md)
+- [Law of the steps driving the finite Λ-coalescent](../../coalescents/input-measure.md)
+- [Path of a finite continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
 ## Proof depends on
 
+- [Number of recursive trees on a partition](number-of-recursive-trees-on-a-partition.md)
+- [Count of reconstructed trees with a distinguished edge](recursive-tree-reconstruction-count.md)
 - [Conditional uniformity and the lifting preimage count](lifting-an-edge-of-a-uniform-random-recursive-tr.md)
+- [Joint law of the first ringing time and the winning clock](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
+- [Memorylessness of the exponential law](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [Total merger rate of the Bolthausen–Sznitman coalescent](../../coalescents/total-merger-rate-volume.md)
+- [Finite-dimensional distributions of the Λ-coalescent path from singletons](../../coalescents/lambda-fdd-eq-input-measure-real.md)
 
 ## Expansion
 

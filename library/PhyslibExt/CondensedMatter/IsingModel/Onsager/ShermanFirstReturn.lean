@@ -125,13 +125,6 @@ section Concat
 
 variable {E : Type*} {n m : ℕ} [NeZero n] [NeZero m]
 
-private lemma ons_val_one_add : ((1 : Fin (n + m)).val) = 1 := by
-  have hn := NeZero.pos n
-  have hm := NeZero.pos m
-  have : NeZero (n + m) := ⟨by omega⟩
-  rw [Fin.val_one']
-  exact Nat.mod_eq_of_lt (by omega)
-
 /-! ## C. Concatenation -/
 
 /-- For nonzero `k`, in `Fin k` the cyclic successor of the last index `i`

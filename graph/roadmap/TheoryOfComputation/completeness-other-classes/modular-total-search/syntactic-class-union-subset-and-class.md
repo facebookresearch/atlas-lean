@@ -1,9 +1,6 @@
 # M₀ ∪ M₁ ⊆ M₀ & M₁
 
-Let $S_0$ and $S_1$ be search relations that are complete problems of the
-classes $\mathsf M_0$ and $\mathsf M_1$ they define, where the class defined by a search relation is
-the class of the total search problems that reduce to it: that is, $S_0 \in \mathsf M_0$ and
-$S_1 \in \mathsf M_1$. Then $\mathsf M_0 \cup \mathsf M_1 \subseteq \mathsf M_0 \,\&\, \mathsf M_1$,
+Let $S_0$ and $S_1$ be search relations defining classes $\mathsf M_0$ and $\mathsf M_1$ of total search problems reducing to them (dropping $S_0 \in \mathsf M_0$ and $S_1 \in \mathsf M_1$ is derived here). Then $\mathsf M_0 \cup \mathsf M_1 \subseteq \mathsf M_0 \,\&\, \mathsf M_1$,
 where $\mathsf M_0 \,\&\, \mathsf M_1$ is the class of the total search problems that reduce to
 $S_0 \,\&\, S_1$, the search relation whose inputs are pairs $(x, b)$ of a bitstring $x$ and a bit
 $b$, with the solutions of $x$ as an input of $S_b$ (an input that does not decode as such a pair

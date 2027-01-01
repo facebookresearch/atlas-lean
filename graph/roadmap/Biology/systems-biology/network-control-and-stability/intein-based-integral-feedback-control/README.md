@@ -4,3 +4,6 @@ Split inteins splice two protein fragments carrying complementary N- and C-termi
 
 - [Robust perfect adaptation from intein-charge conservation](robust-perfect-adaptation-from-intein-charge-conservation.md)
 - [Integral control of stochastic dimerization](integral-control-of-stochastic-dimerization/README.md)
+- [Intein feedback in a reaction network](is-intein-feedback.md)
+- [Intein-charge integration and deterministic perfect adaptation](deterministic-adaptation.md)
+- [Ergodicity of a stochastic reaction network on a closed state space](is-ergodic-on.md)

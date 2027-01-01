@@ -1,11 +1,20 @@
 # Nontransferable-utility cooperative game and its core
 
-An *NTU game* on agents $A$ assigns to each coalition $S$ a set $V(S) \subseteq \mathbb{R}^A$ of feasible utility vectors, a cylinder in the coordinates outside $S$. An allocation $x \in V(A)$ is in the *core* if no nonempty coalition $S$ has $y \in V(S)$ with $y_i > x_i$ for all $i \in S$. The game is *balanced* if for every balanced collection $\mathcal B$ of coalitions, any vector lying in $V(S)$ for all $S \in \mathcal B$ lies in $V(A)$.
+An *NTU game* on a set $A$ of agents assigns to each finite coalition $S \subseteq A$ a set
+$V(S) \subseteq \mathbb{R}^A$ of feasible utility vectors. This set is a cylinder: if two vectors
+agree on $S$, either both belong to $V(S)$ or neither does.
 
-## Depends on
+For finite $A$, the *core* consists of the allocations $x \in V(A)$ for which no nonempty
+coalition $S \subseteq A$ has a vector $y \in V(S)$ with $y_i > x_i$ for every $i \in S$.
+This tests the grand coalition itself when it is nonempty. If $A$ is empty, the core is
+$V(\emptyset)$.
 
-- [Cooperative game with transferable utility](../shapley-value/coop-game.md)
-- [Balanced cooperative game](../bondareva-shapley-theorem/is-balanced.md)
+For finite $A$, a collection $\mathcal B$ of nonempty coalitions is balanced if it admits
+nonnegative real weights summing to one over the coalitions containing each agent. The game is
+[balanced](is-balanced-iff.md) if and only if, for every such $\mathcal B$, any vector feasible
+for every coalition in $\mathcal B$ is feasible for $A$. This includes coalitions of weight zero.
+When $A$ is empty, the empty collection is balanced, so the condition requires
+$V(\emptyset) = \mathbb{R}^A$.
 
 ## Sources
 

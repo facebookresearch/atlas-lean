@@ -3,6 +3,9 @@
 ## Polynomial
 
 - [Monic irreducible binary polynomials exist in every degree](exists-monic-irreducible-zmod-two.md)
+- [Degree doubling by the binary Q-transform](degree-doubling-by-the-binary-q-transform/README.md)
+
+- [Factor-count parity for sparse binary polynomials](sparse-binary-factor-parity/README.md)
 
 ## Bit Vec
 

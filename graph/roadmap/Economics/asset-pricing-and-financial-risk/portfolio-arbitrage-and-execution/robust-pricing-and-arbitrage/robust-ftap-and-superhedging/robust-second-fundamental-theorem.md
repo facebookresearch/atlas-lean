@@ -1,6 +1,6 @@
 # Replicable claims and completeness in nondominated discrete-time models
 
-In a [nondominated discrete-time market](nondominated-discrete-time-market.md) satisfying $\mathrm{NA}(\mathcal P)$, call $f$ *replicable* if $x + H \bullet S_T + h g = f$ $\mathcal P$-q.s. for some $x \in \mathbb R$ and semistatic $(H, h)$, and call the market *complete* if every Borel function $f : \Omega \to \mathbb R$ is replicable. For an [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) $f : \Omega \to \mathbb R$, which is $\mathcal F$-measurable because analytic sets are [universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md), with $\pi(f)$ its [minimal superhedging price](robust-superhedging-theorem.md), the following are equivalent:
+In a [nondominated discrete-time market](nondominated-discrete-time-market.md) satisfying $\mathrm{NA}(\mathcal P)$, call $f$ *replicable* if $x + H \bullet S_T + h g = f$ $\mathcal P$-q.s. for some $x \in \mathbb R$ and semistatic $(H, h)$, and call the market *complete* if every Borel function $f : \Omega \to \mathbb R$ is replicable. For an [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) $f : \Omega \to \mathbb R$, which is $\mathcal F$-measurable because analytic sets are [universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md), with $\pi(f)$ its [minimal superhedging price](robust-superhedging-theorem.md), the following are equivalent:
 
 1. $f$ is replicable;
 2. $Q \mapsto E_Q[f]$ is constant and finite on $\mathcal Q$;
@@ -13,7 +13,7 @@ Moreover, the market is complete if and only if $\mathcal Q$ is a singleton.
 - [Analytic sets are universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md)
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](nondominated-discrete-time-market.md)
 - [Superhedging duality in nondominated discrete-time models](robust-superhedging-theorem.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

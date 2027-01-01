@@ -24,16 +24,8 @@ BSS many-one reducible to $\mathbb{H}^{\mathbb{H}}$ by Cucker's characterization
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-For the first part, given $\mathcal{M}$ and $\vec x$, try the bounds $n = 1, 2, \ldots$ in turn and use the oracle $\mathbb{H}$ to ask whether $\mathcal{M}$ on $\vec x$
-ever prints a vector of norm above $n$; the search halts exactly when some bound holds. For the reduction $\mathbb{H}^{\mathbb{H}} \preceq \mathbb{B}$, write
-$\mathbb{H}^{\mathbb{H}} = \{\vec x : \exists y \in \mathbb{N}\ \forall z \in \mathbb{N}\ (\vec x, y, z) \in W\}$ with $W$ BSS-decidable, by Cucker's characterization. The
-analytic machine $\mathcal{M}$, on input $\vec x$, tries $y = 1, 2, \ldots$ in turn, searching for some $z$ with $(\vec x, y, z) \notin W$; when it finds one it
-outputs $y$ and moves to $y + 1$. If $\vec x \in \mathbb{H}^{\mathbb{H}}$, some $y$ makes the search run forever and the output is finite, hence bounded; otherwise
-every $y$ is output and the sequence is unbounded. So $\vec x \mapsto (\langle \mathcal{M} \rangle, \vec x)$ reduces $\mathbb{H}^{\mathbb{H}}$ to $\mathbb{B}$. A good expansion links Cucker's characterization of the levels of the arithmetical hierarchy over the reals (Fact 1.3 of the source).
+- [An exists-forall form for halting with the real halting oracle](exists-forall-form-of-oracle-bss-halting.md)
+- [Oracle search for an exists-forall witness over the reals](oracle-bss-search-for-an-exists-forall-witness.md)
 
 ## Sources
 

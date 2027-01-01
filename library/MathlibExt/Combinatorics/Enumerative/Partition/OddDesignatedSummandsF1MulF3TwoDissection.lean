@@ -13,8 +13,6 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -22,8 +20,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
 # The 2-dissection of `f₁ * f₃`
@@ -38,7 +36,6 @@ Statements from James A. Sellers, *New Infinite Families of Congruences Modulo P
 -/
 
 open PowerSeries
-open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
@@ -161,110 +158,24 @@ private lemma theta_two_ten {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     (pow_ne_zero 2 hq) (pow_ne_zero 6 hq) (norm_pow_lt_one h (by decide)) (by ring)
   simpa only [← pow_mul] using hprod
 
-private lemma split_q2_3 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 2) (q ^ 2) = P (q ^ 2) (q ^ 6) * P (q ^ 4) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-  have h2 := norm_pow_lt_one h (by decide : (2 : ℕ) ≠ 0)
-  have h := split_poch (q ^ 2) (q ^ 2) h2 3
-  simp only [Fin.prod_univ_three, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q_6 {q : ℂ} (h : ‖q‖ < 1) :
-    P q q = P q (q ^ 6) * P (q ^ 2) (q ^ 6) * P (q ^ 3) (q ^ 6) * P (q ^ 4) (q ^ 6) *
-      P (q ^ 5) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-  have h := split_poch q q h 6
-  simp only [Fin.prod_univ_six] at h
-  rw [show ((0 : Fin 6).val) = 0 from rfl, show ((1 : Fin 6).val) = 1 from rfl,
-    show ((2 : Fin 6).val) = 2 from rfl, show ((3 : Fin 6).val) = 3 from rfl,
-    show ((4 : Fin 6).val) = 4 from rfl, show ((5 : Fin 6).val) = 5 from rfl] at h
-  simp only [pow_zero, pow_one, mul_one] at h
-  rw [show q * q = q ^ 2 from by ring, show q * q ^ 2 = q ^ 3 from by ring,
-    show q * q ^ 3 = q ^ 4 from by ring, show q * q ^ 4 = q ^ 5 from by ring,
-    show q * q ^ 5 = q ^ 6 from by ring] at h
-  exact h
-
-private lemma split_q3_2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 3) (q ^ 3) = P (q ^ 3) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-  have h3 := norm_pow_lt_one (n := 3) h (by decide)
-  have h := split_poch (q ^ 3) (q ^ 3) h3 2
-  simp only [Fin.prod_univ_two, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q4_3 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 4) (q ^ 4) = P (q ^ 4) (q ^ 12) * P (q ^ 8) (q ^ 12) * P (q ^ 12) (q ^ 12) := by
-  have h4 := norm_pow_lt_one (n := 4) h (by decide)
-  have h := split_poch (q ^ 4) (q ^ 4) h4 3
-  simp only [Fin.prod_univ_three, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q8_3 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 8) (q ^ 8) = P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) * P (q ^ 24) (q ^ 24) := by
-  have h8 := norm_pow_lt_one (n := 8) h (by decide)
-  have h := split_poch (q ^ 8) (q ^ 8) h8 3
-  simp only [Fin.prod_univ_three, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q2_6 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 2) (q ^ 2) = P (q ^ 2) (q ^ 12) * P (q ^ 4) (q ^ 12) * P (q ^ 6) (q ^ 12) *
-      P (q ^ 8) (q ^ 12) * P (q ^ 10) (q ^ 12) * P (q ^ 12) (q ^ 12) := by
-  have h2 := norm_pow_lt_one h (by decide : (2 : ℕ) ≠ 0)
-  have h := split_poch (q ^ 2) (q ^ 2) h2 6
-  simp only [Fin.prod_univ_six, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q4_12_2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 4) (q ^ 12) = P (q ^ 4) (q ^ 24) * P (q ^ 16) (q ^ 24) := by
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h := split_poch (q ^ 4) (q ^ 12) h12 2
-  simp only [Fin.prod_univ_two, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q6_12_2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 6) (q ^ 12) = P (q ^ 6) (q ^ 24) * P (q ^ 18) (q ^ 24) := by
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h := split_poch (q ^ 6) (q ^ 12) h12 2
-  simp only [Fin.prod_univ_two, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q8_12_2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 8) (q ^ 12) = P (q ^ 8) (q ^ 24) * P (q ^ 20) (q ^ 24) := by
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h := split_poch (q ^ 8) (q ^ 12) h12 2
-  simp only [Fin.prod_univ_two, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q12_2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 12) (q ^ 12) = P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24) := by
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h := split_poch (q ^ 12) (q ^ 12) h12 2
-  simp only [Fin.prod_univ_two, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q4_6 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 4) (q ^ 4) = P (q ^ 4) (q ^ 24) * P (q ^ 8) (q ^ 24) * P (q ^ 12) (q ^ 24) *
-      P (q ^ 16) (q ^ 24) * P (q ^ 20) (q ^ 24) * P (q ^ 24) (q ^ 24) := by
-  have h4 := norm_pow_lt_one (n := 4) h (by decide)
-  have h := split_poch (q ^ 4) (q ^ 4) h4 6
-  simp only [Fin.prod_univ_six, ← pow_add, ← pow_mul] at h
-  exact h
-
-private lemma split_q6_4 {q : ℂ} (h : ‖q‖ < 1) :
-    P (q ^ 6) (q ^ 6) = P (q ^ 6) (q ^ 24) * P (q ^ 12) (q ^ 24) * P (q ^ 18) (q ^ 24) *
-      P (q ^ 24) (q ^ 24) := by
-  have h6 := norm_pow_lt_one (n := 6) h (by decide)
-  have h := split_poch (q ^ 6) (q ^ 6) h6 4
-  simp only [Fin.prod_univ_four, ← pow_add, ← pow_mul] at h
-  exact h
+/-- For `‖q‖ < 1` and nonzero `k` and `d`, grouping the factors of the Euler product at `q ^ k` by
+their index modulo `d` gives the product, over `i < d`, of the q-Pochhammer products at
+`q ^ (k * (i + 1))` with base `q ^ (k * d)`. -/
+private lemma euler_split {q : ℂ} (h : ‖q‖ < 1) (k d : ℕ) [NeZero k] [NeZero d] :
+    eulerFunction (q ^ k) = ∏ i ∈ Finset.range d, P (q ^ (k * (i + 1))) (q ^ (k * d)) := by
+  have hk := norm_pow_lt_one h (NeZero.ne k)
+  rw [eulerFunction_eq_poch hk, split_poch _ _ hk d, Finset.prod_range]
+  simp only [← pow_mul, ← pow_add, mul_add_one, add_comm]
 
 private lemma prod_left {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-q) (-q ^ 5) * ramanujanThetaRaw (-q ^ 3) (-q ^ 3) *
       eulerFunction (q ^ 2) =
       eulerFunction q * eulerFunction (q ^ 3) * eulerFunction (q ^ 6) := by
-  have h2 := norm_pow_lt_one h (by decide : (2 : ℕ) ≠ 0)
-  have h3 := norm_pow_lt_one (n := 3) h (by decide)
-  have h6 := norm_pow_lt_one (n := 6) h (by decide)
-  rw [theta_neg_q hq h, theta_neg_cube h, eulerFunction_eq_poch h,
-    eulerFunction_eq_poch h2, eulerFunction_eq_poch h3, eulerFunction_eq_poch h6,
-    split_q2_3 h, split_q_6 h, split_q3_2 h]
+  have e1 := euler_split h 1 6
+  rw [pow_one] at e1
+  rw [theta_neg_q hq h, theta_neg_cube h, e1, euler_split h 2 3, euler_split h 3 2,
+    euler_split h 6 1]
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.reduceAdd, Nat.reduceMul, pow_one]
   ring
 
 /-- For `‖q‖ < 1`, pairing the q-Pochhammer products at `q ^ a` and `-q ^ a` with base `q ^ 12`
@@ -277,55 +188,23 @@ private lemma pair_prod_q12 {q : ℂ} (h : ‖q‖ < 1) (a : ℕ) :
 private lemma prod_mid {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 4) (q ^ 8) * eulerFunction (q ^ 4) * eulerFunction (q ^ 24) =
       eulerFunction (q ^ 8) * eulerFunction (q ^ 12) ^ 2 := by
-  have h4 := norm_pow_lt_one (n := 4) h (by decide)
-  have h8 := norm_pow_lt_one (n := 8) h (by decide)
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h24 := norm_pow_lt_one (n := 24) h (by decide)
-  rw [theta_four_eight hq h, eulerFunction_eq_poch h4, eulerFunction_eq_poch h24,
-    eulerFunction_eq_poch h8, eulerFunction_eq_poch h12, split_q4_3 h, split_q8_3 h]
-  have key : (P (q ^ 4) (q ^ 12) * P (-q ^ 4) (q ^ 12)) *
-      ((P (q ^ 8) (q ^ 12) * P (-q ^ 8) (q ^ 12)) *
-        (P (q ^ 12) (q ^ 12) ^ 2 * P (q ^ 24) (q ^ 24))) =
-      P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) *
-        (P (q ^ 12) (q ^ 12) ^ 2 * P (q ^ 24) (q ^ 24)) := by
-    rw [pair_prod_q12 h 4, pair_prod_q12 h 8]
-    ring
-  linear_combination key
+  rw [theta_four_eight hq h, euler_split h 4 3, euler_split h 24 1, euler_split h 8 3,
+    euler_split h 12 1]
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.reduceAdd, Nat.reduceMul]
+  rw [← pair_prod_q12 h 4, ← pair_prod_q12 h 8]
+  ring
 
 private lemma prod_right {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 2) (q ^ 10) * eulerFunction (q ^ 2) * eulerFunction (q ^ 8) *
         eulerFunction (q ^ 12) =
       eulerFunction (q ^ 4) ^ 2 * eulerFunction (q ^ 6) * eulerFunction (q ^ 24) := by
-  have h2 := norm_pow_lt_one h (by decide : (2 : ℕ) ≠ 0)
-  have h4 := norm_pow_lt_one (n := 4) h (by decide)
-  have h6 := norm_pow_lt_one (n := 6) h (by decide)
-  have h8 := norm_pow_lt_one (n := 8) h (by decide)
-  have h12 := norm_pow_lt_one (n := 12) h (by decide)
-  have h24 := norm_pow_lt_one (n := 24) h (by decide)
-  rw [theta_two_ten hq h, eulerFunction_eq_poch h2, eulerFunction_eq_poch h8,
-    eulerFunction_eq_poch h12, eulerFunction_eq_poch h4, eulerFunction_eq_poch h6,
-    eulerFunction_eq_poch h24, split_q2_6 h, split_q4_12_2 h, split_q6_12_2 h,
-    split_q8_12_2 h, split_q12_2 h, split_q8_3 h, split_q4_6 h, split_q6_4 h]
-  have key : (P (q ^ 2) (q ^ 12) * P (-q ^ 2) (q ^ 12)) *
-      ((P (q ^ 10) (q ^ 12) * P (-q ^ 10) (q ^ 12)) *
-        ((P (q ^ 4) (q ^ 24) * P (q ^ 16) (q ^ 24)) *
-          ((P (q ^ 6) (q ^ 24) * P (q ^ 18) (q ^ 24)) *
-            ((P (q ^ 8) (q ^ 24) * P (q ^ 20) (q ^ 24)) *
-              ((P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                ((P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                  ((P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                    (P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24))))))))) =
-      P (q ^ 4) (q ^ 24) * P (q ^ 20) (q ^ 24) *
-        ((P (q ^ 4) (q ^ 24) * P (q ^ 16) (q ^ 24)) *
-          ((P (q ^ 6) (q ^ 24) * P (q ^ 18) (q ^ 24)) *
-            ((P (q ^ 8) (q ^ 24) * P (q ^ 20) (q ^ 24)) *
-              ((P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                ((P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                  ((P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
-                    (P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)))))))) := by
-    rw [pair_prod_q12 h 2, pair_prod_q12 h 10]
-    ring
-  linear_combination key
+  rw [theta_two_ten hq h, sq (eulerFunction (q ^ 4)), euler_split h 2 6, euler_split h 8 3,
+    euler_split h 12 2, euler_split h 6 2, euler_split h 24 1]
+  nth_rw 1 [euler_split h 4 3]
+  rw [euler_split h 4 6]
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.reduceAdd, Nat.reduceMul]
+  rw [← pair_prod_q12 h 2, ← pair_prod_q12 h 10]
+  ring
 
 private lemma theta_mul {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-q) (-q ^ 5) * ramanujanThetaRaw (-q ^ 3) (-q ^ 3) =
@@ -371,99 +250,10 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
       eulerFunction (q ^ 12) ^ 2 * eulerFunction (q ^ 24) ^ 2) * hL -
     (q * eulerFunction (q ^ 4) ^ 2 * eulerFunction (q ^ 24) ^ 2) * hR2
 
-open UpperHalfPlane Function
-
-local notation "𝕢" => Periodic.qParam 1
-
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-private lemma Represents.sub {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F - G) (fun q ↦ f q - g q) := by
-  intro τ
-  simpa [sub_mul] using (hf τ).sub (hg τ)
-
-private lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
-  intro τ
-  refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
-  rw [coeff_C]
-  split_ifs with h <;> simp_all
-
-private lemma represents_X : Represents X id := by
-  intro τ
-  simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-
-private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
-    Represents (F ^ n) (fun q ↦ f q ^ n) := by
-  induction n with
-  | zero => simpa using represents_const 1
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
-    Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  have eqn : qEulerProduct k = expand k hk (pentagonalSeries ℤ) := by
-    simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
-  rw [eqn]
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) lt1 hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
-
 end f1_mul_f3_two_dissection
 
+open one_div_f1_pow_four_eight_twelve_two_dissection
+  (represents_iff represents_euler represents_X) in
 /-- **The 2-dissection of $f_1 f_3$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the Euler
 products in the ring of integer power series in $q$. Then
 $$f_1 f_2 f_3 f_4^2 f_6 f_8^2 f_{12}^2 f_{24}^2 = f_2^2 f_8^4 f_{12}^6 - q f_4^6 f_6^2 f_{24}^4.$$
@@ -478,21 +268,23 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Lemma 3
 public theorem f1_mul_f3_two_dissection :
     𝔣 1 * 𝔣 3 * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 8 ^ 2 * 𝔣 12 ^ 2 * 𝔣 24 ^ 2 =
       𝔣 2 ^ 2 * 𝔣 8 ^ 4 * 𝔣 12 ^ 6 - X * 𝔣 4 ^ 6 * 𝔣 6 ^ 2 * 𝔣 24 ^ 4 := by
-  have h1 := f1_mul_f3_two_dissection.represents_euler 1 one_ne_zero
+  have h1 := represents_euler 1 one_ne_zero
   simp only [pow_one] at h1
-  have h2 := f1_mul_f3_two_dissection.represents_euler 2 two_ne_zero
-  have h3 := f1_mul_f3_two_dissection.represents_euler 3 (by decide)
-  have h4 := f1_mul_f3_two_dissection.represents_euler 4 (by decide)
-  have h6 := f1_mul_f3_two_dissection.represents_euler 6 (by decide)
-  have h8 := f1_mul_f3_two_dissection.represents_euler 8 (by decide)
-  have h12 := f1_mul_f3_two_dissection.represents_euler 12 (by decide)
-  have h24 := f1_mul_f3_two_dissection.represents_euler 24 (by decide)
+  have h2 := represents_euler 2 two_ne_zero
+  have h3 := represents_euler 3 (by decide)
+  have h4 := represents_euler 4 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h8 := represents_euler 8 (by decide)
+  have h12 := represents_euler 12 (by decide)
+  have h24 := represents_euler 24 (by decide)
   have hlhs := ((((((h1.mul h3).mul h2).mul (h4.pow 2)).mul h6).mul (h8.pow 2)).mul
     (h12.pow 2)).mul (h24.pow 2)
   have hrhs1 := ((h2.pow 2).mul (h8.pow 4)).mul (h12.pow 6)
-  have hrhs2 := ((f1_mul_f3_two_dissection.represents_X.mul (h4.pow 6)).mul
-    (h6.pow 2)).mul (h24.pow 4)
-  exact hlhs.eq_of_eval (hrhs1.sub hrhs2) fun q hq h =>
-    f1_mul_f3_two_dissection.analytic_dissection hq h
+  have hrhs2 := ((represents_X.mul (h4.pow 6)).mul (h6.pow 2)).mul (h24.pow 4)
+  apply hlhs.eq_of_eval (g := fun q ↦ _ - _) _
+    (fun _ ↦ f1_mul_f3_two_dissection.analytic_dissection)
+  rw [represents_iff] at hrhs1 hrhs2 ⊢
+  intro τ
+  simpa [sub_mul] using (hrhs1 τ).sub (hrhs2 τ)
 
 end MetaMathlibExt

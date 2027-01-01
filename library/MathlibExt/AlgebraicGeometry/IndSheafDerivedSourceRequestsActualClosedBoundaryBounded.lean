@@ -17,7 +17,8 @@ public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCo
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualOrdinaryIndSource
 
-import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageSource
+import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualDerivedIndProperImage.Transport
+import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualCompactSheafSource
 import Mathlib.CategoryTheory.Abelian.Subcategory
 import Mathlib.CategoryTheory.Preadditive.LeftExact
 import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
@@ -53,7 +54,6 @@ attribute [local instance] HasDerivedCategory.standard
 section Helpers
 
 open CategoryTheory.Limits TopologicalSpace
-open MathlibExt.AlgebraicGeometry.IndSheafKanExtensions
 
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false
@@ -92,32 +92,14 @@ private theorem push_epi (f : X ⟶ Y) (hc : IsClosedMap f) (hi : Function.Injec
     ← ConcreteCategory.comp_apply, ← Functor.map_comp]
   rfl
 
-private theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
+theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
     (f : X ⟶ Y) (P : CompactPushforwardSource k f) (hc : IsClosedMap f)
     (hi : Function.Injective f) :
     PreservesFiniteLimits (compactPushforward k f P) ∧
       PreservesFiniteColimits (compactPushforward k f P) := by
   let L := IsCompactSupported k X
-  have sub : L.IsClosedUnderSubobjects := by
-    constructor
-    intro A G p _ hG
-    apply IsCompact.of_isClosed_subset (show IsCompact (ordinarySupport k X G) from hG)
-      isClosed_closure
-    apply (ordinarySupport_subset_iff k X A isClosed_closure).2
-    intro x hx
-    let S := TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ TopCat.Presheaf.stalkFunctor _ x
-    exact IsZero.of_mono (S.map p)
-      ((ordinarySupport_subset_iff k X G isClosed_closure).1 Set.Subset.rfl x hx)
-  have quo : L.IsClosedUnderQuotients := by
-    constructor
-    intro A G p _ hA
-    apply IsCompact.of_isClosed_subset (show IsCompact (ordinarySupport k X A) from hA)
-      isClosed_closure
-    apply (ordinarySupport_subset_iff k X G isClosed_closure).2
-    intro x hx
-    let S := TopCat.Sheaf.forget (ModuleCat.{0} k) X ⋙ TopCat.Presheaf.stalkFunctor _ x
-    exact IsZero.of_epi (S.map p)
-      ((ordinarySupport_subset_iff k X A isClosed_closure).1 Set.Subset.rfl x hx)
+  have sub := IndSheafSourceRequests.compactSubobjects k X
+  have quo := IndSheafSourceRequests.compactQuotients k X
   have hker := L.preservesKernels_ι
   have hL : PreservesFiniteLimits L.ι := Functor.preservesFiniteLimits_of_preservesKernels _
   let R := (IsCompactSupported k Y).ι
@@ -137,7 +119,7 @@ private theorem compact_exact [CompactSheafSource k X] [CompactSheafSource k Y]
 variable {C E : Type 1} [Category.{0} C] [Category.{0} E]
   {I : Type} [SmallCategory I] [IsFiltered I]
 
-private theorem final_stage (A : I ⥤ C) :
+theorem final_stage (A : I ⥤ C) :
     ((colimit.cocone (A ⋙ Ind.yoneda)).toCostructuredArrow ⋙
       CostructuredArrow.pre A Ind.yoneda _).Final := by
   let c := colimit.cocone (A ⋙ Ind.yoneda)
@@ -151,63 +133,13 @@ private theorem final_stage (A : I ⥤ C) :
     (CostructuredArrow.mapNatIso (Ind.yonedaCompInclusion (C := C))).functor _ _ ?_
   exact Presheaf.final_toCostructuredArrow_comp_pre A h
 
--- Evaluate the pointwise extension on a filtered diagram of generators.
-private def stageIso (G : C ⥤ E) (T : Ind C ⥤ Ind E)
-    (u : G ⋙ Ind.yoneda ⟶ Ind.yoneda ⋙ T) [T.IsLeftKanExtension u]
-    (I : Type) [SmallCategory I] [IsFiltered I] :
-    (Functor.whiskeringRight I C E).obj G ⋙ Ind.lim I ≅ Ind.lim I ⋙ T := by
-  have := hasPointwiseLeftKanExtension_ind_yoneda (G ⋙ Ind.yoneda)
-  let c (A : I ⥤ C) : Cocone ((A ⋙ G) ⋙ Ind.yoneda) :=
-    ((Functor.LeftExtension.mk T u).coconeAt (colimit (A ⋙ Ind.yoneda))).whisker
-      ((colimit.cocone (A ⋙ Ind.yoneda)).toCostructuredArrow ⋙
-        CostructuredArrow.pre A Ind.yoneda _)
-  let hc (A : I ⥤ C) : IsColimit (c A) := by
-    have := final_stage A
-    exact (Functor.Final.isColimitWhiskerEquiv _ _).symm
-      (Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension T u _)
-  refine NatIso.ofComponents (fun A =>
-    (colimit.isColimit _).coconePointUniqueUpToIso (hc A)) ?_
-  intro A B p
-  apply colimit.hom_ext
-  intro i
-  change colimit.ι _ i ≫ colimMap (Functor.whiskerRight (Functor.whiskerRight p G)
-    Ind.yoneda) ≫ colimit.desc _ (c B) = colimit.ι _ i ≫ colimit.desc _ (c A) ≫
-      T.map (colimMap (Functor.whiskerRight p Ind.yoneda))
-  rw [ι_colimMap_assoc, colimit.ι_desc, colimit.ι_desc_assoc]
-  change (G ⋙ Ind.yoneda).map (p.app i) ≫ u.app _ ≫ T.map (colimit.ι (B ⋙ Ind.yoneda) i) =
-    (u.app _ ≫ T.map (colimit.ι (A ⋙ Ind.yoneda) i)) ≫ T.map _
-  rw [u.naturality_assoc, Functor.comp_map, Category.assoc, ← T.map_comp, ← T.map_comp,
-    ι_colimMap]
-  rfl
-
-private theorem ind_exact [Abelian C] [Abelian E] [Abelian (Ind C)] [Abelian (Ind E)]
+theorem ind_exact [Abelian C] [Abelian E] [Abelian (Ind C)] [Abelian (Ind E)]
     (G : C ⥤ E) [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (T : Ind C ⥤ Ind E) [T.Additive]
     (u : G ⋙ Ind.yoneda ⟶ Ind.yoneda ⋙ T) [T.IsLeftKanExtension u] :
     T.PreservesHomology := by
-  have both (A B : Ind C) (f g : A ⟶ B) :
-      PreservesLimit (parallelPair f g) T ∧ PreservesColimit (parallelPair f g) T := by
-    obtain ⟨P⟩ := nonempty_indParallelPairPresentation A.2 B.2
-      ((Ind.inclusion _).map f) ((Ind.inclusion _).map g)
-    let e := P.parallelPairIsoParallelPairCompIndYoneda (f := f) (g := g)
-    let K := parallelPair P.φ P.ψ
-    have hl : PreservesLimit K (Ind.lim P.I ⋙ T) :=
-      preservesLimit_of_natIso K (stageIso G T u P.I)
-    have hc : PreservesColimit K (Ind.lim P.I ⋙ T) :=
-      preservesColimit_of_natIso K (stageIso G T u P.I)
-    rw [preservesLimit_iff_of_iso_diagram T e, preservesColimit_iff_of_iso_diagram T e]
-    exact ⟨preservesLimit_of_preserves_limit_cone
-      (isLimitOfPreserves (Ind.lim P.I) (limit.isLimit K))
-      (isLimitOfPreserves (Ind.lim P.I ⋙ T) (limit.isLimit K)),
-      preservesColimit_of_preserves_colimit_cocone
-        (isColimitOfPreserves (Ind.lim P.I) (colimit.isColimit K))
-        (isColimitOfPreserves (Ind.lim P.I ⋙ T) (colimit.isColimit K))⟩
-  have : ∀ {A B : Ind C} (f : A ⟶ B), PreservesLimit (parallelPair f 0) T :=
-    fun f => (both _ _ f 0).1
-  have : ∀ {A B : Ind C} (f : A ⟶ B), PreservesColimit (parallelPair f 0) T :=
-    fun f => (both _ _ f 0).2
-  have := T.preservesFiniteLimits_of_preservesKernels
-  have := T.preservesFiniteColimits_of_preservesCokernels
+  have := MathlibExt.AlgebraicGeometry.IndSheafResolutions.left_exact T u
+  have := MathlibExt.AlgebraicGeometry.IndSheafResolutions.right_exact T u
   infer_instance
 
 private theorem derived_zero [Abelian C] [Abelian E] (T : C ⥤ E) [T.Additive]

@@ -145,10 +145,6 @@ private theorem rout_eq_zero {ℓ : ℕ} {s : V} {U R : Finset V} {f : Fin ℓ �
   unfold rout
   split_ifs <;> simp_all
 
-private theorem rout_leaf {ℓ : ℕ} {s : V} {U R : Finset V} {f : Fin ℓ → V} (i : Fin ℓ)
-    (hi : f i ≠ s) : rout s U R f (f i) = 0 :=
-  rout_eq_zero.mpr ⟨hi, i, rfl⟩
-
 namespace Valid
 
 variable {A : Finset V} {s : V} {U R : Finset V} {ℓ : ℕ} {G : Digraph V} {f : Fin ℓ → V}

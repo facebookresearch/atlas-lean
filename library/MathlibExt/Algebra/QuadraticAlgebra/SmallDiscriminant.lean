@@ -37,13 +37,13 @@ private lemma four_mul_norm (z : Q) : 4 * z.norm =
   rw [norm_def]
   ring
 
-private lemma norm_nonneg_of_neg_discr (h : 0 < -(b ^ 2 + 4 * a)) (z : Q) : 0 ≤ z.norm := by
-  nlinarith [four_mul_norm z, sq_nonneg (2 * z.re + b * z.im), mul_nonneg h.le (sq_nonneg z.im)]
+private lemma norm_nonneg_of_neg_discr (h : 0 ≤ -(b ^ 2 + 4 * a)) (z : Q) : 0 ≤ z.norm := by
+  nlinarith [four_mul_norm z, sq_nonneg (2 * z.re + b * z.im), mul_nonneg h (sq_nonneg z.im)]
 
 private lemma norm_pos_of_neg_discr (h : 0 < -(b ^ 2 + 4 * a)) (z : Q) (hz : z ≠ 0) :
     0 < z.norm := by
   by_contra! hn
-  have hn' := le_antisymm hn (norm_nonneg_of_neg_discr h z)
+  have hn' := le_antisymm hn (norm_nonneg_of_neg_discr h.le z)
   have hi : z.im = 0 := by
     by_contra hzi
     nlinarith [four_mul_norm z, sq_nonneg (2 * z.re + b * z.im), mul_pos h (sq_pos_of_ne_zero hzi)]
@@ -64,16 +64,19 @@ private lemma nearest (v d : ℤ)
   use q; dsimp [q]; constructor <;> linarith
 
 /-- **Norm-Euclidean division for small imaginary quadratic discriminants.** In the order
-$\mathbb Z[t]/(t^2-bt-a)$, assume $-7\le b^2+4a<0$. For any elements $x$ and $y$ with $y\ne0$,
+$\mathbb Z[t]/(t^2-bt-a)$, assume $-11\le b^2+4a<0$. For any elements $x$ and $y$ with $y\ne0$,
 there is an element $q$ such that $N(x-yq)<N(y)$.
 
 Source: F. Lemmermeyer, *The Euclidean Algorithm in Algebraic Number Fields*, updated survey,
 §3, Proposition 3.1, p. 7,
 <https://maths.dur.ac.uk/users/alexander.stasinski/Student%20projects/2024-2025/Lemmermeyer.pdf>.
-The source gives the classification for rings of integers; the cases of field discriminant
-$-3$, $-4$, and $-7$ are expressed here in the coordinates of any such quadratic presentation. -/
+The source gives the classification for rings of integers: the imaginary quadratic rings of
+integers that are norm-Euclidean are those of field discriminant $-3$, $-4$, $-7$, $-8$ and $-11$.
+All five cases are expressed here in the coordinates of any such quadratic presentation (the only
+values of $b^2+4a$ in this range); the cases $-3$, $-4$ and $-7$ alone, that is
+$-7\le b^2+4a<0$, are a special case. -/
 public theorem exists_norm_sub_mul_lt (h : 0 < -(b ^ 2 + 4 * a))
-    (h7 : -(b ^ 2 + 4 * a) ≤ 7) (x y : Q) (hy : y ≠ 0) :
+    (h7 : -(b ^ 2 + 4 * a) ≤ 11) (x y : Q) (hy : y ≠ 0) :
     ∃ q : Q, (x - y * q).norm < y.norm := by
   let d := y.norm
   have hd : 0 < d := norm_pos_of_neg_discr h y hy
@@ -108,16 +111,19 @@ public theorem exists_norm_sub_mul_lt (h : 0 < -(b ^ 2 + 4 * a))
   exact lt_of_mul_lt_mul_right (by simpa [pow_two] using he') hd.le
 
 /-- **Norm-Euclidean structure for small imaginary quadratic discriminants.** If
-$-7\le b^2+4a<0$, the norm gives $\mathbb Z[t]/(t^2-bt-a)$ a Euclidean domain structure.
+$-11\le b^2+4a<0$, the norm gives $\mathbb Z[t]/(t^2-bt-a)$ a Euclidean domain structure.
 This structure is not a global instance.
 
 Source: F. Lemmermeyer, *The Euclidean Algorithm in Algebraic Number Fields*, updated survey,
 §3, Proposition 3.1, p. 7,
 <https://maths.dur.ac.uk/users/alexander.stasinski/Student%20projects/2024-2025/Lemmermeyer.pdf>.
-The source gives the classification for rings of integers; the cases of field discriminant
-$-3$, $-4$, and $-7$ are expressed here in the coordinates of any such quadratic presentation. -/
+The source gives the classification for rings of integers: the imaginary quadratic rings of
+integers that are norm-Euclidean are those of field discriminant $-3$, $-4$, $-7$, $-8$ and $-11$.
+All five cases are expressed here in the coordinates of any such quadratic presentation (the only
+values of $b^2+4a$ in this range); the cases $-3$, $-4$ and $-7$ alone, that is
+$-7\le b^2+4a<0$, are a special case. -/
 @[expose, implicit_reducible] public noncomputable def euclideanDomain (h : 0 < -(b ^ 2 + 4 * a))
-    (h7 : -(b ^ 2 + 4 * a) ≤ 7) : EuclideanDomain Q := by
+    (h7 : -(b ^ 2 + 4 * a) ≤ 11) : EuclideanDomain Q := by
   classical
   let div (x y : Q) := if hy : y = 0 then 0 else (exists_norm_sub_mul_lt h h7 x y hy).choose
   exact { (inferInstance : CommRing Q), (inferInstance : Nontrivial Q) with
@@ -135,5 +141,5 @@ $-3$, $-4$, and $-7$ are expressed here in the coordinates of any such quadratic
     mul_left_not_lt := fun x {y} hy => by
       simp only [map_mul, not_lt]; apply Int.toNat_le_toNat
       have hy₁ : 0 ≤ y.norm - 1 := by have := norm_pos_of_neg_discr h y hy; omega
-      nlinarith [mul_nonneg (norm_nonneg_of_neg_discr h x) hy₁] }
+      nlinarith [mul_nonneg (norm_nonneg_of_neg_discr h.le x) hy₁] }
 end QuadraticAlgebra.SmallDiscriminant

@@ -19,3 +19,4 @@ Prove these prerequisites in that order; separate the coordinate restriction ide
 ## Sources
 
 - OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, unrefereed preprint dated 23 September 2026, [main.pdf](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf): Section 1 (graphs and the perfect-matching polytope), Section 1.2 (minimal faces) and Section 5.1 (the triangle expansion and Lemma 5.1).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

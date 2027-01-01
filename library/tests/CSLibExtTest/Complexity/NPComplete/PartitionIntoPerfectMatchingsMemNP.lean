@@ -15,8 +15,9 @@ import all CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsMemNP
 
 The tests run the certificate check on two passing certificates for the four-cycle
 `0 - 1 - 2 - 3 - 0` with at most two blocks and on rejected certificates and instances, each
-commented with a condition it breaks (one of them a certificate for the triangle `0 - 1 - 2`), and
-run the raw check on encodings, one of which writes the number of vertices in a noncanonical way.
+commented with a condition it breaks (one of them a certificate for the triangle `0 - 1 - 2`).
+They also decode the four-cycle and its first certificate and check them with both a canonical
+and a noncanonical encoding of the number of vertices.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoPerfectMatchingsMemNP
@@ -62,18 +63,12 @@ example : check (4, [(0, 1), (1, 2), (2, 3), (3, 0), (1, 0)], 2) squareCert = fa
 example : check (3, [(0, 1), (1, 2), (2, 0)], 2) ([0, 1, 2], [0, 0, 1], [1, 0, 0]) = false := by
   decide
 
--- The raw check on the canonical encodings.
-example : checkRaw (bitEncode square) (bitEncode squareCert) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- Decode the instance and certificate together, as in `mem_NP_of_polyRaw`.
+example : (bitDecode (delimit (bitEncode square) ++ bitEncode squareCert)).elim false
+    (Function.uncurry check) = true := by decide
 
--- `[false, false]` is a second, noncanonical way to write `4`; the raw check reads its value.
-example :
-    checkRaw (delimit [false, false] ++ bitEncode square.2) (bitEncode squareCert) = true := by
-  have h : bitDecode (α := PartitionIntoPerfectMatchingsInstance)
-      (delimit [false, false] ++ bitEncode square.2) = some square := by
-    decide
-  rw [checkRaw_eq h (bitDecode_bitEncode _)]
-  decide
+-- `[false, false]` is a second, noncanonical way to write `4`.
+example : (bitDecode (delimit (delimit [false, false] ++ bitEncode square.2) ++
+    bitEncode squareCert)).elim false (Function.uncurry check) = true := by decide
 
 end CSLibExtTest.Complexity.NPComplete.PartitionIntoPerfectMatchingsMemNP

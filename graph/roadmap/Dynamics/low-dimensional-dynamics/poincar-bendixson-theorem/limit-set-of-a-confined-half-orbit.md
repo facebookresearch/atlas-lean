@@ -15,7 +15,8 @@ If $\gamma_\sigma(x)\subseteq C$ for some compact subset $C$ of $M$, then the li
 - [Classical solution of a first-order initial value problem](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md)
 - [Extensions and maximal solutions of an ordinary differential equation](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/extensions-and-maximal-solutions.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
 
 ## Proof depends on
 

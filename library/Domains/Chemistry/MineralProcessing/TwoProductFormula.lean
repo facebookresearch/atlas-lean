@@ -28,11 +28,10 @@ concentrate yield; they also determine recovery when the feed grade is positive.
 product grades coincide, all three grades agree and every nonnegative split of the feed
 satisfies both balances.
 
-The interval hypotheses for grades express their meaning as mass fractions. The mass
+Grades `f, c, t` are arbitrary real numbers. The mass
 and component balances are those of University of Alaska Fairbanks, *AMIT 135: Mill
 Operations*, Lesson 2, “Circuit Mass Balancing.” -/
 public theorem two_product_formula (F C T f c t : ℝ) (hF : 0 < F) (hC : 0 ≤ C) (hT : 0 ≤ T)
-    (_hf : 0 ≤ f ∧ f ≤ 1) (_hc : 0 ≤ c ∧ c ≤ 1) (_ht : 0 ≤ t ∧ t ≤ 1)
     (hmass : F = C + T) (hcomponent : F * f = C * c + T * t) :
     min c t ≤ f ∧ f ≤ max c t ∧
     (c ≠ t → C / F = (f - t) / (c - t) ∧

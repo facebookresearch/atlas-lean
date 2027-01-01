@@ -1,12 +1,14 @@
 # Characterization of dynamically consistent Bayesian update rules
 
-*Setting.* Let $Z$ be a set of consequences and $X$ the set of simple lotteries on $Z$; let $S$ be a set of states with an algebra $\Sigma$, and $\mathcal A$ the set of $\Sigma$-measurable bounded acts $f : S \to X$ (constant acts identified with lotteries); $fEh$ equals $f$ on $E$ and $h$ on $E^c$. $P^W$ is the set of weak orders on $\mathcal A$ and $P^{MEU}$ the set of nondegenerate maxmin expected utility preferences: for $\succsim \in P^{MEU}$ there are a compact convex set $C$ of finitely additive probabilities and a von Neumann–Morgenstern utility $u : X \to \mathbb R$ with $f \succsim g$ iff
+*Setting.* All sets of states and prizes are finite. Let $Z$ be a finite set of consequences and $X$ the set of lotteries on $Z$, that is, the probability vectors in $\mathbb R^Z$. Let $S$ be a finite set of states. Every subset of $S$ is an event, and $\mathcal A$ is the set of all acts $f : S \to X$; $fEh$ equals $f$ on $E$ and $h$ on $E^c$. A prior is a probability vector $q$ on $S$, a point of the simplex $\Delta(S) \subset \mathbb R^S$. Sets of priors and sets of acts carry the topology and the convex structure of $\mathbb R^S$ and of $\mathbb R^{S \times Z}$.
+
+$P^{MEU}$ is the set of nondegenerate maxmin expected utility preferences: for $\succsim \in P^{MEU}$ there are a nonempty compact convex set $C$ of priors and a non-constant utility $u$ on $Z$, extended to $X$ by expectation, with $f \succsim g$ iff
 
 $$\min_{q \in C} \int u \circ f\, dq \ge \min_{q \in C} \int u \circ g\, dq,$$
 
-where $C$ is unique and $u$ unique up to positive affine transformations. $N(\succsim)$ is the set of events $E$ with $q(E) > 0$ for all $q \in C$; $\Delta(E)$ is the set of finitely additive probabilities giving $E^c$ weight $0$, and $q_E$ is the Bayesian conditional of $q$ on $E$. $\mathcal B$ is the set of nonempty convex compact sets of acts (sup norm over states, Euclidean distance on lotteries). $T$ is the set of quadruples $(\succsim, E, g, B)$ with $\succsim \in P^{MEU}$, $E \in N(\succsim)$, $B \in \mathcal B$ and $g \in B$ with $g \succsim f$ for all $f \in B$. An *update rule* is a function $U : T \to P^W$, written $(\succsim, E, g, B) \mapsto \succsim_{E,g,B}$.
+where $\int u \circ f\, dq = \sum_{s \in S} q(s)\, u(f(s))$. $N(\succsim)$ is the set of events $E$ with $q(E) > 0$ for all $q \in C$, and for such $E$, $q_E$ is the Bayesian conditional of $q \in C$ on $E$, the prior with $q_E(s) = q(s)/q(E)$ for $s \in E$ and $q_E(s) = 0$ for $s \notin E$. $\mathcal B$ is the set of nonempty convex compact sets of acts. $T$ is the set of quadruples $(\succsim, E, g, B)$ with $\succsim \in P^{MEU}$, $E \in N(\succsim)$, $B \in \mathcal B$ and $g \in B$ with $g \succsim f$ for all $f \in B$. An *update rule* is a function $U : T \to P^{MEU}$, written $(\succsim, E, g, B) \mapsto \succsim_{E,g,B}$.
 
-$\mathcal U^{Bayes}$ is the set of update rules such that, for each quadruple in $T$, $\succsim_{E,g,B}$ is a maxmin expected utility preference with the same utility $u$ (up to normalization) and a nonempty closed convex set $C_{E,g,B} \subseteq \{q_E : q \in C\}$. An update rule satisfies *dynamic consistency* (DC) if for every $(\succsim, E, g, B) \in T$ and every $f \in B$ with $f = g$ on $E^c$, $g \succsim_{E,g,B} f$. For a quadruple let
+$\mathcal U^{Bayes}$ is the set of update rules such that, for each quadruple in $T$, $\succsim_{E,g,B}$ has the same utility $u$ and a nonempty closed convex set $C_{E,g,B} \subseteq \{q_E : q \in C\}$. An update rule satisfies *dynamic consistency* (DC) if for every $(\succsim, E, g, B) \in T$ and every $f \in B$ with $f = g$ on $E^c$, $g \succsim_{E,g,B} f$. For a quadruple let
 
 $$Q_{E,g,B} = \Big\{q \in C : \int u \circ g\, dq \ge \int u \circ f\, dq \text{ for all } f \in B \text{ with } f = g \text{ on } E^c\Big\}$$
 
@@ -22,7 +24,11 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-In the source's proof of Proposition 1 (Appendix B.1), the converse uses the separation argument of Lemma 3 (convex separation for bounded measurable acts with finitely additive measures as normals).
+In the source's proof of Proposition 1 (Appendix B.1), the converse uses the separation argument of Lemma 3 (convex separation for bounded measurable acts with finitely additive measures as normals); for finite $S$ and $Z$ this is separation of convex sets in $\mathbb R^{S}$.
+
+## Remarks
+
+The source proves the equivalence in a wider setting, which the theorem above does not claim: an arbitrary state set with an algebra $\Sigma$ of events, bounded $\Sigma$-measurable acts into the simple lotteries on an arbitrary consequence set, finitely additive priors, and update rules with values in all weak orders on acts.
 
 ## Sources
 

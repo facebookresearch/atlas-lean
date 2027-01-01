@@ -38,7 +38,8 @@ computation of the strong closure computes $8n^3$ entries. It also gives three e
 * over the integers a strongly closed matrix need not be the least one with its octagon.
 
 That the strong closure is a normal form for nonempty octagons over $\mathbb{Q}$ and $\mathbb{R}$
-is stated in `WantedExt.ComputerScience.OctagonStrongClosureWanted`.
+is proved as `octagon_strongClosure_normalForm` in
+`CSLibExt.Languages.StaticAnalysis.OctagonNormalForm`.
 
 ## Main definitions
 

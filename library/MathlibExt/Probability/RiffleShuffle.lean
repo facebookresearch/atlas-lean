@@ -290,6 +290,18 @@ private theorem card_desc_eq :
 
 end Sorting
 
+/-- **Rising sequences from adjacent inverse descents.** For a deck of $m+1$ cards,
+count one rising sequence plus a break at every adjacent pair whose positions occur
+in reverse order. The index type `Fin m` excludes the last card.
+
+Source: D. Bayer and P. Diaconis, *Trailing the dovetail shuffle to its lair* (1992),
+§2; see also Levin and Peres, *Markov Chains and Mixing Times*, 2nd ed.,
+[§8.3, p. 107](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=123). -/
+theorem risingSequences_succ {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
+    risingSequences π = 1 + (univ.filter fun i : Fin m ↦ π⁻¹ i.succ < π⁻¹ i.castSucc).card := by
+  unfold risingSequences
+  rw [card_desc_eq π⁻¹]
+
 /-- **Bayer–Diaconis formula for `a`-shuffles.** For every arrangement `π` of `n` cards with `r`
 rising sequences, exactly `C(a + n - r, n)` of the `aⁿ` pile-label maps `f : Fin n → Fin a` give
 `Tuple.sort f = π⁻¹`, that is, give `π` as the `a`-shuffle whose inverse stacks the piles of `f`
@@ -312,5 +324,30 @@ theorem card_sort_eq (n a : ℕ) (π : Equiv.Perm (Fin n)) :
       rw [add_comm, Finset.card_filter_add_card_filter_not, card_univ, Fintype.card_fin]
     congr 1
     omega
+
+/-- **Tie-free stable-sort fibers.** For each target ordering of $n$ cards there are
+exactly $\binom{a}{n}$ injective assignments of $a$ labels producing it. The labels
+in the output order are strictly increasing, so only the set of used labels is free.
+
+Source: Levin and Peres,
+[§8.3, Prop. 8.11, p. 109](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=125);
+the count for a general alphabet is derived here. -/
+theorem card_sort_injective (n a : ℕ) (σ : Equiv.Perm (Fin n)) :
+    (univ.filter fun f : Fin n → Fin a ↦ Function.Injective f ∧ Tuple.sort f = σ).card =
+      a.choose n := by
+  classical
+  rw [← Fintype.card_subtype, ← card_strictMono n a]
+  apply Fintype.card_congr
+  refine { toFun := fun f ↦ ⟨f.1 ∘ σ, ?_⟩, invFun := fun g ↦ ⟨g.1 ∘ σ.symm, ?_, ?_⟩,
+           left_inv := fun f ↦ ?_, right_inv := fun g ↦ ?_ }
+  · have mono := Tuple.monotone_sort f.1
+    rw [f.2.2] at mono
+    exact mono.strictMono_of_injective (f.2.1.comp σ.injective)
+  · exact g.2.injective.comp σ.symm.injective
+  · symm; apply Tuple.eq_sort_iff.mpr; constructor
+    · simpa [Function.comp_def] using g.2.monotone
+    · intro i j _ eq; exact (congrArg σ (g.2.injective (by simpa using eq))).le
+  · apply Subtype.ext; funext i; simp
+  · apply Subtype.ext; funext i; simp
 
 end MathlibExt.Probability.RiffleShuffle

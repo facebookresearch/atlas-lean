@@ -17,6 +17,9 @@ In particular, there is a unique normalized formal series $Z(\mathbf{t}; \hbar)$
 - [Virasoro differential operators $L_m$ ($m \ge -1$) for the Witten–Kontsevich series](virasoro-operators-for-witten-kontsevich.md)
 - [Dijkgraaf–Verlinde–Verlinde recursion and uniqueness of Virasoro solutions](dvv-recursion-from-virasoro-constraints.md)
 - [Kac–Schwarz operator and Sato Grassmannian characterization of the Airy $\tau$-function](sato-grassmannian-and-kac-schwarz-point.md)
+- [Definition of iteration of a self-map](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/definition-of-iteration-of-a-self-map.md), for the convention that the zeroth iterate is the identity.
+- [Iterates preserve an invariant subset](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/equality-of-functions-on-the-whole-domain/iterates-preserve-an-invariant-subset.md), for invariance of $W$ under repeated multiplication by $z^2$.
+- [Composition of maps between subsets](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/equality-of-functions-on-the-whole-domain/composition-of-maps-between-subsets.md), for the composite that applies $A$ first and then multiplies by $z^{2m}$.
 
 ## Expansion
 

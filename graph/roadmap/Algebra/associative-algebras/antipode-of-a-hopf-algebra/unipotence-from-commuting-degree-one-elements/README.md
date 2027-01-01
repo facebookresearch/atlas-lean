@@ -7,6 +7,7 @@ Let $S$ be the antipode of a connected graded Hopf algebra $H$ over a commutativ
 - [Hopf algebra over a commutative semiring](hopf-algebra.md)
 - [Coproduct criterion for primitive elements](primitive-coproduct-criterion.md)
 - [The antipode fixes the unit](antipode-fixes-unit.md)
+- [The antipode preserves the counit](the-antipode-preserves-the-counit.md)
 - [The antipode reverses products](antipode-reverses-products.md)
 - [The antipode negates primitive elements](antipode-negates-primitives.md)
 - [The antipode square fixes primitive elements](antipode-square-fixes-primitives.md)
@@ -26,7 +27,9 @@ Let $S$ be the antipode of a connected graded Hopf algebra $H$ over a commutativ
 
 ## Bounds on partial sums
 
-- [Bounds from an initial range of fixed degrees](bounds-from-initial-degrees.md)
+- [The antipode square preserves the coalgebra structure](the-antipode-square-preserves-the-coalgebra-structure.md)
+- [A filtered antipode square bound beyond a fixed initial segment](a-filtered-antipode-square-bound-beyond-a-fixed-initial-segment.md)
+- [Initial homogeneous vanishing gives three graded bounds](initial-homogeneous-vanishing-gives-three-graded-bounds.md)
 - [Primitive image on partial sums](primitive-image-on-partial-sums.md)
 - [Annihilation after adding the antipode to the identity](annihilation-after-adding-the-antipode.md)
 - [Annihilation by powers of the antipode square difference](annihilation-on-partial-sums.md)

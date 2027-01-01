@@ -1,28 +1,47 @@
 # Multi-shell concentric-sphere Legendre expansion of the EEG forward potential
 
-Unlike spherical MEG, the scalp EEG potential in a multi-shell concentric-sphere head depends explicitly on every shell conductivity and radius via a convergent Legendre series whose multipole coefficients obey a $2 \times 2$ interface transfer recursion.
+In a concentric spherical head, the same transmission factor multiplies the radial and tangential dipole contributions of each degree. It depends on the conductivity and radius ratios of the layers.
 
-**Theorem (de Munck 1988; Zhang 1995).** Consider $M \ge 1$ concentric spherical shells of radii $0 < r_1 < r_2 < \dots < r_M = R$ with constant positive conductivities $\sigma_1, \dots, \sigma_M > 0$ ($\sigma_{M+1} = 0$ for $\|r\|_2 > R$). For an equivalent current dipole $(r_0, q)$ inside the innermost brain sphere ($0 < \|r_0\|_2 < r_1$) and a scalp electrode $r$ with $\|r\|_2 = R$, let $\gamma \in [0, \pi]$ be the angle between $r_0$ and $r$, and decompose $q$ into its radial component $q_r = q \cdot \hat{r}_0$ and tangential magnitude $q_t \ge 0$ at azimuth $\psi$ relative to the $(r_0, r)$-plane (so $q_t \cos\psi$ is the projection of the tangential dipole onto the direction of increasing $\gamma$ toward $r$). Use the associated Legendre convention **without** the Condon–Shortley phase, $P_n^1(\cos\gamma) = \sin\gamma\,P_n'(\cos\gamma) = -\frac{d}{d\gamma} P_n(\cos\gamma)$. Then the scalp electric potential (with zero-mean gauge) is given by the absolutely convergent series
+**Theorem (de Munck 1988; Zhang 1995).** Consider $M\ge1$ concentric layers in $\mathbb R^3$ with radii $0<r_1<\cdots<r_M=R$, constant conductivities $\sigma_1,\ldots,\sigma_M>0$ from the centre outwards and zero conductivity outside. Let the dipole have position $r_0=a u$, $0<a<r_1$, and moment $q\in\mathbb R^3$. Write $r=R w$ for the scalp electrode, with $|u|=|w|=1$.
+
+Use the potential $V$ with the infinite-medium singularity $V_\infty$ of conductivity $\sigma_1$: $V-V_\infty$ is harmonic throughout the inner ball and $V$ is harmonic in the other layers. The regular part in the ball and the outer layer potentials are $C^2$ up to their respective boundaries. Both $V$ and $\sigma\partial_\rho V$ are continuous across the interfaces, where $\rho$ is distance from the centre. At $\rho=R$ the radial derivative vanishes and the surface mean of $V$ is zero.
+
+Set $\cos\gamma=u\cdot w$ for $0\le\gamma\le\pi$, $q_r=q\cdot u$ and $q_t=|q-q_r u|$. For $0<\gamma<\pi$ and $q_t>0$, let $\psi$ be the angle between $q-q_r u$ and $w-u\cos\gamma$. Use $P_n(1)=1$ and the convention **without** the Condon–Shortley phase, $P_n^1(\cos\gamma)=\sin\gamma\,P_n'(\cos\gamma)$. The tangential term is zero when $q_t\sin\gamma=0$, independently of $\psi$.
+
+Then the scalp potential is given by the absolutely convergent series
 
 $$
-V(r) = \frac{1}{4\pi\sigma_M R^2}\sum_{n=1}^{\infty} \frac{2n + 1}{n}\,f_n\!\left(\frac{\|r_0\|_2}{R}\right)^{n-1}\Bigl(n\,q_r\,P_n(\cos\gamma) + q_t\,P_n^1(\cos\gamma)\cos\psi\Bigr),
+V(r)=\frac{1}{4\pi\sigma_M R^2}\sum_{n=1}^{\infty}
+\frac{2n+1}{n}\,f_n\,\left(\frac aR\right)^{n-1}
+\Bigl(n q_r P_n(\cos\gamma)+q_t P_n^1(\cos\gamma)\cos\psi\Bigr).
 $$
 
-where the dimensionless attenuation factors $f_n > 0$ ($f_n = 1$ for a single homogeneous sphere $M = 1$) are explicitly determined by a product of $M - 1$ interface $2 \times 2$ transmission matrices depending on the conductivity ratios $\sigma_k / \sigma_{k+1}$ and radius ratios $r_k / R$.
+Here $f_n=\sigma_M/(\sigma_1 B_1)>0$, with $B_1$ the second component of the [inward transfer](spherical-harmonic-shell-transfer.md) of $((n+1)/n,1)^\mathsf{T}$ through the $M-1$ interfaces from the scalp. For a single homogeneous sphere $f_n=1$.
 
 ## Depends on
 
-- [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
-- [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md)
+- [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md): the Neumann reference ambiguity for regular potentials.
+- [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md): the prescribed singular part.
+- [Associated Legendre functions on the interval](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/associated-legendre-functions-on-the-interval.md): the ordinary polynomial and the opposite sign convention for order one.
+- [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md): the transmission conditions.
+- [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md): the normalized matrix product defining $f_n$.
 
 ## Proof depends on
 
-- [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
-- [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md)
+- [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md): uniqueness up to a constant for the difference of two solutions with the same singularity.
+- [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md): the infinite-medium solution.
+- [Legendre expansion of a current dipole in a homogeneous medium](dipole-legendre-expansion-in-a-homogeneous-medium.md): the decaying coefficients in the innermost layer outside the source radius.
+- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): orthogonality to the constant mode.
+- [Potential and normal current across a spherical conductivity jump](spherical-conductivity-jump.md): the weak interface law.
+- [Green's first identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the boundary terms in the weak Neumann equation.
+- [Smooth approximation up to the boundary](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): density of smooth tests in $H^1$ on the ball.
+- [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md): the two radial branches and the insulating solution in each degree.
+- [Uniform truncation error for the spherical EEG series](spherical-eeg-uniform-truncation-error.md): absolute convergence on the scalp.
 
 ## Expansion
 
-Split into four sub-results: (1) separation of variables for harmonic functions in spherical shells in terms of $r^n Y_n^m$ and $r^{-(n+1)} Y_n^m$; (2) multipole expansion of the dipole driving potential $V_\infty$ in the innermost sphere; (3) $2 \times 2$ linear interface matching of $V$ and $\sigma \partial_r V$ at $r = r_k$ ($k = 1, \dots, M - 1$) plus $\partial_r V|_{r=R} = 0$ yielding $f_n$; (4) uniform geometric convergence bound on $\|r_0\|_2 < r_1 \le R$.
+- The spherical harmonic expansion of a harmonic function on an annulus with both radial branches.
+- Normal convergence through two spatial derivatives of the regular inner correction and the outer shell series up to the interfaces.
 
 ## Sources
 

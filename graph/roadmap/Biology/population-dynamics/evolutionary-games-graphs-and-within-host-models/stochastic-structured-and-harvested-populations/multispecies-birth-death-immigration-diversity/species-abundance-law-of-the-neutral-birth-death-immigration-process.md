@@ -1,8 +1,8 @@
 # Species abundance law of the neutral birth–death–immigration process
 
-**Model.** Individuals of a new species immigrate at rate $\alpha>0$; each individual gives birth to an offspring of its own species at rate $r$ and dies at rate $\mu$, independently. Let $c_k$ be the number of species with exactly $k$ individuals, $C=\sum_kc_k$ the number of species and $N=\sum_kkc_k$ the number of individuals. A steady state exists if and only if $r<\mu$.
+**Model.** Immigrants arrive at rate $\alpha>0$, each founding a new species. Independently, each individual gives birth to an offspring of its own species at rate $r\ge 0$ and dies at rate $\mu\ge 0$. Let $c_k$ count species of size $k\ge 1$. Write $C=\sum_k c_k$ for the number of species and $N=\sum_k k c_k$ for the number of individuals. The states are finitely supported vectors of nonnegative integer counts, including the empty population. A steady state is a probability law preserved at every nonnegative time by the minimal continuous-time Markov chain with these rates.
 
-**Theorem.** If $r<\mu$, the stationary law of the species-count vector $\vec c=(c_1,c_2,\dots)$ is
+**Theorem.** A steady state exists if and only if $r<\mu$. For $0<r<\mu$, the stationary law of the species-count vector $\vec c=(c_1,c_2,\dots)$ is
 
 $$
 P(\vec c)=\Bigl(1-\frac{r}{\mu}\Bigr)^{\alpha/r}\Bigl(\frac{\alpha}{r}\Bigr)^{C}\Bigl(\frac{r}{\mu}\Bigr)^{N}\prod_{i\ge1}\frac{1}{i^{c_i}\,c_i!},
@@ -11,25 +11,30 @@ $$
 and it satisfies detailed balance. Consequently:
 
 1. the $c_k$ are independent, $c_k\sim\mathrm{Poisson}\bigl(\frac{\alpha}{r}\frac{1}{k}(\frac{r}{\mu})^k\bigr)$;
-2. $N$ is negative binomial with parameters $\alpha/r$ and $r/\mu$: $P(N)=(1-r/\mu)^{\alpha/r}(r/\mu)^N\frac{1}{N!}\prod_{k=0}^{N-1}(\frac{\alpha}{r}+k)$, with $\mathbb{E}N=\frac{\alpha/\mu}{1-r/\mu}$ and $\mathrm{Var}\,N=\frac{\alpha/\mu}{(1-r/\mu)^2}$;
+2. $N$ is negative binomial with shape $\alpha/r$ and success probability $1-r/\mu$, with $\mathbb{E}N=\frac{\alpha/\mu}{1-r/\mu}$ and $\mathrm{Var}\,N=\frac{\alpha/\mu}{(1-r/\mu)^2}$. Its mass at $n\ge0$ is
+
+    $$
+    P(N=n)=(1-r/\mu)^{\alpha/r}(r/\mu)^n\frac{1}{n!}\prod_{k=0}^{n-1}\Bigl(\frac{\alpha}{r}+k\Bigr);
+    $$
+
 3. $C\sim\mathrm{Poisson}\bigl(\frac{\alpha}{r}\log\frac{1}{1-r/\mu}\bigr)$;
-4. the size $n_i$ of a given species follows Fisher's logarithmic series law, independent of $\alpha$:
+4. the size $n_i$ of a species, with probabilities defined by the relative expected counts, follows Fisher's logarithmic series law, independent of $\alpha$:
 
-$$
-P(n_i=k)=\frac{-1}{\log(1-r/\mu)}\,\frac{1}{k}\Bigl(\frac{r}{\mu}\Bigr)^k,\qquad k\ge1;
-$$
+    $$
+    P(n_i=k)=\frac{\mathbb E c_k}{\mathbb E C}=\frac{-1}{\log(1-r/\mu)}\,\frac{1}{k}\Bigl(\frac{r}{\mu}\Bigr)^k,\qquad k\ge1;
+    $$
 
-5. for any $f$, $\mathbb{E}[c_kf(N)]=\frac{1}{k}\frac{\alpha}{r}(\frac{r}{\mu})^k\,\mathbb{E}[f(N+k)]$, which gives the expected Shannon entropy and Simpson index of the abundance distribution.
+5. the expectation identity used for Shannon entropy and the Simpson index holds for every $f:\{0,1,\ldots\}\to\mathbb R$ and $k\ge1$. The variables $c_kf(N)$ and $f(N+k)$ are integrable together, and, with both integrals set to zero in the nonintegrable case,
 
-**Mutation at birth.** If each newborn founds a new species with probability $\epsilon\in[0,1)$, $P(N)$ is unchanged (for $\epsilon=1$ every individual founds its own species, so $C=N$ and $\mathbb{E}C=\mathbb{E}N$, the $\epsilon\to1$ limit of the formula below), species sizes follow the logarithmic series law with parameter $r(1-\epsilon)/\mu$, and
+    $$
+    \mathbb{E}[c_kf(N)]=\frac{1}{k}\frac{\alpha}{r}\Bigl(\frac{r}{\mu}\Bigr)^k\,\mathbb{E}[f(N+k)].
+    $$
+
+**Mutation at birth.** For $0<r<\mu$, suppose that each newborn founds a new species with probability $\epsilon\in[0,1]$. A steady state exists, and in any steady state the law of $N$, its mean and its variance are unchanged. At $\epsilon=1$, $C=N$ almost surely and $\mathbb{E}C=\mathbb{E}N$, the left limit of the formula below. For $\epsilon<1$, species sizes follow the logarithmic series law with parameter $r(1-\epsilon)/\mu$, and
 
 $$
 \mathbb{E}C=\frac{\alpha/\mu}{1-r/\mu}\,\log\Bigl(\frac{1}{1-r(1-\epsilon)/\mu}\Bigr)\,\frac{1-r(1-\epsilon)/\mu}{r(1-\epsilon)/\mu}.
 $$
-
-## Expansion
-
-The total population is a birth–death chain with rates $\alpha+rN$ and $\mu N$, whose detailed balance $\mu NP(N)=(\alpha+(N-1)r)P(N-1)$ gives the negative binomial law. On species counts, immigration moves $c_1\to c_1+1$ at rate $\alpha$, a birth moves a species from size $k$ to $k+1$ at rate $rkc_k$, and a death from $k$ to $k-1$ at rate $\mu kc_k$; the displayed product form balances each pair of these moves. Its factorization $\prod_k e^{-\theta_k}\theta_k^{c_k}/c_k!$ with $\theta_k=\frac{\alpha}{r}\frac{1}{k}(r/\mu)^k$ is the Ewens-type structure, and summing $\theta_k$ gives the Poisson mean of $C$ while $\mathbb{E}c_k=\mathbb{E}C\cdot P(n_1=k)$ gives the logarithmic series. With mutation the dynamics of a single species is a birth–death process with birth rate $r(1-\epsilon)$, so the abundance law changes only through that parameter, and $\mathbb{E}N=\mathbb{E}C\,\mathbb{E}n_1$ yields $\mathbb{E}C$.
 
 ## Sources
 

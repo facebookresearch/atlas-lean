@@ -10,21 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SyntenicDistanceDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Fold
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
 
 /-!
 # SYNTENIC DISTANCE belongs to NP
@@ -44,18 +37,14 @@ This module proves `syntenicDistance_mem_NP`: the decision problem `syntenicDist
 --
 -- Moves keep the union of the chromosomes. When the instance is well-formed, fusing all of `G₁`
 -- and splitting into `G₂` gives a move sequence of length below `|G₁| + |G₂|`, so a shortest
--- sequence is short whatever `K` is. Every intermediate list has at most `|G₁|` plus the number
--- of moves chromosomes, each a list of distinct genes of `G₁`, and at most `|G₂|` swaps put the
--- chromosomes in the order of `G₂`.
+-- sequence is short whatever `K` is. In the witness built by `complete` with `m` moves, each
+-- intermediate list has at most `|G₁| + m` chromosomes, each a list of distinct genes of `G₁`.
+-- The final `|G₂|` swap records put the chromosomes in the order of `G₂`.
 
 namespace MetaMathlibExt.Complexity.NPComplete.SyntenicDistance
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.NPComplete.ClosureCertificatesRaw
-  (natMemRaw natMemRaw_eq polyNatMemRaw)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### Genomes of chromosome lists and move sequences -/
 
@@ -541,7 +530,7 @@ private theorem build_swaps {U : Finset ℕ} {N : ℕ} : ∀ (G Pre L : Chroms),
     rw [genome_cons] at h
     obtain ⟨A, l, C, rfl, hl, hAC⟩ := split_one h
     have hs' : Small U N (Pre ++ [l] ++ (A ++ C)) :=
-      hs.sub (by simp) (by
+      hs.sub (by simp [Nat.add_assoc]) (by
         intro c hc; simp only [List.mem_append, List.mem_singleton] at hc ⊢; tauto)
     obtain ⟨ss, M, hl', hok, he, hsim, hrs⟩ := build_swaps G (Pre ++ [l]) (A ++ C) hAC hs'
     refine ⟨(Pre, [], C, A, [l], [l], A) :: ss, l :: M, by simp [hl'], ?_, ⟨by simp [before], ?_⟩,
@@ -562,421 +551,103 @@ private theorem build_swaps {U : Finset ℕ} {N : ℕ} : ∀ (G Pre L : Chroms),
           hs.sub (by simp; omega) (by simp), hs.sub (by simp; omega) (by simp +contextual)⟩
       · exact hrs r hr
 
-/-! ### Decoding raw bit strings -/
+/-! ### Polynomial-time tests on decoded records -/
 
-private theorem decode_append {α : Type} [BitstringEncoding α] {x y : List Bool} {l m : List α}
-    (hx : bitDecode x = some l) (hy : bitDecode y = some m) :
-    bitDecode (x ++ y) = some (l ++ m) := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some l at hx
-  change (undelimitBlocks y).bind (List.mapM bitDecode) = some m at hy
-  obtain ⟨bs, hb, hbl⟩ := Option.bind_eq_some_iff.mp hx
-  obtain ⟨cs, hc, hcm⟩ := Option.bind_eq_some_iff.mp hy
-  rw [blocks_decode_sound hb, blocks_decode_sound hc, ← List.flatten_append, ← List.map_append]
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr
-    (List.rel_append (List.mapM_eq_some_iff_forall₂.mp hbl) (List.mapM_eq_some_iff_forall₂.mp hcm))
+-- Add an endpoint record at either end so that a single zip compares all neighbours.
+private def endpoint (G : Chroms) : Rec := (G, [], [], [], [], [], [])
 
-private theorem decode_cons {α : Type} [BitstringEncoding α] {p r : List Bool} {a : α}
-    {t : List α} (hp : bitDecode p = some a) (hr : bitDecode r = some t) :
-    bitDecode (delimit p ++ r) = some (a :: t) := by
-  rw [decode_list_delimit, hp, hr]
-  rfl
+private theorem linked_iff (G H : Chroms) (rs : List Rec) :
+    Linked G rs H ↔ List.Forall₂ (fun r s => Sim (after r) (before s))
+      (endpoint G :: rs) (rs ++ [endpoint H]) := by
+  have chain (s e : Rec) : Linked (after s) rs (before e) ↔
+      List.Forall₂ (fun r t => Sim (after r) (before t)) (s :: rs) (rs ++ [e]) := by
+    induction rs generalizing s with
+    | nil => simp [Linked]
+    | cons r rs ih => rw [Linked, List.cons_append, List.forall₂_cons, ih r]
+  simpa [endpoint, before, after] using chain (endpoint G) (endpoint H)
 
-private theorem decode_single {α : Type} [BitstringEncoding α] {p : List Bool} {a : α}
-    (hp : bitDecode p = some a) : bitDecode (α := List α) (delimit p) = some [a] := by
-  have h := decode_cons (t := []) hp (r := []) rfl
-  rwa [List.append_nil] at h
+private def sameGenes (a b : List ℕ) : Bool :=
+  a.all (fun x => decide (x ∈ b)) && b.all (fun x => decide (x ∈ a))
 
-private theorem decode_pack {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {s t : List Bool} {a : α} {b : β} (ha : bitDecode s = some a) (hb : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  simp [ha, hb]
+private def sameChroms (L M : Chroms) : Bool :=
+  decide (L.length = M.length) && (L.zip M).all fun p => sameGenes p.1 p.2
 
-private theorem allF_iff {α : Type} [BitstringEncoding α] {P : List Bool → List Bool → Bool}
-    {R : α → Prop} {c x : List Bool} {as : List α} (h : bitDecode (α := List α) x = some as)
-    (hPR : ∀ b a, bitDecode (α := α) b = some a → (P c b = true ↔ R a)) :
-    allF P c x = true ↔ ∀ a ∈ as, R a := by
-  classical
-  rw [allF_decode h (Q := fun a => decide (R a)) fun b a hb => by
-    rw [Bool.eq_iff_iff, hPR b a hb, decide_eq_true_eq]]
-  simp
+private def check (z : SyntenicDistanceInstance × Cert) : Bool :=
+  let i := z.1
+  let rs := z.2.1 ++ z.2.2
+  decide (0 < i.1.length) && decide (0 < i.2.1.length) &&
+    ((i.1 ++ i.2.1).all fun c => decide (0 < c.length) && decide c.Nodup) &&
+    sameGenes i.1.flatten i.2.1.flatten && decide (z.2.1.length ≤ i.2.2) &&
+    (z.2.1.all fun r =>
+      let p := r.2.2.2.1
+      let q := r.2.2.2.2.1
+      let s := r.2.2.2.2.2.1
+      let t := r.2.2.2.2.2.2
+      decide (p.length = 1) && decide (s.length = 1) && decide (q.length ≤ 1) &&
+        decide (t.length ≤ 1) && (decide (0 < q.length) || decide (0 < t.length)) &&
+        ((p ++ q ++ (s ++ t)).all fun c => decide (0 < c.length)) &&
+        sameGenes (p ++ q).flatten (s ++ t).flatten) &&
+    (z.2.2.all fun r => sameChroms r.2.2.2.2.2.1 r.2.2.2.2.1 &&
+      sameChroms r.2.2.2.2.2.2 r.2.2.2.1) &&
+    ((endpoint i.1 :: rs).zip (rs ++ [endpoint i.2.1])).all fun p =>
+      sameChroms (after p.1) (before p.2)
 
-private theorem nonempty_iff {α : Type} [BitstringEncoding α] {x : List Bool} {l : List α}
-    (h : bitDecode x = some l) : (!frameCountEq [] x) = true ↔ l ≠ [] := by
-  rw [frameCountEq_decode h, (decodeNat_eq_zero_iff []).mpr rfl]
-  simp
+private theorem check_iff (i : SyntenicDistanceInstance) (c : Cert) :
+    check (i, c) = true ↔ accept i c := by
+  have zip {A : Type} (R : A → A → Prop) (l m : List A) :
+      List.Forall₂ R l m ↔ l.length = m.length ∧ ∀ p ∈ l.zip m, R p.1 p.2 := by
+    simp only [List.forall₂_iff_zip, Prod.forall]
+  simp only [check, sameChroms, sameGenes, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+    decide_eq_true_eq, List.length_pos_iff, accept, WellFormed, MoveOK, SwapOK, linked_iff, Sim,
+    zip, List.length_cons, List.length_append, List.length_nil, Nat.zero_add, true_and, eq_self,
+    Finset.Subset.antisymm_iff, Finset.subset_iff, List.mem_toFinset, and_assoc]
 
-private theorem one_iff {α : Type} [BitstringEncoding α] {x : List Bool} {l : List α}
-    (h : bitDecode x = some l) : frameCountEq (encodeNat 1) x = true ↔ l.length = 1 := by
-  rw [frameCountEq_decode h, decode_encodeNat]
-  simp
+attribute [local fun_prop] PolyRaw PolyRaw.id PolyRaw.comp PolyRaw.const PolyRaw.pair PolyRaw.cons
+  PolyRaw.append PolyRaw.fst PolyRaw.snd PolyRaw.zip PolyRaw.flatten PolyRaw.length PolyRaw.listMap
+  PolyRaw.le PolyRaw.lt PolyRaw.eqNat PolyRaw.listPairwise
 
-private theorem le_one_iff {α : Type} [BitstringEncoding α] {x : List Bool} {l : List α}
-    (h : bitDecode x = some l) : (!frameLt (encodeNat 1) x) = true ↔ l.length ≤ 1 := by
-  rw [frameLt_decode h, decode_encodeNat]
-  simp
-
-/-! ### Tests on genes and chromosomes -/
-
-/-- Every gene of the raw list `c` occurs in the raw list `d`. -/
-private def subRaw (c d : List Bool) : Bool := allF (fun d a => natMemRaw d a) d c
-
-private theorem subRaw_iff {c d : List Bool} {l m : List ℕ} (hc : bitDecode c = some l)
-    (hd : bitDecode d = some m) : subRaw c d = true ↔ ∀ a ∈ l, a ∈ m := by
-  rw [subRaw, allF_decode hc (Q := fun a => m.contains a) fun b a hb => by
-    rw [natMemRaw_eq hd, (Option.some.inj hb : decodeNat b = a)]]
-  simp
-
-private theorem polySubRaw {c d : List Bool → List Bool} (hc : IsPolyTime c)
-    (hd : IsPolyTime d) : IsPolyTime fun s => subRaw (c s) (d s) :=
-  polyAllF (P := fun d a => natMemRaw d a) (polyNatMemRaw polyFirstFrame polyAfterFrame) hd hc
-
-private theorem toFinset_eq_iff {l m : List ℕ} :
-    l.toFinset = m.toFinset ↔ (∀ a ∈ l, a ∈ m) ∧ ∀ a ∈ m, a ∈ l := by
-  simp only [Finset.ext_iff, List.mem_toFinset]
-  exact ⟨fun h => ⟨fun a ha => (h a).mp ha, fun a ha => (h a).mpr ha⟩, fun h a => ⟨h.1 a, h.2 a⟩⟩
-
-/-- `Sim` as a Boolean test on decoded lists. -/
-private def simB (l m : Chroms) : Bool :=
-  decide (l.length = m.length) && (l.zip m).all fun p => decide (p.1.toFinset = p.2.toFinset)
-
-private theorem simB_iff {l m : Chroms} : simB l m = true ↔ Sim l m := by
-  simp [simB, Sim, List.forall₂_iff_zip]
-
-/-- Chromosome-wise set equality of two raw chromosome lists. -/
-private def simRaw (L M : List Bool) : Bool := all2 (fun _ c d => subRaw c d && subRaw d c) [] L M
-
-private theorem simRaw_eq {L M : List Bool} {l m : Chroms} (hL : bitDecode L = some l)
-    (hM : bitDecode M = some m) : simRaw L M = simB l m := by
-  have key (x y : List Bool) (a b : List ℕ) (ha : bitDecode x = some a)
-      (hb : bitDecode y = some b) :
-      (subRaw x y && subRaw y x) = decide (a.toFinset = b.toFinset) := by
-    rw [Bool.eq_iff_iff, Bool.and_eq_true, subRaw_iff ha hb, subRaw_iff hb ha, decide_eq_true_eq,
-      toFinset_eq_iff]
-  rw [simRaw, all2_decode hL hM key]
-  rfl
-
-private theorem polySimRaw {L M : List Bool → List Bool} (hL : IsPolyTime L) (hM : IsPolyTime M) :
-    IsPolyTime fun s => simRaw (L s) (M s) := by
-  have h₁ := polyAfterFrame.comp polyFirstFrame
-  have h₂ := polyAfterFrame.comp polyAfterFrame
-  exact polyAll2 (P := fun _ c d => subRaw c d && subRaw d c)
-    (combine Bool.and (polySubRaw h₁ h₂) (polySubRaw h₂ h₁)) (polyConst []) hL hM
-
-/-- The raw gene `a` occurs in some chromosome of the raw list `Q`. -/
-private def inSomeRaw (Q a : List Bool) : Bool := anyF (fun a d => natMemRaw d a) a Q
-
-/-- Every gene of the raw chromosome list `P` occurs in some chromosome of `Q`. -/
-private def coverRaw (P Q : List Bool) : Bool := allF (fun Q c => allF inSomeRaw Q c) Q P
-
-private theorem coverRaw_iff {P Q : List Bool} {p q : Chroms} (hP : bitDecode P = some p)
-    (hQ : bitDecode Q = some q) :
-    coverRaw P Q = true ↔ p.flatten.toFinset ⊆ q.flatten.toFinset := by
-  have hin (b : List Bool) (a : ℕ) (hb : bitDecode b = some a) :
-      inSomeRaw Q b = true ↔ ∃ d ∈ q, a ∈ d := by
-    rw [inSomeRaw, anyF_decode hQ (Q := fun d => d.contains a) fun e d he => by
-      rw [natMemRaw_eq he, (Option.some.inj hb : decodeNat b = a)]]
+private theorem checkPoly : PolyRaw check := by
+  have band : PolyRaw (fun p : Bool × Bool => p.1 && p.2) := .boolOp Bool.and .fst .snd
+  have bor : PolyRaw (fun p : Bool × Bool => p.1 || p.2) := .boolOp Bool.or .fst .snd
+  have neg : PolyRaw (fun b : Bool => !b) := .of_bool (isPolyTime_fun_not isPolyTime_fun_id)
+  have distinct (l : List ℕ) : decide l.Nodup =
+      decide (l.Pairwise fun x y => (!decide (x = y)) = true) := by
+    simp [List.nodup_iff_pairwise_ne]
+  -- Map the predicate over the list, then test the resulting bits with `isPolyTime_all`.
+  let every := fun bs : List Bool => bs.all id
+  have he : PolyRaw every := .of_bits
+    (isPolyTime_all (p := fun _ b => b) isPolyTime_fun_id isPolyTime_prod_snd)
+  have all {α : Type} (l : List α) (p : α → Bool) : l.all p = every (l.map p) := by
+    simp [every, List.all_map]
+  have mem (x : ℕ) (l : List ℕ) : decide (x ∈ l) = l.any (fun y => decide (y = x)) := by
+    rw [Bool.eq_iff_iff]
     simp
-  rw [coverRaw, allF_iff hP (R := fun c => ∀ a ∈ c, ∃ d ∈ q, a ∈ d) fun e c he =>
-    allF_iff he fun b a hb => hin b a hb]
-  simp only [Finset.subset_iff, List.mem_toFinset, List.mem_flatten]
-  exact ⟨fun h a ⟨c, hc, ha⟩ => h c hc a ha, fun h c hc a ha => h ⟨c, hc, ha⟩⟩
+  unfold check sameChroms sameGenes endpoint before after
+  simp only [distinct, mem, List.any_eq_not_all_not, all]
+  fun_prop
 
-private theorem polyInSomeRaw {Q a : List Bool → List Bool} (hQ : IsPolyTime Q)
-    (ha : IsPolyTime a) : IsPolyTime fun s => inSomeRaw (Q s) (a s) :=
-  polyAnyF (P := fun a d => natMemRaw d a) (polyNatMemRaw polyAfterFrame polyFirstFrame) ha hQ
-
-private theorem polyCoverRaw {P Q : List Bool → List Bool} (hP : IsPolyTime P)
-    (hQ : IsPolyTime Q) : IsPolyTime fun s => coverRaw (P s) (Q s) :=
-  polyAllF (P := fun Q c => allF inSomeRaw Q c)
-    (polyAllF (P := inSomeRaw) (polyInSomeRaw polyFirstFrame polyAfterFrame) polyFirstFrame
-      polyAfterFrame) hQ hP
-
-/-- A raw chromosome of the instance is nonempty and lists distinct genes. -/
-private def chromRaw (_ c : List Bool) : Bool :=
-  !frameCountEq [] c && (bitDecode (α := List ℕ) c).any fun l => decide l.Nodup
-
-private theorem chromRaw_iff (u : List Bool) {c : List Bool} {l : List ℕ}
-    (h : bitDecode c = some l) : chromRaw u c = true ↔ l ≠ [] ∧ l.Nodup := by
-  rw [chromRaw, Bool.and_eq_true, nonempty_iff h, h]
-  simp
-
-/-- Well-formedness of an instance with raw genomes `G` and `H`. -/
-private def wfRaw (G H : List Bool) : Bool :=
-  !frameCountEq [] G && !frameCountEq [] H && allF chromRaw [] G && allF chromRaw [] H &&
-    coverRaw G H && coverRaw H G
-
-private theorem wfRaw_iff {G H : List Bool} {g h : Chroms} (hG : bitDecode G = some g)
-    (hH : bitDecode H = some h) (k : ℕ) : wfRaw G H = true ↔ WellFormed (g, h, k) := by
-  simp only [wfRaw, Bool.and_eq_true, nonempty_iff hG, nonempty_iff hH,
-    allF_iff hG fun b c hb => chromRaw_iff [] hb, allF_iff hH fun b c hb => chromRaw_iff [] hb,
-    coverRaw_iff hG hH, coverRaw_iff hH hG, WellFormed, List.forall_mem_append,
-    Finset.Subset.antisymm_iff (s₁ := g.flatten.toFinset)]
-  tauto
-
-/-! ### Tests on records -/
-
-private def rA (r : List Bool) : List Bool := firstFrame r
-private def rB (r : List Bool) : List Bool := firstFrame (afterFrame r)
-private def rC (r : List Bool) : List Bool := firstFrame (afterFrame (afterFrame r))
-private def rP₁ (r : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame r)))
-private def rP₂ (r : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame (afterFrame r))))
-private def rQ₁ (r : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame r)))))
-private def rQ₂ (r : List Bool) : List Bool :=
-  afterFrame (afterFrame (afterFrame (afterFrame (afterFrame (afterFrame r)))))
-
-private theorem rec_fields {r : List Bool} {v : Rec} (h : bitDecode r = some v) :
-    bitDecode (rA r) = some v.1 ∧ bitDecode (rB r) = some v.2.1 ∧
-      bitDecode (rC r) = some v.2.2.1 ∧ bitDecode (rP₁ r) = some v.2.2.2.1 ∧
-      bitDecode (rP₂ r) = some v.2.2.2.2.1 ∧ bitDecode (rQ₁ r) = some v.2.2.2.2.2.1 ∧
-      bitDecode (rQ₂ r) = some v.2.2.2.2.2.2 := by
-  obtain ⟨a, b, c, p, q, s, t⟩ := v
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  obtain ⟨h₅, h₆⟩ := decode_pair_fields h₄
-  obtain ⟨h₇, h₈⟩ := decode_pair_fields h₆
-  obtain ⟨h₉, h₁₀⟩ := decode_pair_fields h₈
-  obtain ⟨h₁₁, h₁₂⟩ := decode_pair_fields h₁₀
-  exact ⟨h₁, h₃, h₅, h₇, h₉, h₁₁, h₁₂⟩
-
-private theorem polyFields {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime (fun s => rA (f s)) ∧ IsPolyTime (fun s => rB (f s)) ∧
-      IsPolyTime (fun s => rC (f s)) ∧ IsPolyTime (fun s => rP₁ (f s)) ∧
-      IsPolyTime (fun s => rP₂ (f s)) ∧ IsPolyTime (fun s => rQ₁ (f s)) ∧
-      IsPolyTime (fun s => rQ₂ (f s)) := by
-  have a₁ := hf.comp polyAfterFrame
-  have a₂ := a₁.comp polyAfterFrame
-  have a₃ := a₂.comp polyAfterFrame
-  have a₄ := a₃.comp polyAfterFrame
-  have a₅ := a₄.comp polyAfterFrame
-  exact ⟨hf.comp polyFirstFrame, a₁.comp polyFirstFrame, a₂.comp polyFirstFrame,
-    a₃.comp polyFirstFrame, a₄.comp polyFirstFrame, a₅.comp polyFirstFrame,
-    a₅.comp polyAfterFrame⟩
-
-private def beforeRaw (r : List Bool) : List Bool := rA r ++ rP₁ r ++ rB r ++ rP₂ r ++ rC r
-
-private def afterRaw (r : List Bool) : List Bool := rA r ++ rQ₁ r ++ rB r ++ rQ₂ r ++ rC r
-
-private theorem beforeRaw_decode {r : List Bool} {v : Rec} (h : bitDecode r = some v) :
-    bitDecode (beforeRaw r) = some (before v) := by
-  obtain ⟨a, b, c, p, q, -, -⟩ := rec_fields h
-  exact decode_append (decode_append (decode_append (decode_append a p) b) q) c
-
-private theorem afterRaw_decode {r : List Bool} {v : Rec} (h : bitDecode r = some v) :
-    bitDecode (afterRaw r) = some (after v) := by
-  obtain ⟨a, b, c, -, -, s, t⟩ := rec_fields h
-  exact decode_append (decode_append (decode_append (decode_append a s) b) t) c
-
-private theorem polyBeforeRaw {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => beforeRaw (f s) := by
-  obtain ⟨a, b, c, p, q, -, -⟩ := polyFields hf
-  exact polyAppend (polyAppend (polyAppend (polyAppend a p) b) q) c
-
-private theorem polyAfterRaw {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => afterRaw (f s) := by
-  obtain ⟨a, b, c, -, -, s, t⟩ := polyFields hf
-  exact polyAppend (polyAppend (polyAppend (polyAppend a s) b) t) c
-
-/-- The raw record is a move record. -/
-private def moveRaw (r : List Bool) : Bool :=
-  frameCountEq (encodeNat 1) (rP₁ r) && frameCountEq (encodeNat 1) (rQ₁ r) &&
-    !frameLt (encodeNat 1) (rP₂ r) && !frameLt (encodeNat 1) (rQ₂ r) &&
-    (!frameCountEq [] (rP₂ r) || !frameCountEq [] (rQ₂ r)) &&
-    allF (fun _ c => !frameCountEq [] c) [] (rP₁ r ++ rP₂ r ++ (rQ₁ r ++ rQ₂ r)) &&
-    coverRaw (rP₁ r ++ rP₂ r) (rQ₁ r ++ rQ₂ r) && coverRaw (rQ₁ r ++ rQ₂ r) (rP₁ r ++ rP₂ r)
-
-private theorem moveRaw_iff {r : List Bool} {v : Rec} (h : bitDecode r = some v) :
-    moveRaw r = true ↔ MoveOK v := by
-  obtain ⟨-, -, -, p, q, s, t⟩ := rec_fields h
-  have pq := decode_append p q
-  have st := decode_append s t
-  simp only [moveRaw, Bool.and_eq_true, Bool.or_eq_true, one_iff p, one_iff s, le_one_iff q,
-    le_one_iff t, nonempty_iff q, nonempty_iff t,
-    allF_iff (P := fun _ c => !frameCountEq [] c) (decode_append pq st) fun b c hb =>
-      nonempty_iff hb, coverRaw_iff pq st, coverRaw_iff st pq, MoveOK,
-    Finset.Subset.antisymm_iff (s₁ := (v.2.2.2.1 ++ v.2.2.2.2.1).flatten.toFinset)]
-  tauto
-
-private theorem polyMoveRaw {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => moveRaw (f s) := by
-  obtain ⟨-, -, -, p, q, s, t⟩ := polyFields hf
-  have one := polyConst (encodeNat 1)
-  have nil := polyConst []
-  have pq := polyAppend p q
-  have st := polyAppend s t
-  have ne : IsPolyTime fun s => (fun _ c => !frameCountEq [] c) (firstFrame s) (afterFrame s) :=
-    polyNotB (polyFrameCountEq nil polyAfterFrame)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (polyFrameCountEq one p)
-      (polyFrameCountEq one s)) (polyNotB (polyFrameLt one q))) (polyNotB (polyFrameLt one t)))
-    (combine Bool.or (polyNotB (polyFrameCountEq nil q)) (polyNotB (polyFrameCountEq nil t))))
-    (polyAllF ne nil (polyAppend pq st))) (polyCoverRaw pq st)) (polyCoverRaw st pq)
-
-/-- The raw record is a swap record. -/
-private def swapRaw (r : List Bool) : Bool := simRaw (rQ₁ r) (rP₂ r) && simRaw (rQ₂ r) (rP₁ r)
-
-private theorem swapRaw_iff {r : List Bool} {v : Rec} (h : bitDecode r = some v) :
-    swapRaw r = true ↔ SwapOK v := by
-  obtain ⟨-, -, -, p, q, s, t⟩ := rec_fields h
-  rw [swapRaw, Bool.and_eq_true, simRaw_eq s q, simRaw_eq t p, simB_iff, simB_iff]
-  rfl
-
-private theorem polySwapRaw {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => swapRaw (f s) := by
-  obtain ⟨-, -, -, p, q, s, t⟩ := polyFields hf
-  exact combine Bool.and (polySimRaw s q) (polySimRaw t p)
-
-/-! ### The chain of records -/
-
-/-- The end record `(G, [], [], [], [], [], [])`, whose lists before and after are `G`. -/
-private def endRaw (G : List Bool) : List Bool :=
-  delimit G ++
-    bitEncode (([], [], [], [], [], []) : Chroms × Chroms × Chroms × Chroms × Chroms × Chroms)
-
-private theorem endRaw_decode {G : List Bool} {g : Chroms} (h : bitDecode G = some g) :
-    bitDecode (endRaw G) = some ((g, [], [], [], [], [], []) : Rec) :=
-  decode_pack h (bitDecode_bitEncode _)
-
-private def chainRaw (S R E : List Bool) : Bool :=
-  all2 (fun _ d e => simRaw (afterRaw d) (beforeRaw e)) [] (delimit S ++ R) (R ++ delimit E)
-
-private theorem chain_iff : ∀ (s : Rec) (rs : List Rec) (e : Rec),
-    ((s :: rs).zip (rs ++ [e])).all (fun p => simB (after p.1) (before p.2)) = true ↔
-      Linked (after s) rs (before e)
-  | s, [], e => by simp [Linked, simB_iff]
-  | s, r :: rs, e => by
-    rw [List.cons_append, List.zip_cons_cons, List.all_cons, Bool.and_eq_true, chain_iff r rs e,
-      simB_iff]
-    rfl
-
-private theorem chainRaw_iff {S R E : List Bool} {s e : Rec} {rs : List Rec}
-    (hS : bitDecode S = some s) (hR : bitDecode R = some rs) (hE : bitDecode E = some e) :
-    chainRaw S R E = true ↔ Linked (after s) rs (before e) := by
-  have h₁ : bitDecode (delimit S ++ R) = some (s :: rs) := decode_cons hS hR
-  have h₂ : bitDecode (R ++ delimit E) = some (rs ++ [e]) := decode_append hR (decode_single hE)
-  rw [chainRaw, all2_decode (P := fun _ d e => simRaw (afterRaw d) (beforeRaw e)) h₁ h₂
-    (Q := fun d e => simB (after d) (before e))
-    fun x y a b ha hb => simRaw_eq (afterRaw_decode ha) (beforeRaw_decode hb)]
-  have hl : decide ((s :: rs).length = (rs ++ [e]).length) = true := by simp
-  rw [hl, Bool.true_and]
-  exact chain_iff s rs e
-
-/-! ### The verifier -/
-
-private def body (x w : List Bool) : Bool :=
-  wfRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    !frameLt (afterFrame (afterFrame x)) (firstFrame w) &&
-    allF (fun _ r => moveRaw r) [] (firstFrame w) &&
-    allF (fun _ r => swapRaw r) [] (afterFrame w) &&
-    chainRaw (endRaw (firstFrame x)) (firstFrame w ++ afterFrame w)
-      (endRaw (firstFrame (afterFrame x)))
-
+-- Keep the executable check on raw pairs for the certificate examples.
 private def certCheck (x w : List Bool) : Bool :=
-  (bitDecode (α := SyntenicDistanceInstance) x).isSome && (bitDecode (α := Cert) w).isSome &&
-    body x w
-
-private theorem body_iff {x w : List Bool} {i : SyntenicDistanceInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : body x w = true ↔ accept i c := by
-  obtain ⟨G, H, K⟩ := i
-  obtain ⟨ms, ss⟩ := c
-  obtain ⟨hG, hHK⟩ := decode_pair_fields hx
-  obtain ⟨hH, hK⟩ := decode_pair_fields hHK
-  obtain ⟨hms, hss⟩ := decode_pair_fields hw
-  have hK' : decodeNat (afterFrame (afterFrame x)) = K := Option.some.inj hK
-  have hb : before ((H, [], [], [], [], [], []) : Rec) = H := by simp [before]
-  have ha : after ((G, [], [], [], [], [], []) : Rec) = G := by simp [after]
-  rw [body, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
-    wfRaw_iff hG hH K, frameLt_decode hms, hK',
-    allF_iff hms fun b r hr => moveRaw_iff hr, allF_iff hss fun b r hr => swapRaw_iff hr,
-    chainRaw_iff (endRaw_decode hG) (decode_append hms hss) (endRaw_decode hH), ha, hb]
-  simp only [Bool.not_eq_true', decide_eq_false_iff_not, not_lt, accept, and_assoc]
+  (bitDecode (α := Cert) w).any fun c =>
+    (bitDecode (α := SyntenicDistanceInstance) x).any fun i => check (i, c)
 
 private theorem certCheck_iff {x w : List Bool} : certCheck x w = true ↔
     ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ accept i c := by
-  rw [certCheck, Bool.and_eq_true, Bool.and_eq_true, Option.isSome_iff_exists,
-    Option.isSome_iff_exists]
-  constructor
-  · rintro ⟨⟨⟨i, hi⟩, ⟨c, hc⟩⟩, hb⟩
-    exact ⟨i, c, hi, hc, (body_iff hi hc).mp hb⟩
-  · rintro ⟨i, c, hi, hc, ha⟩
-    exact ⟨⟨⟨i, hi⟩, ⟨c, hc⟩⟩, (body_iff hi hc).mpr ha⟩
-
-private theorem polyBody {X W : List Bool → List Bool} (hX : IsPolyTime X) (hW : IsPolyTime W) :
-    IsPolyTime fun s => body (X s) (W s) := by
-  have nil := polyConst []
-  have hG := hX.comp polyFirstFrame
-  have hH := (hX.comp polyAfterFrame).comp polyFirstFrame
-  have hK := (hX.comp polyAfterFrame).comp polyAfterFrame
-  have hms := hW.comp polyFirstFrame
-  have hss := hW.comp polyAfterFrame
-  have chrom : IsPolyTime fun s => chromRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNotB (polyFrameCountEq nil polyAfterFrame))
-      (MetaMathlibExt.Complexity.NPComplete.BanksWinner.polyNodupNat polyAfterFrame)
-  have wf : IsPolyTime fun s => wfRaw (firstFrame (X s)) (firstFrame (afterFrame (X s))) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNotB (polyFrameCountEq nil hG)) (polyNotB (polyFrameCountEq nil hH)))
-      (polyAllF chrom nil hG)) (polyAllF chrom nil hH)) (polyCoverRaw hG hH)) (polyCoverRaw hH hG)
-  have mv : IsPolyTime fun s => (fun _ r => moveRaw r) (firstFrame s) (afterFrame s) :=
-    polyMoveRaw polyAfterFrame
-  have sw : IsPolyTime fun s => (fun _ r => swapRaw r) (firstFrame s) (afterFrame s) :=
-    polySwapRaw polyAfterFrame
-  have link : IsPolyTime fun s => (fun _ d e => simRaw (afterRaw d) (beforeRaw e)) (firstFrame s)
-      (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polySimRaw (polyAfterRaw (polyAfterFrame.comp polyFirstFrame))
-      (polyBeforeRaw (polyAfterFrame.comp polyAfterFrame))
-  have ends := polyConst (bitEncode
-    (([], [], [], [], [], []) : Chroms × Chroms × Chroms × Chroms × Chroms × Chroms))
-  have recs := polyAppend hms hss
-  have chain := polyAll2 (P := fun _ d e => simRaw (afterRaw d) (beforeRaw e)) link nil
-    (polyPack (polyPack hG ends) recs)
-    (polyAppend recs ((polyPack hH ends).comp polyDelimit))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and wf
-    (polyNotB (polyFrameLt hK hms))) (polyAllF mv nil hms)) (polyAllF sw nil hss)) chain
-
-private theorem polyVerify : IsPolyTime fun q : List Bool × List Bool => certCheck q.1 q.2 := by
-  have chroms : PolyDecodable Chroms := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have inst : PolyDecodable SyntenicDistanceInstance :=
-    polyDecodable_prod chroms (polyDecodable_prod chroms polyDecodable_nat)
-  have rc : PolyDecodable Rec := polyDecodable_prod chroms (polyDecodable_prod chroms
-    (polyDecodable_prod chroms (polyDecodable_prod chroms (polyDecodable_prod chroms
-      (polyDecodable_prod chroms chroms)))))
-  have cert : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list rc)
-    (polyDecodable_list rc)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  refine polyFromRaw (combine Bool.and (combine Bool.and (inst _ hX) (cert _ hW))
-    (polyBody hX hW)) ?_
-  rintro ⟨x, w⟩
-  change certCheck (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)))
-    (unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = certCheck x w
-  rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
+  cases hx : bitDecode (α := SyntenicDistanceInstance) x <;>
+    cases hw : bitDecode (α := Cert) w <;> simp [certCheck, hx, hw, check_iff]
 
 /-! ### Short certificates -/
 
-open MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph (length_encode_list_le)
-
-private theorem pair_len {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (p : α × β) :
-    (bitEncode p).length = 2 * (bitEncode p.1).length + 1 + (bitEncode p.2).length := by
-  change (delimit (bitEncode p.1) ++ bitEncode p.2).length = _
-  rw [List.length_append, length_delimit]
-
 private theorem chrom_len {U : Finset ℕ} {B : ℕ} (hB : ∀ a ∈ U, a.size ≤ B) {c : List ℕ}
     (hc : c.Nodup) (hU : ∀ a ∈ c, a ∈ U) : (bitEncode c).length ≤ U.card * (2 * B + 1) := by
-  refine (length_encode_list_le c B fun a ha => ?_).trans (Nat.mul_le_mul_right _ ?_)
-  · rw [BinaryNatEncoding.length_bitEncode]
-    exact hB a (hU a ha)
-  · rw [← List.toFinset_card_of_nodup hc]
-    exact Finset.card_le_card fun a ha => hU a (List.mem_toFinset.mp ha)
+  refine (list_nat_encode_length_le c B (fun a ha => hB a (hU a ha))).trans
+    (Nat.mul_le_mul_right _ ?_)
+  rw [← List.toFinset_card_of_nodup hc]
+  exact Finset.card_le_card fun a ha => hU a (List.mem_toFinset.mp ha)
 
 private theorem small_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size ≤ B) {L : Chroms}
     (h : Small U N L) : (bitEncode L).length ≤ N * (2 * (U.card * (2 * B + 1)) + 1) :=
-  (length_encode_list_le L _ fun c hc => chrom_len hB (h.2 c hc).1 (h.2 c hc).2).trans
+  (PolyRaw.length_encode_list_le L _ fun c hc => chrom_len hB (h.2 c hc).1 (h.2 c hc).2).trans
     (Nat.mul_le_mul_right _ h.1)
 
 private theorem rec_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size ≤ B) {r : Rec}
@@ -991,50 +662,38 @@ private theorem rec_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size �
   have := small_len hB hq
   have := small_len hB hs
   have := small_len hB ht
-  simp only [pair_len]
+  simp only [PolyRaw.length_encode_prod]
   dsimp only at *
   generalize N * (2 * (U.card * (2 * B + 1)) + 1) = K at *
   omega
 
-private theorem nat_size_le {q : List Bool} {n : ℕ} (h : bitDecode q = some n) :
-    n.size - 1 ≤ q.length := by
-  have e : decodeNat q = n := Option.some.inj h
-  have := MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph.size_decodeNat_le q
-  rw [e] at this
-  omega
+-- For a yes-instance encoded in `n` bits, `complete` uses at most `2n` moves and `n` swaps.
+private noncomputable def certBound : Polynomial ℕ :=
+  let n := Polynomial.X
+  let record := 13 * (3 * n * (2 * (n * (2 * n + 1)) + 1)) + 6
+  2 * (2 * n * (2 * record + 1)) + 1 + n * (2 * record + 1)
 
-private theorem input_bounds {x : List Bool} {i : SyntenicDistanceInstance}
-    (hx : bitDecode x = some i) : i.1.length ≤ x.length ∧ i.2.1.length ≤ x.length ∧
-      i.1.flatten.toFinset.card ≤ x.length ∧ ∀ a ∈ i.1.flatten.toFinset, a.size ≤ x.length + 1 := by
-  have hH := decoded_middle_list_length_le hx
-  obtain ⟨G, H, K⟩ := i
-  obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hx
-  have hx' : p.length ≤ (delimit p ++ r).length := by simp; omega
-  have hlen := decoded_list_length_le hp
-  have hsum : (G.map List.length).sum ≤ p.length :=
-    sum_le_of_decode List.length (fun _ _ hb => decoded_list_length_le hb) hp
-  have hsize : (G.map fun c => (c.map fun n => n.size - 1).sum).sum ≤ p.length :=
-    sum_le_of_decode _ (fun _ _ hb =>
-      sum_le_of_decode (fun n => n.size - 1) (fun _ _ hq => nat_size_le hq) hb) hp
-  refine ⟨hlen.trans hx', hH, ?_, ?_⟩
-  · have := List.toFinset_card_le (G.flatten)
-    rw [List.length_flatten] at this
-    change G.flatten.toFinset.card ≤ _
-    omega
-  · intro a ha
-    obtain ⟨c, hc, hac⟩ := List.mem_flatten.mp (List.mem_toFinset.mp ha)
-    have h₁ : a.size - 1 ≤ (c.map fun n => n.size - 1).sum :=
-      List.le_sum_of_mem (List.mem_map_of_mem (f := fun n => n.size - 1) hac)
-    have h₂ : (c.map fun n => n.size - 1).sum ≤
-        (G.map fun c => (c.map fun n => n.size - 1).sum).sum :=
-      List.le_sum_of_mem (List.mem_map_of_mem (f := fun c => (c.map fun n => n.size - 1).sum) hc)
-    omega
-
-private theorem complete {x : List Bool} {i : SyntenicDistanceInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : SyntenicDistanceFeasible i) :
-    ∃ c : Cert, accept i c ∧ (bitEncode c).length ≤ 3000 * (x.length + 1) ^ 4 := by
+private theorem complete {i : SyntenicDistanceInstance} (hw : WellFormed i)
+    (hf : SyntenicDistanceFeasible i) :
+    ∃ c : Cert, accept i c ∧ (bitEncode c).length ≤ certBound.eval (bitEncode i).length := by
   obtain ⟨m, hmK, hm, p⟩ := short_path hw hf
-  obtain ⟨hG, hH, hU, hB⟩ := input_bounds hx
+  set n := (bitEncode i).length
+  have hlen := PolyRaw.length_encode_fst_le i
+  have hG : i.1.length ≤ n := (PolyRaw.length_le_encode_list _).trans hlen
+  have hH : i.2.1.length ≤ n := (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  have hm' : m ≤ 2 * n := by rw [two_mul]; exact hm.trans (Nat.add_le_add hG hH)
+  have hN : i.1.length + m ≤ 3 * n := by omega
+  have hU : i.1.flatten.toFinset.card ≤ n := by
+    refine (List.toFinset_card_le _).trans ?_
+    rw [List.length_flatten]
+    exact (sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
+      (bitDecode_bitEncode i.1)).trans hlen
+  have hB : ∀ a ∈ i.1.flatten.toFinset, a.size ≤ n := by
+    intro a ha
+    obtain ⟨c, hc, hac⟩ := List.mem_flatten.mp (List.mem_toFinset.mp ha)
+    rw [← BinaryNatEncoding.length_bitEncode]
+    exact (PolyRaw.length_encode_mem_le hac).trans ((PolyRaw.length_encode_mem_le hc).trans hlen)
   have h₁ : Small i.1.flatten.toFinset (i.1.length + m) i.1 :=
     ⟨by omega, fun c hc => ⟨(hw.2.2.1 c (List.mem_append_left _ hc)).2, fun a ha =>
       List.mem_toFinset.mpr (List.mem_flatten.mpr ⟨c, hc, ha⟩)⟩⟩
@@ -1042,51 +701,35 @@ private theorem complete {x : List Bool} {i : SyntenicDistanceInstance} (hx : bi
   obtain ⟨ss, M', hl', hsok, he', hsim, hrs'⟩ := build_swaps i.2.1 [] M hg (by simpa using hsm)
   refine ⟨(ms, ss), ⟨hw, hl ▸ hmK, hok, hsok, linked_of_exact (Sim.refl _)
     (he.append (by simpa using he')) hsim⟩, ?_⟩
-  have e₁ := length_encode_list_le ms _ fun r hr => rec_len hB (hrs r hr)
-  have e₂ := length_encode_list_le ss _ fun r hr => rec_len hB (hrs' r hr)
+  have e₁ := PolyRaw.length_encode_list_le ms _ fun r hr => rec_len hB (hrs r hr)
+  have e₂ := PolyRaw.length_encode_list_le ss _ fun r hr => rec_len hB (hrs' r hr)
   rw [hl] at e₁
   rw [hl'] at e₂
-  rw [pair_len]
-  set n := x.length
-  have hN : i.1.length + m ≤ 3 * n := by omega
-  have hm' : m ≤ 2 * n := by omega
-  have hR : 13 * ((i.1.length + m) * (2 * (i.1.flatten.toFinset.card * (2 * (n + 1) + 1)) + 1))
-      + 6 ≤ 13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6 := by
-    gcongr
-  generalize 13 * ((i.1.length + m) * (2 * (i.1.flatten.toFinset.card * (2 * (n + 1) + 1)) + 1))
-    + 6 = R at e₁ e₂ hR
-  calc 2 * (bitEncode ms).length + 1 + (bitEncode ss).length
-      ≤ 2 * (m * (2 * R + 1)) + 1 + i.2.1.length * (2 * R + 1) := by omega
-    _ ≤ 2 * (2 * n * (2 * (13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6) + 1)) + 1 +
-        n * (2 * (13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6) + 1) := by gcongr
-    _ ≤ 3000 * (n + 1) ^ 4 := by nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3)]
+  rw [PolyRaw.length_encode_prod]
+  refine (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 e₁) 1) e₂).trans ?_
+  simp only [certBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_one, Polynomial.eval_ofNat]
+  gcongr
 
 /-- **SYNTENIC DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem syntenicDistance_mem_NP :
     syntenicDistanceDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 3000 * (Polynomial.X + 1) ^ 4, fun q => certCheck q.1 q.2, polyVerify,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := SyntenicDistanceInstance) x with
-  | none =>
-    simp only [syntenicDistanceDec, hx, Bool.false_eq_true, false_iff, not_exists, not_and]
-    intro w _ h
-    obtain ⟨i, c, hi, -, -⟩ := certCheck_iff.mp h
-    rw [hx] at hi
-    cases hi
-  | some i =>
-    simp only [syntenicDistanceDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hl,
-        certCheck_iff.mpr ⟨i, c, hx, bitDecode_bitEncode c, hc⟩⟩
-    · rintro ⟨w, -, h⟩
-      obtain ⟨i', c, hi, -, hc⟩ := certCheck_iff.mp h
-      rw [hx] at hi
-      cases hi
-      exact sound hc
+  have hc := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  have rc : PolyCanonical Rec := by repeat' first | exact hc | apply polyCanonical_prod
+  have rd : PolyDecodable Rec := by repeat' first | exact hd | apply polyDecodable_prod
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SyntenicDistanceFeasible i)
+    (polyCanonical_prod hc (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod hd (polyDecodable_prod hd polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list rc) (polyCanonical_list rc))
+    (polyDecodable_prod (polyDecodable_list rd) (polyDecodable_list rd))
+    (fun x => ?_) checkPoly (fun i c h => sound ((check_iff i c).mp h))
+    certBound (fun i hg => ?_)
+  · cases hx : bitDecode (α := SyntenicDistanceInstance) x <;> simp [syntenicDistanceDec, hx]
+  · obtain ⟨c, ha, hl⟩ := complete hg.1 hg.2
+    exact ⟨c, (check_iff i c).mpr ha, hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SyntenicDistance
 

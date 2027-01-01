@@ -19,7 +19,7 @@ Let $f$ be an orientation-preserving $C^k$ diffeomorphism of the circle $\mathbb
 ## Proof depends on
 
 - [Denjoy distortion and wandering intervals](denjoy-distortion.md) supplies the topological conjugacy, not its differentiability.
-- [Herman's bounded-iterates criterion](herman-bounded-iterates-criterion.md)
+- [Recovering the top derivative in the bounded-iterate conjugacy criterion](recovering-the-top-derivative-in-the-bounded-iterate-conjugacy-criterion.md)
 - [Comparison of return displacements at consecutive convergents](return-displacement-consecutive-convergents.md)
 - [Bounds on return displacements at consecutive convergents](return-displacement-bounds-consecutive-convergents.md)
 

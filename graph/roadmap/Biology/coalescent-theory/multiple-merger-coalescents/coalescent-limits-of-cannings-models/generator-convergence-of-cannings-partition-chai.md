@@ -16,12 +16,11 @@ $$\frac{1}{c_N} (\Pi_N - I) \to Q_n \qquad \text{entrywise}.$$
 
 - [One-generation sampling identity for Cannings partitions](../cannings-models/exact-one-generation-sampling-identity-for-canni.md)
 - [Cannings model of a haploid population](../cannings-models/cannings-model.md)
-
-## Expansion
-
-1. Off-diagonal entries converge by the hypothesis. The diagonal converges because $1 - \Pi_N(\xi, \xi) = \sum_{\pi} P_N(\pi)$ over the non-singleton $\pi$.
-2. The rows of $Q_n$ sum to $0$ and its off-diagonal entries are nonnegative.
-3. For the sweepstake model (with probability $c_N$ all children share one uniform parent, otherwise parents are a uniform bijection), $q(\{1,2\}\{3\}) = 0$ and $q(\{1,2,3\}) = 1$: the rates of the Λ-coalescent with $\Lambda = \delta_1$, for which $\lambda_{3,2} = 0$.
+- [Coalescence probability of a Cannings model](../cannings-models/coal-prob.md)
+- [Set partitions of a labeled sample](../../partition-valued-kingman-coalescent/sample-partition.md)
+- [One-generation transition matrix of the ancestral partition](../kingman-limit-of-cannings-models/ancestral-matrix.md)
+- [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Pitman's merger rate](../../coalescents/merger-rate.md)
 
 ## Sources
 

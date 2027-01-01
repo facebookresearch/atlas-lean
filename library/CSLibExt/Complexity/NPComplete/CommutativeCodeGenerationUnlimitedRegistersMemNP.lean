@@ -11,26 +11,24 @@ module
 public import CSLibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegistersDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.CodeGenerationWithUnlimitedRegistersMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Commutative code generation with unlimited registers belongs to NP
 
-The certificate consists of an instance whose arc labels specify the operand order at each
-vertex, followed by a certificate for the ordered machine. For input length `n` and ordered
-certificate bound `p`, the combined certificate bound is `2 * n + 1 + p.eval n` bits.
+The certificate consists of a second list of labelled arcs, whose labels specify the operand
+order at each vertex, and a certificate for the ordered machine. If the polynomial `p` is the
+certificate bound of the ordered machine's verifier, then a yes-instance whose encoding has
+length `n` has an accepted certificate of encoded length at most `2 * n + 1 + 3 * p.eval n`.
 
-The verifier checks that the input decodes and that, at each vertex, arcs to distinct children
-have distinct labels. It compares the vertex counts, instruction bounds and lists of arc
-endpoints of the two instances. It checks the ordered certificate's length against the bound
-for the relabelled instance and runs the ordered machine's verifier.
+The verifier `check` reads the decoded instance and certificate. It checks that the two lists of
+arcs have the same endpoints in the same order and that, at each vertex of the instance, arcs to
+distinct children have distinct labels. It checks the ordered certificate's length against the
+bound for the relabelled instance and runs the ordered machine's verifier on that instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters
@@ -396,206 +394,83 @@ private theorem commToParent (h : CommutativeCodeGenerationUnlimitedRegistersFea
   obtain ⟨l, r, hl⟩ := hr v (fun w hw => hroot w ((sameSkeleton (orientEdges i d) w v).mp hw))
   exact ⟨l, Fin.le_last _, r, hl⟩
 
-/-! ### Checking the guessed operand order on the bit strings -/
+/-! ### The verifier -/
 
-open BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyFromRaw polySize polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 
--- Reuse the two raw numeral fields, even if they are not canonical encodings.
-private theorem flipPayload {x : Bits} {e : EdgeC} (h : bitDecode x = some e) (d : ℕ → Bool) :
-    ∃ y : Bits, y.length = x.length ∧ bitDecode y = some (swapOperand d e) := by
-  obtain ⟨u, t, rfl, hu, ht⟩ := decoded_pair_parts h
-  obtain ⟨v, b, rfl, hv, hb⟩ := decoded_pair_parts ht
-  obtain rfl := bool_eq_of_decode hb
-  refine ⟨delimit u ++ (delimit v ++ [(swapOperand d e).2.2]), by simp, ?_⟩
-  have bit (c : Bool) : bitDecode [c] = some c := rfl
-  simp only [bitDecode_prod_eq, undelimit_delimit, Option.bind_some, hu, hv, bit, Option.map_some]
-  rfl
+-- Changing the operand order does not change the length of the encoding.
+private theorem length_orient (E : List EdgeC) (d : ℕ → Bool) :
+    (bitEncode (E.map (swapOperand d))).length = (bitEncode E).length := by
+  induction E with
+  | nil => rfl
+  | cons e E ih =>
+    simp [PolyRaw.encode_cons, PolyRaw.length_encode_prod, PolyRaw.encode_bool, swapOperand, ih]
 
-private theorem orientPayload {x : Bits} (h : bitDecode x = some E) (d : ℕ → Bool) :
-    ∃ y : Bits, y.length = x.length ∧ bitDecode y = some (E.map (swapOperand d)) := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some E at h
-  obtain ⟨blocks, he, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [blocks_decode_sound he]
-  have rel := List.mapM_eq_some_iff_forall₂.mp hm
-  clear h he hm
-  induction rel with
-  | nil => exact ⟨[], rfl, rfl⟩
-  | cons h _ ih =>
-    obtain ⟨y, hy, hd⟩ := ih
-    obtain ⟨p, hp, he⟩ := flipPayload h d
-    refine ⟨delimit p ++ y, by simp [hy, hp], ?_⟩
-    rw [decode_list_delimit, he, hd]
-    rfl
+-- The ordered verifier is only sound for certificates within its length bound `p`. Check that
+-- bound explicitly before using its soundness.
+private def check (p : Polynomial ℕ) (V : List Bool × List Bool → Bool)
+    (z : InstanceC × List EdgeC × List Bool) : Bool :=
+  let y := bitEncode (z.1.1, z.2.1, z.1.2.2)
+  (decide (z.1.2.1.map wireEnds = z.2.1.map wireEnds) &&
+    z.1.2.1.all fun a => z.1.2.1.all fun b =>
+      !decide (a.1 = b.1) || decide (a.2.1 = b.2.1) || !decide (a.2.2 = b.2.2)) &&
+    (decide (z.2.2.length ≤ p.eval y.length) && V (y, z.2.2))
 
-private theorem orientLength {x : Bits} (h : bitDecode x = some i) (d : ℕ → Bool) :
-    ∃ y : Bits, y.length = x.length ∧ bitDecode y = some (orientGraph i d) := by
-  obtain ⟨v, t, rfl, hv, ht⟩ := decoded_pair_parts h
-  obtain ⟨e, b, rfl, he, hb⟩ := decoded_pair_parts ht
-  obtain ⟨p, hp, hd⟩ := orientPayload he d
-  refine ⟨delimit v ++ (delimit p ++ b), by simp [hp], ?_⟩
-  simp only [bitDecode_prod_eq, undelimit_delimit, Option.bind_some, hv, hd, hb, Option.map_some]
-  rfl
+private theorem check_iff {p : Polynomial ℕ} {V : List Bool × List Bool → Bool} {w : List Bool} :
+    check p V ((n, E, k), F, w) = true ↔ (E.map wireEnds = F.map wireEnds ∧ validSides E) ∧
+      w.length ≤ p.eval (bitEncode (n, F, k)).length ∧ V (bitEncode (n, F, k), w) = true := by
+  simp [check, validSides, imp_iff_not_or, or_assoc, and_assoc]
 
-private def rawArcMatch (_ a b : Bits) : Bool :=
-  decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) &&
-    decide (decodeNat (firstFrame (afterFrame a)) = decodeNat (firstFrame (afterFrame b)))
-
-private def rawSides (a b : Bits) : Bool :=
-  !decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) ||
-    decide (decodeNat (firstFrame (afterFrame a)) = decodeNat (firstFrame (afterFrame b))) ||
-    ((afterFrame (afterFrame a)).headD false != (afterFrame (afterFrame b)).headD false)
-
-private def sidesCheck (x y : Bits) : Bool :=
-  let e := firstFrame (afterFrame x)
-  let f := firstFrame (afterFrame y)
-  decide (decodeNat (firstFrame x) = decodeNat (firstFrame y)) &&
-    (decide (decodeNat (afterFrame (afterFrame x)) = decodeNat (afterFrame (afterFrame y))) &&
-    (all2 rawArcMatch e e f && allF (fun es a => allF rawSides a es) e e))
-
-private theorem arcPayload {x : Bits} {e : EdgeC} (h : bitDecode x = some e) :
-    decodeNat (firstFrame x) = e.1 ∧ decodeNat (firstFrame (afterFrame x)) = e.2.1 ∧
-      (afterFrame (afterFrame x)).headD false = e.2.2 := by
-  obtain ⟨hv, ht⟩ := decode_pair_fields h
-  obtain ⟨hu, hb⟩ := decode_pair_fields ht
-  exact ⟨Option.some.inj hv, Option.some.inj hu, by rw [bool_eq_of_decode hb]; rfl⟩
-
-private theorem matchEnds_iff (E F : List EdgeC) :
-    (E.length = F.length ∧ ∀ p ∈ E.zip F, wireEnds p.1 = wireEnds p.2) ↔
-      E.map wireEnds = F.map wireEnds := by
-  induction E generalizing F with
-  | nil => cases F <;> simp
-  | cons a E ih =>
-    cases F with
-    | nil => simp
-    | cons b F =>
-      simp only [List.length_cons, Nat.succ.injEq, List.zip_cons_cons, List.forall_mem_cons,
-        List.map_cons, List.cons.injEq, ← ih F]
-      exact and_left_comm
-
-private theorem sidesCheck_iff {x y : Bits} {j : InstanceC} (hx : bitDecode x = some i)
-    (hy : bitDecode y = some j) : sidesCheck x y = true ↔ i.1 = j.1 ∧ i.2.2 = j.2.2 ∧
-      i.2.1.map wireEnds = j.2.1.map wireEnds ∧ validSides i.2.1 := by
-  classical
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields ht
-  obtain ⟨hn', ht'⟩ := decode_pair_fields hy
-  obtain ⟨hf, hk'⟩ := decode_pair_fields ht'
-  let ok (a b : EdgeC) := a.1 = b.1 → a.2.1 ≠ b.2.1 → a.2.2 ≠ b.2.2
-  have labels := allF_decode (P := fun es a => allF rawSides a es)
-    (c := firstFrame (afterFrame x)) (Q := fun a => decide (∀ b ∈ i.2.1, ok a b)) he (by
-      intro a u h
-      obtain ⟨h₁, h₂, h₃⟩ := arcPayload h
-      rw [allF_decode (Q := fun b => decide (ok u b)) he ?_]
-      · rw [Bool.eq_iff_iff]; simp
-      · intro b v hv
-        obtain ⟨k₁, k₂, k₃⟩ := arcPayload hv
-        rw [Bool.eq_iff_iff, rawSides, h₁, h₂, h₃, k₁, k₂, k₃]
-        simp [ok, imp_iff_not_or, or_assoc])
-  have pairs := all2_decode (P := rawArcMatch) (c := firstFrame (afterFrame x))
-    (Q := fun a b => decide (wireEnds a = wireEnds b)) he hf (by
-      intro a b u v ha hb
-      obtain ⟨h₁, h₂, _⟩ := arcPayload ha
-      obtain ⟨k₁, k₂, _⟩ := arcPayload hb
-      simp [rawArcMatch, wireEnds, h₁, h₂, k₁, k₂])
-  simp only [sidesCheck, labels, pairs, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
-    show decodeNat (firstFrame x) = i.1 from Option.some.inj hn,
-    show decodeNat (firstFrame y) = j.1 from Option.some.inj hn',
-    show decodeNat (afterFrame (afterFrame x)) = i.2.2 from Option.some.inj hk,
-    show decodeNat (afterFrame (afterFrame y)) = j.2.2 from Option.some.inj hk',
-    matchEnds_iff, validSides, ok]
-
-private theorem polySidesCheck {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
-    IsPolyTime fun s => sidesCheck (x s) (y s) := by
-  have f := polyFirstFrame
-  have r := polyAfterFrame
-  have e := (hx.comp r).comp f
-  have b := r.comp f
-  have c := r.comp r
-  have pair : IsPolyTime fun s => rawArcMatch (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyNatEq (b.comp f) (c.comp f)) (polyNatEq (b.comp b) (c.comp b))
-  have labels : IsPolyTime fun s => rawSides (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (polyNotB (polyNatEq (f.comp f) b))
-      (polyNatEq (f.comp b) (r.comp b)))
-      (combine (· != ·) (polyHead (f.comp c)) (polyHead (r.comp c)))
-  have outer : IsPolyTime fun s => allF rawSides (afterFrame s) (firstFrame s) :=
-    polyAllF labels r f
-  exact combine Bool.and (polyNatEq (hx.comp f) (hy.comp f))
-    (combine Bool.and (polyNatEq (hx.comp c) (hy.comp c))
-      (combine Bool.and (polyAll2 pair e e (hy.comp b))
-        (polyAllF (P := fun es a => allF rawSides a es) outer e e)))
-
-/-! ### Composing the two verifiers -/
-
--- A short combined witness need not have a short enough second part. Check that bound
--- explicitly before using soundness of the ordered verifier.
-private def verifyParent (p : Polynomial ℕ) (V : Bits × Bits → Bool) (q : Bits × Bits) : Bool :=
-  let y := firstFrame q.2
-  let w := afterFrame q.2
-  (bitDecode (α := InstanceC) q.1).isSome && (sidesCheck q.1 y &&
-    (decide (w.length ≤ p.eval y.length) && V (y, w)))
-
-private theorem polyVerifyParent (p : Polynomial ℕ) {V : Bits × Bits → Bool} (hV : IsPolyTime V) :
-    IsPolyTime (verifyParent p V) := by
-  have arc : PolyDecodable EdgeC :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_bool)
-  have inst : PolyDecodable InstanceC := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list arc) polyDecodable_nat)
+private theorem polyCheck (p : Polynomial ℕ) {V : List Bool × List Bool → Bool}
+    (hV : IsPolyTime V) : PolyRaw (check p V) := by
   have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have cert := polyAfterFrame.comp unframe
-  have y := cert.comp polyFirstFrame
-  have w := cert.comp polyAfterFrame
-  have len := (polyPair (y.comp (polySize p)) w).comp polyLengthLe
-  have test := combine Bool.and (inst _ x) (combine Bool.and (polySidesCheck x y)
-    (combine Bool.and len ((polyPair y w).comp hV)))
-  refine polyFromRaw test ?_
-  rintro ⟨a, b⟩
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    List.length_replicate, verifyParent]
+  have bound : PolyRaw fun z : InstanceC × List Bool =>
+      decide (z.2.length ≤ p.eval (bitEncode z.1).length) :=
+    .le (by fun_prop) (.polyEval p
+      (.comp (g := fun i : InstanceC => (bitEncode i).length) .fst .encLen))
+  have run : PolyRaw fun z : InstanceC × List Bool => V (bitEncode z.1, z.2) :=
+    ⟨fun s => [V (firstFrame s, unframeBits (afterFrame s))],
+      polyBit ((polyPair polyFirstFrame (polyAfterFrame.comp unframe)).comp hV), fun z => by
+        simp [PolyRaw.encode_prod, unframeBits_encode, PolyRaw.encode_bool]⟩
+  exact .and_comp (by unfold wireEnds; fun_prop) (.comp
+    (f := fun z : InstanceC × List EdgeC × List Bool => ((z.1.1, z.2.1, z.1.2.2), z.2.2))
+    (by fun_prop) (bound.and_comp run))
 
 /-- **COMMUTATIVE CODE GENERATION WITH UNLIMITED REGISTERS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem commutativeCodeGenerationUnlimitedRegisters_mem_NP :
     commutativeCodeGenerationUnlimitedRegistersDec ∈ Cslib.Complexity.NP := by
-  classical
   obtain ⟨p, V, hV, accept⟩ := codeGenerationWithUnlimitedRegisters_mem_NP
-  refine ⟨2 * Polynomial.X + 1 + p, verifyParent p V, polyVerifyParent p hV, fun x => ?_⟩
-  cases hx : bitDecode (α := InstanceC) x with
-  | none => simp [commutativeCodeGenerationUnlimitedRegistersDec, hx, verifyParent]
-  | some i =>
-    simp only [commutativeCodeGenerationUnlimitedRegistersDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hf⟩
-      obtain ⟨d, hd⟩ := commToParent hf
-      obtain ⟨y, hlen, hy⟩ := orientLength hx d
-      have yes : codeGenerationWithUnlimitedRegistersDec y = true := by
-        simp only [codeGenerationWithUnlimitedRegistersDec, hy, decide_eq_true_eq]
-        exact ⟨orientWF hi d, hd⟩
-      obtain ⟨w, hw, hv⟩ := (accept y).mp yes
-      have ok := (sidesCheck_iff hx hy).mpr ⟨rfl, rfl, orientEdges i d, hi.2.2.2.2.1⟩
-      refine ⟨delimit y ++ w, ?_, ?_⟩
-      · simpa [length_delimit, hlen] using Nat.add_le_add_left hw (2 * y.length + 1)
-      · simp [verifyParent, hx, hw, ok, hv]
-    · rintro ⟨c, _, hc⟩
-      simp only [verifyParent, Bool.and_eq_true, decide_eq_true_eq] at hc
-      have yes := (accept (firstFrame c)).mpr ⟨afterFrame c, hc.2.2⟩
-      cases hy : bitDecode (α := InstanceC) (firstFrame c) with
-      | none => simp [codeGenerationWithUnlimitedRegistersDec, hy] at yes
-      | some j =>
-        simp only [codeGenerationWithUnlimitedRegistersDec, hy, decide_eq_true_eq] at yes
-        obtain ⟨n, E, k⟩ := i
-        obtain ⟨m, F, l⟩ := j
-        obtain ⟨he, hb, hm, hl⟩ := (sidesCheck_iff hx hy).mp hc.2.1
-        change n = m at he
-        change k = l at hb
-        subst m l
-        exact parentToComm hm hl yes.1 yes.2
+  have parent (i : InstanceC) : (WellFormed i ∧ CodeGenerationWithUnlimitedRegistersFeasible i) ↔
+      ∃ w, w.length ≤ p.eval (bitEncode i).length ∧ V (bitEncode i, w) = true := by
+    simpa [codeGenerationWithUnlimitedRegistersDec, WellFormed] using accept (bitEncode i)
+  have ca := polyCanonical_list
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat polyCanonical_bool))
+  have da := polyDecodable_list
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_bool))
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod ca polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod da polyDecodable_nat))
+    (polyCanonical_prod ca (polyCanonical_list polyCanonical_bool))
+    (polyDecodable_prod da (polyDecodable_list polyDecodable_bool))
+    (P := fun i => WellFormed i ∧ CommutativeCodeGenerationUnlimitedRegistersFeasible i)
+    (fun x => ?_) (polyCheck p hV) ?_ (2 * Polynomial.X + 1 + 3 * p) ?_
+  · cases h : bitDecode (α := InstanceC) x <;>
+      simp [commutativeCodeGenerationUnlimitedRegistersDec, h]
+  · rintro ⟨n, E, k⟩ ⟨F, w⟩ h
+    obtain ⟨⟨he, hs⟩, hw⟩ := check_iff.mp h
+    obtain ⟨hF, hf⟩ := (parent (n, F, k)).mpr ⟨w, hw⟩
+    exact parentToComm he hs hF hf
+  · rintro ⟨n, E, k⟩ ⟨hi, hf⟩
+    obtain ⟨d, hd⟩ := commToParent hf
+    obtain ⟨w, hw⟩ := (parent _).mp ⟨orientWF hi d, hd⟩
+    refine ⟨(E.map (swapOperand d), w),
+      check_iff.mpr ⟨⟨orientEdges (n, E, k) d, hi.2.2.2.2.1⟩, hw⟩, ?_⟩
+    have hb := hw.1
+    simp only [orientGraph, PolyRaw.length_encode_prod, length_orient, length_bitEncode_bits,
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one,
+      Polynomial.eval_ofNat] at hb ⊢
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters

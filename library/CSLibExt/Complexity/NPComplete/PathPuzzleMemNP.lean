@@ -11,13 +11,16 @@ module
 public import CSLibExt.Complexity.NPComplete.PathPuzzleDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.CookLevin
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Data.Fintype.Prod
 
@@ -37,26 +40,16 @@ no loop runs for a number of steps given by a binary clue.
 namespace MetaMathlibExt.Complexity.NPComplete.PathPuzzle
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.SSVerify (incB incB_encodeNat length_incB)
+open Cslib.Complexity.PolynomialEncoding FrameLoop ListChecks
+open Cslib.Complexity.PolyTimeKit (Decodable length_bitEncode_list_le size_le_self)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Bits := List Bool
 private abbrev Point := ℕ × ℕ
 
 /-! ### A counter over successive suffixes -/
-
-private theorem polyInc : IsPolyTime (incB true) := by
-  let step (c b : Bool) := (b && c, [b ^^ c])
-  let finish (c : Bool) := if c then [true] else []
-  have h (c : Bool) (x : Bits) : scan step finish c x = incB c x := by
-    induction x generalizing c with
-    | nil => rfl
-    | cons b x ih => simp [scan, step, incB, ih]
-  rw [← funext (h true)]
-  exact polyScan step finish true
 
 -- The four arguments are the fixed context, counter, current payload and remaining frames.
 private abbrev Test := Bits → Bits → Bits → Bits → Bool
@@ -72,7 +65,7 @@ private def step (P : Test) (s : Bits) : Bits :=
   let n := firstFrame (afterFrame s)
   let x := afterFrame (afterFrame s)
   if x.isEmpty then s else
-    state c (if P c n (firstFrame x) (afterFrame x) then incB true n else n) (afterFrame x)
+    state c (if P c n (firstFrame x) (afterFrame x) then succBits n else n) (afterFrame x)
 
 private def tally (P : Test) (c x : Bits) : Bits :=
   let s := state c [] x
@@ -85,17 +78,15 @@ private theorem polyTally {P : Test} (hp : Fast P) {c x : Bits → Bits}
   have hn := polyAfterFrame.comp polyFirstFrame
   have ht := polyAfterFrame.comp polyAfterFrame
   have hs : IsPolyTime (step P) := by
-    have hid : IsPolyTime (fun s : Bits => s) :=
-      KeyTheorems.PHCollapse.polyDecode KeyTheorems.PHCollapse.polyEncode
-    exact polyIte (ht.comp polyIsEmpty) hid (polyPack polyFirstFrame (polyPack
+    exact polyIte (ht.comp polyIsEmpty) polyId (polyPack polyFirstFrame (polyPack
       (polyIte (hp polyFirstFrame hn (ht.comp polyFirstFrame) (ht.comp polyAfterFrame))
-        (hn.comp polyInc) hn) (ht.comp polyAfterFrame)))
+        (hn.comp polySuccBits) hn) (ht.comp polyAfterFrame)))
   have hi := IsPolyTime.iterate hs 12 (fun s => by
     rw [length_bitEncode_bits, length_bitEncode_bits]
     have := length_frames s
     have := length_frames (afterFrame s)
     have := length_afterFrame_le (afterFrame (afterFrame s))
-    have := length_incB true (firstFrame (afterFrame s))
+    have := length_succBits (firstFrame (afterFrame s))
     simp only [step, state]
     split
     · omega
@@ -106,28 +97,13 @@ private theorem polyEvery {P : Test} (hp : Fast P) {c x : Bits → Bits}
     (hc : IsPolyTime c) (hx : IsPolyTime x) : IsPolyTime fun s => every P (c s) (x s) :=
   polyFrameCountEq (polyTally hp hc hx) hx
 
-private theorem splitList {α : Type} [BitstringEncoding α] {x : Bits} {l : List α}
-    (h : bitDecode x = some l) (hx : x ≠ []) :
-    ∃ b r a t, x = delimit b ++ r ∧ l = a :: t ∧ bitDecode b = some a ∧ bitDecode r = some t := by
-  cases hu : undelimit x with
-  | none => rw [decode_list_none_of_undelimit_none hx hu] at h; contradiction
-  | some p =>
-    obtain ⟨b, r⟩ := p
-    have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-    rw [he, decode_list_delimit] at h
-    obtain ⟨a, ha, hm⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp hm
-    exact ⟨b, r, a, t, he, rfl, ha, ht⟩
-
 private theorem empty_iff {α : Type} [BitstringEncoding α] {x : Bits} {l : List α}
     (h : bitDecode x = some l) : x = [] ↔ l = [] := by
   constructor
   · rintro rfl
     exact (Option.some.inj (show some ([] : List α) = some l from h)).symm
-  · intro hl
-    by_contra hx
-    obtain ⟨_, _, _, _, _, rfl, _⟩ := splitList h hx
-    contradiction
+  · rintro rfl
+    exact eq_nil_of_bitDecode_eq_nil h
 
 variable {α : Type}
 
@@ -165,8 +141,15 @@ private theorem tally_eq [BitstringEncoding α] {P : Test} {c x : Bits} {l : Lis
       exact Function.iterate_fixed (show step P (state c (encodeNat n) []) = _ by
         simp only [step, state, afterFrame_delimit, List.isEmpty_nil, ite_true]) _
     | cons a t ih =>
-      obtain ⟨b, r, a', t', rfl, he, hb, hr⟩ := splitList hy (by simp [empty_iff hy])
-      cases he
+      obtain ⟨_, rfl, hf⟩ := MaximumWeightConnectedSubgraph.frames_of_decode hy
+      obtain ⟨b, bs, hb, ht, rfl⟩ := List.forall₂_cons_right_iff.mp hf
+      let r := (bs.map delimit).flatten
+      have hr : bitDecode r = some t := by
+        change (undelimitBlocks r).bind (List.mapM bitDecode) = some t
+        rw [show undelimitBlocks r = some bs from undelimitBlocks_flatten_delimit bs,
+          Option.bind_some]
+        exact List.mapM_eq_some_iff_forall₂.mpr ht
+      change (step P)^[k] (state c (encodeNat n) (delimit b ++ r)) = _
       cases k with
       | zero => simp at hk
       | succ k =>
@@ -175,7 +158,7 @@ private theorem tally_eq [BitstringEncoding α] {P : Test} {c x : Bits} {l : Lis
         have hs : step P (state c (encodeNat n) (delimit b ++ r)) =
             state c (encodeNat (if Q n a t then n + 1 else n)) r := by
           simp only [step, state, firstFrame_delimit, afterFrame_delimit, hne, Bool.false_eq_true,
-            ite_false, hp n b r a t hb hr, incB_encodeNat, Bool.toNat_true]
+            ite_false, hp n b r a t hb hr, succBits_encodeNat]
           split <;> rfl
         rw [hs, score]
         exact ih k _ r hr (by simpa using hk)
@@ -198,11 +181,8 @@ private theorem every_iff [BitstringEncoding α] {P : Test} {c x : Bits} {l : Li
 
 private def point (b : Bits) : Point := (decodeNat (firstFrame b), decodeNat (afterFrame b))
 
-private theorem nat_eq {b : Bits} {n : ℕ} (h : bitDecode b = some n) : decodeNat b = n :=
-  Option.some.inj h
-
 private theorem point_eq {b : Bits} {p : Point} (h : bitDecode b = some p) : point b = p :=
-  Prod.ext (nat_eq (decode_pair_fields h).1) (nat_eq (decode_pair_fields h).2)
+  Prod.ext (Option.some.inj (decode_pair_fields h).1) (Option.some.inj (decode_pair_fields h).2)
 
 private def coord (row : Bool) (p : Point) := if row then p.1 else p.2
 
@@ -242,7 +222,7 @@ private theorem clues_iff (row : Bool) {w x : Bits} {l : List Point} {ns : List 
     have h : Reads (onLine row) (encodeNat j) (fun _ p _ => f p) := by
       intro n z y p u hz _
       simp only [onLine, point_eq hz, decode_encodeNat, f]
-    simp only [clue, tally_eq hw h, score_count, decode_encodeNat, Nat.zero_add, nat_eq hb]
+    simp only [clue, tally_eq hw h, score_count, decode_encodeNat, Nat.zero_add, Option.some.inj hb]
     rfl
   have aux (u : List ℕ) (n : ℕ) : passes Q n u ↔
       ∀ j : Fin u.length, hits row l (n + j.val) = u[j] := by
@@ -258,14 +238,13 @@ private theorem clues_iff (row : Bool) {w x : Bits} {l : List Point} {ns : List 
 /-! ### Binary coordinates and doors -/
 
 -- Inputs need not be canonical binary strings, even when they decode successfully.
-private def next (x : Bits) := incB true (normalizeNat x)
+private def next (x : Bits) := succBits (normalizeNat x)
 
 private theorem decode_next (x : Bits) : decodeNat (next x) = decodeNat x + 1 := by
-  rw [next, normalizeNat_eq_encode_decode, incB_encodeNat, decode_encodeNat]
-  rfl
+  rw [next, normalizeNat_eq_encode_decode, succBits_encodeNat, decode_encodeNat]
 
 private theorem polyNext : IsPolyTime next :=
-  Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat.comp polyInc
+  Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat.comp polySuccBits
 
 private def same (a b : Bits) :=
   decide ((point a).1 = (point b).1) && decide ((point a).2 = (point b).2)
@@ -343,7 +322,7 @@ private theorem door_iff (hx : bitDecode x = some i) {d : Door} {y : Bits}
   have hc := congrArg Prod.snd hp
   simp only [point] at hr hc
   simp only [atDoor, Bool.and_eq_true, inside_iff hx, hp, Bool.or_eq_true, decide_eq_true_eq,
-    nat_eq (decode_pair_fields hd).2, frameCountEq_decode (decode_pair_fields hx).1,
+    Option.some.inj (decode_pair_fields hd).2, frameCountEq_decode (decode_pair_fields hx).1,
     frameCountEq_decode (decode_pair_fields (decode_pair_fields hx).2).1, decode_next, hr, hc,
     IsDoor, and_assoc, or_assoc, eq_comm (a := i.1.length), eq_comm (a := i.2.1.length)]
 
@@ -351,8 +330,8 @@ private theorem doors_iff (hx : bitDecode x = some i) : doorsOK x = true ↔ Wel
   have h := decode_pair_fields (decode_pair_fields (decode_pair_fields hx).2).2
   simp only [doorsOK, doors, Bool.and_eq_true, door_iff hx h.1, door_iff hx h.2,
     Bool.not_eq_true', Bool.eq_false_iff, same_iff, point_eq (decode_pair_fields h.1).1,
-    point_eq (decode_pair_fields h.2).1, nat_eq (decode_pair_fields h.1).2,
-    nat_eq (decode_pair_fields h.2).2, decide_eq_true_eq, WellFormed, ne_eq, and_assoc,
+    point_eq (decode_pair_fields h.2).1, Option.some.inj (decode_pair_fields h.1).2,
+    Option.some.inj (decode_pair_fields h.2).2, decide_eq_true_eq, WellFormed, ne_eq, and_assoc,
     Prod.ext_iff]
 
 /-! ### A simple walk between the door cells -/
@@ -363,16 +342,15 @@ private def linked (p q : Point) :=
 
 private theorem polyLinked {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => linked (point (a s)) (point (b s)) := by
-  have unitStep {u v : Bits → Bits} (hu : IsPolyTime u) (hv : IsPolyTime v) :
-      IsPolyTime fun s => decide (decodeNat (u s) + 1 = decodeNat (v s)) := by
-    simpa only [Function.comp_def, decode_next] using polyNatEq (hu.comp polyNext) hv
   have ar := ha.comp polyFirstFrame
   have ac := ha.comp polyAfterFrame
   have br := hb.comp polyFirstFrame
   have bc := hb.comp polyAfterFrame
   exact combine Bool.or
-    (combine Bool.and (combine Bool.or (unitStep ar br) (unitStep br ar)) (polyNatEq ac bc))
-    (combine Bool.and (combine Bool.or (unitStep ac bc) (unitStep bc ac)) (polyNatEq ar br))
+    (combine Bool.and (combine Bool.or (polyNatSuccEq ar br) (polyNatSuccEq br ar))
+      (polyNatEq ac bc))
+    (combine Bool.and (combine Bool.or (polyNatSuccEq ac bc) (polyNatSuccEq bc ac))
+      (polyNatEq ar br))
 
 private def visit : Test := fun x _ a t =>
   inside x a && !anyF same a t &&
@@ -393,12 +371,6 @@ private def visitAt (i : PathPuzzleInstance) (_ : ℕ) (p : Point) (t : List Poi
     | none => decide (p = i.2.2.2.1)
     | some q => linked p q
 
-private theorem first_point {p : Point} {t : List Point} (h : bitDecode w = some (p :: t)) :
-    point (firstFrame w) = p := by
-  obtain ⟨a, r, p', t', rfl, he, ha, _⟩ := splitList h (by simp [empty_iff h])
-  cases he
-  rw [firstFrame_delimit, point_eq ha]
-
 private theorem visit_reads (hx : bitDecode x = some i) : Reads visit x (visitAt i) := by
   intro n b r p t hb hr
   have he := decode_pair_fields (decode_pair_fields (decode_pair_fields hx).2).2
@@ -417,7 +389,7 @@ private theorem visit_reads (hx : bitDecode x = some i) : Reads visit x (visitAt
     decide_eq_true_eq, List.isEmpty_iff, empty_iff hr]
   cases t with
   | nil => simp [same_iff, point_eq hb, doors, point_eq (decode_pair_fields he.2).1]
-  | cons q t => simp [first_point hr]
+  | cons q t => simp [point_eq (bitDecode_firstFrame_of_bitDecode_eq_cons hr)]
 
 private def xy (a : Cell i) : Point := (a.1.val, a.2.val)
 
@@ -479,28 +451,15 @@ private def verify (q : Bits × Bits) :=
   (bitDecode (α := PathPuzzleInstance) q.1).isSome &&
     (bitDecode (α := List Point) q.2).isSome && check q.1 q.2
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hd : PolyDecodable Door :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat polyDecodable_nat) polyDecodable_nat
-  have hl := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable PathPuzzleInstance :=
-    polyDecodable_prod hl (polyDecodable_prod hl (polyDecodable_prod hd hd))
-  have hc := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+private theorem polyCheck : IsPolyTime fun s => check (firstFrame s) (afterFrame s) := by
+  have hx := polyFirstFrame
+  have hw := polyAfterFrame
   have ha := (((hx.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame).comp
     polyFirstFrame
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw))
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyDoors hx) (polyNotB (hw.comp polyIsEmpty))) (polySame (hw.comp polyFirstFrame) ha))
-      (polyEvery fastVisit hx hw)) (polyEvery (fastClue true) hw (hx.comp polyFirstFrame)))
-      (polyEvery (fastClue false) hw ((hx.comp polyAfterFrame).comp polyFirstFrame)))
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
+  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
+    (polyDoors hx) (polyNotB (hw.comp polyIsEmpty))) (polySame (hw.comp polyFirstFrame) ha))
+    (polyEvery fastVisit hx hw)) (polyEvery (fastClue true) hw (hx.comp polyFirstFrame)))
+    (polyEvery (fastClue false) hw ((hx.comp polyAfterFrame).comp polyFirstFrame))
 
 private theorem row_hits (l : List (Cell i)) (r : Fin i.1.length) :
     hits true (l.map xy) r.val = l.countP (fun a => a.1 = r) := by
@@ -520,11 +479,14 @@ private theorem col_hits (l : List (Cell i)) (c : Fin i.2.1.length) :
   simp only [Function.comp_apply, decide_eq_true_eq, Fin.ext_iff]
   rfl
 
+private def Valid (i : PathPuzzleInstance) (l : List Point) : Prop :=
+  WellFormed i ∧ l.head? = some i.2.2.1.1 ∧ passes (visitAt i) 0 l ∧
+    (∀ r : Fin i.1.length, hits true l r.val = i.1[r]) ∧
+    ∀ c : Fin i.2.1.length, hits false l c.val = i.2.1[c]
+
 private theorem check_iff (hx : bitDecode x = some i) {l : List Point} (hw : bitDecode w = some l) :
-    check x w = true ↔ WellFormed i ∧
-      l.head? = some i.2.2.1.1 ∧ passes (visitAt i) 0 l ∧
-      (∀ r : Fin i.1.length, hits true l r.val = i.1[r]) ∧
-      ∀ c : Fin i.2.1.length, hits false l c.val = i.2.1[c] := by
+    check x w = true ↔ Valid i l := by
+  unfold Valid
   have h := decode_pair_fields hx
   have hc := decode_pair_fields h.2
   have hd := (decode_pair_fields (decode_pair_fields hc.2).1).1
@@ -533,13 +495,10 @@ private theorem check_iff (hx : bitDecode x = some i) {l : List Point} (hw : bit
     clues_iff true hw h.1, clues_iff false hw hc.1, and_assoc]
   cases l with
   | nil => simp [empty_iff hw]
-  | cons p t => simp [first_point hw, empty_iff hw]
+  | cons p t => simp [point_eq (bitDecode_firstFrame_of_bitDecode_eq_cons hw), empty_iff hw]
 
-private theorem sound (hx : bitDecode x = some i) (hv : verify (x, w) = true) :
-    WellFormed i ∧ PathPuzzleFeasible i := by
-  simp only [verify, Bool.and_eq_true, Option.isSome_iff_exists] at hv
-  obtain ⟨⟨-, l, hl⟩, h⟩ := hv
-  obtain ⟨hi, ha, hp, hr, hc⟩ := (check_iff hx hl).mp h
+private theorem sound {l : List Point} (h : Valid i l) : WellFormed i ∧ PathPuzzleFeasible i := by
+  obtain ⟨hi, ha, hp, hr, hc⟩ := h
   cases l with
   | nil => contradiction
   | cons p t =>
@@ -550,13 +509,11 @@ private theorem sound (hx : bitDecode x = some i) (hv : verify (x, w) = true) :
     · intro c
       rw [← col_hits, he, hc]
 
-private theorem complete (hx : bitDecode x = some i) (hi : WellFormed i) {a b : Cell i}
+private theorem complete (hi : WellFormed i) {a b : Cell i}
     (ha : xy a = i.2.2.1.1) (hb : xy b = i.2.2.2.1) (W : (gridGraph i).Walk a b) (hp : W.IsPath)
     (hr : ∀ r : Fin i.1.length, W.support.countP (fun v => v.1 = r) = i.1[r])
     (hc : ∀ c : Fin i.2.1.length, W.support.countP (fun v => v.2 = c) = i.2.1[c]) :
-    verify (x, bitEncode (W.support.map xy)) = true := by
-  simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  apply (check_iff hx (bitDecode_bitEncode _)).mpr
+    Valid i (W.support.map xy) := by
   refine ⟨hi, ?_, path_complete W hp hb 0, ?_, ?_⟩
   · rw [List.head?_map, List.head?_eq_some_head W.support_ne_nil, W.head_support,
       Option.map_some, ha]
@@ -572,40 +529,34 @@ private theorem certificate_length (hx : bitDecode x = some i) {a b : Cell i}
     (bitEncode (W.support.map xy)).length ≤ x.length * x.length * (6 * x.length + 3) := by
   have hr := decoded_fst_list_length_le hx
   have hc := decoded_middle_list_length_le hx
-  have len (l : List (Cell i)) :
-      (bitEncode (l.map xy)).length ≤ l.length * (6 * x.length + 3) := by
-    induction l with
-    | nil => exact Nat.zero_le _
-    | cons a l ih =>
-      have h₁ : (xy a).1.size ≤ x.length := Nat.size_le.mpr
-        (lt_of_le_of_lt (a.1.isLt.le.trans hr) Nat.lt_two_pow_self)
-      have h₂ : (xy a).2.size ≤ x.length := Nat.size_le.mpr
-        (lt_of_le_of_lt (a.2.isLt.le.trans hc) Nat.lt_two_pow_self)
-      change (delimit (bitEncode (xy a)) ++ bitEncode (l.map xy)).length ≤ _
-      rw [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-        List.length_cons, Nat.succ_mul l.length]
-      omega
+  have hsize : ∀ p ∈ W.support.map xy, (bitEncode p).length ≤ 3 * x.length + 1 := by
+    intro p h
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp h
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+    have := (size_le_self (xy a).1).trans (a.1.isLt.le.trans hr)
+    have := (size_le_self (xy a).2).trans (a.2.isLt.le.trans hc)
+    omega
   have hcard : W.support.length ≤ i.1.length * i.2.1.length := by
     rw [SimpleGraph.Walk.length_support]
     simpa [Cell, Fintype.card_prod] using hp.length_lt
-  exact (len W.support).trans (Nat.mul_le_mul_right _ (hcard.trans (Nat.mul_le_mul hr hc)))
+  refine (length_bitEncode_list_le hsize).trans ?_
+  rw [List.length_map]
+  exact Nat.mul_le_mul (hcard.trans (Nat.mul_le_mul hr hc)) (by omega)
 
 /-- **PATH PUZZLE with complete row and column information belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem pathPuzzle_mem_NP :
     pathPuzzleDec ∈ Cslib.Complexity.NP := by
   classical
-  open Polynomial in
-    refine ⟨X * X * (C 6 * X + C 3), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := PathPuzzleInstance) x with
-  | none => simp [pathPuzzleDec, hx, verify]
-  | some i =>
-    simp only [pathPuzzleDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, a, b, ha, hb, W, hp, hr, hc⟩
-      exact ⟨bitEncode (W.support.map xy), by simpa using certificate_length hx hp,
-        complete hx hi ha hb W hp hr hc⟩
-    · rintro ⟨w, -, hw⟩
-      exact sound hx hw
+  refine DecodedInputTests.mem_NP_of_checks (check := Valid)
+    (good := fun i => WellFormed i ∧ PathPuzzleFeasible i)
+    (fun _ h => h.comp (Decodable.isSome (α := PathPuzzleInstance)))
+    (fun _ h => h.comp (Decodable.isSome (α := List Point)))
+    (Polynomial.X * Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 3))
+    (fun x => ?_) ⟨_, polyCheck, fun h => check_iff (decode_pair_fields h).1
+      (decode_pair_fields h).2⟩ (fun _ _ => sound) ?_
+  · cases hx : bitDecode (α := PathPuzzleInstance) x <;> simp [pathPuzzleDec, hx]
+  · rintro x i hx ⟨hi, a, b, ha, hb, W, hp, hr, hc⟩
+    exact ⟨W.support.map xy, complete hi ha hb W hp hr hc, by simpa using certificate_length hx hp⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PathPuzzle

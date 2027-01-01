@@ -10,15 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.VertexKCutDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.SetTheory.Cardinal.NatCard
 
 /-!
 # VERTEX K-CUT belongs to NP
@@ -39,10 +39,8 @@ that the second list sums to at most `K`.
   that labels each vertex outside `C` by the number, from `1`, of its connected component in the
   graph without `C`. That certificate has at most `16 (|x| + 1)²` bits on an encoding `x`
   (`length_certOf_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, the polynomial-time GRAPH COLORING
-  check `GraphColoring.Verification.gcCheck` and the sum of a framed list of numbers that the
-  PARTITION-to-SUBSET-SUM map writes (`polyVerify`); `checkRaw_eq` relates it to `check`.
+* `checkPoly`: decoded tests compare rows with weights and selected weights in lockstep,
+  look up labels at edge and pair endpoints, and bound the sum of the selected weights.
 * `vertexKCut_mem_NP`: VERTEX K-CUT belongs to NP.
 -/
 
@@ -50,11 +48,10 @@ that the second list sums to at most `K`.
 
 namespace MetaMathlibExt.Complexity.NPComplete.VertexKCut
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (field polyField field_delimit polyPair)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests (Checks mem_NP_of_checks)
 
 /-! ### The check on decoded instances -/
 
@@ -387,276 +384,45 @@ private theorem check_complete {i : VertexKCutInstance} (hw : WellFormed i) {C :
   exact ⟨⟨⟨⟨⟨⟨⟨(ok_self_iff _ _).2 hgc, hWn⟩, Nat.pos_iff_ne_zero.1 hK⟩, hrl.trans hWn.symm,
     hrows⟩, trivial, hsel⟩, hedges⟩, hpairs⟩, by omega⟩
 
-/-! ### The sum of a framed list of numbers -/
+/-! ### Polynomial-time tests on decoded inputs -/
 
--- The binary code of the sum of the numbers that a framed list holds. The PARTITION-to-SUBSET-SUM
--- map writes that sum as the first field of its output, so this is a polynomial-time sum.
-private def sumBits (y : List Bool) : List Bool :=
-  field true false (Partition.reduceToSubsetSum y)
-
-private theorem isPolyTime_sumBits : IsPolyTime sumBits :=
-  Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp (polyField true false)
-
-private theorem decodeNat_sumBits {y : List Bool} {as : List ℕ}
-    (h : bitDecode (α := List ℕ) y = some as) : decodeNat (sumBits y) = as.sum := by
-  rw [sumBits, Partition.reduceToSubsetSum, h]
-  simp [Cslib.Complexity.Karp.encodeSS, field_delimit]
-
-/-! ### The check on raw bit strings -/
-
--- The fields of an encoded instance `(n, E, P, w, K)`: the payloads of `n`, `E`, `P` and `w`, and
--- the bits of `K`.
-private def nBits (x : List Bool) : List Bool := firstFrame x
-
-private def eBits (x : List Bool) : List Bool := firstFrame (afterFrame x)
-
-private def pBits (x : List Bool) : List Bool := firstFrame (afterFrame (afterFrame x))
-
-private def wBits (x : List Bool) : List Bool :=
-  firstFrame (afterFrame (afterFrame (afterFrame x)))
-
-private def kBits (x : List Bool) : List Bool :=
-  afterFrame (afterFrame (afterFrame (afterFrame x)))
-
--- The GRAPH COLORING instance `(n, E, n)` of an encoded instance.
-private def gcBits (x : List Bool) : List Bool :=
-  delimit (nBits x) ++ (delimit (eBits x) ++ nBits x)
-
--- A row `r` against the weight `w`, read on `delimit c ++ delimit r ++ w`.
-private def cutRowOkRaw (_c r w : List Bool) : Bool :=
-  if (firstFrame r).isEmpty then decide (decodeNat (afterFrame r) = decodeNat w)
-  else (afterFrame r).isEmpty
-
--- The second entry of a row `r` is `s`, read on `delimit c ++ delimit r ++ s`.
-private def sndEqRaw (_c r s : List Bool) : Bool :=
-  decide (decodeNat (afterFrame r) = decodeNat s)
-
--- The label of the vertex `u` in the rows `c`.
-private def labelRaw (c u : List Bool) : List Bool := firstFrame (frameAt u c)
-
--- An edge `e` against the rows `c`, read on `delimit c ++ e`.
-private def cutEdgeOkRaw (c e : List Bool) : Bool :=
-  frameLt (firstFrame e) c && frameLt (afterFrame e) c &&
-    ((labelRaw c (firstFrame e)).isEmpty || (labelRaw c (afterFrame e)).isEmpty ||
-      decide (decodeNat (labelRaw c (firstFrame e)) = decodeNat (labelRaw c (afterFrame e))))
-
--- A pair `p` against the rows `c`, read on `delimit c ++ p`.
-private def cutPairOkRaw (c p : List Bool) : Bool :=
-  frameLt (firstFrame p) c && frameLt (afterFrame p) c && !(labelRaw c (firstFrame p)).isEmpty &&
-    !(labelRaw c (afterFrame p)).isEmpty &&
-    !decide (decodeNat (labelRaw c (firstFrame p)) = decodeNat (labelRaw c (afterFrame p)))
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  GraphColoring.Verification.gcCheck (gcBits x) (eBits x) && frameCountEq (nBits x) (wBits x) &&
-    !(kBits x).isEmpty &&
-    all2 cutRowOkRaw [] (firstFrame w) (wBits x) &&
-    all2 sndEqRaw [] (firstFrame w) (afterFrame w) &&
-    allF cutEdgeOkRaw (firstFrame w) (eBits x) && allF cutPairOkRaw (firstFrame w) (pBits x) &&
-    !decide (decodeNat (kBits x) < decodeNat (sumBits (afterFrame w)))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := VertexKCutInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem isEmpty_eq_decide (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, decodeNat_eq_zero_iff]
-
-private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {p r : List Bool} {a : α} {b : β} (hp : bitDecode p = some a) (hr : bitDecode r = some b) :
-    bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  simp [hp, hr]
-
-private theorem cutRowOkRaw_eq {r w : List Bool} {row : ℕ × ℕ} {v : ℕ}
-    (hr : bitDecode r = some row) (hw : bitDecode (α := ℕ) w = some v) :
-    cutRowOkRaw [] r w = cutRowOk row v := by
-  obtain ⟨l, s⟩ := row
-  obtain ⟨hl, hs⟩ := decode_pair_fields hr
-  simp only [cutRowOkRaw, cutRowOk, isEmpty_eq_decide, decodeNat_eq_of_decode hl,
-    decodeNat_eq_of_decode hs, decodeNat_eq_of_decode hw, decide_eq_true_eq]
-
-private theorem sndEqRaw_eq {r t : List Bool} {row : ℕ × ℕ} {v : ℕ}
-    (hr : bitDecode r = some row) (ht : bitDecode (α := ℕ) t = some v) :
-    sndEqRaw [] r t = decide (row.2 = v) := by
-  obtain ⟨l, s⟩ := row
-  obtain ⟨-, hs⟩ := decode_pair_fields hr
-  simp only [sndEqRaw, decodeNat_eq_of_decode hs, decodeNat_eq_of_decode ht]
-
-private theorem labelRaw_eq {c u : List Bool} {rows : List (ℕ × ℕ)}
-    (hc : bitDecode c = some rows) (hu : decodeNat u < rows.length) :
-    decodeNat (labelRaw c u) = label rows (decodeNat u) := by
-  have h := frameAt_decode hc hu
-  obtain ⟨h₁, -⟩ := decode_pair_fields (a := rows[decodeNat u].1) (b := rows[decodeNat u].2) h
-  rw [labelRaw, decodeNat_eq_of_decode h₁, label, List.getD_eq_getElem _ _ hu]
-
-private theorem cutEdgeOkRaw_eq {c e : List Bool} {rows : List (ℕ × ℕ)} {edge : ℕ × ℕ}
-    (hc : bitDecode c = some rows) (he : bitDecode e = some edge) :
-    cutEdgeOkRaw c e = cutEdgeOk rows edge := by
-  obtain ⟨u, v⟩ := edge
-  obtain ⟨hu, hv⟩ := decode_pair_fields he
-  have eu := decodeNat_eq_of_decode hu
-  have ev := decodeNat_eq_of_decode hv
-  simp only [cutEdgeOkRaw, cutEdgeOk, frameLt_decode hc, eu, ev]
-  by_cases h₁ : u < rows.length
-  · by_cases h₂ : v < rows.length
-    · simp only [isEmpty_eq_decide, labelRaw_eq hc (eu ▸ h₁), labelRaw_eq hc (ev ▸ h₂), eu, ev]
-    · simp [h₂]
-  · simp [h₁]
-
-private theorem cutPairOkRaw_eq {c p : List Bool} {rows : List (ℕ × ℕ)} {pair : ℕ × ℕ}
-    (hc : bitDecode c = some rows) (hp : bitDecode p = some pair) :
-    cutPairOkRaw c p = cutPairOk rows pair := by
-  obtain ⟨s, t⟩ := pair
-  obtain ⟨hs, ht⟩ := decode_pair_fields hp
-  have es := decodeNat_eq_of_decode hs
-  have et := decodeNat_eq_of_decode ht
-  simp only [cutPairOkRaw, cutPairOk, frameLt_decode hc, es, et]
-  by_cases h₁ : s < rows.length
-  · by_cases h₂ : t < rows.length
-    · simp only [isEmpty_eq_decide, labelRaw_eq hc (es ▸ h₁), labelRaw_eq hc (et ▸ h₂), es, et]
-    · simp [h₂]
-  · simp [h₁]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : VertexKCutInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
-  obtain ⟨n, E, P, W, K⟩ := i
-  obtain ⟨rows, sel⟩ := c
-  obtain ⟨hn, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hP, hx₃⟩ := decode_pair_fields hx₂
-  obtain ⟨hW, hK⟩ := decode_pair_fields hx₃
-  obtain ⟨hR, hS⟩ := decode_pair_fields hw
-  have hn' : bitDecode (α := ℕ) (nBits x) = some n := hn
-  have hE' : bitDecode (α := List (ℕ × ℕ)) (eBits x) = some E := hE
-  have hP' : bitDecode (α := List (ℕ × ℕ)) (pBits x) = some P := hP
-  have hW' : bitDecode (α := List ℕ) (wBits x) = some W := hW
-  have hK' : bitDecode (α := ℕ) (kBits x) = some K := hK
-  have hgc : bitDecode (α := GraphColoring.GraphColoringInstance) (gcBits x) = some (n, E, n) :=
-    decode_delimit_append hn' (decode_delimit_append hE' hn')
-  simp only [checkRaw, check, GraphColoring.Verification.gcCheck, hgc, hE',
-    frameCountEq_decode hW', decodeNat_eq_of_decode hn', isEmpty_eq_decide,
-    decodeNat_eq_of_decode hK',
-    all2_decode hR hW' (fun r t row v hr ht => cutRowOkRaw_eq hr ht),
-    all2_decode hR hS (fun r t row v hr ht => sndEqRaw_eq hr ht),
-    allF_decode hE' (fun e edge he => cutEdgeOkRaw_eq hR he),
-    allF_decode hP' (fun p pair hp => cutPairOkRaw_eq hR hp), decodeNat_sumBits hS]
-
-private theorem verify_of_decode {x w : List Bool} {i : VertexKCutInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := VertexKCutInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hn : IsPolyTime fun s => nBits (X s) := hX.comp hF
-  have he : IsPolyTime fun s => eBits (X s) := (hX.comp hA).comp hF
-  have hp : IsPolyTime fun s => pBits (X s) := ((hX.comp hA).comp hA).comp hF
-  have hw : IsPolyTime fun s => wBits (X s) := (((hX.comp hA).comp hA).comp hA).comp hF
-  have hk : IsPolyTime fun s => kBits (X s) := (((hX.comp hA).comp hA).comp hA).comp hA
-  have hR : IsPolyTime fun s => firstFrame (W s) := hW.comp hF
-  have hS : IsPolyTime fun s => afterFrame (W s) := hW.comp hA
-  have hgcIn : IsPolyTime fun s => gcBits (X s) := polyPack hn (polyPack he hn)
-  have hgc : IsPolyTime fun s =>
-      GraphColoring.Verification.gcCheck (gcBits (X s)) (eBits (X s)) :=
-    (polyPair hgcIn he).comp GraphColoring.Verification.isPolyTime_gcCheck
-  have hcount : IsPolyTime fun s => frameCountEq (nBits (X s)) (wBits (X s)) :=
-    polyFrameCountEq hn hw
-  have hK0 : IsPolyTime fun s => !(kBits (X s)).isEmpty := polyNotB (hk.comp polyIsEmpty)
-  have hRow : IsPolyTime fun s => cutRowOkRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyIteB (((hA.comp hF).comp hF).comp polyIsEmpty)
-      (polyNatEq ((hA.comp hF).comp hA) (hA.comp hA)) (((hA.comp hF).comp hA).comp polyIsEmpty)
-  have hrows : IsPolyTime fun s => all2 cutRowOkRaw [] (firstFrame (W s)) (wBits (X s)) :=
-    polyAll2 hRow (polyConst []) hR hw
-  have hSnd : IsPolyTime fun s => sndEqRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatEq ((hA.comp hF).comp hA) (hA.comp hA)
-  have hsel : IsPolyTime fun s => all2 sndEqRaw [] (firstFrame (W s)) (afterFrame (W s)) :=
-    polyAll2 hSnd (polyConst []) hR hS
-  have hLu : IsPolyTime fun s => labelRaw (firstFrame s) (firstFrame (afterFrame s)) :=
-    (polyFrameAt (hA.comp hF) hF).comp hF
-  have hLv : IsPolyTime fun s => labelRaw (firstFrame s) (afterFrame (afterFrame s)) :=
-    (polyFrameAt (hA.comp hA) hF).comp hF
-  have hEdge : IsPolyTime fun s => cutEdgeOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyFrameLt (hA.comp hF) hF) (polyFrameLt (hA.comp hA) hF))
-      (combine Bool.or (combine Bool.or (hLu.comp polyIsEmpty) (hLv.comp polyIsEmpty))
-        (polyNatEq hLu hLv))
-  have hPair : IsPolyTime fun s => cutPairOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyFrameLt (hA.comp hF) hF) (polyFrameLt (hA.comp hA) hF))
-      (polyNotB (hLu.comp polyIsEmpty))) (polyNotB (hLv.comp polyIsEmpty)))
-      (polyNotB (polyNatEq hLu hLv))
-  have hedges : IsPolyTime fun s => allF cutEdgeOkRaw (firstFrame (W s)) (eBits (X s)) :=
-    polyAllF hEdge hR he
-  have hpairs : IsPolyTime fun s => allF cutPairOkRaw (firstFrame (W s)) (pBits (X s)) :=
-    polyAllF hPair hR hp
-  have hsum : IsPolyTime fun s =>
-      !decide (decodeNat (kBits (X s)) < decodeNat (sumBits (afterFrame (W s)))) :=
-    polyNotB (polyNatLt hk (hS.comp isPolyTime_sumBits))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and hgc hcount) hK0) hrows) hsel) hedges) hpairs) hsum
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hpairs : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hinst : PolyDecodable VertexKCutInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hpairs (polyDecodable_prod hpairs
-      (polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod hpairs (polyDecodable_list polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly : Checks (fun z : VertexKCutInstance × Certificate =>
+    check z.1 z.2 = true) := by
+  let Input := VertexKCutInstance × Certificate
+  have input : Reads (fun z : Input => z) := source
+  have edges := input.left.right.left
+  have pairs := input.left.right.right.left
+  have weights := input.left.right.right.right.left
+  have bound := input.left.right.right.right.right
+  have rows := input.right.left
+  have selected := input.right.right
+  -- Each zip checks the lengths as well as the entries.
+  have row : Reads (fun z : Input × (ℕ × ℕ) × ℕ => z.2.1) := source.right.left
+  have w : Reads (fun z : Input × (ℕ × ℕ) × ℕ => z.2.2) := source.right.right
+  have zero := row.left.eq (fixed 0)
+  have hrows := BusRouting.Reads.zip rows weights (p := fun _ r a => cutRowOk r a = true) (by
+    simp only [cutRowOk, ite_eq_iff, decide_eq_true_eq]
+    exact Checks.or (zero.both (row.right.eq w)) (zero.neg.both (row.right.eq (fixed 0))))
+  have hsel := BusRouting.Reads.zip rows selected (p := fun _ r a => r.2 = a) (row.right.eq w)
+  -- The two endpoint tests use the same label lookups, including the default for missing rows.
+  have e : Reads (fun z : Input × ℕ × ℕ => z.2) := source.right
+  have indices := (e.left.ltLen rows.up).both (e.right.ltLen rows.up)
+  have u := (rows.up.getD e.left (0, 0)).left
+  have v := (rows.up.getD e.right (0, 0)).left
+  have hedges := edges.all (R := fun z a => cutEdgeOk z.2.1 a = true) (by
+    simp only [cutEdgeOk, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+    exact indices.both (Checks.or (Checks.or (u.eq (fixed 0)) (v.eq (fixed 0))) (u.eq v)))
+  have hpairs := pairs.all (R := fun z a => cutPairOk z.2.1 a = true) (by
+    simp only [cutPairOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+      decide_eq_true_eq]
+    exact ((indices.both (u.eq (fixed 0)).neg).both (v.eq (fixed 0)).neg).both (u.eq v).neg)
+  have graph := Checks.colour input.left.left edges edges
+  have valid := (graph.and (weights.lenEq input.left.left)).and (bound.eq (fixed 0)).neg
+  simpa only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    decide_eq_true_eq, List.all_eq_true, List.forall₂_iff_zip, Prod.forall] using
+    ((((valid.and hrows).and hsel).and hedges).and hpairs).and (bound.lt selected.total).neg
 
 /-! ### The certificate is short -/
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-private theorem size_le_of_mem_decode {y : List Bool} {as : List ℕ}
-    (h : bitDecode (α := List ℕ) y = some as) {a : ℕ} (ha : a ∈ as) : a.size ≤ y.length + 1 := by
-  have hsum := sum_le_of_decode (fun a => a.size - 1) (fun b a hb => by
-    have e := decodeNat_eq_of_decode hb
-    have := size_decodeNat_le b
-    rw [e] at this
-    omega) h
-  have := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : ℕ => a.size - 1) ha)
-  omega
 
 private theorem labelOf_le (i : VertexKCutInstance) (C : Finset (Fin i.1)) (v : ℕ) :
     labelOf i C v ≤ i.1 := by
@@ -682,59 +448,40 @@ private theorem rowsOf_size_le (i : VertexKCutInstance) (C : Finset (Fin i.1)) {
     exact hm _ (List.getElem_mem hvW)
   · simp
 
--- The length of the certificate of a cut, in terms of the sizes of its entries.
-private theorem length_certOf_le_aux (i : VertexKCutInstance) (C : Finset (Fin i.1)) {m : ℕ}
-    (hWn : i.2.2.2.1.length = i.1) (hm : ∀ a ∈ i.2.2.2.1, a.size ≤ m) :
-    (bitEncode (certOf i C)).length ≤
-      2 * (i.1 * (4 * i.1.size + 2 * m + 3)) + 1 + i.1 * (2 * m + 1) := by
-  have hrows := rowsOf_size_le i C hWn hm
-  have h₁ : (bitEncode (rowsOf i C)).length ≤ (rowsOf i C).length * (4 * i.1.size + 2 * m + 3) := by
-    rw [GraphColoring.Verification.encoded_pairs_length]
-    refine (List.sum_le_length_nsmul _ (4 * i.1.size + 2 * m + 3) fun x hx => ?_).trans_eq
-      (by rw [List.length_map, smul_eq_mul])
-    obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
-    have := hrows r hr
-    omega
-  have h₂ := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le
-    ((rowsOf i C).map Prod.snd) m (fun a ha => by
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.1 ha
-      exact (hrows r hr).2)
-  rw [List.length_map, length_rowsOf] at h₂
-  rw [length_rowsOf] at h₁
-  have he : bitEncode (certOf i C) =
-      delimit (bitEncode (rowsOf i C)) ++ bitEncode ((rowsOf i C).map Prod.snd) := rfl
-  rw [he, List.length_append, length_delimit]
-  omega
-
 /-- **The certificate is short.** On an encoding `x` of an instance with one weight per vertex,
 the certificate of any set of vertices has at most `16 (|x| + 1)²` bits. -/
 private theorem length_certOf_le {x : List Bool} {i : VertexKCutInstance}
     (hx : bitDecode x = some i) (hWn : i.2.2.2.1.length = i.1) (C : Finset (Fin i.1)) :
     (bitEncode (certOf i C)).length ≤ 16 * (x.length + 1) ^ 2 := by
   obtain ⟨n, E, P, W, K⟩ := i
-  obtain ⟨Np, r₁, e₁, hNp, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Ep, r₂, e₂, -, hr₂⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
-  obtain ⟨Pp, r₃, e₃, -, hr₃⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₂
-  obtain ⟨Wp, Kp, e₄, hWp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₃
-  have l₁ : x.length = 2 * Np.length + 1 + r₁.length := by
-    rw [e₁, List.length_append, length_delimit]
-  have l₂ : r₁.length = 2 * Ep.length + 1 + r₂.length := by
-    rw [e₂, List.length_append, length_delimit]
-  have l₃ : r₂.length = 2 * Pp.length + 1 + r₃.length := by
-    rw [e₃, List.length_append, length_delimit]
-  have l₄ : r₃.length = 2 * Wp.length + 1 + Kp.length := by
-    rw [e₄, List.length_append, length_delimit]
-  have hsn : n.size ≤ Np.length + 1 := by
-    have := size_decodeNat_le Np
-    rwa [show decodeNat Np = n from Option.some.inj hNp] at this
-  have hWl : W.length ≤ Wp.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hWp
-  have h := length_certOf_le_aux (n, E, P, W, K) C hWn (fun a ha => size_le_of_mem_decode hWp ha)
-  dsimp only at h hWn
-  generalize x.length = X at *
-  have hn : n ≤ X := by omega
-  have h₁ : n * (4 * n.size + 2 * (Wp.length + 1) + 3) ≤ X * (6 * X + 9) :=
-    Nat.mul_le_mul hn (by omega)
-  have h₂ : n * (2 * (Wp.length + 1) + 1) ≤ X * (2 * X + 3) := Nat.mul_le_mul hn (by omega)
+  obtain ⟨_, r₁, e₁, -, hr₁⟩ := decoded_pair_parts hx
+  obtain ⟨_, r₂, e₂, -, hr₂⟩ := decoded_pair_parts hr₁
+  obtain ⟨_, r₃, e₃, -, hr₃⟩ := decoded_pair_parts hr₂
+  obtain ⟨Wp, _, e₄, hWp, -⟩ := decoded_pair_parts hr₃
+  have hl : 2 * Wp.length + 1 ≤ x.length := by
+    rw [e₁, e₂, e₃, e₄]
+    simp only [List.length_append, length_delimit]
+    omega
+  dsimp only at hWn
+  have hn : n ≤ x.length := by have := decoded_list_length_le hWp; omega
+  have hm (a : ℕ) (ha : a ∈ W) : a.size ≤ x.length := by
+    have h := (length_bitEncode_le_of_mem ha).trans (decoded_list_nat_encode_length_le hWp)
+    rw [BinaryNatEncoding.length_bitEncode] at h
+    omega
+  have hrows := rowsOf_size_le (n, E, P, W, K) C hWn hm
+  have hr := length_bitEncode_list_le (l := rowsOf (n, E, P, W, K) C) (m := 3 * x.length + 1)
+    (fun r hr => by
+      obtain ⟨h₁, h₂⟩ := hrows r hr
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have h₃ := h₁.trans ((size_le_self n).trans hn)
+      omega)
+  have hs := list_nat_encode_length_le ((rowsOf (n, E, P, W, K) C).map Prod.snd) x.length
+    (fun a ha => by
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha
+      exact (hrows r hr).2)
+  simp only [List.length_map, length_rowsOf] at hr hs
+  rw [certOf, length_bitEncode_prod]
+  dsimp only
   nlinarith
 
 /-- **VERTEX K-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
@@ -742,29 +489,17 @@ checkable in polynomial time. -/
 public theorem vertexKCut_mem_NP :
     vertexKCutDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 16 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := VertexKCutInstance) x with
-  | none =>
-    have h0 : vertexKCutDec x = false := by
-      unfold vertexKCutDec
-      rw [hx]
-    rw [h0]
-    refine ⟨fun h => absurd h Bool.false_ne_true, fun ⟨w, _, hv⟩ => ?_⟩
-    rw [verify_of_decode_none_left hx] at hv
-    exact absurd hv Bool.false_ne_true
-  | some i =>
-    simp only [vertexKCutDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, C, hC, hsum, hcut⟩
-      refine ⟨bitEncode (certOf i C), ?_, ?_⟩
-      · simpa using length_certOf_le hx hw.2.2.1 C
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hC hsum hcut
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_list (polyDecodable_prod hn hn)
+  have hi : PolyDecodable VertexKCutInstance := polyDecodable_prod hn (polyDecodable_prod hp
+    (polyDecodable_prod hp (polyDecodable_prod (polyDecodable_list hn) hn)))
+  have hc : PolyDecodable Certificate := polyDecodable_prod hp (polyDecodable_list hn)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ VertexKCutFeasible i)
+    (check := fun i c => check i c = true) hi hc (Polynomial.C 16 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := VertexKCutInstance) x <;> simp [vertexKCutDec, hx]
+  · obtain ⟨hw, C, hC, hsum, hcut⟩ := hg
+    exact ⟨certOf i C, check_complete hw hC hsum hcut,
+      by simpa using length_certOf_le hx hw.2.2.1 C⟩
 
 end MetaMathlibExt.Complexity.NPComplete.VertexKCut

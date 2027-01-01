@@ -352,92 +352,46 @@ def IsMonotone (M : BinarySCM U) : Prop := ∀ u, M.fY false u = true → M.fY t
 
 /-- Under `IsNoiseLaw` the parameters of a binary SCM form a law (constraint (15)). -/
 theorem isCfLaw_cfLaw (M : BinarySCM U) (hM : M.IsNoiseLaw) : IsCfLaw M.cfLaw := by
-  refine ⟨fun i j k => ?_, ?_⟩
-  · simp only [cfLaw]
-    apply Finset.sum_nonneg
-    intro u _
-    split
-    · exact hM.1 u
-    · exact le_rfl
-  · simp only [cfLaw]
-    simp only [Fintype.sum_bool]
-    repeat rw [← Finset.sum_add_distrib]
-    rw [← hM.2]
-    apply Finset.sum_congr rfl
-    intro u _
-    cases h1 : M.fY true u <;> cases h2 : M.fY false u <;> cases h3 : M.fX u <;> simp
+  refine ⟨fun i j k => Finset.sum_nonneg fun u _ => ?_, ?_⟩
+  · split_ifs
+    exacts [hM.1 u, le_rfl]
+  · simp only [cfLaw, Fintype.sum_bool, ← Finset.sum_add_distrib, ← hM.2]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    cases M.fY true u <;> cases M.fY false u <;> cases M.fX u <;> simp
 
 /-- PNS of a binary SCM is the cross-world probability `probY1Y0` (Definition 9). -/
 theorem pns_cfLaw (M : BinarySCM U) : pns M.cfLaw = M.probY1Y0 := by
-  simp only [pns, cfLaw, probY1Y0]
-  simp only [Fintype.sum_bool]
-  repeat rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro u _
-  cases h1 : M.fY true u <;> cases h2 : M.fY false u <;> cases h3 : M.fX u <;> simp
+  simp only [pns, cfLaw, probY1Y0, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.fX u <;> simp
 
 /-- `P(y_x)` is the interventional probability of `Y = 1` under `do(X = 1)`. -/
 theorem pyx_cfLaw (M : BinarySCM U) : pyx M.cfLaw = M.law (some true, none) true true := by
-  simp only [pyx, cfLaw, law]
-  simp only [Fintype.sum_bool]
-  repeat rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro u _
-  have hx : M.solX (some true, none) u = true := rfl
-  have hy : M.solY (some true, none) u = M.fY true u := rfl
-  rw [hx, hy]
-  cases h1 : M.fY true u <;> cases h2 : M.fY false u <;> cases h3 : M.fX u <;> simp
+  simp only [pyx, cfLaw, law, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.fY false u <;> cases M.fX u <;> simp [solX, solY]
 
 /-- `P(y_{x'})` is the interventional probability of `Y = 1` under `do(X = 0)`. -/
 theorem pyx'_cfLaw (M : BinarySCM U) : pyx' M.cfLaw = M.law (some false, none) false true := by
-  simp only [pyx', cfLaw, law]
-  simp only [Fintype.sum_bool]
-  repeat rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro u _
-  have hx : M.solX (some false, none) u = false := rfl
-  have hy : M.solY (some false, none) u = M.fY false u := rfl
-  rw [hx, hy]
-  cases h1 : M.fY true u <;> cases h2 : M.fY false u <;> cases h3 : M.fX u <;> simp
+  simp only [pyx', cfLaw, law, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.fY true u <;> cases M.fX u <;> simp [solX, solY]
 
 /-- `P(y'_{x'})` is the interventional probability of `Y = 0` under `do(X = 0)`. -/
 theorem pnyx'_cfLaw (M : BinarySCM U) :
     pnyx' M.cfLaw = M.law (some false, none) false false := by
-  simp only [pnyx', cfLaw, law]
-  simp only [Fintype.sum_bool]
-  repeat rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro u _
-  have hx : M.solX (some false, none) u = false := rfl
-  have hy : M.solY (some false, none) u = M.fY false u := rfl
-  rw [hx, hy]
-  cases h1 : M.fY true u <;> cases h2 : M.fY false u <;> cases h3 : M.fX u <;> simp
+  simp only [pnyx', cfLaw, law, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.fY true u <;> cases M.fX u <;> simp [solX, solY]
 
 /-- `P(X = x, Y = y)` is the observational law of the model (consistency). -/
 theorem pxy_cfLaw (M : BinarySCM U) (x y : Bool) : pxy M.cfLaw x y = M.law (none, none) x y := by
-  cases x
-  · show (∑ i, M.cfLaw i y false) = M.law (none, none) false y
-    simp only [cfLaw, law]
-    simp only [Fintype.sum_bool]
-    repeat rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro u _
-    have hx : M.solX (none, none) u = M.fX u := rfl
-    have hy : M.solY (none, none) u = M.fY (M.fX u) u := rfl
-    rw [hx, hy]
-    cases h3 : M.fX u <;> cases h1 : M.fY true u <;> cases h2 : M.fY false u <;>
-      cases y <;> simp
-  · show (∑ j, M.cfLaw y j true) = M.law (none, none) true y
-    simp only [cfLaw, law]
-    simp only [Fintype.sum_bool]
-    repeat rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro u _
-    have hx : M.solX (none, none) u = M.fX u := rfl
-    have hy : M.solY (none, none) u = M.fY (M.fX u) u := rfl
-    rw [hx, hy]
-    cases h3 : M.fX u <;> cases h1 : M.fY true u <;> cases h2 : M.fY false u <;>
-      cases y <;> simp
+  cases x <;>
+    simp only [pxy, cfLaw, law, ite_true, Bool.false_eq_true, ite_false, Fintype.sum_bool,
+      ← Finset.sum_add_distrib] <;>
+    refine Finset.sum_congr rfl fun u _ => ?_
+  · cases h : M.fX u <;> cases M.fY true u <;> simp [solX, solY, h]
+  · cases h : M.fX u <;> cases M.fY false u <;> simp [solX, solY, h]
 
 /-- A binary SCM that is monotone in every unit induces a monotone law: eq. (37) implies
 eq. (38). -/
@@ -514,19 +468,6 @@ def IsMonotone (M : FiniteSCM Bool n U) (t o : Fin n) : Prop :=
 
 variable (M : FiniteSCM Bool n U) (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t o : Fin n)
 
-private theorem poc_aux_sum_bool_triple (w : ℝ) (a b c : Bool) :
-    (∑ i, ∑ j, ∑ k, if a = i ∧ b = j ∧ c = k then w else 0) = w := by
-  cases a <;> cases b <;> cases c <;> simp
-
-private theorem poc_aux_sum_comm_3 {ι : Type*} (S : Finset ι) (F : Bool → Bool → Bool → ι → ℝ) :
-    (∑ i, ∑ j, ∑ k, ∑ u ∈ S, F i j k u) = ∑ u ∈ S, ∑ i, ∑ j, ∑ k, F i j k u := by
-  calc (∑ i, ∑ j, ∑ k, ∑ u ∈ S, F i j k u)
-      = ∑ i, ∑ j, ∑ u ∈ S, ∑ k, F i j k u :=
-        Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => Finset.sum_comm))
-    _ = ∑ i, ∑ u ∈ S, ∑ j, ∑ k, F i j k u :=
-        Finset.sum_congr rfl (fun i _ => Finset.sum_comm)
-    _ = ∑ u ∈ S, ∑ i, ∑ j, ∑ k, F i j k u := Finset.sum_comm
-
 private theorem poc_aux_cflaw_nonneg {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM Bool n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) (t o : Fin n) (i j k : Bool) :
     0 ≤ M.cfLaw μ t o i j k := by
@@ -536,42 +477,18 @@ private theorem poc_aux_cflaw_nonneg {n : ℕ} {U : Fin n → Type*} (M : Finite
 /-- The parameters of a finite SCM form a law (constraint (15)). -/
 theorem isCfLaw_cfLaw : IsCfLaw (M.cfLaw μ t o) := by
   refine ⟨fun i j k => poc_aux_cflaw_nonneg M μ t o i j k, ?_⟩
-  simp only [cfLaw, Finset.sum_filter]
-  rw [poc_aux_sum_comm_3]
-  refine (Finset.sum_congr rfl (fun u _ => poc_aux_sum_bool_triple _ _ _ _)).trans
-    (sum_noiseWeight_eq_one μ)
-
-private theorem poc_aux_sum_single_k (w : ℝ) (P Q : Prop) [Decidable P] [Decidable Q] (c : Bool) :
-    (∑ k, if P ∧ Q ∧ c = k then w else 0) = if P ∧ Q then w else 0 := by
-  by_cases hP : P
-  · by_cases hQ : Q
-    · simp only [hP, hQ, ite_true, true_and]
-      cases c <;> simp
-    · simp [hP, hQ]
-  · by_cases hQ : Q
-    · simp [hP, hQ]
-    · simp [hP, hQ]
+  simp only [cfLaw, Finset.sum_filter, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine (Finset.sum_congr rfl fun u _ => ?_).trans (sum_noiseWeight_eq_one μ)
+  cases M.counterfactual t true u o <;> cases M.counterfactual t false u o <;>
+    cases M.solve u t <;> simp
 
 /-- PNS of a finite SCM is the two-world joint `P(Y_x = 1, Y_{x'} = 0)` (Definition 9). -/
 theorem pns_cfLaw : pns (M.cfLaw μ t o) =
     M.jointCounterfactualProb μ t true false (fun x => x o = true) (fun x => x o = false) := by
-  simp only [pns, cfLaw, jointCounterfactualProb, Finset.sum_filter]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl (fun u _ => poc_aux_sum_single_k _ _ _ _)
-
-private theorem poc_aux_sum_double_jk (w : ℝ) (P : Prop) [Decidable P] (b c : Bool) :
-    (∑ j, ∑ k, if P ∧ b = j ∧ c = k then w else 0) = if P then w else 0 := by
-  by_cases hP : P
-  · simp only [hP, ite_true, true_and]
-    cases b <;> cases c <;> simp
-  · simp [hP]
-
-private theorem poc_aux_sum_comm_2 {ι : Type*} (S : Finset ι) (F : Bool → Bool → ι → ℝ) :
-    (∑ a, ∑ b, ∑ u ∈ S, F a b u) = ∑ u ∈ S, ∑ a, ∑ b, F a b u := by
-  calc (∑ a, ∑ b, ∑ u ∈ S, F a b u)
-      = ∑ a, ∑ u ∈ S, ∑ b, F a b u :=
-        Finset.sum_congr rfl (fun a _ => Finset.sum_comm)
-    _ = ∑ u ∈ S, ∑ a, ∑ b, F a b u := Finset.sum_comm
+  simp only [pns, cfLaw, jointCounterfactualProb, Finset.sum_filter, Fintype.sum_bool,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.solve u t <;> simp
 
 private theorem poc_aux_evidence_true {n : ℕ} {U : Fin n → Type*} (M : FiniteSCM Bool n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) : M.evidenceProb μ (fun _ => True) = 1 := by
@@ -582,72 +499,29 @@ private theorem poc_aux_evidence_true {n : ℕ} {U : Fin n → Type*} (M : Finit
 theorem pyx_cfLaw :
     pyx (M.cfLaw μ t o) =
       M.counterfactualProb μ (fun _ => True) t true (fun x => x o = true) := by
-  simp only [pyx, cfLaw, counterfactualProb, Finset.sum_filter, true_and]
-  rw [poc_aux_evidence_true M μ, div_one]
-  rw [poc_aux_sum_comm_2]
-  exact Finset.sum_congr rfl (fun u _ => poc_aux_sum_double_jk _ _ _ _)
-
-private theorem poc_aux_sum_double_ik (w : ℝ) (a : Bool) (P : Prop) [Decidable P] (c : Bool) :
-    (∑ i, ∑ k, if a = i ∧ P ∧ c = k then w else 0) = if P then w else 0 := by
-  by_cases hP : P
-  · simp only [hP, ite_true, true_and]
-    cases a <;> cases c <;> simp
-  · simp [hP]
+  simp only [pyx, cfLaw, counterfactualProb, Finset.sum_filter, true_and,
+    poc_aux_evidence_true M μ, div_one, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.counterfactual t false u o <;> cases M.solve u t <;> simp
 
 /-- `P(y_{x'})` is the counterfactual probability of `X_{t ← false} o = true` without
 evidence. -/
 theorem pyx'_cfLaw :
     pyx' (M.cfLaw μ t o) =
       M.counterfactualProb μ (fun _ => True) t false (fun x => x o = true) := by
-  simp only [pyx', cfLaw, counterfactualProb, Finset.sum_filter, true_and]
-  rw [poc_aux_evidence_true M μ, div_one]
-  rw [poc_aux_sum_comm_2]
-  exact Finset.sum_congr rfl (fun u _ => poc_aux_sum_double_ik _ _ _ _)
+  simp only [pyx', cfLaw, counterfactualProb, Finset.sum_filter, true_and,
+    poc_aux_evidence_true M μ, div_one, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.counterfactual t true u o <;> cases M.solve u t <;> simp
 
 /-- `P(y'_{x'})` is the counterfactual probability of `X_{t ← false} o = false` without
 evidence. -/
 theorem pnyx'_cfLaw : pnyx' (M.cfLaw μ t o) =
     M.counterfactualProb μ (fun _ => True) t false (fun x => x o = false) := by
-  simp only [pnyx', cfLaw, counterfactualProb, Finset.sum_filter, true_and]
-  rw [poc_aux_evidence_true M μ, div_one]
-  rw [poc_aux_sum_comm_2]
-  exact Finset.sum_congr rfl (fun u _ => poc_aux_sum_double_ik _ _ _ _)
-
-private theorem poc_aux_sum_single_j (w : ℝ) (P : Prop) [Decidable P] (b : Bool) (Q : Prop)
-    [Decidable Q] :
-    (∑ j, if P ∧ b = j ∧ Q then w else 0) = if P ∧ Q then w else 0 := by
-  by_cases hP : P
-  · by_cases hQ : Q
-    · simp only [hP, hQ, ite_true, true_and, and_true]
-      cases b <;> simp
-    · simp [hP, hQ]
-  · by_cases hQ : Q
-    · simp [hP, hQ]
-    · simp [hP, hQ]
-
-private theorem poc_aux_sum_single_i (w : ℝ) (a : Bool) (P : Prop) [Decidable P] (Q : Prop)
-    [Decidable Q] :
-    (∑ i, if a = i ∧ P ∧ Q then w else 0) = if P ∧ Q then w else 0 := by
-  by_cases hP : P
-  · by_cases hQ : Q
-    · simp only [hP, hQ, ite_true, and_true]
-      cases a <;> simp
-    · simp [hP, hQ]
-  · by_cases hQ : Q
-    · simp [hP, hQ]
-    · simp [hP, hQ]
-
-private theorem poc_aux_if_congr (w : ℝ) (A B : Prop) [Decidable A] [Decidable B] (h : A ↔ B) :
-    (if A then w else 0) = (if B then w else 0) := by
-  by_cases hA : A
-  · by_cases hB : B
-    · simp only [hA, hB, ite_true]
-    · simp only [hA, hB, ite_true, ite_false]
-      exact absurd (h.mp hA) hB
-  · by_cases hB : B
-    · simp only [hA, hB, ite_true, ite_false]
-      exact absurd (h.mpr hB) hA
-    · simp only [hA, hB, ite_false]
+  simp only [pnyx', cfLaw, counterfactualProb, Finset.sum_filter, true_and,
+    poc_aux_evidence_true M μ, div_one, Fintype.sum_bool, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  cases M.counterfactual t true u o <;> cases M.solve u t <;> simp
 
 /-- Consistency at one unit: when the factual treatment is `X t = x`, the intervened outcome
 `X_{t ← x}(u) o` is the factual `X o`, so `X_{t ← x}(u) o = y ∧ X t = x` holds exactly when
@@ -666,33 +540,12 @@ private theorem counterfactual_outcome_and_treatment_iff_factual (u : (k : Fin n
 /-- `P(X = x, Y = y)` is the probability of the factual evidence `X t = x ∧ X o = y`. -/
 theorem pxy_cfLaw (x y : Bool) :
     pxy (M.cfLaw μ t o) x y = M.evidenceProb μ (fun v => v t = x ∧ v o = y) := by
-  cases x
-  · show (∑ i, M.cfLaw μ t o i y false) = M.evidenceProb μ (fun v => v t = false ∧ v o = y)
-    simp only [cfLaw, evidenceProb, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro u _
-    have hcollapse : (∑ i, if M.counterfactual t true u o = i ∧
-        M.counterfactual t false u o = y ∧ M.solve u t = false then noiseWeight μ u else 0) =
-        (if M.counterfactual t false u o = y ∧ M.solve u t = false then noiseWeight μ u
-          else 0) :=
-      poc_aux_sum_single_i _ _ _ _
-    rw [hcollapse]
-    exact poc_aux_if_congr _ _ _
-      (counterfactual_outcome_and_treatment_iff_factual M t o u false y)
-  · show (∑ j, M.cfLaw μ t o y j true) = M.evidenceProb μ (fun v => v t = true ∧ v o = y)
-    simp only [cfLaw, evidenceProb, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro u _
-    have hcollapse : (∑ j, if M.counterfactual t true u o = y ∧
-        M.counterfactual t false u o = j ∧ M.solve u t = true then noiseWeight μ u else 0) =
-        (if M.counterfactual t true u o = y ∧ M.solve u t = true then noiseWeight μ u
-          else 0) :=
-      poc_aux_sum_single_j _ _ _ _
-    rw [hcollapse]
-    exact poc_aux_if_congr _ _ _
-      (counterfactual_outcome_and_treatment_iff_factual M t o u true y)
+  cases x <;>
+    simp only [pxy, cfLaw, evidenceProb, ite_true, Bool.false_eq_true, ite_false,
+      Finset.sum_filter, Fintype.sum_bool, ← Finset.sum_add_distrib] <;>
+    refine Finset.sum_congr rfl fun u _ => ?_
+  · cases M.counterfactual t true u o <;> simp [counterfactual_outcome_and_treatment_iff_factual]
+  · cases M.counterfactual t false u o <;> simp [counterfactual_outcome_and_treatment_iff_factual]
 
 /-- Definition 7 at the `FiniteSCM` level: PN is the conditional counterfactual probability
 `P(X_{t ← false} o = false | X t = true, X o = true)`, both sides with totalized division. -/
@@ -700,14 +553,9 @@ theorem pn_cfLaw : pn (M.cfLaw μ t o) =
     M.counterfactualProb μ (fun v => v t = true ∧ v o = true) t false (fun v => v o = false) := by
   simp only [pn, counterfactualProb, pxy_cfLaw, cfLaw, Finset.sum_filter]
   congr 1
-  apply Finset.sum_congr rfl
-  intro u _
-  have hiff : (M.counterfactual t true u o = true ∧ M.counterfactual t false u o = false ∧
-      M.solve u t = true) ↔
-      ((M.solve u t = true ∧ M.solve u o = true) ∧ M.counterfactual t false u o = false) := by
-    rw [← counterfactual_outcome_and_treatment_iff_factual M t o u true true, and_right_comm,
-      and_assoc]
-  exact poc_aux_if_congr _ _ _ hiff
+  refine Finset.sum_congr rfl fun u _ => if_congr ?_ rfl rfl
+  rw [← counterfactual_outcome_and_treatment_iff_factual M t o u true true, and_right_comm,
+    and_assoc]
 
 /-- Definition 8 at the `FiniteSCM` level: PS is the conditional counterfactual probability
 `P(X_{t ← true} o = true | X t = false, X o = false)`, both sides with totalized division. -/
@@ -715,14 +563,9 @@ theorem ps_cfLaw : ps (M.cfLaw μ t o) =
     M.counterfactualProb μ (fun v => v t = false ∧ v o = false) t true (fun v => v o = true) := by
   simp only [ps, counterfactualProb, pxy_cfLaw, cfLaw, Finset.sum_filter]
   congr 1
-  apply Finset.sum_congr rfl
-  intro u _
-  have hiff : (M.counterfactual t true u o = true ∧ M.counterfactual t false u o = false ∧
-      M.solve u t = false) ↔
-      ((M.solve u t = false ∧ M.solve u o = false) ∧ M.counterfactual t true u o = true) := by
-    rw [← counterfactual_outcome_and_treatment_iff_factual M t o u false false]
-    exact and_comm
-  exact poc_aux_if_congr _ _ _ hiff
+  refine Finset.sum_congr rfl fun u _ => if_congr ?_ rfl rfl
+  rw [← counterfactual_outcome_and_treatment_iff_factual M t o u false false]
+  exact and_comm
 
 /-- A finite SCM that is monotone in every unit induces a monotone law: eq. (37) implies
 eq. (38). -/
@@ -777,33 +620,22 @@ theorem exists_binarySCM_cfLaw (p : CfLaw) (hp : IsCfLaw p) :
   · simp only [Fintype.sum_prod_type]
     exact hp.2
   · funext i j k
-    show (∑ u : Bool × Bool × Bool,
+    change (∑ u : Bool × Bool × Bool,
       if u.1 = i ∧ u.2.1 = j ∧ u.2.2 = k then p u.1 u.2.1 u.2.2 else 0) = p i j k
-    simp only [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool]
-    cases i <;> cases j <;> cases k <;> simp
+    simp only [← Prod.mk.injEq, Prod.mk.eta, Fintype.sum_ite_eq']
 
 private noncomputable def poc_aux_margX (p : CfLaw) (b : Bool) : ℝ :=
   ∑ i, ∑ j, p i j b
 
 private theorem poc_aux_margX_nonneg (p : CfLaw) (hp : IsCfLaw p) (b : Bool) :
     0 ≤ poc_aux_margX p b := by
-  unfold poc_aux_margX
-  apply Fintype.sum_nonneg
-  intro i
-  apply Fintype.sum_nonneg
-  intro j
-  exact hp.1 i j b
+  exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => hp.1 i j b
 
 private theorem poc_aux_margX_sum (p : CfLaw) (hp : IsCfLaw p) :
     ∑ b, poc_aux_margX p b = 1 := by
   unfold poc_aux_margX
-  have h := hp.2
-  rw [Finset.sum_comm]
-  rw [← h]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Finset.sum_comm]
+  rw [Finset.sum_comm, ← hp.2]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
 
 private noncomputable def poc_aux_cond (p : CfLaw) (b : Bool) (a : Bool × Bool) : ℝ :=
   if poc_aux_margX p b = 0 then (if a = (false, false) then 1 else 0)
@@ -812,24 +644,15 @@ private noncomputable def poc_aux_cond (p : CfLaw) (b : Bool) (a : Bool × Bool)
 private theorem poc_aux_cond_nonneg (p : CfLaw) (hp : IsCfLaw p) (b : Bool) (a : Bool × Bool) :
     0 ≤ poc_aux_cond p b a := by
   unfold poc_aux_cond
-  by_cases h : poc_aux_margX p b = 0
-  · simp [h]
-    by_cases ha : a = (false, false) <;> simp [ha]
-  · simp [h]
-    apply div_nonneg (hp.1 a.1 a.2 b)
-    exact poc_aux_margX_nonneg p hp b
+  split_ifs
+  exacts [zero_le_one, le_rfl, div_nonneg (hp.1 a.1 a.2 b) (poc_aux_margX_nonneg p hp b)]
 
-private theorem poc_aux_cond_sum (p : CfLaw) (hp : IsCfLaw p) (b : Bool) :
+private theorem poc_aux_cond_sum (p : CfLaw) (b : Bool) :
     ∑ a, poc_aux_cond p b a = 1 := by
   unfold poc_aux_cond
   by_cases h : poc_aux_margX p b = 0
   · simp [h]
-  · simp [h]
-    rw [← Finset.sum_div]
-    have hsum : (∑ a : Bool × Bool, p a.1 a.2 b) = poc_aux_margX p b := by
-      unfold poc_aux_margX
-      rw [Fintype.sum_prod_type]
-    rw [hsum]
+  · simp only [h, ite_false, ← Finset.sum_div, Fintype.sum_prod_type]
     exact div_self h
 
 private def poc_aux_U : Fin 3 → Type
@@ -862,7 +685,7 @@ private noncomputable def poc_aux_mu (p : CfLaw) (hp : IsCfLaw p) :
   | ⟨0, _⟩ => StdSimplex.ofWeights (poc_aux_margX p)
       (poc_aux_margX_nonneg p hp) (poc_aux_margX_sum p hp)
   | ⟨1, _⟩ => StdSimplex.ofWeights (fun _ : Unit => (1 : ℝ))
-      (fun _ => zero_le_one) (by show ∑ _ : Unit, (1 : ℝ) = 1; simp)
+      (fun _ => zero_le_one) (by change ∑ _ : Unit, (1 : ℝ) = 1; simp)
   | ⟨2, _⟩ => StdSimplex.ofWeights
       (fun a : (Bool × Bool) × (Bool × Bool) =>
         poc_aux_cond p true a.1 * poc_aux_cond p false a.2)
@@ -870,133 +693,35 @@ private noncomputable def poc_aux_mu (p : CfLaw) (hp : IsCfLaw p) :
         (poc_aux_cond_nonneg p hp true a.1)
         (poc_aux_cond_nonneg p hp false a.2))
       (by
-        show ∑ a : (Bool × Bool) × (Bool × Bool),
+        change ∑ a : (Bool × Bool) × (Bool × Bool),
           poc_aux_cond p true a.1 * poc_aux_cond p false a.2 = 1
         rw [Fintype.sum_prod_type]
-        have hF := poc_aux_cond_sum p hp false
-        have hT := poc_aux_cond_sum p hp true
-        simp only [← Finset.mul_sum, hF, mul_one]
-        exact hT)
+        simp only [← Finset.mul_sum, poc_aux_cond_sum, mul_one])
   | ⟨n + 3, h⟩ => False.elim (by omega)
-
-private theorem poc_aux_solve_t (u : (k : Fin 3) → poc_aux_U k) :
-    poc_aux_M.solve u 1 = u 0 := by
-  rfl
-
-private def poc_aux_test0 (u : (k : Fin 3) → poc_aux_U k) : Bool :=
-  u ⟨0, by decide⟩
-
-private def poc_aux_test2 (u : (k : Fin 3) → poc_aux_U k) : (Bool × Bool) × (Bool × Bool) :=
-  u ⟨2, by decide⟩
-
-private theorem poc_aux_cf_true (u : (k : Fin 3) → poc_aux_U k) :
-    poc_aux_M.counterfactual 1 true u 2 =
-      ((if poc_aux_test0 u then (poc_aux_test2 u).1 else (poc_aux_test2 u).2)).1 := by
-  rfl
-
-private theorem poc_aux_cf_false (u : (k : Fin 3) → poc_aux_U k) :
-    poc_aux_M.counterfactual 1 false u 2 =
-      ((if poc_aux_test0 u then (poc_aux_test2 u).1 else (poc_aux_test2 u).2)).2 := by
-  rfl
-
-private theorem poc_aux_w0 (p : CfLaw) (hp : IsCfLaw p) (b : Bool) :
-    ((poc_aux_mu p hp) ⟨0, by decide⟩).weights b = poc_aux_margX p b :=
-  rfl
-
-private theorem poc_aux_w1 (p : CfLaw) (hp : IsCfLaw p) (x : Unit) :
-    ((poc_aux_mu p hp) ⟨1, by decide⟩).weights x = 1 :=
-  rfl
-
-private theorem poc_aux_w2 (p : CfLaw) (hp : IsCfLaw p)
-    (a : (Bool × Bool) × (Bool × Bool)) :
-    ((poc_aux_mu p hp) ⟨2, by decide⟩).weights a =
-      poc_aux_cond p true a.1 * poc_aux_cond p false a.2 :=
-  rfl
-
-private theorem poc_aux_fin0_eq : (0 : Fin 3) = ⟨0, by decide⟩ := by rfl
-
-private theorem poc_aux_fin1_eq : (1 : Fin 3) = ⟨1, by decide⟩ := by rfl
-
-private theorem poc_aux_fin2_eq : (2 : Fin 3) = ⟨2, by decide⟩ := by rfl
-
-private theorem poc_aux_solve_t0 (u : (k : Fin 3) → poc_aux_U k) :
-    poc_aux_M.solve u 1 = poc_aux_test0 u := by
-  rfl
-
-private theorem poc_aux_w0u (p : CfLaw) (hp : IsCfLaw p)
-    (u : (k : Fin 3) → poc_aux_U k) :
-    ((poc_aux_mu p hp) ⟨0, by decide⟩).weights (u ⟨0, by decide⟩) =
-      poc_aux_margX p (poc_aux_test0 u) :=
-  poc_aux_w0 p hp (poc_aux_test0 u)
-
-private theorem poc_aux_w1u (p : CfLaw) (hp : IsCfLaw p)
-    (u : (k : Fin 3) → poc_aux_U k) :
-    ((poc_aux_mu p hp) ⟨1, by decide⟩).weights (u ⟨1, by decide⟩) = 1 :=
-  poc_aux_w1 p hp ()
-
-private theorem poc_aux_w2u (p : CfLaw) (hp : IsCfLaw p)
-    (u : (k : Fin 3) → poc_aux_U k) :
-    ((poc_aux_mu p hp) ⟨2, by decide⟩).weights (u ⟨2, by decide⟩) =
-      poc_aux_cond p true (poc_aux_test2 u).1 *
-        poc_aux_cond p false (poc_aux_test2 u).2 :=
-  poc_aux_w2 p hp (poc_aux_test2 u)
 
 private theorem poc_aux_noiseWeight (p : CfLaw) (hp : IsCfLaw p)
     (u : (k : Fin 3) → poc_aux_U k) :
     FiniteSCM.noiseWeight (poc_aux_mu p hp) u =
-      poc_aux_margX p (poc_aux_test0 u) *
-        (poc_aux_cond p true (poc_aux_test2 u).1 *
-          poc_aux_cond p false (poc_aux_test2 u).2) := by
-  unfold FiniteSCM.noiseWeight
-  rw [Fin.prod_univ_three]
-  rw [poc_aux_fin0_eq, poc_aux_fin1_eq, poc_aux_fin2_eq]
-  rw [poc_aux_w0u, poc_aux_w1u, poc_aux_w2u]
-  ring
+      poc_aux_margX p (u 0) * (poc_aux_cond p true (u 2).1 * poc_aux_cond p false (u 2).2) := by
+  rw [FiniteSCM.noiseWeight, Fin.prod_univ_three]
+  exact congrArg (· * _) (mul_one (poc_aux_margX p (u 0)))
 
-private def poc_aux_toProd (u : (k : Fin 3) → poc_aux_U k) :
-    Bool × ((Bool × Bool) × (Bool × Bool)) :=
-  (poc_aux_test0 u, poc_aux_test2 u)
-
-private def poc_aux_ofProd (pa : Bool × ((Bool × Bool) × (Bool × Bool))) :
-    (k : Fin 3) → poc_aux_U k
-  | ⟨0, _⟩ => pa.1
-  | ⟨1, _⟩ => ()
-  | ⟨2, _⟩ => pa.2
-  | ⟨n + 3, h⟩ => False.elim (by omega)
-
-private theorem poc_aux_left_inv (u : (k : Fin 3) → poc_aux_U k) :
-    poc_aux_ofProd (poc_aux_toProd u) = u := by
-  funext k
-  match k with
-  | ⟨0, _⟩ => rfl
-  | ⟨1, _⟩ =>
-    show (() : poc_aux_U ⟨1, by decide⟩) = u ⟨1, by decide⟩
-    cases h : u ⟨1, by decide⟩
-    rfl
-  | ⟨2, _⟩ => rfl
-  | ⟨n + 3, h⟩ => exact False.elim (by omega)
-
-private theorem poc_aux_right_inv (pa : Bool × ((Bool × Bool) × (Bool × Bool))) :
-    poc_aux_toProd (poc_aux_ofProd pa) = pa := by
-  rfl
-
-private def poc_aux_equiv : ((k : Fin 3) → poc_aux_U k) ≃
-    (Bool × ((Bool × Bool) × (Bool × Bool))) where
-  toFun := poc_aux_toProd
-  invFun := poc_aux_ofProd
-  left_inv := poc_aux_left_inv
-  right_inv := poc_aux_right_inv
-
-private theorem poc_aux_w0U (p : CfLaw) (hp : IsCfLaw p)
-    (b : poc_aux_U ⟨0, by decide⟩) :
-    ((poc_aux_mu p hp) ⟨0, by decide⟩).weights b = poc_aux_margX p b :=
-  poc_aux_w0 p hp b
-
-private theorem poc_aux_w2U (p : CfLaw) (hp : IsCfLaw p)
-    (a : poc_aux_U ⟨2, by decide⟩) :
-    ((poc_aux_mu p hp) ⟨2, by decide⟩).weights a =
-      poc_aux_cond p true a.1 * poc_aux_cond p false a.2 :=
-  poc_aux_w2 p hp a
+private def poc_aux_equiv : (Bool × ((Bool × Bool) × (Bool × Bool))) ≃
+    ((k : Fin 3) → poc_aux_U k) where
+  toFun pa
+    | ⟨0, _⟩ => pa.1
+    | ⟨1, _⟩ => ()
+    | ⟨2, _⟩ => pa.2
+    | ⟨n + 3, h⟩ => False.elim (by omega)
+  invFun u := (u 0, u 2)
+  left_inv _ := rfl
+  right_inv u := by
+    funext k
+    match k with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+    | ⟨2, _⟩ => rfl
+    | ⟨n + 3, h⟩ => exact False.elim (by omega)
 
 private theorem poc_aux_outside_zero (p : CfLaw) (hp : IsCfLaw p)
     (u : (k : Fin 3) → poc_aux_U k)
@@ -1005,24 +730,15 @@ private theorem poc_aux_outside_zero (p : CfLaw) (hp : IsCfLaw p)
     FiniteSCM.noiseWeight (poc_aux_mu p hp) u = 0 := by
   unfold FiniteSCM.noiseWeight
   rw [Fintype.mem_piFinset] at h
-  push Not at h
-  obtain ⟨k, hk⟩ := h
+  obtain ⟨k, hk⟩ := not_forall.1 h
   have hw : ((poc_aux_mu p hp) k).weights (u k) = 0 :=
     Finsupp.notMem_support_iff.mp hk
   exact Finset.prod_eq_zero (Finset.mem_univ k) hw
 
-private instance poc_aux_pi_fintype : Fintype ((k : Fin 3) → poc_aux_U k) :=
-  inferInstance
-
 private theorem poc_aux_zero_of_marg (p : CfLaw) (hp : IsCfLaw p) (i j k : Bool)
     (h : poc_aux_margX p k = 0) : p i j k = 0 := by
-  unfold poc_aux_margX at h
-  rw [Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool] at h
-  have h1 := hp.1 true true k
-  have h2 := hp.1 true false k
-  have h3 := hp.1 false true k
-  have h4 := hp.1 false false k
-  cases i <;> cases j <;> linarith
+  rw [poc_aux_margX, ← Fintype.sum_prod_type' (fun a b => p a b k)] at h
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun a _ => hp.1 a.1 a.2 k).mp h (i, j) (mem_univ _)
 
 private theorem poc_aux_marg_cond (p : CfLaw) (hp : IsCfLaw p) (i j k : Bool) :
     poc_aux_margX p k * poc_aux_cond p k (i, j) = p i j k := by
@@ -1032,109 +748,27 @@ private theorem poc_aux_marg_cond (p : CfLaw) (hp : IsCfLaw p) (i j k : Bool) :
   · simp only [h, ↓reduceIte]
     field_simp
 
-private theorem poc_aux_prod_eq (a : Bool × Bool) (i j : Bool) :
-    (a.1 = i ∧ a.2 = j) ↔ a = (i, j) := by
-  cases a; simp
-
 private theorem poc_aux_coord (p : CfLaw) (hp : IsCfLaw p) (i j k : Bool) :
     ((poc_aux_M.cfLaw (poc_aux_mu p hp) 1 2) i j k) = p i j k := by
-  unfold FiniteSCM.cfLaw
-  simp only [poc_aux_cf_true, poc_aux_cf_false, poc_aux_solve_t0,
-    poc_aux_noiseWeight]
-  rw [Finset.sum_filter]
-  have hsub : Fintype.piFinset
-      (fun j => ((poc_aux_mu p hp) j).weights.support) ⊆ Finset.univ :=
-    Finset.subset_univ _
-  have hext : (∑ x ∈ Fintype.piFinset
-      (fun j => ((poc_aux_mu p hp) j).weights.support),
-      (if (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).1 = i ∧
-        (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).2 = j ∧ poc_aux_test0 x = k then
-        poc_aux_margX p (poc_aux_test0 x) *
-          (poc_aux_cond p true (poc_aux_test2 x).1 *
-            poc_aux_cond p false (poc_aux_test2 x).2) else 0)) =
-      (∑ x ∈ Finset.univ,
-      (if (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).1 = i ∧
-        (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).2 = j ∧ poc_aux_test0 x = k then
-        poc_aux_margX p (poc_aux_test0 x) *
-          (poc_aux_cond p true (poc_aux_test2 x).1 *
-            poc_aux_cond p false (poc_aux_test2 x).2) else 0)) := by
-    apply Finset.sum_subset hsub
-    intro x _ hx
-    by_cases hP : (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).1 = i ∧
-        (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).2 = j ∧ poc_aux_test0 x = k
-    · rw [ite_eq_left hP]
-      have hz := poc_aux_outside_zero p hp x hx
-      simp only [poc_aux_noiseWeight] at hz
-      exact hz
-    · simp [hP]
-  rw [hext]
-  have hreindex : (∑ x ∈ Finset.univ,
-      (if (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).1 = i ∧
-        (if poc_aux_test0 x = true then (poc_aux_test2 x).1
-        else (poc_aux_test2 x).2).2 = j ∧ poc_aux_test0 x = k then
-        poc_aux_margX p (poc_aux_test0 x) *
-          (poc_aux_cond p true (poc_aux_test2 x).1 *
-            poc_aux_cond p false (poc_aux_test2 x).2) else 0)) =
-      (∑ pa ∈ (Finset.univ : Finset (Bool × ((Bool × Bool) × (Bool × Bool)))),
-      (if (if pa.1 = true then pa.2.1 else pa.2.2).1 = i ∧
-        (if pa.1 = true then pa.2.1 else pa.2.2).2 = j ∧ pa.1 = k then
-        poc_aux_margX p pa.1 *
-          (poc_aux_cond p true pa.2.1 *
-            poc_aux_cond p false pa.2.2) else 0)) :=
-    Equiv.sum_comp poc_aux_equiv (fun pa : Bool × ((Bool × Bool) × (Bool × Bool)) =>
-      (if (if pa.1 = true then pa.2.1 else pa.2.2).1 = i ∧
-        (if pa.1 = true then pa.2.1 else pa.2.2).2 = j ∧ pa.1 = k then
-        poc_aux_margX p pa.1 *
-          (poc_aux_cond p true pa.2.1 *
-            poc_aux_cond p false pa.2.2) else 0))
-  rw [hreindex, Fintype.sum_prod_type, Fintype.sum_bool]
-  cases k
-  · simp
-    simp only [poc_aux_prod_eq]
-    rw [Fintype.sum_prod_type]
-    dsimp
-    have hinner : ∀ x : Bool × Bool, (∑ y : Bool × Bool,
-        (if y = (i, j) then poc_aux_margX p false *
-          (poc_aux_cond p true x * poc_aux_cond p false y) else 0)) =
-        poc_aux_margX p false *
-          (poc_aux_cond p true x * poc_aux_cond p false (i, j)) :=
-      fun x => Fintype.sum_ite_eq' _ _
-    simp only [hinner]
-    have hfac : (∑ x : Bool × Bool, poc_aux_margX p false *
-        (poc_aux_cond p true x * poc_aux_cond p false (i, j))) =
-        poc_aux_margX p false * poc_aux_cond p false (i, j) *
-          (∑ x : Bool × Bool, poc_aux_cond p true x) := by
-      simp only [mul_assoc, mul_comm (poc_aux_cond p true _) _,
-        ← Finset.mul_sum]
-    rw [hfac, poc_aux_cond_sum p hp true, mul_one]
-    exact poc_aux_marg_cond p hp i j false
-  · simp
-    simp only [poc_aux_prod_eq]
-    rw [Fintype.sum_prod_type]
-    dsimp
-    rw [Finset.sum_comm]
-    have hinnerT : ∀ y : Bool × Bool, (∑ x : Bool × Bool,
-        (if x = (i, j) then poc_aux_margX p true *
-          (poc_aux_cond p true x * poc_aux_cond p false y) else 0)) =
-        poc_aux_margX p true *
-          (poc_aux_cond p true (i, j) * poc_aux_cond p false y) :=
-      fun y => Fintype.sum_ite_eq' _ _
-    simp only [hinnerT]
-    have hfacT : (∑ y : Bool × Bool, poc_aux_margX p true *
-        (poc_aux_cond p true (i, j) * poc_aux_cond p false y)) =
-        poc_aux_margX p true * poc_aux_cond p true (i, j) *
-          (∑ y : Bool × Bool, poc_aux_cond p false y) := by
-      simp only [mul_assoc, mul_comm (poc_aux_cond p false _) _,
-        ← Finset.mul_sum]
-    rw [hfacT, poc_aux_cond_sum p hp false, mul_one]
-    exact poc_aux_marg_cond p hp i j true
+  -- Extend by zero off the support, then index the noise by the treatment and two response pairs.
+  rw [FiniteSCM.cfLaw, Finset.sum_filter, Finset.sum_subset (Finset.subset_univ _)
+    fun u _ hu => by rw [poc_aux_outside_zero p hp u hu, ite_self],
+    ← Equiv.sum_comp poc_aux_equiv]
+  simp only [poc_aux_noiseWeight]
+  change (∑ pa : Bool × ((Bool × Bool) × (Bool × Bool)),
+    let pair := if pa.1 then pa.2.1 else pa.2.2
+    if pair.1 = i ∧ pair.2 = j ∧ pa.1 = k then
+      poc_aux_margX p pa.1 * (poc_aux_cond p true pa.2.1 * poc_aux_cond p false pa.2.2)
+    else 0) = p i j k
+  -- The selected pair must equal (i, j); summing out the other pair gives a factor of one.
+  rw [← poc_aux_marg_cond p hp i j k, Fintype.sum_prod_type, Fintype.sum_bool]
+  cases k <;>
+    simp only [Bool.false_eq_true, ite_false, ite_true, reduceCtorEq, and_false, and_true,
+      Finset.sum_const_zero, zero_add, add_zero, ← Prod.mk.injEq _ _ i j, Prod.mk.eta]
+  · rw [Fintype.sum_prod_type]
+    simp [mul_left_comm _ (poc_aux_cond p true _), ← Finset.sum_mul, poc_aux_cond_sum]
+  · rw [Fintype.sum_prod_type_right]
+    simp [← Finset.mul_sum, poc_aux_cond_sum]
 
 /-- Every Tian-Pearl law is the law of a Boolean finite SCM on the confounded triangle
 `L → X`, `L → Y`, `X → Y` (nodes `0, 1, 2`, `L` latent). -/

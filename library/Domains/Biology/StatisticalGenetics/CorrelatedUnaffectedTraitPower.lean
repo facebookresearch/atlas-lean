@@ -11,7 +11,7 @@ public import MathlibExt.Probability.Distributions.SnedecorF
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
-import MathlibExt.Probability.Distributions.Gamma
+import MathlibExt.Probability.Distributions.GammaSum
 
 /-! # Power gain from a correlated unaffected trait in two-trait QTL tests
 
@@ -160,117 +160,6 @@ private theorem endpoint_div (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ : ℝ) (s : �
     rfl
   exact Filter.Tendsto.congr' heq.symm hmul
 
-private theorem sum_sq_map_eq_chiSquare_two :
-    ((gaussianReal 0 1).prod (gaussianReal 0 1)).map (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)
-      = chiSquareMeasure 2 := by
-  have h2 : ((2 : ℕ) : ℝ) / 2 = 1 := by norm_num
-  have hchi2 : chiSquareMeasure 2 = gammaMeasure 1 (1 / 2) := by
-    rw [chiSquareMeasure, h2]
-  rw [hchi2]
-  refine eq_gammaMeasure_of_mgf_eq (by norm_num) (by norm_num) ?_
-  funext t
-  by_cases ht : t < 1 / 2
-  · have hSmeas : AEMeasurable (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)
-        ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by fun_prop
-    have hexpS : AEStronglyMeasurable (fun s : ℝ => Real.exp (t * s))
-        (((gaussianReal 0 1).prod (gaussianReal 0 1)).map fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) :=
-      ((measurable_const_mul t).exp).aestronglyMeasurable
-    have hfactor : (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1))
-        = (Real.sqrt (1 - 2 * t))⁻¹ := by
-      have hmgf : (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1))
-          = mgf (fun x : ℝ => x ^ 2) (gaussianReal 0 1) t := by simp only [mgf]
-      rw [hmgf, mgf_sq_stdGaussian]
-    have h12t : (0 : ℝ) < 1 - 2 * t := by linarith
-    have hclose : (Real.sqrt (1 - 2 * t))⁻¹ * (Real.sqrt (1 - 2 * t))⁻¹
-        = ((1 / 2 : ℝ) / (1 / 2 - t)) ^ (1 : ℝ) := by
-      rw [Real.rpow_one]
-      have hsqrt : (Real.sqrt (1 - 2 * t)) ^ 2 = 1 - 2 * t :=
-        Real.sq_sqrt (le_of_lt h12t)
-      have hhalf : (0 : ℝ) < 1 / 2 - t := by linarith
-      calc (Real.sqrt (1 - 2 * t))⁻¹ * (Real.sqrt (1 - 2 * t))⁻¹
-          = ((Real.sqrt (1 - 2 * t)) ^ 2)⁻¹ := by rw [← mul_inv, sq]
-        _ = (1 - 2 * t)⁻¹ := by rw [hsqrt]
-        _ = (1 / 2) / (1 / 2 - t) := by
-            have e1 : (1 : ℝ) - 2 * t ≠ 0 := ne_of_gt h12t
-            have e2 : (1 / 2 : ℝ) - t ≠ 0 := ne_of_gt hhalf
-            field_simp
-    have hmgf_gamma : mgf id (gammaMeasure 1 (1 / 2)) t
-        = ((1 / 2 : ℝ) / (1 / 2 - t)) ^ (1 : ℝ) :=
-      mgf_gammaMeasure_of_lt (by norm_num) (by norm_num) ht
-    calc mgf id (((gaussianReal 0 1).prod (gaussianReal 0 1)).map
-            fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) t
-        = ∫ p : ℝ × ℝ, Real.exp (t * (p.1 ^ 2 + p.2 ^ 2))
-            ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) := by
-          simp only [mgf, id_eq]
-          rw [integral_map hSmeas hexpS]
-      _ = ∫ p : ℝ × ℝ, Real.exp (t * p.1 ^ 2) * Real.exp (t * p.2 ^ 2)
-            ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) := by
-          simp only [mul_add, Real.exp_add]
-      _ = (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1))
-            * (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1)) :=
-          integral_prod_mul (fun z : ℝ => Real.exp (t * z ^ 2))
-            (fun z : ℝ => Real.exp (t * z ^ 2))
-      _ = (Real.sqrt (1 - 2 * t))⁻¹ * (Real.sqrt (1 - 2 * t))⁻¹ := by rw [hfactor]
-      _ = ((1 / 2 : ℝ) / (1 / 2 - t)) ^ (1 : ℝ) := hclose
-      _ = mgf id (gammaMeasure 1 (1 / 2)) t := hmgf_gamma.symm
-  · have ht : (1 / 2 : ℝ) ≤ t := le_of_not_gt ht
-    have ht0 : (0 : ℝ) ≤ t := by linarith
-    have h1 : ((1 : ℕ) : ℝ) / 2 = 1 / 2 := by norm_num
-    have hchi1 : chiSquareMeasure 1 = gammaMeasure (1 / 2) (1 / 2) := by
-      rw [chiSquareMeasure, h1]
-    have hnot1 : ¬Integrable (fun x : ℝ => Real.exp (t * x)) (chiSquareMeasure 1) := by
-      rw [hchi1]
-      exact not_integrable_exp_mul_gammaMeasure (by norm_num) (by norm_num) ht
-    have hsq : AEMeasurable (fun x : ℝ => x ^ 2) (gaussianReal 0 1) := by fun_prop
-    have hexp1 : AEStronglyMeasurable (fun x : ℝ => Real.exp (t * x))
-        ((gaussianReal 0 1).map fun x : ℝ => x ^ 2) :=
-      ((measurable_const_mul t).exp).aestronglyMeasurable
-    have hnotsq : ¬Integrable (fun z : ℝ => Real.exp (t * z ^ 2)) (gaussianReal 0 1) := by
-      intro hcon
-      have hcon' : Integrable ((fun x : ℝ => Real.exp (t * x)) ∘ (fun x : ℝ => x ^ 2))
-          (gaussianReal 0 1) := hcon
-      have hmap := (integrable_map_measure hexp1 hsq).mpr hcon'
-      rw [gaussianReal_map_sq] at hmap
-      exact hnot1 hmap
-    have hν : ¬Integrable (fun s : ℝ => Real.exp (t * s))
-        (((gaussianReal 0 1).prod (gaussianReal 0 1)).map fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) := by
-      intro hcon
-      have hSmeas : AEMeasurable (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)
-          ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by fun_prop
-      have hexpS : AEStronglyMeasurable (fun s : ℝ => Real.exp (t * s))
-          (((gaussianReal 0 1).prod (gaussianReal 0 1)).map fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) :=
-        ((measurable_const_mul t).exp).aestronglyMeasurable
-      have hprodS : Integrable
-          ((fun s : ℝ => Real.exp (t * s)) ∘ (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2))
-          ((gaussianReal 0 1).prod (gaussianReal 0 1)) :=
-        (integrable_map_measure hexpS hSmeas).mp hcon
-      have hle : ∀ᵐ p : ℝ × ℝ ∂((gaussianReal 0 1).prod (gaussianReal 0 1)),
-          ‖Real.exp (t * p.1 ^ 2)‖ ≤
-            ((fun s : ℝ => Real.exp (t * s)) ∘ (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)) p := by
-        filter_upwards with p
-        change ‖Real.exp (t * p.1 ^ 2)‖ ≤ Real.exp (t * (p.1 ^ 2 + p.2 ^ 2))
-        rw [Real.norm_eq_abs, abs_of_nonneg (le_of_lt (Real.exp_pos _))]
-        apply Real.exp_le_exp.mpr
-        have hsq2 : (0 : ℝ) ≤ p.2 ^ 2 := sq_nonneg _
-        nlinarith [mul_nonneg ht0 hsq2]
-      have hmeasp : AEStronglyMeasurable (fun p : ℝ × ℝ => Real.exp (t * p.1 ^ 2))
-          ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by fun_prop
-      have h1 : Integrable (fun p : ℝ × ℝ => Real.exp (t * p.1 ^ 2))
-          ((gaussianReal 0 1).prod (gaussianReal 0 1)) := hprodS.mono' hmeasp hle
-      have hne : (gaussianReal 0 1) ≠ 0 := IsProbabilityMeasure.ne_zero _
-      have h1' : Integrable (fun z : ℝ => Real.exp (t * z ^ 2)) (gaussianReal 0 1) :=
-        Integrable.of_comp_fst h1 hne
-      exact hnotsq h1'
-    have hlhs : mgf id (((gaussianReal 0 1).prod (gaussianReal 0 1)).map
-        fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) t = 0 := by
-      simp only [mgf, id_eq]
-      exact integral_undef hν
-    have hrhs : mgf id (gammaMeasure 1 (1 / 2)) t = 0 := by
-      simp only [mgf, id_eq]
-      exact integral_undef
-        (not_integrable_exp_mul_gammaMeasure (by norm_num) (by norm_num) ht)
-    exact hlhs.trans hrhs.symm
-
 private theorem central_eq (d : ℕ) (hd : 0 < d) :
     (noncentralFMeasure d hd 0 : Measure ℝ) = snedecorFMeasure 2 d := by
   have _inst := isProbabilityMeasure_chiSquareMeasure hd
@@ -281,11 +170,16 @@ private theorem central_eq (d : ℕ) (hd : 0 < d) :
   have hSmeas : Measurable (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) := by fun_prop
   have hV₁ : HasLaw (fun x : (ℝ × ℝ) × ℝ => x.1.1 ^ 2 + x.1.2 ^ 2) (chiSquareMeasure 2)
       (((gaussianReal 0 1).prod (gaussianReal 0 1)).prod (chiSquareMeasure d)) := by
-    refine { map_eq := ?_ }
-    have hcomp : (fun x : (ℝ × ℝ) × ℝ => x.1.1 ^ 2 + x.1.2 ^ 2)
-        = (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) ∘ Prod.fst := rfl
-    rw [hcomp, ← Measure.map_map hSmeas measurable_fst, measurePreserving_fst.map_eq]
-    exact sum_sq_map_eq_chiSquare_two
+    have hm : Measurable (fun x : ℝ => x ^ 2) := by fun_prop
+    have hsq : HasLaw (fun x : ℝ => x ^ 2) (gammaMeasure (1 / 2) (1 / 2)) (gaussianReal 0 1) :=
+      ⟨hm.aemeasurable, by simpa [chiSquareMeasure] using gaussianReal_map_sq⟩
+    have hind := indepFun_prod (μ := gaussianReal 0 1) (ν := gaussianReal 0 1) hm hm
+    have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
+    have hsum := hind.hasLaw_add_gammaMeasure hhalf hhalf hhalf
+      (hsq.comp measurePreserving_fst.hasLaw) (hsq.comp measurePreserving_snd.hasLaw)
+    rw [show chiSquareMeasure 2 = gammaMeasure (1 / 2 + 1 / 2) (1 / 2) by
+      norm_num [chiSquareMeasure]]
+    exact hsum.comp measurePreserving_fst.hasLaw
   have hV₂ : HasLaw (fun x : (ℝ × ℝ) × ℝ => x.2) (chiSquareMeasure d)
       (((gaussianReal 0 1).prod (gaussianReal 0 1)).prod (chiSquareMeasure d)) := by
     refine { map_eq := ?_ }

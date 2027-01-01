@@ -32,7 +32,8 @@ INTEGERS 25 (2025), Article A107, Theorem 6.5.
 
 namespace MetaMathlibExt
 
-private theorem nondegenerate_p_ne_zero (L : LucasSequenceParams)
+/-- A nondegenerate Lucas pair $(P,Q)$ with $P^2-4Q>0$ has $P\ne 0$. -/
+public theorem nondegenerate_p_ne_zero (L : LucasSequenceParams)
     (hL : IsNondegenerateLucasPair L.p L.q) (hD : 0 < L.p ^ 2 - 4 * L.q) : L.p ≠ 0 := by
   intro hp
   have hq : (0 : ℝ) < -(L.q : ℝ) := by

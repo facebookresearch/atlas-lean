@@ -33,19 +33,12 @@ when repeated, so the same comparison applies to its periodic extension.
 
 namespace MetaMathlibExt
 
-private theorem sum_range_add_period {f : ℕ → ℕ} {m : ℕ} (hper : ∀ i, f (i + m) = f i)
-    (j : ℕ) :
-    (∑ i ∈ Finset.range (m + j), f i) =
-      (∑ i ∈ Finset.range m, f i) + ∑ i ∈ Finset.range j, f i := by
-  rw [Finset.sum_range_add]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by simpa only [Nat.add_comm m i] using hper i
-
 private theorem isLexMinimalExtensionOf_of_periodic {f : ℕ → ℕ} (hf : IsBinomidIndex f)
     {m : ℕ} (hm : 0 < m) (hper : ∀ i, f (i + m) = f i) : IsLexMinimalExtensionOf f m := by
   simpa only [Nat.zero_add] using
     isLexMinimalExtensionOf_of_sum_period (N := 0) hf hm (fun n _ => by
-      simpa only [Nat.add_comm] using sum_range_add_period hper n)
+      rw [Nat.add_comm n m, Finset.sum_range_add, Nat.add_comm]
+      simp only [Nat.add_comm m, hper])
 
 /-- **Periodic binomid indices are lex-minimal extensions.** If an infinite binomid index
 $e = (e_1, e_2, \dots)$ is periodic, that is, there is $p \ge 1$ with $e_{i+p} = e_i$ for all
@@ -77,7 +70,8 @@ public theorem isLexMinimalExtensionOf_periodic_of_monotoneOn {m : ℕ}
   have hadd (i j : ℕ) : s (i + j) = s i + ∑ x ∈ Finset.range j, f (i + x) :=
     Finset.sum_range_add f i j
   have hper (i : ℕ) : f (i + m) = f i := by simp [f]
-  have hperiod (j : ℕ) : s (m + j) = s m + s j := sum_range_add_period hper j
+  have hperiod (j : ℕ) : s (m + j) = s m + s j := by
+    simpa only [Nat.add_comm m, hper] using hadd m j
   have hmono (i j : ℕ) (hij : i ≤ j) (hj : j < m) : f i ≤ f j := by
     simpa only [f, Nat.mod_eq_of_lt (hij.trans_lt hj), Nat.mod_eq_of_lt hj] using
       he (show i ∈ Set.Iio m from hij.trans_lt hj) (show j ∈ Set.Iio m from hj) hij

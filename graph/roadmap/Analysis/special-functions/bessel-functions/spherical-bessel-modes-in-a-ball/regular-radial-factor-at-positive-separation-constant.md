@@ -1,6 +1,6 @@
 # Regular radial factor at positive separation constant
 
-Let $u=Tv$ be a classical product mode with $-\Delta v=\lambda v$ for some $\lambda>0$, and let $v(x)=P(r)Y(x/r)$ for $0<r<a$, where $Y$ is a nonzero spherical harmonic of degree $\ell$. The radial factor satisfies
+Let $u=Tv$ be a classical product mode with $-\Delta v=\lambda v$ for some $\lambda>0$, and let $v(x)=P(r)Y(x/r)$ for $0 < r < a$, where $Y$ is a nonzero spherical harmonic of degree $\ell$. The radial factor satisfies
 
 $$r^2P''+2rP'+\bigl(\lambda r^2-\ell(\ell+1)\bigr)P=0.$$
 
@@ -15,7 +15,7 @@ For a nonzero spatial mode regular at the center, $P(r)$ is a nonzero constant m
 
 ## Proof depends on
 
-- [Time and space factors of a ball wave](time-and-space-factors-of-a-ball-wave.md)
+- [Separation of the ball wave without nodal division](separation-of-the-ball-wave-without-nodal-division.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): rescale the independent variable by $s=r\sqrt\lambda$.
 
 ## Expansion

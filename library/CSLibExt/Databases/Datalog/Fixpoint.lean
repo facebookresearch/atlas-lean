@@ -434,22 +434,6 @@ the length of the head tuple of `R`. -/
 def Program.possibleIDB (P : Program) (A : List ℕ) : Finset Fact :=
   (P.flatMap fun R => (tuples A R.query.head.length).map fun t => (R.rel, t)).toFinset
 
-/-- Every entry of a section over lists whose entries are all in `A` is in `A`. -/
-private theorem mem_of_mem_sections (A : List ℕ) (t : List ℕ) (L : List (List ℕ))
-    (hL : ∀ B ∈ L, ∀ c ∈ B, c ∈ A) (ht : List.Forall₂ (· ∈ ·) t L) (c : ℕ) (hc : c ∈ t) :
-    c ∈ A := by
-  revert hL hc
-  induction ht with
-  | nil =>
-    intro hL hc
-    exact absurd hc List.not_mem_nil
-  | cons hmem _ ih =>
-    intro hL hc
-    rw [List.mem_cons] at hc
-    obtain rfl | hc' := hc
-    · exact hL _ (List.mem_cons.mpr (Or.inl rfl)) _ hmem
-    · exact ih (fun B hB c' hc' => hL B (List.mem_cons.mpr (Or.inr hB)) c' hc') hc'
-
 /-- Every entry of the tuple of a possible intensional fact is in `A`: a fact of
 `P.possibleIDB A` has its tuple drawn from `tuples A _`. -/
 theorem Program.tuple_mem_of_mem_possibleIDB (P : Program) (A : List ℕ) (f : Fact)
@@ -462,33 +446,9 @@ theorem Program.tuple_mem_of_mem_possibleIDB (P : Program) (A : List ℕ) (f : F
   subst hft
   intro c hc
   unfold tuples at ht
-  exact mem_of_mem_sections A t (List.replicate R.query.head.length A)
-    (fun B hB c' hc' => by
-      obtain rfl := List.eq_of_mem_replicate hB
-      exact hc')
-    (List.mem_sections.mp ht) c hc
-
-/-- A tuple of length `k` with every entry in `A` is a tuple over `A`. -/
-private theorem mem_tuples_of_forall_mem (A : List ℕ) (k : ℕ) (t : List ℕ)
-    (hlen : t.length = k) (hmem : ∀ c ∈ t, c ∈ A) : t ∈ tuples A k := by
-  unfold tuples
-  rw [List.mem_sections]
-  revert hlen hmem
-  induction t generalizing k with
-  | nil =>
-    intro hlen hmem
-    obtain rfl : k = 0 := by simpa using hlen.symm
-    rw [List.replicate_zero]
-    exact List.Forall₂.nil
-  | cons x xs ih =>
-    intro hlen hmem
-    have hk : k = xs.length + 1 := by
-      have hlen' : xs.length + 1 = k := by simpa using hlen
-      omega
-    subst hk
-    rw [List.replicate_succ]
-    refine List.Forall₂.cons (hmem x (List.mem_cons.mpr (Or.inl rfl))) ?_
-    exact ih _ rfl (fun c hc => hmem c (List.mem_cons.mpr (Or.inr hc)))
+  have h := List.mem_sections.mp ht
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
+  simpa using h.get hi (h.length_eq ▸ hi)
 
 /-- Every head term of a safe rule whose body holds in `I ∪ P.possibleIDB A` evaluates into
 `A`: constants occur in the rule, so `hA` applies; variables occur in some body atom by
@@ -531,13 +491,13 @@ theorem Program.conseq_union_possibleIDB_subset (P : Program) (hP : P.Safe) (I :
   unfold Program.possibleIDB
   rw [List.mem_toFinset, List.mem_flatMap]
   refine ⟨R, hR, List.mem_map.mpr ⟨_, ?_, rfl⟩⟩
-  apply mem_tuples_of_forall_mem
-  · exact List.length_map (Term.eval σ)
-  · intro c hc
-    rw [List.mem_map] at hc
-    obtain ⟨t, ht, hct⟩ := hc
-    rw [← hct]
-    exact eval_head_mem P hP I A hI hA R hR σ hb t ht
+  refine List.mem_sections.mpr (List.forall₂_iff_zip.mpr ⟨by simp, fun {c B} h => ?_⟩)
+  obtain ⟨hc, hB⟩ := List.of_mem_zip h
+  rw [List.eq_of_mem_replicate hB]
+  rw [List.mem_map] at hc
+  obtain ⟨t, ht, hct⟩ := hc
+  rw [← hct]
+  exact eval_head_mem P hP I A hI hA R hR σ hb t ht
 
 /-- **Derived facts are possible intensional facts.** Let `P` be a safe program, `I` a finite
 set of facts and `A` a list of domain elements containing every entry of every tuple of `I` and

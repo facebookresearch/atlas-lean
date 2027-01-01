@@ -4,12 +4,6 @@ In a finite two-player zero-sum extensive-form game with perfect recall, let bot
 
 For every $\varepsilon>0$ there is an integer $T_0\ge 1$ such that for each $T\ge T_0$ the realization-weighted average strategies over rounds $1,\ldots,T$ form an $\varepsilon$-Nash equilibrium: neither player can gain more than $\varepsilon$ in expected payoff by changing strategy alone.
 
-## Expansion
-
-- State the squared regret bound for unconditional regret matching: for a finite nonempty action set $A$ and round payoff ranges $\Delta_t$, the sum of squares of the positive average action regrets after $T\ge 1$ rounds is at most $|A|\sum_{t=1}^T\Delta_t^2/T^2$ (Lanctot, Theorem 2).
-- For a player $i$ with nonempty set of information sets $\mathcal I_i$, terminal payoff range $\Delta_i$ and action sets $A(I)$, state the bounds against any opponent sequence after $T\ge 1$ rounds of this rule: at most $\Delta_i\sqrt{|A(I)|/T}$ for immediate counterfactual regret at $I$ and at most $\Delta_i|\mathcal I_i|\sqrt{\max_{I\in\mathcal I_i}|A(I)|/T}$ for average overall regret (Zinkevich et al., Theorem 4; Lanctot, pp. 134-135).
-- State the self-play conclusion above for the average strategies, including a player with no decisions, whose overall regret is zero.
-
 ## Depends on
 
 - [Finite extensive-form game with information sets](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/finite-extensive-form-game-with-information-sets.md)
@@ -26,8 +20,9 @@ For every $\varepsilon>0$ there is an integer $T_0\ge 1$ such that for each $T\g
 
 ## Proof depends on
 
-- [Immediate counterfactual regrets bound overall regret](overall-regret-bound-by-immediate-regrets.md)
-- [Low overall regret gives an approximate Nash equilibrium in extensive-form games](average-regret-and-approximate-nash-equilibrium.md)
+- [Regret bounds for counterfactual regret matching](regret-bounds-for-counterfactual-regret-matching.md): bounds the overall regret of each player who has a decision to make.
+- [Immediate counterfactual regrets bound overall regret](overall-regret-bound-by-immediate-regrets.md): a player with no decision has zero overall regret.
+- [Low overall regret gives an approximate Nash equilibrium in extensive-form games](average-regret-and-approximate-nash-equilibrium.md): apply it once both overall regrets are at most $\varepsilon/2$.
 
 ## Sources
 

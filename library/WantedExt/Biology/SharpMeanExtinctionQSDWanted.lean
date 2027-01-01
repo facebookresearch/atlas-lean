@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
 public import MathlibExt.Probability.TotalVariationDistance
-public import WantedExt.Biology.KilledBirthDeathSpectrumWanted
+public import Domains.Biology.PopulationDynamics.KilledBirthDeathSpectrum
 
 @[expose] public section
 

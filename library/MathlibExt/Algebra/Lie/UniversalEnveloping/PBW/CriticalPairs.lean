@@ -164,8 +164,11 @@ theorem overlap_difference_eq_relationErrors (x y z : L) :
 
 /-- The linear tensor map given by fixed left and right factors.
 
-For `p,s ∈ T_R(L)`, this `R`-linear map sends `a` to `p*a*s`. -/
-def tensorContext (p s : T) : T →ₗ[R] T where
+For `p,s ∈ T_R(L)`, this `R`-linear map sends `a` to `p*a*s`. Only the module structure is
+used: `R` may be any commutative semiring and `L` any `R`-module. The case of an `R`-Lie
+algebra `L` over a commutative ring `R` is a special case. -/
+def tensorContext (R : Type u) [CommSemiring R] (L : Type v) [AddCommMonoid L] [Module R L]
+    (p s : TensorAlgebra R L) : TensorAlgebra R L →ₗ[R] TensorAlgebra R L where
   toFun a := p * a * s
   map_add' a b := by simp only [mul_add, add_mul]
   map_smul' r a := by simp only [mul_smul_comm, smul_mul_assoc, RingHom.id_apply]

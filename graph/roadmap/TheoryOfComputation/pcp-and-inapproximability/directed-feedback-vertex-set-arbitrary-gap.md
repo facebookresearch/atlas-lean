@@ -23,3 +23,4 @@ Prove that directed-cycle hitting agrees with deletion to acyclicity, including 
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/102.md)
 - O. Svensson, *Hardness of vertex deletion and project scheduling*, Theory of Computing 9 (2013), Article 24: abstract; read at <https://theoryofcomputing.org/articles/v009a024/>.
 - OpenAI, *Constant-factor hardness of directed feedback vertex set* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Constant-factor-hardness-of-directed-feedback-vertex-set-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

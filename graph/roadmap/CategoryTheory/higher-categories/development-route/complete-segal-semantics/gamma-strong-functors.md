@@ -32,7 +32,8 @@ For a cell of height $1\le d<n$, take $d-1$ successive hom objects at its parall
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Enriched monoidal functors and Day convolution](../../../enriched-categories/development-route/enriched-day-monoidal.md)
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
 - [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md)
 - [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
 

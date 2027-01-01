@@ -1,10 +1,12 @@
 # Continuously differentiable images of compact Jordan measurable sets
 
 Let $S$ be compact
-with boundary of Lebesgue measure zero in a finite-dimensional real coordinate space. If $U$ is
-open, $S\subseteq U$, and $g:U\to\mathbb R^n$ is continuously differentiable with the same
-domain and target dimension $n$, then $g(S)$ is bounded and its boundary has Lebesgue measure
-zero.
+with boundary of Lebesgue measure zero in a finite-dimensional real coordinate space. If $g$ is
+continuously differentiable on $S$ with the same domain and target dimension $n$, then $g(S)$ is
+bounded and its boundary has Lebesgue measure zero.
+
+The source's setting, with $g:U\to\mathbb R^n$ continuously differentiable on an open set
+$U\supseteq S$, is a special case: being $C^1$ on $S$ itself suffices.
 
 ## Sources
 

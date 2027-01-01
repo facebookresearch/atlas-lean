@@ -257,7 +257,9 @@ Source: [OpenAI Math, `properColoring_seven`](https://github.com/openai/math/blo
 
 Source: Classical upper bound by Isbell's hexagonal tiling (1950), as credited in
 Aubrey D.N.J. de Grey, *The chromatic number of the plane is at least 5*,
-Geombinatorics 28 (2018), no. 1, pp. 18–31, §1. -/
+Geombinatorics 28 (2018), no. 1, pp. 18–31, §1.
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it. -/
 public theorem exists_seven_coloring :
     ∃ c : EuclideanSpace ℝ (Fin 2) → Fin 7,
       ∀ x y : EuclideanSpace ℝ (Fin 2), dist x y = 1 → c x ≠ c y :=

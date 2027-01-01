@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminants
+public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminantsBasisCoordinates
 
 import Mathlib.LinearAlgebra.Determinant
 
@@ -24,13 +24,15 @@ Authors: Johannes Hölzl, Patrick Massot, Casper Putz, Anne Baanen
 /-!
 # Independence of actual acyclic torsion
 
-The literal kernel-basis/lift torsion is independent of the adapted bases
-in the original cochain degree order.
+For a bounded finite-projective cochain complex over a commutative ring, any two adapted bases
+give the same torsion vector in the original cochain degree order. Each adapted basis includes
+surjectivity onto the next cycles and ordered bases of the cycles and their lifts.
 
-Sources: Knudsen--Mumford, *The projectivity of the moduli space of stable
-curves I: preliminaries on 'det' and 'Div'*, Math. Scand. 39 (1976), 19--55,
-Chapter I, pp. 21 and 31--34 (the determinant construction). The Lean proof
-keeps its own fixed degree order.
+## References
+
+* [F. Knudsen and D. Mumford, *The projectivity of the moduli space of stable curves. I:
+  Preliminaries on “det” and “Div”* (ch. I, pp. 21, 31–34)][knudsenMumford1976det]
+  (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -65,22 +67,11 @@ private theorem wedge_basis_change (R M : Type*) [CommRing R]
   exact alternating_basis_change R M (ExteriorAlgebra R M) n b
     (ExteriorAlgebra.ιMulti R n) v
 
-private theorem exterior_basis_top (R M : Type*) [CommRing R]
-    [AddCommGroup M] [Module R M] (n : ℕ) (b : Module.Basis (Fin n) R M) :
-    b.ExteriorAlgebra Finset.univ = ExteriorAlgebra.ιMulti R n b := by
-  rw [ExteriorAlgebra.basis_apply_ofCard b (Finset.card_fin n)]
-  simp only [ExteriorAlgebra.ιMulti_family]
-  congr 1
-  funext i
-  change b ((Finset.univ.orderEmbOfFin (Finset.card_fin n)) i) = b i
-  exact congrArg b
-    (StrictMono.apply_eq (Finset.orderEmbOfFin Finset.univ (Finset.card_fin n)).strictMono)
-
 private theorem coordinate_wedge (R M : Type*) [CommRing R]
     [AddCommGroup M] [Module R M] (n : ℕ)
     (b : Module.Basis (Fin n) R M) (v : Fin n → M) :
     b.ExteriorAlgebra.coord Finset.univ (ExteriorAlgebra.ιMulti R n v) = b.det v := by
-  rw [wedge_basis_change R M n b v, ← exterior_basis_top R M n b]
+  rw [wedge_basis_change R M n b v, ← exteriorBasis_univ b]
   simp
 
 private theorem exterior_coordinate_of_degree_ne (R M : Type*) [CommRing R]
@@ -104,8 +95,8 @@ private theorem exterior_coordinate_basis_change (R M : Type*) [CommRing R]
   intro s
   by_cases hs : s = Finset.univ
   · subst s
-    rw [exterior_basis_top R M n c, coordinate_wedge R M n b c]
-    simp [← exterior_basis_top R M n c]
+    rw [exteriorBasis_univ c, coordinate_wedge R M n b c]
+    simp [← exteriorBasis_univ c]
   · have hsn : s.card ≠ n := by
       intro h
       apply hs

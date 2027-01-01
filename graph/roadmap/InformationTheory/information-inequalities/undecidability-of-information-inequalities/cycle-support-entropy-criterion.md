@@ -11,14 +11,6 @@ $$
 
 if and only if the supports of $X_1$ and $X_2$ have the same size, $(X_1,X_2)$ is uniform on its joint support, and every vertex of the bipartite graph has degree two. An extension leaves the given law of $(X_1,X_2)$ unchanged.
 
-## Depends on
-
-- [Shannon entropy](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. T. Li, "The undecidability of conditional affine information inequalities and conditional independence implication with a binary constraint", IEEE Transactions on Information Theory 68 (2022), 7685–7701, doi:10.1109/TIT.2022.3190800; arXiv:2104.05634v4, Section IV-A, the cycle predicate and its edge-coloring proof, p. 5.

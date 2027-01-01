@@ -11,3 +11,4 @@ Sahlqvist formulas of modal logic, built from positive and negative formulas and
 - [Sahlqvist formulas](is-sahlqvist.md)
 - [The B axiom is a Sahlqvist formula](is-sahlqvist-axiom-b.md)
 - [Sahlqvist correspondence](sahlqvist-correspondence.md)
+- [Sahlqvist's canonicity and completeness theorem](sahlqvist-completeness-theorem.md)

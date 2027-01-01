@@ -14,15 +14,6 @@ equivalences identify these groups as $m$ increases, and the resulting
 functors form a reduced cohomology theory with its suspension
 isomorphisms.
 
-## Proof sketch
-
-The suspension-loop adjunction and the adjoint structure equivalences
-give the same represented groups at adjacent levels. For a based CW
-inclusion $A\subseteq X$, the quotient $\Sigma^m(X/A)$ is the cofiber
-of the suspended inclusion. Based maps into $E_{m+q}$ give the exact
-sequence of homotopy classes by the cofiber sequence. Maps out of a
-wedge are specified independently on each summand.
-
 ## Depends on
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
@@ -35,10 +26,7 @@ wedge are specified independently on each summand.
 - [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), so the quotient represents the homotopy cofiber.
 - [The suspension-loop identification on based homotopy classes](suspension-loop-homotopy-classes.md)
 - [Exactness of the Puppe sequence on based homotopy classes](puppe-sequence-exactness.md)
-
-## Expansion
-
-- Prove that the identifications $[\Sigma^mX,E_{m+q}]_*\cong[\Sigma^{m+1}X,E_{m+q+1}]_*$ given by the adjoint structure maps commute with the maps induced by based maps of $X$ and with the maps of the Puppe sequence (not covered in Hatcher, 2002, §4.3, pp. 396–398).
+- [Naturality of spectrum cohomology under change of level](spectra-and-framed-bordism/spectrum-cohomology-naturality.md)
 
 ## Sources
 

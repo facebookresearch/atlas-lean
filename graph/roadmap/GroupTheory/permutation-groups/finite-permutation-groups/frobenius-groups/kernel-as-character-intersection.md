@@ -30,11 +30,10 @@ Here $\operatorname{Irr}(H)$ denotes the irreducible complex characters of $H$, 
 - [Normal subgroups disjoint from a Frobenius complement](normal-subgroups-disjoint-from-complement.md)
 - [The kernel of a homomorphism from a group is a normal subgroup](../../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [Column orthogonality at the identity](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/regular-character-vanishes.md)
-
-## Expansion
-
-Attach the character-kernel criterion and separation of points by irreducible characters used on p. 27.
+- [The character-kernel criterion](../../../characters-of-finite-groups/irreducible-characters-and-class-functions/character-kernel-criterion.md)
+- [The intersection of irreducible character kernels](../../../characters-of-finite-groups/irreducible-characters-and-class-functions/intersection-of-irreducible-character-kernels.md)
 
 ## Sources
 
 - P. Perumal, [*On the Theory of the Frobenius Groups*](https://hdl.handle.net/10413/8853), MSc thesis, University of KwaZulu-Natal, 2012, §2.2, proof of Theorem 2.2.5, especially the intersection and its identification on p. 27; the characters are constructed on pp. 25–27. For the kernel convention see Definition 1.3.13, p. 12; for the intersection of all irreducible character kernels see Corollary 1.3.23, p. 18.
+- P. Perumal, [*On the Theory of the Frobenius Groups*](https://researchspace.ukzn.ac.za/items/4f38eca5-8b0e-49cd-a269-0deeab7ac215), MSc thesis, University of KwaZulu-Natal, 2012, §2.2, proof of Theorem 2.2.5, p. 27 (Perumal writes $N$ for the Frobenius kernel and $K$ for the intersection), with Definition 1.3.13, p. 12, and Corollary 1.3.23, p. 18.

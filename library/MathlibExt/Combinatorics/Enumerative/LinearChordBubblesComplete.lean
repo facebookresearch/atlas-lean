@@ -1110,11 +1110,6 @@ private theorem idx_eq_zero_iff (a b c : ℕ) : idx a b c = 0 ↔ a = 0 ∧ b = 
     · simpa [idx_apply_two] using congrArg (fun f : Fin 3 →₀ ℕ => f 2) h
   · rintro ⟨rfl, rfl, rfl⟩; simp [idx]
 
-private theorem isUnit_of_constantCoeff_eq_one (f : Q3)
-    (hf : MvPowerSeries.constantCoeff f = 1) : IsUnit f := by
-  rw [MvPowerSeries.isUnit_iff_constantCoeff, hf]
-  exact isUnit_one
-
 private theorem inv_mul_cancel_of_constantCoeff_one (f : Q3)
     (hf : MvPowerSeries.constantCoeff f = 1) : f⁻¹ * f = 1 :=
   MvPowerSeries.inv_mul_cancel f (by rw [hf]; exact one_ne_zero)
@@ -1388,70 +1383,52 @@ private theorem coeff_Q (e : Fin 3 →₀ ℕ) :
         exact ⟨hpos, hc.1, by omega, ⟨e 1 - d, by omega⟩⟩
       · rfl
 
-private theorem coeff_inv_one_sub_sy (e : Fin 3 →₀ ℕ) :
-    let s : Q3 := MvPowerSeries.X 0
-    let y : Q3 := MvPowerSeries.X 2
-    MvPowerSeries.coeff e ((1 - s * y)⁻¹) = if e 1 = 0 ∧ e 0 = e 2 then 1 else 0 := by
-  intro s y
-  have hu0 : MvPowerSeries.constantCoeff (s * y) = 0 := by simp [s, y]
-  have hsub : PowerSeries.HasSubst (s * y) := PowerSeries.HasSubst.of_constantCoeff_zero hu0
-  rw [inv_one_sub_eq_subst (s * y) hu0, PowerSeries.coeff_subst hsub]
-  have hpow : ∀ d : ℕ, MvPowerSeries.coeff e ((s * y) ^ d) = if e = idx d 0 d then 1 else 0 := by
+/-- For a valid substitution `hu : PowerSeries.HasSubst u`, the coefficient at `e` of
+`h * f(u)` is the sum of the coefficients of `h * u ^ d` weighted by those of `f`. -/
+private theorem coeff_mul_subst {u : Q3} (hu : PowerSeries.HasSubst u) (h : Q3)
+    (f : PowerSeries ℚ) (e : Fin 3 →₀ ℕ) :
+    MvPowerSeries.coeff e (h * PowerSeries.subst u f) =
+      ∑ᶠ d : ℕ, PowerSeries.coeff d f * MvPowerSeries.coeff e (h * u ^ d) := by
+  rw [MvPowerSeries.coeff_mul]
+  simp_rw [PowerSeries.coeff_subst hu, mul_finsum]
+  rw [sum_finsum_comm]
+  · apply finsum_congr
     intro d
-    have : (s * y) ^ d = s ^ d * (MvPowerSeries.X 1 : Q3) ^ 0 * y ^ d := by
-      rw [mul_pow, pow_zero, mul_one]
-    rw [this, coeff_X_pow_mul]
-  simp_rw [PowerSeries.coeff_mk, one_smul, hpow]
-  by_cases hc : e 1 = 0 ∧ e 0 = e 2
-  · rw [ite_eq_left hc, finsum_eq_single _ (e 0)]
-    · have heq : e = idx (e 0) 0 (e 0) := by
-        ext i; fin_cases i <;> simp [idx, hc.1, hc.2]
-      rw [ite_eq_left heq]
-    · intro d hd
-      have hne : e ≠ idx d 0 d := fun h => hd (by
-        have := congrArg (fun f => f 0) h; rw [idx_apply_zero] at this; omega)
-      rw [ite_eq_right hne]
-  · rw [ite_eq_right hc]
-    apply finsum_eq_zero_of_forall_eq_zero
-    intro d
-    have hne : e ≠ idx d 0 d := fun h => hc ⟨by
-      simpa [idx_apply_one] using congrArg (fun f => f 1) h, by
-      have h0 := congrArg (fun f => f 0) h; have h2 := congrArg (fun f => f 2) h
-      simp only [idx_apply_zero, idx_apply_two] at h0 h2; omega⟩
-    rw [ite_eq_right hne]
+    rw [MvPowerSeries.coeff_mul, mul_sum]
+    apply sum_congr rfl
+    intro x _
+    rw [smul_eq_mul, mul_left_comm]
+  · intro x _
+    apply Set.Finite.subset (PowerSeries.coeff_subst_finite hu f x.2)
+    intro d hd
+    exact right_ne_zero_of_mul hd
 
-private theorem coeff_inv_one_sub_sy_sq (e : Fin 3 →₀ ℕ) :
-    let s : Q3 := MvPowerSeries.X 0
-    let y : Q3 := MvPowerSeries.X 2
-    MvPowerSeries.coeff e (((1 - s * y) ^ 2)⁻¹) =
-      if e 1 = 0 ∧ e 0 = e 2 then ((e 0 + 1 : ℕ) : ℚ) else 0 := by
-  intro s y
-  have hu0 : MvPowerSeries.constantCoeff (s * y) = 0 := by simp [s, y]
-  have hsub : PowerSeries.HasSubst (s * y) := PowerSeries.HasSubst.of_constantCoeff_zero hu0
-  rw [inv_one_sub_sq_eq_subst (s * y) hu0, PowerSeries.coeff_subst hsub]
-  have hpow : ∀ d : ℕ, MvPowerSeries.coeff e ((s * y) ^ d) = if e = idx d 0 d then 1 else 0 := by
-    intro d
-    have : (s * y) ^ d = s ^ d * (MvPowerSeries.X 1 : Q3) ^ 0 * y ^ d := by
-      rw [mul_pow, pow_zero, mul_one]
-    rw [this, coeff_X_pow_mul]
-  simp_rw [PowerSeries.coeff_mk, smul_eq_mul, hpow]
-  by_cases hc : e 1 = 0 ∧ e 0 = e 2
-  · rw [ite_eq_left hc, finsum_eq_single _ (e 0)]
-    · have heq : e = idx (e 0) 0 (e 0) := by
-        ext i; fin_cases i <;> simp [idx, hc.1, hc.2]
-      rw [ite_eq_left heq, mul_one]
-    · intro d hd
-      have hne : e ≠ idx d 0 d := fun h => hd (by
-        have := congrArg (fun f => f 0) h; rw [idx_apply_zero] at this; omega)
-      rw [ite_eq_right hne, mul_zero]
-  · rw [ite_eq_right hc]
-    apply finsum_eq_zero_of_forall_eq_zero
-    intro d
-    have hne : e ≠ idx d 0 d := fun h => hc ⟨by
-      simpa [idx_apply_one] using congrArg (fun f => f 1) h, by
-      have h0 := congrArg (fun f => f 0) h; have h2 := congrArg (fun f => f 2) h
-      simp only [idx_apply_zero, idx_apply_two] at h0 h2; omega⟩
-    rw [ite_eq_right hne, mul_zero]
+/-- For any `r`, `weight` and `g`, multiplying `g` by the series with coefficients `weight`
+in `X 0 * X 2 ^ r` gives at `(a,p,m)` the sum of `weight d` times the coefficient of `g`
+at `(a-d,p,m-r*d)` over `d ≤ a` with `r*d ≤ m`. -/
+private theorem coeff_weighted_shift_mul (r : ℕ) (weight : ℕ → ℚ) (g : Q3) (a p m : ℕ) :
+    MvPowerSeries.coeff (idx a p m)
+        (PowerSeries.subst ((MvPowerSeries.X 0 : Q3) * MvPowerSeries.X 2 ^ r)
+          (PowerSeries.mk weight) * g) =
+      ∑ᶠ d : ℕ, weight d * (if d ≤ a ∧ r * d ≤ m then
+        MvPowerSeries.coeff (idx (a - d) p (m - r * d)) g else 0) := by
+  rw [mul_comm _ g, coeff_mul_subst (PowerSeries.HasSubst.X 0).mul_left]
+  apply finsum_congr
+  intro d
+  have hpow : ((MvPowerSeries.X 0 : Q3) * MvPowerSeries.X 2 ^ r) ^ d =
+      MvPowerSeries.monomial (idx d 0 (r * d)) (1 : ℚ) := by
+    rw [mul_pow, ← pow_mul]
+    ext e
+    simpa only [pow_zero, mul_one, MvPowerSeries.coeff_monomial] using coeff_X_pow_mul d 0 (r * d) e
+  have hle : idx d 0 (r * d) ≤ idx a p m ↔ d ≤ a ∧ r * d ≤ m := by
+    constructor
+    · intro h
+      exact ⟨by simpa only [idx_apply_zero] using h 0, by simpa only [idx_apply_two] using h 2⟩
+    · rintro ⟨ha, hm⟩ i
+      fin_cases i <;> simp [idx, ha, hm]
+  have hsub : idx a p m - idx d 0 (r * d) = idx (a - d) p (m - r * d) := by
+    ext i; fin_cases i <;> simp [idx]
+  simp only [PowerSeries.coeff_mk, hpow, MvPowerSeries.coeff_mul_monomial, hle, hsub, mul_one]
 
 private theorem coeff_y_pow_mul (r : ℕ) (f : Q3) (e : Fin 3 →₀ ℕ) :
     MvPowerSeries.coeff e ((MvPowerSeries.X 2 : Q3) ^ r * f) =
@@ -1523,131 +1500,33 @@ private theorem coeff_G (a p m : ℕ) :
     simp only [Algebra.smul_def, map_ofNat]
     ring
   rw [hG, map_add, map_add, map_smul, smul_eq_mul, coeff_y_pow_mul 2, coeff_y_pow_mul 4]
-  -- Evaluate each of the 3 summands!
-  have hterm0 : MvPowerSeries.coeff (idx a p m) Q =
+  have hQ (a m : ℕ) : MvPowerSeries.coeff (idx a p m) Q =
       if 1 ≤ p ∧ m = p ∧ a ≤ p ∧ 2 ∣ (p - a) then
         (-1 : ℚ) ^ ((p - a) / 2) * (Nat.choose (p - (p - a) / 2) ((p - a) / 2) : ℚ)
       else 0 := by
     simpa [Q, idx_apply_zero, idx_apply_one, idx_apply_two] using coeff_Q (idx a p m)
-  have hterm1 : ∀ m' : ℕ, MvPowerSeries.coeff (idx a p m') ((1 - s * y)⁻¹ * Q) =
-      if 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a) then
-        (-1 : ℚ) ^ ((m' - a) / 2) * (Nat.choose (p - (m' - a) / 2) ((m' - a) / 2) : ℚ)
-      else 0 := by
-    intro m'
-    rw [MvPowerSeries.coeff_mul]
-    by_cases hc : 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a)
-    · rw [ite_eq_left hc]
-      let u1 := idx (m' - p) 0 (m' - p)
-      let u2 := idx (a - (m' - p)) p p
-      have hsum : u1 + u2 = idx a p m' := by
-        rw [idx_add]; congr 1 <;> omega
-      rw [sum_eq_single (u1, u2)]
-      · rw [coeff_inv_one_sub_sy, coeff_Q]
-        have h1 : u1 1 = 0 ∧ u1 0 = u1 2 := by
-          simp [u1, idx_apply_zero, idx_apply_one, idx_apply_two]
-        have h2 : 1 ≤ u2 1 ∧ u2 2 = u2 1 ∧ u2 0 ≤ u2 1 ∧ 2 ∣ (u2 1 - u2 0) := by
-          simp only [u2, idx_apply_zero, idx_apply_one, idx_apply_two]
-          refine ⟨hc.1, trivial, by omega, ?_⟩
-          have : p - (a - (m' - p)) = m' - a := by omega
-          rw [this]; exact hc.2.2.2.2
-        rw [ite_eq_left h1, ite_eq_left h2, one_mul]
-        simp only [u2, idx_apply_zero, idx_apply_one]
-        have : p - (a - (m' - p)) = m' - a := by omega
-        rw [this]
-      · intro x hx hne
-        have hmem := Finset.mem_antidiagonal.mp hx
-        rw [coeff_inv_one_sub_sy, coeff_Q]
-        split_ifs with h1 h2
-        · exfalso; apply hne
-          have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-          have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-          have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-          simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-          refine Prod.ext ?_ ?_
-          · rw [finsupp_eq_idx x.1]; dsimp [u1]; congr 1 <;> omega
-          · rw [finsupp_eq_idx x.2]; dsimp [u2]; congr 1 <;> omega
-        · ring
-        · ring
-        · ring
-      · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-    · rw [ite_eq_right hc]
-      apply sum_eq_zero
-      intro x hx
-      have hmem := Finset.mem_antidiagonal.mp hx
-      rw [coeff_inv_one_sub_sy, coeff_Q]
-      split_ifs with h1 h2
-      · exfalso; apply hc
-        have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-        have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-        simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-        refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-        have : m' - a = x.2 1 - x.2 0 := by omega
-        rw [this]; exact h2.2.2.2
-      · ring
-      · ring
-      · ring
-  have hterm2 : ∀ m' : ℕ, MvPowerSeries.coeff (idx a p m') (((1 - s * y) ^ 2)⁻¹ * Q) =
-      if 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a) then
-        ((m' - p + 1 : ℕ) : ℚ) * ((-1 : ℚ) ^ ((m' - a) / 2) *
-          (Nat.choose (p - (m' - a) / 2) ((m' - a) / 2) : ℚ))
-      else 0 := by
-    intro m'
-    rw [MvPowerSeries.coeff_mul]
-    by_cases hc : 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a)
-    · rw [ite_eq_left hc]
-      let u1 := idx (m' - p) 0 (m' - p)
-      let u2 := idx (a - (m' - p)) p p
-      have hsum : u1 + u2 = idx a p m' := by
-        rw [idx_add]; congr 1 <;> omega
-      rw [sum_eq_single (u1, u2)]
-      · rw [coeff_inv_one_sub_sy_sq, coeff_Q]
-        have h1 : u1 1 = 0 ∧ u1 0 = u1 2 := by
-          simp [u1, idx_apply_zero, idx_apply_one, idx_apply_two]
-        have h2 : 1 ≤ u2 1 ∧ u2 2 = u2 1 ∧ u2 0 ≤ u2 1 ∧ 2 ∣ (u2 1 - u2 0) := by
-          simp only [u2, idx_apply_zero, idx_apply_one, idx_apply_two]
-          refine ⟨hc.1, trivial, by omega, ?_⟩
-          have : p - (a - (m' - p)) = m' - a := by omega
-          rw [this]; exact hc.2.2.2.2
-        rw [ite_eq_left h1, ite_eq_left h2]
-        simp only [u1, u2, idx_apply_zero, idx_apply_one]
-        have : p - (a - (m' - p)) = m' - a := by omega
-        rw [this]
-      · intro x hx hne
-        have hmem := Finset.mem_antidiagonal.mp hx
-        rw [coeff_inv_one_sub_sy_sq, coeff_Q]
-        split_ifs with h1 h2
-        · exfalso; apply hne
-          have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-          have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-          have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-          simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-          refine Prod.ext ?_ ?_
-          · rw [finsupp_eq_idx x.1]; dsimp [u1]; congr 1 <;> omega
-          · rw [finsupp_eq_idx x.2]; dsimp [u2]; congr 1 <;> omega
-        · ring
-        · ring
-        · ring
-      · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-    · rw [ite_eq_right hc]
-      apply sum_eq_zero
-      intro x hx
-      have hmem := Finset.mem_antidiagonal.mp hx
-      rw [coeff_inv_one_sub_sy_sq, coeff_Q]
-      split_ifs with h1 h2
-      · exfalso; apply hc
-        have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-        have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-        simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-        refine ⟨by omega, by omega, by omega, by omega, ?_⟩
-        have : m' - a = x.2 1 - x.2 0 := by omega
-        rw [this]; exact h2.2.2.2
-      · ring
-      · ring
-      · ring
+  -- The two geometric factors have weights 1 and d + 1 on the same diagonal.
+  have hterm (weight : ℕ → ℚ) (m' : ℕ) :
+      MvPowerSeries.coeff (idx a p m') (PowerSeries.subst (s * y) (PowerSeries.mk weight) * Q) =
+        if 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a) then
+          weight (m' - p) * ((-1 : ℚ) ^ ((m' - a) / 2) *
+            (Nat.choose (p - (m' - a) / 2) ((m' - a) / 2) : ℚ))
+        else 0 := by
+    have h := coeff_weighted_shift_mul 1 weight Q a p m'
+    simp only [pow_one, one_mul, hQ] at h
+    -- The remaining y-degree in Q must be p.
+    rw [h, finsum_eq_single _ (m' - p)]
+    · by_cases hc : 1 ≤ p ∧ p ≤ m' ∧ m' - p ≤ a ∧ a ≤ m' ∧ 2 ∣ (m' - a)
+      · have heq : p - (a - (m' - p)) = m' - a := by omega
+        rw [ite_eq_left hc, ite_eq_left (by omega), ite_eq_left (by omega), heq]
+      · rw [ite_eq_right hc]
+        split_ifs <;> first | exact mul_zero _ | omega
+    · intro d hd
+      split_ifs <;> first | exact mul_zero _ | omega
+  have hsy : MvPowerSeries.constantCoeff (s * y) = 0 := by simp [s, y]
   simp only [idx_apply_zero, idx_apply_one, idx_apply_two]
-  rw [hterm0, hterm1 (m - 2), hterm2 (m - 4)]
+  rw [hQ, inv_one_sub_eq_subst _ hsy, inv_one_sub_sq_eq_subst _ hsy,
+    hterm _ (m - 2), hterm _ (m - 4), one_mul]
   by_cases hmain : 1 ≤ p ∧ p ≤ m ∧ a ≤ m ∧ 2 ∣ (m - a)
   · rw [ite_eq_left hmain]
     congr 1
@@ -1954,97 +1833,40 @@ private theorem coeff_mul_X0_pow {f : Q3} (hf : IndepT f) (k a p q : ℕ) :
       rw [hf x.1 hx10, zero_mul]
     · rw [MvPowerSeries.coeff_monomial, ite_eq_right hx2, mul_zero]
 
+/-- Suppose `hh : IndepT h`, `hz : IndepT z` and `hr : r ≠ 0`. With `t = X 0`, the coefficient
+at `(a,p,q)` of `h * f(z * t ^ r)` vanishes unless `r ∣ a`, in which case it equals the degree
+`a / r` coefficient of `f` times the coefficient of `h * z ^ (a / r)` at `(0,p,q)`. -/
+private theorem coeff_indepT_mul_subst_X0_pow {h z : Q3} (hh : IndepT h) (hz : IndepT z)
+    (f : PowerSeries ℚ) (r : ℕ) (hr : r ≠ 0) (a p q : ℕ) :
+    MvPowerSeries.coeff (idx a p q) (h * PowerSeries.subst (z * MvPowerSeries.X 0 ^ r) f) =
+      if r ∣ a then
+        PowerSeries.coeff (a / r) f * MvPowerSeries.coeff (idx 0 p q) (h * z ^ (a / r))
+      else 0 := by
+  have hu : PowerSeries.HasSubst (z * MvPowerSeries.X 0 ^ r) :=
+    PowerSeries.HasSubst.of_constantCoeff_zero (by simp [hr])
+  have hterm (d : ℕ) : MvPowerSeries.coeff (idx a p q) (h * (z * MvPowerSeries.X 0 ^ r) ^ d) =
+      if a = r * d then MvPowerSeries.coeff (idx 0 p q) (h * z ^ d) else 0 := by
+    rw [mul_pow, ← pow_mul, ← mul_assoc, coeff_mul_X0_pow (indepT_mul hh (indepT_pow hz d))]
+  rw [coeff_mul_subst hu]
+  simp_rw [hterm]
+  split_ifs with ha
+  · rw [finsum_eq_single _ (a / r)]
+    · rw [ite_eq_left (Nat.mul_div_cancel' ha).symm]
+    · intro d hd
+      rw [ite_eq_right, mul_zero]
+      exact fun h => hd (by rw [h, Nat.mul_div_cancel_left d hr.bot_lt])
+  · apply finsum_eq_zero_of_forall_eq_zero
+    intro d
+    rw [ite_eq_right (fun h => ha ⟨d, h⟩), mul_zero]
+
 /-- For `h, z` independent of `t = X 0` and `f : PowerSeries ℚ`,
 `coeff (idx a p q) (h * subst (z * t) f) = coeff a f * coeff (idx 0 p q) (h * z ^ a)`. -/
 private theorem coeff_indepT_mul_subst_mul_X0 {h z : Q3} (hh : IndepT h) (hz : IndepT z)
     (f : PowerSeries ℚ) (a p q : ℕ) :
     MvPowerSeries.coeff (idx a p q) (h * PowerSeries.subst (z * MvPowerSeries.X 0) f) =
       PowerSeries.coeff a f * MvPowerSeries.coeff (idx 0 p q) (h * z ^ a) := by
-  have hu0 : MvPowerSeries.constantCoeff (z * MvPowerSeries.X 0) = 0 := by simp
-  have hsub : PowerSeries.HasSubst (z * MvPowerSeries.X 0) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero hu0
-  have hsubst : ∀ e : Fin 3 →₀ ℕ,
-      MvPowerSeries.coeff e (PowerSeries.subst (z * MvPowerSeries.X 0) f) =
-      PowerSeries.coeff (e 0) f * MvPowerSeries.coeff (idx 0 (e 1) (e 2)) (z ^ (e 0)) := by
-    intro e
-    rw [PowerSeries.coeff_subst hsub]
-    simp_rw [smul_eq_mul, mul_pow]
-    rw [finsum_eq_single _ (e 0)]
-    · rw [show MvPowerSeries.coeff e (z ^ e 0 * (MvPowerSeries.X 0 : Q3) ^ e 0) =
-          MvPowerSeries.coeff (idx (e 0) (e 1) (e 2))
-            (z ^ e 0 * (MvPowerSeries.X 0 : Q3) ^ e 0) by rw [← finsupp_eq_idx e],
-        coeff_mul_X0_pow (indepT_pow hz (e 0)), ite_eq_left rfl]
-    · intro d hd
-      rw [show MvPowerSeries.coeff e (z ^ d * (MvPowerSeries.X 0 : Q3) ^ d) =
-          MvPowerSeries.coeff (idx (e 0) (e 1) (e 2))
-            (z ^ d * (MvPowerSeries.X 0 : Q3) ^ d) by rw [← finsupp_eq_idx e],
-        coeff_mul_X0_pow (indepT_pow hz d), ite_eq_right (Ne.symm hd), mul_zero]
-  rw [MvPowerSeries.coeff_mul, MvPowerSeries.coeff_mul, mul_sum]
-  -- Filter LHS to `x.1 0 = 0` (terms with `x.1 0 ≠ 0` vanish by `hh`).
-  have hfilt : ∑ x ∈ antidiagonal (idx a p q),
-        MvPowerSeries.coeff x.1 h *
-          MvPowerSeries.coeff x.2 (PowerSeries.subst (z * MvPowerSeries.X 0) f) =
-      ∑ x ∈ (antidiagonal (idx a p q)).filter (fun x => x.1 0 = 0),
-        MvPowerSeries.coeff x.1 h *
-          MvPowerSeries.coeff x.2 (PowerSeries.subst (z * MvPowerSeries.X 0) f) := by
-    rw [sum_filter]
-    apply sum_congr rfl
-    intro x _
-    split_ifs with h0
-    · rfl
-    · rw [hh x.1 h0, zero_mul]
-  rw [hfilt]
-  apply sum_nbij'
-    (fun x : (Fin 3 →₀ ℕ) × (Fin 3 →₀ ℕ) => (x.1, idx 0 (x.2 1) (x.2 2)))
-    (fun x : (Fin 3 →₀ ℕ) × (Fin 3 →₀ ℕ) => (x.1, idx a (x.2 1) (x.2 2)))
-  · intro x hx
-    obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-    rw [Finset.mem_antidiagonal] at hmem ⊢
-    have h1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-    have h2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-    simp only [Finsupp.add_apply, idx_apply_one, idx_apply_two] at h1 h2
-    ext i; fin_cases i
-    · simp [h10, idx_apply_zero]
-    · simp [idx_apply_one, h1]
-    · simp [idx_apply_two, h2]
-  · intro x hx
-    rw [Finset.mem_antidiagonal] at hx
-    have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hx
-    have h1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hx
-    have h2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hx
-    simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at h0 h1 h2
-    refine mem_filter.mpr ⟨Finset.mem_antidiagonal.mpr ?_, by dsimp; omega⟩
-    ext i; fin_cases i
-    · simp [idx_apply_zero]; omega
-    · simp [idx_apply_one, h1]
-    · simp [idx_apply_two, h2]
-  · intro x hx
-    obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-    rw [Finset.mem_antidiagonal] at hmem
-    have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-    simp only [Finsupp.add_apply, idx_apply_zero] at h0
-    refine Prod.ext rfl ?_
-    ext i; fin_cases i
-    · simp [idx]; omega
-    · simp [idx]
-    · simp [idx]
-  · intro x hx
-    rw [Finset.mem_antidiagonal] at hx
-    have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hx
-    simp only [Finsupp.add_apply, idx_apply_zero] at h0
-    refine Prod.ext rfl ?_
-    ext i; fin_cases i
-    · simp [idx]; omega
-    · simp [idx]
-    · simp [idx]
-  · intro x hx
-    obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-    rw [Finset.mem_antidiagonal] at hmem
-    have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-    simp only [Finsupp.add_apply, idx_apply_zero] at h0
-    have hx20 : x.2 0 = a := by omega
-    rw [hsubst x.2, hx20]
-    ring
+  simpa only [pow_one, one_dvd, ↓reduceIte, Nat.div_one] using
+    coeff_indepT_mul_subst_X0_pow hh hz f 1 one_ne_zero a p q
 
 /-- For `h, z` independent of `t = X 0`, evaluate `coeff (idx m p n)` of
 `h * exp ((1/2) * (t^2 * z))`. -/
@@ -2056,125 +1878,16 @@ private theorem coeff_indepT_mul_exp {h z : Q3} (hh : IndepT h) (hz : IndepT z) 
         (1 / (2 ^ (m / 2) * (m / 2).factorial : ℚ)) *
           MvPowerSeries.coeff (idx 0 p n) (h * z ^ (m / 2))
       else 0 := by
-  let u : Q3 := (2⁻¹ : ℚ) • ((MvPowerSeries.X 0 : Q3) ^ 2 * z)
-  have hu0 : MvPowerSeries.constantCoeff u = 0 := by simp [u]
-  have hsub : PowerSeries.HasSubst u := PowerSeries.HasSubst.of_constantCoeff_zero hu0
-  have hsubst : ∀ e : Fin 3 →₀ ℕ,
-      MvPowerSeries.coeff e (PowerSeries.subst u (PowerSeries.exp ℚ)) =
-      if 2 ∣ e 0 then
-        (1 / (2 ^ (e 0 / 2) * (e 0 / 2).factorial : ℚ)) *
-          MvPowerSeries.coeff (idx 0 (e 1) (e 2)) (z ^ (e 0 / 2))
-      else 0 := by
-    intro e
-    rw [PowerSeries.coeff_subst hsub]
-    have hterm : ∀ d : ℕ,
-        PowerSeries.coeff d (PowerSeries.exp ℚ) • MvPowerSeries.coeff e (u ^ d) =
-        if e 0 = 2 * d then
-          (1 / (2 ^ d * d.factorial : ℚ)) * MvPowerSeries.coeff (idx 0 (e 1) (e 2)) (z ^ d)
-        else 0 := by
-      intro d
-      rw [PowerSeries.coeff_exp, smul_eq_mul]
-      have hud : u ^ d = ((2⁻¹ : ℚ) ^ d) • (z ^ d * (MvPowerSeries.X 0 : Q3) ^ (2 * d)) := by
-        dsimp only [u]
-        rw [smul_pow, mul_pow, ← pow_mul, mul_comm (z ^ d)]
-      rw [hud, map_smul, smul_eq_mul,
-        show MvPowerSeries.coeff e (z ^ d * (MvPowerSeries.X 0 : Q3) ^ (2 * d)) =
-          MvPowerSeries.coeff (idx (e 0) (e 1) (e 2))
-            (z ^ d * (MvPowerSeries.X 0 : Q3) ^ (2 * d)) by rw [← finsupp_eq_idx e],
-        coeff_mul_X0_pow (indepT_pow hz d)]
-      split_ifs with h0
-      · simp only [Algebra.algebraMap_self, RingHom.id_apply]
-        have h2 : (2⁻¹ : ℚ) ^ d = (2 ^ d : ℚ)⁻¹ := inv_pow 2 d
-        rw [h2]; ring
-      · ring
-    simp_rw [hterm]
-    by_cases hdiv : 2 ∣ e 0
-    · rw [ite_eq_left hdiv, finsum_eq_single _ (e 0 / 2)]
-      · obtain ⟨k, hk⟩ := hdiv
-        rw [ite_eq_left (by omega)]
-      · intro d hd
-        obtain ⟨k, hk⟩ := hdiv
-        rw [ite_eq_right (by omega)]
-    · rw [ite_eq_right hdiv]
-      apply finsum_eq_zero_of_forall_eq_zero
-      intro d
-      rw [ite_eq_right (fun h => hdiv ⟨d, h⟩)]
-  rw [MvPowerSeries.coeff_mul]
-  by_cases hdiv : 2 ∣ m
-  · rw [ite_eq_left hdiv, MvPowerSeries.coeff_mul, mul_sum]
-    have hfilt : ∑ x ∈ antidiagonal (idx m p n),
-          MvPowerSeries.coeff x.1 h *
-            MvPowerSeries.coeff x.2 (PowerSeries.subst u (PowerSeries.exp ℚ)) =
-        ∑ x ∈ (antidiagonal (idx m p n)).filter (fun x => x.1 0 = 0),
-          MvPowerSeries.coeff x.1 h *
-            MvPowerSeries.coeff x.2 (PowerSeries.subst u (PowerSeries.exp ℚ)) := by
-      rw [sum_filter]
-      apply sum_congr rfl; intro x _
-      split_ifs with h0
-      · rfl
-      · rw [hh x.1 h0, zero_mul]
-    rw [hfilt]
-    apply sum_nbij'
-      (fun x : (Fin 3 →₀ ℕ) × (Fin 3 →₀ ℕ) => (x.1, idx 0 (x.2 1) (x.2 2)))
-      (fun x : (Fin 3 →₀ ℕ) × (Fin 3 →₀ ℕ) => (x.1, idx m (x.2 1) (x.2 2)))
-    · intro x hx
-      obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-      rw [Finset.mem_antidiagonal] at hmem ⊢
-      have h1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-      have h2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-      simp only [Finsupp.add_apply, idx_apply_one, idx_apply_two] at h1 h2
-      ext i; fin_cases i
-      · simp [h10, idx_apply_zero]
-      · simp [idx_apply_one, h1]
-      · simp [idx_apply_two, h2]
-    · intro x hx
-      rw [Finset.mem_antidiagonal] at hx
-      have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hx
-      have h1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hx
-      have h2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hx
-      simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at h0 h1 h2
-      refine mem_filter.mpr ⟨Finset.mem_antidiagonal.mpr ?_, by dsimp; omega⟩
-      ext i; fin_cases i
-      · simp [idx_apply_zero]; omega
-      · simp [idx_apply_one, h1]
-      · simp [idx_apply_two, h2]
-    · intro x hx
-      obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-      rw [Finset.mem_antidiagonal] at hmem
-      have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-      simp only [Finsupp.add_apply, idx_apply_zero] at h0
-      refine Prod.ext rfl ?_
-      ext i; fin_cases i
-      · simp [idx]; omega
-      · simp [idx]
-      · simp [idx]
-    · intro x hx
-      rw [Finset.mem_antidiagonal] at hx
-      have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hx
-      simp only [Finsupp.add_apply, idx_apply_zero] at h0
-      refine Prod.ext rfl ?_
-      ext i; fin_cases i
-      · simp [idx]; omega
-      · simp [idx]
-      · simp [idx]
-    · intro x hx
-      obtain ⟨hmem, h10⟩ := mem_filter.mp hx
-      rw [Finset.mem_antidiagonal] at hmem
-      have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-      simp only [Finsupp.add_apply, idx_apply_zero] at h0
-      have hx20 : x.2 0 = m := by omega
-      rw [hsubst x.2, hx20, ite_eq_left hdiv]
-      ring
-  · rw [ite_eq_right hdiv]
-    apply sum_eq_zero
-    intro x hx
-    have hmem := Finset.mem_antidiagonal.mp hx
-    by_cases h10 : x.1 0 = 0
-    · have h0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-      simp only [Finsupp.add_apply, idx_apply_zero] at h0
-      have hx20 : x.2 0 = m := by omega
-      rw [hsubst x.2, hx20, ite_eq_right hdiv, mul_zero]
-    · rw [hh x.1 h10, zero_mul]
+  have hz' : IndepT ((2⁻¹ : ℚ) • z) := by
+    intro e he
+    rw [map_smul, hz e he, smul_zero]
+  rw [mul_comm ((MvPowerSeries.X 0 : Q3) ^ 2) z, ← smul_mul_assoc,
+    coeff_indepT_mul_subst_X0_pow hh hz' _ 2 (by decide)]
+  split
+  · rw [PowerSeries.coeff_exp, smul_pow, mul_smul_comm, map_smul, smul_eq_mul, inv_pow]
+    simp only [Algebra.algebraMap_self, RingHom.id_apply]
+    ring
+  · rfl
 
 /-- Relate `G` (Theorem 1, variables `s, w, y`) to `G1` (variables `t = s*y, w, Y = y^2`). -/
 private theorem coeff_G_eq_coeff_G1 (k p n : ℕ) (hkn : k ≤ n) :
@@ -2267,143 +1980,23 @@ private theorem coeff_G_eq_coeff_G1 (k p n : ℕ) (hkn : k ≤ n) :
             exact he0 (by rw [finsupp_eq_idx e, idx_eq_zero_iff]; omega)
           exact ⟨this, hc.2⟩
         · rfl
-  have hinv1 : ∀ e : Fin 3 →₀ ℕ, MvPowerSeries.coeff e ((1 - t)⁻¹) =
-      if e 1 = 0 ∧ e 2 = 0 then 1 else 0 := by
-    intro e
-    have hu0 : MvPowerSeries.constantCoeff t = 0 := by simp [t]
-    have hsub : PowerSeries.HasSubst t := PowerSeries.HasSubst.of_constantCoeff_zero hu0
-    rw [inv_one_sub_eq_subst t hu0, PowerSeries.coeff_subst hsub]
-    have hpow : ∀ d : ℕ, MvPowerSeries.coeff e (t ^ d) = if e = idx d 0 0 then 1 else 0 := by
-      intro d
-      simpa [t] using coeff_X_pow_mul d 0 0 e
-    simp_rw [PowerSeries.coeff_mk, one_smul, hpow]
-    by_cases hc : e 1 = 0 ∧ e 2 = 0
-    · rw [ite_eq_left hc, finsum_eq_single _ (e 0)]
-      · have heq : e = idx (e 0) 0 0 := by ext i; fin_cases i <;> simp [idx, hc.1, hc.2]
-        rw [ite_eq_left heq]
-      · intro d hd
-        have hne : e ≠ idx d 0 0 := fun h => hd (by
-          have := congrArg (fun f => f 0) h; rw [idx_apply_zero] at this; omega)
-        rw [ite_eq_right hne]
-    · rw [ite_eq_right hc]
-      apply finsum_eq_zero_of_forall_eq_zero; intro d
-      have hne : e ≠ idx d 0 0 := fun h => hc ⟨by
-        simpa [idx_apply_one] using congrArg (fun f => f 1) h, by
-        simpa [idx_apply_two] using congrArg (fun f => f 2) h⟩
-      rw [ite_eq_right hne]
-  have hinv2 : ∀ e : Fin 3 →₀ ℕ, MvPowerSeries.coeff e (((1 - t) ^ 2)⁻¹) =
-      if e 1 = 0 ∧ e 2 = 0 then ((e 0 + 1 : ℕ) : ℚ) else 0 := by
-    intro e
-    have hu0 : MvPowerSeries.constantCoeff t = 0 := by simp [t]
-    have hsub : PowerSeries.HasSubst t := PowerSeries.HasSubst.of_constantCoeff_zero hu0
-    rw [inv_one_sub_sq_eq_subst t hu0, PowerSeries.coeff_subst hsub]
-    have hpow : ∀ d : ℕ, MvPowerSeries.coeff e (t ^ d) = if e = idx d 0 0 then 1 else 0 := by
-      intro d; simpa [t] using coeff_X_pow_mul d 0 0 e
-    simp_rw [PowerSeries.coeff_mk, smul_eq_mul, hpow]
-    by_cases hc : e 1 = 0 ∧ e 2 = 0
-    · rw [ite_eq_left hc, finsum_eq_single _ (e 0)]
-      · have heq : e = idx (e 0) 0 0 := by ext i; fin_cases i <;> simp [idx, hc.1, hc.2]
-        rw [ite_eq_left heq, mul_one]
-      · intro d hd
-        have hne : e ≠ idx d 0 0 := fun h => hd (by
-          have := congrArg (fun f => f 0) h; rw [idx_apply_zero] at this; omega)
-        rw [ite_eq_right hne, mul_zero]
-    · rw [ite_eq_right hc]
-      apply finsum_eq_zero_of_forall_eq_zero; intro d
-      have hne : e ≠ idx d 0 0 := fun h => hc ⟨by
-        simpa [idx_apply_one] using congrArg (fun f => f 1) h, by
-        simpa [idx_apply_two] using congrArg (fun f => f 2) h⟩
-      rw [ite_eq_right hne, mul_zero]
-  have hmul1 : ∀ q : ℕ, MvPowerSeries.coeff (idx (2 * k) p q) ((1 - t)⁻¹ * Q1) =
-      if 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q then
-        (-1 : ℚ) ^ q * (Nat.choose (p - q) q : ℚ)
-      else 0 := by
-    intro q
-    rw [MvPowerSeries.coeff_mul]
-    by_cases hc : 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q
-    · rw [ite_eq_left hc]
-      let u1 := idx (2 * k + 2 * q - p) 0 0
-      let u2 := idx (p - 2 * q) p q
-      have hsum : u1 + u2 = idx (2 * k) p q := by rw [idx_add]; congr 1 <;> omega
-      rw [sum_eq_single (u1, u2)]
-      · rw [hinv1, hQ1]
-        simp only [u1, u2, idx_apply_zero, idx_apply_one, idx_apply_two]
-        rw [ite_eq_left ⟨trivial, trivial⟩, ite_eq_left ⟨hc.1, by omega⟩, one_mul]
-      · intro x hx hne
-        have hmem := Finset.mem_antidiagonal.mp hx
-        rw [hinv1, hQ1]
-        split_ifs with h1 h2
-        · exfalso; apply hne
-          have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-          have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-          have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-          simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-          refine Prod.ext ?_ ?_
-          · rw [finsupp_eq_idx x.1]; dsimp [u1]; congr 1 <;> omega
-          · rw [finsupp_eq_idx x.2]; dsimp [u2]; congr 1 <;> omega
-        · ring
-        · ring
-        · ring
-      · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-    · rw [ite_eq_right hc]
-      apply sum_eq_zero; intro x hx
-      have hmem := Finset.mem_antidiagonal.mp hx
-      rw [hinv1, hQ1]
-      split_ifs with h1 h2
-      · exfalso; apply hc
-        have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-        have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-        simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-        omega
-      · ring
-      · ring
-      · ring
-  have hmul2 : ∀ q : ℕ, MvPowerSeries.coeff (idx (2 * k) p q) (((1 - t) ^ 2)⁻¹ * Q1) =
-      if 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q then
-        ((2 * k + 2 * q - p + 1 : ℕ) : ℚ) * ((-1 : ℚ) ^ q * (Nat.choose (p - q) q : ℚ))
-      else 0 := by
-    intro q
-    rw [MvPowerSeries.coeff_mul]
-    by_cases hc : 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q
-    · rw [ite_eq_left hc]
-      let u1 := idx (2 * k + 2 * q - p) 0 0
-      let u2 := idx (p - 2 * q) p q
-      have hsum : u1 + u2 = idx (2 * k) p q := by rw [idx_add]; congr 1 <;> omega
-      rw [sum_eq_single (u1, u2)]
-      · rw [hinv2, hQ1]
-        simp only [u1, u2, idx_apply_zero, idx_apply_one, idx_apply_two]
-        rw [ite_eq_left ⟨trivial, trivial⟩, ite_eq_left ⟨hc.1, by omega⟩]
-      · intro x hx hne
-        have hmem := Finset.mem_antidiagonal.mp hx
-        rw [hinv2, hQ1]
-        split_ifs with h1 h2
-        · exfalso; apply hne
-          have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-          have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-          have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-          simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-          refine Prod.ext ?_ ?_
-          · rw [finsupp_eq_idx x.1]; dsimp [u1]; congr 1 <;> omega
-          · rw [finsupp_eq_idx x.2]; dsimp [u2]; congr 1 <;> omega
-        · ring
-        · ring
-        · ring
-      · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr hsum))
-    · rw [ite_eq_right hc]
-      apply sum_eq_zero; intro x hx
-      have hmem := Finset.mem_antidiagonal.mp hx
-      rw [hinv2, hQ1]
-      split_ifs with h1 h2
-      · exfalso; apply hc
-        have hx0 := congrArg (fun g : Fin 3 →₀ ℕ => g 0) hmem
-        have hx1 := congrArg (fun g : Fin 3 →₀ ℕ => g 1) hmem
-        have hx2 := congrArg (fun g : Fin 3 →₀ ℕ => g 2) hmem
-        simp only [Finsupp.add_apply, idx_apply_zero, idx_apply_one, idx_apply_two] at hx0 hx1 hx2
-        omega
-      · ring
-      · ring
-      · ring
+  -- Here the geometric factors only shift the exponent of t.
+  have hmul (weight : ℕ → ℚ) (q : ℕ) :
+      MvPowerSeries.coeff (idx (2 * k) p q) (PowerSeries.subst t (PowerSeries.mk weight) * Q1) =
+        if 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q then
+          weight (2 * k + 2 * q - p) * ((-1 : ℚ) ^ q * (Nat.choose (p - q) q : ℚ))
+        else 0 := by
+    have h := coeff_weighted_shift_mul 0 weight Q1 (2 * k) p q
+    simp only [pow_zero, mul_one, zero_mul, zero_le, and_true, tsub_zero,
+      hQ1, idx_apply_zero, idx_apply_one, idx_apply_two] at h
+    -- The remaining t-degree in Q1 must satisfy (2 * k - d) + 2 * q = p.
+    rw [h, finsum_eq_single _ (2 * k + 2 * q - p)]
+    · by_cases hc : 1 ≤ p ∧ 2 * q ≤ p ∧ p ≤ 2 * k + 2 * q
+      · rw [ite_eq_left hc, ite_eq_left (by omega), ite_eq_left (by omega)]
+      · rw [ite_eq_right hc]
+        split_ifs <;> first | exact mul_zero _ | omega
+    · intro d hd
+      split_ifs <;> first | exact mul_zero _ | omega
   have hG1 : G1 = Q1 + (2 : ℚ) • (y ^ 1 * ((1 - t)⁻¹ * Q1)) +
       y ^ 2 * (((1 - t) ^ 2)⁻¹ * Q1) := by
     dsimp only [G1, Q1]
@@ -2411,7 +2004,9 @@ private theorem coeff_G_eq_coeff_G1 (k p n : ℕ) (hkn : k ≤ n) :
     ring
   rw [coeff_G, hG1, map_add, map_add, map_smul, smul_eq_mul, coeff_y_pow_mul 1, coeff_y_pow_mul 2]
   simp only [idx_apply_zero, idx_apply_one, idx_apply_two]
-  rw [hQ1, hmul1 (n - k - 1), hmul2 (n - k - 2)]
+  have ht : MvPowerSeries.constantCoeff t = 0 := by simp [t]
+  rw [hQ1, inv_one_sub_eq_subst _ ht, inv_one_sub_sq_eq_subst _ ht,
+    hmul _ (n - k - 1), hmul _ (n - k - 2), one_mul]
   simp only [idx_apply_zero, idx_apply_one, idx_apply_two]
   by_cases hmain : 1 ≤ p ∧ p ≤ 2 * n
   · rw [ite_eq_left ⟨hmain.1, hmain.2, by omega, ⟨n - k, by omega⟩⟩]

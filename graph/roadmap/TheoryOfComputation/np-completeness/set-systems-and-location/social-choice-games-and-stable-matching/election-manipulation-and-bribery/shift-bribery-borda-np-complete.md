@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [SHIFT BRIBERY for Borda belongs to NP](shift-bribery-borda-mem-np.md), and [SAT reduces to SHIFT BRIBERY for Borda](sat-dec-poly-many-one-red-shift-bribery.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The SHIFT BRIBERY for Borda decision problem](shift-bribery-borda-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [SHIFT BRIBERY for Borda belongs to NP](shift-bribery-borda-mem-np.md)
-- [SAT reduces to SHIFT BRIBERY for Borda](sat-dec-poly-many-one-red-shift-bribery.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - E. Elkind, P. Faliszewski and A. Slinko, "Swap bribery", Algorithmic Game Theory (SAGT 2009), Lecture Notes in Computer Science 5814, Springer (2009), 299-310, doi:10.1007/978-3-642-04645-2_27, Theorem 7 in this conference version; in the preprint arXiv:0905.3885 the problem is Definition 3.7 and the result is Theorem 5.1.

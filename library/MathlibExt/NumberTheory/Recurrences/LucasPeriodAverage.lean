@@ -11,11 +11,12 @@ module
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Dynamics.PeriodicPts.Lemmas
 public import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Ring.Periodic
 import MathlibExt.Data.Finset.PeriodicCount
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -523,6 +524,141 @@ public theorem lucasAllAveragesIntegral_iff_dvd_lucas_sums (params : LucasSequen
     rw [heq]
     exact dvd_add (dvd_mul_of_dvd_right hshift _) (dvd_mul_of_dvd_right hbase _)
 
+public theorem periodic_of_mem_lucasPeriodSet (params : LucasSequenceParams) {m : ℕ}
+    (hm : m ∈ lucasPeriodSet params) (w : ℕ → ℤ)
+    (hw : ∀ j, w (j + 2) = params.p * w (j + 1) - params.q * w j) :
+    Function.Periodic (fun j => (w j : ZMod m)) m := by
+  have hp : Function.Periodic (fun j => (w j : ZMod m)) (lucasUPeriod params m) := fun j =>
+    (ZMod.intCast_eq_intCast_iff _ _ m).mpr
+      ((lucasUPeriod_isPeriod_of_secondOrder params m hm.1 hm.2.1 w hw).2.2.1 j)
+  obtain ⟨t, ht⟩ := hm.2.2
+  have h := hp.nat_mul t
+  rwa [Nat.cast_id, Nat.mul_comm t, ← ht] at h
+
+/- The one-step defect of periodicity is a multiple of the modulus by a recurrence. -/
+public theorem deform_exists_of_mem_lucasPeriodSet (params : LucasSequenceParams) (m : ℕ)
+    (hm : m ∈ lucasPeriodSet params) (w : ℕ → ℤ)
+    (hw : ∀ j, w (j + 2) = params.p * w (j + 1) - params.q * w j) :
+    ∃ v : ℕ → ℤ, (∀ j, w (j + m) = w j + (m : ℤ) * v j) ∧
+      (∀ j, v (j + 2) = params.p * v (j + 1) - params.q * v j) := by
+  have hm0 : (m : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hm.1.ne'
+  have shift := periodic_of_mem_lucasPeriodSet params hm w hw
+  have hd (j : ℕ) : (m : ℤ) ∣ w (j + m) - w j :=
+    (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ m).mp (shift j).symm
+  choose v hv using hd
+  have heq (j : ℕ) : w (j + m) = w j + (m : ℤ) * v j := by
+    linear_combination hv j
+  refine ⟨v, heq, fun j => ?_⟩
+  apply mul_left_cancel₀ hm0
+  have h₀ := heq j
+  have h₁ := heq (j + 1)
+  have h₂ := heq (j + 2)
+  have hw' := hw (j + m)
+  rw [Nat.add_right_comm j 2 m] at h₂
+  rw [Nat.add_right_comm j 1 m] at h₁
+  linear_combination hw' - hw j - h₂ + params.p * h₁ - params.q * h₀
+
+/- The defect accumulates linearly over blocks, modulo the lifted modulus. -/
+public theorem deform_congr_of_mem_lucasPeriodSet (params : LucasSequenceParams) (m k : ℕ)
+    (hm : m ∈ lucasPeriodSet params) (hkm : k ∣ m) (w v : ℕ → ℤ)
+    (heq : ∀ j, w (j + m) = w j + (m : ℤ) * v j)
+    (hvrec : ∀ j, v (j + 2) = params.p * v (j + 1) - params.q * v j) :
+    ∀ t j, w (j + m * t) ≡ w j + (m : ℤ) * t * v j [ZMOD m * k] := by
+  have hdiv : (m * k : ℤ) ∣ (m : ℤ) * m :=
+    mul_dvd_mul_left (m : ℤ) (Int.natCast_dvd_natCast.mpr hkm)
+  have shift := periodic_of_mem_lucasPeriodSet params hm v hvrec
+  have hvper (t j : ℕ) : v (j + m * t) ≡ v j [ZMOD m] := by
+    rw [Nat.mul_comm m t]
+    exact (ZMod.intCast_eq_intCast_iff _ _ m).mp (shift.nat_mul t j)
+  intro t j
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [Nat.mul_succ, ← Nat.add_assoc, heq]
+    have hscale := ((hvper t j).mul_left' (c := (m : ℤ))).of_dvd hdiv
+    have h := ih.add hscale
+    simpa only [Nat.cast_succ] using h.trans (by
+      apply Int.modEq_iff_dvd.mpr
+      refine ⟨0, ?_⟩
+      ring)
+
+/- A period-set member lifts along any of its divisors. -/
+public theorem lift_mem_lucasPeriodSet_of_dvd (params : LucasSequenceParams) (m k : ℕ)
+    (hm : m ∈ lucasPeriodSet params) (hk : 0 < k) (hkm : k ∣ m) :
+    m * k ∈ lucasPeriodSet params := by
+  obtain ⟨v, heq, hvrec⟩ :=
+    deform_exists_of_mem_lucasPeriodSet params m hm (lucasU params) (lucasU_add_two params)
+  have hper : ∀ j, lucasU params (j + m * k) ≡ lucasU params j [ZMOD m * k] := by
+    intro j
+    have hz : lucasU params j + (m : ℤ) * k * v j ≡ lucasU params j [ZMOD m * k] := by
+      apply Int.modEq_iff_dvd.mpr
+      refine ⟨-v j, ?_⟩
+      ring
+    exact (deform_congr_of_mem_lucasPeriodSet params m k hm hkm _ v heq hvrec k j).trans hz
+  refine ⟨Nat.mul_pos hm.1 hk, ?_, ?_⟩
+  · rw [Nat.cast_mul]
+    exact hm.2.1.mul_left (hm.2.1.of_isCoprime_of_dvd_left
+      (Int.natCast_dvd_natCast.mpr hkm))
+  · apply (lucasUPeriod_dvd_iff params (m * k) (m * k)).mpr
+    constructor
+    · simpa only [Nat.zero_add, lucasU, Nat.cast_mul] using
+        Int.modEq_zero_iff_dvd.mp (hper 0)
+    · simpa only [Nat.add_comm 1, lucasU, Nat.cast_mul, sub_zero] using
+        dvd_sub_comm.mp (Int.modEq_iff_dvd.mp (hper 1))
+
+/- Integral averages lift along a divisor of a period-set member. -/
+public theorem lift_sum_of_mem_lucasPeriodSet_of_dvd (params : LucasSequenceParams) (m k : ℕ)
+    (hm : m ∈ lucasPeriodSet params) (ha : lucasAllAveragesIntegral params m)
+    (hkm : k ∣ m) (w : ℕ → ℤ)
+    (hw : ∀ j, w (j + 2) = params.p * w (j + 1) - params.q * w j) :
+    ((m * k : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (m * k), w i := by
+  have hdiv : (m * k : ℤ) ∣ (m : ℤ) * m :=
+    mul_dvd_mul_left (m : ℤ) (Int.natCast_dvd_natCast.mpr hkm)
+  obtain ⟨v, heq, hvrec⟩ := deform_exists_of_mem_lucasPeriodSet params m hm w hw
+  have hval := deform_congr_of_mem_lucasPeriodSet params m k hm hkm w v heq hvrec
+  have hblock (t : ℕ) :
+      (∑ i ∈ Finset.range m, w (m * t + (i + 1))) ≡
+        ∑ i ∈ Finset.range m, w (i + 1) [ZMOD m * k] := by
+    have hs := Int.ModEq.sum (s := Finset.range m) (fun i _ => hval t (i + 1))
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hs
+    have hvsum : (m : ℤ) ∣ ∑ i ∈ Finset.range m, v (i + 1) := by
+      simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+        Nat.add_sub_cancel, Nat.add_comm 1] using ha v hvrec
+    have hc : (m * k : ℤ) ∣ (m : ℤ) * t * ∑ i ∈ Finset.range m, v (i + 1) := by
+      exact hdiv.trans (by
+        obtain ⟨a, ha⟩ := hvsum
+        refine ⟨(t : ℤ) * a, ?_⟩
+        rw [ha]
+        ring)
+    have hz := Int.modEq_zero_iff_dvd.mpr hc
+    simpa [Finset.sum_add_distrib, ← Finset.mul_sum, Nat.add_comm] using hs.trans
+      ((Int.ModEq.refl (∑ i ∈ Finset.range m, w (i + 1))).add hz)
+  have hsum (t : ℕ) :
+      (∑ i ∈ Finset.range (m * t), w (i + 1)) ≡
+        (t : ℤ) * ∑ i ∈ Finset.range m, w (i + 1) [ZMOD m * k] := by
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      rw [Nat.mul_succ, Finset.sum_range_add, Nat.cast_succ, add_mul, one_mul]
+      exact ih.add (hblock t)
+  have hs : (m : ℤ) ∣ ∑ i ∈ Finset.range m, w (i + 1) := by
+    simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+      Nat.add_sub_cancel, Nat.add_comm 1] using ha w hw
+  have hd : (m * k : ℤ) ∣ (k : ℤ) * ∑ i ∈ Finset.range m, w (i + 1) := by
+    simpa only [mul_comm (k : ℤ) (m : ℤ)] using mul_dvd_mul_left (k : ℤ) hs
+  have hh := (hsum k).trans (Int.modEq_zero_iff_dvd.mpr hd)
+  have hz := Int.modEq_zero_iff_dvd.mp hh
+  simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+    Nat.add_sub_cancel, Nat.add_comm 1, Nat.cast_mul] using hz
+
+/- Period membership and integral averages both lift along a divisor. -/
+public theorem lift_full_of_mem_lucasPeriodSet_of_dvd (params : LucasSequenceParams)
+    (m k : ℕ) (hm : m ∈ lucasPeriodSet params)
+    (ha : lucasAllAveragesIntegral params m) (hk : 0 < k) (hkm : k ∣ m) :
+    m * k ∈ lucasPeriodSet params ∧ lucasAllAveragesIntegral params (m * k) :=
+  ⟨lift_mem_lucasPeriodSet_of_dvd params m k hm hk hkm,
+    fun w hw => lift_sum_of_mem_lucasPeriodSet_of_dvd params m k hm ha hkm w hw⟩
+
 private theorem dvd_sum_Icc_of_periodic {m r : ℕ} (w : ℕ → ℤ) (hmr : m ∣ r)
     (hper : Function.Periodic (fun i : ℕ => (w (i + 1) : ZMod m)) m)
     (hsum : (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 m, w i) :
@@ -544,7 +680,7 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
     (hm : m ∈ lucasAverageSet params) (hmr : m ∣ r) (w : ℕ → ℤ)
     (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
     (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 r, w i := by
-  obtain ⟨⟨hmpos, hcop, hperiod⟩, hsum⟩ := hm
+  obtain ⟨hmem, hsum⟩ := hm
   let B (v : ℕ → ℤ) (s : ℕ) := ∑ i ∈ Finset.range s, v (i + 1)
   have hB (v : ℕ → ℤ) (s : ℕ) : B v s = ∑ i ∈ Finset.Icc 1 s, v i := by
     rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
@@ -554,7 +690,7 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
   have hbase : (m : ℤ) ∣ B u m := by rwa [hB]
   -- Shifting a full Lucas block only changes its two endpoint terms.
   have hshift : (m : ℤ) ∣ B (fun k => u (k + 1)) m := by
-    have hreturn := ((lucasUPeriod_dvd_iff params m m).mp hperiod).2
+    have hreturn := ((lucasUPeriod_dvd_iff params m m).mp hmem.2.2).2
     have heq : B (fun k => u (k + 1)) m = B u m + (u (m + 1) - 1) := by
       have h := Finset.sum_range_succ' (fun i => u (i + 1)) m
       rw [Finset.sum_range_succ] at h
@@ -565,18 +701,9 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
     exact dvd_add hbase hreturn
   have hIntegral := (lucasAllAveragesIntegral_iff_dvd_lucas_sums params m).mpr
     ⟨hsum, (hB (fun k => u (k + 1)) m) ▸ hshift⟩
-  let v (k : ℕ) : ZMod m := w k
-  have hvPeriod : Function.Periodic v (lucasUPeriod params m) := fun k =>
-    (ZMod.intCast_eq_intCast_iff _ _ m).mpr
-      ((lucasUPeriod_isPeriod_of_secondOrder params m hmpos hcop w hw).2.2.1 k)
-  have hperiod' : Function.Periodic v m := by
-    obtain ⟨a, ha⟩ := hperiod
-    have ha' : a * lucasUPeriod params m = m := by rw [Nat.mul_comm, ← ha]
-    have hv := hvPeriod.nat_mul a
-    change Function.Periodic v (a * lucasUPeriod params m) at hv
-    rwa [ha'] at hv
   refine dvd_sum_Icc_of_periodic w hmr (fun i => ?_) (hIntegral w hw)
-  simpa only [Nat.add_right_comm i m 1] using hperiod' (i + 1)
+  simpa only [Nat.add_right_comm i m 1] using
+    periodic_of_mem_lucasPeriodSet params hmem w hw (i + 1)
 
 
 /-- **The average set is closed under lcm.** Let $P$ and $Q \ne 0$ be integers and $U$ the Lucas

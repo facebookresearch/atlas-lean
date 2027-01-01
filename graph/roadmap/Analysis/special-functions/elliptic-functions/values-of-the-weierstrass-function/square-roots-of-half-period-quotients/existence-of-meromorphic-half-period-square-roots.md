@@ -17,10 +17,13 @@ $$
 - [The zeros of $\wp'$ off the lattice](../deriv-weierstrass-p-eq-zero-iff.md): the derivative vanishes at the half-periods.
 - [The orders of an elliptic function in a period parallelogram add up to zero](../../finsum-meromorphic-order-at-eq-zero.md): on a translated period parallelogram the pole of order two gives total zero order two.
 - [The values of $\wp$ at the half periods are distinct](../../the-half-period-values-and-the-discriminant-of-a/weierstrass-p-half-periods-ne.md): the three half-period values do not coincide.
+- [Order of a meromorphic quotient](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/order-of-a-meromorphic-quotient.md)
+- [Meromorphic square root for even zero and pole orders](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/square-roots-of-meromorphic-functions/meromorphic-square-root-for-even-zero-and-pole-orders.md)
 
 ## Expansion
 
-Attach the meromorphic square-root criterion for even zero and pole orders on a simply connected domain (Theorem 9.14, pp. 101–103), invoked in §9.6 on p. 103.
+- Even zero and pole orders of the three half-period quotients.
+- Holomorphic continuation at the origin and the normalized values of $S$, $C$ and $D$.
 
 ## Sources
 

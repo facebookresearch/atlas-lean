@@ -12,6 +12,9 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Independence.Integration
 import Mathlib.Algebra.Ring.IsFormallyReal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Probability.Moments.SubGaussian
+import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -27,66 +30,6 @@ namespace MetaMathlibExt
 
 section
 
-/-- Finite intersection of a.e. statements. -/
-private theorem kh_ae_all_of_finset {Ω : Type*} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
-    {ι : Type*} {s : Finset ι} {p : ι → Ω → Prop}
-    (h : ∀ i ∈ s, ∀ᵐ ω ∂μ, p i ω) : ∀ᵐ ω ∂μ, ∀ i ∈ s, p i ω := by
-  classical
-  induction s using Finset.induction with
-  | empty =>
-    exact Filter.Eventually.of_forall fun ω i hi => absurd hi (Finset.notMem_empty i)
-  | @insert j s' hj ih =>
-    have h1 := h j (Finset.mem_insert_self j s')
-    have h2 := ih (fun i hi => h i (Finset.mem_insert_of_mem hi))
-    filter_upwards [h1, h2] with ω h1 h2 i hi
-    rcases Finset.mem_insert.mp hi with rfl | hi
-    · exact h1
-    · exact h2 i hi
-
-/-- Even moments of a Rademacher variable equal 1. -/
-private theorem kh_integral_rademacher_pow_even {Ω : Type*} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
-    (X : Ω → ℝ) (hae : ∀ᵐ ω ∂μ, X ω = 1 ∨ X ω = -1) {n : ℕ} (hev : Even n) :
-    MeasureTheory.integral μ (fun ω => (X ω) ^ n) = 1 := by
-  have h1 : (fun ω => (X ω) ^ n) =ᵐ[μ] fun _ => (1 : ℝ) := by
-    filter_upwards [hae] with ω hω
-    rcases hω with h | h
-    · rw [h, one_pow]
-    · rw [h]; exact hev.neg_one_pow
-  rw [MeasureTheory.integral_congr_ae h1]
-  simp
-
-/-- Odd moments of a mean-zero Rademacher variable vanish. -/
-private theorem kh_integral_rademacher_pow_odd {Ω : Type*} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω)
-    (X : Ω → ℝ) (hae : ∀ᵐ ω ∂μ, X ω = 1 ∨ X ω = -1)
-    (hmean : MeasureTheory.integral μ X = 0) {n : ℕ} (hodd : Odd n) :
-    MeasureTheory.integral μ (fun ω => (X ω) ^ n) = 0 := by
-  have h1 : (fun ω => (X ω) ^ n) =ᵐ[μ] X := by
-    filter_upwards [hae] with ω hω
-    rcases hω with h | h
-    · rw [h, one_pow]
-    · rw [h]; exact hodd.neg_one_pow
-  rw [MeasureTheory.integral_congr_ae h1]
-  exact hmean
-
-/-- Powers of a Rademacher variable are integrable. -/
-private theorem kh_integrable_rademacher_pow {Ω : Type*} [MeasurableSpace Ω]
-    (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
-    (X : Ω → ℝ) (hX : Measurable X) (hae : ∀ᵐ ω ∂μ, X ω = 1 ∨ X ω = -1) (n : ℕ) :
-    MeasureTheory.Integrable (fun ω => (X ω) ^ n) μ := by
-  apply MeasureTheory.Integrable.of_bound (hX.pow_const n).aestronglyMeasurable 1
-  filter_upwards [hae] with ω hω
-  have hnorm : ‖(X ω) ^ n‖ = 1 := by
-    rcases hω with h | h
-    · rw [h, one_pow, norm_one]
-    · rw [h]
-      rcases Nat.even_or_odd n with hev | hodd
-      · rw [hev.neg_one_pow, norm_one]
-      · rw [hodd.neg_one_pow, norm_neg, norm_one]
-  rw [hnorm]
-
-
 /-- Second moment of a Rademacher sum equals the sum of squared coefficients. -/
 private theorem kh_second_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
@@ -96,426 +39,107 @@ private theorem kh_second_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Mea
     (hmean : ∀ i, MeasureTheory.integral μ (ε i) = 0)
     (hindep : ProbabilityTheory.iIndepFun ε μ) :
     MeasureTheory.integral μ (fun ω => ((∑ i, a i * ε i ω) ^ 2)) = ∑ i, (a i) ^ 2 := by
-  have hinter : ∀ i ∈ (Finset.univ : Finset (Fin N)), ∀ j ∈ Finset.univ,
-      MeasureTheory.Integrable (fun ω => (a i * a j) * (ε i ω * ε j ω)) μ := by
-    intro i _ j _
-    have hmeas' : MeasureTheory.AEStronglyMeasurable (fun ω => (a i * a j) * (ε i ω * ε j ω)) μ :=
-      (((hmeas i).mul (hmeas j)).const_mul _).aestronglyMeasurable
-    apply MeasureTheory.Integrable.of_bound hmeas' |a i * a j|
-    filter_upwards [hae i, hae j] with ω hi hj
-    have e1 : |ε i ω| = 1 := by
-      rcases hi with h | h <;> simp [h]
-    have e2 : |ε j ω| = 1 := by
-      rcases hj with h | h <;> simp [h]
-    have e12 : |ε i ω * ε j ω| = 1 := by rw [abs_mul, e1, e2, mul_one]
-    rw [Real.norm_eq_abs, abs_mul, e12, mul_one]
-  have hInt1 : ∀ i, MeasureTheory.Integrable (ε i) μ := by
-    intro i
-    have h := kh_integrable_rademacher_pow μ (ε i) (hmeas i) (hae i) 1
-    simpa using h
-  have hterm : ∀ i ∈ (Finset.univ : Finset (Fin N)), ∀ j ∈ Finset.univ,
-      MeasureTheory.integral μ (fun ω => (a i * a j) * (ε i ω * ε j ω))
-        = (a i * a j) * (if i = j then 1 else 0) := by
-    intro i _ j _
-    by_cases hij : i = j
-    · subst hij
-      simp only [ite_true, mul_one]
-      have heq : (fun ω => (a i * a i) * (ε i ω * ε i ω))
-          = fun ω => (a i * a i) * ((ε i ω) ^ 2) := by
-        funext ω; ring
-      rw [heq, MeasureTheory.integral_const_mul,
-        kh_integral_rademacher_pow_even μ (ε i) (hae i) even_two, mul_one]
-    · simp only [hij, ite_false, mul_zero]
-      have h0 : MeasureTheory.integral μ (fun ω => ε i ω * ε j ω) = 0 := by
-        have hindepij : ProbabilityTheory.IndepFun (ε i) (ε j) μ := hindep.indepFun hij
-        rw [hindepij.integral_fun_mul_eq_mul_integral
-          (hInt1 i).aestronglyMeasurable (hInt1 j).aestronglyMeasurable,
-          hmean i, hmean j, mul_zero]
-      rw [MeasureTheory.integral_const_mul, h0, mul_zero]
-  have hexpand : ∀ ω, (∑ i, a i * ε i ω) ^ 2
-      = ∑ i, ∑ j, ((a i * a j) * (ε i ω * ε j ω)) := by
-    intro ω
-    rw [pow_two, Finset.sum_mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  have hsum : MeasureTheory.integral μ (fun ω => ((∑ i, a i * ε i ω) ^ 2))
-      = ∑ i, ∑ j, MeasureTheory.integral μ (fun ω => (a i * a j) * (ε i ω * ε j ω)) := by
-    have heq : (fun ω => ((∑ i, a i * ε i ω) ^ 2))
-        = fun ω => ∑ i, ∑ j, ((a i * a j) * (ε i ω * ε j ω)) := funext hexpand
-    rw [heq, MeasureTheory.integral_finsetSum _ (fun i _ =>
-      MeasureTheory.integrable_finsetSum _ (fun j _ =>
-        hinter i (Finset.mem_univ i) j (Finset.mem_univ j)))]
-    apply Finset.sum_congr rfl
-    intro i _
-    exact MeasureTheory.integral_finsetSum _ (fun j _ =>
-      hinter i (Finset.mem_univ i) j (Finset.mem_univ j))
-  rw [hsum]
-  apply Finset.sum_congr rfl
-  intro i _
-  have hterm' : ∀ j : Fin N, (a i * a j) * (if i = j then (1 : ℝ) else 0)
-      = (if j = i then (a i * a j) else 0) := by
-    intro j
-    by_cases hij : i = j
-    · subst hij; simp
-    · simp only [hij, ite_false, mul_zero]
-      rw [ite_eq_right (fun h => hij h.symm)]
-  calc (∑ j, MeasureTheory.integral μ (fun ω => (a i * a j) * (ε i ω * ε j ω)))
-      = ∑ j, (if j = i then (a i * a j) else 0) :=
-        Finset.sum_congr rfl (fun j _ => by
-          rw [hterm i (Finset.mem_univ i) j (Finset.mem_univ j)]; exact hterm' j)
-    _ = (a i) ^ 2 := by
-        rw [Finset.sum_ite_eq' Finset.univ i (fun j => a i * a j)]
-        simp [pow_two]
+  have hL (i) : MeasureTheory.MemLp (fun ω => a i * ε i ω) 2 μ :=
+    .of_bound ((hmeas i).const_mul _).aestronglyMeasurable |a i| <| by
+      filter_upwards [hae i] with ω h
+      rcases h with h | h <;> simp [h]
+  have hm (i) : MeasureTheory.integral μ (fun ω => a i * ε i ω) = 0 := by
+    rw [MeasureTheory.integral_const_mul, hmean i, mul_zero]
+  have hsum : MeasureTheory.integral μ (∑ i, fun ω => a i * ε i ω) = 0 := by
+    simp_rw [Finset.sum_fn]
+    rw [MeasureTheory.integral_finsetSum _ fun i _ => (hL i).integrable one_le_two]
+    exact Finset.sum_eq_zero fun i _ => hm i
+  have hvar := ProbabilityTheory.IndepFun.variance_sum (fun i (_ : i ∈ Finset.univ) => hL i)
+    fun i _ j _ hij => (hindep.indepFun hij).comp (measurable_const_mul (a i))
+      (measurable_const_mul (a j))
+  rw [ProbabilityTheory.variance_of_integral_eq_zero
+    (MeasureTheory.memLp_finsetSum' _ fun i _ => hL i).aemeasurable hsum] at hvar
+  simp_rw [Finset.sum_apply] at hvar
+  rw [hvar]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [ProbabilityTheory.variance_of_integral_eq_zero (hL i).aemeasurable (hm i),
+    MeasureTheory.integral_congr_ae (g := fun _ => a i ^ 2)]
+  · simp
+  · filter_upwards [hae i] with ω h
+    rcases h with h | h <;> simp [h]
 
-/-- If `ε i = 1` or `ε i = -1` a.e. for every `i ∈ s`, then `‖∑ i ∈ s, a i * ε i‖` is a.e.
-bounded by `∑ i ∈ s, |a i|`. -/
-private theorem kh_finset_sum_bound {Ω : Type*} [MeasurableSpace Ω]
-    {μ : MeasureTheory.Measure Ω} {ι : Type*} (s : Finset ι) (a : ι → ℝ) (ε : ι → Ω → ℝ)
-    (hae : ∀ i ∈ s, ∀ᵐ ω ∂μ, ε i ω = 1 ∨ ε i ω = -1) :
-    ∀ᵐ ω ∂μ, ‖(∑ i ∈ s, a i * ε i ω)‖ ≤ ∑ i ∈ s, |a i| := by
-  filter_upwards [kh_ae_all_of_finset hae] with ω hall
-  calc ‖(∑ i ∈ s, a i * ε i ω)‖ ≤ ∑ i ∈ s, ‖(a i * ε i ω)‖ := norm_sum_le _ _
-    _ = ∑ i ∈ s, |a i| := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have e : |ε i ω| = 1 := by
-          rcases hall i hi with h | h <;> simp [h]
-        rw [Real.norm_eq_abs, abs_mul, e, mul_one]
-
-/-- Even moments of a Rademacher sum: `E[S_s^{2k}] ≤ (2k)! (∑_{s} aᵢ²)^k`. -/
+/-- Even moments of a Rademacher sum. On a probability space let `ε 1, …, ε N` be independent
+measurable real random variables of mean zero, each a.e. equal to `1` or `-1`, let `a 1, …, a N` be
+real numbers and let `S = ∑ i, a i * ε i`. Then `E[S^{2k}] ≤ (2k)! (∑ i, (a i)²)^k` for every
+natural number `k`. -/
 private theorem kh_even_moment (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
     (ε : Fin N → Ω → ℝ)
     (hmeas : ∀ i, Measurable (ε i))
     (hae : ∀ i, ∀ᵐ ω ∂μ, ε i ω = 1 ∨ ε i ω = -1)
     (hmean : ∀ i, MeasureTheory.integral μ (ε i) = 0)
-    (hindep : ProbabilityTheory.iIndepFun ε μ)
-    (s : Finset (Fin N)) :
-    ∀ k : ℕ, MeasureTheory.integral μ (fun ω => ((∑ i ∈ s, a i * ε i ω) ^ (2 * k)))
-      ≤ (Nat.factorial (2 * k) : ℝ) * ((∑ i ∈ s, (a i) ^ 2) ^ k) := by
-  induction s using Finset.induction with
-  | empty =>
-    intro k
-    simp only [Finset.sum_empty]
-    by_cases hk : k = 0
-    · subst hk
-      simp
-    · have h2k : 2 * k ≠ 0 := by omega
-      have hLHS : MeasureTheory.integral μ (fun ω => (0 : ℝ) ^ (2 * k)) = 0 := by
-        rw [show (fun ω => (0 : ℝ) ^ (2 * k)) = fun _ => (0 : ℝ) from
-          funext fun ω => zero_pow h2k]
-        simp
-      rw [hLHS]
-      positivity
-  | @insert j s' hj ih =>
-    intro k
-    have hindepW : ProbabilityTheory.iIndepFun (fun i => fun ω => a i * ε i ω) μ := by
-      have h := hindep.comp (fun i => (fun x => a i * x))
-        (fun i => measurable_const_mul (a i))
-      simpa only [Function.comp_def] using h
-    have hXY : ProbabilityTheory.IndepFun (fun ω => ∑ i ∈ s', a i * ε i ω)
-        (fun ω => a j * ε j ω) μ := by
-      have h := hindepW.indepFun_finsetSum_of_notMem (s := s') (i := j)
-        (fun i => (hmeas i).const_mul (a i)) hj
-      have hfun : (∑ i ∈ s', fun ω => a i * ε i ω)
-          = (fun ω => ∑ i ∈ s', a i * ε i ω) :=
-        funext (fun ω => Finset.sum_apply _ _ _)
-      rw [hfun] at h
-      exact h
-    have hYmeas : Measurable (fun ω => a j * ε j ω) := (hmeas j).const_mul _
-    have hXmeas : Measurable (fun ω => ∑ i ∈ s', a i * ε i ω) :=
-      Finset.measurable_sum _ (fun i _ => (hmeas i).const_mul _)
-    have hYb : ∀ᵐ ω ∂μ, ‖(a j * ε j ω)‖ ≤ |a j| := by
-      simpa only [Finset.sum_singleton] using
-        kh_finset_sum_bound {j} a ε (fun i _ => hae i)
-    have hXb : ∀ᵐ ω ∂μ, ‖(∑ i ∈ s', a i * ε i ω)‖ ≤ ∑ i ∈ s', |a i| :=
-      kh_finset_sum_bound s' a ε (fun i _ => hae i)
-    have hterm_int : ∀ m ∈ Finset.range (2 * k + 1),
-        MeasureTheory.Integrable
-          (fun ω => (a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
-            * ((2 * k).choose m : ℝ)) μ := by
-      intro m _
-      have hae' : MeasureTheory.AEStronglyMeasurable
-          (fun ω => (a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
-            * ((2 * k).choose m : ℝ)) μ :=
-        ((((hYmeas.pow_const m).mul (hXmeas.pow_const _)).mul_const _)).aestronglyMeasurable
-      refine MeasureTheory.Integrable.of_bound hae'
-        (|a j| ^ m * (∑ i ∈ s', |a i|) ^ (2 * k - m) * ‖((2 * k).choose m : ℝ)‖) ?_
-      filter_upwards [hYb, hXb] with ω hY hX
-      calc ‖(a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
-              * ((2 * k).choose m : ℝ)‖
-          ≤ ‖(a j * ε j ω)‖ ^ m * ‖(∑ i ∈ s', a i * ε i ω)‖ ^ (2 * k - m)
-              * ‖((2 * k).choose m : ℝ)‖ := by
-            rw [norm_mul, norm_mul, norm_pow, norm_pow]
-        _ ≤ |a j| ^ m * (∑ i ∈ s', |a i|) ^ (2 * k - m)
-              * ‖((2 * k).choose m : ℝ)‖ := by
-            gcongr
-    have hYm : ∀ m : ℕ, MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m)
-        = (a j) ^ m * (MeasureTheory.integral μ (fun ω => (ε j ω) ^ m)) := by
-      intro m
-      have heq : (fun ω => (a j * ε j ω) ^ m)
-          = fun ω => (a j) ^ m * ((ε j ω) ^ m) := by
-        funext ω; rw [mul_pow]
-      rw [heq, MeasureTheory.integral_const_mul]
-    have hYpow_even : ∀ m : ℕ, Even m →
-        MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m) = (a j) ^ m := by
-      intro m hev
-      rw [hYm, kh_integral_rademacher_pow_even μ (ε j) (hae j) hev, mul_one]
-    have hYpow_odd : ∀ m : ℕ, Odd m →
-        MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m) = 0 := by
-      intro m hodd
-      rw [hYm, kh_integral_rademacher_pow_odd μ (ε j) (hae j) (hmean j) hodd,
-        mul_zero]
-    have hprod : ∀ m l : ℕ,
-        MeasureTheory.integral μ
-          (fun ω => (a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ l)
-        = (MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-          * (MeasureTheory.integral μ (fun ω => (∑ i ∈ s', a i * ε i ω) ^ l)) := by
-      intro m l
-      have hcomp := hXY.symm.comp (measurable_id.pow_const m)
-        (measurable_id.pow_const l)
-      have h2 := hcomp.integral_fun_mul_eq_mul_integral
-        ((measurable_id.pow_const m).comp hYmeas).aestronglyMeasurable
-        ((measurable_id.pow_const l).comp hXmeas).aestronglyMeasurable
-      exact h2
-    have hInt_eq : MeasureTheory.integral μ
-          (fun ω => ((∑ i ∈ insert j s', a i * ε i ω) ^ (2 * k)))
-        = ∑ m ∈ Finset.range (2 * k + 1),
-          (((2 * k).choose m : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m))))) := by
-      have heq : (fun ω => ((∑ i ∈ insert j s', a i * ε i ω) ^ (2 * k)))
-          = fun ω => ∑ m ∈ Finset.range (2 * k + 1),
-            ((a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
-              * ((2 * k).choose m : ℝ)) := by
-        funext ω
-        have hω : (∑ i ∈ insert j s', a i * ε i ω)
-            = (a j * ε j ω) + (∑ i ∈ s', a i * ε i ω) := Finset.sum_insert hj
-        rw [hω]
-        exact add_pow _ _ _
-      have reassoc : ∀ m ∈ Finset.range (2 * k + 1),
-          (fun ω => (a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)
-            * ((2 * k).choose m : ℝ))
-          = fun ω => ((2 * k).choose m : ℝ)
-            * ((a j * ε j ω) ^ m * (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)) := by
-        intro m _
-        funext ω; ring
-      rw [heq, MeasureTheory.integral_finsetSum _ (fun m hm => hterm_int m hm)]
-      apply Finset.sum_congr rfl
-      intro m hm
-      rw [reassoc m hm, MeasureTheory.integral_const_mul, hprod m (2 * k - m)]
-    have hodd_zero : ∀ m ∈ Finset.range (2 * k + 1), Odd m →
-        (((2 * k).choose m : ℝ)
-          * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-            * (MeasureTheory.integral μ
-              (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m))))) = 0 := by
-      intro m _ hodd
-      rw [hYpow_odd m hodd, zero_mul, mul_zero]
-    have hfact_le : ∀ t : ℕ, t ≤ k →
-        (Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ) ≤
-          (Nat.factorial (2 * t) : ℝ) * (Nat.factorial k : ℝ) := by
-      intro t ht
-      have h1 : (Nat.factorial t : ℝ) ≤ (Nat.factorial (2 * t) : ℝ) := by
-        apply Nat.cast_le.mpr
-        apply Nat.factorial_le
-        omega
-      have h2 : (Nat.factorial (k - t) : ℝ) ≤ (Nat.factorial k : ℝ) := by
-        apply Nat.cast_le.mpr
-        apply Nat.factorial_le
-        omega
-      exact mul_le_mul h1 h2 (by positivity) (by positivity)
-    have heven_le : ∀ t ∈ Finset.range (k + 1),
-        (((2 * k).choose (2 * t) : ℝ)
-          * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ (2 * t)))
-            * (MeasureTheory.integral μ
-              (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t)))))
-        ≤ (Nat.factorial (2 * k) : ℝ)
-          * (((k).choose t : ℝ)
-            * (((∑ i ∈ s', (a i) ^ 2) ^ (k - t)) * (((a j) ^ 2) ^ t))) := by
-      intro t ht
-      have htk : t ≤ k := by
-        have := Finset.mem_range.mp ht
-        omega
-      have hexp_eq : 2 * k - 2 * t = 2 * (k - t) := by omega
-      have hEX : MeasureTheory.integral μ
-            (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t))
-          ≤ (Nat.factorial (2 * (k - t)) : ℝ) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t)) := by
-        rw [hexp_eq]
-        exact ih (k - t)
-      have hEY : MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ (2 * t))
-          = (a j) ^ (2 * t) := hYpow_even (2 * t) ⟨t, by ring⟩
-      have hC1F1 : ((2 * k).choose (2 * t) : ℝ) * (Nat.factorial (2 * (k - t)) : ℝ)
-          = (Nat.factorial (2 * k) : ℝ) / (Nat.factorial (2 * t) : ℝ) := by
-        have hnat : (2 * k).choose (2 * t) * Nat.factorial (2 * t) *
-            Nat.factorial (2 * k - 2 * t) = Nat.factorial (2 * k) :=
-          Nat.choose_mul_factorial_mul_factorial (by omega)
-        rw [hexp_eq] at hnat
-        have hcast : ((2 * k).choose (2 * t) : ℝ) * (Nat.factorial (2 * t) : ℝ)
-            * (Nat.factorial (2 * (k - t)) : ℝ) = (Nat.factorial (2 * k) : ℝ) := by
-          exact_mod_cast hnat
-        have hF2pos : (0 : ℝ) < (Nat.factorial (2 * t) : ℝ) := by positivity
-        rw [eq_div_iff (ne_of_gt hF2pos)]
-        linarith [hcast]
-      have hK1 : ((k).choose t : ℝ) * (Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ) =
-          (Nat.factorial k : ℝ) := by
-        have hnat : (k).choose t * Nat.factorial t * Nat.factorial (k - t) = Nat.factorial k :=
-          Nat.choose_mul_factorial_mul_factorial htk
-        exact_mod_cast hnat
-      have hpow_a : (a j) ^ (2 * t) = (((a j) ^ 2)) ^ t := by rw [← pow_mul]
-      have hnonneg1 : (0 : ℝ) ≤ ((2 * k).choose (2 * t) : ℝ) := by positivity
-      have hnonneg2 : (0 : ℝ) ≤ (a j) ^ (2 * t) := Even.pow_nonneg ⟨t, by ring⟩ _
-      have htau_nonneg : (0 : ℝ) ≤ (∑ i ∈ s', (a i) ^ 2) :=
-        Finset.sum_nonneg (fun i _ => by positivity)
-      rw [hEY]
-      calc ((2 * k).choose (2 * t) : ℝ) * ((a j) ^ (2 * t)
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t))))
-          ≤ ((2 * k).choose (2 * t) : ℝ) * ((a j) ^ (2 * t)
-              * ((Nat.factorial (2 * (k - t)) : ℝ) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t)))) := by
-            apply mul_le_mul_of_nonneg_left _ hnonneg1
-            apply mul_le_mul_of_nonneg_left hEX hnonneg2
-        _ = ((((2 * k).choose (2 * t) : ℝ) * (Nat.factorial (2 * (k - t)) : ℝ))
-              * (((((a j) ^ 2)) ^ t) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t)))) := by
-            rw [hpow_a]; ring
-        _ = ((Nat.factorial (2 * k) : ℝ) / (Nat.factorial (2 * t) : ℝ))
-              * (((((a j) ^ 2)) ^ t) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t))) := by
-            rw [hC1F1]
-        _ ≤ (Nat.factorial (2 * k) : ℝ)
-              * (((k).choose t : ℝ)
-                * (((∑ i ∈ s', (a i) ^ 2) ^ (k - t)) * (((a j) ^ 2) ^ t))) := by
-            have hW_nonneg : (0 : ℝ) ≤ ((((a j) ^ 2)) ^ t)
-                * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t)) := by positivity
-            have h1le : (1 : ℝ) ≤ ((k).choose t : ℝ) * (Nat.factorial (2 * t) : ℝ) := by
-              have hKF : (((k).choose t : ℝ) * (Nat.factorial (2 * t) : ℝ))
-                  * ((Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ))
-                  = (Nat.factorial k : ℝ) * (Nat.factorial (2 * t) : ℝ) := by
-                calc (((k).choose t : ℝ) * (Nat.factorial (2 * t) : ℝ))
-                      * ((Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ))
-                    = ((((k).choose t : ℝ) * (Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ)))
-                      * (Nat.factorial (2 * t) : ℝ) := by ring
-                  _ = (Nat.factorial k : ℝ) * (Nat.factorial (2 * t) : ℝ) := by rw [hK1]
-              have hpos : (0 : ℝ) < (Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ) := by
-                positivity
-              have hle : (1 : ℝ) * ((Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ))
-                  ≤ ((((k).choose t : ℝ) * (Nat.factorial (2 * t) : ℝ)))
-                    * ((Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ)) := by
-                rw [one_mul, hKF]
-                calc (Nat.factorial t : ℝ) * (Nat.factorial (k - t) : ℝ)
-                    ≤ (Nat.factorial (2 * t) : ℝ) * (Nat.factorial k : ℝ) := hfact_le t htk
-                  _ = (Nat.factorial k : ℝ) * (Nat.factorial (2 * t) : ℝ) := by ring
-              exact le_of_mul_le_mul_right hle hpos
-            have hF2pos : (0 : ℝ) < (Nat.factorial (2 * t) : ℝ) := by positivity
-            have hstep : (Nat.factorial (2 * k) : ℝ) / (Nat.factorial (2 * t) : ℝ)
-                ≤ (Nat.factorial (2 * k) : ℝ) * (((k).choose t : ℝ)) := by
-              rw [div_le_iff₀ hF2pos]
-              calc (Nat.factorial (2 * k) : ℝ) = (Nat.factorial (2 * k) : ℝ) * 1 := by ring
-                _ ≤ (Nat.factorial (2 * k) : ℝ) *
-                    ((((k).choose t : ℝ) * (Nat.factorial (2 * t) : ℝ))) := by
-                    apply mul_le_mul_of_nonneg_left h1le (by positivity)
-                _ = (Nat.factorial (2 * k) : ℝ) * (((k).choose t : ℝ)) *
-                    (Nat.factorial (2 * t) : ℝ) := by
-                    ring
-            calc ((Nat.factorial (2 * k) : ℝ) / (Nat.factorial (2 * t) : ℝ))
-                  * (((((a j) ^ 2)) ^ t) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t)))
-                ≤ ((Nat.factorial (2 * k) : ℝ) * (((k).choose t : ℝ)))
-                  * (((((a j) ^ 2)) ^ t) * (((∑ i ∈ s', (a i) ^ 2)) ^ (k - t))) := by
-                    apply mul_le_mul_of_nonneg_right hstep hW_nonneg
-              _ = (Nat.factorial (2 * k) : ℝ)
-                  * (((k).choose t : ℝ)
-                    * (((∑ i ∈ s', (a i) ^ 2) ^ (k - t)) * (((a j) ^ 2) ^ t))) := by
-                    ring
-    have himage : Finset.image (fun t => 2 * t) (Finset.range (k + 1))
-        = (Finset.range (2 * k + 1)).filter Even := by
-      ext m
-      simp only [Finset.mem_image, Finset.mem_range, Finset.mem_filter]
-      constructor
-      · rintro ⟨t, ht, htm⟩
-        have htm2 : 2 * t = m := htm
-        subst htm2
-        refine ⟨by omega, ?_⟩
-        exact ⟨t, by ring⟩
-      · rintro ⟨hm, hev⟩
-        obtain ⟨t, ht⟩ := hev
-        refine ⟨t, by omega, ?_⟩
-        show 2 * t = m
-        omega
-    have hsum_odd_zero :
-        ∑ m ∈ (Finset.range (2 * k + 1)).filter (fun m => ¬ Even m),
-          (((2 * k).choose m : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m))))) = 0 := by
-      apply Finset.sum_eq_zero
-      intro m hm
-      have hm' : m ∈ Finset.range (2 * k + 1) := (Finset.mem_filter.mp hm).1
-      have hno : ¬ Even m := (Finset.mem_filter.mp hm).2
-      exact hodd_zero m hm' (Nat.not_even_iff_odd.mp hno)
-    have himg_sum :
-        ∑ m ∈ Finset.image (fun t => 2 * t) (Finset.range (k + 1)),
-          (((2 * k).choose m : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)))))
-        = ∑ t ∈ Finset.range (k + 1),
-          (((2 * k).choose (2 * t) : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ (2 * t)))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t))))) := by
-      apply Finset.sum_image
-      intro x _ y _ h
-      have h2 : 2 * x = 2 * y := h
-      omega
-    have hsplit_sum :
-        ∑ m ∈ Finset.range (2 * k + 1),
-          (((2 * k).choose m : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)))))
-        = ∑ t ∈ Finset.range (k + 1),
-          (((2 * k).choose (2 * t) : ℝ)
-            * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ (2 * t)))
-              * (MeasureTheory.integral μ
-                (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t))))) := by
-      have h1 := Finset.sum_filter_add_sum_filter_not
-        (Finset.range (2 * k + 1)) Even
-        (fun m => ((2 * k).choose m : ℝ)
-          * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-            * (MeasureTheory.integral μ
-              (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m)))))
-      rw [← h1, hsum_odd_zero, add_zero, ← himage]
-      exact himg_sum
-    calc MeasureTheory.integral μ
-            (fun ω => ((∑ i ∈ insert j s', a i * ε i ω) ^ (2 * k)))
-        = ∑ m ∈ Finset.range (2 * k + 1),
-            (((2 * k).choose m : ℝ)
-              * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ m))
-                * (MeasureTheory.integral μ
-                  (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - m))))) := hInt_eq
-      _ = ∑ t ∈ Finset.range (k + 1),
-            (((2 * k).choose (2 * t) : ℝ)
-              * ((MeasureTheory.integral μ (fun ω => (a j * ε j ω) ^ (2 * t)))
-                * (MeasureTheory.integral μ
-                  (fun ω => (∑ i ∈ s', a i * ε i ω) ^ (2 * k - 2 * t))))) :=
-            hsplit_sum
-      _ ≤ ∑ t ∈ Finset.range (k + 1),
-            ((Nat.factorial (2 * k) : ℝ)
-              * (((k).choose t : ℝ)
-                * (((∑ i ∈ s', (a i) ^ 2) ^ (k - t)) * (((a j) ^ 2) ^ t)))) :=
-            Finset.sum_le_sum (fun t ht => heven_le t ht)
-      _ = (Nat.factorial (2 * k) : ℝ) * ((((a j) ^ 2) + (∑ i ∈ s', (a i) ^ 2)) ^ k) := by
-            rw [← Finset.mul_sum]
-            congr 1
-            have hadd := add_pow ((a j) ^ 2) (∑ i ∈ s', (a i) ^ 2) k
-            rw [hadd]
-            apply Finset.sum_congr rfl
-            intro t _
-            ring
-      _ = (Nat.factorial (2 * k) : ℝ) * ((∑ i ∈ insert j s', (a i) ^ 2) ^ k) := by
-            rw [Finset.sum_insert hj]
+    (hindep : ProbabilityTheory.iIndepFun ε μ) (k : ℕ) :
+    MeasureTheory.integral μ (fun ω => (∑ i, a i * ε i ω) ^ (2 * k))
+      ≤ (Nat.factorial (2 * k) : ℝ) * (∑ i, (a i) ^ 2) ^ k := by
+  have hV0 : (0 : ℝ) ≤ ∑ i, (a i) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg (a i)
+  -- The cases `k = 0`, `k = 1` (the second moment) and `∑ aᵢ² = 0` are direct.
+  obtain rfl | rfl | hk : k = 0 ∨ k = 1 ∨ 2 ≤ k := by omega
+  · simp
+  · rw [mul_one, kh_second_moment N a Ω μ ε hmeas hae hmean hindep, pow_one]
+    exact le_mul_of_one_le_left hV0 (by norm_num)
+  obtain h0 | hV := hV0.eq_or_lt
+  · have ha (i) : a i = 0 := by
+      simpa using (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (a i)).1 h0.symm i
+    simp [ha, show k ≠ 0 by omega]
+  -- By Hoeffding's lemma `S = ∑ aᵢ εᵢ` is sub-Gaussian with variance proxy `V = ∑ aᵢ²`.
+  have hsub : ProbabilityTheory.HasSubgaussianMGF (fun ω => ∑ i, a i * ε i ω)
+      (∑ i, ⟨a i ^ 2, sq_nonneg _⟩ * (‖(1 : ℝ) - -1‖₊ / 2) ^ 2) μ :=
+    .sum_of_iIndepFun (hindep.comp (fun i x => a i * x) fun i => measurable_const_mul (a i))
+      fun i _ => (ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero
+        (hmeas i).aemeasurable (by
+          filter_upwards [hae i] with ω h
+          rcases h with h | h <;> simp [h]) (hmean i)).const_mul (a i)
+  have hc : ((∑ i, ⟨a i ^ 2, sq_nonneg _⟩ * (‖(1 : ℝ) - -1‖₊ / 2) ^ 2 : NNReal) : ℝ)
+      = ∑ i, a i ^ 2 := by
+    rw [NNReal.coe_sum]
+    refine Finset.sum_congr rfl fun i _ => (NNReal.coe_mul _ _).trans ?_
+    change a i ^ 2 * (((‖(1 : ℝ) - -1‖₊ / 2) ^ 2 : NNReal) : ℝ) = _
+    norm_num
+  set V := ∑ i, a i ^ 2
+  -- At `t = 2 / √V`, `S^{2k} ≤ (2k)! (V/4)^k cosh (t S)` and `E[cosh (t S)] ≤ e² ≤ 4^k`.
+  have ht : (2 / √V) ^ 2 = 4 / V := by rw [div_pow, Real.sq_sqrt hV.le]; norm_num
+  have hpt (ω) : (∑ i, a i * ε i ω) ^ (2 * k) ≤ (Nat.factorial (2 * k) * (V / 4) ^ k : ℝ) *
+      Real.cosh (2 / √V * ∑ i, a i * ε i ω) := by
+    have h := le_hasSum (Real.hasSum_cosh (2 / √V * ∑ i, a i * ε i ω)) k
+      fun j _ => div_nonneg ((even_two_mul j).pow_nonneg _) (Nat.cast_nonneg _)
+    rw [mul_pow, pow_mul (2 / √V), ht, div_le_iff₀ (by positivity)] at h
+    calc _ = (V / 4) ^ k * ((4 / V) ^ k * (∑ i, a i * ε i ω) ^ (2 * k)) := by
+          rw [← mul_assoc, ← mul_pow, div_mul_div_cancel₀ four_ne_zero, div_self hV.ne', one_pow,
+            one_mul]
+      _ ≤ (V / 4) ^ k * (Real.cosh (2 / √V * ∑ i, a i * ε i ω) * Nat.factorial (2 * k)) := by
+          gcongr
+      _ = _ := by ring
+  have hexp (t : ℝ) (h : t ^ 2 = 4 / V) :
+      MeasureTheory.integral μ (fun ω => Real.exp (t * ∑ i, a i * ε i ω)) ≤ 4 ^ k := by
+    refine (hsub.mgf_le t).trans ?_
+    rw [hc, h, mul_div_cancel₀ _ hV.ne']
+    have h1 := Real.exp_bound_div_one_sub_of_interval (x := 1 / 2) (by norm_num) (by norm_num)
+    calc Real.exp (4 / 2) = Real.exp (1 / 2) ^ 4 := by rw [← Real.exp_nat_mul]; norm_num
+      _ ≤ (1 / (1 - 1 / 2)) ^ 4 := by gcongr
+      _ = 4 ^ 2 := by norm_num
+      _ ≤ 4 ^ k := by gcongr; norm_num
+  have hi := hsub.integrable_exp_mul
+  have hcosh : MeasureTheory.integral μ (fun ω => Real.cosh (2 / √V * ∑ i, a i * ε i ω))
+      ≤ 4 ^ k := by
+    simp_rw [Real.cosh_eq, ← neg_mul]
+    rw [MeasureTheory.integral_div, MeasureTheory.integral_add (hi _) (hi _)]
+    linarith [hexp _ ht, hexp (-(2 / √V)) (by rw [neg_sq, ht])]
+  have hic : MeasureTheory.Integrable (fun ω => Real.cosh (2 / √V * ∑ i, a i * ε i ω)) μ := by
+    simp_rw [Real.cosh_eq, ← neg_mul]
+    exact ((hi _).add (hi _)).div_const 2
+  calc _ ≤ (Nat.factorial (2 * k) * (V / 4) ^ k : ℝ) *
+        MeasureTheory.integral μ (fun ω => Real.cosh (2 / √V * ∑ i, a i * ε i ω)) := by
+        rw [← MeasureTheory.integral_const_mul]
+        exact MeasureTheory.integral_mono_of_nonneg
+          (.of_forall fun ω => (even_two_mul k).pow_nonneg _) (hic.const_mul _) (.of_forall hpt)
+    _ ≤ (Nat.factorial (2 * k) * (V / 4) ^ k : ℝ) * 4 ^ k := by gcongr
+    _ = _ := by rw [mul_assoc, ← mul_pow, div_mul_cancel₀ _ four_ne_zero]
+
 /-- Measurability of a Rademacher sum. -/
 private theorem kh_S_meas (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (ε : Fin N → Ω → ℝ) (hmeas : ∀ i, Measurable (ε i)) :
@@ -526,8 +150,10 @@ private theorem kh_S_meas (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [Measurable
 private theorem kh_S_bound (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω)
     (ε : Fin N → Ω → ℝ) (hae : ∀ i, ∀ᵐ ω ∂μ, ε i ω = 1 ∨ ε i ω = -1) :
-    ∀ᵐ ω ∂μ, ‖(∑ i, a i * ε i ω)‖ ≤ ∑ i, |a i| :=
-  kh_finset_sum_bound Finset.univ a ε (fun i _ => hae i)
+    ∀ᵐ ω ∂μ, ‖(∑ i, a i * ε i ω)‖ ≤ ∑ i, |a i| := by
+  filter_upwards [MeasureTheory.ae_all_iff.2 hae] with ω h
+  refine norm_sum_le_of_le _ fun i _ => ?_
+  rcases h i with h | h <;> simp [h]
 
 /-- A Rademacher sum is in every `MemLp` space. -/
 private theorem kh_S_memlp (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) [MeasurableSpace Ω]
@@ -608,14 +234,6 @@ private theorem kh_rpowint_eq_powint (N : ℕ) (a : Fin N → ℝ) (Ω : Type*) 
   apply MeasureTheory.integral_congr_ae
   filter_upwards with ω
   rw [Real.rpow_natCast, Even.pow_abs ⟨k, by ring⟩]
-/-- Split an `ENNReal` product of `rpow`s (for positive exponents). -/
-private theorem kh_ennreal_split (e : ENNReal) {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
-    (he : e ≠ ⊤) : e ^ u * e ^ v = e ^ (u + v) := by
-  by_cases h0 : e = 0
-  · subst h0
-    rw [ENNReal.zero_rpow_of_pos hu, ENNReal.zero_rpow_of_pos hv, zero_mul,
-      ENNReal.zero_rpow_of_pos (add_pos hu hv)]
-  · exact (ENNReal.rpow_add _ _ h0 he).symm
 
 /-- **Khintchine inequality.** For every real $p > 0$ there are constants $A_p > 0$ and $B_p > 0$
 such that the following holds for every $N \in \mathbb{N}$, all real numbers $a_1, \dots, a_N$
@@ -727,10 +345,6 @@ theorem khintchine_inequality :
               div_self h4pne]
           have hSaem : AEMeasurable (fun ω => ‖(∑ i, a i * ε i ω)‖ₑ) μ :=
             (kh_S_meas N a Ω ε hmeas).aemeasurable.enorm
-          have hetop : ∀ ω, ‖(∑ i, a i * ε i ω)‖ₑ ≠ ⊤ := by
-            intro ω
-            rw [Real.eNorm_eq_ofReal_abs]
-            exact ENNReal.ofReal_ne_top
           have hHoelder := ENNReal.lintegral_mul_norm_pow_le (μ := μ)
             (f := fun ω => ‖(∑ i, a i * ε i ω)‖ₑ ^ p)
             (g := fun ω => ‖(∑ i, a i * ε i ω)‖ₑ ^ (4 : ℝ))
@@ -743,9 +357,8 @@ theorem khintchine_inequality :
               = ∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (2 : ℝ) ∂μ := by
             apply MeasureTheory.lintegral_congr
             intro ω
-            rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-              kh_ennreal_split _ (mul_pos hp hp'pos)
-                (mul_pos (by norm_num : (0 : ℝ) < 4) hq'pos) (hetop ω), hexp]
+            rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul, ← ENNReal.rpow_add_of_nonneg _ _
+              (mul_pos hp hp'pos).le (mul_pos four_pos hq'pos).le, hexp]
           have hEof : ∀ q : ℝ, 0 < q →
               (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ q ∂μ)
                 = ENNReal.ofReal (MeasureTheory.integral μ
@@ -773,8 +386,7 @@ theorem khintchine_inequality :
               rw [show (4 : ℝ) = (((2 * 2 : ℕ)) : ℝ) by norm_num,
                 Real.rpow_natCast, Even.pow_abs ⟨2, by ring⟩]
             rw [hconv]
-            have h := kh_even_moment N a Ω μ ε hmeas hae hmean hindep
-              Finset.univ 2
+            have h := kh_even_moment N a Ω μ ε hmeas hae hmean hindep 2
             norm_num at h ⊢
             exact h
           have hSec : (∫⁻ ω, ‖(∑ i, a i * ε i ω)‖ₑ ^ (2 : ℝ) ∂μ)
@@ -969,8 +581,7 @@ theorem khintchine_inequality :
               ≤ (Nat.factorial (2 * ⌈p / 2⌉₊) : ℝ)
                 * ((∑ i, (a i) ^ 2) ^ ⌈p / 2⌉₊) := by
             rw [kh_rpowint_eq_powint N a Ω μ ε ⌈p / 2⌉₊]
-            exact kh_even_moment N a Ω μ ε hmeas hae hmean hindep
-              Finset.univ _
+            exact kh_even_moment N a Ω μ ε hmeas hae hmean hindep _
           have hMqnn : (0 : ℝ) ≤ (MeasureTheory.integral μ
               (fun ω => |∑ i, a i * ε i ω|
                 ^ (((2 * ⌈p / 2⌉₊ : ℕ)) : ℝ))) :=

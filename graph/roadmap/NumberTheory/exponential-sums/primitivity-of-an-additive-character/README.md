@@ -9,6 +9,7 @@ This tests entire principal ideals rather than testing just one value at $a$: an
 ## Statements
 
 - [Detecting every nonzero multiplier by an additive character](detecting-every-nonzero-multiplier-by-an-additiv.md) — `AddChar.IsPrimitive`.
+- [Sum of a multiplicative shift of a primitive additive character](sum-mul-shift.md) — `AddChar.sum_mulShift`.
 
 ## In Mathlib
 

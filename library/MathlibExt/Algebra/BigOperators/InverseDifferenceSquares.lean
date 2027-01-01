@@ -15,12 +15,14 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # A sum identity for inverse differences
 
-For pairwise distinct `z i` in a field of characteristic zero indexed by a finite type of size `n`,
+For pairwise distinct `z i` in a field in which `3 ≠ 0`, indexed by a finite type of size `n`,
 `∑ i, z i ^ 2 (∑_{j ≠ i} (z i - z j)⁻¹)² = ∑ i, ∑_{j ≠ i} z i ^ 2 (z i - z j)⁻² + n (n - 1) (n - 2) / 3`.
+The case of a field of characteristic zero is a special case.
 
 ## Main declarations
 
@@ -32,10 +34,12 @@ For pairwise distinct `z i` in a field of characteristic zero indexed by a finit
 
 namespace Finset
 
-/-- For pairwise distinct `z i` in a field of characteristic zero,
-`∑ i, z i ^ 2 (∑_{j ≠ i} (z i - z j)⁻¹)² = ∑ i, ∑_{j ≠ i} z i ^ 2 (z i - z j)⁻² + n (n - 1) (n - 2) / 3`. -/
+/-- For pairwise distinct `z i` in a field in which `3 ≠ 0`,
+`∑ i, z i ^ 2 (∑_{j ≠ i} (z i - z j)⁻¹)² =
+∑ i, ∑_{j ≠ i} z i ^ 2 (z i - z j)⁻² + n (n - 1) (n - 2) / 3`.
+The case of a field of characteristic zero is a special case. -/
 theorem sum_sq_mul_sum_inv_sub_sq
-    {𝕜 ι : Type*} [Field 𝕜] [CharZero 𝕜]
+    {𝕜 ι : Type*} [Field 𝕜] [NeZero (3 : 𝕜)]
     [Fintype ι] [DecidableEq ι]
     (z : ι → 𝕜) (hz : ∀ i j, i ≠ j → z i ≠ z j) :
     (∑ i, (z i)^2 * (∑ j with j ≠ i, ((z i - z j)⁻¹))^2) =
@@ -131,7 +135,7 @@ theorem sum_sq_mul_sum_inv_sub_sq
     ring
   have hU : U = ((Fintype.card ι : 𝕜) * ((Fintype.card ι : 𝕜) - 1) *
       ((Fintype.card ι : 𝕜) - 2)) / 3 := by
-    apply (mul_left_cancel₀ (by norm_num : (3 : 𝕜) ≠ 0))
+    apply (mul_left_cancel₀ (three_ne_zero : (3 : 𝕜) ≠ 0))
     rw [hthree]
     have hsum : (∑ i, ∑ j with j ≠ i, ∑ k with k ≠ i ∧ k ≠ j,
         ((z i)^2 / ((z i - z j) * (z i - z k)) +
@@ -176,7 +180,9 @@ theorem sum_sq_mul_sum_inv_sub_sq
     simp_rw [Finset.sum_const, nsmul_eq_mul, hcard₁]
     rw [Finset.sum_const, nsmul_eq_mul]
     simp only [Finset.card_univ]
-    ring
+    have h3 : (3 : 𝕜) * 3⁻¹ = 1 := mul_inv_cancel₀ three_ne_zero
+    linear_combination (-((Fintype.card ι : 𝕜) * 2 - (Fintype.card ι : 𝕜) ^ 2 * 3 +
+      (Fintype.card ι : 𝕜) ^ 3)) * h3
   rw [← hU]
   dsimp [U]
   rw [← Finset.sum_add_distrib]

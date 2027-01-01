@@ -21,3 +21,4 @@ Number fields, their rings of integers, embeddings and signatures, CM fields, Mi
 - [Padic Embedding](exists-padic-embedding-avoiding.md)
 - [A Gaussian rational on the unit circle with infinitely many powers](gaussian-unit-circle-infinite-powers.md)
 - [Prime ideals generating the class group up to the Minkowski bound](minkowski-prime-generators/README.md)
+- [Kronecker's theorem: nonzero algebraic integers with all conjugates in the closed unit disc are roots of unity](algebraic-integers-in-the-closed-unit-disc-are-roots-of-unity.md)

@@ -10,22 +10,22 @@ Suppose $u$ is smooth up to $x=0$ and its derivatives decay rapidly at infinity,
 
 ## Depends on
 
+- [The beam equation on the half-line and its energy](half-line-beam-equation-and-energy.md)
 - [Beam Mode Energy](beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-energy.md)
 - [Is Clamped Free](beam-modes-simply-supported-mode-and-clamped-fre/is-clamped-free.md)
 
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Local energy law of the beam equation](local-energy-law-of-the-beam-equation.md), for the integrated identity
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the derivative of $E$
+- Integrability of $(1+x)^{-2}$ on the half-line $x>0$ (`integrableOn_Ioi_rpow_of_lt` in Mathlib, after the translation $y=1+x$), for the envelope of $\partial_t$ of the energy density
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), also in the time variable, for the traces of $u_t$ and $u_{xt}$
 - [Mode Family iterated Deriv four](beam-modes-simply-supported-mode-and-clamped-fre/mode-family-iterated-deriv-four.md)
 - [Non-stationary phase estimate](../../../Analysis/distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md)
 
 ## Expansion
 
-A good expansion links:
-
-- a page defining the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line $x>0$ and its energy $E$ (the linked mode-energy page works on an interval $[0,L]$)
-- a page for the pointwise energy law $\partial_t\tfrac12(u_t^2+Ku_{xx}^2)=K\partial_x(u_{xt}u_{xx}-u_tu_{xxx})$ of this equation
-- a page for differentiating a parameter integral under the integral sign by dominated convergence
+The equation with its energy, the pointwise energy law and the differentiation under the integral sign have their own pages, linked above. What is left are the two finite-energy solutions that violate conservation, one for $u=u_{xxx}=0$ and one for $u_x=u_{xx}=0$. A good expansion gives each of them a page with an explicit solution and the sign of $E^{\prime}(0)$.
 
 ## Sources
 

@@ -15,7 +15,7 @@ Toruńczyk obtains the bounded-expansion case from Theorem 5.6 (the forward dire
 
 ## Proof depends on
 
-- [Bounded expansion implies bounded flip-width](flip-width-containments/bounded-expansion-implies-bounded-flip-width.md)
+- [Bounded expansion bounds the flip-width at every finite radius](flip-width-containments/bounded-expansion-bounds-flip-width.md)
 - [Infinite-radius flip-width and clique-width](flip-width-containments/infinite-radius-and-clique-width.md)
 - [Bounded twin-width implies bounded flip-width](flip-width-containments/bounded-twin-width-implies-bounded-flip-width.md)
 

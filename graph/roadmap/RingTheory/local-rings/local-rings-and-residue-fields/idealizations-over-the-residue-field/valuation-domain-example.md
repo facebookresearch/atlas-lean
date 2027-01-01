@@ -13,18 +13,16 @@ Take a valuation domain $V$ with nonzero maximal ideal $\mathfrak m$ and put $k=
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
-- [When the residue-field idealization is arithmetical](arithmetical-test.md)
+- [When the residue-field idealization is arithmetical](arithmetical-test.md), which also defines arithmetical rings
 
 ## Proof depends on
 
+- [Valuation rings are local](../../../valuation-rings/discrete-valuation-rings/valuation-ring-local.md)
 - [Every nonzerodivisor in the residue-field idealization is a unit](total-ring.md)
+- [Two generators suffice to test the Bézout property](../../../factorization-domains/b-zout-rings-and-domains/two-generator-test.md)
+- [Gaussianity and locally principal content](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/locally-principal.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
-- [When the residue-field idealization is arithmetical](arithmetical-test.md)
-
-## Expansion
-
-The further input from the base is Gaussianity of a valuation domain. The base is not a field even though the module has residue-field dimension one.
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Sources
 

@@ -15,12 +15,18 @@ images.
 
 - [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 - [Principal bundles](principal-bundle-and-connection-form.md)
+- [Unitary frames](../../../../../../Topology/algebraic-topology/complex-oriented-cohomology/bundle-classification-prerequisites/unitary-frames.md), in rank one
+- [Bundles with smooth transition maps](../../smooth-vector-bundles/vector-bundle-with-cn-transition-maps.md), on the underlying real vector spaces
+- [Tensor product of complex vector bundles](../../../../../../Topology/algebraic-topology/complex-oriented-cohomology/bundle-classification-prerequisites/tensor-product-bundle.md)
+- [Dual of a complex vector bundle](../../../../../../Topology/algebraic-topology/complex-oriented-cohomology/bundle-classification-prerequisites/hom-and-dual-bundles.md)
 
-## Expansion
+## Proof depends on
 
-Isolate classification by circle-valued transition functions from passage to
-integral cohomology via the exponential sequence. Distinguish the group law on
-lines from direct sum.
+- [Comparing unitary line cocycles on different covers](../unitary-cocycles-on-different-covers.md)
+- [The smooth exponential boundary on good covers](../../../sheaves-of-smooth-functions/smooth-exponential-boundary-on-good-covers.md), in degree one
+- [Existence of smooth partitions of unity](../../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
+- [The tangent bundle](../../tangent-bundles/tangent-bundle-is-a-vector-bundle.md)
+- [Inverse function theorem](../../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Sources
 

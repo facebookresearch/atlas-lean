@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Logics.BeliefRevision.KMRevision
 public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Order.Preorder.Finite
 
 /-!
 # Katsuno–Mendelzon update
@@ -129,35 +130,14 @@ noncomputable def pmaUpdate {σ : Type*} [Fintype σ] [DecidableEq σ]
 is complete. -/
 theorem isComplete_iff_card_le_one {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A : Finset (Interp σ)) : IsComplete A ↔ A.card ≤ 1 := by
-  classical
-  constructor
-  · intro h
-    by_contra hlt
-    have h1lt : 1 < A.card := not_le.mp hlt
-    obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp h1lt
-    have hC := h {x}
-    rcases hC with hsub | hsub
-    · have hyx : y ∈ ({x} : Finset (Interp σ)) := hsub hy
-      rw [Finset.mem_singleton] at hyx
-      exact hxy hyx.symm
-    · have hxc : x ∈ ({x} : Finset (Interp σ))ᶜ := hsub hx
-      rw [Finset.mem_compl, Finset.mem_singleton] at hxc
-      exact hxc rfl
-  · intro hcard C
-    by_cases h0 : A.card = 0
-    · have hA : A = ∅ := Finset.card_eq_zero.mp h0
-      left
-      rw [hA]
-      exact Finset.empty_subset C
-    · have h1 : A.card = 1 := by omega
-      obtain ⟨x, hx⟩ := Finset.card_eq_one.mp h1
-      by_cases hxC : x ∈ C
-      · left
-        rw [hx]
-        exact Finset.singleton_subset_iff.mpr hxC
-      · right
-        rw [hx]
-        exact Finset.singleton_subset_iff.mpr (Finset.mem_compl.mpr hxC)
+  refine ⟨fun h => Finset.card_le_one.2 fun x hx y hy => ?_, fun h C => ?_⟩
+  · rcases h {x} with hC | hC
+    · exact (Finset.mem_singleton.1 (hC hy)).symm
+    · simpa using hC hx
+  · by_cases hC : ∃ x ∈ A, x ∈ C
+    · obtain ⟨x, hx, hxC⟩ := hC
+      exact .inl fun y hy => Finset.card_le_one.1 h x hx y hy ▸ hxC
+    · exact .inr fun y hy => Finset.mem_compl.2 fun hyC => hC ⟨y, hy, hyC⟩
 
 /-- `idOrStrict R` is reflexive. -/
 theorem idOrStrict_refl {α : Type*} (R : α → α → Prop) (J : α) : idOrStrict R J J := by
@@ -167,42 +147,31 @@ theorem idOrStrict_refl {α : Type*} (R : α → α → Prop) (J : α) : idOrStr
 theorem idOrStrict_trans {α : Type*} {R : α → α → Prop}
     (hR : ∀ J K L, R J K → R K L → R J L) (J K L : α) :
     idOrStrict R J K → idOrStrict R K L → idOrStrict R J L := by
-  intro h1 h2
-  unfold idOrStrict at h1 h2 ⊢
-  rcases h1 with rfl | ⟨hJK, hnKJ⟩
-  · exact h2
-  · rcases h2 with rfl | ⟨hKL, hnLK⟩
-    · exact Or.inr ⟨hJK, hnKJ⟩
-    · refine Or.inr ⟨hR _ _ _ hJK hKL, ?_⟩
-      intro hLJ
-      exact hnLK (hR _ _ _ hLJ hJK)
+  rintro (rfl | hJK) (rfl | hKL)
+  · exact .inl rfl
+  · exact .inr hKL
+  · exact .inr hJK
+  · exact .inr ⟨hR _ _ _ hJK.1 hKL.1, fun hLJ => hKL.2 (hR _ _ _ hLJ hJK.1)⟩
 
 /-- `idOrStrict R` is antisymmetric, for every relation `R`. -/
 theorem idOrStrict_antisymm {α : Type*} (R : α → α → Prop) (J K : α) :
     idOrStrict R J K → idOrStrict R K J → J = K := by
-  intro h1 h2
-  unfold idOrStrict at h1 h2
-  rcases h1 with rfl | ⟨hJK, hnKJ⟩
+  rintro (rfl | hJK) hKJ
   · rfl
-  · rcases h2 with hKJ | ⟨hKJ, hnJK⟩
-    · exact hKJ.symm
-    · exact (hnKJ hKJ).elim
+  · exact Or.elim hKJ Eq.symm fun h => absurd h.1 hJK.2
 
 /-- `idOrStrict R` has the same strict part as `R` (KM p. 10: `J <_I J'` iff `J <'_I J'`).
 In particular it keeps faithfulness. -/
 theorem idOrStrict_strict_iff {α : Type*} (R : α → α → Prop) (J K : α) :
     (idOrStrict R J K ∧ ¬ idOrStrict R K J) ↔ (R J K ∧ ¬ R K J) := by
-  unfold idOrStrict
   constructor
-  · rintro ⟨h1, hn2⟩
-    rcases h1 with rfl | ⟨hJK, hnKJ⟩
-    · exact (hn2 (Or.inl rfl)).elim
-    · exact ⟨hJK, hnKJ⟩
-  · rintro ⟨hJK, hnKJ⟩
-    refine ⟨Or.inr ⟨hJK, hnKJ⟩, ?_⟩
-    rintro (rfl | ⟨hKJ, -⟩)
-    · exact hnKJ hJK
-    · exact hnKJ hKJ
+  · rintro ⟨rfl | h, hn⟩
+    · exact (hn (.inl rfl)).elim
+    · exact h
+  · intro h
+    refine ⟨.inr h, fun hKJ => ?_⟩
+    obtain rfl := idOrStrict_antisymm R J K (.inr h) hKJ
+    exact h.2 h.1
 
 /-- The identity-or-strict-part conversion keeps every Min set. -/
 theorem minSet_idOrStrict {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -212,738 +181,108 @@ theorem minSet_idOrStrict {σ : Type*} [Fintype σ] [DecidableEq σ]
   intro I
   simp only [mem_minSet, idOrStrict_strict_iff]
 
-private theorem biUnion_minSet_subset {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (G : FaithfulUpdateAssignment σ) (A B : Finset (Interp σ)) :
-    A.biUnion (fun I => minSet (G.ord I) B) ⊆ B := by
-  classical
-  intro J hJ
-  obtain ⟨I, _, hIJ⟩ := Finset.mem_biUnion.mp hJ
-  exact minSet_subset _ _ hIJ
-
-private theorem mem_minSet_of_faithful_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (G : FaithfulUpdateAssignment σ) (I : Interp σ) (B : Finset (Interp σ))
-    (hIB : I ∈ B) :
-    I ∈ minSet (G.ord I) B := by
-  classical
-  rw [mem_minSet]
-  refine ⟨hIB, ?_⟩
-  intro J hJB hlt
-  obtain ⟨_, hnle⟩ := hlt
-  apply hnle
-  by_cases hJI : J = I
-  · rw [hJI]
-    exact G.refl I I
-  · have hne : I ≠ J := fun h => hJI h.symm
-    exact (G.faithful I J hne).1
-
-private theorem minSet_eq_singleton_of_faithful_mem {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (G : FaithfulUpdateAssignment σ) (I : Interp σ)
-    (B : Finset (Interp σ)) (hIB : I ∈ B) :
+/-- For a faithful update assignment `G` on a finite signature with decidable equality,
+if `I` belongs to the finite model set `B`, it is the unique `G.ord I`-minimal model of `B`. -/
+private theorem minSet_eq_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
+    (G : FaithfulUpdateAssignment σ) {I : Interp σ} {B : Finset (Interp σ)} (hI : I ∈ B) :
     minSet (G.ord I) B = {I} := by
-  classical
-  apply Finset.ext
-  intro K
-  rw [Finset.mem_singleton]
+  ext K
+  rw [mem_minSet, Finset.mem_singleton]
   constructor
-  · intro hK
-    rw [mem_minSet] at hK
-    obtain ⟨_, hmin⟩ := hK
+  · rintro ⟨-, h⟩
     by_contra hKI
-    have hne : I ≠ K := fun h => hKI h.symm
-    have hfaith := G.faithful I K hne
-    exact hmin I hIB hfaith
-  · intro hKI
-    rw [hKI]
-    exact mem_minSet_of_faithful_mem G I B hIB
+    exact h I hI (G.faithful I K (Ne.symm hKI))
+  · rintro rfl
+    refine ⟨hI, fun J _ h => ?_⟩
+    rcases eq_or_ne K J with rfl | hne
+    · exact h.2 h.1
+    · exact h.2 (G.faithful K J hne).1
 
-private theorem biUnion_minSet_eq_self_of_subset {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (G : FaithfulUpdateAssignment σ) (A B : Finset (Interp σ))
-    (hAB : A ⊆ B) :
-    A.biUnion (fun I => minSet (G.ord I) B) = A := by
-  classical
-  apply Finset.ext
-  intro J
-  rw [Finset.mem_biUnion]
-  constructor
-  · rintro ⟨I, hIA, hIJ⟩
-    have hIB : I ∈ B := hAB hIA
-    have heq := minSet_eq_singleton_of_faithful_mem G I B hIB
-    rw [heq, Finset.mem_singleton] at hIJ
-    exact hIJ.symm ▸ hIA
-  · intro hJA
-    refine ⟨J, hJA, ?_⟩
-    exact mem_minSet_of_faithful_mem G J B (hAB hJA)
-
-private theorem mem_minSet_inter_of_mem_minSet {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (le : Interp σ → Interp σ → Prop) (B C : Finset (Interp σ))
-    (J : Interp σ) (hJB : J ∈ minSet le B) (hJC : J ∈ C) :
-    J ∈ minSet le (B ∩ C) := by
-  classical
-  rw [mem_minSet] at hJB ⊢
-  obtain ⟨hB, hmin⟩ := hJB
-  refine ⟨Finset.mem_inter.mpr ⟨hB, hJC⟩, ?_⟩
-  intro K hKC hlt
-  have hKB : K ∈ B := (Finset.mem_inter.mp hKC).1
-  exact hmin K hKB hlt
-
-private theorem biUnion_minSet_inter_subset {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (G : FaithfulUpdateAssignment σ) (A B C : Finset (Interp σ)) :
-    A.biUnion (fun I => minSet (G.ord I) B) ∩ C ⊆
-      A.biUnion (fun I => minSet (G.ord I) (B ∩ C)) := by
-  classical
-  intro J hJ
-  rw [Finset.mem_inter] at hJ
-  obtain ⟨hJB, hJC⟩ := hJ
-  obtain ⟨I, hIA, hIJ⟩ := Finset.mem_biUnion.mp hJB
-  rw [Finset.mem_biUnion]
-  refine ⟨I, hIA, ?_⟩
-  exact mem_minSet_inter_of_mem_minSet _ _ _ _ hIJ hJC
-
-private theorem mem_minSet_union_of_mem_both {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (le : Interp σ → Interp σ → Prop) (B₁ B₂ : Finset (Interp σ))
-    (J : Interp σ) (h1 : J ∈ minSet le B₁) (h2 : J ∈ minSet le B₂) :
-    J ∈ minSet le (B₁ ∪ B₂) := by
-  classical
-  rw [mem_minSet] at h1 h2 ⊢
-  obtain ⟨hB1, hmin1⟩ := h1
-  obtain ⟨_, hmin2⟩ := h2
-  refine ⟨Finset.mem_union.mpr (Or.inl hB1), ?_⟩
-  intro K hKU hlt
-  have hKB : K ∈ B₁ ∨ K ∈ B₂ := Finset.mem_union.mp hKU
-  cases hKB with
-  | inl hK1 => exact hmin1 K hK1 hlt
-  | inr hK2 => exact hmin2 K hK2 hlt
-
-private theorem biUnion_minSet_singleton_inter {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (G : FaithfulUpdateAssignment σ) (I : Interp σ)
-    (B₁ B₂ : Finset (Interp σ)) :
-    ({I} : Finset (Interp σ)).biUnion (fun J => minSet (G.ord J) B₁) ∩
-        ({I} : Finset (Interp σ)).biUnion (fun J => minSet (G.ord J) B₂) ⊆
-      ({I} : Finset (Interp σ)).biUnion (fun J => minSet (G.ord J) (B₁ ∪ B₂)) := by
-  classical
-  intro J hJ
-  rw [Finset.mem_inter] at hJ
-  obtain ⟨h1, h2⟩ := hJ
-  obtain ⟨K1, hK1, hJK1⟩ := Finset.mem_biUnion.mp h1
-  obtain ⟨K2, hK2, hJK2⟩ := Finset.mem_biUnion.mp h2
-  rw [Finset.mem_singleton] at hK1 hK2
-  rw [hK1] at hJK1
-  rw [hK2] at hJK2
-  rw [Finset.mem_biUnion]
-  refine ⟨I, Finset.mem_singleton_self I, ?_⟩
-  exact mem_minSet_union_of_mem_both _ _ _ _ hJK1 hJK2
-
-private theorem biUnion_union_index {σ : Type*} [Fintype σ]
-    (f : Interp σ → Finset (Interp σ)) (A₁ A₂ : Finset (Interp σ)) :
-    (A₁ ∪ A₂).biUnion f = A₁.biUnion f ∪ A₂.biUnion f := by
-  classical
-  apply Finset.ext
-  intro J
-  rw [Finset.mem_biUnion, Finset.mem_union, Finset.mem_biUnion,
-    Finset.mem_biUnion]
-  constructor
-  · rintro ⟨I, hIA, hIJ⟩
-    have h : I ∈ A₁ ∨ I ∈ A₂ := Finset.mem_union.mp hIA
-    cases h with
-    | inl h1 => exact Or.inl ⟨I, h1, hIJ⟩
-    | inr h2 => exact Or.inr ⟨I, h2, hIJ⟩
-  · rintro (⟨I, hIA1, hIJ⟩ | ⟨I, hIA2, hIJ⟩)
-    · exact ⟨I, Finset.mem_union.mpr (Or.inl hIA1), hIJ⟩
-    · exact ⟨I, Finset.mem_union.mpr (Or.inr hIA2), hIJ⟩
-
-private theorem minSet_nonempty_of_nonempty_aux {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (le : Interp σ → Interp σ → Prop)
-    (htrans : ∀ J K L, le J K → le K L → le J L) (B : Finset (Interp σ))
-    (hne : B.Nonempty) : (minSet le B).Nonempty := by
-  classical
-  revert hne
-  induction B using Finset.induction with
-  | empty =>
-    intro hne
-    obtain ⟨x, hx⟩ := hne
-    exact (Finset.notMem_empty x hx).elim
-  | insert a s _ IH =>
-    intro hne
-    by_cases hs : s.Nonempty
-    · obtain ⟨b, hb⟩ := IH hs
-      rw [mem_minSet] at hb
-      obtain ⟨hbs, hmin⟩ := hb
-      by_cases hab : le a b ∧ ¬ le b a
-      · refine ⟨a, ?_⟩
-        rw [mem_minSet]
-        refine ⟨Finset.mem_insert_self a s, ?_⟩
-        intro K hK hlt
-        have hKa : K = a ∨ K ∈ s := Finset.mem_insert.mp hK
-        cases hKa with
-        | inl heq =>
-          rw [heq] at hlt
-          obtain ⟨h1, h2⟩ := hlt
-          exact h2 h1
-        | inr hKs =>
-          obtain ⟨hltKA, _⟩ := hlt
-          obtain ⟨hleAB, hnleBA⟩ := hab
-          have hleKB : le K b := htrans _ _ _ hltKA hleAB
-          have hnleBK : ¬ le b K := by
-            intro hBK
-            have hBA : le b a := htrans _ _ _ hBK hltKA
-            exact hnleBA hBA
-          exact hmin K hKs ⟨hleKB, hnleBK⟩
-      · refine ⟨b, ?_⟩
-        rw [mem_minSet]
-        refine ⟨Finset.mem_insert_of_mem hbs, ?_⟩
-        intro K hK hlt
-        have hKa : K = a ∨ K ∈ s := Finset.mem_insert.mp hK
-        cases hKa with
-        | inl heq =>
-          rw [heq] at hlt
-          exact hab hlt
-        | inr hKs =>
-          exact hmin K hKs hlt
-    · refine ⟨a, ?_⟩
-      rw [mem_minSet]
-      refine ⟨Finset.mem_insert_self a s, ?_⟩
-      intro K hK hlt
-      have hKa : K = a ∨ K ∈ s := Finset.mem_insert.mp hK
-      cases hKa with
-      | inl heq =>
-        rw [heq] at hlt
-        obtain ⟨h1, h2⟩ := hlt
-        exact h2 h1
-      | inr hKs =>
-        exact (hs ⟨K, hKs⟩).elim
-
-private theorem biUnion_minSet_nonempty {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (G : FaithfulUpdateAssignment σ) (A B : Finset (Interp σ))
-    (hA : A.Nonempty) (hB : B.Nonempty) :
-    (A.biUnion fun I => minSet (G.ord I) B).Nonempty := by
-  classical
-  obtain ⟨I, hIA⟩ := hA
-  obtain ⟨J, hJB⟩ := minSet_nonempty_of_nonempty_aux (G.ord I)
-    (G.trans I) B hB
-  refine ⟨J, ?_⟩
-  rw [Finset.mem_biUnion]
-  exact ⟨I, hIA, hJB⟩
-
-private theorem biUnion_minSet_u7_of_complete {σ : Type*} [Fintype σ]
-    [DecidableEq σ] (G : FaithfulUpdateAssignment σ) (A B₁ B₂ : Finset (Interp σ))
-    (hA : IsComplete A) :
-    A.biUnion (fun I => minSet (G.ord I) B₁) ∩
-        A.biUnion (fun I => minSet (G.ord I) B₂) ⊆
-      A.biUnion (fun I => minSet (G.ord I) (B₁ ∪ B₂)) := by
-  classical
-  have hcard : A.card ≤ 1 := (isComplete_iff_card_le_one A).mp hA
-  by_cases h0 : A.card = 0
-  · have hA0 : A = ∅ := Finset.card_eq_zero.mp h0
-    subst hA0
-    intro J hJ
-    rw [Finset.mem_inter] at hJ
-    obtain ⟨h1, _⟩ := hJ
-    obtain ⟨I, hIA, _⟩ := Finset.mem_biUnion.mp h1
-    exact (Finset.notMem_empty I hIA).elim
-  · have h1 : A.card = 1 := by omega
-    obtain ⟨x, hx⟩ := Finset.card_eq_one.mp h1
-    subst hx
-    exact biUnion_minSet_singleton_inter G x B₁ B₂
-
-private theorem exists_min_le_of_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (le : Interp σ → Interp σ → Prop) (hrefl : ∀ J, le J J)
-    (htrans : ∀ J K L, le J K → le K L → le J L) (B : Finset (Interp σ))
-    (J : Interp σ) (hJB : J ∈ B) :
-    ∃ K, K ∈ minSet le B ∧ le K J := by
-  classical
-  let B' := B.filter fun X => le X J
-  have hJB' : J ∈ B' := Finset.mem_filter.mpr ⟨hJB, hrefl J⟩
-  have hne' : B'.Nonempty := ⟨J, hJB'⟩
-  obtain ⟨L, hLB'⟩ := minSet_nonempty_of_nonempty_aux le htrans B' hne'
-  rw [mem_minSet] at hLB'
-  obtain ⟨hLB'mem, hmin'⟩ := hLB'
-  have hLB : L ∈ B := (Finset.mem_filter.mp hLB'mem).1
-  have hLJ : le L J := (Finset.mem_filter.mp hLB'mem).2
-  refine ⟨L, ?_, hLJ⟩
-  rw [mem_minSet]
-  refine ⟨hLB, ?_⟩
-  intro K hKB hlt
-  have hltKL : le K L := hlt.1
-  have hKJ : le K J := htrans _ _ _ hltKL hLJ
-  have hKB' : K ∈ B' := Finset.mem_filter.mpr ⟨hKB, hKJ⟩
-  exact hmin' K hKB' hlt
-
-private theorem minSet_eq_of_subset_both {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (le : Interp σ → Interp σ → Prop) (hrefl : ∀ J, le J J)
-    (htrans : ∀ J K L, le J K → le K L → le J L)
-    (B₁ B₂ : Finset (Interp σ)) (h1 : minSet le B₁ ⊆ B₂)
-    (h2 : minSet le B₂ ⊆ B₁) : minSet le B₁ = minSet le B₂ := by
-  classical
-  apply Finset.ext
-  intro J
-  constructor
-  · intro hJ1
-    rw [mem_minSet] at hJ1 ⊢
-    obtain ⟨hJB1, hmin1⟩ := hJ1
-    have hJB2 : J ∈ B₂ := h1 ((mem_minSet le B₁ J).mpr ⟨hJB1, hmin1⟩)
-    refine ⟨hJB2, ?_⟩
-    intro K hKB2 hltKJ
-    obtain ⟨hltK, hnltJ⟩ := hltKJ
-    obtain ⟨L, hLM2, hLK⟩ :=
-      exists_min_le_of_mem le hrefl htrans B₂ K hKB2
-    have hLB1 : L ∈ B₁ := h2 hLM2
-    rw [mem_minSet] at hLM2
-    obtain ⟨_, _⟩ := hLM2
-    have hLJ : le L J := htrans _ _ _ hLK hltK
-    have hnJL : ¬ le J L := by
-      intro hJL
-      have hJK : le J K := htrans _ _ _ hJL hLK
-      exact hnltJ hJK
-    exact hmin1 L hLB1 ⟨hLJ, hnJL⟩
-  · intro hJ2
-    rw [mem_minSet] at hJ2 ⊢
-    obtain ⟨hJB2, hmin2⟩ := hJ2
-    have hJB1 : J ∈ B₁ := h2 ((mem_minSet le B₂ J).mpr ⟨hJB2, hmin2⟩)
-    refine ⟨hJB1, ?_⟩
-    intro K hKB1 hltKJ
-    obtain ⟨hltK, hnltJ⟩ := hltKJ
-    obtain ⟨L, hLM1, hLK⟩ :=
-      exists_min_le_of_mem le hrefl htrans B₁ K hKB1
-    have hLB2 : L ∈ B₂ := h1 hLM1
-    have hLJ : le L J := htrans _ _ _ hLK hltK
-    have hnJL : ¬ le J L := by
-      intro hJL
-      have hJK : le J K := htrans _ _ _ hJL hLK
-      exact hnltJ hJK
-    exact hmin2 L hLB2 ⟨hLJ, hnJL⟩
-
-private theorem biUnion_minSet_u6 {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (G : FaithfulUpdateAssignment σ) (A B₁ B₂ : Finset (Interp σ))
-    (h1 : A.biUnion (fun I => minSet (G.ord I) B₁) ⊆ B₂)
-    (h2 : A.biUnion (fun I => minSet (G.ord I) B₂) ⊆ B₁) :
-    A.biUnion (fun I => minSet (G.ord I) B₁) =
-      A.biUnion (fun I => minSet (G.ord I) B₂) := by
-  classical
-  apply Finset.ext
-  intro J
-  rw [Finset.mem_biUnion, Finset.mem_biUnion]
-  constructor
-  · rintro ⟨I, hIA, hIJ1⟩
-    have hsub1 : minSet (G.ord I) B₁ ⊆ B₂ := by
-      intro K hK
-      exact h1 (Finset.mem_biUnion.mpr ⟨I, hIA, hK⟩)
-    have hsub2 : minSet (G.ord I) B₂ ⊆ B₁ := by
-      intro K hK
-      exact h2 (Finset.mem_biUnion.mpr ⟨I, hIA, hK⟩)
-    have heq := minSet_eq_of_subset_both (G.ord I) (G.refl I) (G.trans I)
-      B₁ B₂ hsub1 hsub2
-    rw [heq] at hIJ1
-    exact ⟨I, hIA, hIJ1⟩
-  · rintro ⟨I, hIA, hIJ2⟩
-    have hsub1 : minSet (G.ord I) B₁ ⊆ B₂ := by
-      intro K hK
-      exact h1 (Finset.mem_biUnion.mpr ⟨I, hIA, hK⟩)
-    have hsub2 : minSet (G.ord I) B₂ ⊆ B₁ := by
-      intro K hK
-      exact h2 (Finset.mem_biUnion.mpr ⟨I, hIA, hK⟩)
-    have heq := minSet_eq_of_subset_both (G.ord I) (G.refl I) (G.trans I)
-      B₁ B₂ hsub1 hsub2
-    rw [←heq] at hIJ2
-    exact ⟨I, hIA, hIJ2⟩
-
-private def fwdOrd {σ : Type*} [Fintype σ] [DecidableEq σ]
+private def fwdOrd {σ : Type*} [Fintype σ]
     (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
     (I J K : Interp σ) : Prop :=
   J ∈ upd {I} {J, K}
 
-private theorem fwdOrd_refl {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J : Interp σ) : fwdOrd upd I J J := by
-  classical
-  unfold fwdOrd
-  have hJJ : ({J, J} : Finset (Interp σ)) = {J} :=
-    Finset.insert_eq_of_mem (Finset.mem_singleton_self J)
-  rw [hJJ]
-  have hne : (upd {I} {J}).Nonempty :=
-    h.u3 {I} {J} ⟨I, Finset.mem_singleton_self I⟩
-      ⟨J, Finset.mem_singleton_self J⟩
-  have hsub : upd {I} {J} ⊆ {J} := h.u1 {I} {J}
-  rw [hne.subset_singleton_iff.mp hsub]
-  exact Finset.mem_singleton_self J
-
-private theorem fwdOrd_faithful {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J : Interp σ) (hne : I ≠ J) :
-    fwdOrd upd I I J ∧ ¬ fwdOrd upd I J I := by
-  classical
-  unfold fwdOrd
-  have hsub1 : ({I} : Finset (Interp σ)) ⊆ {I, J} :=
-    Finset.singleton_subset_iff.mpr (Finset.mem_insert_self I {J})
-  have heq1 : upd {I} {I, J} = {I} := h.u2 {I} {I, J} hsub1
-  have hsub2 : ({I} : Finset (Interp σ)) ⊆ {J, I} :=
-    Finset.singleton_subset_iff.mpr
-      (Finset.mem_insert_of_mem (Finset.mem_singleton_self I))
-  have heq2 : upd {I} {J, I} = {I} := h.u2 {I} {J, I} hsub2
-  constructor
-  · rw [heq1]
-    exact Finset.mem_singleton_self I
-  · rw [heq2]
-    intro hJI
-    have heqJI : J = I := Finset.mem_singleton.mp hJI
-    exact hne heqJI.symm
-
-private theorem pair_comm {σ : Type*} [Fintype σ]
-    (X Y : Interp σ) : ({Y, X} : Finset (Interp σ)) = {X, Y} := by
-  classical
-  ext Z
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-private def fwdStrict {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (I J K : Interp σ) : Prop :=
-  J ∈ upd {I} {J, K} ∧ K ∉ upd {I} {J, K}
-
-private theorem fwdStrict_iff {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (I J K : Interp σ) :
-    fwdStrict upd I J K ↔ fwdOrd upd I J K ∧ ¬ fwdOrd upd I K J := by
-  classical
-  unfold fwdStrict fwdOrd
-  rw [pair_comm (σ := σ) J K]
-
-private theorem upd_singleton_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J : Interp σ) : upd {I} {J} = {J} := by
-  classical
-  have hne : (upd {I} {J}).Nonempty :=
-    h.u3 {I} {J} ⟨I, Finset.mem_singleton_self I⟩
-      ⟨J, Finset.mem_singleton_self J⟩
-  exact hne.subset_singleton_iff.mp (h.u1 {I} {J})
-
-private theorem complete_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (I : Interp σ) : IsComplete ({I} : Finset (Interp σ)) := by
-  classical
-  rw [isComplete_iff_card_le_one]
-  simp
-
-private theorem eq_singleton_of_subset_singleton {α : Type*} [DecidableEq α]
-    (s : Finset α) (b : α) (hne : s.Nonempty) (hsub : s ⊆ {b}) : s = {b} := by
-  exact hne.subset_singleton_iff.mp hsub
-
-private theorem mem_of_nonempty_subset_pair_not_mem {α : Type*} [DecidableEq α]
-    (s : Finset α) (a b : α) (hne : s.Nonempty) (hsub : s ⊆ {a, b})
-    (hna : a ∉ s) : b ∈ s := by
-  classical
-  obtain ⟨Y, hY⟩ := hne
-  have hYab : Y = a ∨ Y = b := by
-    have hmem := hsub hY
-    simpa [Finset.mem_insert, Finset.mem_singleton] using hmem
-  rcases hYab with rfl | rfl
-  · exact (hna hY).elim
-  · exact hY
-
-private theorem triple_inter_JL {σ : Type*} [Fintype σ]
-    (J K L : Interp σ) :
-    (({J, K, L} : Finset (Interp σ)) ∩ {J, L}) = {J, L} := by
-  ext X
-  simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-private theorem triple_inter_JK {σ : Type*} [Fintype σ]
-    (J K L : Interp σ) :
-    (({J, K, L} : Finset (Interp σ)) ∩ {J, K}) = {J, K} := by
-  ext X
-  simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-private theorem triple_inter_KL {σ : Type*} [Fintype σ]
-    (J K L : Interp σ) :
-    (({J, K, L} : Finset (Interp σ)) ∩ {K, L}) = {K, L} := by
-  ext X
-  simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-private theorem pair_union_triple {σ : Type*} [Fintype σ]
-    (J K L : Interp σ) :
-    (({J, K} : Finset (Interp σ)) ∪ {J, L}) = {J, K, L} := by
-  ext X
-  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-/-- (U5) restricted to a subset: for an operator satisfying (U1)–(U8), if `B ∩ C = C` (that
-is, `C ⊆ B`), then every model of `upd A B` that lies in `C` is a model of `upd A C`. -/
+/-- For an update operator satisfying (U1)–(U8) on finite model sets over a finite signature
+with decidable equality, if `C ⊆ B`, then every model of `upd A B` in `C` belongs to `upd A C`. -/
 private theorem u5_restrict {σ : Type*} [Fintype σ] [DecidableEq σ]
     {upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
-    (h : SatisfiesKMUpdate upd) {A B C : Finset (Interp σ)} (hBC : B ∩ C = C)
+    (h : SatisfiesKMUpdate upd) {A B C : Finset (Interp σ)} (hCB : C ⊆ B)
     {J : Interp σ} (hJB : J ∈ upd A B) (hJC : J ∈ C) : J ∈ upd A C := by
   have hJ := h.u5 A B C (Finset.mem_inter.mpr ⟨hJB, hJC⟩)
-  rwa [hBC] at hJ
+  rwa [Finset.inter_eq_right.mpr hCB] at hJ
 
-private theorem fwdStrict_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J K L : Interp σ)
-    (hJK : fwdStrict upd I J K) (hKL : fwdStrict upd I K L) :
-    fwdStrict upd I J L := by
-  classical
-  unfold fwdStrict at hJK hKL ⊢
-  obtain ⟨hJ1, hnK1⟩ := hJK
-  obtain ⟨hK2, hnL2⟩ := hKL
-  by_cases hJKeq : J = K
-  · rw [hJKeq] at hJ1 hnK1
-    exact (hnK1 hJ1).elim
-  by_cases hKLeq : K = L
-  · rw [hKLeq] at hK2 hnL2
-    exact (hnL2 hK2).elim
-  by_cases hJLeq : J = L
-  · rw [← hJLeq] at hK2
-    rw [pair_comm (σ := σ) J K] at hK2
-    exact (hnK1 hK2).elim
-  by_cases hIJ : I = J
-  · rw [hIJ] at ⊢ hJ1 hnK1 hK2 hnL2
-    have heq : upd {J} {J, L} = {J} :=
-      h.u2 {J} {J, L}
-        (Finset.singleton_subset_iff.mpr (Finset.mem_insert_self J {L}))
-    rw [heq]
-    refine ⟨Finset.mem_singleton_self J, ?_⟩
-    have hLne : L ≠ J := by
-      intro hLJ
-      rw [hLJ] at hnL2
-      have heq2 : upd {J} {K, J} = {J} :=
-        h.u2 {J} {K, J}
-          (Finset.singleton_subset_iff.mpr
-            (Finset.mem_insert_of_mem (Finset.mem_singleton_self J)))
-      rw [heq2] at hnL2
-      exact hnL2 (Finset.mem_singleton_self J)
-    rw [Finset.mem_singleton]
-    exact hLne
-  by_cases hIK : I = K
-  · rw [hIK] at hnK1
-    have heq : upd {K} {J, K} = {K} :=
-      h.u2 {K} {J, K}
-        (Finset.singleton_subset_iff.mpr
-          (Finset.mem_insert_of_mem (Finset.mem_singleton_self K)))
-    rw [heq] at hnK1
-    exact (hnK1 (Finset.mem_singleton_self K)).elim
-  by_cases hIL : I = L
-  · rw [hIL] at hnL2
-    have heq : upd {L} {K, L} = {L} :=
-      h.u2 {L} {K, L}
-        (Finset.singleton_subset_iff.mpr
-          (Finset.mem_insert_of_mem (Finset.mem_singleton_self L)))
-    rw [heq] at hnL2
-    exact (hnL2 (Finset.mem_singleton_self L)).elim
-  have hJ3 : J ∈ upd {I} {J, L} := by
-    by_contra hnJ3
-    have hS3sub : upd {I} {J, L} ⊆ {L} := by
-      intro X hX
-      have hXm := h.u1 {I} {J, L} hX
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hXm
-      rcases hXm with hXJ | hXL
-      · rw [hXJ] at hX
-        exact (hnJ3 hX).elim
-      · rw [hXL]
-        exact Finset.mem_singleton_self L
-    have hS3ne : (upd {I} {J, L}).Nonempty :=
-      h.u3 {I} {J, L} ⟨I, Finset.mem_singleton_self I⟩
-        ⟨J, Finset.mem_insert_self J {L}⟩
-    have hS3eq : upd {I} {J, L} = {L} :=
-      eq_singleton_of_subset_singleton _ _ hS3ne hS3sub
-    have hLT : L ∈ upd {I} {J, K, L} := by
-      by_contra hnLT
-      have hTsub : upd {I} {J, K, L} ⊆ {J, K} := by
-        intro X hX
-        have hXm := h.u1 {I} {J, K, L} hX
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hXm
-        rcases hXm with hXJ | hXK | hXL
-        · rw [hXJ]
-          exact Finset.mem_insert_self J {K}
-        · rw [hXK]
-          exact Finset.mem_insert_of_mem (Finset.mem_singleton_self K)
-        · rw [hXL] at hX
-          exact (hnLT hX).elim
-      have hJKsubTriple : ({J, K} : Finset (Interp σ)) ⊆ {J, K, L} := by
-        intro X hX
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hX ⊢
-        tauto
-      have hS1sub : upd {I} {J, K} ⊆ {J, K, L} := fun X hX =>
-        hJKsubTriple (h.u1 {I} {J, K} hX)
-      have hST : upd {I} {J, K} = upd {I} {J, K, L} :=
-        h.u6 {I} {J, K} {J, K, L} hS1sub hTsub
-      have hJT : J ∈ upd {I} {J, K, L} := by
-        rw [← hST]
-        exact hJ1
-      have hJmem := u5_restrict h (triple_inter_JL J K L) hJT
-        (Finset.mem_insert_self J {L})
-      rw [hS3eq] at hJmem
-      have hJL : J = L := Finset.mem_singleton.mp hJmem
-      exact hJLeq hJL
-    exact hnL2 (u5_restrict h (triple_inter_KL J K L) hLT
-      (Finset.mem_insert_of_mem (Finset.mem_singleton_self L)))
-  have hnL3 : L ∉ upd {I} {J, L} := by
-    intro hL3
-    have hunion : (({J, K} : Finset (Interp σ)) ∪ {J, L}) = {J, K, L} :=
-      pair_union_triple J K L
-    have hJT : J ∈ upd {I} {J, K, L} := by
-      have hsub := h.u7 {I} {J, K} {J, L} (complete_singleton I)
-      rw [hunion] at hsub
-      exact hsub (Finset.mem_inter.mpr ⟨hJ1, hJ3⟩)
-    have hnKT : K ∉ upd {I} {J, K, L} := by
-      intro hKT
-      exact hnK1 (u5_restrict h (triple_inter_JK J K L) hKT
-        (Finset.mem_insert_of_mem (Finset.mem_singleton_self K)))
-    have hnLT : L ∉ upd {I} {J, K, L} := by
-      intro hLT
-      exact hnL2 (u5_restrict h (triple_inter_KL J K L) hLT
-        (Finset.mem_insert_of_mem (Finset.mem_singleton_self L)))
-    have hTeq : upd {I} {J, K, L} = {J} := by
-      apply Finset.ext
-      intro X
-      constructor
-      · intro hX
-        have hXm := h.u1 {I} {J, K, L} hX
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hXm
-        rcases hXm with hXJ | hXK | hXL
-        · rw [hXJ]
-          exact Finset.mem_singleton_self J
-        · rw [hXK] at hX
-          exact (hnKT hX).elim
-        · rw [hXL] at hX
-          exact (hnLT hX).elim
-      · intro hX
-        have hXJ : X = J := Finset.mem_singleton.mp hX
-        rw [hXJ]
-        exact hJT
-    have hS3subT : upd {I} {J, L} ⊆ {J, K, L} := by
-      intro X hX
-      have hXm := h.u1 {I} {J, L} hX
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hXm ⊢
-      tauto
-    have hTsubS : upd {I} {J, K, L} ⊆ {J, L} := by
-      rw [hTeq]
-      intro X hX
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hX ⊢
-      tauto
-    have hSTeq : upd {I} {J, L} = upd {I} {J, K, L} :=
-      h.u6 {I} {J, L} {J, K, L} hS3subT hTsubS
-    rw [hSTeq, hTeq] at hL3
-    have hLJ : L = J := Finset.mem_singleton.mp hL3
-    exact hJLeq hLJ.symm
-  exact ⟨hJ3, hnL3⟩
+private theorem fwdOrd_faithful {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
+    (h : SatisfiesKMUpdate upd) {I J : Interp σ} (hne : I ≠ J) :
+    fwdOrd upd I I J ∧ ¬ fwdOrd upd I J I := by
+  unfold fwdOrd
+  rw [h.u2 {I} {I, J} (by simp), h.u2 {I} {J, I} (by simp)]
+  simpa using hne.symm
 
-private theorem idOrStrict_fwdOrd_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J K L : Interp σ) :
-    idOrStrict (fwdOrd upd I) J K → idOrStrict (fwdOrd upd I) K L →
-      idOrStrict (fwdOrd upd I) J L := by
-  classical
-  intro h1 h2
-  unfold idOrStrict at h1 h2 ⊢
-  rcases h1 with rfl | ⟨hJK, hnKJ⟩
-  · exact h2
-  · rcases h2 with rfl | ⟨hKL, hnLK⟩
-    · exact Or.inr ⟨hJK, hnKJ⟩
-    · have hJK' := (fwdStrict_iff upd I J K).mpr ⟨hJK, hnKJ⟩
-      have hKL' := (fwdStrict_iff upd I K L).mpr ⟨hKL, hnLK⟩
-      have hJL' := fwdStrict_trans upd h I J K L hJK' hKL'
-      have hJL := (fwdStrict_iff upd I J L).mp hJL'
-      exact Or.inr hJL
+/-- Suppose `upd` satisfies (U1)–(U8) on finite model sets over a finite signature with
+decidable equality. If `J` strictly precedes `K` and `K` strictly precedes `L` in the pairwise
+relation induced by updating `{I}`, then `J` strictly precedes `L` in that relation. -/
+private theorem fwdOrd_strict_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
+    {upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
+    (h : SatisfiesKMUpdate upd) {I J K L : Interp σ}
+    (hJK : fwdOrd upd I J K ∧ ¬ fwdOrd upd I K J) (hKL : fwdOrd upd I K L ∧ ¬ fwdOrd upd I L K) :
+    fwdOrd upd I J L ∧ ¬ fwdOrd upd I L J := by
+  unfold fwdOrd at *
+  have hT : upd {I} {J, K, L} = {J} := by
+    refine (h.u3 _ _ (Finset.singleton_nonempty I)
+      (Finset.insert_nonempty _ _)).subset_singleton_iff.1 fun X hX => ?_
+    have hX' := h.u1 _ _ hX
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hX' ⊢
+    rcases hX' with rfl | rfl | rfl
+    · rfl
+    · exact absurd (u5_restrict h (by grind) hX (by simp)) hJK.2
+    · exact absurd (u5_restrict h (by grind) hX (by simp)) hKL.2
+  have hJL : upd {I} {J, L} = {J} :=
+    (h.u6 _ _ _ ((h.u1 _ _).trans (by grind)) (by simp [hT])).trans hT
+  have hLJ : L ≠ J := by
+    rintro rfl
+    exact hJK.2 hKL.1
+  rw [Finset.pair_comm L J, hJL]
+  simpa using hLJ
 
 private theorem upd_singleton_eq_minSet {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
+    {upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
     (h : SatisfiesKMUpdate upd) (I : Interp σ) (B : Finset (Interp σ)) :
     upd {I} B = minSet (idOrStrict (fwdOrd upd I)) B := by
-  classical
-  apply Finset.ext
-  intro J
-  rw [mem_minSet]
-  constructor
-  · intro hJB
-    have hJBmem : J ∈ B := h.u1 {I} B hJB
-    refine ⟨hJBmem, ?_⟩
-    intro X hXB hstrict
-    have hstrict' := (idOrStrict_strict_iff (fwdOrd upd I) X J).mp hstrict
-    have hfw := (fwdStrict_iff upd I X J).mpr hstrict'
-    unfold fwdStrict at hfw
-    obtain ⟨hXmem, hnJmem⟩ := hfw
-    have hXJsub : ({X, J} : Finset (Interp σ)) ⊆ B :=
-      Finset.insert_subset_iff.mpr
-        ⟨hXB, Finset.singleton_subset_iff.mpr hJBmem⟩
-    exact hnJmem (u5_restrict h (Finset.inter_eq_right.mpr hXJsub) hJB
-      (Finset.mem_insert_of_mem (Finset.mem_singleton_self J)))
+  ext J
+  simp only [mem_minSet, idOrStrict_strict_iff, fwdOrd]
+  refine ⟨fun hJ => ⟨h.u1 _ _ hJ, fun X hX hXJ => hXJ.2 (u5_restrict h ?_ hJ (by simp))⟩, ?_⟩
+  · exact Finset.insert_subset (h.u1 _ _ hJ) (by simpa using hX)
   · rintro ⟨hJB, hmin⟩
-    by_contra hnJ
-    have hall : ∀ X ∈ B, X ≠ J → J ∈ upd {I} {X, J} := by
-      intro X hXB hXJ
-      by_contra hnJX
-      have hXne : (upd {I} {X, J}).Nonempty :=
-        h.u3 {I} {X, J} ⟨I, Finset.mem_singleton_self I⟩
-          ⟨X, Finset.mem_insert_self X {J}⟩
-      have hXsub : upd {I} {X, J} ⊆ {X, J} := h.u1 {I} {X, J}
-      have hXsub' : upd {I} {X, J} ⊆ {J, X} := by
-        rwa [pair_comm (σ := σ) X J]
-      have hXmem : X ∈ upd {I} {X, J} :=
-        mem_of_nonempty_subset_pair_not_mem _ _ _ hXne hXsub' hnJX
-      have hstrict : idOrStrict (fwdOrd upd I) X J ∧
-          ¬ idOrStrict (fwdOrd upd I) J X :=
-        (idOrStrict_strict_iff _ _ _).mpr
-          ((fwdStrict_iff upd I X J).mp ⟨hXmem, hnJX⟩)
-      exact hmin X hXB hstrict
-    have key : ∀ S : Finset (Interp σ), S ⊆ B \ {J} →
-        J ∈ upd {I} (S ∪ {J}) := by
+    have hpair : ∀ X ∈ B, J ∈ upd {I} {J, X} := fun X hX => by
+      by_contra hJX
+      obtain ⟨Y, hY⟩ := h.u3 {I} {X, J} (Finset.singleton_nonempty I) (Finset.insert_nonempty _ _)
+      have hY' := h.u1 _ _ hY
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hY'
+      rcases hY' with rfl | rfl
+      · exact hmin Y hX ⟨hY, hJX⟩
+      · exact hJX (by rwa [Finset.pair_comm])
+    have key : ∀ S ⊆ B, J ∈ upd {I} (insert J S) := by
       intro S
       induction S using Finset.induction with
-      | empty =>
-        intro _
-        have heq : upd {I} ((∅ : Finset (Interp σ)) ∪ {J}) = {J} := by
-          rw [Finset.empty_union]
-          exact upd_singleton_singleton upd h I J
-        rw [heq]
-        exact Finset.mem_singleton_self J
-      | insert X S' _ IH =>
-        intro hsub
-        have hXmem : X ∈ B ∧ X ≠ J := by
-          have hXins : X ∈ insert X S' := Finset.mem_insert_self X S'
-          have hXsd := hsub hXins
-          rw [Finset.mem_sdiff, Finset.mem_singleton] at hXsd
-          exact hXsd
-        have hS'sub : S' ⊆ B \ {J} := by
-          intro Y hY
-          exact hsub (Finset.mem_insert_of_mem hY)
-        have h1 : J ∈ upd {I} (S' ∪ {J}) := IH hS'sub
-        have h2 : J ∈ upd {I} {X, J} := hall X hXmem.1 hXmem.2
-        have hsub7 := h.u7 {I} (S' ∪ {J}) {X, J} (complete_singleton I)
-        have hunion : (S' ∪ {J}) ∪ {X, J} = insert X S' ∪ {J} := by
-          ext Y
-          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · rintro ((hS | hYJ) | (hYX | hYJ2))
-            · exact Or.inl (Or.inr hS)
-            · exact Or.inr hYJ
-            · exact Or.inl (Or.inl hYX)
-            · exact Or.inr hYJ2
-          · rintro ((hYX | hS) | hYJ)
-            · exact Or.inr (Or.inl hYX)
-            · exact Or.inl (Or.inl hS)
-            · exact Or.inl (Or.inr hYJ)
-        rw [hunion] at hsub7
-        exact hsub7 (Finset.mem_inter.mpr ⟨h1, h2⟩)
-    have hJmemB := key (B \ {J}) (Finset.Subset.refl _)
-    have hunionB : (B \ {J}) ∪ {J} = B :=
-      Finset.sdiff_union_of_subset (Finset.singleton_subset_iff.mpr hJB)
-    rw [hunionB] at hJmemB
-    exact hnJ hJmemB
+      | empty => simpa using hpair J hJB
+      | insert X S _ ih =>
+          intro hS
+          rw [Finset.insert_subset_iff] at hS
+          have := h.u7 {I} _ _ ((isComplete_iff_card_le_one _).2 (by simp))
+            (Finset.mem_inter.2 ⟨hpair X hS.1, ih hS.2⟩)
+          rwa [show insert J (insert X S) = {J, X} ∪ insert J S by grind]
+    simpa [hJB] using key B subset_rfl
 
 private theorem upd_eq_biUnion_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
+    {upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ)}
     (h : SatisfiesKMUpdate upd) (A B : Finset (Interp σ)) :
     upd A B = A.biUnion fun I => upd {I} B := by
-  classical
   induction A using Finset.induction with
-  | empty =>
-    have h0 : upd ∅ B = ∅ := h.u2 ∅ B (Finset.empty_subset B)
-    rw [h0, Finset.biUnion_empty]
-  | insert X S' _ IH =>
-    have hins : insert X S' = {X} ∪ S' := by
-      ext Y
-      simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_singleton]
-    conv_lhs => rw [hins]
-    rw [h.u8 {X} S' B, IH, Finset.biUnion_insert]
+  | empty => simpa using h.u2 ∅ B (Finset.empty_subset B)
+  | insert X S _ ih =>
+      rw [Finset.insert_eq, h.u8, ih, Finset.union_biUnion, Finset.singleton_biUnion]
 
 /-- An operator induced by a faithful assignment `G`, in the sense that `upd A B` is the
 union over the models `I` of `A` of the `G.ord I`-minimal models of `B` for all `A` and `B`,
@@ -953,33 +292,58 @@ private theorem satisfiesKMUpdate_of_assignment {σ : Type*} [Fintype σ] [Decid
     (G : FaithfulUpdateAssignment σ)
     (hG : ∀ A B, upd A B = A.biUnion fun I => minSet (G.ord I) B) :
     SatisfiesKMUpdate upd := by
-  classical
+  have hmem {A B J} : J ∈ upd A B ↔
+      ∃ I ∈ A, J ∈ B ∧ ∀ K ∈ B, ¬ (G.ord I K J ∧ ¬ G.ord I J K) := by
+    simp only [hG, Finset.mem_biUnion, mem_minSet]
+  -- For each old model, every candidate lies above a minimal model selected by the update.
+  have below {A B : Finset (Interp σ)} {I J : Interp σ} (hI : I ∈ A) (hJ : J ∈ B) :
+      ∃ K ∈ upd A B, G.ord I K J := by
+    let _ : Preorder (Interp σ) :=
+      { le := G.ord I, lt := fun K L => G.ord I K L ∧ ¬ G.ord I L K,
+        le_refl := G.refl I, le_trans := G.trans I }
+    obtain ⟨K, hKJ, hK⟩ := B.exists_le_minimal hJ
+    exact ⟨K, hmem.2 ⟨I, hI, hK.1, fun _ hL => hK.not_lt hL⟩, hKJ⟩
   refine ⟨?u1, ?u2, ?u3, ?u4, ?u5, ?u6, ?u7, ?u8⟩
-  · intro A B
-    rw [hG]
-    exact biUnion_minSet_subset G A B
-  · intro A B hAB
-    rw [hG]
-    exact biUnion_minSet_eq_self_of_subset G A B hAB
-  · intro A B hA hB
-    rw [hG]
-    exact biUnion_minSet_nonempty G A B hA hB
-  · intro A A' B B' hA hB
-    rw [hA, hB]
-  · intro A B C
-    rw [hG A B, hG A (B ∩ C)]
-    exact biUnion_minSet_inter_subset G A B C
-  · intro A B₁ B₂ hsub1 hsub2
-    rw [hG A B₁] at hsub1
-    rw [hG A B₂] at hsub2
-    rw [hG A B₁, hG A B₂]
-    exact biUnion_minSet_u6 G A B₁ B₂ hsub1 hsub2
-  · intro A B₁ B₂ hA
-    simp only [hG] at ⊢
-    exact biUnion_minSet_u7_of_complete G A B₁ B₂ hA
-  · intro A₁ A₂ B
-    simp only [hG]
-    exact biUnion_union_index _ A₁ A₂
+  case u1 =>
+    intro A B J hJ
+    obtain ⟨_, _, hB, _⟩ := hmem.1 hJ
+    exact hB
+  case u2 =>
+    intro A B hAB
+    rw [hG, Finset.biUnion_congr rfl fun I hI => minSet_eq_singleton G (hAB hI)]
+    exact Finset.biUnion_singleton_eq_self
+  case u3 =>
+    rintro A B ⟨I, hI⟩ ⟨J, hJ⟩
+    obtain ⟨K, hK, -⟩ := below hI hJ
+    exact ⟨K, hK⟩
+  case u4 => exact fun _ _ _ _ hA hB => congrArg₂ upd hA hB
+  case u5 =>
+    intro A B C J hJ
+    obtain ⟨hJ, hC⟩ := Finset.mem_inter.1 hJ
+    obtain ⟨I, hI, hB, hmin⟩ := hmem.1 hJ
+    exact hmem.2 ⟨I, hI, Finset.mem_inter.2 ⟨hB, hC⟩,
+      fun K hK => hmin K (Finset.mem_of_mem_inter_left hK)⟩
+  case u6 =>
+    intro A B₁ B₂ h₁ h₂
+    have incl {B C} (hBC : upd A B ⊆ C) (hCB : upd A C ⊆ B) : upd A B ⊆ upd A C := by
+      intro J hJ
+      obtain ⟨I, hI, -, hmin⟩ := hmem.1 hJ
+      refine hmem.2 ⟨I, hI, hBC hJ, fun K hK hKJ => ?_⟩
+      obtain ⟨L, hL, hLK⟩ := below hI hK
+      exact hmin L (hCB hL)
+        ⟨G.trans I _ _ _ hLK hKJ.1, fun hJL => hKJ.2 (G.trans I _ _ _ hJL hLK)⟩
+    exact (incl h₁ h₂).antisymm (incl h₂ h₁)
+  case u7 =>
+    intro A B₁ B₂ hA J hJ
+    obtain ⟨h1, h2⟩ := Finset.mem_inter.1 hJ
+    obtain ⟨I, hI, hB, h1⟩ := hmem.1 h1
+    obtain ⟨I', hI', -, h2⟩ := hmem.1 h2
+    obtain rfl := Finset.card_le_one.1 ((isComplete_iff_card_le_one A).1 hA) I hI I' hI'
+    exact hmem.2 ⟨I, hI, Finset.mem_union_left _ hB,
+      fun K hK => (Finset.mem_union.1 hK).elim (h1 K) (h2 K)⟩
+  case u8 =>
+    intro A₁ A₂ B
+    rw [hG, hG, hG, Finset.union_biUnion]
 
 /-- **Katsuno–Mendelzon update representation theorem**, Theorem 3.1, conditions 1 ⇔ 2: an
 update operator on model sets satisfies (U1)–(U8) if and only if there is a faithful
@@ -990,23 +354,14 @@ theorem km_update_representation {σ : Type*} [Fintype σ] [DecidableEq σ]
     SatisfiesKMUpdate upd ↔
       ∃ G : FaithfulUpdateAssignment σ,
         ∀ A B, upd A B = A.biUnion fun I => minSet (G.ord I) B := by
-  classical
-  constructor
-  · intro hUpd
-    refine ⟨⟨fun I => idOrStrict (fwdOrd upd I), ?_, ?_, ?_⟩, ?_⟩
-    · intro I J
-      exact idOrStrict_refl _ J
-    · intro I J K L h1 h2
-      exact idOrStrict_fwdOrd_trans upd hUpd I J K L h1 h2
-    · intro I J hne
-      exact (idOrStrict_strict_iff _ _ _).mpr (fwdOrd_faithful upd hUpd I J hne)
-    · intro A B
-      rw [upd_eq_biUnion_singleton upd hUpd A B]
-      apply Finset.biUnion_congr rfl
-      intro I _
-      exact upd_singleton_eq_minSet upd hUpd I B
-  · rintro ⟨G, hG⟩
-    exact satisfiesKMUpdate_of_assignment upd G hG
+  refine ⟨fun h => ?_, fun ⟨G, hG⟩ => satisfiesKMUpdate_of_assignment upd G hG⟩
+  refine ⟨⟨fun I => idOrStrict (fwdOrd upd I), fun _ => idOrStrict_refl _, ?_, ?_⟩, ?_⟩
+  · rintro I J K L (rfl | h1) (rfl | h2)
+    exacts [.inl rfl, .inr h2, .inr h1, .inr (fwdOrd_strict_trans h h1 h2)]
+  · exact fun I J hne => (idOrStrict_strict_iff _ _ _).2 (fwdOrd_faithful h hne)
+  · intro A B
+    rw [upd_eq_biUnion_singleton h]
+    exact Finset.biUnion_congr rfl fun I _ => upd_singleton_eq_minSet h I B
 
 /-- Theorem 3.1, conditions 1 ⇔ 3: the same representation with every `G.ord I` a partial
 order, that is, antisymmetric as well. -/
@@ -1015,26 +370,12 @@ theorem km_update_representation_partialOrder {σ : Type*} [Fintype σ] [Decidab
     SatisfiesKMUpdate upd ↔
       ∃ G : FaithfulUpdateAssignment σ, (∀ I J K, G.ord I J K → G.ord I K J → J = K) ∧
         ∀ A B, upd A B = A.biUnion fun I => minSet (G.ord I) B := by
-  classical
-  constructor
-  · intro hUpd
-    obtain ⟨G, hG⟩ := (km_update_representation upd).mp hUpd
-    refine ⟨⟨fun I => idOrStrict (G.ord I), ?_, ?_, ?_⟩, ?_, ?_⟩
-    · intro I J
-      exact idOrStrict_refl _ J
-    · intro I
-      exact idOrStrict_trans (G.trans I)
-    · intro I J hne
-      exact (idOrStrict_strict_iff _ _ _).mpr (G.faithful I J hne)
-    · intro I J K h1 h2
-      exact idOrStrict_antisymm _ _ _ h1 h2
-    · intro A B
-      rw [hG]
-      apply Finset.biUnion_congr rfl
-      intro I _
-      exact (minSet_idOrStrict _ _).symm
-  · rintro ⟨G, _, hG⟩
-    exact satisfiesKMUpdate_of_assignment upd G hG
+  refine ⟨fun h => ?_, fun ⟨G, _, hG⟩ => satisfiesKMUpdate_of_assignment upd G hG⟩
+  obtain ⟨G, hG⟩ := (km_update_representation upd).1 h
+  exact ⟨⟨fun I => idOrStrict (G.ord I), fun _ => idOrStrict_refl _,
+    fun I => idOrStrict_trans (G.trans I),
+    fun I J hne => (idOrStrict_strict_iff _ _ _).2 (G.faithful I J hne)⟩,
+    fun _ => idOrStrict_antisymm _, fun A B => by simp only [hG, minSet_idOrStrict]⟩
 
 /-- The PMA order relative to `I` is antisymmetric: an interpretation is determined by `I` and
 its `Diff` from `I`. With `pmaAssignment`, PMA is a faithful partial-order assignment. -/
@@ -1060,50 +401,9 @@ theorem pma_satisfiesKMUpdate {σ : Type*} [Fintype σ] [DecidableEq σ] :
 theorem pma_example_3_1 :
     pmaUpdate ({![true, false], ![false, true]} : Finset (Interp (Fin 2)))
         {![true, false], ![true, true]} = {![true, false], ![true, true]} := by
-  have le10 : pmaLe ![true, false] ![true, false] ![true, true] := by
-    unfold pmaLe; decide
-  have nle10 : ¬ pmaLe ![true, false] ![true, true] ![true, false] := by
-    unfold pmaLe; decide
-  have le01 : pmaLe ![false, true] ![true, true] ![true, false] := by
-    unfold pmaLe; decide
-  have nle01 : ¬ pmaLe ![false, true] ![true, false] ![true, true] := by
-    unfold pmaLe; decide
-  have m1 : minSet (pmaLe ![true, false])
-      {![true, false], ![true, true]} = {![true, false]} := by
-    ext X
-    simp only [mem_minSet, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hX | hX, hall⟩
-      · exact hX
-      · subst hX
-        have hcon := hall ![true, false] (by simp)
-        exact (hcon ⟨le10, nle10⟩).elim
-    · rintro rfl
-      constructor
-      · simp
-      · intro J hJ
-        rcases hJ with rfl | rfl
-        · exact fun hcon => hcon.2 hcon.1
-        · exact fun hcon => nle10 hcon.1
-  have m2 : minSet (pmaLe ![false, true])
-      {![true, false], ![true, true]} = {![true, true]} := by
-    ext X
-    simp only [mem_minSet, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hX | hX, hall⟩
-      · subst hX
-        have hcon := hall ![true, true] (by simp)
-        exact (hcon ⟨le01, nle01⟩).elim
-      · exact hX
-    · rintro rfl
-      constructor
-      · simp
-      · intro J hJ
-        rcases hJ with rfl | rfl
-        · exact fun hcon => nle01 hcon.1
-        · exact fun hcon => hcon.2 hcon.1
-  unfold pmaUpdate
-  simp only [Finset.biUnion_insert, Finset.singleton_biUnion, m1, m2]
+  ext X
+  simp only [pmaUpdate, Finset.mem_biUnion, mem_minSet, pmaLe]
+  revert X
   decide
 
 /-- In Example 3.1, `A ∩ B = {10}` is nonempty, so (R2) would require the result `{10}`. -/

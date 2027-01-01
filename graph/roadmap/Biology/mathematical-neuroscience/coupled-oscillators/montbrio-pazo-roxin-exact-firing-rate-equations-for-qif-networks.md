@@ -8,11 +8,20 @@ $$\dot r = \frac{\Delta}{\pi} + 2 r v, \qquad \dot v = v^2 + \bar\eta + J r + I(
 
 ## Expansion
 
-1. The model: the quadratic integrate-and-fire neuron with reset at infinity, the network coupling through the firing rate, and the continuity equation for the conditional voltage density.
-2. The Lorentzian ansatz with half-width $x(\eta, t) = \pi r(\eta, t)$ and centre $y(\eta, t)$, the principal-value definition of the conditional mean voltage, and the complex equation $\partial_t w = i(\eta + J r + I - w^2)$ for $w = x + i y$.
-3. The lower-half-plane continuation and boundedness of $w(\cdot, t)$, and the identifications of $r$ and $v$ by closing the contour in the lower half-plane against the Lorentzian density, giving the two equations.
-4. The correspondence of the Lorentzian ansatz with the Ott–Antonsen ansatz for phase oscillators by a conformal map, and the attraction of solutions to the Lorentzian family, as separate statements.
-5. The steady states and the bistability region of the firing-rate equations, as separate statements.
+1. Evaluate the outgoing voltage flux for the Lorentzian density to identify its half-width with $\pi r(\eta,t)$. Separately, show that the symmetric principal value of the conditional first moment equals the centre $y(\eta,t)$.
+2. Specify when the lower-half-plane continuation and the growth control needed to close the contour hold for the conditional dynamics. The pole identity assumes a bounded continuation. Use the conditional flux and principal-value identities to identify $\pi r$ and $v$ with the real and imaginary parts of the pole value, then justify evaluating the complex time evolution there to obtain both real firing-rate equations.
+3. State the conformal correspondence between the Lorentzian voltage density and the Ott–Antonsen phase density. Treat attraction separately: Section II E distinguishes the convergence result for excitability-independent $H$ from the evidence for the excitability-dependent $H$ of the theta-neuron network.
+4. Characterize the unforced steady states in one statement and the bistability region and its saddle-node boundary in a separate statement.
+
+## Depends on
+
+- [Fast-synapse quadratic integrate-and-fire voltage transport](../fokker-planck-population-density-of-integrate-and-fire-neurons/fast-synapse-qif-voltage-transport.md)
+- [Lorentzian ansatz for conditional voltage densities](../fokker-planck-population-density-of-integrate-and-fire-neurons/qif-lorentzian-voltage-ansatz.md)
+
+## Proof depends on
+
+- [Complex evolution of a Lorentzian conditional voltage density](../fokker-planck-population-density-of-integrate-and-fire-neurons/qif-lorentzian-riccati-equation.md)
+- [Lorentzian excitability averaging at the lower pole](../fokker-planck-population-density-of-integrate-and-fire-neurons/qif-lorentzian-excitability-pole.md)
 
 ## Sources
 

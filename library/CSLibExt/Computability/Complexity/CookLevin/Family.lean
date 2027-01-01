@@ -897,9 +897,6 @@ theorem bnd_le {T H t i : ℕ} (ht : t < T) (hwf : WF L la na wa H i) {j : ℕ} 
     bnd L la na wa T H t i j ≤ L.numVars T H :=
   (inc_drop ht hwf j hj).le
 
-theorem tW_le {T H t : ℕ} (ht : t < T) : t * L.rowW H ≤ L.numVars T H :=
-  Nat.mul_le_mul_right _ (by omega)
-
 /-- **Run of the literal routines of a clause (transition-clause generator).** Let $t < T$, let
 the tables be well formed for situation $i < N$ at height $H$, and let $F$ be a counter assignment
 resting at time $t$: its scratch counters $Q$, $\mathrm{Ka}$, $\mathrm{tmp}$, $\mathrm{md}$, $c_1$,
@@ -960,7 +957,7 @@ theorem lits_run {T H t : ℕ} {i : Fin N} (ht : t < T) (hwf : WF L la na wa H i
       refine r'.bud (Bud.fin ?_ rfl)
       -- time: this literal's gap plus the rest fit in `b · (3V + 6)`
       have hbV := bnd_le ht hwf hj
-      have htw := tW_le (L := L) (H := H) ht
+      have htw : t * L.rowW H ≤ L.numVars T H := Nat.mul_le_mul_right _ (by omega)
       have h1 := Nat.mul_le_mul_left (b - p - 1) (show 3 * p + 6 ≤ 3 * L.numVars T H + 6 by omega)
       have h2 : (b - p - 1) * (3 * L.numVars T H + 6) + p * (3 * L.numVars T H + 6) ≤
           b * (3 * L.numVars T H + 6) := by

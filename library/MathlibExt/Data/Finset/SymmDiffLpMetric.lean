@@ -33,49 +33,13 @@ theorem rpow_card_sdiff_add_rpow_card_sdiff_rpow_le {α : Type*} [DecidableEq α
     ((↑(A \ C).card : ℝ≥0) ^ p + (↑(C \ A).card : ℝ≥0) ^ p) ^ (1 / p) ≤
       ((↑(A \ B).card : ℝ≥0) ^ p + (↑(B \ A).card : ℝ≥0) ^ p) ^ (1 / p) +
       ((↑(B \ C).card : ℝ≥0) ^ p + (↑(C \ B).card : ℝ≥0) ^ p) ^ (1 / p) := by
-  have hp0 : (0 : ℝ) < p := lt_of_lt_of_le one_pos hp
-  have hp0' : (0 : ℝ) ≤ p := le_of_lt hp0
-  have h1p : (0 : ℝ) ≤ 1 / p := div_nonneg zero_le_one hp0'
-  have hAC : (A \ C).card ≤ (A \ B).card + (B \ C).card := by
-    have : A \ C ⊆ (A \ B) ∪ (B \ C) := by
-      intro x hx
-      simp only [mem_sdiff, mem_union] at hx ⊢
-      obtain ⟨hxA, hxnC⟩ := hx
-      by_cases hxB : x ∈ B
-      · right; exact ⟨hxB, hxnC⟩
-      · left; exact ⟨hxA, hxB⟩
-    calc (A \ C).card ≤ ((A \ B) ∪ (B \ C)).card := card_le_card this
-      _ ≤ (A \ B).card + (B \ C).card := card_union_le _ _
-  have hCA : (C \ A).card ≤ (B \ A).card + (C \ B).card := by
-    have : C \ A ⊆ (B \ A) ∪ (C \ B) := by
-      intro x hx
-      simp only [mem_sdiff, mem_union] at hx ⊢
-      obtain ⟨hxC, hxnA⟩ := hx
-      by_cases hxB : x ∈ B
-      · left; exact ⟨hxB, hxnA⟩
-      · right; exact ⟨hxC, hxB⟩
-    calc (C \ A).card ≤ ((B \ A) ∪ (C \ B)).card := card_le_card this
-      _ ≤ (B \ A).card + (C \ B).card := card_union_le _ _
-  have hAC' : (↑(A \ C).card : ℝ≥0) ≤ ↑(A \ B).card + ↑(B \ C).card := by
-    exact_mod_cast hAC
-  have hCA' : (↑(C \ A).card : ℝ≥0) ≤ ↑(B \ A).card + ↑(C \ B).card := by
-    exact_mod_cast hCA
-  have hmono : ((↑(A \ C).card : ℝ≥0) ^ p + (↑(C \ A).card : ℝ≥0) ^ p) ^ (1 / p) ≤
-      ((↑(A \ B).card + ↑(B \ C).card : ℝ≥0) ^ p +
-        (↑(B \ A).card + ↑(C \ B).card : ℝ≥0) ^ p) ^ (1 / p) := by
-    apply NNReal.rpow_le_rpow _ h1p
-    apply add_le_add
-    · exact NNReal.rpow_le_rpow hAC' hp0'
-    · exact NNReal.rpow_le_rpow hCA' hp0'
-  have hmink : ((↑(A \ B).card + ↑(B \ C).card : ℝ≥0) ^ p +
-        (↑(B \ A).card + ↑(C \ B).card : ℝ≥0) ^ p) ^ (1 / p) ≤
-      ((↑(A \ B).card : ℝ≥0) ^ p + (↑(B \ A).card : ℝ≥0) ^ p) ^ (1 / p) +
-      ((↑(B \ C).card : ℝ≥0) ^ p + (↑(C \ B).card : ℝ≥0) ^ p) ^ (1 / p) := by
-    have := NNReal.Lp_add_le (s := Finset.univ) (f := ![↑(A \ B).card, ↑(B \ A).card])
-      (g := ![↑(B \ C).card, ↑(C \ B).card]) hp
-    simp only [Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, one_div] at this
-    convert this using 2 <;> simp [one_div]
-  exact le_trans hmono hmink
+  have hp0 : 0 ≤ p := zero_le_one.trans hp
+  have tri (X Y Z : Finset α) : (#(X \ Z) : ℝ≥0) ≤ #(X \ Y) + #(Y \ Z) := by
+    exact_mod_cast (card_le_card (_root_.sdiff_triangle X Y Z)).trans (card_union_le ..)
+  have h := NNReal.Lp_add_le univ ![(#(A \ B) : ℝ≥0), #(B \ A)] ![(#(B \ C) : ℝ≥0), #(C \ B)] hp
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+  refine (NNReal.rpow_le_rpow (add_le_add (NNReal.rpow_le_rpow (tri A B C) hp0)
+    (NNReal.rpow_le_rpow ?_ hp0)) (one_div_nonneg.2 hp0)).trans h
+  simpa only [add_comm] using tri C B A
 
 end Finset

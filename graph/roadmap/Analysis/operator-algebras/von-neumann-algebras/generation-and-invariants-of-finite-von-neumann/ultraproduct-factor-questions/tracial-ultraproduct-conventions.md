@@ -15,6 +15,12 @@ No separability assumption is added to a question that does not state it. Source
 - [C*-algebra](../../../cstar-foundations/cstar-algebra.md)
 - [Free group](../../../../../GroupTheory/free-groups/free-group.md)
 - [Tracial group von Neumann algebra and ICC](../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md)
+- [Tracial von Neumann algebras and the 2-norm](traces-quotients-and-corners/tracial-algebra.md)
+- [Type II$_1$ factors](traces-quotients-and-corners/type-ii1-factor.md)
+- [Tracial ultraproducts and ultrapowers](traces-quotients-and-corners/tracial-ultraproduct.md)
+- [Operator-norm matrix ultraproduct](traces-quotients-and-corners/norm-matrix-ultraproduct.md)
+- [Tracial amplification](traces-quotients-and-corners/tracial-amplification.md)
+- [Fundamental group of a factor](traces-quotients-and-corners/fundamental-group.md)
 
 ## Proof depends on
 
@@ -22,7 +28,9 @@ No resolution of a question is assumed by these notation conventions.
 
 ## Expansion
 
-Separate the tracial factor, normalized trace, two quotient constructions, continuous language, amplification and operator-algebraic properties into precise prerequisite nodes. Keep the tracial and norm quotients distinct, and verify cardinality and separability assumptions rather than borrowing the discrete first-order ultraproduct model.
+- The continuous first-order languages of tracial von Neumann algebras and of C*-algebras, with their respective metrics.
+- The continuous Keisler–Shelah characterization of elementary equivalence with unrestricted index sets, and the countable-index characterization for separable factors under the continuum hypothesis.
+- The separable hyperfinite II$_1$ factor, spatial tensor products and tracial free products, including amalgamation with trace-preserving conditional expectations.
 
 ## Sources
 

@@ -129,8 +129,8 @@ def TempRangeInitialized {κ ν} (storage : TempStorage κ ν) (start : Int)
     ∃ entry, (TraceResult.tempPayloadRead? storage
       (start + Int.ofNat offset)).erase = some entry
 
-/-- Every initialized entry in a temporary range agrees with the explicit
-values-pointer mode. -/
+/-- Every cell in a temporary range is initialized, and its entry agrees with
+the explicit values-pointer mode. -/
 def TempRangeValuesMode {κ ν} (storage : TempStorage κ ν) (start : Int)
     (count : Nat) : Prop :=
   ∀ offset : Nat, offset < count →

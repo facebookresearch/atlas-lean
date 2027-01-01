@@ -22,7 +22,7 @@ import Mathlib.RingTheory.Int.Basic
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.NumberTheory.ContinuedFractions.CompleteQuotients
+public import MathlibExt.NumberTheory.ContinuedFractions.CompleteQuotients
 
 /-!
 # Convergents and the Lagrange approximability
@@ -290,7 +290,7 @@ private theorem part_a {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) (hk : 1 ≤ k)
   exact hgoal
 
 
-private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
+theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     quality ξ (ξ.convergent k) =
       (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) + Int.fract (cq ξ (k + 1)) := by
   have h := part_a hξ (k + 1) (by omega)
@@ -320,7 +320,7 @@ private theorem sqrt_five_le_limsup {ξ : ℝ} (hξ : Irrational ξ) :
   refine ⟨n, ?_, EReal.coe_le_coe_iff.mpr hgood.le⟩
   exact le_of_not_gt fun hn => hprefix (Finset.mem_image_of_mem _ (Finset.mem_range.mpr hn))
 
-private theorem limsup_quality_convergent {ξ : ℝ} (hξ : Irrational ξ) :
+theorem limsup_quality_convergent {ξ : ℝ} (hξ : Irrational ξ) :
     nLagrangeApproximability 1 ξ =
       limsup (fun n => (quality ξ (ξ.convergent n) : EReal)) atTop := by
   rw [nLagrangeApproximability_one]

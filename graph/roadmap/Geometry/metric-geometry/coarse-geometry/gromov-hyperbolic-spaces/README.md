@@ -17,6 +17,12 @@ The articles compare the four-point condition on the Gromov product with thin ge
 - [The real line is $0$-hyperbolic](is-delta-hyperbolic-real.md)
 - [The integers are $0$-hyperbolic](is-delta-hyperbolic-int.md)
 - [Bounded spaces are hyperbolic](is-delta-hyperbolic-of-forall-dist-le.md)
+- [Medians in a real tree](real-tree-median.md)
+- [Metric convexity of a subtree](convex-subtree.md)
+- [Gates in a real tree](real-tree-gate.md)
+- [Convexity of fixed sets in zero-hyperbolic spaces](real-tree-fixed-set-convex.md)
+- [Displacement by the square of an elliptic isometry](real-tree-square-displacement.md)
+- [Serre’s fixed point lemma for real trees](real-tree-common-fixed-point.md)
 
 ## Related topics
 

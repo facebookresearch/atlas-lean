@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.CentralLimitTheorem
+import MathlibExt.Probability.Statistics.Slutsky
 
 /-!
 # Cross-fitted AIPW: double robustness and asymptotic normality
@@ -508,22 +509,6 @@ variable {Ω 𝒲 : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace 𝒲]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure 𝒲} [IsProbabilityMeasure ν]
 
 omit [IsProbabilityMeasure P] in
-/-- A sum of two sequences tending to `0` in probability tends to `0` in probability. -/
-private lemma tendstoInMeasure_add_zero {f g : ℕ → Ω → ℝ} (hf : TendstoInMeasure P f atTop 0)
-    (hg : TendstoInMeasure P g atTop 0) :
-    TendstoInMeasure P (fun n ω => f n ω + g n ω) atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hf hg ⊢
-  intro ε hε
-  have h2 := (hf (ε / 2) (by positivity)).add (hg (ε / 2) (by positivity))
-  rw [add_zero] at h2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs] at hω ⊢
-  by_contra h
-  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at h
-  linarith [abs_add_le (f n ω) (g n ω)]
-
-omit [IsProbabilityMeasure P] in
 /-- A finite sum of sequences tending to `0` in probability tends to `0` in probability. -/
 private lemma tendstoInMeasure_finsetSum_zero {κ : Type*} (t : Finset κ) {f : κ → ℕ → Ω → ℝ}
     (hf : ∀ k ∈ t, TendstoInMeasure P (f k) atTop 0) :
@@ -536,20 +521,22 @@ private lemma tendstoInMeasure_finsetSum_zero {κ : Type*} (t : Finset κ) {f : 
     simp [not_le.2 hε]
   | insert a t ha ih =>
     simp only [Finset.sum_insert ha]
-    exact tendstoInMeasure_add_zero (hf a (Finset.mem_insert_self a t))
+    have hpair := (hf a (Finset.mem_insert_self a t)).prodMk
       (ih fun k hk => hf k (Finset.mem_insert_of_mem hk))
+    simpa only [add_zero] using! hpair.comp_const_of_continuousAt
+      (c := (0, 0)) (f := fun p => p.1 + p.2) (by fun_prop)
 
 omit [IsProbabilityMeasure P] in
-/-- Domination by a sequence tending to `0` in probability. -/
-private lemma tendstoInMeasure_zero_of_abs_le {f g : ℕ → Ω → ℝ}
-    (hg : TendstoInMeasure P g atTop 0) (hfg : ∀ n ω, |f n ω| ≤ |g n ω|) :
+-- Eventual domination by a sequence tending to `0` in probability.
+lemma tendstoInMeasure_zero_of_eventually_abs_le {f g : ℕ → Ω → ℝ}
+    (hg : TendstoInMeasure P g atTop 0) (hfg : ∀ᶠ n in atTop, ∀ ω, |f n ω| ≤ |g n ω|) :
     TendstoInMeasure P f atTop 0 := by
   rw [tendstoInMeasure_iff_norm] at hg ⊢
   intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hg ε hε)
-    (fun _ => zero_le) fun n => measure_mono fun ω hω => ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hg ε hε)
+    (Eventually.of_forall fun _ => zero_le) (hfg.mono fun n hn => measure_mono fun ω hω => ?_)
   simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs] at hω ⊢
-  exact hω.trans (hfg n ω)
+  exact hω.trans (hn ω)
 
 /-- **Cross-fitting removes the Donsker condition.** Along a sequence of sample sizes, let
 `U n` be the training data (in a type `𝒰 n` that may depend on `n`), `s n` the evaluation
@@ -754,7 +741,7 @@ theorem tendstoInMeasure_crossFitEstimator_sub_oracle {W : ℕ → Ω → 𝒲}
   have hbias' : ∀ k, TendstoInMeasure P (fun (n : ℕ) ω => (√(n : ℝ))⁻¹ *
       ((evalFold fold n k).card * β n k (trainData W fold n k ω))) atTop 0 := by
     intro k
-    refine tendstoInMeasure_zero_of_abs_le (hbias k) fun n ω => ?_
+    refine tendstoInMeasure_zero_of_eventually_abs_le (hbias k) (Eventually.of_forall fun n ω => ?_)
     rw [hβθ]
     have hcoef : (√(n : ℝ))⁻¹ * (evalFold fold n k).card ≤ √n := by
       calc (√(n : ℝ))⁻¹ * (evalFold fold n k).card ≤ (√(n : ℝ))⁻¹ * n := by
@@ -763,8 +750,10 @@ theorem tendstoInMeasure_crossFitEstimator_sub_oracle {W : ℕ → Ω → 𝒲}
     rw [← mul_assoc, abs_mul, abs_mul (√(n : ℝ)), abs_of_nonneg (by positivity),
       abs_of_nonneg (Real.sqrt_nonneg _)]
     exact mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
-  have hrem := tendstoInMeasure_finsetSum_zero Finset.univ
-    (fun k _ => tendstoInMeasure_add_zero (hemp k) (hbias' k))
+  have hfold := fun k => ((hemp k).prodMk (hbias' k)).comp_const_of_continuousAt
+    (c := (0, 0)) (f := fun p => p.1 + p.2) (by fun_prop)
+  simp only [add_zero] at hfold
+  have hrem := tendstoInMeasure_finsetSum_zero Finset.univ (fun k _ => hfold k)
   convert hrem using 2 with n
   funext ω
   rw [← crossFit_decomp W fold G ψ θ β n ω, sqrt_mul_sub_sub_eq]
@@ -852,16 +841,11 @@ variable {Ω 𝒲 : Type*} {mΩ : MeasurableSpace Ω} {m : MeasurableSpace 𝒲}
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure 𝒲} [IsProbabilityMeasure ν]
 
 omit [IsProbabilityMeasure P] in
-/-- A constant multiple of a sequence tending to `0` in probability tends to `0`. -/
-private lemma tendstoInMeasure_const_mul_zero (c : ℝ) {f : ℕ → Ω → ℝ}
+-- A constant multiple of a sequence tending to `0` in probability tends to `0`.
+lemma tendstoInMeasure_const_mul_zero (c : ℝ) {f : ℕ → Ω → ℝ}
     (hf : TendstoInMeasure P f atTop 0) : TendstoInMeasure P (fun n ω => c * f n ω) atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hf ⊢
-  intro δ hδ
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (hf (δ / (|c| + 1)) (by positivity)) (fun _ => zero_le) fun n => measure_mono fun ω hω => ?_
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs, abs_mul] at hω ⊢
-  rw [div_le_iff₀ (by positivity)]
-  nlinarith [abs_nonneg (f n ω), abs_nonneg c]
+  simpa only [mul_zero] using!
+    hf.comp_const_of_continuousAt (c := 0) (f := fun x => c * x) (by fun_prop)
 
 omit m in
 /-- Joint measurability of the AIPW score with nuisances depending on a parameter. -/
@@ -1018,8 +1002,8 @@ theorem tendstoInMeasure_crossFit_aipw_sub_oracle {W : ℕ → Ω → 𝒲} (hW 
     (fun n k u => memLp_aipwScoreOfSigma hT hY2 ((hêσ n k u).mono hm).aestronglyMeasurable
       (hĝ₀2 n k u) (hĝ₁2 n k u) hε (ae_of_all _ (hêε n k u))) hL2 ?_
   intro k
-  refine tendstoInMeasure_zero_of_abs_le (tendstoInMeasure_const_mul_zero ε⁻¹ (hrate k))
-    fun n ω => ?_
+  refine tendstoInMeasure_zero_of_eventually_abs_le (tendstoInMeasure_const_mul_zero ε⁻¹ (hrate k))
+    (Eventually.of_forall fun n ω => ?_)
   set u := trainData W fold n k ω
   have hrem : ∫ w, aipwScoreOfSigma T Y (ê n k u) (ĝ₀ n k u) (ĝ₁ n k u) w ∂ν -
       ∫ w, aipwScoreOfSigma T Y eS μ₀S μ₁S w ∂ν =

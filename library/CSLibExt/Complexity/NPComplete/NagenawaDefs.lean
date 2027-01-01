@@ -18,10 +18,12 @@ public import Mathlib.Data.Set.Card
 /-!
 # NAGENAWA: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.NagenawaWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.NagenawaWanted` states the problem and the encoding conventions
-that these definitions follow.
+The board lists the region indices row by row, starting at the upper left. The clue list
+records which regions are numbered and how many of their cells must be crossed. Each region
+is nonempty and connected by side adjacency. A rectangular loop turns at its four corner
+cells. Two loops can cross, but cannot share an edge or a corner. A cell crossed by both
+counts only once toward its region's clue. The decision problem rejects both undecodable
+bitstrings and malformed instances.
 
 Source:
 L. T. Bordin, A. de A. S. Braga, B. A. de Mello and S. da S. Feitosa, "Nagenawa is

@@ -6,12 +6,19 @@ The first-order theories of the natural numbers and of the ring of integers in t
 - [The first-order theory of the natural numbers in the language of rings is undecidable](theory-of-the-natural-numbers-is-undecidable.md)
 - [If the theory of the integers is decidable, so is the theory of the natural numbers](decidable-integers-give-decidable-naturals.md)
 - [The natural numbers are exactly the sums of four squares of integers](natural-numbers-are-sums-of-four-integer-squares.md)
+- [Robinson's arithmetic Q with a defined order symbol](q-with-order.md)
+- [The standard model satisfies Q with the usual order](nat-models-q-with-order.md)
+- [Q proves the inequality of distinct numerals](q-distinguishes-numerals.md)
+- [Computable functions are representable in Q](computable-functions-are-representable-in-q.md)
+- [Computable relations are representable in Q](computable-relations-are-representable-in-q.md)
+- [A formula representing a relation in Q defines it in the standard model](representation-in-q-gives-definability.md)
 - [Computable relations are definable in the standard model of arithmetic](computable-relations-are-definable-in-the-standard-model.md)
 - [Extension by definition of a relation symbol preserves provability and definability](extension-by-defined-relation-symbol.md)
 - [Extension by definition of a function symbol preserves provability and definability](extension-by-defined-function-symbol.md)
 - [Relations definable in the standard model of arithmetic are definable in the language of rings](definability-transfers-to-ring-language.md)
 - [Every decidable relation is represented in the complete ring theory of the natural numbers](definability-gives-representability-in-th-n.md)
 - [Effective Gödel numbering of the language of rings and its numerals](effective-godel-numbering-of-ring-language.md)
+- [Prime-factor coding of first-order ring formulas](prime-factor-coding-of-first-order-ring-formulas.md)
 
 ## Sources
 

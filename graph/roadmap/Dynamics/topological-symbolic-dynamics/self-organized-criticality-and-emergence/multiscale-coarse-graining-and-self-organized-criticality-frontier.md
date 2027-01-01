@@ -4,12 +4,12 @@ Rescaled odometers of single-source Abelian sandpiles on $\mathbb{Z}^d$ converge
 
 ## Statement
 
-On the integer lattice $\mathbb{Z}^d$ ($d \ge 2$), rescaled odometers of the $n$-chip single-source Abelian sandpile on a constant background $h \le 2d - 2$ converge uniformly to the viscosity solution of an obstacle problem with an integer-superharmonic Hessian constraint (Pegden and Smart), whose $d = 2$ pattern exhibits an Apollonian circle-packing structure (Levine, Pegden, and Smart), whereas the divisible-sandpile and rotor-router analogs converge to a Euclidean ball (Levine and Peres). For the stationary driven Bak–Tang–Wiesenfeld sandpile on $\mathbb{Z}^d$ with $d \ge 5$, the avalanche exponents take their mean-field values (Bhupatiraju, Hanson, and Járai; Hutchcroft).
+On the integer lattice $\mathbb{Z}^d$ ($d \ge 2$), rescaled odometers of the $n$-chip single-source Abelian sandpile on a constant background $h \le 2d - 2$ converge, locally uniformly away from the source, to the viscosity solution of an obstacle problem with an integer-superharmonic Hessian constraint (Pegden and Smart), whose $d = 2$ pattern exhibits an Apollonian circle-packing structure (Levine, Pegden, and Smart), whereas the divisible-sandpile and rotor-router analogs converge to a Euclidean ball (Levine and Peres). The limit of the sandpile odometers is singular at the source, while each rescaled odometer is finite there, so their convergence is uniform across the source only after the discrete fundamental solution is subtracted. For the stationary driven Bak–Tang–Wiesenfeld sandpile on $\mathbb{Z}^d$ with $d \ge 5$, the avalanche exponents take their mean-field values (Bhupatiraju, Hanson, and Járai; Hutchcroft).
 
 ## Expansion
 
-- **Sandpile PDE scaling limit:** state the discrete Laplacian obstacle problem on $\mathbb{Z}^d$ and the Pegden–Smart convergence theorem for the rescaled odometer of $n$-chip point-source sandpiles, together with the Levine–Pegden–Smart Apollonian characterization in $d = 2$ and the Levine–Peres ball limit for divisible sandpiles.
-- **High-dimensional sandpile critical exponents ($d \ge 5$):** develop the connection between the stationary Abelian sandpile, uniform spanning forests (via the Majumdar–Dhar bijection), and the Bhupatiraju–Hanson–Járai and Hutchcroft mean-field avalanche-exponent bounds for $d \ge 5$.
+- **Sandpile PDE scaling limit:** The linked discrete obstacle formula treats the point source on zero background, assuming a finite legal stabilizing sequence. Prove finite legal stabilization for that point source and account for the other constant backgrounds $h\le 2d-2$. Develop the compactness and uniqueness steps for Pegden–Smart convergence, distinguishing local uniform convergence of the odometer away from the source from convergence after subtraction of the lattice fundamental solution. State the continuum viscosity obstacle problem and its integer-superharmonic Hessian constraint. In dimension two, state the Apollonian characterization of the admissible Hessians and the conditional local triangulation result separately, including the hypotheses on the three quadratic patches. Develop the Levine–Peres spherical bounds yielding the ball limits for the divisible sandpile and rotor-router aggregation.
+- **High-dimensional avalanche exponents ($d\ge 5$):** Use the finite-volume stationary measure and the Majumdar–Dhar burning bijection to develop the infinite-volume connection between sandpile waves and wired uniform spanning forests. State the comparisons with forest pasts and with the forest formed by wiring the addition site to infinity. Give the Bhupatiraju–Hanson–Járai radius and size bounds and the sharp Hutchcroft mean-field tails, distinguishing avalanche radius, the number of distinct sites toppled, and the total number of topplings.
 
 ## Depends on
 
@@ -18,8 +18,11 @@ On the integer lattice $\mathbb{Z}^d$ ($d \ge 2$), rescaled odometers of the $n$
 
 ## Proof depends on
 
+
 - [Majumdar–Dhar burning bijection with spanning trees](majumdar-dhar-burning-bijection.md)
 - [Avalanche Green-function identity for the stationary Abelian sandpile](sandpile-avalanche-green-function-identity.md)
+- [Discrete obstacle formula for the point-source sandpile odometer](../full-shift-and-cellular-automata/point-source-sandpile-discrete-obstacle.md)
+- [Uniform stationary measure of the driven sandpile](sandpile-uniform-stationary-measure.md)
 
 ## Sources
 

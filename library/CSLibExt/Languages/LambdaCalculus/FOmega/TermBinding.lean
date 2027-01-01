@@ -54,27 +54,15 @@ term substitutes their composite. -/
 theorem tySubst_tySubst {Δ Ε Ζ : List Kind} {m : Nat} (σ : Ty.Sub Δ Ε)
     (τ : Ty.Sub Ε Ζ) (t : Tm Δ m) :
     (t.tySubst σ).tySubst τ = t.tySubst (fun {_} x => (σ x).subst τ) := by
-  induction t generalizing Ε Ζ with
-  | var => rfl
-  | lam A b ih => simp only [Tm.tySubst, Ty.subst_subst, ih]
-  | app f a ihf iha => simp only [Tm.tySubst, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.tySubst, ih]
-    exact congrArg Tm.tabs (tySubst_congr (Ty.liftSub_comp σ τ) b)
-  | tapp f A ih => simp only [Tm.tySubst, Ty.subst_subst, ih]
+  induction t generalizing Ε Ζ <;> simp only [Tm.tySubst, Ty.subst_subst, *]
+  case tabs b ih => exact congrArg Tm.tabs (tySubst_congr (Ty.liftSub_comp σ τ) b)
 
 /-- **The identity type substitution.** Substituting each kinded variable by itself fixes every
 term. -/
 @[simp] theorem tySubst_id {Δ : List Kind} {m : Nat} (t : Tm Δ m) :
     t.tySubst Ty.var = t := by
-  induction t with
-  | var => rfl
-  | lam A b ih => simp only [Tm.tySubst, Ty.subst_id, ih]
-  | app f a ihf iha => simp only [Tm.tySubst, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.tySubst]
-    rw [tySubst_congr (τ := Ty.var) (fun x => by cases x <;> rfl), ih]
-  | tapp f A ih => simp only [Tm.tySubst, Ty.subst_id, ih]
+  induction t <;> simp only [Tm.tySubst, Ty.subst_id, *]
+  case tabs b ih => rw [tySubst_congr (τ := Ty.var) (fun x => by cases x <;> rfl), ih]
 
 /-- **Type instantiation cancels weakening by a type binder.** Instantiating the fresh type
 variable of a term weakened by a type binder gives the term back. -/
@@ -98,130 +86,74 @@ kinded variables can be done in either order. -/
 theorem tySubst_rename {Δ Ε : List Kind} {m k : Nat} (σ : Ty.Sub Δ Ε)
     (ρ : Fin m → Fin k) (t : Tm Δ m) :
     (t.rename ρ).tySubst σ = (t.tySubst σ).rename ρ := by
-  induction t generalizing Ε k with
-  | var => rfl
-  | lam A b ih => simp only [Tm.rename, Tm.tySubst, ih]
-  | app f a ihf iha => simp only [Tm.rename, Tm.tySubst, ihf, iha]
-  | tabs b ih => simp only [Tm.rename, Tm.tySubst, ih]
-  | tapp f A ih => simp only [Tm.rename, Tm.tySubst, ih]
+  induction t generalizing Ε k <;> simp only [Tm.rename, Tm.tySubst, *]
 
 /-- **Term renamings compose.** Renaming by `ρ` and then by `τ` renames by their composite. -/
 theorem rename_rename {Δ : List Kind} {m k l : Nat} (ρ : Fin m → Fin k)
     (τ : Fin k → Fin l) (t : Tm Δ m) :
     (t.rename ρ).rename τ = t.rename (fun i => τ (ρ i)) := by
-  induction t generalizing k l with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.rename, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases <;> rfl
-  | app f a ihf iha => simp only [Tm.rename, ihf, iha]
-  | tabs b ih => simp only [Tm.rename, ih]
-  | tapp f A ih => simp only [Tm.rename, ih]
+  induction t generalizing k l <;> simp only [Tm.rename, *]
+  congr 2
+  funext i
+  cases i using Fin.cases <;> rfl
 
 /-- **Term substitution after renaming.** Substituting after renaming term variables substitutes
 the precomposed images. -/
 theorem subst_rename {Δ : List Kind} {m k l : Nat} (ρ : Fin m → Fin k)
     (σ : Fin k → Tm Δ l) (t : Tm Δ m) :
     (t.rename ρ).subst σ = t.subst (fun i => σ (ρ i)) := by
-  induction t generalizing k l with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.rename, Tm.subst, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases <;> rfl
-  | app f a ihf iha => simp only [Tm.rename, Tm.subst, ihf, iha]
-  | tabs b ih => simp only [Tm.rename, Tm.subst, ih]
-  | tapp f A ih => simp only [Tm.rename, Tm.subst, ih]
+  induction t generalizing k l <;> simp only [Tm.rename, Tm.subst, *]
+  congr 2
+  funext i
+  cases i using Fin.cases <;> rfl
 
 /-- **Term renaming after substitution.** Renaming after a term substitution renames each
 substituted term. -/
 theorem rename_subst {Δ : List Kind} {m k l : Nat} (σ : Fin m → Tm Δ k)
     (ρ : Fin k → Fin l) (t : Tm Δ m) :
     (t.subst σ).rename ρ = t.subst (fun i => (σ i).rename ρ) := by
-  induction t generalizing k l with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.subst, Tm.rename, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing k l <;> simp only [Tm.subst, Tm.rename, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
     | succ j =>
       simp only [Tm.liftSub, Fin.cases_succ, rename_rename]
       rfl
-  | app f a ihf iha => simp only [Tm.subst, Tm.rename, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.subst, Tm.rename, ih]
-    congr 2
-    funext i
-    exact (tySubst_rename _ ρ (σ i)).symm
-  | tapp f A ih => simp only [Tm.subst, Tm.rename, ih]
+  · exact (tySubst_rename _ ρ (σ i)).symm
 
 /-- **Type substitution distributes over term substitution.** Substituting kinded variables after
 a term substitution substitutes them in the term and in each substituted term. -/
 theorem tySubst_subst {Δ Ε : List Kind} {m k : Nat} (σ : Fin m → Tm Δ k)
     (θ : Ty.Sub Δ Ε) (t : Tm Δ m) :
     (t.subst σ).tySubst θ = (t.tySubst θ).subst (fun i => (σ i).tySubst θ) := by
-  induction t generalizing Ε k with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.subst, Tm.tySubst, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing Ε k <;> simp only [Tm.subst, Tm.tySubst, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
     | succ j => simp only [Tm.liftSub, Fin.cases_succ, tySubst_rename]
-  | app f a ihf iha => simp only [Tm.subst, Tm.tySubst, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.subst, Tm.tySubst, ih]
-    congr 2
-    funext i
-    exact tyRename_succ_tySubst_liftSub θ (σ i)
-  | tapp f A ih => simp only [Tm.subst, Tm.tySubst, ih]
+  · exact tyRename_succ_tySubst_liftSub θ (σ i)
 
 /-- **Term substitutions compose.** Substituting `σ` and then `τ` for the term variables of a term
 substitutes their composite. -/
 theorem subst_subst {Δ : List Kind} {m k l : Nat} (σ : Fin m → Tm Δ k)
     (τ : Fin k → Tm Δ l) (t : Tm Δ m) :
     (t.subst σ).subst τ = t.subst (fun i => (σ i).subst τ) := by
-  induction t generalizing k l with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.subst, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing k l <;> simp only [Tm.subst, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
-    | succ j =>
-      simp only [Tm.liftSub, Fin.cases_succ, subst_rename, rename_subst]
-  | app f a ihf iha => simp only [Tm.subst, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.subst, ih]
-    congr 2
-    funext i
-    simp only [Tm.tyRename]
+    | succ j => simp only [Tm.liftSub, Fin.cases_succ, subst_rename, rename_subst]
+  · simp only [Tm.tyRename]
     exact (tySubst_subst τ _ (σ i)).symm
-  | tapp f A ih => simp only [Tm.subst, ih]
 
 /-- **The identity term substitution.** Substituting each term variable by itself fixes every
 term. -/
 @[simp] theorem subst_id {Δ : List Kind} {m : Nat} (t : Tm Δ m) :
     t.subst Tm.var = t := by
-  induction t with
-  | var => rfl
-  | lam A b ih =>
-    simp only [Tm.subst]
+  induction t <;> simp only [Tm.subst, *]
+  case lam A b ih =>
     refine congrArg (Tm.lam A)
       ((congrArg (fun σ => Tm.subst σ b) (funext fun i => ?_)).trans ih)
     cases i using Fin.cases <;> rfl
-  | app f a ihf iha => simp only [Tm.subst, ihf, iha]
-  | tabs b ih =>
-    simp only [Tm.subst]
+  case tabs b ih =>
     exact congrArg Tm.tabs ((congrArg (fun σ => Tm.subst σ b) (funext fun _ => rfl)).trans ih)
-  | tapp f A ih => simp only [Tm.subst, ih]
 
 /-- **Term instantiation cancels term weakening.** Instantiating the newest term binder of a term
 weakened by one term binder gives the term back. -/

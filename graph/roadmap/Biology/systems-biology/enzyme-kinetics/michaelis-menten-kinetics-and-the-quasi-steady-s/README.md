@@ -31,6 +31,8 @@
 - [Standard data: slow-time substrate error at most C ε for 0 ≤ τ ≤ T](abs-substrate-sub-reduced-le-mul.md)
 - [One constant gives the first-order substrate bound for every e₀ > 0](exists-abs-substrate-sub-reduced-le.md)
 - [Rigorous QSSA](abs-sub-reduced-le.md)
+- [The complex rises once and then decreases](the-complex-rises-once-and-then-decreases.md)
+- [Uniform-in-time error of the quasi-steady substrate law](uniform-in-time-error-of-the-quasi-steady-substrate-law.md)
 - [Slow-clock rate-law error for s₀ > 0, c₀, e₀ ≥ 0 and e₀ + c₀ > 0](abs-rate-sub-mm-rate-le.md)
 - [Rate-law error bound for standard data on a slow window](rate-error-bound.md)
 - [Standard data: rate-law error bound on the slow window from τ₀ ≥ 0](abs-rate-sub-mm-rate-le-2.md)

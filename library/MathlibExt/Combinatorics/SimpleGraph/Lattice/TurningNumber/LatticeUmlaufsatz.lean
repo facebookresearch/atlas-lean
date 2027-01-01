@@ -95,7 +95,7 @@ private theorem cornerWeight_of_diagonal_pair (d : Fin n → Fin 4)
       rayParity d vx (vy - 1) = p + 1 ∨ rayParity d (vx - 1) (vy - 1) = p + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
       if p = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
+  have hnp := pinch_free d hclosed hsimple (vx, vy)
   have hcc := cornerCount_interior_eq d hclosed vx vy
   simp only [pinchAt, mem_interiorCells] at hnp
   generalize rayParity d vx vy = ne at *
@@ -178,61 +178,57 @@ private theorem rayParity_flip_across_walk_edge (d : Fin n → Fin 4)
       (straddleSet_card_odd_of_mem d hclosed hsimple hn (a - 1) b k hk)
     rwa [sub_add_cancel] at h
 
+/-- Let `d` be a simple closed walk with at least three steps whose step `k` goes in direction `w`.
+Seen from the start `pos d k`, the cell to the left of step `k` is `leftCell w` and the cell to its
+right is `leftCell (w + 3)`; seen from the end `pos d (k + 1)`, they are `leftCell (w + 1)` and
+`leftCell (w + 2)`. The left cell has ray parity `leftParity d k`, which is one more than the ray
+parity of the right cell. -/
+private theorem leftParity_eq_of_direction (d : Fin n → Fin 4)
+    (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n)
+    (k : Fin n) (w : Fin 4) (hk : d k = w) :
+    (leftParity d k = rayParity d (leftCell w (pos d k)).1 (leftCell w (pos d k)).2 ∧
+      leftParity d k =
+        rayParity d (leftCell (w + 3) (pos d k)).1 (leftCell (w + 3) (pos d k)).2 + 1) ∧
+    leftParity d k =
+        rayParity d (leftCell (w + 1) (pos d (k + 1))).1 (leftCell (w + 1) (pos d (k + 1))).2 ∧
+      leftParity d k =
+        rayParity d (leftCell (w + 2) (pos d (k + 1))).1 (leftCell (w + 2) (pos d (k + 1))).2 +
+          1 := by
+  have hs := pos_succ d hclosed k
+  rw [hk] at hs
+  have hcell : leftCell (w + 1) (pos d (k + 1)) = leftCell w (pos d k) ∧
+      leftCell (w + 2) (pos d (k + 1)) = leftCell (w + 3) (pos d k) := by
+    rw [hs]
+    fin_cases w <;> simp [leftCell, stepOf, Prod.ext_iff, sub_eq_add_neg]
+  have hflip := rayParity_flip_across_walk_edge d hclosed hsimple hn
+  unfold leftParity
+  rw [hcell.1, hcell.2, and_self_iff, hk]
+  refine ⟨rfl, ?_⟩
+  fin_cases w
+  · have h := (hflip (pos d k).1 (pos d k).2 k).1 (mem_filter.2
+      ⟨mem_univ k, by simp [isHorizEdge, hk, hs, stepOf]⟩)
+    exact (zmod2_add_one_add_one _).trans (congrArg (· + 1) h.symm)
+  · exact (hflip (pos d k).1 (pos d k).2 k).2 (mem_filter.2
+      ⟨mem_univ k, by simp [isVertEdge, hk, hs, stepOf]⟩)
+  · exact (hflip ((pos d k).1 - 1) (pos d k).2 k).1 (mem_filter.2
+      ⟨mem_univ k, by simp [isHorizEdge, hk, hs, stepOf, sub_eq_add_neg]⟩)
+  · have h := (hflip (pos d k).1 ((pos d k).2 - 1) k).2 (mem_filter.2
+      ⟨mem_univ k, by simp [isVertEdge, hk, hs, stepOf, sub_eq_add_neg]⟩)
+    exact (zmod2_add_one_add_one _).trans (congrArg (· + 1) h.symm)
+
 theorem rightTurn_ES (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
     (hei : d i = 0) (he : d (i + 1) = 3) :
     leftParity d i = leftParity d (i + 1) ∧
       cornerWeight (cornerCount (interiorCells d hclosed) (pos d (i + 1))) =
         -(if leftParity d (i + 1) = 1 then (1 : ℤ) else -1) := by
-  set vx := (pos d (i + 1)).1
-  set vy := (pos d (i + 1)).2
-  have hposi : pos d i = (vx - 1, vy) := by
-    have hs := pos_succ d hclosed i
-    rw [hei] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hposi2 : pos d (i + 1 + 1) = (vx, vy - 1) := by
-    have hs := pos_succ d hclosed (i + 1)
-    rw [he] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hmid : i ∈ midSet d (vx - 1) vy := by
-    simp only [midSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inl hei, ?_, ?_⟩
-    · rw [hposi]
-      simp [vx]
-    · rw [hposi]
-  have hstr : i + 1 ∈ straddleSet d (vx - 1) (vy - 1) := by
-    simp only [straddleSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inr he, ?_, ?_, ?_⟩
-    · simp [vx]
-    · rw [hposi2]
-      simp [vy]
-    · rw [hposi2]
-      simp [vy]
-  have hSWNW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn (vx - 1) vy i).1 hmid
-  have hSWSE : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx (vy - 1) (i + 1)).2 hstr
-  have hNW : rayParity d (vx - 1) vy = rayParity d (vx - 1) (vy - 1) + 1 := by
-    rw [hSWNW]; exact zmod2_add_one_add_one _
-  have hSE : rayParity d vx (vy - 1) = rayParity d (vx - 1) (vy - 1) + 1 := by
-    rw [hSWSE]; exact zmod2_add_one_add_one _
-  have hlki : leftParity d i = rayParity d (vx - 1) vy := by
-    unfold leftParity
-    rw [hei, hposi]
-    rfl
-  have hlki1 : leftParity d (i + 1) = rayParity d vx (vy - 1) := by
-    unfold leftParity
-    rw [he]
-    rfl
-  constructor
-  · rw [hlki, hlki1, hNW, hSE]
-  · have hw := cornerWeight_rightPattern d hclosed hsimple hn vx vy hNW hSE
-    have hp : pos d (i + 1) = (vx, vy) := by exact Prod.ext rfl rfl
-    rw [hp]
-    rw [hw, hlki1, hSE, hNW]
-    by_cases h : rayParity d (vx - 1) (vy - 1) + 1 = 1 <;> simp [h]
+  obtain ⟨-, hNW, hin⟩ := leftParity_eq_of_direction d hclosed hsimple hn i 0 hei
+  obtain ⟨⟨hSE, hout⟩, -⟩ := leftParity_eq_of_direction d hclosed hsimple hn (i + 1) 3 he
+  have h : leftParity d i = leftParity d (i + 1) := hin.trans hout.symm
+  refine ⟨h, ?_⟩
+  rw [neg_ite, neg_neg, ← h, hNW]
+  exact cornerWeight_rightPattern d hclosed hsimple hn _ _ (hNW.symm.trans hin)
+    (hSE.symm.trans hout)
 
 theorem rightTurn_SW (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
@@ -240,45 +236,13 @@ theorem rightTurn_SW (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     leftParity d i = leftParity d (i + 1) ∧
       cornerWeight (cornerCount (interiorCells d hclosed) (pos d (i + 1))) =
         -(if leftParity d (i + 1) = 1 then (1 : ℤ) else -1) := by
-  set vx := (pos d (i + 1)).1
-  set vy := (pos d (i + 1)).2
-  have hposi : pos d i = (vx, vy + 1) := by
-    have hs := pos_succ d hclosed i
-    rw [hei] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hposi2 : pos d (i + 1 + 1) = (vx - 1, vy) := by
-    have hs := pos_succ d hclosed (i + 1)
-    rw [he] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hstr : i ∈ straddleSet d (vx - 1) vy := by
-    simp only [straddleSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inr hei, ?_, ?_, ?_⟩
-    · rw [hposi]; simp [vx]
-    · rw [hposi]; simp [vy]
-    · rw [hposi]; simp [vy]
-  have hmid : i + 1 ∈ midSet d (vx - 1) vy := by
-    simp only [midSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inr he, ?_, ?_⟩
-    · rw [hposi2]; simp [vx]
-    · simp [vy]
-  have hNWNE : rayParity d (vx - 1) vy = rayParity d vx vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy i).2 hstr
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn (vx - 1) vy (i + 1)).1 hmid
-  have hNE : rayParity d vx vy = rayParity d (vx - 1) vy + 1 := by
-    rw [hNWNE]; exact zmod2_add_one_add_one _
-  have hlki : leftParity d i = rayParity d vx vy := by
-    unfold leftParity; rw [hei, hposi]; simp [leftCell]
-  have hlki1 : leftParity d (i + 1) = rayParity d (vx - 1) (vy - 1) := by
-    unfold leftParity; rw [he]; rfl
-  constructor
-  · rw [hlki, hlki1, hNE, hSW]
-  · have hw := cornerWeight_rightPattern_NESW_NW d hclosed hsimple hn vx vy hNE hSW
-    have hp : pos d (i + 1) = (vx, vy) := Prod.ext rfl rfl
-    rw [hp, hw, hlki1, hSW, hNE]
-    by_cases h : rayParity d (vx - 1) vy + 1 = 1 <;> simp [h]
+  obtain ⟨-, hNE, hin⟩ := leftParity_eq_of_direction d hclosed hsimple hn i 3 hei
+  obtain ⟨⟨hSW, hout⟩, -⟩ := leftParity_eq_of_direction d hclosed hsimple hn (i + 1) 2 he
+  have h : leftParity d i = leftParity d (i + 1) := hin.trans hout.symm
+  refine ⟨h, ?_⟩
+  rw [neg_ite, neg_neg, ← h, hNE]
+  exact cornerWeight_rightPattern_NESW_NW d hclosed hsimple hn _ _ (hNE.symm.trans hin)
+    (hSW.symm.trans hout)
 
 theorem rightTurn_WN (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
@@ -286,43 +250,13 @@ theorem rightTurn_WN (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     leftParity d i = leftParity d (i + 1) ∧
       cornerWeight (cornerCount (interiorCells d hclosed) (pos d (i + 1))) =
         -(if leftParity d (i + 1) = 1 then (1 : ℤ) else -1) := by
-  set vx := (pos d (i + 1)).1
-  set vy := (pos d (i + 1)).2
-  have hposi : pos d i = (vx + 1, vy) := by
-    have hs := pos_succ d hclosed i
-    rw [hei] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hposi2 : pos d (i + 1 + 1) = (vx, vy + 1) := by
-    have hs := pos_succ d hclosed (i + 1)
-    rw [he] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hmid : i ∈ midSet d vx vy := by
-    simp only [midSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inr hei, ?_, ?_⟩
-    · rw [hposi]; simp [vx]
-    · rw [hposi]
-  have hstr : i + 1 ∈ straddleSet d (vx - 1) vy := by
-    simp only [straddleSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inl he, ?_, ?_, ?_⟩
-    · simp [vx]
-    · rw [hposi2]; simp [vy]
-    · rw [hposi2]; simp [vy]
-  have hSE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy i).1 hmid
-  have hNW : rayParity d (vx - 1) vy = rayParity d vx vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy (i + 1)).2 hstr
-  have hlki : leftParity d i = rayParity d vx (vy - 1) := by
-    unfold leftParity; rw [hei, hposi]; simp [leftCell]
-  have hlki1 : leftParity d (i + 1) = rayParity d (vx - 1) vy := by
-    unfold leftParity; rw [he]; rfl
-  constructor
-  · rw [hlki, hlki1, hSE, hNW]
-  · have hw := cornerWeight_rightPattern_NWSE_NE d hclosed hsimple hn vx vy hNW hSE
-    have hp : pos d (i + 1) = (vx, vy) := Prod.ext rfl rfl
-    rw [hp, hw, hlki1]
-    by_cases h : rayParity d (vx - 1) vy = 1 <;> simp [h]
+  obtain ⟨-, hSE, hin⟩ := leftParity_eq_of_direction d hclosed hsimple hn i 2 hei
+  obtain ⟨⟨hNW, hout⟩, -⟩ := leftParity_eq_of_direction d hclosed hsimple hn (i + 1) 1 he
+  have h : leftParity d i = leftParity d (i + 1) := hin.trans hout.symm
+  refine ⟨h, ?_⟩
+  rw [neg_ite, neg_neg, hNW]
+  exact cornerWeight_rightPattern_NWSE_NE d hclosed hsimple hn _ _ (hNW.symm.trans hout)
+    (hSE.symm.trans hin)
 
 theorem rightTurn_NE (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
@@ -330,45 +264,13 @@ theorem rightTurn_NE (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     leftParity d i = leftParity d (i + 1) ∧
       cornerWeight (cornerCount (interiorCells d hclosed) (pos d (i + 1))) =
         -(if leftParity d (i + 1) = 1 then (1 : ℤ) else -1) := by
-  set vx := (pos d (i + 1)).1
-  set vy := (pos d (i + 1)).2
-  have hposi : pos d i = (vx, vy - 1) := by
-    have hs := pos_succ d hclosed i
-    rw [hei] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hposi2 : pos d (i + 1 + 1) = (vx + 1, vy) := by
-    have hs := pos_succ d hclosed (i + 1)
-    rw [he] at hs
-    rw [Prod.ext_iff]
-    constructor <;> simp only [vx, vy, hs, stepOf, Prod.fst_add, Prod.snd_add] <;> omega
-  have hstr : i ∈ straddleSet d (vx - 1) (vy - 1) := by
-    simp only [straddleSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inl hei, ?_, ?_, ?_⟩
-    · rw [hposi]; simp [vx]
-    · rw [hposi]; simp [vy]
-    · rw [hposi]; simp [vy]
-  have hmid : i + 1 ∈ midSet d vx vy := by
-    simp only [midSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨Or.inl he, ?_, ?_⟩
-    · rw [hposi2]; simp [vx]
-    · simp [vy]
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx (vy - 1) i).2 hstr
-  have hSENE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 :=
-    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy (i + 1)).1 hmid
-  have hNE : rayParity d vx vy = rayParity d vx (vy - 1) + 1 := by
-    rw [hSENE]; exact zmod2_add_one_add_one _
-  have hlki : leftParity d i = rayParity d (vx - 1) (vy - 1) := by
-    unfold leftParity; rw [hei, hposi]; rfl
-  have hlki1 : leftParity d (i + 1) = rayParity d vx vy := by
-    unfold leftParity; rw [he]; rfl
-  constructor
-  · rw [hlki, hlki1, hSW, hNE]
-  · have hw := cornerWeight_rightPattern_NESW_SE d hclosed hsimple hn vx vy hNE hSW
-    have hp : pos d (i + 1) = (vx, vy) := Prod.ext rfl rfl
-    rw [hp, hw, hlki1]
-    by_cases h : rayParity d vx vy = 1 <;> simp [h]
+  obtain ⟨-, hSW, hin⟩ := leftParity_eq_of_direction d hclosed hsimple hn i 1 hei
+  obtain ⟨⟨hNE, hout⟩, -⟩ := leftParity_eq_of_direction d hclosed hsimple hn (i + 1) 0 he
+  have h : leftParity d i = leftParity d (i + 1) := hin.trans hout.symm
+  refine ⟨h, ?_⟩
+  rw [neg_ite, neg_neg, hNE]
+  exact cornerWeight_rightPattern_NESW_SE d hclosed hsimple hn _ _ (hNE.symm.trans hout)
+    (hSW.symm.trans hin)
 
 theorem rightTurn (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
@@ -511,7 +413,7 @@ theorem turnSum_eq_four_or_neg_four' {m : ℕ} (d : Fin (m + 3) → Fin 4)
   have hn : 3 ≤ m + 3 := by omega
   have hwalk := cornerDiff_eq_sign_mul_turnSum d hclosed hsimple hn hnu
   have hgb := cornerDiff_eq (interiorCells d hclosed)
-  have hpinch := pinchCount_eq_zero d hclosed hsimple hn
+  have hpinch := pinchCount_eq_zero d hclosed hsimple
   have hchi :=
     StatMech.Onsager.GeneralInterior.eulerChar_interiorCells_eq_one d hclosed hsimple
   rw [hchi, hpinch] at hgb

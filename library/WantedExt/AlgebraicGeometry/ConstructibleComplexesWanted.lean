@@ -26,6 +26,8 @@ and the kernel statement for local systems (`localSystem_kernel`) is proved in
 The perverse t-structure is not requested here.
 The theorems `scalarExtension_localSystem` and `constructible_scalarExtension` are proved in
 `MathlibExt.AlgebraicGeometry.ConstructibleComplexesConstructibleScalarExtension`.
+The theorem `constructible_proper_pushforward` is proved in
+`MathlibExt.AlgebraicGeometry.ConstructibleComplexesProperPushforward`.
 Sources: Dimca, *Sheaves in Topology*, Chapters 2–4; de Cataldo–Migliorini,
 https://arxiv.org/abs/0712.0349, §1.5.
 -/
@@ -47,13 +49,5 @@ attribute [local instance] HasDerivedCategory.standard
 public instance_wanted constructible_isTriangulated (k : Type) [Field k]
     (X : ComplexScheme) [IsComplexVariety X] :
     (ConstructibleComplexes.boundedConstructible k X).IsTriangulated
-
-/-- Proper algebraic direct image preserves bounded constructibility. -/
-public theorem_wanted constructible_proper_pushforward (k : Type) [Field k]
-    (X Y : ComplexScheme) [IsComplexVariety X] [IsComplexVariety Y] (f : X ⟶ Y)
-    [IsProper f.left] (K : DerivedCategory.Plus (CoefficientSheaf k (space X)))
-    (hK : ConstructibleComplexes.boundedConstructible k X
-      (DerivedCategory.Plus.ι.obj K)) :
-    ConstructibleComplexes.boundedConstructible k Y ((derivedPushforwardPlus k f).obj K)
 
 end WantedExt.AlgebraicGeometry.ConstructibleComplexesWanted

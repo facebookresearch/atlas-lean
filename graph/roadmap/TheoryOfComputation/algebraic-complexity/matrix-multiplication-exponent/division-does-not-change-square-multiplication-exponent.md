@@ -23,3 +23,4 @@ Use the cost-preserving embedding of division-free programs for one inequality. 
 ## Sources
 
 - OpenAI, [Division admissibility and embedding](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/DivisionExponent.lean#L19-L36), [Square equality](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/DivisionExponent.lean#L79-L95), and [Division-free comparison exponent](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/ArithmeticExponent.lean#L20-L30).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

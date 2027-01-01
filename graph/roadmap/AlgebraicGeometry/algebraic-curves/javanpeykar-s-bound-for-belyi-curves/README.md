@@ -17,6 +17,7 @@ numbers; and it chooses a non-Weierstrass point among them.
 - [The complement of $0$, $1$ and $\infty$ in the projective line](belyi-locus.md)
 - [Belyi map](is-belyi-map.md)
 - [Belyi map of a given degree](has-belyi-map-of-degree.md)
+- [Genus, degree and branch values of the complex cover of a Belyi map](complex-cover-of-a-belyi-map.md)
 - [Belyi degree](belyi-degree.md)
 - [Base change to an algebraic closure](over-algebraic-closure.md)
 - [Belyi's theorem](belyi-s-theorem-proof/README.md)

@@ -98,136 +98,56 @@ def LZ78.nextAux {A : Type u} [DecidableEq A] (dict : List (List A)) (cur : List
     if cur ++ [a] ∈ dict then LZ78.nextAux dict (cur ++ [a]) rest
     else (cur ++ [a], (([] :: dict).idxOf cur, some a), rest)
 
-private theorem LZ78.nextAux_append {A : Type u} [DecidableEq A] (dict : List (List A))
-    (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
-    (h : LZ78.nextAux dict cur x = (w, t, rest)) : w ++ rest = cur ++ x := by
-  induction x generalizing cur w t rest with
-  | nil =>
-    simp only [LZ78.nextAux] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    rfl
-  | cons a r ih =>
-    simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      have hsub := ih _ _ _ _ h
-      simpa [List.append_assoc] using hsub
-    · rw [ite_eq_right hmem] at h
-      obtain ⟨rfl, rfl, rfl⟩ := h
-      simp [List.append_assoc]
+/-- For an alphabet with decidable equality and a dictionary `dict`, the phrase `w` followed by
+the unread suffix `rest` gives `input`, and `w` is empty only for empty input. If the token `t`
+has no symbol, `rest` is empty. If `rest` is nonempty, `w` is not in `dict`. The index in `t` is
+the first position of some phrase in `[] :: dict`, and `w` is that phrase followed by the
+optional symbol in `t`. -/
+private structure LZ78.NextAuxSpec {A : Type u} [DecidableEq A] (dict : List (List A))
+    (input w : List A) (t : LZ78.Token A) (rest : List A) : Prop where
+  append_eq : w ++ rest = input
+  eq_nil : w = [] → input = []
+  rest_eq_nil : t.2 = none → rest = []
+  not_mem : rest ≠ [] → w ∉ dict
+  token : ∃ p, (p = [] ∨ p ∈ dict) ∧ t.1 = ([] :: dict).idxOf p ∧ w = p ++ t.2.toList
 
-private theorem LZ78.nextAux_eq_nil {A : Type u} [DecidableEq A] (dict : List (List A))
-    (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
-    (h : LZ78.nextAux dict cur x = (w, t, rest)) (hw : w = []) : cur = [] ∧ x = [] := by
-  induction x generalizing cur w t rest with
-  | nil =>
-    simp only [LZ78.nextAux] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    exact ⟨hw, rfl⟩
-  | cons a r ih =>
-    simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      obtain ⟨hc, -⟩ := ih _ _ _ _ h hw
-      simp at hc
-    · rw [ite_eq_right hmem] at h
-      obtain ⟨rfl, rfl, rfl⟩ := h
-      simp at hw
-
-private theorem LZ78.nextAux_token {A : Type u} [DecidableEq A] (dict : List (List A))
-    (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
+/-- Over an alphabet with decidable equality, if `cur` is empty or in `dict` and
+`LZ78.nextAux dict cur x` returns `(w, t, rest)`, the three outputs satisfy the next-phrase
+specification for the full input `cur ++ x`. -/
+private theorem LZ78.nextAux_spec {A : Type u} [DecidableEq A] {dict : List (List A)}
+    {cur x w : List A} {t : LZ78.Token A} {rest : List A}
     (h : LZ78.nextAux dict cur x = (w, t, rest)) (hkn : cur = [] ∨ cur ∈ dict) :
-    ∃ cur', (cur' = [] ∨ cur' ∈ dict) ∧ t.1 = ([] :: dict).idxOf cur' ∧
-      w = cur' ++ t.2.toList := by
-  induction x generalizing cur w t rest with
+    LZ78.NextAuxSpec dict (cur ++ x) w t rest := by
+  induction x generalizing cur with
   | nil =>
     simp only [LZ78.nextAux] at h
     obtain ⟨rfl, rfl, rfl⟩ := h
-    exact ⟨cur, hkn, rfl, by simp⟩
+    exact ⟨rfl, by simp, fun _ => rfl, fun h => absurd rfl h, w, hkn, rfl, by simp⟩
   | cons a r ih =>
     simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      exact ih _ _ _ _ h (Or.inr hmem)
-    · rw [ite_eq_right hmem] at h
+    split at h
+    next hmem => simpa using ih h (Or.inr hmem)
+    next hmem =>
       obtain ⟨rfl, rfl, rfl⟩ := h
-      exact ⟨cur, hkn, rfl, rfl⟩
-
-/-- An index-only token comes only with an exhausted input. -/
-private theorem LZ78.nextAux_rest_eq_nil {A : Type u} [DecidableEq A] (dict : List (List A))
-    (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
-    (h : LZ78.nextAux dict cur x = (w, t, rest)) (hnone : t.2 = none) : rest = [] := by
-  induction x generalizing cur w t rest with
-  | nil =>
-    simp only [LZ78.nextAux] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    rfl
-  | cons a r ih =>
-    simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      exact ih _ _ _ _ h hnone
-    · rw [ite_eq_right hmem] at h
-      obtain ⟨rfl, rfl, rfl⟩ := h
-      simp at hnone
-
-private theorem LZ78.nextAux_not_mem {A : Type u} [DecidableEq A] (dict : List (List A))
-    (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
-    (h : LZ78.nextAux dict cur x = (w, t, rest)) (hrest : rest ≠ []) : w ∉ dict := by
-  induction x generalizing cur w t rest with
-  | nil =>
-    simp only [LZ78.nextAux] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    exact absurd rfl hrest
-  | cons a r ih =>
-    simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      exact ih _ _ _ _ h hrest
-    · rw [ite_eq_right hmem] at h
-      obtain ⟨rfl, rfl, rfl⟩ := h
-      exact hmem
+      exact ⟨by simp, by simp, by simp, fun _ => hmem, cur, hkn, rfl, rfl⟩
 
 private theorem LZ78.nextAux_prefix {A : Type u} [DecidableEq A] (dict : List (List A))
     (cur : List A) (x : List A) (w : List A) (t : LZ78.Token A) (rest : List A)
     (h : LZ78.nextAux dict cur x = (w, t, rest)) (v : List A) (hv : v <+: w) (hne : v ≠ w)
     (hkn : cur = [] ∨ cur ∈ dict) (hclosed : LZ78.PrefixClosed dict) :
     v = [] ∨ v ∈ dict := by
-  induction x generalizing cur w t rest v with
-  | nil =>
-    simp only [LZ78.nextAux] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    cases hkn with
-    | inl hnil =>
-      subst hnil
-      exact Or.inl (List.prefix_nil.mp hv)
-    | inr hmem => exact hclosed cur hmem v hv hne
-  | cons a r ih =>
-    simp only [LZ78.nextAux] at h
-    by_cases hmem : cur ++ [a] ∈ dict
-    · rw [ite_eq_left hmem] at h
-      exact ih _ _ _ _ h _ hv hne (Or.inr hmem)
-    · rw [ite_eq_right hmem] at h
-      obtain ⟨rfl, rfl, rfl⟩ := h
-      have hle : v.length ≤ (cur ++ [a]).length := hv.length_le
-      simp only [List.length_append, List.length_cons, List.length_nil] at hle
-      have hlen : v.length ≤ cur.length := by
-        by_cases heq : v.length = cur.length + 1
-        · have hlen2 : v.length = (cur ++ [a]).length := by
-            simp only [List.length_append, List.length_cons, List.length_nil]
-            omega
-          exact absurd (hv.eq_of_length hlen2) hne
-        · omega
-      have hpre : v <+: cur :=
-        List.prefix_of_prefix_length_le hv (List.prefix_append cur [a]) hlen
-      by_cases heq2 : v = cur
-      · subst heq2
-        exact hkn
-      · cases hkn with
-        | inl hnil =>
-          subst hnil
-          exact Or.inl (List.prefix_nil.mp hpre)
-        | inr hmem2 => exact hclosed cur hmem2 v hpre heq2
+  obtain ⟨p, hp, -, rfl⟩ := (LZ78.nextAux_spec h hkn).token
+  have hpre : v <+: p := by
+    cases hs : t.2 with
+    | none => simpa [hs] using hv
+    | some a =>
+      rw [hs, Option.toList_some] at hv hne
+      exact (List.prefix_concat_iff.mp hv).resolve_left hne
+  by_cases heq : v = p
+  · exact heq ▸ hp
+  · rcases hp with rfl | hmem
+    · exact Or.inl (List.prefix_nil.mp hpre)
+    · exact hclosed p hmem v hpre heq
 
 /-- **LZ78 phrases and tokens with fuel.** For a list of phrases $D$, a finite list $x$ and a
 natural number $n$ (the fuel), the result is the pair of empty lists when $n = 0$ or $x$ is
@@ -287,11 +207,9 @@ private theorem LZ78.parseEncodeAux_induction {A : Type u} [DecidableEq A]
       rcases hsub : LZ78.parseEncodeAux (dict ++ [w]) rest fuel with ⟨phs', toks'⟩
       simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
       obtain ⟨rfl, rfl⟩ := heq
-      have hwx : w ≠ [] := by
-        intro hnil
-        obtain ⟨hc, hx⟩ := LZ78.nextAux_eq_nil dict [] (a :: r) w t rest hnext hnil
-        simp at hx
-      have hlen := congrArg List.length (LZ78.nextAux_append dict [] (a :: r) w t rest hnext)
+      have spec := LZ78.nextAux_spec hnext (Or.inl rfl)
+      have hwx : w ≠ [] := fun hnil => List.cons_ne_nil a r (spec.eq_nil hnil)
+      have hlen := congrArg List.length spec.append_eq
       simp only [List.length_append, List.length_cons, List.length_nil] at hlen
       have hwlen : w.length ≠ 0 := by simpa using hwx
       exact cons dict a r fuel w t rest phs' toks' hnext hwx (by omega) hsub (ih hsub)
@@ -340,8 +258,7 @@ private theorem LZ78.aux_flatten {A : Type u} [DecidableEq A] (dict : List (List
     simp only [List.length_cons] at hfuel
     have hfuel' : rest.length < fuel := by omega
     simp only [List.flatten_cons, ih hfuel']
-    have happ := LZ78.nextAux_append dict [] (a :: r) w0 t0 rest hnext
-    simpa using happ
+    exact (LZ78.nextAux_spec hnext (Or.inl rfl)).append_eq
 
 private theorem LZ78.aux_fst_le {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
@@ -358,8 +275,7 @@ private theorem LZ78.aux_fst_le {A : Type u} [DecidableEq A] (dict : List (List 
     cases i with
     | zero =>
       rw [List.getElem_cons_zero]
-      obtain ⟨cur', hkn', hidx, -⟩ :=
-        LZ78.nextAux_token dict [] (a :: r) w0 t0 rest hnext (Or.inl rfl)
+      obtain ⟨cur', hkn', hidx, -⟩ := (LZ78.nextAux_spec hnext (Or.inl rfl)).token
       rw [hidx]
       have hle := LZ78.idxOf_le_length dict cur' hkn'
       omega
@@ -390,7 +306,7 @@ private theorem LZ78.aux_isSome {A : Type u} [DecidableEq A] (dict : List (List 
         cases hs : t.2 with
         | some _ => rfl
         | none =>
-          have hrest := LZ78.nextAux_rest_eq_nil dict [] (a :: r) w0 t rest hnext hs
+          have hrest := (LZ78.nextAux_spec hnext (Or.inl rfl)).rest_eq_nil hs
           subst hrest
           rw [LZ78.parseEncodeAux_nil] at hsub
           simp at hsub
@@ -462,7 +378,7 @@ private theorem LZ78.aux_nodup_dropLast {A : Type u} [DecidableEq A] (dict : Lis
       have hrest : rest ≠ [] := by
         rw [← hflat]
         simp [hne2]
-      have hnotmem := LZ78.nextAux_not_mem dict [] (a :: r) w0 t0 rest hnext hrest
+      have hnotmem := (LZ78.nextAux_spec hnext (Or.inl rfl)).not_mem hrest
       have hnodup' : (dict ++ [w0]).Nodup := by
         rw [List.nodup_append]
         refine ⟨hnodup, List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩, ?_⟩
@@ -508,8 +424,7 @@ private theorem LZ78.aux_decode {A : Type u} [DecidableEq A] (dict : List (List 
     rfl
   · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih
     obtain ⟨i0, s0⟩ := t0
-    obtain ⟨cur', hkn', hidx, hww⟩ :=
-      LZ78.nextAux_token dict [] (a :: r) w0 (i0, s0) rest hnext (Or.inl rfl)
+    obtain ⟨cur', hkn', hidx, hww⟩ := (LZ78.nextAux_spec hnext (Or.inl rfl)).token
     have hget : ([] :: dict)[i0]? = some cur' := by
       rw [show i0 = ([] :: dict).idxOf cur' from hidx]
       exact List.getElem?_idxOf (List.mem_cons.mpr hkn')

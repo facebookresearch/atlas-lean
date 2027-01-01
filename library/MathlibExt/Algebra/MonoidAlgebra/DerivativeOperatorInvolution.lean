@@ -18,9 +18,9 @@ import Mathlib.Tactic.Abel
 /-!
 # Kolyvagin's derivative operator and an inverting involution
 
-Let `R` be a commutative ring and `Δ` a group with elements `σ` and `τ` such that `σ^{ℓ+1} = 1`
-and `τ σ τ⁻¹ = σ⁻¹`. With `D⁰ = ∑_{i=1}^{ℓ} i σⁱ` (Kolyvagin's derivative operator) and
-`Tr = ∑_{i=0}^{ℓ} σⁱ`, the group ring `R[Δ]` satisfies
+Let `R` be a ring (not necessarily commutative) and `Δ` a division monoid (for example a group) with
+elements `σ` and `τ` such that `σ^{ℓ+1} = 1` and `τ σ τ⁻¹ = σ⁻¹`. With `D⁰ = ∑_{i=1}^{ℓ} i σⁱ`
+(Kolyvagin's derivative operator) and `Tr = ∑_{i=0}^{ℓ} σⁱ`, the group ring `R[Δ]` satisfies
 
 `τ D⁰ = -σ D⁰ τ + ℓ Tr τ`
 
@@ -29,10 +29,13 @@ the sum of the elements of the cyclic group `⟨σ⟩`.
 
 Gross prints the identity, for a general solution `D_ℓ` of `(σ - 1) D_ℓ = ℓ + 1 - Tr`, as
 `τ D_ℓ = -σ D_ℓ τ + k Tr` with `k = ℓ` for `D⁰`; for `D⁰` the computation gives the last term as
-`ℓ Tr τ`, which is the form proved here.
+`ℓ Tr τ`, which is the form proved here. Gross's setting, the group `Δ = Gal(K_n/K)` with
+coefficients in `ℤ`, is the special case of a group `Δ` and `R = ℤ`.
 
 ## Proof
 
+As `σ σ^ℓ = 1`, `σ` is invertible with inverse `σ⁻¹ = σ^ℓ`, and `τ σ τ⁻¹ = σ⁻¹` gives
+`τ σ = σ⁻¹ τ`.
 Since `τ σⁱ = σ^{-i} τ = σ^{ℓ+1-i} τ`, both `τ D⁰` and `σ D⁰ τ` are combinations of the elements
 `σʲ τ`. Reflecting the index in the first sum, the paired terms at index `j` contribute
 `(ℓ - j) + j = ℓ` times `σ^{j+1} τ` for `0 ≤ j ≤ ℓ`, and `σ^{ℓ+1} τ = τ`; the powers `σ^{j+1}`
@@ -51,27 +54,46 @@ open Finset
 
 namespace MonoidAlgebra
 
-variable {R : Type*} [CommRing R] {Δ : Type*} [Group Δ]
+variable {R : Type*} [Ring R] {Δ : Type*} [DivisionMonoid Δ]
 
-/-- **Kolyvagin's derivative operator under an inverting involution.** Let `R` be a commutative
-ring, `Δ` a group, `ℓ` a natural number and `σ, τ ∈ Δ` with `σ ^ (ℓ + 1) = 1` and
-`τ σ τ⁻¹ = σ⁻¹`. In the group ring `R[Δ]`, with `D⁰ = ∑_{i=1}^{ℓ} i σⁱ` and
-`Tr = ∑_{i=0}^{ℓ} σⁱ`,
+/-- **Kolyvagin's derivative operator under an inverting involution.** Let `R` be a ring (not
+necessarily commutative), `Δ` a division monoid (for example a group), `ℓ` a natural number and
+`σ, τ ∈ Δ` with `σ ^ (ℓ + 1) = 1` and `τ σ τ⁻¹ = σ⁻¹`. In the group ring `R[Δ]`, with
+`D⁰ = ∑_{i=1}^{ℓ} i σⁱ` and `Tr = ∑_{i=0}^{ℓ} σⁱ`,
 `τ D⁰ = -(σ D⁰ τ) + ℓ • (Tr τ)`.
 
-Neither `τ ^ 2 = 1`, nor `ℓ ≥ 1`, nor that `σ` has order exactly `ℓ + 1` is assumed. -/
+Neither `τ ^ 2 = 1`, nor `ℓ ≥ 1`, nor that `σ` has order exactly `ℓ + 1` is assumed. The case of
+a group `Δ` and a commutative ring `R` (Gross's setting has `R = ℤ`) is a special case. -/
 theorem of_mul_sum_Icc_smul_pow_eq_neg_add {σ τ : Δ} {ℓ : ℕ} (hσ : σ ^ (ℓ + 1) = 1)
     (hτ : τ * σ * τ⁻¹ = σ⁻¹) :
     of R Δ τ * ∑ i ∈ Icc 1 ℓ, (i : R) • of R Δ (σ ^ i) =
       -(of R Δ σ * (∑ i ∈ Icc 1 ℓ, (i : R) • of R Δ (σ ^ i)) * of R Δ τ) +
         (ℓ : R) • ((∑ i ∈ range (ℓ + 1), of R Δ (σ ^ i)) * of R Δ τ) := by
   set b : ℕ → MonoidAlgebra R Δ := fun j => of R Δ (σ ^ j * τ) with hb
+  -- `σ` is a unit with two-sided inverse `σ⁻¹`
+  have hσσ : σ * σ ^ ℓ = 1 := by rw [← pow_succ', hσ]
+  have hσinv : σ⁻¹ = σ ^ ℓ := inv_eq_of_mul_eq_one_right hσσ
+  have hσl : σ⁻¹ * σ = 1 := by rw [hσinv, ← pow_succ, hσ]
+  -- `τ σ = σ⁻¹ τ`: invert `hτ`, then `σ⁻¹ τ σ⁻¹` is a left inverse of `τ⁻¹`, hence equals `τ`
+  have hτ' : τ * σ⁻¹ * τ⁻¹ = σ := by
+    have := congrArg (·⁻¹) hτ
+    simpa [mul_inv_rev, inv_inv, mul_assoc] using this
+  have hx : σ⁻¹ * τ * σ⁻¹ * τ⁻¹ = 1 := by
+    have h := hτ'
+    simp only [mul_assoc] at h ⊢
+    rw [h, hσl]
+  have hx' : σ⁻¹ * τ * σ⁻¹ = τ := inv_injective (inv_eq_of_mul_eq_one_right hx)
+  have hsemi : τ * σ = σ⁻¹ * τ :=
+    calc τ * σ = σ⁻¹ * τ * σ⁻¹ * σ := by rw [hx']
+      _ = σ⁻¹ * τ := by rw [mul_assoc (σ⁻¹ * τ), hσl, mul_one]
   -- `τ σⁱ = σ^{ℓ+1-i} τ` for `i ≤ ℓ + 1`
   have hconj : ∀ i, i ≤ ℓ + 1 → τ * σ ^ i = σ ^ (ℓ + 1 - i) * τ := fun i hi => by
-    have h1 : τ * σ ^ i * τ⁻¹ = (σ ^ i)⁻¹ := by rw [← conj_pow, hτ, inv_pow]
-    have h2 : σ ^ (ℓ + 1 - i) = (σ ^ i)⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_add, Nat.sub_add_cancel hi, hσ]
-    rw [h2, ← h1, inv_mul_cancel_right]
+    have h1 : τ * σ ^ i = σ⁻¹ ^ i * τ := (SemiconjBy.pow_right hsemi i).eq
+    have h2 : σ ^ (ℓ + 1 - i) = σ⁻¹ ^ i := by
+      rw [inv_pow]
+      refine (inv_eq_of_mul_eq_one_right ?_).symm
+      rw [← pow_add, Nat.add_sub_cancel' hi, hσ]
+    rw [h2, h1]
   have hIcc : ∀ f : ℕ → MonoidAlgebra R Δ,
       ∑ i ∈ Icc 1 ℓ, (i : R) • f i = ∑ i ∈ range (ℓ + 1), (i : R) • f i := fun f => by
     rw [Finset.sum_range_succ', Nat.cast_zero, zero_smul, add_zero,
@@ -83,6 +105,7 @@ theorem of_mul_sum_Icc_smul_pow_eq_neg_add {σ τ : Δ} {ℓ : ℕ} (hσ : σ ^ 
     rw [hIcc, Finset.mul_sum, ← Finset.sum_range_reflect]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' : j < ℓ + 1 := Finset.mem_range.mp hj
+    simp only [Nat.cast_smul_eq_nsmul]
     rw [mul_smul_comm, ← map_mul, hconj _ (by omega), Nat.add_sub_cancel,
       show ℓ + 1 - (ℓ - j) = j + 1 by omega]
   -- `σ D⁰ τ` as a combination of the `σʲ τ`
@@ -90,6 +113,7 @@ theorem of_mul_sum_Icc_smul_pow_eq_neg_add {σ τ : Δ} {ℓ : ℕ} (hσ : σ ^ 
       ∑ j ∈ range (ℓ + 1), (j : R) • b (j + 1) := by
     rw [hIcc, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [Nat.cast_smul_eq_nsmul]
     rw [mul_smul_comm, smul_mul_assoc, ← map_mul, ← map_mul, ← pow_succ']
   -- `Tr τ` as the sum of the `σʲ τ`
   have hT : (∑ i ∈ range (ℓ + 1), of R Δ (σ ^ i)) * of R Δ τ = ∑ j ∈ range (ℓ + 1), b j := by

@@ -200,9 +200,120 @@ theorem condExp_indicator_ae_eq_of_map_restrict {Ω : Type*} {𝒢 mΩ : Measura
     ← integral_map hV.aemeasurable hF.aestronglyMeasurable,
     hlaw A hA, integral_comp_map κ hW' hF hFC]
 
-/-! ### Markov families for the neutral Wright–Fisher semigroup -/
+/-! ### Finite chains for a family of Markov kernels
+
+The induction shared with `SelectionMonotoneClass` uses only adaptedness, the one-step
+integral identity and the joint law with the past. -/
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+
+section FiniteChain
+
+variable {κ : ℝ≥0 → Kernel I I} [hκ : ∀ r, IsMarkovKernel (κ r)]
+  {𝒢 : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → I}
+
+/-- The one-time chain law is one kernel step, the `n = 0` case of the private
+`MarkovSemigroupProjective.lintegral_finiteChainLaw_cons`. -/
+private theorem lintegral_finiteChainKernel_one (s : ℝ≥0) (t : Fin 1 → ℝ≥0) (x : I)
+    {F : (Fin 1 → I) → ℝ≥0∞} (hF : Measurable F) :
+    ∫⁻ z, F z ∂finiteChainKernel κ s t x = ∫⁻ y, F (fun _ => y) ∂κ (t 0 - s) x := by
+  rw [finiteChainKernel, Kernel.map_apply _ (MeasurableEquiv.measurable _),
+    lintegral_map hF (MeasurableEquiv.measurable _),
+    Kernel.lintegral_compProd _ _ _
+      (f := fun p => F ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 1 => I) 0).symm p))
+      (hF.comp (MeasurableEquiv.measurable _))]
+  refine lintegral_congr fun y => ?_
+  rw [Kernel.prodMkLeft_apply, finiteChainKernel, Kernel.deterministic_apply,
+    lintegral_dirac]
+  congr 1
+  funext i
+  fin_cases i
+  rfl
+
+/-- **Integrating a nonempty sequence of observations.** Set $I=[0,1]$. Let $Y$ be an $I$-valued
+process adapted to a filtration $(\mathcal G_u)_{u\ge 0}$ on a finite measure space $(\Omega,\mu)$,
+and let $\kappa_r$ be Markov kernels on $I$ for $r\ge 0$. For every $0\le u\le v$ and
+$D\in\mathcal G_u$, assume the following two identities:
+
+* For every measurable $f:I\to[0,\infty]$,
+  $\int_D f(Y_v)\,d\mu=\int_D\int_I f(y)\,\kappa_{v-u}(Y_u,dy)\,d\mu$.
+* For every integer $m\ge 1$ and $\mathcal G_u$-measurable $Z:\Omega\to I^m$ with last coordinate
+  $Y_u$, the image of $\mu|_D$ under $(Z,Y_v)$ is the image under $Z$ followed by adjoining a
+  coordinate with distribution $\kappa_{v-u}(z_m,\cdot)$ at each $z=(z_1,\ldots,z_m)\in I^m$.
+
+For integers $n\ge 0$, $0\le s\le t_0\le\cdots\le t_n$, $A\in\mathcal G_s$ and measurable
+$F:I^{n+1}\to[0,\infty]$, let $K(x,\cdot)$ be the joint law of the successive states starting
+from $x\in I$ at $s$ and applying $\kappa_{t_0-s}$ and then $\kappa_{t_i-t_{i-1}}$ for
+$i=1,\ldots,n$. Then
+$\int_A F(Y_{t_0},\ldots,Y_{t_n})\,d\mu=\int_A\int F(z)\,K(Y_s,dz)\,d\mu$. -/
+theorem lintegral_finite_succ [hμ : IsFiniteMeasure μ]
+    (hadapt : ∀ u, Measurable[𝒢 u] (Y u))
+    (hstep : ∀ {u v}, u ≤ v → ∀ {D}, MeasurableSet[𝒢 u] D → ∀ {f : I → ℝ≥0∞}, Measurable f →
+      ∫⁻ ω in D, f (Y v ω) ∂μ = ∫⁻ ω in D, ∫⁻ y, f y ∂κ (v - u) (Y u ω) ∂μ)
+    (hjoint : ∀ {n : ℕ} {u v}, u ≤ v → ∀ {Z : Ω → Fin (n + 1) → I}, Measurable[𝒢 u] Z →
+      (∀ ω, Z ω (Fin.last n) = Y u ω) → ∀ {D}, MeasurableSet[𝒢 u] D →
+      (μ.restrict D).map (fun ω => (Z ω, Y v ω)) =
+        (μ.restrict D).map Z ⊗ₘ (κ (v - u)).comap _ (measurable_pi_apply (Fin.last n))) :
+    ∀ (n : ℕ) (t : Fin (n + 1) → ℝ≥0), Monotone t → ∀ s, (∀ i, s ≤ t i) →
+      ∀ A, MeasurableSet[𝒢 s] A → ∀ F : (Fin (n + 1) → I) → ℝ≥0∞, Measurable F →
+        ∫⁻ ω in A, F (fun i => Y (t i) ω) ∂μ =
+          ∫⁻ ω in A, ∫⁻ z, F z ∂finiteChainKernel κ s t (Y s ω) ∂μ
+  | 0, t, _, s, hs, A, hA, F, hF => by
+    have hfun : ∀ ω, (fun i => Y (t i) ω) = fun _ => Y (t 0) ω := fun ω => by
+      funext i
+      fin_cases i
+      rfl
+    simp_rw [hfun, lintegral_finiteChainKernel_one (κ := κ) _ _ _ hF]
+    exact hstep (hs 0) hA (hF.comp (Measurable.of_eval fun _ => measurable_id))
+  | n + 1, t, ht, s, hs, A, hA, F, hF => by
+    set τ : Fin (n + 1) → ℝ≥0 := Fin.init t with hτdef
+    set b : ℝ≥0 := t (Fin.last (n + 1)) with hbdef
+    set u : ℝ≥0 := τ (Fin.last n) with hudef
+    have hτm : Monotone τ := ht.comp Fin.strictMono_castSucc.monotone
+    have hub : u ≤ b := ht (Fin.le_last _)
+    have hsu : s ≤ u := hs _
+    have hZ : Measurable[𝒢 u] fun ω (i : Fin (n + 1)) => Y (τ i) ω := by
+      let _ := 𝒢 u
+      exact Measurable.of_eval fun i =>
+        (hadapt (τ i)).mono (𝒢.mono (hτm (Fin.le_last i))) le_rfl
+    have hZ' : Measurable fun ω (i : Fin (n + 1)) => Y (τ i) ω :=
+      hZ.mono (𝒢.le u) le_rfl
+    let G : (Fin (n + 1) → I) × I → ℝ≥0∞ := fun p => F (Fin.snoc p.1 p.2)
+    have hG : Measurable G :=
+      hF.comp (continuous_fst.finSnoc (A := fun _ : Fin (n + 2) => I) continuous_snd).measurable
+    let H : (Fin (n + 1) → I) → ℝ≥0∞ := fun w =>
+      ∫⁻ y, G (w, y) ∂κ (b - u) (w (Fin.last n))
+    have hH : Measurable H :=
+      Measurable.lintegral_kernel_prod_right'
+        (κ := (κ (b - u)).comap (fun w : Fin (n + 1) → I => w (Fin.last n))
+          (measurable_pi_apply _)) hG
+    have hsnoc : ∀ z : Fin (n + 2) → I, F z = G (Fin.init z, z (Fin.last (n + 1))) := fun z => by
+      simp only [G, Fin.snoc_init_self]
+    have hsplit : ∀ ω, F (fun i => Y (t i) ω) = G ((fun i => Y (τ i) ω), Y b ω) := fun ω => by
+      rw [hsnoc]
+      rfl
+    have hchain : ∀ x, ∫⁻ z, F z ∂finiteChainKernel κ s t x =
+        ∫⁻ w, H w ∂finiteChainKernel κ s τ x := fun x => by
+      have ht' : t = Fin.snoc τ b := (Fin.snoc_init_self t).symm
+      have hmap := map_init_last_finiteChainLaw_snoc κ x s τ b
+      simp_rw [hsnoc]
+      have hinit : Measurable fun z : Fin (n + 2) → I => (Fin.init z, z (Fin.last (n + 1))) :=
+        (Measurable.of_eval fun i => measurable_pi_apply (Fin.castSucc i)).prodMk
+          (measurable_pi_apply _)
+      rw [ht', ← lintegral_map hG hinit]
+      unfold finiteChainLaw at hmap
+      rw [hmap, Measure.lintegral_compProd hG]
+      rfl
+    simp_rw [hsplit, hchain]
+    rw [← lintegral_map hG (hZ'.prodMk ((hadapt b).mono (𝒢.le b) le_rfl)),
+      hjoint hub hZ (fun _ => rfl) (𝒢.mono hsu _ hA),
+      Measure.lintegral_compProd hG]
+    exact (lintegral_map hH hZ').trans
+      (lintegral_finite_succ hadapt hstep hjoint n τ hτm s (fun i => hs _) A hA H hH)
+
+end FiniteChain
+
+/-! ### Markov families for the neutral Wright–Fisher semigroup -/
 
 /-- `Y` is a **Markov family for the neutral Wright–Fisher semigroup** with respect to the
 filtration `𝒢` under `μ`: each `Y u` is `𝒢 u`-measurable, and for `u ≤ v`, every `A ∈ 𝒢 u` and every
@@ -295,94 +406,6 @@ theorem map_restrict_prod_eq_compProd [IsFiniteMeasure μ] (hY : IsNeutralMarkov
   · rw [← univ_prod_univ]
     exact hrect _ MeasurableSet.univ _ MeasurableSet.univ
 
-private theorem measurable_snoc {n : ℕ} :
-    Measurable fun p : (Fin (n + 1) → I) × I => (Fin.snoc p.1 p.2 : Fin (n + 2) → I) := by
-  refine Measurable.of_eval fun i => ?_
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [Fin.snoc_last]
-    exact measurable_snd
-  · simp only [Fin.snoc_castSucc]
-    exact (measurable_pi_apply j).comp measurable_fst
-
-/-- The one-time chain law is one kernel step. This is the `n = 0` case of the private
-`MarkovSemigroupProjective.lintegral_finiteChainLaw_cons`; delete it once that lemma is
-public. -/
-private theorem lintegral_finiteChainKernel_one (s : ℝ≥0) (t : Fin 1 → ℝ≥0) (x : I)
-    {F : (Fin 1 → I) → ℝ≥0∞} (hF : Measurable F) :
-    ∫⁻ z, F z ∂finiteChainKernel neutralKernel s t x =
-      ∫⁻ y, F (fun _ => y) ∂neutralKernel (t 0 - s) x := by
-  rw [finiteChainKernel, Kernel.map_apply _ (MeasurableEquiv.measurable _),
-    lintegral_map hF (MeasurableEquiv.measurable _),
-    Kernel.lintegral_compProd _ _ _
-      (f := fun p => F ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 1 => I) 0).symm p))
-      (hF.comp (MeasurableEquiv.measurable _))]
-  refine lintegral_congr fun y => ?_
-  rw [Kernel.prodMkLeft_apply, finiteChainKernel, Kernel.deterministic_apply,
-    lintegral_dirac]
-  congr 1
-  funext i
-  fin_cases i
-  rfl
-
-/-- The multi-time law for at least one time, in integrated form. -/
-private theorem lintegral_finite_succ [IsFiniteMeasure μ] (hY : IsNeutralMarkovFamily μ 𝒢 Y) :
-    ∀ (n : ℕ) (t : Fin (n + 1) → ℝ≥0), Monotone t → ∀ s, (∀ i, s ≤ t i) →
-      ∀ A, MeasurableSet[𝒢 s] A → ∀ F : (Fin (n + 1) → I) → ℝ≥0∞, Measurable F →
-        ∫⁻ ω in A, F (fun i => Y (t i) ω) ∂μ =
-          ∫⁻ ω in A, ∫⁻ z, F z ∂finiteChainKernel neutralKernel s t (Y s ω) ∂μ
-  | 0, t, _, s, hs, A, hA, F, hF => by
-    have hfun : ∀ ω, (fun i => Y (t i) ω) = fun _ => Y (t 0) ω := fun ω => by
-      funext i
-      fin_cases i
-      rfl
-    simp_rw [hfun, lintegral_finiteChainKernel_one _ _ _ hF]
-    exact hY.lintegral_step (hs 0) hA (hF.comp (Measurable.of_eval fun _ => measurable_id))
-  | n + 1, t, ht, s, hs, A, hA, F, hF => by
-    set τ : Fin (n + 1) → ℝ≥0 := Fin.init t with hτdef
-    set b : ℝ≥0 := t (Fin.last (n + 1)) with hbdef
-    set u : ℝ≥0 := τ (Fin.last n) with hudef
-    have hτm : Monotone τ := ht.comp Fin.strictMono_castSucc.monotone
-    have hub : u ≤ b := ht (Fin.le_last _)
-    have hsu : s ≤ u := hs _
-    have hZ : Measurable[𝒢 u] fun ω (i : Fin (n + 1)) => Y (τ i) ω := by
-      let _ := 𝒢 u
-      exact Measurable.of_eval fun i =>
-        (hY.measurable (τ i)).mono (𝒢.mono (hτm (Fin.le_last i))) le_rfl
-    have hZ' : Measurable fun ω (i : Fin (n + 1)) => Y (τ i) ω :=
-      hZ.mono (𝒢.le u) le_rfl
-    let G : (Fin (n + 1) → I) × I → ℝ≥0∞ := fun p => F (Fin.snoc p.1 p.2)
-    have hG : Measurable G := hF.comp measurable_snoc
-    let H : (Fin (n + 1) → I) → ℝ≥0∞ := fun w =>
-      ∫⁻ y, G (w, y) ∂neutralKernel (b - u) (w (Fin.last n))
-    have hH : Measurable H :=
-      Measurable.lintegral_kernel_prod_right'
-        (κ := (neutralKernel (b - u)).comap (fun w : Fin (n + 1) → I => w (Fin.last n))
-          (measurable_pi_apply _)) hG
-    have hsnoc : ∀ z : Fin (n + 2) → I, F z = G (Fin.init z, z (Fin.last (n + 1))) := fun z => by
-      simp only [G, Fin.snoc_init_self]
-    have hsplit : ∀ ω, F (fun i => Y (t i) ω) = G ((fun i => Y (τ i) ω), Y b ω) := fun ω => by
-      rw [hsnoc]
-      rfl
-    have hchain : ∀ x, ∫⁻ z, F z ∂finiteChainKernel neutralKernel s t x =
-        ∫⁻ w, H w ∂finiteChainKernel neutralKernel s τ x := fun x => by
-      have ht' : t = Fin.snoc τ b := (Fin.snoc_init_self t).symm
-      have hmap := map_init_last_finiteChainLaw_snoc neutralKernel x s τ b
-      simp_rw [hsnoc]
-      have hinit : Measurable fun z : Fin (n + 2) → I => (Fin.init z, z (Fin.last (n + 1))) :=
-        (Measurable.of_eval fun i => measurable_pi_apply (Fin.castSucc i)).prodMk
-          (measurable_pi_apply _)
-      rw [ht', ← lintegral_map hG hinit]
-      unfold finiteChainLaw at hmap
-      rw [hmap, Measure.lintegral_compProd hG]
-      rfl
-    simp_rw [hsplit, hchain]
-    rw [← lintegral_map hG (hZ'.prodMk (hY.measurable' b)),
-      hY.map_restrict_prod_eq_compProd hub hZ (measurable_pi_apply (Fin.last n))
-        (fun _ => rfl) (𝒢.mono hsu _ hA),
-      Measure.lintegral_compProd hG]
-    exact (lintegral_map hH hZ').trans
-      (lintegral_finite_succ hY n τ hτm s (fun i => hs _) A hA H hH)
-
 /-- **Multi-time law of a Markov family.** Let `μ` be a finite measure and `Y` a Markov family for
 `wfSemigroup` with respect to `𝒢`: each `Y u` is `𝒢 u`-measurable and
 `∫_A g (Y v) dμ = ∫_A (wfSemigroup (v - u) g) (Y u) dμ` for `u ≤ v`, `A ∈ 𝒢 u` and continuous `g`.
@@ -404,7 +427,11 @@ theorem map_restrict_finite_eq_comp [IsFiniteMeasure μ] (hY : IsNeutralMarkovFa
     refine lintegral_congr fun ω => ?_
     rw [finiteChainKernel, Kernel.deterministic_apply, lintegral_dirac' _ hF]
     exact congrArg F (Subsingleton.elim _ _)
-  | succ n => exact lintegral_finite_succ hY n t ht s hs A hA F hF
+  | succ n =>
+    exact lintegral_finite_succ (κ := neutralKernel) hY.measurable hY.lintegral_step
+      (fun {m u v} huv {Z} hZ => hY.map_restrict_prod_eq_compProd huv hZ
+        (measurable_pi_apply (Fin.last m)))
+      n t ht s hs A hA F hF
 
 /-- **Path law of a Markov family.** Let `μ` be a finite measure and `Y` a Markov family for
 `wfSemigroup` with respect to `𝒢`: each `Y u` is `𝒢 u`-measurable and
@@ -663,8 +690,10 @@ theorem condExp_modifiedState_path_stoppedValue_add (x : I) {τ : SamplePath →
       projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) ρ ω) =
         stoppedValue (modifiedState x) ρ ω :=
     fun ρ ω => projIcc_of_mem _ (modifiedProcess_mem_Icc x _ ω)
+  have hadapt : StronglyAdapted (naturalFiltration x) (modifiedProcess x) :=
+    Filtration.stronglyAdapted_natural _
   simpa only [hproj] using condExp_indicator_path_stoppedValue_add
-    (continuous_modifiedProcess x) (stronglyAdapted_naturalFiltration x)
+    (continuous_modifiedProcess x) hadapt
     (fun _ _ hst g => condExp_modifiedProcess_eq_wfSemigroup x hst g) hτ hF hFC
 
 end

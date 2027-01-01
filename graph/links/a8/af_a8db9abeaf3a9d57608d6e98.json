@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/deterministic-atomic-kripke-model.md"}], "id": "af_a8db9abeaf3a9d57608d6e98", "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.IsDeterministic"}}]}

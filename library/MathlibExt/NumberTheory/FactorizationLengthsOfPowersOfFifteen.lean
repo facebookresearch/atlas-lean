@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.Zsqrtd.Basic
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
+import MathlibExt.NumberTheory.QuadraticIdealPairs
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.Tactic
 
@@ -19,6 +20,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 open Ideal UniqueFactorizationMonoid
 open scoped nonZeroDivisors
+open QuadraticIdealPairs (L shift pairI)
 open Classical in
 private noncomputable def cl {R : Type*} [CommRing R] [IsDedekindDomain R]
     (I : Ideal R) : ClassGroup R :=
@@ -260,7 +262,6 @@ private lemma irreducibles (z : R) (Z : z = 3 ∨ z = 5 ∨ z = ⟨1, 4⟩ ∨ z
   rw [Int.toNat_of_nonneg (by omega : 0≤a.re+11),Int.toNat_of_nonneg (by omega : 0≤a.im+3),
       add_sub_cancel_right,add_sub_cancel_right,← V,← vals] at T
   exact T A less D F
-private abbrev L {A : Type*} [CommRing A] (w : A) (m k : ℤ) := span ({(m:A),w-k}:Set A)
 private lemma split {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = -14) (p k c : ℤ) (P : p =
     2 * k + 1) (E : p * c = -15) :
     L w p 1*L w p (-1)=span {(p:S)} := by
@@ -290,11 +291,6 @@ private lemma split {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = -14) (p k c : 
     rw [H]
     exact (I*J).sub_mem (mul_mem_mul pI pJ)
         ((I*J).mul_mem_left _ ((I*J).sub_mem (mul_mem_mul pI mJ) (mul_mem_mul mI pJ)))
-private lemma shift {S : Type*} [CommRing S] (w : S) (m k j c : ℤ) (h : k - j = c * m) :
-    L w m j=L w m k := by
-  have T : w-j=(w-k)+(c:S)*m := by
-    have E := congrArg (Int.cast : ℤ → S) h; push_cast at E; linear_combination E
-  dsimp only [L]; rw [T,Ideal.span_pair_add_mul_left]
 private lemma step {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = -14) (k p m t r s : ℤ)
     (N : k ^ 2 + 14 = t * (m * p)) (U : r * (-2 * k) + s * p =
         1) : L w m k*L w p k=L w (m*p) k := by
@@ -326,25 +322,6 @@ private lemma step {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = -14) (k p m t r
       change z∈A*B
       rw [f]
       exact (A*B).add_mem ((A*B).mul_mem_left _ y) ((A*B).mul_mem_left _ (mul_mem_mul az ip))
-private lemma pairI {A : Type*} [CommRing A] (s p q a b : A) (h : a * p + b * q = 1) :
-    span ({p,s}:Set A)*span ({q,s}:Set A)=span {p*q,s} := by
-  let I := span ({p,s}:Set A); let J := span ({q,s}:Set A); let L := span ({p*q,s}:Set A)
-  have S : s∈L := subset_span (by simp)
-  apply le_antisymm
-  · rw [span_pair_mul_span_pair]; apply span_le.mpr; intro x hx; rcases hx with rfl|rfl|rfl|hx
-    · exact subset_span (by simp)
-    · exact L.mul_mem_left _ S
-    · exact L.mul_mem_right _ S
-    · obtain rfl := Set.mem_singleton_iff.mp hx; exact L.mul_mem_left _ S
-  · apply span_le.mpr; rintro x (rfl|hx)
-    · exact mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-    · have xs := Set.mem_singleton_iff.mp hx; subst x
-      have X : p*s∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      have Y : s*q∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      change s∈I*J
-      have eqn : s=a*(p*s)+b*(s*q) := by linear_combination -s*h
-      exact eqn.symm ▸ (I*J).add_mem ((I*J).mul_mem_left a X) ((I*J).mul_mem_left b Y)
-
 
 private lemma evaluate {K : Type*} [Field K] (w : 𝓞 K) (e : R ≃+* 𝓞 K)
     (V : ∀ z, e z = z.re + z.im * w) (p : ℕ) (k : ℤ) (T : (k : ZMod p) * k = -14) :

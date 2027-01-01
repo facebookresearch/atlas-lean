@@ -16,9 +16,9 @@ For a commutative algebra $A$ over a commutative ring $k$, the sequences of any 
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
 
-## Expansion
+## Remarks
 
-Control the inverse sequence as well as compositions for ideal preservation. For the submodule, take the first component after composition for addition and after scaling the parameter for scalar multiplication.
+The source's claims beyond the statement above. Let $D$ and $E$ have the same finite length $n$, let $E$ preserve $I$, and let every coefficient of $D$ below the last preserve $I$. Then [the same holds for $D\circ E$](composition-preserves-top-obstruction.md), and its last coefficient is $D_n+H$ with $H$ a $k$-linear map that preserves $I$ (Lemma 1.15, p. 5). In particular, the sequences preserving $I$ are closed under composition; that they are closed under inverses is a separate step of the subgroup proof. For the submodule, composition adds first coefficients, and [scaling the parameter](changes-of-parameter.md) by $a\in A$ multiplies them by $a$ (p. 2).
 
 ## Sources
 

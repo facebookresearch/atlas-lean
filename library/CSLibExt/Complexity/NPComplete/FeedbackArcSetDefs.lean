@@ -14,9 +14,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # FEEDBACK ARC SET: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.FeedbackArcSetWanted` use,
-moved here unchanged so that their proofs can import them.
-
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), FEEDBACK ARC SET; R. M.
 Karp, "Reducibility among combinatorial problems" (1972).

@@ -18,12 +18,26 @@ the displayed intensity measure.
 
 ## Depends on
 
+- [The GEM law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/gem-measure.md)
+- [The k-th largest value of a sequence](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/rank-desc.md)
+- [Poisson–Dirichlet law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/pd-measure.md)
 - [GEM/PD limits and canonical definitions](ranked-ewens-frequencies-converge-to-pd-theta.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
+- [Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md)
 - [First-gene Beta frequency law](size-biased-allele-frequency-in-an-ewens-sample.md)
 - [Exchangeability of the CRP](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-map-comap-perm.md)
+- [GEM weights are positive, with partial sums below `1`](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/ae-gem-measure-pos.md)
+- [GEM weights are nonnegative and sum to 1 almost surely](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/ae-has-sum-gem-measure.md)
+- [The map to the sequence of k-th largest values is measurable](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/measurable-rank-desc-seq.md)
+- [The k-th largest values have the same counting function](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/encard-lt-rank-desc.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Finite measures are determined by integrals of bounded continuous functions](../../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
+- [Integral against a point mass](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/dirac-point-evaluation.md)
+- [Integrating a countable sum of nonnegative functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md)
 
 ## Expansion
 

@@ -16,21 +16,28 @@ two registers. Since $(a, (a + b) \bmod N)$ is again a pair of valid residues, t
 same comparison on the final registers. On invalid inputs nothing is changed. Each step uses $O(n)$ gates and clean
 ancillas.
 
-## Expansion
+For $n = 0$, which forces $N = 1$, the registers are empty and the circuit has no gates.
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below.
+## Depends on
 
-- Proof prerequisite: linear-size Boolean circuits for $n$-bit addition, subtraction and comparison.
-- Proof prerequisite: for each width $w$ and constant $c$ with $0 \le c \le 2^w$, a clean comparator circuit mapping
-  $\lvert r \rangle \lvert t \rangle$ to $\lvert r \rangle \lvert t \oplus [r < c] \rangle$ for every $w$-bit $r$, using clean ancillas; for
-  $c = 0$ it acts as the identity and for $c = 2^w$ as an unconditional $X$ on the target.
+- [Unitary evolution and elementary gates](../../../QuantumInformation/quantum-foundations/unitary-evolution-and-elementary-gates.md), for the gates NOT ($X$), CNOT and Toffoli
 
 ## Proof depends on
 
 - [Reversible simulation of classical circuits](../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
+- [Size of the ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder-size.md)
+- [Sum bits of the ripple-carry adder](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder-sum.md) and
+  [its carry out](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder-carry.md), for the $n + 1$ bits of a sum
+- [The ripple-carry adder subtracts](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/ripple-carry-adder-sub.md), for differences modulo a power of $2$
+- [The comparator decides strict numerical order](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/binary-greater-than/binary-greater-than-computes.md) and
+  [its gate count](../../../TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/binary-greater-than/size-binary-greater-than.md)
+- [Clean reversible comparator with a constant](clean-comparator-with-a-constant.md)
 
 ## Sources
 
 - P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum
   computer*, SIAM Journal on Computing 26 (1997); arXiv:quant-ph/9508027v2, Section 3.
   <https://arxiv.org/abs/quant-ph/9508027>
+- V. Vedral, A. Barenco and A. Ekert, *Quantum networks for elementary arithmetic operations*, Physical Review A 54 (1996), 147;
+  arXiv:quant-ph/9511018, Section III.B, for the adder modulo $N$ on two registers (not read; unverified).
+  <https://arxiv.org/abs/quant-ph/9511018>

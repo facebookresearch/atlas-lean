@@ -91,12 +91,6 @@ def noGood : GoodAlloc := ⟨0, by simp⟩
 noncomputable def probGood (p : ProbabilityMeasure GoodAlloc) : ℝ :=
   (p : Measure GoodAlloc).real {getGood}
 
-theorem probGood_nonneg (p : ProbabilityMeasure GoodAlloc) : 0 ≤ probGood p :=
-  measureReal_nonneg
-
-theorem probGood_le_one (p : ProbabilityMeasure GoodAlloc) : probGood p ≤ 1 :=
-  measureReal_le_one
-
 private theorem goodAlloc_cases (a : GoodAlloc) : (a : ℝ) = 0 ∨ (a : ℝ) = 1 := by
   have h := a.2
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
@@ -652,8 +646,8 @@ private theorem integral_payment_comonotonicPoint_le
   set a : G → ℝ → ℝ := fun g z => probGood (x (Q z) g) with ha
   set U : ℝ → ℝ := fun z => ∑ g, q g z * a g z - t (Q z) with hU
   have hQq : ∀ z g, ((Q z g : Icc (0 : ℝ) (θb g)) : ℝ) = q g z := fun _ _ => rfl
-  have ha0 : ∀ g z, 0 ≤ a g z := fun g z => probGood_nonneg _
-  have ha1 : ∀ g z, a g z ≤ 1 := fun g z => probGood_le_one _
+  have ha0 : ∀ g z, 0 ≤ a g z := fun g z => measureReal_nonneg
+  have ha1 : ∀ g z, a g z ≤ 1 := fun g z => measureReal_le_one
   have hqmem : ∀ g z, q g z ∈ Icc (0 : ℝ) (θb g) := fun g z => (Q z g).2
   -- Incentive compatibility and individual rationality along the curve.
   have hIC : ∀ y z, ∑ g, q g y * a g z - t (Q z) ≤ U y := fun y z => by

@@ -22,6 +22,7 @@ public import Domains.Biology.StatisticalGenetics.PoissonExcessRelativeRiskSumaC
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+import MathlibExt.Probability.Distributions.PoissonKernel
 
 /-!
 # SUMA-corrected variance for the Poisson excess relative risk model
@@ -178,42 +179,6 @@ private lemma survival_eq {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ) (v : 
   have ht' : d.time i ^ y i ≠ 0 := pow_ne_zero _ (ht i).ne'
   field_simp
 
-private lemma poisson_moments (r : ℝ≥0) :
-    MemLp (fun k : ℕ => (k : ℝ)) 2 (poissonMeasure r) ∧
-      (∫ k : ℕ, (k : ℝ) ∂poissonMeasure r) = r ∧
-      (∫ k : ℕ, (k : ℝ) ^ 2 ∂poissonMeasure r) = (r : ℝ) ^ 2 + r := by
-  let p (k : ℕ) : ℝ := Real.exp (-(r : ℝ)) * (r : ℝ) ^ k / k.factorial
-  have hmass : HasSum p 1 := hasSum_one_poissonMeasure r
-  have hshift (k : ℕ) : p (k + 1) * (↑(k + 1) : ℝ) = (r : ℝ) * p k := by
-    simp only [p, Nat.factorial_succ, Nat.cast_mul, pow_succ]
-    field_simp
-  have hfirst : HasSum (fun k : ℕ => p k * (k : ℝ)) (r : ℝ) := by
-    rw [← hasSum_nat_add_iff' 1]
-    simp only [Finset.sum_range_one, Nat.cast_zero, mul_zero, sub_zero]
-    convert (hmass.mul_left (r : ℝ)) using 1
-    · exact funext hshift
-    · simp
-  have hfact : HasSum (fun k : ℕ => p k * (k : ℝ) * ((k : ℝ) - 1)) ((r : ℝ) ^ 2) := by
-    rw [← hasSum_nat_add_iff' 1]
-    simp only [Finset.sum_range_one, Nat.cast_zero, mul_zero, zero_mul, sub_zero]
-    rw [pow_two]
-    convert (hfirst.mul_left (r : ℝ)) using 1
-    funext k
-    rw [hshift, Nat.cast_add, Nat.cast_one, add_sub_cancel_right, mul_assoc]
-  have hsecond : HasSum (fun k : ℕ => p k * (k : ℝ) ^ 2) ((r : ℝ) ^ 2 + r) := by
-    convert hfact.add hfirst using 1
-    funext k
-    ring
-  have hLp : MemLp (fun k : ℕ => (k : ℝ)) 2 (poissonMeasure r) := by
-    apply (memLp_two_iff_integrable_sq Measurable.of_discrete.aestronglyMeasurable).2
-    apply integrable_poissonMeasure_iff.mpr
-    simpa only [p, Real.norm_eq_abs, abs_sq] using hsecond.summable
-  refine ⟨hLp, ?_, ?_⟩
-  · rw [integral_poissonMeasure]
-    exact hfirst.tsum_eq
-  · rw [integral_poissonMeasure]
-    exact hsecond.tsum_eq
-
 private lemma countLaw_moments {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ) (v : Fin n → ℝ)
     (hv : ∀ i, 0 ≤ countMean d θ v i) :
     let Y := fun (i : Fin n) (y : Fin n → ℕ) => (y i : ℝ)
@@ -226,19 +191,21 @@ private lemma countLaw_moments {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ) 
   let rate := fun i => Real.toNNReal (countMean d θ v i)
   have hcoe (i : Fin n) : (rate i : ℝ) = countMean d θ v i := Real.coe_toNNReal _ (hv i)
   have hlp (i : Fin n) : MemLp (Y i) 2 K :=
-    (poisson_moments (rate i)).1.comp_measurePreserving
+    ((memLp_two_iff_integrable_sq (by fun_prop)).2
+      (integrable_natCast_sq_poissonMeasure (rate i))).comp_measurePreserving
       (measurePreserving_eval (fun j => poissonMeasure (rate j)) i)
   have hmean (i : Fin n) : (∫ y, Y i y ∂K) = countMean d θ v i := by
     change (∫ y, (y i : ℝ) ∂Measure.pi (fun j => poissonMeasure (rate j))) = _
     rw [integral_comp_eval (μ := fun (j : Fin n) => poissonMeasure (rate j))
       (i := i) (f := fun k : ℕ => (k : ℝ))
-      Measurable.of_discrete.aestronglyMeasurable, (poisson_moments (rate i)).2.1, hcoe]
+      Measurable.of_discrete.aestronglyMeasurable, integral_natCast_poissonMeasure, hcoe]
   have hsq (i : Fin n) : (∫ y, Y i y ^ 2 ∂K) =
       (countMean d θ v i) ^ 2 + countMean d θ v i := by
     change (∫ y, (y i : ℝ) ^ 2 ∂Measure.pi (fun j => poissonMeasure (rate j))) = _
     rw [integral_comp_eval (μ := fun (j : Fin n) => poissonMeasure (rate j))
       (i := i) (f := fun k : ℕ => (k : ℝ) ^ 2)
-      Measurable.of_discrete.aestronglyMeasurable, (poisson_moments (rate i)).2.2, hcoe]
+      Measurable.of_discrete.aestronglyMeasurable, integral_natCast_sq_poissonMeasure,
+      hcoe, add_comm]
   refine ⟨hlp, hmean, ?_⟩
   ext i j
   change covariance (Y i) (Y j) K = _

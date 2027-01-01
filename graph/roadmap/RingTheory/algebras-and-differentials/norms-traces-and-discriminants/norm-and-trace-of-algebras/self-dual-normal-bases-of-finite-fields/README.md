@@ -3,7 +3,9 @@
 The conjugates of a normal generator form a basis. For that same basis to be its own trace-dual, its Gram matrix must be the identity. Starting from any normal generator, the trace products of its conjugates give an equation in the cyclic Galois group algebra. Its solutions parametrize the self-dual generators.
 
 - [Self-duality of a Frobenius normal basis](trace-orthonormal-orbit.md)
-- [Which finite extensions admit a self-dual normal basis?](existence-by-degree.md)
+- [A trace test for self-dual normal generators using cyclic offsets](trace-test-for-a-normal-generator.md)
+- [Trace descent and the quadratic and quartic obstructions to self-duality](trace-descent-and-the-quadratic-and-quartic-obstructions-to-self-duality.md)
+- [Self-dual normal generators in every permitted finite-field degree](self-dual-normal-generators-in-every-permitted-finite-field-degree.md)
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [The trace Gram element of a normal generator](trace-gram-element.md)

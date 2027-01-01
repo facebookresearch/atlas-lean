@@ -12,15 +12,18 @@ and define $v_{G/H}$ in the same way for the group $G/H$ of the fixed field $L^H
 ## Depends on
 
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for the groups $G^v$
+- [Upper break of a filtration](../../../upper-break.md), for the infimum defining $v_G$ and $v_{G/H}$
 
 ## Proof depends on
 
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md), for (1.59), applied just above $t_m = p^{-m}v_G \le e_G/(p-1)$ in the proof of clause 1 and just above $t = v_G - e_G > e_G/(p-1)$ in the proof of clause 2
 - [The upper numbering is compatible with quotients](../../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-and-quotients.md), for $(G/H)^v = G^vH/H$, so that $(G/H)^v = 1$ exactly when $G^v \subseteq H$
+- [Breaks of a quotient filtration](../../../upper-break-bot-eq-upper-break-ker-of-ma.md), for $v_{G/H} = \inf\{v \ge 0 : G^v \subseteq H\}$
+- [The largest upper break of a finite abelian p-extension](../../../upper-break-upper-ramification-group.md), for both clauses under the hypothesis (1.59)
 
 ## Expansion
 
-The implication from (1.59) to both clauses is proved in Lean: [The largest upper break of a finite abelian p-extension](../../../upper-break-upper-ramification-group.md) proves them with (1.59) as a hypothesis. The input that still lacks a settling source is (1.59) itself, Fontaine–Ouyang's Proposition 1.85, stated on [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md). The source to check for it is S. Sen, Invent. Math. 17 (1972), 44–50: Fontaine–Ouyang say that their §1.4.1, which contains Proposition 1.85 and Corollary 1.87, follows that paper (p. 32).
+The $p$-th power comparison (1.59) for $G^v$ needs a settling source beyond the draft of Fontaine–Ouyang, Proposition 1.85 (not read; unverified). Fontaine–Ouyang, §1.4.1, p. 32 (not read; unverified), attribute the approach of that section, which includes Corollary 1.87, to S. Sen, *Invent. Math.* 17 (1972), 44–50 (not read; unverified).
 
 ## Sources
 

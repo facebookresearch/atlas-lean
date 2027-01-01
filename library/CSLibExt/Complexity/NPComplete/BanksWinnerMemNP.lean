@@ -18,8 +18,9 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # BANKS WINNER belongs to NP
@@ -43,16 +44,23 @@ maximal.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance in which `c`
   is a Banks winner, and a well-formed instance in which `c` tops a maximal transitive set passes
-  the certificate that lists all vertices and that set; on an encoding `x`, that certificate has at
-  most `10 (|x| + 1)²` bits (`length_certificate_le`), as a well-formed instance has at most one
-  vertex more than it has arcs.
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`. The arc list and `U` have no repeated entry exactly when the multiplicity check
-  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` passes on their entries written in
-  canonical form (`countCheck_canon`), since the input may write one number in several ways: the
-  decoder reads a missing most significant bit as `1`.
-* `banksWinner_mem_NP`: BANKS WINNER belongs to NP.
+  the certificate that lists all vertices and that set; for an instance with encoding `x`, that
+  certificate has at most `10 (|x| + 1)²` bits (`length_certificate_le`), as a well-formed instance
+  has at most one vertex more than it has arcs.
+* `polyRaw_check`: the check is polynomial-time on decoded instances and certificates.
+* `banksWinner_mem_NP`: BANKS WINNER belongs to NP, by
+  `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
+
+The file also gives two polynomial-time tests on raw bit strings:
+
+* `arcRaw`: when a raw list decodes as a list of pairs of naturals, whether that list contains the
+  pair of the values of two raw naturals (`arcRaw_eq`, `polyArcRaw`);
+* `nodupRaw`: when a raw list decodes as a list of naturals, or of pairs of naturals, whether that
+  list has no repeated entry (`nodupRaw_nat`, `nodupRaw_pair`, `polyNodupRaw`). It runs the
+  multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on the entries
+  written in canonical form (`countCheck_canon`), since the input may write one number in several
+  ways: the decoder reads a missing most significant bit as `1`. `polyNodupNatList` combines this
+  test for lists of naturals with the test that the raw list decodes.
 -/
 
 @[expose] public section
@@ -220,7 +228,7 @@ private theorem check_complete {i : BanksWinnerInstance} (hw : WellFormed i)
       rw [hcv] at hd
       simp [hd]
 
-/-! ### The certificate is short -/
+/-! ### The length of the certificate that completeness builds -/
 
 -- The vertex `0` is joined by a different arc to each other vertex.
 /-- A well-formed instance has at most one more vertex than arcs. -/
@@ -247,15 +255,15 @@ theorem vertices_le_arcs {i : BanksWinnerInstance} (hw : WellFormed i) :
   have := List.toFinset_card_le E
   omega
 
--- The certificate of a set of vertices of a well-formed instance is at most `10 (|x| + 1)²` bits
--- long on an encoding `x`.
-private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (X₀ : Finset (Fin i.1)) :
+-- For a well-formed instance `i`, the certificate that lists every vertex and the members of a set
+-- of vertices is at most `10 (|e(i)| + 1)²` bits long, where `e(i)` is the encoding of `i`.
+private theorem length_certificate_le {i : BanksWinnerInstance} (hw : WellFormed i)
+    (X₀ : Finset (Fin i.1)) :
     (bitEncode ((List.range i.1, X₀.toList.map Fin.val) : Certificate)).length ≤
-      10 * (x.length + 1) ^ 2 := by
+      10 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨n, E, c⟩ := i
   have hn := vertices_le_arcs hw
-  have hE : E.length ≤ x.length := decoded_middle_list_length_le hx
+  have hE := decoded_middle_list_length_le (bitDecode_bitEncode (n, E, c))
   dsimp only at hn
   have hU := bounded_nat_list_encode_length_le (List.range n) n (by simp)
     (fun a ha => List.mem_range.mp ha)
@@ -265,9 +273,8 @@ private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
       exact v.isLt)
   change (delimit (bitEncode (List.range n)) ++ bitEncode (X₀.toList.map Fin.val)).length ≤ _
   simp only [List.length_append, length_delimit]
-  have hm : n ≤ x.length + 1 := by omega
-  have hsq : n * (2 * n + 1) ≤ (x.length + 1) * (2 * (x.length + 1) + 1) :=
-    Nat.mul_le_mul hm (by omega)
+  have hsq := Nat.mul_le_mul (hn.trans (Nat.add_le_add_right hE 1))
+    (show 2 * n + 1 ≤ 2 * ((bitEncode (n, E, c)).length + 1) + 1 by omega)
   nlinarith
 
 /-! ### Canonical codes of naturals and arcs -/
@@ -377,10 +384,7 @@ private theorem countCheck_canon {α : Type} [BitstringEncoding α] [DecidableEq
     have := hc s
     omega
 
-/-! ### The check on raw bit strings -/
-
--- A natural `a` below the natural `N`, read on `delimit N ++ a`.
-private def natLtRaw (N a : List Bool) : Bool := decide (decodeNat a < decodeNat N)
+/-! ### Testing for a pair of naturals on raw bit strings -/
 
 /-- Test equality of the decoded binary naturals in two payloads. -/
 def natEqRaw (v x : List Bool) : Bool := decide (decodeNat x = decodeNat v)
@@ -394,79 +398,6 @@ def arcEqRaw (k q : List Bool) : Bool :=
 The arguments are the raw list and the two binary payloads, respectively. -/
 def arcRaw (E a b : List Bool) : Bool := anyF arcEqRaw (delimit a ++ b) E
 
--- An arc `e`, read on `delimit (delimit N ++ E) ++ e`.
-private def arcOkRaw (c e : List Bool) : Bool :=
-  natLtRaw (firstFrame c) (firstFrame e) && natLtRaw (firstFrame c) (afterFrame e) &&
-    !decide (decodeNat (firstFrame e) = decodeNat (afterFrame e)) &&
-    !arcRaw (afterFrame c) (afterFrame e) (firstFrame e)
-
--- Transitivity, innermost loop: read on `delimit (delimit E ++ (delimit a ++ b)) ++ d`.
-private def trans3Raw (c d : List Bool) : Bool :=
-  !arcRaw (firstFrame c) (firstFrame (afterFrame c)) (afterFrame (afterFrame c)) ||
-    !arcRaw (firstFrame c) (afterFrame (afterFrame c)) d ||
-    arcRaw (firstFrame c) (firstFrame (afterFrame c)) d
-
--- Transitivity, middle loop: read on `delimit (delimit E ++ (delimit L ++ a)) ++ b`.
-private def trans2Raw (c b : List Bool) : Bool :=
-  allF trans3Raw (delimit (firstFrame c) ++ (delimit (afterFrame (afterFrame c)) ++ b))
-    (firstFrame (afterFrame c))
-
--- Transitivity, outer loop: read on `delimit (delimit E ++ L) ++ a`.
-private def trans1Raw (c a : List Bool) : Bool :=
-  allF trans2Raw (delimit (firstFrame c) ++ (delimit (afterFrame c) ++ a)) (afterFrame c)
-
--- The arcs of the raw arc list `E` are transitive on the entries of the raw list `L`.
-private def transRaw (E L : List Bool) : Bool := allF trans1Raw (delimit E ++ L) L
-
--- A vertex `v` is in `X`, or the arcs are not transitive on `X` together with `v`: read on
--- `delimit (delimit E ++ X) ++ v`.
-private def maxRaw (c v : List Bool) : Bool :=
-  anyF natEqRaw v (afterFrame c) || !transRaw (firstFrame c) (delimit v ++ afterFrame c)
-
--- Completeness of the tournament, inner loop: read on `delimit (delimit E ++ a) ++ b`.
-private def comp2Raw (c b : List Bool) : Bool :=
-  decide (decodeNat (afterFrame c) = decodeNat b) || arcRaw (firstFrame c) (afterFrame c) b ||
-    arcRaw (firstFrame c) b (afterFrame c)
-
--- Completeness of the tournament, outer loop: read on `delimit (delimit E ++ U) ++ a`.
-private def comp1Raw (c a : List Bool) : Bool :=
-  allF comp2Raw (delimit (firstFrame c) ++ a) (afterFrame c)
-
--- A member `v` of `X` is the vertex `c` or has an arc from `c`: read on
--- `delimit (delimit c ++ E) ++ v`.
-private def topRaw (c v : List Bool) : Bool :=
-  decide (decodeNat v = decodeNat (firstFrame c)) || arcRaw (afterFrame c) (firstFrame c) v
-
--- The canonical codes of the entries of a raw list of naturals, framed.
-private def natCodes : List Bool → List Bool := frameMap canonStep canonFinish (true, false, none)
-
--- The canonical codes of the entries of a raw list of arcs, framed.
-private def arcCodes : List Bool → List Bool :=
-  frameMap canonStep canonFinish (false, false, none)
-
--- The check on a raw instance `x` and a raw certificate `w`.
-private def checkRaw (x w : List Bool) : Bool :=
-  FrameCount.countCheck false (arcCodes (firstFrame (afterFrame x))) [true, true] &&
-    allF arcOkRaw (delimit (firstFrame x) ++ firstFrame (afterFrame x))
-      (firstFrame (afterFrame x)) &&
-    natLtRaw (firstFrame x) (afterFrame (afterFrame x)) &&
-    FrameCount.countCheck false (natCodes (firstFrame w)) [true, true] &&
-    frameCountEq (firstFrame x) (firstFrame w) &&
-    allF natLtRaw (firstFrame x) (firstFrame w) &&
-    allF comp1Raw (delimit (firstFrame (afterFrame x)) ++ firstFrame w) (firstFrame w) &&
-    allF natLtRaw (firstFrame x) (afterFrame w) &&
-    transRaw (firstFrame (afterFrame x)) (afterFrame w) &&
-    allF maxRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame w) (firstFrame w) &&
-    anyF natEqRaw (afterFrame (afterFrame x)) (afterFrame w) &&
-    allF topRaw (delimit (afterFrame (afterFrame x)) ++ firstFrame (afterFrame x)) (afterFrame w)
-
--- The verifier: the instance and the certificate decode, and the check passes.
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := BanksWinnerInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
 /-- On a decodable list, `arcRaw` checks membership of the pair of decoded naturals. -/
 theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
     (a b : List Bool) : arcRaw Er a b = E.contains (decodeNat a, decodeNat b) := by
@@ -478,140 +409,6 @@ theorem arcRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = 
     Option.some.inj h₂, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq,
     decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
 
-private theorem arcOkRaw_eq (N : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) {q : List Bool} {e : ℕ × ℕ} (hq : bitDecode q = some e) :
-    arcOkRaw (delimit N ++ Er) q = arcOk (decodeNat N) E e := by
-  obtain ⟨e₁, e₂⟩ := e
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
-  simp only [arcOkRaw, natLtRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE, arcOk,
-    Option.some.inj h₁, Option.some.inj h₂]
-
-private theorem trans2Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
-    (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a b : List Bool) :
-    trans2Raw (delimit Er ++ (delimit Lr ++ a)) b =
-      L.all fun d => !E.contains (decodeNat a, decodeNat b) ||
-        !E.contains (decodeNat b, d) || E.contains (decodeNat a, d) := by
-  simp only [trans2Raw, firstFrame_delimit, afterFrame_delimit]
-  rw [allF_decode hL]
-  intro d v hd
-  simp only [trans3Raw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE,
-    Option.some.inj hd]
-
-private theorem trans1Raw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
-    (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) (a : List Bool) :
-    trans1Raw (delimit Er ++ Lr) a =
-      L.all fun b => L.all fun d => !E.contains (decodeNat a, b) || !E.contains (b, d) ||
-        E.contains (decodeNat a, d) := by
-  simp only [trans1Raw, firstFrame_delimit, afterFrame_delimit]
-  rw [allF_decode hL]
-  intro b v hb
-  rw [trans2Raw_eq hE hL, Option.some.inj hb]
-
-private theorem transRaw_eq {Er Lr : List Bool} {E : List (ℕ × ℕ)} {L : List ℕ}
-    (hE : bitDecode Er = some E) (hL : bitDecode Lr = some L) :
-    transRaw Er Lr = transOk E L := by
-  rw [transRaw, transOk, allF_decode hL]
-  intro a v ha
-  rw [trans1Raw_eq hE hL, Option.some.inj ha]
-
-private theorem maxRaw_eq {Er Xr : List Bool} {E : List (ℕ × ℕ)} {X : List ℕ}
-    (hE : bitDecode Er = some E) (hX : bitDecode Xr = some X) (v : List Bool) :
-    maxRaw (delimit Er ++ Xr) v =
-      (X.any (fun a => decide (a = decodeNat v)) || !transOk E (decodeNat v :: X)) := by
-  have hv : bitDecode (α := ℕ) v = some (decodeNat v) := rfl
-  have hvX : bitDecode (α := List ℕ) (delimit v ++ Xr) = some (decodeNat v :: X) := by
-    rw [decode_list_delimit, hv, hX]
-    rfl
-  simp only [maxRaw, firstFrame_delimit, afterFrame_delimit, transRaw_eq hE hvX]
-  rw [anyF_decode hX]
-  intro x a hx
-  simp only [natEqRaw, Option.some.inj hx]
-
-private theorem comp1Raw_eq {Er Ur : List Bool} {E : List (ℕ × ℕ)} {U : List ℕ}
-    (hE : bitDecode Er = some E) (hU : bitDecode Ur = some U) (a : List Bool) :
-    comp1Raw (delimit Er ++ Ur) a =
-      U.all fun b => decide (decodeNat a = b) || E.contains (decodeNat a, b) ||
-        E.contains (b, decodeNat a) := by
-  simp only [comp1Raw, firstFrame_delimit, afterFrame_delimit]
-  rw [allF_decode hU]
-  intro b v hb
-  simp only [comp2Raw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE,
-    Option.some.inj hb]
-
-private theorem topRaw_eq (C : List Bool) {Er : List Bool} {E : List (ℕ × ℕ)}
-    (hE : bitDecode Er = some E) (v : List Bool) :
-    topRaw (delimit C ++ Er) v =
-      (decide (decodeNat v = decodeNat C) || E.contains (decodeNat C, decodeNat v)) := by
-  simp only [topRaw, firstFrame_delimit, afterFrame_delimit, arcRaw_eq hE]
-
--- On a decoded instance and certificate, the raw check is the check.
-private theorem checkRaw_eq {x w : List Bool} {i : BanksWinnerInstance} {T : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some T) : checkRaw x w = check i T := by
-  obtain ⟨n, E, c⟩ := i
-  obtain ⟨U, X⟩ := T
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hC⟩ := decode_pair_fields hx₁
-  obtain ⟨hU, hX⟩ := decode_pair_fields hw
-  have en := Option.some.inj hN
-  have ec := Option.some.inj hC
-  have h₁ : FrameCount.countCheck false (arcCodes (firstFrame (afterFrame x))) [true, true] =
-      decide E.Nodup :=
-    countCheck_canon (fun p e hp => scan_canon_pair hp) hE
-  have h₂ : allF arcOkRaw (delimit (firstFrame x) ++ firstFrame (afterFrame x))
-      (firstFrame (afterFrame x)) = E.all (arcOk n E) := by
-    rw [allF_decode hE]
-    intro q e hq
-    rw [arcOkRaw_eq _ hE hq, en]
-  have h₃ : natLtRaw (firstFrame x) (afterFrame (afterFrame x)) = decide (c < n) := by
-    rw [natLtRaw, en, ec]
-  have h₄ : FrameCount.countCheck false (natCodes (firstFrame w)) [true, true] =
-      decide U.Nodup :=
-    countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) hU
-  have h₅ : frameCountEq (firstFrame x) (firstFrame w) = decide (U.length = n) := by
-    rw [frameCountEq_decode hU, en]
-  have hlt {Lr : List Bool} {L : List ℕ} (hL : bitDecode Lr = some L) :
-      allF natLtRaw (firstFrame x) Lr = L.all fun a => decide (a < n) := by
-    rw [allF_decode hL]
-    intro a v ha
-    rw [natLtRaw, Option.some.inj ha, en]
-  have h₇ : allF comp1Raw (delimit (firstFrame (afterFrame x)) ++ firstFrame w) (firstFrame w) =
-      U.all fun a => U.all fun b => decide (a = b) || E.contains (a, b) || E.contains (b, a) := by
-    rw [allF_decode hU]
-    intro a v ha
-    rw [comp1Raw_eq hE hU, Option.some.inj ha]
-  have h₁₀ : allF maxRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame w) (firstFrame w) =
-      U.all fun v => X.any (fun a => decide (a = v)) || !transOk E (v :: X) := by
-    rw [allF_decode hU]
-    intro v a hv
-    rw [maxRaw_eq hE hX, Option.some.inj hv]
-  have h₁₁ : anyF natEqRaw (afterFrame (afterFrame x)) (afterFrame w) =
-      X.any fun a => decide (a = c) := by
-    rw [anyF_decode hX]
-    intro y a hy
-    rw [natEqRaw, Option.some.inj hy, ec]
-  have h₁₂ : allF topRaw (delimit (afterFrame (afterFrame x)) ++ firstFrame (afterFrame x))
-      (afterFrame w) = X.all fun v => decide (v = c) || E.contains (c, v) := by
-    rw [allF_decode hX]
-    intro v a hv
-    rw [topRaw_eq _ hE, Option.some.inj hv, ec]
-  rw [checkRaw, check, h₁, h₂, h₃, h₄, h₅, hlt hU, h₇, hlt hX, transRaw_eq hE hX, h₁₀, h₁₁, h₁₂]
-
-private theorem verify_of_decode {x w : List Bool} {i : BanksWinnerInstance} {T : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    verify (x, w) = check i T := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := BanksWinnerInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
 /-- Checking for a pair takes polynomial time given polynomial-time inputs. -/
 theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
     (ha : IsPolyTime a) (hb : IsPolyTime b) : IsPolyTime fun s => arcRaw (e s) (a s) (b s) := by
@@ -621,21 +418,7 @@ theorem polyArcRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
     combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
   exact polyAnyF hEq (polyPack ha hb) he
 
-private theorem polyTransRaw {e l : List Bool → List Bool} (he : IsPolyTime e)
-    (hl : IsPolyTime l) : IsPolyTime fun s => transRaw (e s) (l s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hT3 : IsPolyTime fun s => trans3Raw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or
-      (polyNotB (polyArcRaw (hF.comp hF) ((hF.comp hA).comp hF) ((hF.comp hA).comp hA)))
-      (polyNotB (polyArcRaw (hF.comp hF) ((hF.comp hA).comp hA) hA)))
-      (polyArcRaw (hF.comp hF) ((hF.comp hA).comp hF) hA)
-  have hT2 : IsPolyTime fun s => trans2Raw (firstFrame s) (afterFrame s) :=
-    polyAllF hT3 (polyPack (hF.comp hF) (polyPack ((hF.comp hA).comp hA) hA))
-      ((hF.comp hA).comp hF)
-  have hT1 : IsPolyTime fun s => trans1Raw (firstFrame s) (afterFrame s) :=
-    polyAllF hT2 (polyPack (hF.comp hF) (polyPack (hF.comp hA) hA)) (hF.comp hA)
-  exact polyAllF hT1 (polyPack he hl) hl
+/-! ### Testing that entries are distinct on raw bit strings -/
 
 private theorem polyCountCheck {f : List Bool → List Bool} (hf : IsPolyTime f) :
     IsPolyTime fun s => FrameCount.countCheck false (f s) [true, true] :=
@@ -679,100 +462,34 @@ theorem polyNodupRaw (single : Bool) {f : List Bool → List Bool} (hf : IsPolyT
 `f x` decodes as a list of distinct natural numbers. Distinctness is tested on the numbers,
 not their possibly noncanonical encodings. -/
 public theorem polyNodupNat {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun x => (bitDecode (α := List ℕ) (f x)).any fun l => decide l.Nodup := by
-  have h := combine Bool.and (polyDecodable_list polyDecodable_nat _ hf)
-    (polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (true, false, none))))
-  convert h using 1
-  funext x
-  cases hx : bitDecode (α := List ℕ) (f x) with
-  | none => rfl
-  | some l =>
-    exact (countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) hx).symm
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hNatLt : IsPolyTime fun s => natLtRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
-  have hNatEq : IsPolyTime fun s => natEqRaw (firstFrame s) (afterFrame s) := polyNatEq hA hF
-  have hArcOk : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNatLt (hA.comp hF) (hF.comp hF)) (polyNatLt (hA.comp hA) (hF.comp hF)))
-      (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA))))
-      (polyNotB (polyArcRaw (hF.comp hA) (hA.comp hA) (hA.comp hF)))
-  have hComp2 : IsPolyTime fun s => comp2Raw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or (polyNatEq (hF.comp hA) hA)
-      (polyArcRaw (hF.comp hF) (hF.comp hA) hA)) (polyArcRaw (hF.comp hF) hA (hF.comp hA))
-  have hComp1 : IsPolyTime fun s => comp1Raw (firstFrame s) (afterFrame s) :=
-    polyAllF hComp2 (polyPack (hF.comp hF) hA) (hF.comp hA)
-  have hMax : IsPolyTime fun s => maxRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyAnyF hNatEq hA (hF.comp hA))
-      (polyNotB (polyTransRaw (hF.comp hF) (polyPack hA (hF.comp hA))))
-  have hTop : IsPolyTime fun s => topRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq hA (hF.comp hF)) (polyArcRaw (hF.comp hA) (hF.comp hF) hA)
-  have hN := hX.comp hF
-  have hEr := (hX.comp hA).comp hF
-  have hC := (hX.comp hA).comp hA
-  have hU := hW.comp hF
-  have hXs := hW.comp hA
-  have h₁ := polyCountCheck (hEr.comp (polyFrameMap canonStep canonFinish (false, false, none)))
-  have h₂ := polyAllF hArcOk (polyPack hN hEr) hEr
-  have h₃ : IsPolyTime fun s => natLtRaw (firstFrame (X s)) (afterFrame (afterFrame (X s))) :=
-    polyNatLt hC hN
-  have h₄ := polyCountCheck (hU.comp (polyFrameMap canonStep canonFinish (true, false, none)))
-  have h₅ := polyFrameCountEq hN hU
-  have h₆ := polyAllF hNatLt hN hU
-  have h₇ := polyAllF hComp1 (polyPack hEr hU) hU
-  have h₈ := polyAllF hNatLt hN hXs
-  have h₉ := polyTransRaw hEr hXs
-  have h₁₀ := polyAllF hMax (polyPack hEr hXs) hU
-  have h₁₁ := polyAnyF hNatEq hC hXs
-  have h₁₂ := polyAllF hTop (polyPack hC hEr) hXs
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and h₁ h₂) h₃) h₄) h₅) h₆) h₇) h₈) h₉) h₁₀) h₁₁) h₁₂
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable BanksWinnerInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_list polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+    IsPolyTime fun x => (bitDecode (α := List ℕ) (f x)).any fun l => decide l.Nodup :=
+  polyNodupNatList hf
 
 /-! ### Membership -/
+
+-- The check is polynomial-time on pairs of a decoded instance and a decoded certificate.
+private theorem polyRaw_check :
+    PolyRaw fun z : BanksWinnerInstance × Certificate => check z.1 z.2 := by
+  unfold check arcOk transOk
+  simp only [← List.dedup_eq_self, List.contains_eq_mem]
+  fun_prop
 
 /-- **BANKS WINNER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem banksWinner_mem_NP :
     banksWinnerDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := BanksWinnerInstance) x with
-  | none =>
-    simp [banksWinnerDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [banksWinnerDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, X₀, hX, c₀, hc₀, hcv, htop⟩
-      refine ⟨bitEncode ((List.range i.1, X₀.toList.map Fin.val) : Certificate), ?_, ?_⟩
-      · simpa using length_certificate_le hx hw X₀
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hX hc₀ hcv htop
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some T =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_list cn))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_list dn))
+    (P := fun i => WellFormed i ∧ BanksWinnerFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => check_sound) (Polynomial.C 10 * (Polynomial.X + 1) ^ 2) ?_
+  · unfold banksWinnerDec
+    cases bitDecode (α := BanksWinnerInstance) x <;> simp
+  · rintro i ⟨hw, X₀, hX, c₀, hc₀, hcv, htop⟩
+    exact ⟨_, check_complete hw hX hc₀ hcv htop, by simpa using length_certificate_le hw X₀⟩
 
 end MetaMathlibExt.Complexity.NPComplete.BanksWinner

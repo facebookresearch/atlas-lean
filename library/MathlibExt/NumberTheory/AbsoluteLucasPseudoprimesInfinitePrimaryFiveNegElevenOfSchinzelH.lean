@@ -305,10 +305,9 @@ private lemma lucasDigitSum_three {D : ℤ} {p n : ℕ} (h : Nat.digits p n = [0
   simp [lucasDigitSum, h, List.mapIdx_cons]
 
 private lemma jacobi_eq {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1) {p p' : ℕ} (hp : p.Prime)
-    (hp2 : 2 < p) (hp' : p'.Prime) (hp'2 : 2 < p') (hDp : D.gcd p = 1) (k : ℤ)
+    (hp2 : 2 < p) (hp' : p'.Prime) (hp'2 : 2 < p') (k : ℤ)
     (hk : (p' : ℤ) = p + D * k) : jacobiSym D p' = jacobiSym D p :=
-  jacobiSym_prime_add_mul_eq hp (by omega) hp' (by omega) hD
-    (Int.isCoprime_iff_gcd_eq_one.mpr hDp) hk
+  jacobiSym_prime_add_mul_eq hp (by omega) hp' (by omega) hD hk
 
 private lemma family_mem {x : ℕ} (h1 : (P₁ x).Prime) (h2 : (P₂ x).Prime) (h3 : (P₃ x).Prime) :
     IsPrimaryDCarmichael 5 (num x) ∧
@@ -323,27 +322,27 @@ private lemma family_mem {x : ℕ} (h1 : (P₁ x).Prime) (h2 : (P₂ x).Prime) (
   have hpf := primeFactorsList_three h1 h2 h3 o12.le o23.le
   -- Jacobi symbols at the three primes.
   have a1 : jacobiSym 5 (P₁ x) = 1 := by
-    rw [jacobi_eq (p := 11) (by norm_num) (by norm_num) (by norm_num) h1 b1 (by norm_num)
+    rw [jacobi_eq (p := 11) (by norm_num) (by norm_num) (by norm_num) h1 b1
       (66 * x + 24) (by simp only [P₁]; push_cast; ring)]
     norm_num
   have a2 : jacobiSym 5 (P₂ x) = -1 := by
-    rw [jacobi_eq (p := 3) (by norm_num) (by norm_num) (by norm_num) h2 b2 (by norm_num)
+    rw [jacobi_eq (p := 3) (by norm_num) (by norm_num) (by norm_num) h2 b2
       (66 * x + 26) (by simp only [P₂]; push_cast; ring)]
     norm_num
   have a3 : jacobiSym 5 (P₃ x) = -1 := by
-    rw [jacobi_eq (p := 7) (by norm_num) (by norm_num) (by norm_num) h3 b3 (by norm_num)
+    rw [jacobi_eq (p := 7) (by norm_num) (by norm_num) (by norm_num) h3 b3
       (7260 * x ^ 2 + 5808 * x + 1160) (by simp only [P₃]; push_cast; ring)]
     norm_num
   have c1 : jacobiSym (-11) (P₁ x) = -1 := by
-    rw [jacobi_eq (p := 43) (by norm_num) (by norm_num) (by norm_num) h1 b1 (by norm_num)
+    rw [jacobi_eq (p := 43) (by norm_num) (by norm_num) (by norm_num) h1 b1
       (-(30 * x + 8)) (by simp only [P₁]; push_cast; ring)]
     norm_num
   have c2 : jacobiSym (-11) (P₂ x) = 1 := by
-    rw [jacobi_eq (p := 23) (by norm_num) (by norm_num) (by norm_num) h2 b2 (by norm_num)
+    rw [jacobi_eq (p := 23) (by norm_num) (by norm_num) (by norm_num) h2 b2
       (-(30 * x + 10)) (by simp only [P₂]; push_cast; ring)]
     norm_num
   have c3 : jacobiSym (-11) (P₃ x) = -1 := by
-    rw [jacobi_eq (p := 43) (by norm_num) (by norm_num) (by norm_num) h3 b3 (by norm_num)
+    rw [jacobi_eq (p := 43) (by norm_num) (by norm_num) (by norm_num) h3 b3
       (-(3300 * x ^ 2 + 2640 * x + 524)) (by simp only [P₃]; push_cast; ring)]
     norm_num
   -- Base-`pᵢ` digits of the product.

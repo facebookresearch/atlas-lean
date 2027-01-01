@@ -8,14 +8,25 @@ The number of lineages of the whole-chromosome graph is the [ancestral line coun
 
 - [Marked whole-chromosome (unreduced) finite-locus ARG and the reduction map](marked-whole-chromosome-unreduced-finite-locus-a.md)
 - [The ancestral line count with recombination is positive recurrent](lineage-count-birth-death-chain-rho-0-positive-r.md)
+- [Ancestral material and the empty terminal state of the reduced graph](coalescent-with-recombination-ancestral-material.md)
+- [Time to the most recent common ancestor in Kingman's coalescent](../kingman-s-coalescent-and-watterson-s-estimator/tmrca.md)
+
+## Proof depends on
+
+- [Positive recurrence and mean return times for countable continuous-time Markov chains](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/positive-recurrence-and-invariance-for-countable-ctmcs.md)
+- [Integrability of Kingman's holding times](../kingman-s-coalescent-and-watterson-s-estimator/integrable-t.md)
+- [Integrability of finite sums](../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-finset-sum.md)
+- [Mean time to the most recent common ancestor in Kingman's coalescent](../kingman-s-coalescent-and-watterson-s-estimator/integral-tmrca.md)
+- [Agreement of real and extended expectations for nonnegative integrable random variables](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
+- [Monotonicity of nonnegative expectations under almost-sure order](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md)
+- [Almost-sure finiteness of a nonnegative random variable with finite expectation](../../../Probability/concentration-inequalities/markov-s-inequality/ae-lt-top.md)
 
 ## Expansion
 
 A full proof page must still establish:
 
-- that the reduction map sends the whole-chromosome graph at time $T_{\mathrm{GMRCA}}$ to a reduced graph with every locus resolved, which gives $\tau_{\mathrm{red}} \le T_{\mathrm{GMRCA}}$ pathwise;
-- the bound $\mathbb E\,\tau_{\mathrm{red}} \le \mathbb E_n T_1$ from the line-count chain, for $\rho > 0$ and for $\rho = 0$;
-- for $\rho = 0$, the identity $\tau_{\mathrm{red}} = T_{\mathrm{GMRCA}}$.
+- resolution of every locus under the reduction map at $T_{\mathrm{GMRCA}}$, with $\tau_{\mathrm{red}} \le T_{\mathrm{GMRCA}}$ pathwise and equality when $\rho = 0$;
+- the bound $\mathbb E\,\tau_{\mathrm{red}} \le \mathbb E_n T_1 < \infty$ for every $n \ge 1$ and $\rho \ge 0$, where $T_1$ is the first time the whole-chromosome line count started at $n$ hits $1$.
 
 ## Sources
 

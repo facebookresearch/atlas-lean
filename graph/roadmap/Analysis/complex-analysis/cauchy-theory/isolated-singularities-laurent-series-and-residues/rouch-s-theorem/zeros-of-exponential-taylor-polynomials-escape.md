@@ -20,14 +20,12 @@ where $0!=1$ and $k!=1\cdot2\cdots k$ for $k\ge1$. For every real radius $R\ge0$
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the analytic limit has the indicated Taylor coefficients.
 - [A continuous function attains its minimum on a nonempty compact set](../../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): applied to the modulus of the limit on a circle.
 - [Rouché's theorem on a disc](rouche-closed-ball.md): the comparison underlying Cain’s zero-count argument for uniformly converging functions.
-
-## Expansion
-
-Attach uniform convergence of the exponential Taylor polynomials on bounded sets and nonvanishing of the complex exponential.
+- [The Taylor polynomials of the exponential converge to it uniformly on bounded sets](exponential-taylor-polynomials-converge-uniformly-on-bounded-sets.md)
+- [Modulus of the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|e^z|=e^{\operatorname{Re}z}>0$, so the limit has no zeros.
 
 ## Sources
 
-- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html), online text (copyright 1999, 2001), [chapter 11](https://cain.math.gatech.edu/winter99/ch11.pdf#page=5), §11.2, worked example following the Hurwitz zero-count argument, printed p. 11.5; the argument starts on p. 11.4.
+- George Cain, [*Complex Analysis*](https://cain.math.gatech.edu/winter99/complex.html), online text, the version hosted at cain.math.gatech.edu/winter99 (copyright 1999, 2001; read on 29 December 2026), [chapter 11](https://cain.math.gatech.edu/winter99/ch11.pdf#page=5), §11.2, worked example following the Hurwitz zero-count argument, printed p. 11.5; the argument starts on p. 11.4.
 
 ## Related topics
 

@@ -19,8 +19,10 @@ event and of the maximizer; the played and untouched marginals of the draw law a
 the maximizer of two distinct scores; probability matching with one and two arms; the Bernoulli
 bandit with means `1 / 2` and `2 / 3`, its reward laws, success probabilities and means, against
 the posterior predictive chances `1 / 2` of both arms before any data; the conditional allocation
-of its first round for both arms; and the posterior after a binary one-round history with positive
-evidence.
+of its first round for both arms; the posterior after a binary one-round history with positive
+evidence; and a three-round history of Boolean outcomes, its real rewards, counts, pulls and
+Bernoulli likelihood, with the factorization of the probability of such a history and the finite
+sum of the probabilities of all of them.
 -/
 
 set_option linter.privateModule false
@@ -261,5 +263,46 @@ example :
   congr 1
   funext i
   fin_cases i <;> norm_num [hh, successCount, pullCount]
+
+/-! ### Histories of Boolean outcomes -/
+
+-- A success on arm `1` becomes the reward `1` on arm `1`.
+example : History.ofBool (fun _ : Fin 1 ↦ ((1 : Fin 2), true)) 0 = ((1 : Fin 2), (1 : ℝ)) := by
+  simp [History.ofBool]
+
+-- A three-round history of arm `0`: a success, a failure and a success.
+private abbrev three : Fin 3 → Fin 2 × Bool := ![((0 : Fin 2), true), (0, false), (0, true)]
+
+-- Two rounds with the outcome `(0, true)`.
+example : boolOutcomeCount ((0 : Fin 2), true) three = 2 := by
+  decide
+
+-- The pulls of arm `0`: two successes and one failure.
+example : pullCount (0 : Fin 2) (History.ofBool three) = 3 := by
+  rw [pullCount_ofBool]
+  decide
+
+-- The Bernoulli likelihood at the parameters `1 / 2` and `1 / 3`.
+example : bernoulliHistoryLikelihood ![(1 / 2 : ℝ), 1 / 3] three = 1 / 8 := by
+  have h0 : boolOutcomeCount ((0 : Fin 2), true) three = 2 := by decide
+  have h1 : boolOutcomeCount ((0 : Fin 2), false) three = 1 := by decide
+  have h2 : boolOutcomeCount ((1 : Fin 2), true) three = 0 := by decide
+  have h3 : boolOutcomeCount ((1 : Fin 2), false) three = 0 := by decide
+  simp only [bernoulliHistoryLikelihood, Fin.prod_univ_two, h0, h1, h2, h3]
+  norm_num
+
+-- The probability of a history of Boolean outcomes is a fixed factor times its likelihood, for
+-- every parameter at once.
+example (π : Policy k) (h : Fin t → Fin k × Bool) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ θ : Fin k → ℝ, (∀ i, 0 ≤ θ i ∧ θ i ≤ 1) →
+      (canonicalLaw (bernoulliEnvironment θ) π t).real {History.ofBool h} =
+        C * bernoulliHistoryLikelihood θ h :=
+  exists_canonicalLaw_real_ofBool_eq π h
+
+-- The histories of Boolean outcomes carry the whole probability.
+example (π : Policy k) (θ : Fin k → ℝ) (hθ : ∀ i, 0 ≤ θ i ∧ θ i ≤ 1) :
+    ∑ h : Fin t → Fin k × Bool, (canonicalLaw (bernoulliEnvironment θ) π t).real
+      {History.ofBool h} = 1 := by
+  simpa using (integral_canonicalLaw_bernoulli_eq_sum π θ hθ (t := t) fun _ ↦ (1 : ℝ)).symm
 
 end CSLibExtTest.MachineLearning.Bandit.ThompsonSampling

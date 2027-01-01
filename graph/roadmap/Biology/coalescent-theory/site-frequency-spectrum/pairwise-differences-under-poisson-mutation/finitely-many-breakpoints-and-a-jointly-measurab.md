@@ -14,16 +14,29 @@ The finiteness comes from the occupation estimate $\mathbb{E} \int_0^{T_1} K_s\,
 
 - [Marked whole-chromosome ARG on [0,1) with homogeneous recombination: construction](marked-whole-chromosome-arg-on-0-1-with-homogene.md)
 - [The ancestral line count with recombination is positive recurrent](../../two-locus-coalescent/lineage-count-birth-death-chain-rho-0-positive-r.md)
+- [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Ranked labelled history](../../ranked-labeled-histories-of-coalescent-trees/ranked-history.md)
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Product σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/product-sigma-algebras-and-sections/coordinate-product.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Nonnegative integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
+- [Construction of the marked graph and identification of its line count](marked-whole-chromosome-arg-on-0-1-with-homogene.md)
+- [Recurrence, absorption and the two-line formulas](../../two-locus-coalescent/lineage-count-birth-death-chain-rho-0-positive-r.md)
+- [Mean time at a given lineage count before the grand common ancestor](recombination-level-occupation.md)
+- [Integrability of the total branch length without recombination](../../kingman-s-coalescent-and-watterson-s-estimator/integrable-total-length.md)
 - [Expected marked ring count at a stopping time](../../../../Probability/markov-chains/construction-of-markov-chains/expected-marked-jump-count-at-a-stopping-time.md)
+- [Monotone convergence for nonnegative integrals](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Pointwise limits of measurable functions are measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
+- [Coalescence time is a measurable function of the genealogy](measurable-pair-coal-time.md)
 
 ## Expansion
 
-1. Finiteness of $T_{\mathrm{GMRCA}}$, with finite mean, and the occupation estimate, from [the positive recurrence of the ancestral line count](../../two-locus-coalescent/lineage-count-birth-death-chain-rho-0-positive-r.md) for $\rho > 0$ (and its absorption for $\rho = 0$).
-2. The expected number of events, from the clock-event count identity for a uniformized pure-jump Markov process on a Polish state space. For $n = 2$, give the bound explicitly.
-3. Joint measurability of $(x, \omega) \mapsto T_x$ for $n = 2$, then of $G_x$ in general. $G_x$ is right-continuous in $x$.
+1. **Occupation up to one line.** Establish finite mean for $T_{\mathrm{GMRCA}}$ and separately for the integral of $K_s$. For $n\ge 2$ and $\rho>0$, the missing estimate is summability of the [mean occupation times](recombination-level-occupation.md) weighted by the level $k$, over **all** $k\ge 2$, including $k>n$. Treat the pure-death case $\rho=0$ and the initial state $n=1$ separately.
+2. **Counting recombinations.** Justify the marked ring identity for the stopped, bounded-rate constructions and the passage to the full graph. Count every split, not just a change of local tree. Check the result for $n=2$ against the [two-line expectation](../../two-locus-coalescent/lineage-count-birth-death-chain-rho-0-positive-r.md).
+3. **Local trees.** Give the measurable extraction of a ranked history and its real epoch lengths at a fixed locus from the marked event history. Prove constancy on each half-open cell, including the value at its left endpoint, and right continuity. Specify a version on exceptional histories and prove measurability for the product of the Borel σ-algebra on $[0,1)$ and the event σ-algebra. Include the case of the pair coalescence time $T_x$ for $n=2$.
 
 ## Sources
 

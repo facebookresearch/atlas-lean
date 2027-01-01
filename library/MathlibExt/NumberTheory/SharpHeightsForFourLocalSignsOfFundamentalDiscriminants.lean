@@ -436,181 +436,109 @@ private theorem lowCC165 : ∀ t : Fin 16, low (2640 + t.val) := by unfold low; 
 
 private theorem lowCC166 : ∀ t : Fin 5, low (2656 + t.val) := by unfold low; decide +kernel
 
+/-- If `low` holds on the `m` heights starting at `a` and the `n` heights starting at
+`a + m`, it holds on all `m + n` heights starting at `a`. -/
+private theorem low_append {a m n : ℕ} (left : ∀ i : Fin m, low (a + i.val))
+    (right : ∀ i : Fin n, low (a + m + i.val)) : ∀ i : Fin (m + n), low (a + i.val) := by
+  refine Fin.addCases left ?_
+  intro i
+  change low (a + (m + i.val))
+  rw [← Nat.add_assoc]
+  exact right i
+
 private theorem lowC (n : ℕ) (hn : n ≤ 2660) : low n := by
-  by_cases high : 2656 ≤ n
-  · let t : Fin 5 := ⟨n - 2656, by omega⟩; have e : 2656 + t.val = n := by dsimp [t]; omega
-    exact e ▸ lowCC166 t
-  let b : Fin 166 := ⟨n / 16, by omega⟩; let t : Fin 16 := Fin.ofNat 16 n;
-  have h : ∀ b : Fin 166, low (16 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact lowCC0 t
-    · exact lowCC1 t
-    · exact lowCC2 t
-    · exact lowCC3 t
-    · exact lowCC4 t
-    · exact lowCC5 t
-    · exact lowCC6 t
-    · exact lowCC7 t
-    · exact lowCC8 t
-    · exact lowCC9 t
-    · exact lowCC10 t
-    · exact lowCC11 t
-    · exact lowCC12 t
-    · exact lowCC13 t
-    · exact lowCC14 t
-    · exact lowCC15 t
-    · exact lowCC16 t
-    · exact lowCC17 t
-    · exact lowCC18 t
-    · exact lowCC19 t
-    · exact lowCC20 t
-    · exact lowCC21 t
-    · exact lowCC22 t
-    · exact lowCC23 t
-    · exact lowCC24 t
-    · exact lowCC25 t
-    · exact lowCC26 t
-    · exact lowCC27 t
-    · exact lowCC28 t
-    · exact lowCC29 t
-    · exact lowCC30 t
-    · exact lowCC31 t
-    · exact lowCC32 t
-    · exact lowCC33 t
-    · exact lowCC34 t
-    · exact lowCC35 t
-    · exact lowCC36 t
-    · exact lowCC37 t
-    · exact lowCC38 t
-    · exact lowCC39 t
-    · exact lowCC40 t
-    · exact lowCC41 t
-    · exact lowCC42 t
-    · exact lowCC43 t
-    · exact lowCC44 t
-    · exact lowCC45 t
-    · exact lowCC46 t
-    · exact lowCC47 t
-    · exact lowCC48 t
-    · exact lowCC49 t
-    · exact lowCC50 t
-    · exact lowCC51 t
-    · exact lowCC52 t
-    · exact lowCC53 t
-    · exact lowCC54 t
-    · exact lowCC55 t
-    · exact lowCC56 t
-    · exact lowCC57 t
-    · exact lowCC58 t
-    · exact lowCC59 t
-    · exact lowCC60 t
-    · exact lowCC61 t
-    · exact lowCC62 t
-    · exact lowCC63 t
-    · exact lowCC64 t
-    · exact lowCC65 t
-    · exact lowCC66 t
-    · exact lowCC67 t
-    · exact lowCC68 t
-    · exact lowCC69 t
-    · exact lowCC70 t
-    · exact lowCC71 t
-    · exact lowCC72 t
-    · exact lowCC73 t
-    · exact lowCC74 t
-    · exact lowCC75 t
-    · exact lowCC76 t
-    · exact lowCC77 t
-    · exact lowCC78 t
-    · exact lowCC79 t
-    · exact lowCC80 t
-    · exact lowCC81 t
-    · exact lowCC82 t
-    · exact lowCC83 t
-    · exact lowCC84 t
-    · exact lowCC85 t
-    · exact lowCC86 t
-    · exact lowCC87 t
-    · exact lowCC88 t
-    · exact lowCC89 t
-    · exact lowCC90 t
-    · exact lowCC91 t
-    · exact lowCC92 t
-    · exact lowCC93 t
-    · exact lowCC94 t
-    · exact lowCC95 t
-    · exact lowCC96 t
-    · exact lowCC97 t
-    · exact lowCC98 t
-    · exact lowCC99 t
-    · exact lowCC100 t
-    · exact lowCC101 t
-    · exact lowCC102 t
-    · exact lowCC103 t
-    · exact lowCC104 t
-    · exact lowCC105 t
-    · exact lowCC106 t
-    · exact lowCC107 t
-    · exact lowCC108 t
-    · exact lowCC109 t
-    · exact lowCC110 t
-    · exact lowCC111 t
-    · exact lowCC112 t
-    · exact lowCC113 t
-    · exact lowCC114 t
-    · exact lowCC115 t
-    · exact lowCC116 t
-    · exact lowCC117 t
-    · exact lowCC118 t
-    · exact lowCC119 t
-    · exact lowCC120 t
-    · exact lowCC121 t
-    · exact lowCC122 t
-    · exact lowCC123 t
-    · exact lowCC124 t
-    · exact lowCC125 t
-    · exact lowCC126 t
-    · exact lowCC127 t
-    · exact lowCC128 t
-    · exact lowCC129 t
-    · exact lowCC130 t
-    · exact lowCC131 t
-    · exact lowCC132 t
-    · exact lowCC133 t
-    · exact lowCC134 t
-    · exact lowCC135 t
-    · exact lowCC136 t
-    · exact lowCC137 t
-    · exact lowCC138 t
-    · exact lowCC139 t
-    · exact lowCC140 t
-    · exact lowCC141 t
-    · exact lowCC142 t
-    · exact lowCC143 t
-    · exact lowCC144 t
-    · exact lowCC145 t
-    · exact lowCC146 t
-    · exact lowCC147 t
-    · exact lowCC148 t
-    · exact lowCC149 t
-    · exact lowCC150 t
-    · exact lowCC151 t
-    · exact lowCC152 t
-    · exact lowCC153 t
-    · exact lowCC154 t
-    · exact lowCC155 t
-    · exact lowCC156 t
-    · exact lowCC157 t
-    · exact lowCC158 t
-    · exact lowCC159 t
-    · exact lowCC160 t
-    · exact lowCC161 t
-    · exact lowCC162 t
-    · exact lowCC163 t
-    · exact lowCC164 t
-    · exact lowCC165 t
-  have e : 16 * b.val + t.val = n := by change 16 * (n / 16) + n % 16 = n; omega
-  exact e ▸ h b
+  have blocks : ∀ b : Fin 83, ∀ t : Fin 32, low (32 * b.val + t.val) := by
+    intro b
+    fin_cases b
+    · exact low_append lowCC0 lowCC1
+    · exact low_append lowCC2 lowCC3
+    · exact low_append lowCC4 lowCC5
+    · exact low_append lowCC6 lowCC7
+    · exact low_append lowCC8 lowCC9
+    · exact low_append lowCC10 lowCC11
+    · exact low_append lowCC12 lowCC13
+    · exact low_append lowCC14 lowCC15
+    · exact low_append lowCC16 lowCC17
+    · exact low_append lowCC18 lowCC19
+    · exact low_append lowCC20 lowCC21
+    · exact low_append lowCC22 lowCC23
+    · exact low_append lowCC24 lowCC25
+    · exact low_append lowCC26 lowCC27
+    · exact low_append lowCC28 lowCC29
+    · exact low_append lowCC30 lowCC31
+    · exact low_append lowCC32 lowCC33
+    · exact low_append lowCC34 lowCC35
+    · exact low_append lowCC36 lowCC37
+    · exact low_append lowCC38 lowCC39
+    · exact low_append lowCC40 lowCC41
+    · exact low_append lowCC42 lowCC43
+    · exact low_append lowCC44 lowCC45
+    · exact low_append lowCC46 lowCC47
+    · exact low_append lowCC48 lowCC49
+    · exact low_append lowCC50 lowCC51
+    · exact low_append lowCC52 lowCC53
+    · exact low_append lowCC54 lowCC55
+    · exact low_append lowCC56 lowCC57
+    · exact low_append lowCC58 lowCC59
+    · exact low_append lowCC60 lowCC61
+    · exact low_append lowCC62 lowCC63
+    · exact low_append lowCC64 lowCC65
+    · exact low_append lowCC66 lowCC67
+    · exact low_append lowCC68 lowCC69
+    · exact low_append lowCC70 lowCC71
+    · exact low_append lowCC72 lowCC73
+    · exact low_append lowCC74 lowCC75
+    · exact low_append lowCC76 lowCC77
+    · exact low_append lowCC78 lowCC79
+    · exact low_append lowCC80 lowCC81
+    · exact low_append lowCC82 lowCC83
+    · exact low_append lowCC84 lowCC85
+    · exact low_append lowCC86 lowCC87
+    · exact low_append lowCC88 lowCC89
+    · exact low_append lowCC90 lowCC91
+    · exact low_append lowCC92 lowCC93
+    · exact low_append lowCC94 lowCC95
+    · exact low_append lowCC96 lowCC97
+    · exact low_append lowCC98 lowCC99
+    · exact low_append lowCC100 lowCC101
+    · exact low_append lowCC102 lowCC103
+    · exact low_append lowCC104 lowCC105
+    · exact low_append lowCC106 lowCC107
+    · exact low_append lowCC108 lowCC109
+    · exact low_append lowCC110 lowCC111
+    · exact low_append lowCC112 lowCC113
+    · exact low_append lowCC114 lowCC115
+    · exact low_append lowCC116 lowCC117
+    · exact low_append lowCC118 lowCC119
+    · exact low_append lowCC120 lowCC121
+    · exact low_append lowCC122 lowCC123
+    · exact low_append lowCC124 lowCC125
+    · exact low_append lowCC126 lowCC127
+    · exact low_append lowCC128 lowCC129
+    · exact low_append lowCC130 lowCC131
+    · exact low_append lowCC132 lowCC133
+    · exact low_append lowCC134 lowCC135
+    · exact low_append lowCC136 lowCC137
+    · exact low_append lowCC138 lowCC139
+    · exact low_append lowCC140 lowCC141
+    · exact low_append lowCC142 lowCC143
+    · exact low_append lowCC144 lowCC145
+    · exact low_append lowCC146 lowCC147
+    · exact low_append lowCC148 lowCC149
+    · exact low_append lowCC150 lowCC151
+    · exact low_append lowCC152 lowCC153
+    · exact low_append lowCC154 lowCC155
+    · exact low_append lowCC156 lowCC157
+    · exact low_append lowCC158 lowCC159
+    · exact low_append lowCC160 lowCC161
+    · exact low_append lowCC162 lowCC163
+    · exact low_append lowCC164 lowCC165
+  have full (i : Fin 2656) : low i.val := by
+    have h := blocks ⟨i.val / 32, by omega⟩ (Fin.ofNat 32 i.val)
+    change low (32 * (i.val / 32) + i.val % 32) at h
+    rwa [Nat.div_add_mod] at h
+  exact Fin.addCases (motive := fun i : Fin (2656 + 5) ↦ low i.val) full lowCC166
+    ⟨n, Nat.lt_succ_of_le hn⟩
 
 private theorem witnesses :
     ∀ s : Fin 2,

@@ -156,15 +156,15 @@ private theorem bias_d01_eq_one : maximalBias d01 s0 t1 = 1 := by
     rw [value_eq01]
     simp [indM]
 
-private theorem attain_d01 :
+private theorem attain_d01 (T : Fin 2 → ℝ) :
     ∃ M : Fin 2 → Fin 2 → ℝ, IsLipschitzFair d01 M ∧
-      (s0 ᵥ* Matrix.of M) 0 - (t1 ᵥ* Matrix.of M) 0 = maximalBias d01 s0 t1 :=
-  exists_isLipschitzFair_gap_eq_maximalBias hd01 hs0 ht1
+      (s0 ᵥ* Matrix.of M) 0 - (T ᵥ* Matrix.of M) 0 = maximalBias d01 s0 T :=
+  exists_isLipschitzFair_gap_eq_maximalBias hd01 hs0
 
 private theorem attain_gap_one :
     ∃ M : Fin 2 → Fin 2 → ℝ, IsLipschitzFair d01 M ∧
       (s0 ᵥ* Matrix.of M) 0 - (t1 ᵥ* Matrix.of M) 0 = 1 := by
-  obtain ⟨M, hM, hgap⟩ := attain_d01
+  obtain ⟨M, hM, hgap⟩ := attain_d01 t1
   exact ⟨M, hM, by rw [hgap, bias_d01_eq_one]⟩
 
 end FlowCertProbe

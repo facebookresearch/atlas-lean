@@ -43,7 +43,7 @@ open scoped goldenRatio
 
 namespace MetaMathlibExt
 
-open BasePhiRepresentations (pow_add_prev bergman_value_lt value_pow_le_of_mem)
+open BasePhiRepresentations (pow_add_prev bergman_value_lt value_pow_le_of_mem value_insert)
 open BasePhiLucasPowers (pair_value lucas_even_gt lucas_odd_lt lucas_odd_add_one_gt
   lucas_even_sub_one_lt)
 
@@ -159,10 +159,6 @@ private theorem bergman_insert {U : Finset ℤ} {x : ℤ} (hU : IsBergmanExpansi
 private theorem bergman_erase {U : Finset ℤ} (hU : IsBergmanExpansion U) (x : ℤ) :
     IsBergmanExpansion (U.erase x) :=
   fun i hi hj => hU i (Finset.mem_of_mem_erase hi) (Finset.mem_of_mem_erase hj)
-
-private theorem value_insert {U : Finset ℤ} {x : ℤ} (hx : x ∉ U) :
-    basePhiValue (insert x U) = φ ^ x + basePhiValue U :=
-  Finset.sum_insert hx
 
 private theorem value_erase {U : Finset ℤ} {x : ℤ} (hx : x ∈ U) :
     basePhiValue U = φ ^ x + basePhiValue (U.erase x) :=

@@ -23,7 +23,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.ACUnificationDefs
 
 @[expose] public section
@@ -45,7 +44,7 @@ associativity and commutativity of the AC function symbols (Kapur and Narendran,
 Section 1)?
 
 The symbols, the terms, their token-list encoding and `=_AC` (`ACEquiv`) are those of
-`ACMatchingWanted`; here both terms may contain variables. A substitution maps each variable of
+`ACMatchingDefs`; here both terms may contain variables. A substitution maps each variable of
 `V` to a term over the countably many variables `ℕ` (`Term.subst`), so the range of `σ` may
 contain variables.
 
@@ -53,23 +52,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+from SAT is proved in `CSLibExt.Complexity.NPComplete.ACUnificationHardness`.
 -/
 
 /-- **AC-UNIFICATION belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted acUnification_mem_NP :
     acUnificationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to AC-UNIFICATION.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Kapur and Narendran (1992); Benanav, Kapur and Narendran
-(1987). -/
-public theorem_wanted satDec_polyManyOneRed_acUnification :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec acUnificationDec
 
 end MetaMathlibExt.Complexity.NPComplete.ACUnification

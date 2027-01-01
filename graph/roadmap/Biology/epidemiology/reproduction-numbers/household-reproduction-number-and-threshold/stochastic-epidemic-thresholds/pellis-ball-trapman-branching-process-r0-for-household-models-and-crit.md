@@ -4,16 +4,18 @@ Pellis, Ball and Trapman (2012) define reproduction numbers through the branchin
 
 This scaling needs the random-mixing hypothesis. In households models naive branching process approximations do not work (Section 2.3), so the scaling above does not apply to their basic reproduction number $R_0$, [the dominant eigenvalue of the household matrix](../tendsto-expected-cases-rpow.md). For households models, vaccinating a uniformly random fraction $1 - 1/R_0$ of the population with a perfect vaccine is in general insufficient to prevent large epidemics (Ball, Pellis and Trapman 2016).
 
+## Depends on
+
+- [Mean matrix of a multitype Galton–Watson process](../../../../../Probability/branching-processes/galton-watson-process/mean-matrix.md)
+- [Extinction probabilities of a multitype Galton–Watson process](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-2.md)
+- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [The household `R₀` is the dominant eigenvalue](../tendsto-expected-cases-rpow.md), for $R_0$ in households models
+
 ## Proof depends on
 
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
-
-## Expansion
-
-1. Scaling of the mean offspring matrix by $1 - p$ under uniform vaccination with equal vaccine response, primitivity of $(1 - p)M$ for $p < 1$, and its Perron root $(1 - p)\rho_M$ as the strictly dominant eigenvalue.
-2. The extinction criterion for a primitive, nonsingular multitype branching process at and below criticality.
-3. The critical fraction $1 - 1/\rho_M$; vaccination of selected types calls for the type reproduction number instead.
-4. For households models, the insufficiency in general of uniform vaccination of a fraction $1 - 1/R_0$ (Ball, Pellis and Trapman 2016), as a separate statement.
+- [Extinction criterion for primitive multitype Galton–Watson processes](../../../../../Probability/branching-processes/primitive-multitype-extinction.md)
+- [Inequalities among household reproduction numbers](../../ordering-of-reproduction-numbers-in-household-epidemic-models/inequalities-among-household-reproduction-numbers.md), for the insufficiency of the coverage $1 - 1/R_0$ in households models
 
 ## Sources
 

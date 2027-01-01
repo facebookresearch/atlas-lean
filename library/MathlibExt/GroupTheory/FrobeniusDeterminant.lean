@@ -56,14 +56,12 @@ import Mathlib.Data.Matrix.Basis
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.MvPolynomial
-import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.RepresentationTheory.Maschke
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-import MathlibExt.GroupTheory.ClassFunction
+import MathlibExt.GroupTheory.ClassSumBasis
+import MathlibExt.LinearAlgebra.Matrix.HomogeneousDeterminant
+import MathlibExt.LinearAlgebra.Matrix.SparseGenericDeterminant
 
 /-!
 # Frobenius determinant theorem (Dedekind's group determinant)
@@ -91,8 +89,8 @@ component of `φ g`. Let `Q_i = ∑_g x_g ρ_i(g)`, a `d i × d i` matrix of lin
 * The coefficients of the linear forms `(Q_i)_{ab}`, for all `i, a, b`, are the coordinates of
   the linear isomorphism `φ`, so substituting them for independent variables `y_{iab}` is an
   algebra automorphism of the polynomial ring. It maps the generic determinant `det (y_{iab})_{ab}`
-  to `p_i`, and the generic determinant is irreducible (by induction on its size, expanding along
-  the first row), so each `p_i` is irreducible. Each `p_i` is homogeneous of degree `d i`.
+  to `p_i`, and the generic determinant is irreducible, so each `p_i` is irreducible. Each `p_i` is
+  homogeneous of degree `d i`.
 * Evaluating at the coordinates of `φ⁻¹ c`, where `c` has the zero block at `j` and identity
   blocks elsewhere, gives `p_j ↦ 0` and `p_i ↦ 1` for `i ≠ j`, so `p_i` and `p_j` are not
   associated.
@@ -127,100 +125,6 @@ whose entry at $(g, h)$ is the variable $x_{gh}$; it is a polynomial in these va
 noncomputable def groupDeterminant (G : Type*) [Group G] [Fintype G] [DecidableEq G] :
     MvPolynomial G ℂ :=
   (groupMatrix G).det
-
-/-! ### Irreducibility of the generic determinant -/
-
-/-- Renaming the variables along an injective map preserves irreducibility. -/
-private theorem irreducible_rename {σ τ K : Type*} [Field K] {e : σ → τ}
-    (he : Function.Injective e) {p : MvPolynomial σ K} (hp : Irreducible p) :
-    Irreducible (rename e p) := by
-  classical
-  have h1 : rename e p =
-      rename ((↑) : Set.range e → τ) (renameEquiv K (Equiv.ofInjective e he) p) := by
-    rw [renameEquiv_apply, rename_rename]
-    rfl
-  rw [h1]
-  refine ((MvPolynomial.prime_rename_iff (Set.range e)).2 ?_).irreducible
-  exact (MulEquiv.prime_iff (renameEquiv K (Equiv.ofInjective e he))).2 hp.prime
-
-/-- A variable is irreducible. -/
-private theorem irreducible_X_of_field {σ K : Type*} [Field K] (i : σ) :
-    Irreducible (X i : MvPolynomial σ K) := by
-  simpa using irreducible_mul_X_add (1 : MvPolynomial σ K) 0 i one_ne_zero (by simp) (by simp)
-    isRelPrime_one_left
-
-/-- A minor of the generic matrix omitting the first row is a renamed generic determinant. -/
-private theorem det_submatrix_succ_mvPolynomialX (K : Type*) [Field K] (m : ℕ)
-    (c : Fin (m + 1) → Fin (m + 2)) :
-    ((mvPolynomialX (Fin (m + 2)) (Fin (m + 2)) K).submatrix Fin.succ c).det =
-      rename (Prod.map Fin.succ c) (mvPolynomialX (Fin (m + 1)) (Fin (m + 1)) K).det := by
-  rw [← AlgHom.coe_toRingHom, RingHom.map_det]
-  congr 1
-  ext a b
-  simp [mvPolynomialX_apply]
-
-/-- The generic determinant of size `m + 1` is irreducible. -/
-private theorem irreducible_det_mvPolynomialX_succ (K : Type*) [Field K] (m : ℕ) :
-    Irreducible (mvPolynomialX (Fin (m + 1)) (Fin (m + 1)) K).det := by
-  induction m with
-  | zero =>
-    rw [det_fin_one, mvPolynomialX_apply]
-    exact irreducible_X_of_field _
-  | succ m ih =>
-    classical
-    set N := mvPolynomialX (Fin (m + 2)) (Fin (m + 2)) K with hN
-    set D := (mvPolynomialX (Fin (m + 1)) (Fin (m + 1)) K).det with hD
-    have hminor := det_submatrix_succ_mvPolynomialX K m
-    -- expand along the first row: `det N = f * X (0, 0) + g`
-    set f := rename (Prod.map Fin.succ Fin.succ) D with hf
-    set g := ∑ j : Fin (m + 1), (-1) ^ ((j.succ : Fin (m + 2)) : ℕ) * X (0, j.succ) *
-      rename (Prod.map Fin.succ (j.succ.succAbove)) D with hg
-    have hdet : N.det = f * X (0, 0) + g := by
-      rw [det_succ_row_zero, Fin.sum_univ_succ]
-      simp only [Fin.val_zero, pow_zero, one_mul, Fin.succAbove_zero, hminor, hN,
-        mvPolynomialX_apply]
-      rw [mul_comm]
-    have hf_irr : Irreducible f := irreducible_rename
-      (Prod.map_injective.2 ⟨Fin.succ_injective _, Fin.succ_injective _⟩) ih
-    rw [hdet]
-    refine irreducible_mul_X_add f g (0, 0) hf_irr.ne_zero ?_ ?_ ?_
-    · intro hmem
-      obtain ⟨v, -, hv⟩ := Finset.mem_image.1 (vars_rename _ _ hmem)
-      exact Fin.succ_ne_zero _ (congrArg Prod.fst hv)
-    · intro hmem
-      obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 (vars_sum_subset _ _ hmem)
-      rcases Finset.mem_union.1 (vars_mul _ _ hj) with h | h
-      · rcases Finset.mem_union.1 (vars_mul _ _ h) with h' | h'
-        · have := vars_pow (-1 : MvPolynomial (Fin (m + 2) × Fin (m + 2)) K) _ h'
-          simp at this
-        · rw [vars_X, Finset.mem_singleton] at h'
-          exact Fin.succ_ne_zero _ (congrArg Prod.snd h').symm
-      · obtain ⟨v, -, hv⟩ := Finset.mem_image.1 (vars_rename _ _ h)
-        exact Fin.succ_ne_zero _ (congrArg Prod.fst hv)
-    · -- `f` does not divide `det N`: evaluate at the permutation matrix of `swap 0 1`
-      refine hf_irr.isRelPrime_iff_not_dvd.2 fun hfg => ?_
-      have hdvd : f ∣ N.det := hdet ▸ dvd_add (dvd_mul_right f _) hfg
-      let s : Fin (m + 2) × Fin (m + 2) → K := fun v => (Equiv.swap 0 1).permMatrix K v.1 v.2
-      have h1 : eval s N.det = -1 := by
-        rw [hN, eval_det_mvPolynomialX]
-        have : (Matrix.of fun i j : Fin (m + 2) => s (i, j)) =
-            (Equiv.swap 0 1).permMatrix K := by
-          ext i j; rfl
-        rw [this, det_permutation, Equiv.Perm.sign_swap (by simp)]
-        simp
-      have h2 : eval s f = 0 := by
-        rw [hf, hD, ← hminor, RingHom.map_det]
-        refine det_eq_zero_of_row_eq_zero 0 fun j => ?_
-        simp [s, mvPolynomialX_apply, PEquiv.toMatrix_apply, (Fin.succ_ne_zero j).symm]
-      have := map_dvd (eval s) hdvd
-      rw [h1, h2, zero_dvd_iff] at this
-      simp at this
-
-/-- The generic determinant of positive size is irreducible. -/
-private theorem irreducible_det_mvPolynomialX (K : Type*) [Field K] {m : ℕ} (hm : m ≠ 0) :
-    Irreducible (mvPolynomialX (Fin m) (Fin m) K).det := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
-  exact irreducible_det_mvPolynomialX_succ K k
 
 /-! ### Linear changes of variables -/
 
@@ -296,21 +200,7 @@ private theorem mul_matrix_symm (T : (α → K) ≃ₗ[K] (β → K)) {R : Type*
 
 end ChangeOfVariables
 
-/-! ### Determinants of homogeneous and of block diagonal matrices -/
-
-/-- A determinant of linear forms is homogeneous of degree the size of the matrix. -/
-private theorem isHomogeneous_det {ι σ K : Type*} [Fintype ι] [DecidableEq ι] [CommRing K]
-    (M : Matrix ι ι (MvPolynomial σ K)) (hM : ∀ a b, (M a b).IsHomogeneous 1) :
-    M.det.IsHomogeneous (Fintype.card ι) := by
-  rw [det_apply]
-  refine IsHomogeneous.sum _ _ _ fun τ _ => ?_
-  have h := IsHomogeneous.prod Finset.univ (fun i => M (τ i) i) (fun _ => 1)
-    fun i _ => hM (τ i) i
-  simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at h
-  have h' := (isHomogeneous_C σ ((Equiv.Perm.sign τ : ℤ) : K)).mul h
-  rw [zero_add, map_intCast] at h'
-  rw [Units.smul_def, zsmul_eq_mul]
-  exact h'
+/-! ### Determinants of block diagonal matrices -/
 
 /-- The determinant of a block diagonal matrix with nonempty blocks of possibly different
 sizes. -/
@@ -333,42 +223,6 @@ private theorem det_blockDiagonal'_of_nonempty {o R : Type*} [CommRing R] [Finty
     blockDiagonal'_apply_eq]
 
 /-! ### Centres -/
-
-/-- The centre of the complex group algebra has dimension the number of conjugacy classes. -/
-private theorem finrank_center_monoidAlgebra (G : Type*) [Group G] [Finite G] :
-    Module.finrank ℂ (Subalgebra.center ℂ (MonoidAlgebra ℂ G)) = Nat.card (ConjClasses G) := by
-  classical
-  have := Fintype.ofFinite G
-  let E : (G → ℂ) ≃ₗ[ℂ] MonoidAlgebra ℂ G :=
-    (Finsupp.linearEquivFunOnFinite ℂ ℂ G).symm ≪≫ₗ (MonoidAlgebra.coeffLinearEquiv ℂ).symm
-  have hE : ∀ z : MonoidAlgebra ℂ G, ∀ g, E.symm z g = z.coeff g := fun z g => rfl
-  have hsub : Subalgebra.toSubmodule (Subalgebra.center ℂ (MonoidAlgebra ℂ G)) =
-      (MathlibExt.GroupTheory.ClassFunctionWanted.classFunctions G ℂ).map
-        (E : (G → ℂ) →ₗ[ℂ] MonoidAlgebra ℂ G) := by
-    ext z
-    rw [Submodule.mem_map_equiv, Subalgebra.mem_toSubmodule, Subalgebra.mem_center_iff]
-    change _ ↔ ∀ g h : G, E.symm z (h * g * h⁻¹) = E.symm z g
-    simp only [hE]
-    constructor
-    · intro hz g h
-      have := congrArg (fun w => MonoidAlgebra.coeff w (h * g)) (hz (MonoidAlgebra.single h 1))
-      simpa using this.symm
-    · intro hz b
-      induction b using MonoidAlgebra.induction_linear with
-      | zero => simp
-      | add x y hx hy => rw [add_mul, mul_add, hx, hy]
-      | single h r =>
-        ext x
-        rw [MonoidAlgebra.coeff_single_mul_apply, MonoidAlgebra.coeff_mul_single_apply]
-        have := hz (h⁻¹ * x) h
-        rw [show h * (h⁻¹ * x) * h⁻¹ = x * h⁻¹ by group] at this
-        rw [← this, mul_comm]
-  calc Module.finrank ℂ (Subalgebra.center ℂ (MonoidAlgebra ℂ G))
-      = Module.finrank ℂ
-          (Subalgebra.toSubmodule (Subalgebra.center ℂ (MonoidAlgebra ℂ G))) := rfl
-    _ = _ := by rw [hsub, LinearEquiv.finrank_map_eq]
-    _ = Nat.card (ConjClasses G) :=
-      MathlibExt.GroupTheory.ClassFunctionWanted.finrank_classFunctions_eq_card_conjClasses G ℂ
 
 /-- The centre of a product of `n` nonzero complex matrix algebras has dimension `n`. -/
 private theorem finrank_center_pi_matrix {n : ℕ} (d : Fin n → ℕ) [∀ i, NeZero (d i)] :
@@ -464,27 +318,25 @@ private theorem linSubstEquiv_wedderburnCoord_X [DecidableEq G]
   simp [linSubstEquiv_apply, linSubst_X, wedderburnCoord_apply, toGroupAlgebra_single,
     blockMatrix]
 
-private theorem det_blockMatrix_eq [DecidableEq G] (i : Fin n) :
-    (blockMatrix φ i).det = linSubstEquiv (wedderburnCoord φ)
-      (rename (fun ab : Fin (d i) × Fin (d i) => (⟨i, ab⟩ : Σ i, Fin (d i) × Fin (d i)))
-        (mvPolynomialX (Fin (d i)) (Fin (d i)) ℂ).det) := by
-  rw [AlgHom.map_det, AlgEquiv.map_det]
-  congr 1
-  ext a b
-  simp [mvPolynomialX_apply, linSubstEquiv_wedderburnCoord_X]
-
 private theorem irreducible_det_blockMatrix [∀ i, NeZero (d i)] (i : Fin n) :
     Irreducible (blockMatrix φ i).det := by
   classical
-  rw [det_blockMatrix_eq, MulEquiv.irreducible_iff]
-  refine irreducible_rename (fun x y h => ?_) (irreducible_det_mvPolynomialX ℂ (NeZero.ne (d i)))
-  simpa using h
+  let A : Matrix (Fin (d i)) (Fin (d i)) (MvPolynomial (Σ i, Fin (d i) × Fin (d i)) ℂ) :=
+    Matrix.of fun a b => X ⟨i, a, b⟩
+  have hA : (blockMatrix φ i).det = linSubstEquiv (wedderburnCoord φ) A.det := by
+    rw [AlgEquiv.map_det]
+    congr 1
+    ext a b
+    simp [A, linSubstEquiv_wedderburnCoord_X]
+  rw [hA, MulEquiv.irreducible_iff]
+  exact MetaMathlibExt.Matrix.irreducible_det_of_generic_support
+    (.sigmaMk (β := fun i => Fin (d i) × Fin (d i)) i)
+    (fun _ _ => .inr rfl) (fun _ => X_ne_zero _) (.of_forall_ne_zero fun _ _ _ => X_ne_zero _)
 
 private theorem isHomogeneous_det_blockMatrix (i : Fin n) :
     (blockMatrix φ i).det.IsHomogeneous (d i) := by
-  have := isHomogeneous_det (blockMatrix φ i) fun a b =>
+  simpa using isHomogeneous_det_of_row (blockMatrix φ i) (fun _ => 1) fun a b =>
     IsHomogeneous.sum _ _ _ fun g _ => isHomogeneous_C_mul_X _ _
-  simpa using this
 
 private theorem not_associated_det_blockMatrix [∀ i, NeZero (d i)] {i j : Fin n} (hij : i ≠ j) :
     ¬ Associated (blockMatrix φ i).det (blockMatrix φ j).det := by
@@ -569,7 +421,7 @@ include φ in
 omit [Fintype G] in
 private theorem card_conjClasses_eq [Finite G] [∀ i, NeZero (d i)] :
     Nat.card (ConjClasses G) = n := by
-  rw [← finrank_center_monoidAlgebra G, ← finrank_center_pi_matrix d,
+  rw [← MonoidAlgebra.finrank_center_eq_card_conjClasses ℂ G, ← finrank_center_pi_matrix d,
     ← Subalgebra.map_center_eq φ]
   exact (φ.subalgebraMap _).toLinearEquiv.finrank_eq
 

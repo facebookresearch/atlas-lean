@@ -132,11 +132,6 @@ theorem walk_nil (G : S → S × S) (t : S) : walk G [] t = t := rfl
 theorem walk_cons (G : S → S × S) (b : Bool) (bs : List Bool) (t : S) :
     walk G (b :: bs) t = walk G bs (cond b (G t).2 (G t).1) := rfl
 
-theorem walk_drop_ofFn {ℓ : ℕ} (G : S → S × S) (x : Fin ℓ → Bool) {i : ℕ} (hi : i < ℓ) (t : S) :
-    walk G ((List.ofFn x).drop i) t =
-      walk G ((List.ofFn x).drop (i + 1)) (cond (x ⟨i, hi⟩) (G t).2 (G t).1) := by
-  rw [List.drop_eq_getElem_cons (by simpa using hi), walk_cons, List.getElem_ofFn]
-
 end Tree
 
 /-! ### The hybrid distinguisher -/
@@ -199,12 +194,6 @@ private noncomputable def eagerHyb (G : S → S × S) (A : R → OracleComp (Fin
   (U R).bind fun r => (U ((Fin i → Bool) → S)).map fun W =>
     (A r).run fun x => walk G ((List.ofFn x).drop i) (W fun k => x (Fin.castLE hi k))
 
-private theorem eagerHyb_congr (G : S → S × S) (A : R → OracleComp (Fin ℓ → Bool) S Bool)
-    {i i' : ℕ} (hi : i ≤ ℓ) (hi' : i' ≤ ℓ) (h : i = i') :
-    eagerHyb G A i hi = eagerHyb G A i' hi' := by
-  subst h
-  rfl
-
 private theorem eagerHyb_zero (G : S → S × S) (A : R → OracleComp (Fin ℓ → Bool) S Bool) :
     eagerHyb G A 0 (Nat.zero_le ℓ) = PRF.prfReal (ggm G) A := by
   rw [PRF.prfReal, map_prod_comm, eagerHyb]
@@ -265,7 +254,7 @@ private theorem lazyHyb_zero (G : S → S × S) (Q : ℕ) (A : R → OracleComp 
   rw [run_reindex, levelComp, run_reindex]
   congr 1
   funext x
-  rw [walk_drop_ofFn G x i.2]
+  rw [List.drop_eq_getElem_cons (i := (i : ℕ)) (by simp), walk_cons, List.getElem_ofFn]
   rfl
 
 /-- The pairs of labels of the children of the nodes at level `i`, as one function, are the labels
@@ -408,63 +397,28 @@ the assumption $Q \ge 1$ only makes the coin set of $B$ nonempty. -/
 theorem prfAdvantage_ggm [NeZero ℓ] (G : S → S × S) (Q : ℕ) [NeZero Q]
     (A : R → OracleComp (Fin ℓ → Bool) S Bool) (hA : ∀ r, FreeM.IsQueryBounded Q (A r)) :
     PRF.prfAdvantage (ggm G) A = ℓ * Q * PRG.prgAdvantage G (ggmReduction G Q A) := by
-  let e : Fin ℓ × Fin Q ≃ Fin (ℓ * Q) := finProdFinEquiv
-  let H : ℕ → PMF Bool := fun k =>
-    if h : k < ℓ * Q then (fun ij : Fin ℓ × Fin Q => lazyHyb G Q A ij.1 ij.2) (e.symm ⟨k, h⟩)
-    else eagerHyb G A ℓ le_rfl
-  have hval : ∀ ij : Fin ℓ × Fin Q, ((e ij : Fin (ℓ * Q)) : ℕ) = ij.2 + Q * ij.1 := fun _ => rfl
-  have hH : ∀ ij : Fin ℓ × Fin Q, H (e ij) = lazyHyb G Q A ij.1 ij.2 := by
-    intro ij
-    simp only [H, (e ij).2, ↓reduceDIte, Fin.eta, Equiv.symm_apply_apply]
-  have hH1 : ∀ ij : Fin ℓ × Fin Q, H (e ij + 1) = lazyHyb G Q A ij.1 ((ij.2 : ℕ) + 1) := by
-    rintro ⟨i, j⟩
-    by_cases hj : (j : ℕ) + 1 < Q
-    · have h := hH (i, ⟨j + 1, hj⟩)
-      rw [hval] at h ⊢
-      rw [show (j : ℕ) + Q * i + 1 = j + 1 + Q * i by omega]
-      exact h
-    · have hjQ : (j : ℕ) + 1 = Q := by omega
-      rw [hjQ, lazyHyb_Q G Q A hA i, hval]
-      by_cases hi : (i : ℕ) + 1 < ℓ
-      · have h := hH (⟨i + 1, hi⟩, ⟨0, NeZero.pos Q⟩)
-        rw [hval] at h
-        rw [show (j : ℕ) + Q * i + 1 = 0 + Q * (i + 1) by rw [Nat.mul_succ]; omega, h,
-          lazyHyb_zero G Q A hA]
-      · have hiℓ : (i : ℕ) + 1 = ℓ := by omega
-        have hk : ¬ (j : ℕ) + Q * i + 1 < ℓ * Q := by
-          rw [show (j : ℕ) + Q * i + 1 = Q * (i + 1) by rw [Nat.mul_succ]; omega, hiℓ,
-            Nat.mul_comm]
-          exact lt_irrefl _
-        simp only [H, hk, ↓reduceDIte]
-        exact eagerHyb_congr G A _ _ hiℓ.symm
-  have hbind : ∀ f : ℕ → PMF Bool,
-      ((U (Fin ℓ × Fin Q)).bind fun ij => f (e ij)) = (U (Fin (ℓ * Q))).bind fun k => f k := by
-    intro f
-    rw [← Cslib.Probability.PMF.uniformOfFintype_map_equiv e, PMF.bind_map]
-    rfl
-  have hreal : PRG.prgReal G (ggmReduction G Q A) = (U (Fin (ℓ * Q))).bind fun k => H k := by
-    rw [prgReal_ggmReduction, ← hbind H]
-    simp only [hH]
-  have hrand : PRG.prgRand (ggmReduction G Q A) =
-      (U (Fin (ℓ * Q))).bind fun k => H (k + 1) := by
-    rw [prgRand_ggmReduction, ← hbind fun k => H (k + 1)]
-    simp only [hH1]
-  have h0 : H 0 = PRF.prfReal (ggm G) A := by
-    have hpos : 0 < ℓ * Q := Nat.mul_pos (NeZero.pos ℓ) (NeZero.pos Q)
-    have h := hH (⟨0, NeZero.pos ℓ⟩, ⟨0, NeZero.pos Q⟩)
-    rw [hval] at h
-    rw [show (0 : ℕ) = 0 + Q * 0 by simp, h, lazyHyb_zero G Q A hA,
-      eagerHyb_congr G A _ (Nat.zero_le ℓ) rfl, eagerHyb_zero]
-  have hn : H (ℓ * Q) = PRF.prfRand A := by
-    simp only [H, lt_irrefl, ↓reduceDIte]
-    exact eagerHyb_ell G A
-  have hadv := advantage_hybrid_uniform H (n := ℓ * Q)
-  rw [← hreal, ← hrand, h0, hn] at hadv
+  -- Average the games over levels before telescoping over query indices.
+  let H (j : ℕ) := (U (Fin ℓ)).bind fun i => lazyHyb G Q A i j
+  have hmix (k : Fin Q → ℕ) :
+      ((U (Fin ℓ × Fin Q)).bind fun ij => lazyHyb G Q A ij.1 (k ij.2)) =
+        (U (Fin Q)).bind fun j => H (k j) := by
+    rw [← uniformOfFintype_bind_bind (fun i j => lazyHyb G Q A i (k j))]
+    exact PMF.bind_comm _ _ _
+  -- The endpoints of each query sequence are consecutive eager levels.
+  let E (i : ℕ) := if hi : i ≤ ℓ then eagerHyb G A i hi else eagerHyb G A ℓ le_rfl
+  have hE (i : ℕ) (hi : i ≤ ℓ) : E i = eagerHyb G A i hi := dite_eq_left hi
+  have hzero (i : Fin ℓ) : lazyHyb G Q A i 0 = E i := by
+    rw [lazyHyb_zero G Q A hA, hE _ i.2.le]
+  have hend (i : Fin ℓ) : lazyHyb G Q A i Q = E (i + 1) := by
+    rw [lazyHyb_Q G Q A hA, hE _ i.2]
+  change advantage _ _ = _
+  rw [PRG.prgAdvantage, prgReal_ggmReduction, prgRand_ggmReduction,
+    hmix (fun j => j), hmix (fun j => (j : ℕ) + 1), advantage_hybrid_uniform H]
+  simp only [H, hzero, hend]
+  rw [advantage_hybrid_uniform E, hE 0 (Nat.zero_le ℓ), hE ℓ le_rfl, eagerHyb_zero, eagerHyb_ell]
   have hℓ : (ℓ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne ℓ)
   have hQ : (Q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne Q)
-  change advantage _ _ = _
-  rw [PRG.prgAdvantage, hadv, Nat.cast_mul]
-  field_simp
+  rw [mul_assoc, mul_div_cancel₀ _ hQ, mul_div_cancel₀ _ hℓ]
 
 end Reduction
 

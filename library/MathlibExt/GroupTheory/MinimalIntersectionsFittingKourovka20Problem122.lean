@@ -244,8 +244,7 @@ Notebook, preprint, version 4, 19 September 2026, Kinyon-Urban, Section 3.38 (Pr
 20.122(a)-(c)): G = E ⋊ Q soluble of order 512 · 72 = 36864, A = Z × H of order 16 and B = C the
 stabilizer of order 2048 are nilpotent, min_G(A, B, B) = Min_G(A, B, B) = A and F(G) = E does not
 contain A; the Kourovka Notebook (21st issue) marks 20.122 solved, "No, it is not always true in all
-three cases" (AI solution confirmed by V. I. Zenkov),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+three cases" (AI solution confirmed by V. I. Zenkov).
 -/
 theorem inclusionMinimalIntersectionsInFitting_refuted :
     ¬ inclusionMinimalIntersectionsInFitting := by

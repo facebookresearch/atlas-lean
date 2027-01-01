@@ -25,7 +25,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [rank-two free group factor case](primeness-of-existential-extensions-of-the-rank-two-free-group-factor.md) records the positive answer for $N=L(\mathbb{F}_2)$ cited in the note to Problem 10. The general question is whether every separable II$_1$ factor $M$ admitting an existential embedding $N\hookrightarrow M$ from a nonamenable biexact II$_1$ factor $N$ is prime. A proof in that generality or a counterexample remains to be supplied.
 
 ## Sources
 

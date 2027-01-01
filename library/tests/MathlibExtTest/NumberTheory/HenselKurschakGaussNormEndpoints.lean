@@ -13,7 +13,7 @@ import MathlibExt.NumberTheory.HenselKurschakGaussNormEndpoints
 open MetaMathlibExt Polynomial
 
 example {K : Type*} [NormedField K] [CompleteSpace K] [IsUltrametricDist K] (f : K[X])
-    (hm : f.Monic) (hf : Irreducible f) (h : f.coeff 0 ≠ 0) :
+    (hm : f.Monic) (hf : Irreducible f) :
     f.gaussNorm (NormedField.toAbsoluteValue K) 1 = max ‖f.coeff 0‖ 1 := by
   simpa only [hm.leadingCoeff, norm_one] using
-    hensel_kurschak_gauss_norm_endpoints f hf h (leadingCoeff_ne_zero.mpr hf.ne_zero)
+    hensel_kurschak_gauss_norm_endpoints f hf (leadingCoeff_ne_zero.mpr hf.ne_zero)

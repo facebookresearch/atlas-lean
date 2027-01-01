@@ -17,13 +17,15 @@ When such a polynomial $y$ exists, the rational certificate $R(k) = b(k - 1)\, y
 
 ## Depends on
 
-- [Hypergeometric term and term similarity](hypergeometric-term.md)
+- [Hypergeometric term](univariate-hypergeometric-term.md)
+- [Similarity of hypergeometric terms](hypergeometric-term-similarity.md)
 - [Gosper–Petkovšek normal form of a rational function](gosper-petkovsek-normal-form.md)
 - [Gosper's key polynomial equation and degree bound](gosper-key-equation-and-degree-bound.md)
 
 ## Proof depends on
 
-- [Hypergeometric term and term similarity](hypergeometric-term.md)
+- [Hypergeometric term](univariate-hypergeometric-term.md)
+- [Similarity of hypergeometric terms](hypergeometric-term-similarity.md)
 - [Gosper–Petkovšek normal form of a rational function](gosper-petkovsek-normal-form.md)
 - [Gosper's key polynomial equation and degree bound](gosper-key-equation-and-degree-bound.md)
 

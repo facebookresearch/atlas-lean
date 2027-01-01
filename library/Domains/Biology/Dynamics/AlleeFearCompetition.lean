@@ -285,14 +285,6 @@ private theorem two_mul_rootHigh (ha : 0 < a) (hq : 0 < q) :
   have hA := (quadA_pos ha hq c).ne'
   unfold rootHigh; field_simp; ring
 
-private theorem rootLow_le_rootHigh (ha : 0 < a) (hq : 0 < q) :
-    rootLow a c p q ≤ rootHigh a c p q := by
-  have hA := quadA_pos ha hq c
-  have h1 := two_mul_rootLow (c := c) (p := p) ha hq
-  have h2 := two_mul_rootHigh (c := c) (p := p) ha hq
-  have := Real.sqrt_nonneg (disc a c p q)
-  nlinarith
-
 private theorem rootLow_lt_rootHigh (ha : 0 < a) (hq : 0 < q) (hΔ : 0 < disc a c p q) :
     rootLow a c p q < rootHigh a c p q := by
   have hA := quadA_pos ha hq c

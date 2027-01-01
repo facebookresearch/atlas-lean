@@ -21,7 +21,6 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
-import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -39,41 +38,19 @@ section
 private def PisanoRet (n t : ℕ) : Prop :=
   Nat.ModEq n (Nat.fib t) 0 ∧ Nat.ModEq n (Nat.fib (t + 1)) 1
 
+private lemma fib_add_modEq_of_return {n a : ℕ} (ha : PisanoRet n a) (b : ℕ) :
+    Nat.ModEq n (Nat.fib (a + b)) (Nat.fib b) := by
+  cases b with
+  | zero => exact ha.1
+  | succ b =>
+    rw [← Nat.add_assoc, Nat.fib_add]
+    simpa only [zero_mul, one_mul, zero_add] using
+      (ha.1.mul_right (Nat.fib b)).add (ha.2.mul_right (Nat.fib (b + 1)))
+
 private theorem pisanoRet_add (n a b : ℕ) (ha : PisanoRet n a) (hb : PisanoRet n b) :
     PisanoRet n (a + b) := by
-  unfold PisanoRet at *
-  obtain ⟨ha0, ha1⟩ := ha
-  obtain ⟨hb0, hb1⟩ := hb
-  have hfib_succ : Nat.fib (a + b + 1)
-      = Nat.fib a * Nat.fib b + Nat.fib (a + 1) * Nat.fib (b + 1) :=
-    Nat.fib_add a b
-  by_cases hbpos : b = 0
-  · subst hbpos; simpa using ⟨ha0, ha1⟩
-  · have hbb : b - 1 + 1 = b := by omega
-    have hfib : Nat.fib (a + b)
-        = Nat.fib a * Nat.fib (b - 1) + Nat.fib (a + 1) * Nat.fib b := by
-      conv_lhs => rw [show a + b = a + (b - 1) + 1 by omega]
-      rw [Nat.fib_add a (b - 1), hbb]
-    have e1 : Nat.ModEq n (Nat.fib a * Nat.fib (b - 1)) 0 := by
-      have h := ha0.mul_right (Nat.fib (b - 1))
-      simpa using h
-    have e2 : Nat.ModEq n (Nat.fib (a + 1) * Nat.fib b) 0 := by
-      have h2 : Nat.ModEq n (Nat.fib (a + 1) * Nat.fib b) (Nat.fib (a + 1) * 0) :=
-        hb0.mul_left (Nat.fib (a + 1))
-      simpa using h2
-    have e3 : Nat.ModEq n (Nat.fib a * Nat.fib b) 0 := by
-      have h := ha0.mul_right (Nat.fib b)
-      simpa using h
-    have e4 : Nat.ModEq n (Nat.fib (a + 1) * Nat.fib (b + 1)) 1 := by
-      have h := ha1.mul hb1
-      simpa using h
-    constructor
-    · have hsum := e1.add e2
-      simp only [Nat.add_zero] at hsum
-      rwa [← hfib] at hsum
-    · have hsum := e3.add e4
-      simp only [Nat.zero_add] at hsum
-      rwa [← hfib_succ] at hsum
+  exact ⟨(fib_add_modEq_of_return ha b).trans hb.1,
+    (fib_add_modEq_of_return ha (b + 1)).trans hb.2⟩
 
 private theorem pisanoRet_zero (n : ℕ) : PisanoRet n 0 :=
   ⟨Nat.ModEq.refl _, Nat.ModEq.refl _⟩
@@ -90,6 +67,12 @@ private theorem pisanoRet_mul (n a : ℕ) (k : ℕ) (ha : PisanoRet n a) :
     rw [hka]
     exact pisanoRet_add n _ _ ih ha
 
+private lemma pisanoRet_of_time_dvd {n a b : ℕ} (ha : PisanoRet n a) (hab : a ∣ b) :
+    PisanoRet n b := by
+  obtain ⟨k, rfl⟩ := hab
+  rw [mul_comm]
+  exact pisanoRet_mul n a k ha
+
 private theorem pisanoRet_of_dvd (d n t : ℕ) (h : d ∣ n) (hrt : PisanoRet n t) :
     PisanoRet d t :=
   ⟨hrt.1.of_dvd h, hrt.2.of_dvd h⟩
@@ -102,41 +85,8 @@ private theorem pisanoRet_8_12 : PisanoRet 8 12 := by unfold PisanoRet; decide
 /-- Returns subtract: R(a) and R(a+b) give R(b). -/
 private theorem pisanoRet_sub_add (n a b : ℕ) (ha : PisanoRet n a)
     (hab : PisanoRet n (a + b)) : PisanoRet n b := by
-  by_cases hbpos : b = 0
-  · subst hbpos
-    exact pisanoRet_zero n
-  · unfold PisanoRet at *
-    obtain ⟨ha0, ha1⟩ := ha
-    obtain ⟨hab0, hab1⟩ := hab
-    have hfib_succ : Nat.fib (a + b + 1)
-        = Nat.fib a * Nat.fib b + Nat.fib (a + 1) * Nat.fib (b + 1) :=
-      Nat.fib_add a b
-    have hbb : b - 1 + 1 = b := by omega
-    have hfib : Nat.fib (a + b)
-        = Nat.fib a * Nat.fib (b - 1) + Nat.fib (a + 1) * Nat.fib b := by
-      conv_lhs => rw [show a + b = a + (b - 1) + 1 by omega]
-      rw [Nat.fib_add a (b - 1), hbb]
-    have e1 : Nat.ModEq n (Nat.fib a * Nat.fib (b - 1)) 0 := by
-      have h := ha0.mul_right (Nat.fib (b - 1))
-      simpa using h
-    have e2 : Nat.ModEq n (Nat.fib (a + 1) * Nat.fib b) (Nat.fib b) := by
-      have h := ha1.mul_right (Nat.fib b)
-      simpa using h
-    have e3 : Nat.ModEq n (Nat.fib a * Nat.fib b) 0 := by
-      have h := ha0.mul_right (Nat.fib b)
-      simpa using h
-    have e4 : Nat.ModEq n (Nat.fib (a + 1) * Nat.fib (b + 1)) (Nat.fib (b + 1)) := by
-      have h := ha1.mul_right (Nat.fib (b + 1))
-      simpa using h
-    constructor
-    · have hsum := e1.add e2
-      rw [← hfib] at hsum
-      have hfin := hsum.symm.trans hab0
-      simpa using hfin
-    · have hsum := e3.add e4
-      rw [← hfib_succ] at hsum
-      have hfin := hsum.symm.trans hab1
-      simpa using hfin
+  exact ⟨(fib_add_modEq_of_return ha b).symm.trans hab.1,
+    (fib_add_modEq_of_return ha (b + 1)).symm.trans hab.2⟩
 
 /-- Minimality characterization: least return P gives R(t) iff P divides t. -/
 private theorem pisanoRet_iff_dvd (n P : ℕ) (hP : 0 < P) (hret : PisanoRet n P)
@@ -145,9 +95,7 @@ private theorem pisanoRet_iff_dvd (n P : ℕ) (hP : 0 < P) (hret : PisanoRet n P
   constructor
   · intro ht
     have hdiv : P * (t / P) + t % P = t := Nat.div_add_mod t P
-    have hmul : PisanoRet n (P * (t / P)) := by
-      have h := pisanoRet_mul n P (t / P) hret
-      rwa [mul_comm (t / P) P] at h
+    have hmul := pisanoRet_of_time_dvd hret (dvd_mul_right P (t / P))
     have hplus : PisanoRet n (P * (t / P) + t % P) := by
       rwa [hdiv]
     have hmod := pisanoRet_sub_add n _ _ hmul hplus
@@ -157,8 +105,7 @@ private theorem pisanoRet_iff_dvd (n P : ℕ) (hP : 0 < P) (hret : PisanoRet n P
       have hlt : t % P < P := Nat.mod_lt t hP
       have hle := hleast (t % P) hpos hmod
       omega
-  · rintro ⟨k, rfl⟩
-    simpa [mul_comm] using pisanoRet_mul n P k hret
+  · exact pisanoRet_of_time_dvd hret
 
 /-- Return mod 1 always holds. -/
 private theorem pisanoRet_one (t : ℕ) : PisanoRet 1 t := by
@@ -172,6 +119,11 @@ private theorem pisanoRet_coprime_mul (u v t : ℕ) (h : Nat.Coprime u v) :
   rw [← Nat.modEq_and_modEq_iff_modEq_mul h,
     ← Nat.modEq_and_modEq_iff_modEq_mul h]
   exact and_and_and_comm
+
+private lemma pisanoRet_mul_of_coprime {u v a b : ℕ} (h : Nat.Coprime u v)
+    (ha : PisanoRet u a) (hb : PisanoRet v b) : PisanoRet (u * v) (a * b) :=
+  (pisanoRet_coprime_mul u v _ h).mpr
+    ⟨pisanoRet_of_time_dvd ha (dvd_mul_right a b), pisanoRet_mul v b a hb⟩
 
 /-- Bounded non-returns below each explicit period, closed by decide. -/
 private theorem pisanoRet_min_2_3 : ∀ j < 3, 0 < j → ¬ PisanoRet 2 j := by
@@ -187,27 +139,19 @@ private theorem pisanoRet_min_8_12 : ∀ j < 12, 0 < j → ¬ PisanoRet 8 j := b
   unfold PisanoRet
   decide
 
+private lemma pisanoRet_least_of_min {n P : ℕ} (h : ∀ j < P, 0 < j → ¬ PisanoRet n j) :
+    ∀ t : ℕ, 0 < t → PisanoRet n t → P ≤ t :=
+  fun t ht hret => le_of_not_gt fun hlt => h t hlt ht hret
+
 /-- Least-return facts from the bounded non-returns. -/
 private theorem pisanoRet_least_2_3 : ∀ t : ℕ, 0 < t → PisanoRet 2 t → 3 ≤ t := by
-  intro t hpos ht
-  by_cases hlt : t < 3
-  · exact absurd ht (pisanoRet_min_2_3 t hlt hpos)
-  · omega
+  exact pisanoRet_least_of_min pisanoRet_min_2_3
 private theorem pisanoRet_least_3_8 : ∀ t : ℕ, 0 < t → PisanoRet 3 t → 8 ≤ t := by
-  intro t hpos ht
-  by_cases hlt : t < 8
-  · exact absurd ht (pisanoRet_min_3_8 t hlt hpos)
-  · omega
+  exact pisanoRet_least_of_min pisanoRet_min_3_8
 private theorem pisanoRet_least_5_20 : ∀ t : ℕ, 0 < t → PisanoRet 5 t → 20 ≤ t := by
-  intro t hpos ht
-  by_cases hlt : t < 20
-  · exact absurd ht (pisanoRet_min_5_20 t hlt hpos)
-  · omega
+  exact pisanoRet_least_of_min pisanoRet_min_5_20
 private theorem pisanoRet_least_8_12 : ∀ t : ℕ, 0 < t → PisanoRet 8 t → 12 ≤ t := by
-  intro t hpos ht
-  by_cases hlt : t < 12
-  · exact absurd ht (pisanoRet_min_8_12 t hlt hpos)
-  · omega
+  exact pisanoRet_least_of_min pisanoRet_min_8_12
 
 /-- Return-iff-divisibility at the explicit pairs. -/
 private theorem pisanoRet_iff_dvd_2 (t : ℕ) : PisanoRet 2 t ↔ 3 ∣ t :=
@@ -219,22 +163,29 @@ private theorem pisanoRet_iff_dvd_5 (t : ℕ) : PisanoRet 5 t ↔ 20 ∣ t :=
 private theorem pisanoRet_iff_dvd_8 (t : ℕ) : PisanoRet 8 t ↔ 12 ∣ t :=
   pisanoRet_iff_dvd 8 12 (by norm_num) pisanoRet_8_12 pisanoRet_least_8_12 t
 
+private lemma fib_add_cast_pair (n a : ℕ) {b : ℕ} (hb : 1 ≤ b) :
+    (Nat.fib (a + b) : ZMod n) =
+      (Nat.fib a : ZMod n) * ((Nat.fib (b + 1) : ZMod n) - Nat.fib b) +
+        (Nat.fib (a + 1) : ZMod n) * Nat.fib b ∧
+    (Nat.fib (a + b + 1) : ZMod n) =
+      (Nat.fib a : ZMod n) * Nat.fib b + (Nat.fib (a + 1) : ZMod n) * Nat.fib (b + 1) := by
+  constructor
+  · have h := Nat.fib_add a (b - 1)
+    rw [Nat.add_assoc, Nat.sub_add_cancel hb] at h
+    simp only [h, Nat.fib_add_one (Nat.ne_of_gt hb), Nat.cast_add, Nat.cast_mul,
+      add_sub_cancel_right]
+  · rw [Nat.fib_add, Nat.cast_add, Nat.cast_mul, Nat.cast_mul]
+
 private theorem pisanoRet_lift_step (N t q : ℕ) (ht : 1 ≤ t) (hret : PisanoRet N t)
     (hq : q ∣ N) : PisanoRet (q * N) (q * t) := by
   unfold PisanoRet at hret ⊢
   obtain ⟨ha0, ha1⟩ := hret
   have hNa : N ∣ Nat.fib t := Nat.modEq_zero_iff_dvd.mp ha0
-  have h1le : 1 ≤ Nat.fib (t + 1) := by
-    rcases Nat.eq_zero_or_pos (Nat.fib (t + 1)) with h | h
-    · exfalso
-      have hteq : t + 1 = 0 := Nat.fib_eq_zero.mp h
-      omega
-    · exact h
+  have h1le : 1 ≤ Nat.fib (t + 1) := Nat.fib_pos.mpr (Nat.succ_pos t)
   have hNb : N ∣ Nat.fib (t + 1) - 1 :=
     (Nat.modEq_iff_dvd' h1le).mp ha1.symm
   obtain ⟨c1, hc1⟩ := hNa
   obtain ⟨c2, hc2⟩ := hNb
-  have htt1 : t - 1 + 1 = t := by omega
   have hdiv : q * N ∣ N ^ 2 := by
     obtain ⟨k, rfl⟩ := hq
     exact ⟨k, by ring⟩
@@ -267,35 +218,6 @@ private theorem pisanoRet_lift_step (N t q : ℕ) (ht : 1 ≤ t) (hret : PisanoR
       * (((Nat.fib (t + 1) : ℕ) : ZMod (N ^ 2)) - 1) = 0 := by
     rw [eb']
     linear_combination (c2 : ZMod (N ^ 2)) * (c2 : ZMod (N ^ 2)) * hNsq
-  have hF1 : ∀ s : ℕ, ((Nat.fib (s * t + t + 1) : ℕ) : ZMod (N ^ 2))
-      = ((Nat.fib (s * t) : ℕ) : ZMod (N ^ 2)) * (Nat.fib t : ZMod (N ^ 2))
-        + ((Nat.fib (s * t + 1) : ℕ) : ZMod (N ^ 2))
-          * (Nat.fib (t + 1) : ZMod (N ^ 2)) := by
-    intro s
-    simp only [← Nat.cast_mul, ← Nat.cast_add]
-    exact congrArg _ (Nat.fib_add (s * t) t)
-  have hF0 : ∀ s : ℕ, ((Nat.fib (s * t + t) : ℕ) : ZMod (N ^ 2))
-      = ((Nat.fib (s * t) : ℕ) : ZMod (N ^ 2))
-          * ((Nat.fib (t - 1) : ℕ) : ZMod (N ^ 2))
-        + ((Nat.fib (s * t + 1) : ℕ) : ZMod (N ^ 2))
-          * (Nat.fib t : ZMod (N ^ 2)) := by
-    intro s
-    have h := Nat.fib_add (s * t) (t - 1)
-    have hst : s * t + (t - 1) + 1 = s * t + t := by omega
-    rw [hst, htt1] at h
-    simp only [← Nat.cast_mul, ← Nat.cast_add]
-    exact congrArg _ h
-  have hsub : ((Nat.fib (t - 1) : ℕ) : ZMod (N ^ 2))
-      = ((Nat.fib (t + 1) : ℕ) : ZMod (N ^ 2)) - (Nat.fib t : ZMod (N ^ 2)) := by
-    have h := Nat.fib_add_two (n := t - 1)
-    have htt : t - 1 + 2 = t + 1 := by omega
-    rw [htt, htt1] at h
-    have hc : ((Nat.fib (t + 1) : ℕ) : ZMod (N ^ 2))
-        = ((Nat.fib (t - 1) : ℕ) : ZMod (N ^ 2)) + (Nat.fib t : ZMod (N ^ 2)) := by
-      simp only [← Nat.cast_add]
-      exact congrArg _ h
-    rw [hc]
-    ring
   have key : ∀ s : ℕ, ((Nat.fib (s * t) : ℕ) : ZMod (N ^ 2))
         = (s : ZMod (N ^ 2)) * (Nat.fib t : ZMod (N ^ 2))
       ∧ ((Nat.fib (s * t + 1) : ℕ) : ZMod (N ^ 2))
@@ -307,14 +229,12 @@ private theorem pisanoRet_lift_step (N t q : ℕ) (ht : 1 ≤ t) (hret : PisanoR
       constructor <;> simp
     | succ s ih =>
       obtain ⟨ih0, ih1⟩ := ih
-      have hst : (s + 1) * t = s * t + t := by ring
-      have hst1 : (s + 1) * t + 1 = s * t + t + 1 := by ring
-      have cst : (((s + 1 : ℕ)) : ZMod (N ^ 2)) = (s : ZMod (N ^ 2)) + 1 := by
-        rw [Nat.cast_add, Nat.cast_one]
+      obtain ⟨hF0, hF1⟩ := fib_add_cast_pair (N ^ 2) (s * t) ht
+      rw [Nat.succ_mul, Nat.cast_succ]
       constructor
-      · rw [hst, hF0 s, ih0, ih1, hsub, cst]
+      · rw [hF0, ih0, ih1]
         linear_combination 2 * (s : ZMod (N ^ 2)) * hab - (s : ZMod (N ^ 2)) * ha2
-      · rw [hst1, hF1 s, ih0, ih1, cst]
+      · rw [hF1, ih0, ih1]
         linear_combination (s : ZMod (N ^ 2)) * ha2 + (s : ZMod (N ^ 2)) * hb2
   obtain ⟨hq0, hq1⟩ := key q
   have g0 : ((Nat.fib (q * t) : ℕ) : ZMod (N ^ 2))
@@ -395,49 +315,10 @@ private theorem pisanoRet_prime_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
       omega
     · simp only [hleg, reduceIte]
       omega
-  have hk_one : 1 ≤ k := hk_pos
-  have hcop : Nat.Coprime (Nat.fib k) (Nat.fib (k + 1)) :=
-    Nat.fib_coprime_fib_succ k
-  have hq_not_dvd_succ : ¬ q ∣ Nat.fib (k + 1) := by
-    intro hdvd
-    have hq_gcd : q ∣ Nat.gcd (Nat.fib k) (Nat.fib (k + 1)) :=
-      Nat.dvd_gcd hdiv hdvd
-    have hq1 : q ∣ 1 := hcop ▸ hq_gcd
-    have hq_eq1 : q = 1 := Nat.dvd_one.mp hq1
-    have hlt : 1 < q := hq.one_lt
-    omega
-  have hz0 : ((Nat.fib k : ℕ) : ZMod q) = 0 := by
-    have hmod0 : Nat.ModEq q (Nat.fib k) 0 := Nat.modEq_zero_iff_dvd.mpr hdiv
-    have h := (ZMod.natCast_eq_natCast_iff _ _ _).mpr hmod0
-    simpa using h
-  have hz_succ_ne : ((Nat.fib (k + 1) : ℕ) : ZMod q) ≠ 0 := by
-    intro hcon
-    have hcast : ((Nat.fib (k + 1) : ℕ) : ZMod q) = ((0 : ℕ) : ZMod q) := by
-      simpa using hcon
-    have hmod : Nat.ModEq q (Nat.fib (k + 1)) 0 :=
-      (ZMod.natCast_eq_natCast_iff _ _ _).mp hcast
-    have hdvd : q ∣ Nat.fib (k + 1) := Nat.modEq_zero_iff_dvd.mp hmod
-    exact hq_not_dvd_succ hdvd
-  have hkm1 : k - 1 + 1 = k := Nat.sub_add_cancel hk_one
-  have hF1 : ∀ s : ℕ, ((Nat.fib (s * k + k + 1) : ℕ) : ZMod q)
-      = ((Nat.fib (s * k) : ℕ) : ZMod q) * ((Nat.fib k : ℕ) : ZMod q)
-        + ((Nat.fib (s * k + 1) : ℕ) : ZMod q)
-          * ((Nat.fib (k + 1) : ℕ) : ZMod q) := by
-    intro s
-    have h := Nat.fib_add (s * k) k
-    simp only [← Nat.cast_mul, ← Nat.cast_add]
-    exact congrArg _ h
-  have hF0 : ∀ s : ℕ, ((Nat.fib (s * k + k) : ℕ) : ZMod q)
-      = ((Nat.fib (s * k) : ℕ) : ZMod q) * ((Nat.fib (k - 1) : ℕ) : ZMod q)
-        + ((Nat.fib (s * k + 1) : ℕ) : ZMod q)
-          * ((Nat.fib k : ℕ) : ZMod q) := by
-    intro s
-    have h := Nat.fib_add (s * k) (k - 1)
-    have hst : s * k + (k - 1) + 1 = s * k + k := by
-      rw [add_assoc, hkm1]
-    rw [hst, hkm1] at h
-    simp only [← Nat.cast_mul, ← Nat.cast_add]
-    exact congrArg _ h
+  have hz0 : (Nat.fib k : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdiv
+  have hz_succ_ne : (Nat.fib (k + 1) : ZMod q) ≠ 0 := by
+    rw [Ne, ZMod.natCast_eq_zero_iff, ← hq.coprime_iff_not_dvd]
+    exact (Nat.fib_coprime_fib_succ k).of_dvd_left hdiv
   have key : ∀ j : ℕ, ((Nat.fib (j * k) : ℕ) : ZMod q) = 0
       ∧ ((Nat.fib (j * k + 1) : ℕ) : ZMod q)
         = ((Nat.fib (k + 1) : ℕ) : ZMod q) ^ j := by
@@ -447,13 +328,9 @@ private theorem pisanoRet_prime_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
       constructor <;> simp
     | succ j ih =>
       obtain ⟨ih0, ih1⟩ := ih
-      have hst : (j + 1) * k = j * k + k := by ring
-      have hst1 : (j + 1) * k + 1 = j * k + k + 1 := by ring
-      constructor
-      · rw [hst, hF0 j, ih0, hz0]
-        ring
-      · rw [hst1, hF1 j, ih0, ih1, hz0, pow_succ]
-        ring
+      obtain ⟨hF0, hF1⟩ := fib_add_cast_pair q (j * k) hk_pos
+      rw [Nat.succ_mul, hF0, hF1, ih0, ih1, hz0, pow_succ]
+      simp
   obtain ⟨hq0, hq1⟩ := key (q - 1)
   have hferm : ((Nat.fib (k + 1) : ℕ) : ZMod q) ^ (q - 1) = 1 :=
     ZMod.pow_card_sub_one_eq_one hz_succ_ne
@@ -468,23 +345,13 @@ private theorem pisanoRet_prime_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
           = ((1 : ℕ) : ZMod q) := by
         simpa using hq1
       exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hcast
-  by_cases hleg : legendreSym q 5 = 1
-  · have hk_eq : k = q - 1 := by
-      simp [hk_def, hleg]
-    have heq : (q + 1) * ((q - 1) * k) = (q - 1) ^ 2 * (q + 1) := by
-      rw [hk_eq]
-      ring
-    have hR' : PisanoRet q ((q + 1) * ((q - 1) * k)) :=
-      pisanoRet_mul q ((q - 1) * k) (q + 1) hR
-    rwa [heq] at hR'
-  · have hk_eq : k = q + 1 := by
-      simp [hk_def, hleg]
-    have heq : (q - 1) * ((q - 1) * k) = (q - 1) ^ 2 * (q + 1) := by
-      rw [hk_eq]
-      ring
-    have hR' : PisanoRet q ((q - 1) * ((q - 1) * k)) :=
-      pisanoRet_mul q ((q - 1) * k) (q - 1) hR
-    rwa [heq] at hR'
+  apply pisanoRet_of_time_dvd hR
+  rw [sq, mul_assoc]
+  apply Nat.mul_dvd_mul_left
+  rw [hk_def]
+  split
+  · exact dvd_mul_right _ _
+  · exact dvd_mul_left _ _
 
 /-- Prime-power returns for 2, 3, 5 in `e - 1` form. -/
 private theorem pisanoRet_pow_two (e : ℕ) (he : 1 ≤ e) :
@@ -520,46 +387,25 @@ private theorem pisanoRet_prime_pow_odd {q : ℕ} (hq : q.Prime) (hq5 : q ≠ 5)
   exact pisanoRet_pow_lift q ((q - 1) ^ 2 * (q + 1)) hq.pos hW0_pos
     (pisanoRet_prime_odd hq hq5 hq2) (e - 1)
 
+private lemma not_dvd_W_small {r p q : ℕ} (i j : ℕ) (hr : r.Prime) (hp : p.Prime)
+    (hq : q.Prime) (hpr : p < r) (hqr : q < r) : ¬ r ∣ p ^ i * q ^ j :=
+  hr.not_dvd_mul (fun h => hpr.ne' (Nat.prime_eq_prime_of_dvd_pow hr hp h))
+    (fun h => hqr.ne' (Nat.prime_eq_prime_of_dvd_pow hr hq h))
+
 /-- Non-divisibility of the 2-power witness by a large prime. -/
 private theorem not_dvd_W_two {r k : ℕ} (hr : r.Prime) (hr7 : 7 ≤ r) :
     ¬ r ∣ 3 * 2 ^ k := by
-  intro hdvd
-  rcases (hr.dvd_mul).mp hdvd with h3 | h2
-  · have hEq : r = 3 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3
-    omega
-  · have h2dvd : r ∣ 2 := hr.dvd_of_dvd_pow h2
-    have hEq : r = 2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h2dvd
-    omega
+  exact not_dvd_W_small 1 k hr Nat.prime_three Nat.prime_two (by omega) (by omega)
 
 /-- Non-divisibility of the 3-power witness by a large prime. -/
 private theorem not_dvd_W_three {r k : ℕ} (hr : r.Prime) (hr7 : 7 ≤ r) :
     ¬ r ∣ 8 * 3 ^ k := by
-  intro hdvd
-  rcases (hr.dvd_mul).mp hdvd with h8 | h3
-  · have h8' : r ∣ 2 ^ 3 := by
-      have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
-      rwa [h8eq] at h8
-    have h2dvd : r ∣ 2 := hr.dvd_of_dvd_pow h8'
-    have hEq : r = 2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h2dvd
-    omega
-  · have h3dvd : r ∣ 3 := hr.dvd_of_dvd_pow h3
-    have hEq : r = 3 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3dvd
-    omega
+  exact not_dvd_W_small 3 k hr Nat.prime_two Nat.prime_three (by omega) (by omega)
 
 /-- Non-divisibility of the 5-power witness by a large prime. -/
 private theorem not_dvd_W_five {r e : ℕ} (hr : r.Prime) (hr7 : 7 ≤ r) :
     ¬ r ∣ 4 * 5 ^ e := by
-  intro hdvd
-  rcases (hr.dvd_mul).mp hdvd with h4 | h5
-  · have h4' : r ∣ 2 ^ 2 := by
-      have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
-      rwa [h4eq] at h4
-    have h2dvd : r ∣ 2 := hr.dvd_of_dvd_pow h4'
-    have hEq : r = 2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h2dvd
-    omega
-  · have h5dvd : r ∣ 5 := hr.dvd_of_dvd_pow h5
-    have hEq : r = 5 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).mp h5dvd
-    omega
+  exact not_dvd_W_small 2 e hr Nat.prime_two Nat.prime_five (by omega) (by omega)
 
 /-- `r = q + 1` is impossible for primes with `7 ≤ r`. -/
 private theorem prime_succ_ne_of_ge7 {r q : ℕ} (hr : r.Prime) (hq : q.Prime)
@@ -577,8 +423,7 @@ private theorem not_dvd_W_odd {r q e : ℕ} (hr : r.Prime) (hq : q.Prime)
     ¬ r ∣ q ^ (e - 1) * ((q - 1) ^ 2 * (q + 1)) := by
   intro hdvd
   rcases (hr.dvd_mul).mp hdvd with hpow | hrest
-  · have hqdvd : r ∣ q := hr.dvd_of_dvd_pow hpow
-    have hEq : r = q := (Nat.prime_dvd_prime_iff_eq hr hq).mp hqdvd
+  · have hEq := Nat.prime_eq_prime_of_dvd_pow hr hq hpow
     omega
   · rcases (hr.dvd_mul).mp hrest with hsub | hsucc
     · have hqm1 : r ∣ q - 1 := hr.dvd_of_dvd_pow hsub
@@ -595,52 +440,23 @@ private theorem not_dvd_W_odd {r q e : ℕ} (hr : r.Prime) (hq : q.Prime)
 
 /-- `8` never divides `12 * 5 ^ k`. -/
 private theorem not_8_dvd_12_mul_pow5 (k : ℕ) : ¬ 8 ∣ 12 * 5 ^ k := by
-  intro hdvd
-  have h8eq : (8 : ℕ) = 4 * 2 := by norm_num
-  have h12eq : 12 * 5 ^ k = 4 * (3 * 5 ^ k) := by ring
-  rw [h8eq, h12eq] at hdvd
-  have h2dvd : 2 ∣ 3 * 5 ^ k :=
-    Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd
-  rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2dvd with h3 | h5
-  · have h23 : ¬ (2 ∣ 3) := by decide
-    exact h23 h3
-  · have h25 : (2 : ℕ) ∣ 5 := Nat.prime_two.dvd_of_dvd_pow h5
-    have h25' : ¬ (2 ∣ 5) := by decide
-    exact h25' h25
+  rw [((by decide : Nat.Coprime 8 5).pow_right k).dvd_mul_right]
+  decide
 
 /-- `12` never divides `8 * 5 ^ k`. -/
 private theorem not_12_dvd_8_mul_pow5 (k : ℕ) : ¬ 12 ∣ 8 * 5 ^ k := by
-  intro hdvd
-  have h12eq : (12 : ℕ) = 4 * 3 := by norm_num
-  have h8eq : 8 * 5 ^ k = 4 * (2 * 5 ^ k) := by ring
-  rw [h12eq, h8eq] at hdvd
-  have h3dvd : 3 ∣ 2 * 5 ^ k :=
-    Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3dvd with h2 | h5
-  · have h32 : ¬ (3 ∣ 2) := by decide
-    exact h32 h2
-  · have h35 : (3 : ℕ) ∣ 5 := Nat.prime_three.dvd_of_dvd_pow h5
-    have h35' : ¬ (3 ∣ 5) := by decide
-    exact h35' h35
+  rw [((by decide : Nat.Coprime 12 5).pow_right k).dvd_mul_right]
+  decide
 
 /-- Prime divisors of `24 * 5 ^ k` are 2, 3, or 5. -/
 private theorem prime_dvd_24_mul_pow5 {r k : ℕ} (hr : r.Prime)
     (hdvd : r ∣ 24 * 5 ^ k) : r = 2 ∨ r = 3 ∨ r = 5 := by
   rcases (hr.dvd_mul).mp hdvd with h24 | h5
-  · have h24eq : (24 : ℕ) = 8 * 3 := by norm_num
-    rw [h24eq] at h24
-    rcases (hr.dvd_mul).mp h24 with h8 | h3
-    · have h8' : r ∣ 2 ^ 3 := by
-        have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
-        rwa [h8eq] at h8
-      have h2 : r ∣ 2 := hr.dvd_of_dvd_pow h8'
-      have hEq : r = 2 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h2
-      exact Or.inl hEq
-    · have hEq : r = 3 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3
-      exact Or.inr (Or.inl hEq)
-  · have h5dvd : r ∣ 5 := hr.dvd_of_dvd_pow h5
-    have hEq : r = 5 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).mp h5dvd
-    exact Or.inr (Or.inr hEq)
+  · change r ∣ 2 ^ 3 * 3 at h24
+    rcases hr.dvd_mul.mp h24 with h8 | h3
+    · exact Or.inl (Nat.prime_eq_prime_of_dvd_pow hr Nat.prime_two h8)
+    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3))
+  · exact Or.inr (Or.inr (Nat.prime_eq_prime_of_dvd_pow hr Nat.prime_five h5))
 
 /-- Five-adic obstruction: `5 ^ k` never divides `fib (24 * 5 ^ (k - 1))` for `1 ≤ k`. -/
 private theorem not_pow5_dvd_fib_24_mul (k : ℕ) (hk1 : 1 ≤ k)
@@ -673,13 +489,9 @@ private theorem not_pow5_dvd_fib_24_mul (k : ℕ) (hk1 : 1 ≤ k)
 private theorem pisanoRet_two_three_five (a b c t : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
     (h2 : 3 * 2 ^ (a - 1) ∣ t) (h3 : 8 * 3 ^ (b - 1) ∣ t) (h5 : 4 * 5 ^ c ∣ t) :
     PisanoRet (2 ^ a * 3 ^ b * 5 ^ c) t := by
-  have of_dvd : ∀ n W : ℕ, PisanoRet n W → W ∣ t → PisanoRet n t := by
-    rintro n W hW ⟨k, rfl⟩
-    rw [mul_comm W k]
-    exact pisanoRet_mul n W k hW
-  have hR2 : PisanoRet (2 ^ a) t := of_dvd (2 ^ a) (3 * 2 ^ (a - 1)) (pisanoRet_pow_two a ha) h2
-  have hR3 : PisanoRet (3 ^ b) t := of_dvd (3 ^ b) (8 * 3 ^ (b - 1)) (pisanoRet_pow_three b hb) h3
-  have hR5 : PisanoRet (5 ^ c) t := of_dvd (5 ^ c) (4 * 5 ^ c) (pisanoRet_pow_five c) h5
+  have hR2 := pisanoRet_of_time_dvd (pisanoRet_pow_two a ha) h2
+  have hR3 := pisanoRet_of_time_dvd (pisanoRet_pow_three b hb) h3
+  have hR5 := pisanoRet_of_time_dvd (pisanoRet_pow_five c) h5
   have hcop23 : Nat.Coprime (2 ^ a) (3 ^ b) :=
     (by decide : Nat.Coprime 2 3).pow a b
   have hcop25 : Nat.Coprime (2 ^ a) (5 ^ c) :=
@@ -692,17 +504,27 @@ private theorem pisanoRet_two_three_five (a b c t : ℕ) (ha : 1 ≤ a) (hb : 1 
     (pisanoRet_coprime_mul (2 ^ a) (3 ^ b) t hcop23).mpr ⟨hR2, hR3⟩
   exact (pisanoRet_coprime_mul (2 ^ a * 3 ^ b) (5 ^ c) t hcop23_5).mpr ⟨hR23, hR5⟩
 
+private lemma pisanoRet_of_exponents {a b i j : ℕ} (c : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hi : 3 ≤ i) (hj : 1 ≤ j) (hai : a - 1 ≤ i) (hbj : b - 1 ≤ j) :
+    PisanoRet (2 ^ a * 3 ^ b * 5 ^ c) (2 ^ i * 3 ^ j * 5 ^ c) := by
+  apply pisanoRet_two_three_five a b c _ ha hb
+  · rw [mul_comm 3]
+    exact dvd_mul_of_dvd_left (Nat.mul_dvd_mul (Nat.pow_dvd_pow 2 hai)
+      (dvd_pow_self 3 (Nat.ne_of_gt hj))) _
+  · exact dvd_mul_of_dvd_left (Nat.mul_dvd_mul (Nat.pow_dvd_pow 2 hi)
+      (Nat.pow_dvd_pow 3 hbj)) _
+  · have h4 : 4 ∣ 2 ^ i := Nat.pow_dvd_pow 2 (by omega : 2 ≤ i)
+    exact Nat.mul_dvd_mul (dvd_mul_of_dvd_left h4 _) dvd_rfl
+
 /-- Direction `<=`: `m = 24 * 5 ^ k` forces `period = m`. -/
 private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
     (hperiod : 0 < period) (hreturn : PisanoRet m period)
     (hleast : ∀ t : ℕ, 0 < t → PisanoRet m t → period ≤ t)
     (hm_eq : m = 24 * 5 ^ k) : period = m := by
-  have h2m : 3 * 2 ^ (3 - 1) ∣ m := ⟨2 * 5 ^ k, by rw [hm_eq]; norm_num; ring⟩
-  have h3m : 8 * 3 ^ (1 - 1) ∣ m := ⟨3 * 5 ^ k, by rw [hm_eq]; norm_num; ring⟩
-  have h5m : 4 * 5 ^ k ∣ m := ⟨6, by rw [hm_eq]; ring⟩
-  have hR := pisanoRet_two_three_five 3 1 k m (by norm_num) le_rfl h2m h3m h5m
-  have heqM : 2 ^ 3 * 3 ^ 1 * 5 ^ k = m := by rw [hm_eq]; ring
-  have hRm : PisanoRet m m := heqM ▸ hR
+  have hRm : PisanoRet m m := by
+    rw [hm_eq]
+    exact pisanoRet_of_exponents (a := 3) (b := 1) (i := 3) (j := 1) k
+      (by decide) le_rfl le_rfl le_rfl (by decide) (by decide)
   have hiff := pisanoRet_iff_dvd m period hperiod hreturn hleast
   have hdiv : period ∣ m := (hiff m).mp hRm
   have hm_pos : 0 < m := by omega
@@ -725,16 +547,11 @@ private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
     have hd_dvd_m : d ∣ m := ⟨period, by rw [hd_eq]; ring⟩
     have hr_m : r ∣ m := hr_dvd.trans hd_dvd_m
     have hr_form : r ∣ 24 * 5 ^ k := hm_eq ▸ hr_m
+    have hRmr : PisanoRet m (m / r) := by
+      rw [hiff, Nat.dvd_div_iff_mul_dvd hr_m, mul_comm r, hd_eq]
+      exact Nat.mul_dvd_mul_left period hr_dvd
     rcases prime_dvd_24_mul_pow5 hr_prime hr_form with h2 | h3 | h5
     · subst h2
-      obtain ⟨d', hd'⟩ := hr_dvd
-      have hm_eq2 : m = (period * d') * 2 := by rw [hd_eq, hd']; ring
-      have hmr_eq : m / 2 = period * d' := by
-        rw [hm_eq2]
-        exact Nat.mul_div_cancel _ (by norm_num)
-      have hRmr : PisanoRet m (m / 2) := by
-        rw [hmr_eq, mul_comm period d']
-        exact pisanoRet_mul m period d' hreturn
       have h3m : 3 ∣ m := ⟨8 * 5 ^ k, by rw [hm_eq]; ring⟩
       have hR3mr : PisanoRet 3 (m / 2) := pisanoRet_of_dvd 3 m (m / 2) h3m hRmr
       have h8dvd : 8 ∣ m / 2 := (pisanoRet_iff_dvd_3 (m / 2)).mp hR3mr
@@ -745,14 +562,6 @@ private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
       rw [hmr2_eq] at h8dvd
       exact False.elim (not_8_dvd_12_mul_pow5 k h8dvd)
     · subst h3
-      obtain ⟨d', hd'⟩ := hr_dvd
-      have hm_eq3 : m = (period * d') * 3 := by rw [hd_eq, hd']; ring
-      have hmr_eq : m / 3 = period * d' := by
-        rw [hm_eq3]
-        exact Nat.mul_div_cancel _ (by norm_num)
-      have hRmr : PisanoRet m (m / 3) := by
-        rw [hmr_eq, mul_comm period d']
-        exact pisanoRet_mul m period d' hreturn
       have h8m' : 8 ∣ m := ⟨3 * 5 ^ k, by rw [hm_eq]; ring⟩
       have hR8mr : PisanoRet 8 (m / 3) := pisanoRet_of_dvd 8 m (m / 3) h8m' hRmr
       have h12dvd : 12 ∣ m / 3 := (pisanoRet_iff_dvd_8 (m / 3)).mp hR8mr
@@ -767,14 +576,6 @@ private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
         rcases Nat.eq_zero_or_pos k with rfl | hpos
         · simp at hr_form
         · exact hpos
-      obtain ⟨d', hd'⟩ := hr_dvd
-      have hm_eq5 : m = (period * d') * 5 := by rw [hd_eq, hd']; ring
-      have hmr_eq : m / 5 = period * d' := by
-        rw [hm_eq5]
-        exact Nat.mul_div_cancel _ (by norm_num)
-      have hRmr : PisanoRet m (m / 5) := by
-        rw [hmr_eq, mul_comm period d']
-        exact pisanoRet_mul m period d' hreturn
       have h5k_m : 5 ^ k ∣ m := ⟨24, by rw [hm_eq]; ring⟩
       have hR5mr : PisanoRet (5 ^ k) (m / 5) :=
         pisanoRet_of_dvd (5 ^ k) m (m / 5) h5k_m hRmr
@@ -789,20 +590,16 @@ private theorem period_eq_of_form (m period k : ℕ) (hm : 1 < m)
       rw [hmr5_eq] at h5dvd
       exact False.elim (not_pow5_dvd_fib_24_mul k hk_pos h5dvd)
 
+private lemma prime_lt_seven_cases : ∀ p < 7, Nat.Prime p → p = 2 ∨ p = 3 ∨ p = 5 := by
+  decide
+
 /-- Fixed points are multiples of 24. -/
 private theorem dvd_24_of_fixed (m : ℕ) (hm : 1 < m)
     (hno_large : ∀ r : ℕ, r.Prime → r ∣ m → r < 7)
     (hRm : PisanoRet m m) : 24 ∣ m := by
   obtain ⟨p, hp_prime, hp_dvd⟩ := Nat.exists_prime_and_dvd (show m ≠ 1 by omega)
   have hp_lt7 : p < 7 := hno_large p hp_prime hp_dvd
-  have hp235 : p = 2 ∨ p = 3 ∨ p = 5 := by
-    have h2le := hp_prime.two_le
-    interval_cases p
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact absurd hp_prime (by decide)
-    · exact Or.inr (Or.inr rfl)
-    · exact absurd hp_prime (by decide)
+  have hp235 := prime_lt_seven_cases p hp_lt7 hp_prime
   have h5_imp_2 : 5 ∣ m → 2 ∣ m := by
     intro h5m
     have hR5m : PisanoRet 5 m := pisanoRet_of_dvd 5 m m h5m hRm
@@ -816,14 +613,6 @@ private theorem dvd_24_of_fixed (m : ℕ) (hm : 1 < m)
     intro h3m
     have hR3m : PisanoRet 3 m := pisanoRet_of_dvd 3 m m h3m hRm
     exact (pisanoRet_iff_dvd_3 m).mp hR3m
-  have h8m : 8 ∣ m := by
-    rcases hp235 with h2 | h3 | h5
-    · subst h2
-      exact h3_imp_8 (h2_imp_3 hp_dvd)
-    · subst h3
-      exact h3_imp_8 hp_dvd
-    · subst h5
-      exact h3_imp_8 (h2_imp_3 (h5_imp_2 hp_dvd))
   have h3m : 3 ∣ m := by
     rcases hp235 with h2 | h3 | h5
     · subst h2
@@ -832,6 +621,7 @@ private theorem dvd_24_of_fixed (m : ℕ) (hm : 1 < m)
       exact hp_dvd
     · subst h5
       exact h2_imp_3 (h5_imp_2 hp_dvd)
+  have h8m := h3_imp_8 h3m
   have hcop83 : Nat.Coprime 8 3 := by decide
   have h24 : 8 * 3 ∣ m := hcop83.mul_dvd_of_dvd_of_dvd h8m h3m
   have heq : (8 * 3 : ℕ) = 24 := by norm_num
@@ -882,33 +672,16 @@ private theorem exists_W_of_lt {r : ℕ} (hr : r.Prime) (hr7 : 7 ≤ r) (u : ℕ
           exact hlt' q hq (hqdvd.trans (dvd_mul_left b a))
         obtain ⟨Wa, hRa, hrWa⟩ := iha (by omega) hlt_a
         obtain ⟨Wb, hRb, hrWb⟩ := ihb (by omega) hlt_b
-        have hRaW : PisanoRet a (Wa * Wb) := by
-          rw [mul_comm Wa Wb]
-          exact pisanoRet_mul a Wa Wb hRa
-        have hRbW : PisanoRet b (Wa * Wb) := pisanoRet_mul b Wb Wa hRb
-        have hR : PisanoRet (a * b) (Wa * Wb) :=
-          (pisanoRet_coprime_mul a b (Wa * Wb) hcop).mpr ⟨hRaW, hRbW⟩
-        have hrW : ¬ r ∣ Wa * Wb := by
-          intro hdvd
-          rcases (hr.dvd_mul).mp hdvd with h | h
-          · exact hrWa h
-          · exact hrWb h
-        exact ⟨Wa * Wb, hR, hrW⟩)
+        exact ⟨Wa * Wb, pisanoRet_mul_of_coprime hcop hRa hRb, hr.not_dvd_mul hrWa hrWb⟩)
       u
   exact h hu_pos hlt
 
 /-- Prime `≠ 2, 3, 5` is `≥ 7`. -/
 private theorem seven_le_of_prime_ne_235 {q : ℕ} (hq : q.Prime)
     (h2 : q ≠ 2) (h3 : q ≠ 3) (h5 : q ≠ 5) : 7 ≤ q := by
-  by_contra hlt
-  have hlt7 : q < 7 := by omega
-  have h2le := hq.two_le
-  interval_cases q
-  · exact absurd rfl h2
-  · exact absurd rfl h3
-  · exact absurd hq (by decide)
-  · exact absurd rfl h5
-  · exact absurd hq (by decide)
+  apply le_of_not_gt
+  intro hlt
+  exact h5 (((prime_lt_seven_cases q hlt hq).resolve_left h2).resolve_left h3)
 
 /-- Fixed points have the form `24 * 5 ^ c`. -/
 private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
@@ -917,28 +690,14 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
     (_hRm : PisanoRet m m) (h24m : 24 ∣ m) :
     ∃ lambda : ℕ, 0 < lambda ∧ m = 24 * 5 ^ (lambda - 1) := by
   have hm_ne0 : m ≠ 0 := by omega
-  have hm_pos : 0 < m := by omega
   obtain ⟨a, m1, h2m1, hm_eq1⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd hm_ne0 2 (by norm_num : 2 ≠ 1)
-  have hm1_ne0 : m1 ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hm_eq1
-    exact hm_ne0 hm_eq1
-  have hm1_pos : 0 < m1 := by omega
+  have hm1_ne0 := right_ne_zero_of_mul (hm_eq1.symm.trans_ne hm_ne0)
   obtain ⟨b, m2, h3m2, hm_eq2⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd hm1_ne0 3 (by norm_num : 3 ≠ 1)
-  have hm2_ne0 : m2 ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hm_eq2
-    exact hm1_ne0 hm_eq2
-  have hm2_pos : 0 < m2 := by omega
+  have hm2_ne0 := right_ne_zero_of_mul (hm_eq2.symm.trans_ne hm1_ne0)
   obtain ⟨c, w, h5w, hm_eq3⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd hm2_ne0 5 (by norm_num : 5 ≠ 1)
-  have hw_ne0 : w ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hm_eq3
-    exact hm2_ne0 hm_eq3
-  have hw_pos : 0 < w := by omega
   have hm_eq_all : m = 2 ^ a * 3 ^ b * 5 ^ c * w := by
     rw [hm_eq1, hm_eq2, hm_eq3]
     ring
@@ -957,7 +716,6 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
     exact h3m2 h3m2'
   have hw_eq1 : w = 1 := by
     by_contra hw_ne1
-    have hw_gt1 : 1 < w := by omega
     obtain ⟨q, hq, hq_w⟩ := Nat.exists_prime_and_dvd hw_ne1
     have hq_m : q ∣ m := hq_w.trans hw_dvd_m
     have hq2 : q ≠ 2 := fun heq => h2w (heq ▸ hq_w)
@@ -993,104 +751,23 @@ private theorem exists_lambda_of_fixed (m : ℕ) (hm : 1 < m)
     have h3eq : (3 : ℕ) = 3 ^ 1 := (pow_one 3).symm
     rw [h3eq] at h3_dvd_pow
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 3)).mp h3_dvd_pow
-  have hnot_ret : ∀ p : ℕ, 1 < p → p ∣ m → ¬ PisanoRet m (m / p) := by
-    intro p hp hpm hR
-    have hm_dvd : m ∣ m / p := (hiff (m / p)).mp hR
-    have hmp_pos : 0 < m / p := Nat.div_pos (Nat.le_of_dvd hm_pos hpm) (by omega)
-    have hle : m ≤ m / p := Nat.le_of_dvd hmp_pos hm_dvd
-    have hlt : m / p < m := Nat.div_lt_self hm_pos hp
-    omega
+  have lower_bound (i j : ℕ) (hi : 3 ≤ i) (hj : 1 ≤ j) (hai : a - 1 ≤ i) (hbj : b - 1 ≤ j) :
+      m ≤ 2 ^ i * 3 ^ j * 5 ^ c := by
+    apply Nat.le_of_dvd (by positivity)
+    rw [← hiff, hm_eq_235]
+    exact pisanoRet_of_exponents c (by omega) hb1 hi hj hai hbj
   have ha_eq3 : a = 3 := by
     by_contra hne
-    have ha4 : 4 ≤ a := by omega
-    have ha_eq : a = (a - 1) + 1 := by omega
-    have hpow2a : 2 ^ a = 2 ^ (a - 1) * 2 := by conv_lhs => rw [ha_eq, pow_succ]
-    have hmr_eq : m / 2 = 2 ^ (a - 1) * 3 ^ b * 5 ^ c := by
-      have hmeq : 2 ^ a * 3 ^ b * 5 ^ c = (2 ^ (a - 1) * 3 ^ b * 5 ^ c) * 2 := by
-        rw [hpow2a]
-        ring
-      rw [hm_eq_235, hmeq]
-      exact Nat.mul_div_cancel _ (by norm_num)
-    have hb_eq : b = (b - 1) + 1 := by omega
-    have hpow3b : 3 ^ b = 3 ^ (b - 1) * 3 := by conv_lhs => rw [hb_eq, pow_succ]
-    have hdvd2 : 3 * 2 ^ (a - 1) ∣ m / 2 := by
-      rw [hmr_eq, hpow3b]
-      exact ⟨3 ^ (b - 1) * 5 ^ c, by ring⟩
-    have hdvd3 : 8 * 3 ^ (b - 1) ∣ m / 2 := by
-      have h8dvd : 8 ∣ 2 ^ (a - 1) := by
-        have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
-        rw [h8eq]
-        exact Nat.pow_dvd_pow 2 (by omega : 3 ≤ a - 1)
-      have h3dvd : 3 ^ (b - 1) ∣ 3 ^ b := Nat.pow_dvd_pow 3 (Nat.sub_le b 1)
-      have hdvd3 : 8 * 3 ^ (b - 1) ∣ 2 ^ (a - 1) * 3 ^ b :=
-        Nat.mul_dvd_mul h8dvd h3dvd
-      have hmid : 2 ^ (a - 1) * 3 ^ b ∣ m / 2 := by
-        rw [hmr_eq]
-        exact dvd_mul_right _ _
-      exact hdvd3.trans hmid
-    have hdvd5 : 4 * 5 ^ c ∣ m / 2 := by
-      have h4dvd : 4 ∣ 2 ^ (a - 1) := by
-        have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
-        rw [h4eq]
-        exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a - 1)
-      have hdvd5 : 4 * 5 ^ c ∣ 2 ^ (a - 1) * 5 ^ c :=
-        Nat.mul_dvd_mul h4dvd (dvd_refl _)
-      have hmid5 : 2 ^ (a - 1) * 5 ^ c ∣ m / 2 := by
-        rw [hmr_eq]
-        exact ⟨3 ^ b, by ring⟩
-      exact hdvd5.trans hmid5
-    have hRm2 := pisanoRet_two_three_five a b c (m / 2) (by omega) hb1 hdvd2 hdvd3 hdvd5
-    rw [← hm_eq_235] at hRm2
-    exact hnot_ret 2 (by norm_num) ((by norm_num : 2 ∣ 8).trans h8m) hRm2
+    have h := lower_bound (a - 1) b (by omega) hb1 le_rfl (Nat.sub_le b 1)
+    rw [hm_eq_235] at h
+    apply (not_lt_of_ge h)
+    gcongr <;> omega
   have hb_eq1 : b = 1 := by
     by_contra hne
-    have hb2 : 2 ≤ b := by omega
-    have hb_eq : b = (b - 1) + 1 := by omega
-    have hpow3b : 3 ^ b = 3 ^ (b - 1) * 3 := by conv_lhs => rw [hb_eq, pow_succ]
-    have hmr_eq : m / 3 = 2 ^ a * 3 ^ (b - 1) * 5 ^ c := by
-      have hmeq : 2 ^ a * 3 ^ b * 5 ^ c = (2 ^ a * 3 ^ (b - 1) * 5 ^ c) * 3 := by
-        rw [hpow3b]
-        ring
-      rw [hm_eq_235, hmeq]
-      exact Nat.mul_div_cancel _ (by norm_num)
-    have hdvd2 : 3 * 2 ^ (a - 1) ∣ m / 3 := by
-      have h3dvd : 3 ∣ 3 ^ (b - 1) := by
-        have hb1' : 1 ≤ b - 1 := by omega
-        have h3eq : (3 : ℕ) = 3 ^ 1 := (pow_one 3).symm
-        rw [h3eq]
-        exact Nat.pow_dvd_pow 3 hb1'
-      have h2dvd : 2 ^ (a - 1) ∣ 2 ^ a := Nat.pow_dvd_pow 2 (Nat.sub_le a 1)
-      have hdvd2 : 3 * 2 ^ (a - 1) ∣ 3 ^ (b - 1) * 2 ^ a :=
-        Nat.mul_dvd_mul h3dvd h2dvd
-      have hmid : 3 ^ (b - 1) * 2 ^ a ∣ m / 3 := by
-        rw [hmr_eq]
-        exact ⟨5 ^ c, by ring⟩
-      exact hdvd2.trans hmid
-    have hdvd3 : 8 * 3 ^ (b - 1) ∣ m / 3 := by
-      have h8dvd : 8 ∣ 2 ^ a := by
-        have h8eq : (8 : ℕ) = 2 ^ 3 := by norm_num
-        rw [h8eq]
-        exact Nat.pow_dvd_pow 2 ha3
-      have hdvd3 : 8 * 3 ^ (b - 1) ∣ 2 ^ a * 3 ^ (b - 1) :=
-        Nat.mul_dvd_mul h8dvd (dvd_refl _)
-      have hmid : 2 ^ a * 3 ^ (b - 1) ∣ m / 3 := by
-        rw [hmr_eq]
-        exact ⟨5 ^ c, by ring⟩
-      exact hdvd3.trans hmid
-    have hdvd5 : 4 * 5 ^ c ∣ m / 3 := by
-      have h4dvd : 4 ∣ 2 ^ a := by
-        have h4eq : (4 : ℕ) = 2 ^ 2 := by norm_num
-        rw [h4eq]
-        exact Nat.pow_dvd_pow 2 (by omega : 2 ≤ a)
-      have hdvd5 : 4 * 5 ^ c ∣ 2 ^ a * 5 ^ c :=
-        Nat.mul_dvd_mul h4dvd (dvd_refl _)
-      have hmid5 : 2 ^ a * 5 ^ c ∣ m / 3 := by
-        rw [hmr_eq]
-        exact ⟨3 ^ (b - 1), by ring⟩
-      exact hdvd5.trans hmid5
-    have hRm3 := pisanoRet_two_three_five a b c (m / 3) (by omega) hb1 hdvd2 hdvd3 hdvd5
-    rw [← hm_eq_235] at hRm3
-    exact hnot_ret 3 (by norm_num) h3m hRm3
+    have h := lower_bound a (b - 1) ha3 (by omega) (Nat.sub_le a 1) le_rfl
+    rw [hm_eq_235] at h
+    apply (not_lt_of_ge h)
+    gcongr <;> omega
   have hm_final : m = 24 * 5 ^ c := by
     rw [hm_eq_all, ha_eq3, hb_eq1, hw_eq1]
     ring
@@ -1136,16 +813,7 @@ private theorem no_large_prime_of_fixed (m : ℕ) (hm : 1 < m)
     (hR_prime.coprime_pow_of_not_dvd hr_u).symm
   obtain ⟨W, hR_W, hr_W⟩ := exists_W_of_lt hR_prime hR7 u hu_pos hu_lt
   have hR0 := pisanoRet_prime_pow_odd hR_prime (by omega) (by omega) e he_pos
-  have hR_r : PisanoRet (R ^ e) ((R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W) := by
-    have heq : (R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W
-        = W * (R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) := mul_comm _ _
-    rw [heq]
-    exact pisanoRet_mul (R ^ e) _ W hR0
-  have hR_u : PisanoRet u ((R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W) :=
-    pisanoRet_mul u W (R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) hR_W
-  have hR_N : PisanoRet (R ^ e * u)
-      ((R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W) :=
-    (pisanoRet_coprime_mul (R ^ e) u _ hcop).mpr ⟨hR_r, hR_u⟩
+  have hR_N := pisanoRet_mul_of_coprime hcop hR0 hR_W
   have hR_m_N : PisanoRet m ((R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W) :=
     hm_eq.symm ▸ hR_N
   have hm_dvd_N : m ∣ (R ^ (e - 1) * ((R - 1) ^ 2 * (R + 1))) * W :=

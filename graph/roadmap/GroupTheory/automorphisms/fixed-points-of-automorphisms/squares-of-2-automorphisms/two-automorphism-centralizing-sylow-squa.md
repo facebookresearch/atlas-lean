@@ -1,6 +1,7 @@
 # Kourovka Problem 14.1
 
-The statement that for every finite group $G$ with no nontrivial
-normal subgroup of odd order and every automorphism $\varphi$ of $G$ whose order is a power of
-$2$, if $\varphi$ fixes every element of some Sylow $2$-subgroup of $G$, then $\varphi^2$ is
-conjugation by some element of $G$, that is, $\varphi^2$ is an inner automorphism.
+The proposition that the following holds for every finite group $G$
+whose only normal subgroup of odd order is the trivial one. Let $\varphi$ be an automorphism of $G$
+whose order is $2^k$ for some $k \ge 0$, and suppose that $G$ has a Sylow $2$-subgroup on which
+$\varphi$ is the identity. Then there is $g \in G$ with $\varphi(\varphi(a)) = g a g^{-1}$ for all
+$a \in G$.

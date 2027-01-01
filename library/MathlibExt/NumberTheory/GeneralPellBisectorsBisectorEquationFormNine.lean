@@ -69,7 +69,7 @@ public theorem bisector_equation_form_nine (d m n : ℕ) (hd : 1 < d)
   change g r ∣ g k ∧ (f i - c) ^ 2 * (f j ^ 2 + 1) = (f j - c) ^ 2 * (f i ^ 2 + 1)
   have hr : 0 < r := by dsimp [r]; omega
   have hrk : r ≤ k := by simpa [k] using Nat.mul_le_mul_left r (show 1 ≤ 2 * n by omega)
-  have hdvd : g r ∣ g k := (negPellG_dvd_iff d hd hneg k r hr hrk).2 (dvd_mul_right r _)
+  have hdvd : g r ∣ g k := (negPellG_dvd_iff d hd hneg k r hr).2 (dvd_mul_right r _)
   refine ⟨hdvd, ?_⟩
   have hoddR : Odd r := ⟨m - 1, by dsimp [r]; omega⟩
   have hoddI : Odd i := hoddR.mul ⟨n - 1, by omega⟩

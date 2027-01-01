@@ -351,10 +351,6 @@ private theorem cf_add (M N : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) :
     cf (M + N) k = cf M k + cf N k := by
   ext i j; simp [cf]
 
-private theorem cf_sub (M N : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) :
-    cf (M - N) k = cf M k - cf N k := by
-  ext i j; simp [cf]
-
 private theorem cf_C_mul (K : Matrix (Fin n) (Fin n) ℂ) (M : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) :
     cf (K.map Polynomial.C * M) k = K * cf M k := by
   ext i j; simp [cf, Matrix.mul_apply, coeff_C_mul]

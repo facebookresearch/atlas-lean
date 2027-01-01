@@ -1,16 +1,28 @@
-# Nullisomy and monosomy probabilities in multipolar divisions
+# Probability of nullisomy or monosomy in a multipolar division
 
-Consider a $k$-ploid mother cell ($k \ge 1$ copies of each of $M$ nonhomologous chromosomes) dividing with $p \ge 2$ spindle poles, each pole giving one daughter cell. Model chromatid partitioning as follows: (i) the two sister chromatids of every replicated chromosome go to two **distinct** poles, the unordered pair of poles being uniform among the $\binom{p}{2}$ choices; (ii) different chromatid pairs, both homologous copies and different chromosomes, are partitioned independently. A daughter cell is **nullisomic** for a chromosome if it receives no copy of it and **monosomic** if it receives exactly one.
+Fix $p\ge 2$ labelled spindle poles and one daughter cell, represented by a pole $d$. Let $k\in\mathbb N$, with $k=0$ allowed. For each of the $k$ homologous chromosome copies, independently choose uniformly an unordered pair of distinct poles and send its two sister chromatids to those poles.
 
-**Proposition.** For a fixed daughter cell and a fixed chromosome,
+Let $X$ be the number of chosen pole pairs that contain $d$, equivalently the number of chromatids of this chromosome type received by the fixed daughter. Then
 
-$$P(\text{nullisomy}) = \left(\frac{p-2}{p}\right)^{k}, \qquad P(\text{monosomy}) = \frac{2k\,(p-2)^{k-1}}{p^{k}},$$
+$$
+P(X=0\text{ or }X=1)
+=
+\left(\frac{p-2}{p}\right)^k
++
+\frac{2k\,(p-2)^{k-1}}{p^k}.
+$$
 
-and the probability of nullisomy or monosomy is $\big((p-2)^k + 2k (p-2)^{k-1}\big)/p^k$. For the whole daughter genome, the number of nullisomic (resp. monosomic) chromosomes is $\mathrm{Bin}(M, q)$ with $q$ the corresponding per-chromosome probability, so
+Here $k-1$ is truncated subtraction on natural numbers. At $k=0$, the first term is $1$ and the second term is $0$, so the formula gives probability $1$ for the empty family of chromosome copies.
 
-$$P(\text{at least one nullisomy}) = 1 - \left(1 - \left(\frac{p-2}{p}\right)^{k}\right)^{M},$$
+## Remarks
 
-and analogously for monosomy and for nullisomy-or-monosomy.
+The daughter is nullisomic for the chromosome type when $X=0$ and monosomic when $X=1$. Take $M$ independent chromosome types with $k$ copies each, and let $q$ be the probability above. The number of types of which the fixed daughter receives at most one chromatid is then binomial with parameters $M$ and $q$, and the probability that at least one type is affected is
+
+$$
+1-(1-q)^M .
+$$
+
+The source gets the two summands of $q$ separately, for nullisomy (Equation 5) and monosomy (Equation 8), and the last formula from them (Equation 11); its Figure 3B–C evaluates it for $M=23$, $k=4$ and $p=3,4$.
 
 For a bipolar division ($p = 2$) each daughter receives exactly one chromatid of every pair, so nullisomy is impossible for every $k \ge 1$ and monosomy for every $k \ge 2$ (for $k = 1$ it is certain). For a tetraploid cell ($k = 4$, $M = 23$) the per-chromosome nullisomy probability is $1/81$ for $p = 3$ and $1/16$ for $p = 4$, so a given daughter of a tripolar division lacks some chromosome with probability $1 - (80/81)^{23} \approx 0.25$, and a given daughter of a tetrapolar division with probability $1 - (15/16)^{23} \approx 0.77$ (these are per daughter, not per division), which explains the rapid loss of highly aneuploid progeny of multipolar divisions.
 

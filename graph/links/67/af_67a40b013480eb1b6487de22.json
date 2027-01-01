@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/rsa-shared-prime-gcd.md"}], "id": "af_67a40b013480eb1b6487de22", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/rsa-shared-prime-gcd.md"}], "id": "af_67a40b013480eb1b6487de22", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.Key.gcd_n_eq_of_shared_prime"}}]}

@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.RotationMapExpansion
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.Process.HittingTime
+import MathlibExt.Topology.Instances.ENNReal
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Tactic.FieldSimp
@@ -202,12 +203,7 @@ private theorem walk_limit {f : ℕ → V → ℝ} {g : V → ℝ}
 
 private theorem sum_walk [Fintype V] (f : V → ℝ) :
     ∑ x, G.normalizedWalk f x = ∑ x, f x := by
-  cases isEmpty_or_nonempty V with
-  | inl h => exact (Finset.sum_of_isEmpty ..).trans (Finset.sum_of_isEmpty ..).symm
-  | inr h =>
-    have eq := G.expect_normalizedWalk f
-    simp only [Fintype.expect_eq_sum_div_card] at eq
-    exact (div_left_inj₀ (by exact_mod_cast Fintype.card_ne_zero : (Fintype.card V : ℝ) ≠ 0)).mp eq
+  rw [← Fintype.card_mul_expect, G.expect_normalizedWalk, Fintype.card_mul_expect]
 
 -- Equality in the harmonic equation forces zero squared change along every dart.
 private theorem fixed_edges [Finite V] (f : V → ℝ) (fixed : G.normalizedWalk f = f)
@@ -283,15 +279,10 @@ theorem stationary_component_iff [Fintype V] [Nonempty V] [DecidableEq V] (p : P
   refine ⟨iff, fun connected ↦ ?_⟩; constructor
   · intro h; apply PMF.ext; intro v
     have total := p.tsum_coe; rw [tsum_fintype] at total
-    have same (x : V) : p x = p v :=
-      prob_eq (G.harmonic_constant_of_connected connected f (harmonic h) x v)
-    simp_rw [same] at total; rw [sum_const, card_univ, nsmul_eq_mul] at total
+    have same (x : V) : p x = p v := iff.mp h x v (connected x v)
     rw [PMF.uniformFintype_apply]
-    have nz : (Fintype.card V : ENNReal) ≠ 0 := by simp [Fintype.card_ne_zero]
-    calc
-      p v = (Fintype.card V : ENNReal)⁻¹ * ((Fintype.card V : ENNReal) * p v) := by
-        rw [← mul_assoc, ENNReal.inv_mul_cancel nz (ENNReal.natCast_ne_top _), one_mul]
-      _ = _ := by rw [total, mul_one]
+    apply ENNReal.eq_inv_of_mul_eq_one_left
+    simpa only [same, sum_const, card_univ, nsmul_eq_mul, mul_comm] using total
   · rintro rfl; apply iff.mpr; intro x y _; simp [PMF.uniformFintype_apply]
 
 variable [DecidableEq V]
@@ -354,11 +345,8 @@ private theorem hit_limit [Finite V] (B : Finset V) (x : V) :
       change Tendsto (fun n ↦ G.hitBy B (n + 1) v) atTop (𝓝 (h v)) at succ
       simp only [hitBy, ite_eq_right mem] at succ
       exact (tendsto_nhds_unique (G.walk_limit converges v) succ).le
-  have fixed : G.normalizedWalk h = h := by
-    funext v; have zero : ∑ w, (h w - G.normalizedWalk h w) = 0 := by
-      rw [sum_sub_distrib, G.sum_walk, sub_self]
-    exact (sub_eq_zero.mp ((sum_eq_zero_iff_of_nonneg (fun w _ ↦ sub_nonneg.mpr (above w))).mp
-      zero v (Finset.mem_univ _))).symm
+  have fixed : G.normalizedWalk h = h := funext fun v ↦
+    (sum_eq_sum_iff_of_le (fun w _ ↦ above w)).mp (G.sum_walk h) v (Finset.mem_univ _)
   by_cases reaches : ∃ v ∈ B, G.LabelReaches x v
   · rw [ite_eq_left reaches]; obtain ⟨v, mem, path⟩ := reaches
     have along : h x = h v := G.fixed_along fixed path
@@ -485,44 +473,37 @@ noncomputable def labelStreamLaw (L : Type*) [Fintype L] [Nonempty L] [Measurabl
     Measure (ℕ → L) :=
   Measure.infinitePi (fun _ : ℕ ↦ (PMF.uniformFintype L).toMeasure)
 
+omit [Fintype L] [Nonempty L] [MeasurableSingletonClass L] in
+/-- For any measurable label space, projecting a stream to its first $n$ labels is measurable
+for the product measurable spaces. -/
+private theorem measurable_prefixWord (n : ℕ) : Measurable (prefixWord n : (ℕ → L) → Fin n → L) :=
+  Measurable.of_eval (fun j ↦ measurable_pi_apply j.val)
+
 private theorem wordLaw (n : ℕ) : (labelStreamLaw L).map (prefixWord n) =
     (PMF.uniformFintype (Fin n → L)).toMeasure := by
   classical
-  let μ := (PMF.uniformFintype L).toMeasure
-  have proj : Measurable (prefixWord n : (ℕ → L) → Fin n → L) :=
-    Measurable.of_eval (fun j ↦ measurable_pi_apply j.val)
   apply Measure.ext_of_singleton; intro a
-  let cell (j : ℕ) : Set L := if h : j < n then {a ⟨j, h⟩} else Set.univ
-  have ev : (prefixWord n) ⁻¹' {a} = (↑(range n) : Set ℕ).pi cell := by
-    ext w; change (prefixWord n w = a) ↔ ∀ j ∈ range n, w j ∈ cell j
-    constructor
-    · intro eq j hj; have lt := mem_range.mp hj
-      simpa [cell, lt, prefixWord] using congrFun eq ⟨j, lt⟩
-    · intro eq; funext j; simpa [cell, j.isLt, prefixWord] using eq j.val (mem_range.mpr j.isLt)
-  rw [Measure.map_apply proj (measurableSet_singleton _), ev, labelStreamLaw, Measure.infinitePi_pi]
-  · rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), PMF.uniformFintype_apply]
-    have factor (j) (hj : j ∈ range n) : μ (cell j) = (Fintype.card L : ENNReal)⁻¹ := by
-      simp [μ, cell, mem_range.mp hj, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
-        PMF.uniformFintype_apply]
-    change (∏ j ∈ range n, μ (cell j)) = _
-    rw [prod_congr rfl factor]; simp [ENNReal.inv_pow]
-  · exact fun j _ ↦ (Set.toFinite _).measurableSet
+  let b : range n → L := fun j ↦ a ⟨j, mem_range.mp j.property⟩
+  have ev : (prefixWord n) ⁻¹' {a} = cylinder (α := fun _ ↦ L) (range n) {b} := by
+    ext w
+    change prefixWord n w = a ↔ (range n).restrict w = b
+    exact ⟨fun h ↦ funext fun j ↦ congrFun h ⟨j, mem_range.mp j.property⟩,
+      fun h ↦ funext fun j ↦ congrFun h ⟨j, mem_range.mpr j.isLt⟩⟩
+  rw [Measure.map_apply (measurable_prefixWord n) (measurableSet_singleton _), ev, labelStreamLaw,
+    Measure.infinitePi_cylinder _ (measurableSet_singleton _), Measure.pi_singleton]
+  simp [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    PMF.uniformFintype_apply, ENNReal.inv_pow]
 
 private theorem cylinder_bool (n : ℕ) (f : (Fin n → L) → Bool) :
     labelStreamLaw L {w | f (prefixWord n w)} =
       ENNReal.ofReal (𝔼 a, if f a then (1 : ℝ) else 0) := by
   classical
   let S := {a | f a = true}; have meas := (Set.toFinite S).measurableSet
-  have proj : Measurable (prefixWord n : (ℕ → L) → Fin n → L) :=
-    Measurable.of_eval (fun j ↦ measurable_pi_apply j.val)
   change labelStreamLaw L ((prefixWord n) ⁻¹' S) = _
-  rw [← Measure.map_apply proj meas, wordLaw, PMF.toMeasure_apply_fintype,
-    Fintype.expect_eq_sum_div_card,
-    ENNReal.ofReal_div_of_pos (by exact_mod_cast Fintype.card_pos : (0 : ℝ) <
-      Fintype.card (Fin n → L)),
-    ENNReal.ofReal_natCast, ENNReal.ofReal_sum_of_nonneg (fun a _ ↦ by split <;> norm_num),
-    div_eq_mul_inv, Finset.sum_mul]
-  apply sum_congr rfl; intro a _; by_cases b : f a = true <;> simp [S, b, PMF.uniformFintype_apply]
+  rw [← Measure.map_apply (measurable_prefixWord n) meas, wordLaw,
+    PMF.toMeasure_uniformFintype_apply S meas, Fintype.expect_eq_sum_div_card, sum_boole,
+    ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
+  simp [S, Fintype.card_subtype]
 
 omit [MeasurableSpace L] [MeasurableSingletonClass L] [Fintype L] [Nonempty L] in
 private theorem tail_event (B : Finset V) (n : ℕ) (x : V) :
@@ -581,20 +562,6 @@ positive hitting-time convention. -/
 noncomputable def positiveHit (B : Finset V) (x : V) (ω : ℕ → L) : ℝ≥0∞ :=
   ENat.toENNReal (hittingAfter (fun j w ↦ G.labelPosition x w j) (↑B : Set V) 1 ω)
 
-private theorem tail_series (z : WithTop ℕ) : ENat.toENNReal z =
-    ∑' n : ℕ, if (n : WithTop ℕ) < z then (1 : ℝ≥0∞) else 0 := by
-  induction z using WithTop.recTopCoe with
-  | top =>
-    simp only [WithTop.natCast_lt_top, ite_true, ENNReal.tsum_one, ENat.card_eq_top_of_infinite]
-    exact ENat.toENNReal_top
-  | coe m =>
-    change (m : ℝ≥0∞) = ∑' n : ℕ, if (n : WithTop ℕ) < WithTop.some m then (1 : ℝ≥0∞) else 0
-    have cv (n : ℕ) : ((n : WithTop ℕ) < WithTop.some m) ↔ n < m := WithTop.coe_lt_coe
-    simp_rw [cv]
-    rw [tsum_eq_sum (s := range m)
-      (fun j out ↦ ite_eq_right (fun h ↦ out (Finset.mem_range.mpr h)))]
-    rw [sum_congr rfl (fun j hj ↦ ite_eq_left (Finset.mem_range.mp hj))]; simp
-
 omit [Fintype V] in
 private theorem expected_tail (B : Finset V) (x : V) :
     ∫⁻ ω, G.positiveHit B x ω ∂labelStreamLaw L = ∑' n, ENNReal.ofReal (G.survival B n x) := by
@@ -603,12 +570,12 @@ private theorem expected_tail (B : Finset V) (x : V) :
   have measurable (n) : MeasurableSet (H n) := by
     rw [show H n = _ from G.tail_event B n x]
     exact ((Set.toFinite {a | G.survivesWord B n x a = true}).measurableSet).preimage
-      (show Measurable (prefixWord n : (ℕ → L) → Fin n → L) from
-        Measurable.of_eval (fun j ↦ measurable_pi_apply j.val))
+      (measurable_prefixWord n)
   have series (ω) : G.positiveHit B x ω = ∑' n, (H n).indicator (fun _ ↦ (1 : ℝ≥0∞)) ω := by
-    rw [positiveHit, tail_series]; apply tsum_congr; intro n
+    refine (ENat.toENNReal_eq_tsum_ite_lt _).trans (tsum_congr fun n ↦ ?_)
     classical
-    simp [H, Set.indicator_apply]
+    rw [Set.indicator_apply]
+    exact ite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
   simp_rw [series]
   rw [lintegral_tsum (fun n ↦ (measurable_const.indicator (measurable n)).aemeasurable)]
   apply tsum_congr; intro n

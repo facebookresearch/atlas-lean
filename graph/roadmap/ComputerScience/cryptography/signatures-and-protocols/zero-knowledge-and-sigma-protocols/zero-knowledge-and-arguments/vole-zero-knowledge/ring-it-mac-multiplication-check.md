@@ -8,7 +8,7 @@ Substitute the key relations; the leading coefficient is $xy - z$. A nonzero pol
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 
 ## Proof depends on
 

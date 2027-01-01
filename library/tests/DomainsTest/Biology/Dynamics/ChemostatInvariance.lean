@@ -76,7 +76,7 @@ example : ∃ x : ℝ → Fin 2 → ℝ, x 0 = ![2, 1] ∧
     IsIntegralCurveOn x (fun _ ↦ vectorField (mmRate 2 1) 1 0 2) (Ici 0) ∧
     ∀ t ≥ 0, 0 ≤ x t ∧ substrateEquivalent 2 (x t) ≤ 2 := by
   have h₀ : (0 : Fin 2 → ℝ) ≤ ![2, 1] := by norm_num [Pi.le_def, Fin.forall_fin_two]
-  obtain ⟨x, hx₀, hx, hbound⟩ := (exists_forward_monod_solution one_pos two_pos two_pos one_pos
+  obtain ⟨x, hx₀, hx, hbound⟩ := (exists_forward_monod_solution (μm := 2) one_pos two_pos one_pos
     le_rfl h₀).1
   refine ⟨x, hx₀, hx, fun t ht ↦ ?_⟩
   simpa only [show max (substrateEquivalent 2 ![2, 1]) 0 = 2 by norm_num [substrateEquivalent]]

@@ -30,7 +30,6 @@ removed and the names restated in Mathlib style.
 module
 
 public import Mathlib.RingTheory.PicardGroup
-import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 @[expose] public section
 
@@ -72,10 +71,46 @@ private theorem glueSubmodule_mul_le (u v : B ⧸ 𝔠) :
   refine ⟨a * b, ?_⟩
   rw [map_mul, mul_mul_mul_comm, ha, hb, ← map_mul, ← map_mul]
 
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
+of `B`. For every `u : B ⧸ 𝔠` and every unit `v` of `B ⧸ 𝔠`, the gluing submodule of `u * v`
+is the product of the gluing submodules of `u` and of `v`. -/
+private theorem glueSubmodule_mul (u : B ⧸ 𝔠) (v : (B ⧸ 𝔠)ˣ) :
+    glueSubmodule (A := A) 𝔠 (u * v) = glueSubmodule 𝔠 u * glueSubmodule 𝔠 (v : B ⧸ 𝔠) := by
+  refine le_antisymm ?_ (glueSubmodule_mul_le 𝔠 u v)
+  rintro z ⟨a, ha⟩
+  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑v⁻¹ : B ⧸ 𝔠)
+  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (v : B ⧸ 𝔠)
+  have hc : x * y - 1 ∈ 𝔠 := by
+    rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+  have hzy : z * y - z * (x * y - 1) * y ∈ glueSubmodule (A := A) 𝔠 u := by
+    refine sub_mem ⟨a, ?_⟩ (mem_glueSubmodule_of_mem 𝔠 (𝔠.mul_mem_right _ (𝔠.mul_mem_left _ hc)))
+    rw [map_mul, hy, ← mul_assoc, mul_right_comm, ha]
+  rw [show z = (z * y - z * (x * y - 1) * y) * x + z * (x * y - 1) * (x * y - 1) by ring]
+  exact add_mem (Submodule.mul_mem_mul hzy ⟨1, by rw [hx, Units.mul_inv, map_one, map_one]⟩)
+    (Submodule.mul_mem_mul (mem_glueSubmodule_of_mem 𝔠 (𝔠.mul_mem_left _ hc))
+      (mem_glueSubmodule_of_mem 𝔠 hc))
+
 section conductor
 
 variable {𝔠}
 variable (h𝔠 : ∀ b ∈ 𝔠, b ∈ Set.range (algebraMap A B))
+
+local notation "𝔠A" => Ideal.comap (algebraMap A B) 𝔠
+
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
+of `B`. For every `u : B ⧸ 𝔠` and every unit `a` of `A ⧸ 𝔠.comap (algebraMap A B)`, multiplying
+`u` by the image of `a` in `B ⧸ 𝔠` does not change its gluing submodule. -/
+private theorem glueSubmodule_quotientMap_mul (a : (A ⧸ 𝔠A)ˣ) (u : B ⧸ 𝔠) :
+    glueSubmodule (A := A) 𝔠 (Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (a : A ⧸ 𝔠A) * u) =
+      glueSubmodule 𝔠 u := by
+  have key (b : A ⧸ 𝔠A) (w : B ⧸ 𝔠) : glueSubmodule (A := A) 𝔠 w ≤
+      glueSubmodule 𝔠 (Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl b * w) := by
+    rintro x ⟨c, hc⟩
+    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
+    exact ⟨b * c, by rw [mul_assoc, hc, Ideal.quotientMap_mk, ← map_mul, ← map_mul]⟩
+  refine le_antisymm ((key ↑a⁻¹ _).trans_eq ?_) (key a u)
+  rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
+
 include h𝔠
 
 private theorem exists_eq_of_mk_eq {x : B} {a : A}
@@ -85,136 +120,36 @@ private theorem exists_eq_of_mk_eq {x : B} {a : A}
   obtain ⟨c, hc⟩ := h𝔠 _ h
   exact ⟨a + c, by rw [map_add, hc, add_sub_cancel]⟩
 
-private theorem glueSubmodule_one : glueSubmodule (A := A) 𝔠 1 = 1 := by
-  ext x
-  rw [mem_glueSubmodule, Submodule.mem_one]
-  constructor
-  · rintro ⟨a, ha⟩
-    rw [one_mul] at ha
-    exact exists_eq_of_mk_eq h𝔠 ha
-  · rintro ⟨a, rfl⟩
-    exact ⟨a, by rw [one_mul]⟩
-
-variable [FaithfulSMul A B]
-
-omit [FaithfulSMul A B] h𝔠 in
 /-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
-of `B`. For a unit `u` of `B ⧸ 𝔠`, there exist `x, y : B` with
-`Ideal.Quotient.mk 𝔠 x = ↑u⁻¹`, `x ∈ glueSubmodule 𝔠 u`, `y ∈ glueSubmodule 𝔠 u⁻¹`, and
-`x * y - 1 ∈ 𝔠`. -/
-private theorem exists_glue_lifts (u : (B ⧸ 𝔠)ˣ) :
-    ∃ x y : B, Ideal.Quotient.mk 𝔠 x = ↑u⁻¹ ∧ x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) ∧
-      y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) ∧ x * y - 1 ∈ 𝔠 := by
-  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-  refine ⟨x, y, hx, ⟨1, ?_⟩, ⟨1, ?_⟩, ?_⟩
-  · rw [hx, Units.mul_inv, map_one, map_one]
-  · rw [hy, Units.inv_mul, map_one, map_one]
-  · rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
-
-omit [FaithfulSMul A B] in
-
-private theorem le_glueSubmodule_mul (u : (B ⧸ 𝔠)ˣ) :
-    (𝔠.restrictScalars A : Submodule A B) ≤
-      glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
-  obtain ⟨x, y, -, -, hymem, hc⟩ := exists_glue_lifts (A := A) u
-  intro z hz
-  change z ∈ 𝔠 at hz
-  have hz1 : z * x * y ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-    Submodule.mul_mem_mul (mem_glueSubmodule_of_mem 𝔠 (𝔠.mul_mem_right _ hz)) hymem
-  have hz2 : z * (x * y - 1) ∈
-      glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-    Submodule.mul_mem_mul (mem_glueSubmodule_of_mem 𝔠 hz) (mem_glueSubmodule_of_mem 𝔠 hc)
-  have : z = z * x * y - z * (x * y - 1) := by ring
-  rw [this]
-  exact sub_mem hz1 hz2
-
-omit [FaithfulSMul A B] in
-private theorem glueSubmodule_mul_inv (u : (B ⧸ 𝔠)ˣ) :
-    glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) = 1 := by
-  apply le_antisymm
-  · calc _ ≤ glueSubmodule (A := A) 𝔠 ((u : B ⧸ 𝔠) * ↑u⁻¹) := glueSubmodule_mul_le 𝔠 _ _
-      _ = 1 := by rw [Units.mul_inv, glueSubmodule_one h𝔠]
-  · obtain ⟨x, y, -, hxmem, hymem, hc⟩ := exists_glue_lifts (A := A) u
-    have h1 : (1 : B) ∈
-        glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
-      have : (1 : B) = x * y - (x * y - 1) := by ring
-      rw [this]
-      exact sub_mem (Submodule.mul_mem_mul hxmem hymem) (le_glueSubmodule_mul h𝔠 u hc)
-    rw [Submodule.one_le]
-    exact h1
-
-private noncomputable def glueUnits : (B ⧸ 𝔠)ˣ →* (Submodule A B)ˣ where
-  toFun u :=
-    { val := glueSubmodule 𝔠 (u : B ⧸ 𝔠)
-      inv := glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠)
-      val_inv := glueSubmodule_mul_inv h𝔠 u
-      inv_val := by rw [mul_comm]; exact glueSubmodule_mul_inv h𝔠 u }
-  map_one' := Units.ext (by simp only [Units.val_one]; exact glueSubmodule_one h𝔠)
-  map_mul' u v := by
-    apply Units.ext
-    simp only [Units.val_mul]
-    apply le_antisymm
-    · have h1 : glueSubmodule (A := A) 𝔠 (↑v⁻¹ : B ⧸ 𝔠) * glueSubmodule 𝔠 (v : B ⧸ 𝔠) = 1 := by
-        rw [mul_comm]; exact glueSubmodule_mul_inv h𝔠 v
-      calc glueSubmodule (A := A) 𝔠 ((u : B ⧸ 𝔠) * v)
-          = glueSubmodule 𝔠 ((u : B ⧸ 𝔠) * v) *
-              (glueSubmodule 𝔠 (↑v⁻¹ : B ⧸ 𝔠) * glueSubmodule 𝔠 (v : B ⧸ 𝔠)) := by
-            rw [h1, mul_one]
-        _ = glueSubmodule 𝔠 ((u : B ⧸ 𝔠) * v) * glueSubmodule 𝔠 (↑v⁻¹ : B ⧸ 𝔠) *
-              glueSubmodule 𝔠 (v : B ⧸ 𝔠) := by rw [mul_assoc]
-        _ ≤ glueSubmodule 𝔠 ((u : B ⧸ 𝔠) * v * ↑v⁻¹) * glueSubmodule 𝔠 (v : B ⧸ 𝔠) :=
-            Submodule.mul_le.mpr fun m hm n hn =>
-              Submodule.mul_mem_mul (glueSubmodule_mul_le 𝔠 _ _ hm) hn
-        _ = glueSubmodule 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (v : B ⧸ 𝔠) := by
-            rw [Units.mul_inv_cancel_right]
-    · exact glueSubmodule_mul_le 𝔠 _ _
-
-omit [FaithfulSMul A B] in
-@[scoped simp] private theorem val_glueUnits (u : (B ⧸ 𝔠)ˣ) :
-    (glueUnits h𝔠 u : Submodule A B) = glueSubmodule 𝔠 (u : B ⧸ 𝔠) := rfl
-
-private noncomputable def boundary : (B ⧸ 𝔠)ˣ →* CommRing.Pic A :=
-  (Submodule.unitsToPic A B).comp (glueUnits h𝔠)
-
-private theorem boundary_apply (u : (B ⧸ 𝔠)ˣ) :
-    boundary h𝔠 u = Submodule.unitsToPic A B (glueUnits h𝔠 u) := rfl
-
-private noncomputable def boundaryEquiv (u : (B ⧸ 𝔠)ˣ) :
-    (boundary h𝔠 u : CommRing.Pic A) ≃ₗ[A] ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) :=
-  Submodule.unitsToPicEquiv (glueUnits h𝔠 u)
-
-local notation "𝔠A" => Ideal.comap (algebraMap A B) 𝔠
-
-omit [FaithfulSMul A B] in
-private theorem glueSubmodule_eq_span_of_eq (u : B ⧸ 𝔠) (s : Bˣ) (a : (A ⧸ 𝔠A)ˣ)
-    (hu : u = Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (a : A ⧸ 𝔠A) *
-      Ideal.Quotient.mk 𝔠 (s : B)) :
-    glueSubmodule (A := A) 𝔠 u = Submodule.span A {((s⁻¹ : Bˣ) : B)} := by
-  obtain ⟨a₀, ha₀⟩ := Ideal.Quotient.mk_surjective (a : A ⧸ 𝔠A)
-  obtain ⟨a₁, ha₁⟩ := Ideal.Quotient.mk_surjective (↑a⁻¹ : A ⧸ 𝔠A)
-  have h01 : Ideal.Quotient.mk 𝔠 (algebraMap A B a₁) *
-      Ideal.Quotient.mk 𝔠 (algebraMap A B a₀) = 1 := by
-    rw [← Ideal.quotientMap_mk (I := 𝔠) (f := algebraMap A B) (H := le_rfl),
-      ← Ideal.quotientMap_mk (I := 𝔠) (f := algebraMap A B) (H := le_rfl), ha₀, ha₁, ← map_mul,
-      Units.inv_mul, map_one]
+of `B` all of whose elements come from `A`. For every unit `s` of `B`, the gluing submodule of
+the class of `s` in `B ⧸ 𝔠` is the `A`-submodule of `B` spanned by `s⁻¹`. -/
+private theorem glueSubmodule_mk (s : Bˣ) :
+    glueSubmodule (A := A) 𝔠 (Ideal.Quotient.mk 𝔠 (s : B)) =
+      Submodule.span A {((s⁻¹ : Bˣ) : B)} := by
   ext x
   rw [mem_glueSubmodule, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, hc⟩
-    rw [hu, ← ha₀, Ideal.quotientMap_mk] at hc
-    have hc' : Ideal.Quotient.mk 𝔠 ((s : B) * x) =
-        Ideal.Quotient.mk 𝔠 (algebraMap A B (a₁ * c)) := by
-      have := congrArg (fun z => Ideal.Quotient.mk 𝔠 (algebraMap A B a₁) * z) hc
-      rw [← mul_assoc, ← mul_assoc, h01, one_mul, ← map_mul, ← map_mul, ← map_mul] at this
-      exact this
-    obtain ⟨a', ha'⟩ := exists_eq_of_mk_eq h𝔠 hc'
-    refine ⟨a', ?_⟩
-    rw [Algebra.smul_def, ha', mul_comm, Units.inv_mul_cancel_left]
+    rw [← map_mul] at hc
+    obtain ⟨a, ha⟩ := exists_eq_of_mk_eq h𝔠 hc
+    exact ⟨a, by rw [Algebra.smul_def, ha, mul_comm, Units.inv_mul_cancel_left]⟩
   · rintro ⟨c, rfl⟩
-    refine ⟨a₀ * c, ?_⟩
-    rw [hu, ← ha₀, Ideal.quotientMap_mk, Algebra.smul_def, ← map_mul, ← map_mul,
-      mul_mul_mul_comm, Units.mul_inv, mul_one, ← map_mul]
+    exact ⟨c, by rw [Algebra.smul_def, ← map_mul, mul_left_comm, Units.mul_inv, mul_one]⟩
+
+private noncomputable def glueUnits : (B ⧸ 𝔠)ˣ →* (Submodule A B)ˣ :=
+  MonoidHom.toHomUnits
+    { toFun u := glueSubmodule 𝔠 (u : B ⧸ 𝔠)
+      map_one' := by simpa [Submodule.one_eq_span] using glueSubmodule_mk h𝔠 1
+      map_mul' u v := glueSubmodule_mul 𝔠 u v }
+
+variable [FaithfulSMul A B]
+
+private noncomputable def boundary : (B ⧸ 𝔠)ˣ →* CommRing.Pic A :=
+  (Submodule.unitsToPic A B).comp (glueUnits h𝔠)
+
+private noncomputable def boundaryEquiv (u : (B ⧸ 𝔠)ˣ) :
+    (boundary h𝔠 u : CommRing.Pic A) ≃ₗ[A] ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) :=
+  Submodule.unitsToPicEquiv (glueUnits h𝔠 u)
 
 private theorem boundary_eq_one_iff (u : (B ⧸ 𝔠)ˣ) :
     boundary h𝔠 u = 1 ↔
@@ -227,57 +162,40 @@ private theorem boundary_eq_one_iff (u : (B ⧸ 𝔠)ˣ) :
   rw [hker]
   constructor
   · rintro ⟨t, ht⟩
-    have hval : Submodule.span A {(t : B)} = glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) := by
-      simpa using congrArg (fun w : (Submodule A B)ˣ => (w : Submodule A B)) ht
-    have hinv : Submodule.span A {((t⁻¹ : Bˣ) : B)} =
-        glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
-      have h__af := (congrArg (fun w : (Submodule A B)ˣ => (w : Submodule A B)) (congrArg (·⁻¹) ht))
-      simp at h__af
-      exact h__af
-    have ht_mem : (t : B) ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-      hval ▸ Submodule.mem_span_singleton_self _
-    have hti_mem : ((t⁻¹ : Bˣ) : B) ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-      hinv ▸ Submodule.mem_span_singleton_self _
-    obtain ⟨a₀, ha₀⟩ := ht_mem
-    obtain ⟨a₁, ha₁⟩ := hti_mem
+    have mem {s : Bˣ} {w : (B ⧸ 𝔠)ˣ}
+        (h : Units.map (Submodule.spanSingleton A).toMonoidHom s = glueUnits h𝔠 w) :
+        (s : B) ∈ glueSubmodule (A := A) 𝔠 (w : B ⧸ 𝔠) :=
+      (congrArg Units.val h).le (Submodule.mem_span_singleton_self _)
+    obtain ⟨a₀, ha₀⟩ := mem ht
+    obtain ⟨a₁, ha₁⟩ := mem (s := t⁻¹) (w := u⁻¹) (by rw [map_inv, map_inv, ht])
     have hprod : Ideal.Quotient.mk (𝔠A) a₀ * Ideal.Quotient.mk (𝔠A) a₁ = 1 := by
       apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
       rw [map_mul, map_one, Ideal.quotientMap_mk, Ideal.quotientMap_mk, ← ha₀, ← ha₁,
         mul_mul_mul_comm, Units.mul_inv, one_mul, ← map_mul, Units.mul_inv, map_one]
-    refine ⟨t⁻¹, ⟨Ideal.Quotient.mk (𝔠A) a₀, Ideal.Quotient.mk (𝔠A) a₁, hprod,
-      by rw [mul_comm]; exact hprod⟩, ?_⟩
-    change (u : B ⧸ 𝔠) = Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (Ideal.Quotient.mk (𝔠A) a₀) *
-      Ideal.Quotient.mk 𝔠 ((t⁻¹ : Bˣ) : B)
-    rw [Ideal.quotientMap_mk, ← ha₀, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
+    refine ⟨t⁻¹, Units.mkOfMulEqOne _ _ hprod, ?_⟩
+    rw [Units.val_mkOfMulEqOne, Ideal.quotientMap_mk, ← ha₀, mul_assoc, ← map_mul, Units.mul_inv,
+      map_one, mul_one]
   · rintro ⟨s, a, hu⟩
     refine ⟨s⁻¹, Units.ext ?_⟩
     change Submodule.span A {((s⁻¹ : Bˣ) : B)} = glueSubmodule 𝔠 (u : B ⧸ 𝔠)
-    rw [glueSubmodule_eq_span_of_eq h𝔠 (u : B ⧸ 𝔠) s a hu]
+    rw [hu, glueSubmodule_quotientMap_mul, glueSubmodule_mk h𝔠]
 
 omit [FaithfulSMul A B] in
 private theorem exists_unit_eq (hinj : Function.Injective (algebraMap A B)) (t : Bˣ) (a : (A ⧸ 𝔠A)ˣ)
     (h : Ideal.Quotient.mk 𝔠 (t : B) =
       Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (a : A ⧸ 𝔠A)) :
     ∃ s : Aˣ, algebraMap A B s = t := by
+  have h' : Ideal.Quotient.mk 𝔠 ((t⁻¹ : Bˣ) : B) =
+      Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (↑a⁻¹ : A ⧸ 𝔠A) :=
+    congrArg Units.inv (Units.ext h : Units.map (Ideal.Quotient.mk 𝔠).toMonoidHom t =
+      Units.map (Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl).toMonoidHom a)
   obtain ⟨a₀, ha₀⟩ := Ideal.Quotient.mk_surjective (a : A ⧸ 𝔠A)
   obtain ⟨a₁, ha₁⟩ := Ideal.Quotient.mk_surjective (↑a⁻¹ : A ⧸ 𝔠A)
-  have h1 : Ideal.Quotient.mk 𝔠 (t : B) *
-      Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (↑a⁻¹ : A ⧸ 𝔠A) = 1 := by
-    rw [h, ← map_mul, Units.mul_inv, map_one]
-  have h' : Ideal.Quotient.mk 𝔠 ((t⁻¹ : Bˣ) : B) =
-      Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (↑a⁻¹ : A ⧸ 𝔠A) := by
-    calc Ideal.Quotient.mk 𝔠 ((t⁻¹ : Bˣ) : B)
-        = Ideal.Quotient.mk 𝔠 ((t⁻¹ : Bˣ) : B) * (Ideal.Quotient.mk 𝔠 (t : B) *
-            Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (↑a⁻¹ : A ⧸ 𝔠A)) := by
-          rw [h1, mul_one]
-      _ = Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (↑a⁻¹ : A ⧸ 𝔠A) := by
-          rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
   rw [← ha₀, Ideal.quotientMap_mk] at h
   rw [← ha₁, Ideal.quotientMap_mk] at h'
   obtain ⟨s₀, hs₀⟩ := exists_eq_of_mk_eq h𝔠 h
   obtain ⟨s₁, hs₁⟩ := exists_eq_of_mk_eq h𝔠 h'
-  have hmul : s₀ * s₁ = 1 := hinj (by rw [map_mul, hs₀, hs₁, Units.mul_inv, map_one])
-  exact ⟨⟨s₀, s₁, hmul, by rw [mul_comm]; exact hmul⟩, hs₀⟩
+  exact ⟨Units.mkOfMulEqOne s₀ s₁ (hinj (by rw [map_mul, hs₀, hs₁, Units.mul_inv, map_one])), hs₀⟩
 
 private theorem mapAlgebra_boundary (u : (B ⧸ 𝔠)ˣ) :
     CommRing.Pic.mapAlgebra A B (boundary h𝔠 u) = 1 := by
@@ -286,97 +204,35 @@ private theorem mapAlgebra_boundary (u : (B ⧸ 𝔠)ˣ) :
   exact this
 
 omit [FaithfulSMul A B] h𝔠 in
-private theorem exists_of_coe_glueSubmodule (u : B ⧸ 𝔠) (x : ↥(glueSubmodule (A := A) 𝔠 u)) :
-    ∃ a : A, u * Ideal.Quotient.mk 𝔠 (x : B) = Ideal.Quotient.mk 𝔠 (algebraMap A B a) :=
-  x.2
-
-omit [FaithfulSMul A B] h𝔠 in
-private noncomputable def glueValueFun (u : B ⧸ 𝔠) (x : ↥(glueSubmodule (A := A) 𝔠 u)) : A ⧸ 𝔠A :=
-  Ideal.Quotient.mk (𝔠A) (Classical.choose (exists_of_coe_glueSubmodule u x))
-
-omit [FaithfulSMul A B] h𝔠 in
-private theorem quotientMap_glueValueFun (u : B ⧸ 𝔠) (x : ↥(glueSubmodule (A := A) 𝔠 u)) :
-    Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (glueValueFun u x) =
-      u * Ideal.Quotient.mk 𝔠 (x : B) := by
-  rw [glueValueFun, Ideal.quotientMap_mk]
-  exact (Classical.choose_spec (exists_of_coe_glueSubmodule u x)).symm
-
-omit [FaithfulSMul A B] h𝔠 in
 private noncomputable def glueValue (u : (B ⧸ 𝔠)ˣ) :
-    ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) →ₗ[A] (A ⧸ 𝔠A) where
-  toFun := glueValueFun (u : B ⧸ 𝔠)
-  map_add' x y := by
-    apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
-    rw [map_add, quotientMap_glueValueFun, quotientMap_glueValueFun, quotientMap_glueValueFun,
-      Submodule.coe_add, map_add, mul_add]
-  map_smul' r x := by
-    apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
-    rw [RingHom.id_apply, quotientMap_glueValueFun, Algebra.smul_def, Ideal.Quotient.algebraMap_eq,
-      map_mul, Ideal.quotientMap_mk, quotientMap_glueValueFun, Submodule.coe_smul, Algebra.smul_def,
-      map_mul, mul_left_comm]
+    ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) →ₗ[A] (A ⧸ 𝔠A) :=
+  LinearMap.codRestrictOfInjective
+    (LinearMap.mulLeft A (u : B ⧸ 𝔠) ∘ₗ (Ideal.Quotient.mkₐ A 𝔠).toLinearMap ∘ₗ
+      (glueSubmodule 𝔠 (u : B ⧸ 𝔠)).subtype)
+    (Ideal.quotientMapₐ 𝔠 (Algebra.ofId A B) le_rfl).toLinearMap Ideal.quotientMap_injective
+    fun x => x.2.imp' (Ideal.Quotient.mk (𝔠A)) fun _ h => h.symm
 
 omit [FaithfulSMul A B] h𝔠 in
 private theorem quotientMap_glueValue (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))) :
     Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (glueValue (A := A) u x) =
       (u : B ⧸ 𝔠) * Ideal.Quotient.mk 𝔠 (x : B) :=
-  quotientMap_glueValueFun _ x
+  LinearMap.codRestrictOfInjective_comp_apply _
+    (Ideal.quotientMapₐ 𝔠 (Algebra.ofId A B) le_rfl).toLinearMap _ _ x
 
-omit [FaithfulSMul A B] in
-private theorem mem_smul_top_of_mem (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)))
-    (hx : (x : B) ∈ 𝔠) :
-    x ∈ (𝔠A) • (⊤ : Submodule A ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))) := by
-  obtain ⟨x₀, y₀, -, hx₀mem, -, hc⟩ := exists_glue_lifts (A := A) u
-  obtain ⟨c₁, hc₁⟩ := h𝔠 _ (𝔠.mul_mem_right y₀ hx)
-  obtain ⟨c₂, hc₂⟩ := h𝔠 _ hx
-  have hc₁mem : c₁ ∈ 𝔠A := by
-    rw [Ideal.mem_comap, hc₁]; exact 𝔠.mul_mem_right y₀ hx
-  have hc₂mem : c₂ ∈ 𝔠A := by rw [Ideal.mem_comap, hc₂]; exact hx
-  set X₀ : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) := ⟨x₀, hx₀mem⟩
-  set C : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) := ⟨x₀ * y₀ - 1, mem_glueSubmodule_of_mem 𝔠 hc⟩
-  have hdecomp : x = c₁ • X₀ - c₂ • C := by
-    apply Subtype.ext
-    rw [Submodule.coe_sub, Submodule.coe_smul, Submodule.coe_smul, Algebra.smul_def,
-      Algebra.smul_def, hc₁, hc₂]
-    change (x : B) = _ * x₀ - _ * (x₀ * y₀ - 1)
-    ring
-  rw [hdecomp]
-  exact sub_mem (Submodule.smul_mem_smul hc₁mem Submodule.mem_top)
-    (Submodule.smul_mem_smul hc₂mem Submodule.mem_top)
-
-omit [FaithfulSMul A B] in
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra on which `A` acts faithfully,
+and let `𝔠` be an ideal of `B` all of whose elements come from `A`. For every unit `u` of
+`B ⧸ 𝔠`, the base change of `glueValue u` to `A ⧸ 𝔠.comap (algebraMap A B)` is bijective. -/
 private theorem bijective_liftBaseChange_glueValue (u : (B ⧸ 𝔠)ˣ) :
     Function.Bijective ((glueValue (A := A) u).liftBaseChange (A ⧸ 𝔠A)) := by
-  set M := ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))
-  set Φ := (glueValue (A := A) u).liftBaseChange (A ⧸ 𝔠A)
-  have hsurj1 : ∀ z : (A ⧸ 𝔠A) ⊗[A] M, ∃ x : M, z = 1 ⊗ₜ x := fun z => by
-    obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective _
-      (TensorProduct.quotTensorEquivQuotSMul M (𝔠A) z)
-    refine ⟨x, ?_⟩
-    apply (TensorProduct.quotTensorEquivQuotSMul M (𝔠A)).injective
-    rw [← hx, TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul]
-  constructor
-  · rw [injective_iff_map_eq_zero]
-    intro z hz
-    obtain ⟨x, rfl⟩ := hsurj1 z
-    rw [LinearMap.liftBaseChange_tmul, one_smul] at hz
-    have hx : (x : B) ∈ 𝔠 := by
-      have := quotientMap_glueValue (A := A) u x
-      rw [hz, map_zero, eq_comm, Units.mul_right_eq_zero, Ideal.Quotient.eq_zero_iff_mem] at this
-      exact this
-    have hmem := mem_smul_top_of_mem h𝔠 u x hx
-    apply (TensorProduct.quotTensorEquivQuotSMul M (𝔠A)).injective
-    rw [TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul, map_zero,
-      Submodule.Quotient.mk_eq_zero]
-    exact hmem
-  · obtain ⟨x₀, -, hx₀, hx₀mem, -⟩ := exists_glue_lifts (A := A) u
-    have hval : glueValue (A := A) u ⟨x₀, hx₀mem⟩ = 1 := by
-      apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
-      rw [quotientMap_glueValue, map_one]
-      change (u : B ⧸ 𝔠) * Ideal.Quotient.mk 𝔠 x₀ = 1
-      rw [hx₀, Units.mul_inv]
-    intro a
-    refine ⟨a ⊗ₜ ⟨x₀, hx₀mem⟩, ?_⟩
-    rw [LinearMap.liftBaseChange_tmul, hval, smul_eq_mul, mul_one]
+  have : Module.Invertible A ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)) :=
+    inferInstanceAs (Module.Invertible A (glueUnits h𝔠 u : Submodule A B))
+  refine Module.Invertible.bijective_of_surjective fun a => ?_
+  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
+  have hxu : (u : B ⧸ 𝔠) * Ideal.Quotient.mk 𝔠 x = 1 := by rw [hx, Units.mul_inv]
+  have hxmem : x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) := ⟨1, by rw [hxu, map_one, map_one]⟩
+  have hval : glueValue (A := A) u ⟨x, hxmem⟩ = 1 :=
+    Ideal.quotientMap_injective ((quotientMap_glueValue u _).trans (hxu.trans (map_one _).symm))
+  exact ⟨a ⊗ₜ ⟨x, hxmem⟩, by rw [LinearMap.liftBaseChange_tmul, hval, smul_eq_mul, mul_one]⟩
 
 private theorem mapAlgebra_quotient_boundary (u : (B ⧸ 𝔠)ˣ) :
     CommRing.Pic.mapAlgebra A (A ⧸ 𝔠A) (boundary h𝔠 u) = 1 := by
@@ -385,95 +241,62 @@ private theorem mapAlgebra_quotient_boundary (u : (B ⧸ 𝔠)ˣ) :
     LinearEquiv.ofBijective _ (bijective_liftBaseChange_glueValue h𝔠 u)⟩
 
 omit [FaithfulSMul A B] in
-private theorem exists_glueSubmodule_eq (J : Submodule A B) (hJB : ⊤ * J = ⊤)
-    (hfree : Nonempty ((A ⧸ 𝔠A) ⊗[A] ↥J ≃ₗ[A ⧸ 𝔠A] (A ⧸ 𝔠A))) :
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
+of `B` all of whose elements come from `A`. Let `J` be a unit of the monoid of `A`-submodules
+of `B` whose base change to `A ⧸ 𝔠.comap (algebraMap A B)` is isomorphic to that ring as a
+module over it. Then `J` is the gluing submodule of some unit of `B ⧸ 𝔠`. -/
+private theorem exists_glueSubmodule_eq (J : (Submodule A B)ˣ)
+    (e : (A ⧸ 𝔠A) ⊗[A] ↥(J : Submodule A B) ≃ₗ[A ⧸ 𝔠A] (A ⧸ 𝔠A)) :
     ∃ u : (B ⧸ 𝔠)ˣ, glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) = J := by
-  obtain ⟨e'⟩ := hfree
-  set q := TensorProduct.quotTensorEquivQuotSMul (↥J) (𝔠A)
-  obtain ⟨g, hg⟩ := Submodule.Quotient.mk_surjective _ (q (e'.symm 1))
-  have hg' : e'.symm 1 = 1 ⊗ₜ g := by
-    apply q.injective; rw [← hg, TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul]
-  have hsmul : ∀ y : ↥J, y ∈ (𝔠A) • (⊤ : Submodule A ↥J) → (y : B) ∈ 𝔠 := by
-    intro y hy
-    refine Submodule.smul_induction_on hy (fun c hc j _ => ?_) (fun y z hy hz => ?_)
-    · rw [Submodule.coe_smul, Algebra.smul_def]
-      exact 𝔠.mul_mem_right _ (Ideal.mem_comap.mp hc)
-    · rw [Submodule.coe_add]; exact add_mem hy hz
-  have star : ∀ x : ↥J, ∃ a : A, (x : B) - algebraMap A B a * g ∈ 𝔠 := by
-    intro x
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (e' (1 ⊗ₜ x))
+  obtain ⟨g, hg⟩ := TensorProduct.mk_surjective A ↥(J : Submodule A B) (A ⧸ 𝔠A)
+    Ideal.Quotient.mk_surjective (e.symm 1)
+  have star : ∀ x ∈ (J : Submodule A B), ∃ a : A, x - algebraMap A B a * g ∈ 𝔠 := by
+    intro x hx
+    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (e (1 ⊗ₜ ⟨x, hx⟩))
+    have h : ⟨x, hx⟩ - a • g ∈ LinearMap.ker (TensorProduct.mk A (A ⧸ 𝔠A) J.1 1) := by
+      rw [LinearMap.mem_ker, map_sub, map_smul, hg, sub_eq_zero, ← algebraMap_smul (A ⧸ 𝔠A) a,
+        ← map_smul, LinearEquiv.eq_symm_apply, smul_eq_mul, mul_one]
+      exact ha.symm
+    rw [LinearMap.ker_tensorProductMk] at h
+    have hle : (𝔠A) • ⊤ ≤ (𝔠.restrictScalars A).comap J.1.subtype :=
+      Submodule.smul_le.mpr fun c hc j _ => by
+        simpa [Algebra.smul_def] using 𝔠.mul_mem_right (j : B) hc
     refine ⟨a, ?_⟩
-    have h1 : (1 : A ⧸ 𝔠A) ⊗ₜ[A] x = Ideal.Quotient.mk (𝔠A) a ⊗ₜ[A] g := by
-      calc (1 : A ⧸ 𝔠A) ⊗ₜ[A] x = e'.symm (e' (1 ⊗ₜ x)) := (e'.symm_apply_apply _).symm
-        _ = e'.symm (Ideal.Quotient.mk (𝔠A) a • 1) := by rw [← ha, smul_eq_mul, mul_one]
-        _ = Ideal.Quotient.mk (𝔠A) a • (1 ⊗ₜ g) := by rw [map_smul, hg']
-        _ = Ideal.Quotient.mk (𝔠A) a ⊗ₜ[A] g := by
-            rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-    have h2 : Submodule.Quotient.mk (p := (𝔠A) • (⊤ : Submodule A ↥J)) x =
-        Submodule.Quotient.mk (a • g) := by
-      rw [← TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul, h1,
-        TensorProduct.quotTensorEquivQuotSMul_mk_tmul]
-    rw [Submodule.Quotient.eq] at h2
-    have := hsmul _ h2
-    rwa [Submodule.coe_sub, Submodule.coe_smul, Algebra.smul_def] at this
-  have hone : (1 : B) ∈ ⊤ * J := by rw [hJB]; exact Submodule.mem_top
+    simpa [Algebra.smul_def] using hle h
+  have hone : (1 : B) ∈ (↑J⁻¹ * ↑J : Submodule A B) := J.inv_mul ▸ Submodule.one_le.mp le_rfl
   have hunit : IsUnit (Ideal.Quotient.mk 𝔠 (g : B)) := by
-    have key : ∀ r ∈ ⊤ * J, ∃ y : B ⧸ 𝔠,
-        Ideal.Quotient.mk 𝔠 r = y * Ideal.Quotient.mk 𝔠 (g : B) := by
-      intro r hr
-      refine Submodule.mul_induction_on hr (fun m _ n hn => ?_) (fun x y hx hy => ?_)
-      · obtain ⟨a, ha⟩ := star ⟨n, hn⟩
-        refine ⟨Ideal.Quotient.mk 𝔠 m * Ideal.Quotient.mk 𝔠 (algebraMap A B a), ?_⟩
-        rw [← Ideal.Quotient.mk_eq_mk_iff_sub_mem] at ha
-        change Ideal.Quotient.mk 𝔠 n = _ at ha
-        rw [map_mul (Ideal.Quotient.mk 𝔠) m n, ha, map_mul (Ideal.Quotient.mk 𝔠) _ (g : B),
-          mul_assoc]
-      · obtain ⟨y₁, h₁⟩ := hx
-        obtain ⟨y₂, h₂⟩ := hy
-        exact ⟨y₁ + y₂, by rw [map_add, h₁, h₂, add_mul]⟩
-    obtain ⟨y, hy⟩ := key 1 hone
-    rw [map_one] at hy
-    exact IsUnit.of_mul_eq_one_right _ hy.symm
-  have hcJ : ∀ c ∈ 𝔠, c ∈ J := by
+    have hle : (↑J⁻¹ * ↑J : Submodule A B) ≤ ((Ideal.span {Ideal.Quotient.mk 𝔠 (g : B)}).comap
+        (Ideal.Quotient.mk 𝔠)).restrictScalars A := Submodule.mul_le.mpr fun m _ n hn => by
+      obtain ⟨a, ha⟩ := star n hn
+      rw [Submodule.restrictScalars_mem, Ideal.mem_comap, map_mul, Ideal.Quotient.eq.mpr ha,
+        map_mul, Ideal.mem_span_singleton]
+      exact (dvd_mul_left _ _).mul_left _
+    simpa [Ideal.mem_span_singleton, isUnit_iff_dvd_one] using hle hone
+  have hcJ : ∀ c ∈ 𝔠, c ∈ (J : Submodule A B) := by
     intro c hc
-    have key : ∀ r ∈ ⊤ * J, c * r ∈ J := by
-      intro r hr
-      refine Submodule.mul_induction_on hr (fun m _ n hn => ?_) (fun x y hx hy => ?_)
-      · obtain ⟨c', hc'⟩ := h𝔠 _ (𝔠.mul_mem_right m hc)
-        rw [← mul_assoc, ← hc', ← Algebra.smul_def]
-        exact J.smul_mem c' hn
-      · rw [mul_add]; exact add_mem hx hy
-    simpa using key 1 hone
+    have hle : (↑J⁻¹ * ↑J : Submodule A B) ≤ J.1.comap (LinearMap.mulLeft A c) :=
+      Submodule.mul_le.mpr fun m _ n hn => by
+        obtain ⟨c', hc'⟩ := h𝔠 _ (𝔠.mul_mem_right m hc)
+        rw [Submodule.mem_comap, LinearMap.mulLeft_apply, ← mul_assoc, ← hc', ← Algebra.smul_def]
+        exact J.1.smul_mem c' hn
+    simpa using hle hone
   refine ⟨hunit.unit⁻¹, ?_⟩
   ext x
-  rw [mem_glueSubmodule]
-  constructor
-  · rintro ⟨a, ha⟩
-    rw [Units.inv_mul_eq_iff_eq_mul, IsUnit.unit_spec, ← map_mul, mul_comm,
-      Ideal.Quotient.mk_eq_mk_iff_sub_mem] at ha
-    have : x = (x - algebraMap A B a * g) + a • (g : B) := by rw [Algebra.smul_def]; ring
-    rw [this]
-    exact add_mem (hcJ _ ha) (J.smul_mem a g.2)
-  · intro hx
-    obtain ⟨a, ha⟩ := star ⟨x, hx⟩
-    refine ⟨a, ?_⟩
-    rw [Units.inv_mul_eq_iff_eq_mul, IsUnit.unit_spec, ← map_mul, mul_comm,
-      Ideal.Quotient.mk_eq_mk_iff_sub_mem]
-    exact ha
+  simp_rw [mem_glueSubmodule, Units.inv_mul_eq_iff_eq_mul, IsUnit.unit_spec, ← map_mul,
+    mul_comm (g : B), Ideal.Quotient.mk_eq_mk_iff_sub_mem]
+  refine ⟨fun ⟨a, ha⟩ => ?_, star x⟩
+  rw [← sub_add_cancel x (algebraMap A B a * g), ← Algebra.smul_def]
+  exact add_mem (Algebra.smul_def a (g : B) ▸ hcJ _ ha) (J.1.smul_mem a g.2)
 
 private theorem exists_boundary_eq (P : CommRing.Pic A) (hB : CommRing.Pic.mapAlgebra A B P = 1)
     (hA : CommRing.Pic.mapAlgebra A (A ⧸ 𝔠A) P = 1) : ∃ u, boundary h𝔠 u = P := by
-  rw [CommRing.Pic.mapAlgebra_apply, CommRing.Pic.mk_eq_one_iff] at hB hA
-  obtain ⟨e⟩ := hB
-  set J := Module.Flat.submoduleAlgebra e
-  have eJ : ↥J ≃ₗ[A] ↥P := Module.Flat.submoduleAlgebraEquiv e
-  have hJB : ⊤ * J = ⊤ := Module.Flat.top_mul_submoduleAlgebra e
-  have hfree : Nonempty ((A ⧸ 𝔠A) ⊗[A] ↥J ≃ₗ[A ⧸ 𝔠A] (A ⧸ 𝔠A)) :=
-    ⟨LinearEquiv.baseChange A (A ⧸ 𝔠A) _ _ eJ ≪≫ₗ hA.some⟩
-  obtain ⟨u, hu⟩ := exists_glueSubmodule_eq h𝔠 J hJB hfree
-  refine ⟨u, ?_⟩
-  rw [boundary_apply, Submodule.unitsToPic_apply, CommRing.Pic.mk_eq_iff]
-  exact ⟨LinearEquiv.ofEq _ _ hu ≪≫ₗ eJ⟩
+  obtain ⟨J, rfl⟩ : P ∈ (Submodule.unitsToPic A B).range := by
+    rw [Submodule.range_unitsToPic]
+    exact hB
+  rw [CommRing.Pic.mapAlgebra_apply, CommRing.Pic.mk_eq_one_iff] at hA
+  obtain ⟨u, hu⟩ := exists_glueSubmodule_eq h𝔠 J
+    (LinearEquiv.baseChange A (A ⧸ 𝔠A) _ _ (Submodule.unitsToPicEquiv J).symm ≪≫ₗ hA.some)
+  exact ⟨u, congrArg (Submodule.unitsToPic A B) (Units.ext hu)⟩
 
 end conductor
 

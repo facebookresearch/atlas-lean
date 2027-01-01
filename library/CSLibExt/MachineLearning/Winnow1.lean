@@ -81,7 +81,9 @@ it equals θ. A correct prediction leaves every weight unchanged. After a false 
 each active weight by α; after a false positive, set each active weight to 0. Inactive weights do
 not change. -/
 structure System (n : ℕ) (α θ : ℝ) (tie : Bool) where
+  /-- The coordinate weights after each history of labelled Boolean vectors. -/
   weights : List ((Fin n → Bool) × Bool) → Fin n → ℝ
+  /-- The predicted label of the next vector after each history. -/
   predict : List ((Fin n → Bool) × Bool) → (Fin n → Bool) → Bool
   init : weights [] = fun _ => 1
   nonneg : ∀ S i, 0 ≤ weights S i

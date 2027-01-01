@@ -53,19 +53,6 @@ private theorem neg_one_natAbs_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ)
     rw [Finset.prod_insert has, Finset.sum_insert has, ih]
     exact (neg_one_natAbs_add (f a) (∑ i ∈ s, f i)).symm
 
-private theorem E_step (m n : ℤ) :
-    (Int.fib m * Int.fib ((n + 2) - 1) - Int.fib (m - 1) * Int.fib (n + 2)) =
-      (Int.fib m * Int.fib (n - 1) - Int.fib (m - 1) * Int.fib n) +
-      (Int.fib m * Int.fib ((n + 1) - 1) - Int.fib (m - 1) * Int.fib (n + 1)) := by
-  have h1 : Int.fib (n + 2) = Int.fib n + Int.fib (n + 1) := by
-    have := Int.fib_add_two n
-    linarith
-  have hcong : ((n - 1 : ℤ) + 1) = (n + 1 - 1) := by ring
-  have h2 : Int.fib ((n + 2) - 1) = Int.fib (n - 1) + Int.fib (n + 1 - 1) := by
-    have h : (n + 2 : ℤ) - 1 = (n - 1) + 2 := by ring
-    rw [h, Int.fib_add_two, hcong]
-  linear_combination Int.fib m * h2 - Int.fib (m - 1) * h1
-
 private theorem E_base0 (m : ℤ) :
     Int.fib m * Int.fib ((0 : ℤ) - 1) - Int.fib (m - 1) * Int.fib 0 =
       (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((0 : ℤ) - m) := by

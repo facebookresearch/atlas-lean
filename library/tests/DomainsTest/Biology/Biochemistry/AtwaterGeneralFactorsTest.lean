@@ -40,7 +40,7 @@ example : 9 * 3 / energyKcal 2 3 5 = 27 / 55 := by
 
 -- The exchange is allowed at the boundary where all of the source component is removed.
 example : energyKcal (2 - 2) (3 + 2) 5 - energyKcal 2 3 5 = 5 * 2 :=
-  energyKcal_replace_carb_with_fat (by norm_num)
+  energyKcal_replace_carb_with_fat
 
 example : energyKcal 2 (3 + 5) (5 - 5) - energyKcal 2 3 5 = 5 * 5 :=
-  energyKcal_replace_protein_with_fat (by norm_num)
+  energyKcal_replace_protein_with_fat

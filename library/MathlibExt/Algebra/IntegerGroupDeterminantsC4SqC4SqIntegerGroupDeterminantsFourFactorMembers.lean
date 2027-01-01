@@ -30,60 +30,108 @@ namespace MetaMathlibExt
 
 open Matrix
 
-private theorem normalize_square (a r : ℤ) (hr : 0 < r ∧ r < 8) (h : a % 8 = r ∨ a % 8 = 8 - r) :
+private theorem normalize_square (a r : ℤ) (h : a % 8 = r ∨ a % 8 = 8 - r) :
     ∃ u : ℤ, (8 * u + r) ^ 2 = a ^ 2 := by
   rcases h with h | h
-  · refine ⟨a / 8, ?_⟩
+  · refine ⟨(a - r) / 8, ?_⟩
     congr 1
     omega
-  · refine ⟨(-a) / 8, ?_⟩
-    have heq : 8 * ((-a) / 8) + r = -a := by omega
+  · refine ⟨(-a - r) / 8, ?_⟩
+    have heq : 8 * ((-a - r) / 8) + r = -a := by omega
     rw [heq, neg_sq]
 
-private theorem normalize_coordinates (a b r : ℤ) (hr : r = 1 ∨ r = 3)
+private theorem normalize_coordinates (a b r : ℤ) (hr : ¬ (4 : ℤ) ∣ r)
     (h : (a ^ 2 + b ^ 2) % 16 = (r ^ 2 + 4) % 16) :
     ∃ u v : ℤ, (8 * u + r) ^ 2 + (8 * v + 2) ^ 2 = a ^ 2 + b ^ 2 := by
-  have finite : ∀ x y : ZMod 16, x ^ 2 + y ^ 2 = (r : ZMod 16) ^ 2 + 4 →
-      (((x.val % 8 : ℕ) : ℤ) = r ∨ ((x.val % 8 : ℕ) : ℤ) = 8 - r) ∧
-        (y.val % 8 = 2 ∨ y.val % 8 = 6) ∨
-      (((y.val % 8 : ℕ) : ℤ) = r ∨ ((y.val % 8 : ℕ) : ℤ) = 8 - r) ∧
-        (x.val % 8 = 2 ∨ x.val % 8 = 6) := by
-    rcases hr with rfl | rfl <;> decide
-  have cast_eq : (a : ZMod 16) ^ 2 + (b : ZMod 16) ^ 2 = (r : ZMod 16) ^ 2 + 4 := by
-    exact_mod_cast (ZMod.intCast_eq_intCast_iff _ _ 16).mpr h
-  have val_eq (x : ℤ) : (((x : ZMod 16).val % 8 : ℕ) : ℤ) = x % 8 := by
-    have := ZMod.val_intCast (n := 16) x
+  -- The residues `t ∈ {1, 2, 3}` are settled by a finite check modulo `16`.
+  have base : ∀ t : ℤ, (t = 1 ∨ t = 2 ∨ t = 3) → (a ^ 2 + b ^ 2) % 16 = (t ^ 2 + 4) % 16 →
+      ∃ u v : ℤ, (8 * u + t) ^ 2 + (8 * v + 2) ^ 2 = a ^ 2 + b ^ 2 := by
+    intro t ht h
+    have finite : ∀ x y : ZMod 16, x ^ 2 + y ^ 2 = (t : ZMod 16) ^ 2 + 4 →
+        (((x.val % 8 : ℕ) : ℤ) = t ∨ ((x.val % 8 : ℕ) : ℤ) = 8 - t) ∧
+          (y.val % 8 = 2 ∨ y.val % 8 = 6) ∨
+        (((y.val % 8 : ℕ) : ℤ) = t ∨ ((y.val % 8 : ℕ) : ℤ) = 8 - t) ∧
+          (x.val % 8 = 2 ∨ x.val % 8 = 6) := by
+      rcases ht with rfl | rfl | rfl <;> decide
+    have cast_eq : (a : ZMod 16) ^ 2 + (b : ZMod 16) ^ 2 = (t : ZMod 16) ^ 2 + 4 := by
+      exact_mod_cast (ZMod.intCast_eq_intCast_iff _ _ 16).mpr h
+    have val_eq (x : ℤ) : (((x : ZMod 16).val % 8 : ℕ) : ℤ) = x % 8 := by
+      have := ZMod.val_intCast (n := 16) x
+      omega
+    have hres := finite a b cast_eq
+    rcases hres with ⟨ha, hb⟩ | ⟨hb, ha⟩
+    · have ha' : a % 8 = t ∨ a % 8 = 8 - t := by simpa only [val_eq] using ha
+      have hb' : b % 8 = 2 ∨ b % 8 = 8 - 2 := by
+        have := val_eq b
+        omega
+      obtain ⟨u, hu⟩ := normalize_square a t ha'
+      obtain ⟨v, hv⟩ := normalize_square b 2 hb'
+      exact ⟨u, v, by rw [hu, hv]⟩
+    · have hb' : b % 8 = t ∨ b % 8 = 8 - t := by simpa only [val_eq] using hb
+      have ha' : a % 8 = 2 ∨ a % 8 = 8 - 2 := by
+        have := val_eq a
+        omega
+      obtain ⟨u, hu⟩ := normalize_square b t hb'
+      obtain ⟨v, hv⟩ := normalize_square a 2 ha'
+      exact ⟨u, v, by rw [hu, hv, add_comm]⟩
+  -- A general `r` with `4 ∤ r` is `8 * q ± t` for some `t ∈ {1, 2, 3}`.
+  have key : ∀ t q : ℤ, (t = 1 ∨ t = 2 ∨ t = 3) → (r = 8 * q + t ∨ r = 8 * q - t) →
+      ∃ u v : ℤ, (8 * u + r) ^ 2 + (8 * v + 2) ^ 2 = a ^ 2 + b ^ 2 := by
+    intro t q ht hrq
+    have hsq : (r ^ 2 + 4) % 16 = (t ^ 2 + 4) % 16 := by
+      rcases hrq with rfl | rfl
+      · have e : (8 * q + t) ^ 2 + 4 = (t ^ 2 + 4) + 16 * (4 * q ^ 2 + q * t) := by ring
+        rw [e, Int.add_mul_emod_self_left]
+      · have e : (8 * q - t) ^ 2 + 4 = (t ^ 2 + 4) + 16 * (4 * q ^ 2 - q * t) := by ring
+        rw [e, Int.add_mul_emod_self_left]
+    obtain ⟨u, v, huv⟩ := base t ht (h.trans hsq)
+    rcases hrq with rfl | rfl
+    · exact ⟨u - q, v, by rw [← huv]; ring⟩
+    · exact ⟨-u - q, v, by rw [← huv]; ring⟩
+  have hs : r % 8 = 1 ∨ r % 8 = 2 ∨ r % 8 = 3 ∨ r % 8 = 5 ∨ r % 8 = 6 ∨ r % 8 = 7 := by
     omega
-  have hres := finite a b cast_eq
-  rcases hres with ⟨ha, hb⟩ | ⟨hb, ha⟩
-  · have ha' : a % 8 = r ∨ a % 8 = 8 - r := by simpa only [val_eq] using ha
-    have hb' : b % 8 = 2 ∨ b % 8 = 8 - 2 := by
-      have := val_eq b
-      omega
-    obtain ⟨u, hu⟩ := normalize_square a r (by rcases hr with rfl | rfl <;> norm_num) ha'
-    obtain ⟨v, hv⟩ := normalize_square b 2 (by norm_num) hb'
-    exact ⟨u, v, by rw [hu, hv]⟩
-  · have hb' : b % 8 = r ∨ b % 8 = 8 - r := by simpa only [val_eq] using hb
-    have ha' : a % 8 = 2 ∨ a % 8 = 8 - 2 := by
-      have := val_eq a
-      omega
-    obtain ⟨u, hu⟩ := normalize_square b r (by rcases hr with rfl | rfl <;> norm_num) hb'
-    obtain ⟨v, hv⟩ := normalize_square a 2 (by norm_num) ha'
-    exact ⟨u, v, by rw [hu, hv, add_comm]⟩
+  rcases hs with hs | hs | hs | hs | hs | hs
+  · exact key 1 (r / 8) (by norm_num) (Or.inl (by omega))
+  · exact key 2 (r / 8) (by norm_num) (Or.inl (by omega))
+  · exact key 3 (r / 8) (by norm_num) (Or.inl (by omega))
+  · exact key 3 (r / 8 + 1) (by norm_num) (Or.inr (by omega))
+  · exact key 2 (r / 8 + 1) (by norm_num) (Or.inr (by omega))
+  · exact key 1 (r / 8 + 1) (by norm_num) (Or.inr (by omega))
 
-private theorem prime_four_factor_coordinates (p r : ℤ) (hp : p ∈ primesFiveModEight)
-    (hr : r = 1 ∨ r = 3) (hpr : p % 16 = (r ^ 2 + 4) % 16) :
+private theorem prime_four_factor_coordinates (p r : ℤ) (hp0 : 0 < p) (hpp : Prime p)
+    (hpr : p % 16 = (r ^ 2 + 4) % 16) :
     ∃ u v : ℤ, (8 * u + r) ^ 2 + (8 * v + 2) ^ 2 = p := by
+  have hsq : r ^ 2 % 16 = 0 ∨ r ^ 2 % 16 = 1 ∨ r ^ 2 % 16 = 4 ∨ r ^ 2 % 16 = 9 := by
+    have e : r ^ 2 % 16 = (r % 16) ^ 2 % 16 := by rw [pow_two, pow_two, Int.mul_emod]
+    rw [e]
+    have h0 : 0 ≤ r % 16 := Int.emod_nonneg _ (by norm_num)
+    have h1 : r % 16 < 16 := Int.emod_lt_of_pos _ (by norm_num)
+    generalize r % 16 = s at h0 h1 ⊢
+    interval_cases s <;> norm_num
+  have hnat : p.natAbs.Prime := Int.prime_iff_natAbs_prime.mp hpp
   have habs : (p.natAbs : ℤ) = p := by
-    rw [Int.natCast_natAbs, abs_of_pos hp.1]
-  have : Fact p.natAbs.Prime := ⟨Int.prime_iff_natAbs_prime.mp hp.2.1⟩
+    rw [Int.natCast_natAbs, abs_of_pos hp0]
+  have hodd : p % 2 = 1 := by
+    by_contra h2
+    have h2' : 2 ∣ p.natAbs := by omega
+    have h22 := Nat.Prime.eq_one_or_self_of_dvd hnat 2 h2'
+    generalize r ^ 2 = R at hpr hsq
+    omega
+  have hr4 : ¬ (4 : ℤ) ∣ r := by
+    rintro ⟨s, rfl⟩
+    have e : ((4 * s) ^ 2 + 4) % 16 = 4 := by
+      have e' : (4 * s) ^ 2 + 4 = 4 + 16 * s ^ 2 := by ring
+      rw [e', Int.add_mul_emod_self_left]
+      norm_num
+    omega
+  have : Fact p.natAbs.Prime := ⟨hnat⟩
   obtain ⟨a, b, hab⟩ := Nat.Prime.sq_add_sq (p := p.natAbs) (by
-    have := hp.2.2
+    generalize r ^ 2 = R at hpr hsq
     omega)
   have hab' : (a : ℤ) ^ 2 + (b : ℤ) ^ 2 = p := by
     rw [← habs]
     exact_mod_cast hab
-  obtain ⟨u, v, huv⟩ := normalize_coordinates a b r hr (by rw [hab']; exact hpr)
+  obtain ⟨u, v, huv⟩ := normalize_coordinates a b r hr4 (by rw [hab']; exact hpr)
   exact ⟨u, v, huv.trans hab'⟩
 
 
@@ -227,18 +275,18 @@ public theorem c4Sq_integerGroupDeterminants_four_factor_members (k l m n : ℤ)
       (16 * k + 5) * (16 * l - 3) * (16 * m + 5) * (16 * n + 5) ∈
         integerGroupDeterminants (Fin 4 × Fin 4)
     := by
-  obtain ⟨l₃a, l₃b, hl₃'⟩ := prime_four_factor_coordinates (16 * l - 3) 3 hl₃
-    (Or.inr rfl) (by norm_num)
-  obtain ⟨l₅a, l₅b, hl₅'⟩ := prime_four_factor_coordinates (16 * l + 5) 1 hl₅
-    (Or.inl rfl) (by norm_num)
-  obtain ⟨m₃a, m₃b, hm₃'⟩ := prime_four_factor_coordinates (16 * m - 3) 3 hm₃
-    (Or.inr rfl) (by norm_num)
-  obtain ⟨m₅a, m₅b, hm₅'⟩ := prime_four_factor_coordinates (16 * m + 5) 1 hm₅
-    (Or.inl rfl) (by norm_num)
-  obtain ⟨n₃a, n₃b, hn₃'⟩ := prime_four_factor_coordinates (16 * n - 3) 3 hn₃
-    (Or.inr rfl) (by norm_num)
-  obtain ⟨n₅a, n₅b, hn₅'⟩ := prime_four_factor_coordinates (16 * n + 5) 1 hn₅
-    (Or.inl rfl) (by norm_num)
+  obtain ⟨l₃a, l₃b, hl₃'⟩ := prime_four_factor_coordinates (16 * l - 3) 3 hl₃.1
+    hl₃.2.1 (by norm_num)
+  obtain ⟨l₅a, l₅b, hl₅'⟩ := prime_four_factor_coordinates (16 * l + 5) 1 hl₅.1
+    hl₅.2.1 (by norm_num)
+  obtain ⟨m₃a, m₃b, hm₃'⟩ := prime_four_factor_coordinates (16 * m - 3) 3 hm₃.1
+    hm₃.2.1 (by norm_num)
+  obtain ⟨m₅a, m₅b, hm₅'⟩ := prime_four_factor_coordinates (16 * m + 5) 1 hm₅.1
+    hm₅.2.1 (by norm_num)
+  obtain ⟨n₃a, n₃b, hn₃'⟩ := prime_four_factor_coordinates (16 * n - 3) 3 hn₃.1
+    hn₃.2.1 (by norm_num)
+  obtain ⟨n₅a, n₅b, hn₅'⟩ := prime_four_factor_coordinates (16 * n + 5) 1 hn₅.1
+    hn₅.2.1 (by norm_num)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← hl₅', ← hm₃', ← hn₃']
     convert four_factor_witness 0 (k - 1) (-l₅a) (-l₅b) m₃a m₃b (-n₃a) n₃b

@@ -16,9 +16,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 /-!
 # Leverage scores
 
-Row leverage scores of a matrix with orthonormal columns
-sum to the number of columns. Spectral sparsification is
-not included here.
+Row leverage scores of a matrix whose columns all have unit
+Euclidean norm sum to the number of columns; a matrix with
+orthonormal columns is the special case. Spectral
+sparsification is not included here.
 -/
 
 @[expose] public section
@@ -31,15 +32,17 @@ noncomputable def leverage {m n : ℕ} (A : Fin m → Fin n → ℝ)
     (i : Fin m) : ℝ :=
   ∑ j, (A i j) ^ 2
 
-/-- The leverage scores sum to the number of columns. -/
+/-- The leverage scores sum to the number of columns when every column has unit Euclidean
+norm, `∑ i, A i j * A i j = 1` (`horth`). Orthogonality of distinct columns is not needed: a
+matrix with orthonormal columns (the ALG-55 setting) is the special case. -/
 theorem leverage_sum {m n : ℕ} (A : Fin m → Fin n → ℝ)
-    (horth : ∀ j j', ∑ i, A i j * A i j' = if j = j' then 1 else 0) :
+    (horth : ∀ j, ∑ i, A i j * A i j = 1) :
     ∑ i, leverage A i = n := by
   unfold leverage
   rw [Finset.sum_comm]
   have hdiag : ∀ j : Fin n, (∑ i, (A i j) ^ 2) = 1 := by
     intro j
-    simpa [pow_two] using horth j j
+    simpa [pow_two] using horth j
   simp [hdiag]
 
 end

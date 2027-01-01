@@ -16,6 +16,8 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
+import CSLibExt.Computability.Complexity.PolyTime.Fold
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -353,50 +355,12 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polySize polyLengthLe)
 open Computability (encodeNat decodeNat)
 
-private theorem polyIdentity : IsPolyTime (id : List Bool → List Bool) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private theorem polyDiscard {p q : List Bool → List Bool} (hp : IsPolyTime p)
-    (hq : IsPolyTime q) : IsPolyTime (fun x => (q x).drop (p x).length) := by
-  let consume (s : List Bool) : List Bool :=
-    if (firstFrame s).isEmpty then s
-    else delimit (firstFrame s).tail ++ (afterFrame s).tail
-  have consume_run (p q : List Bool) (t : ℕ) (ht : p.length ≤ t) :
-      afterFrame (consume^[t] (delimit p ++ q)) = q.drop p.length := by
-    induction p generalizing q t with
-    | nil =>
-      have h : consume (delimit [] ++ q) = delimit [] ++ q := by simp [consume]
-      rw [Function.iterate_fixed h]
-      simp
-    | cons b p ih =>
-      cases t with
-      | zero => simp at ht
-      | succ t =>
-        rw [Function.iterate_succ_apply]
-        have h : consume (delimit (b :: p) ++ q) = delimit p ++ q.tail := by simp [consume]
-        rw [h, ih _ _ (by simpa using ht), List.drop_tail, List.length_cons]
-  have polyConsume : IsPolyTime consume :=
-    polyIte (polyFirstFrame.comp polyIsEmpty) polyIdentity
-      (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-  have it := polyConsume.iterate 3 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_frames s
-    dsimp [consume]
-    split
-    · omega
-    · simp only [List.length_append, length_delimit, List.length_tail]; omega
-  have h := ((polyPack hp hq).comp it).comp polyAfterFrame
-  convert h using 1
-  funext x
-  exact (consume_run (p x) (q x) _ (by
-    simp only [length_bitEncode_bits, List.length_append, length_delimit]; omega)).symm
-
 private def bump (p : List Bool) : List Bool := encodeNat (decodeNat p + 1)
 
 private theorem polyBump : IsPolyTime bump := by
   change IsPolyTime (fun s => encodeNat (decodeNat s + 1))
-  have h := polyEncodeAdd polyIdentity (polyConst (encodeNat 1))
-  simpa only [id_eq, Computability.decode_encodeNat] using h
+  have h := polyEncodeAdd PolyTime.polyId (polyConst (encodeNat 1))
+  simpa only [Computability.decode_encodeNat] using h
 
 private theorem size_next (n : ℕ) : (n + 1).size ≤ n.size + 1 := by
   apply Nat.size_le.mpr
@@ -707,11 +671,11 @@ private theorem polyReduction : IsPolyTime reduction := by
     have reserve := ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
     have output := ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame
     have chunk := polyGadget (polyFirstFrame.comp polyFirstFrame) vertex
-    refine polyIte (polyFirstFrame.comp polyIsEmpty) polyIdentity
-      (polyIte ((polyPair reserve chunk).comp polyLengthLe) ?_ polyIdentity)
+    refine polyIte (polyFirstFrame.comp polyIsEmpty) PolyTime.polyId
+      (polyIte ((polyPair reserve chunk).comp polyLengthLe) ?_ PolyTime.polyId)
     exact polyRegisters (polyFirstFrame.comp polyAfterFrame)
       ((vertex.comp polyBump).comp polyBump) (threshold.comp polyBump)
-      (polyDiscard chunk reserve) (polyAppend output chunk)
+      ((polyPair chunk reserve).comp (PolyTime.dropU (α := Bool))) (polyAppend output chunk)
   have polyTransform : IsPolyTime transform := by
     have reserve : IsPolyTime (fun x : List Bool =>
         List.replicate (256 * (x.length + 1) ^ 2) false) := by

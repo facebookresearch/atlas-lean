@@ -46,8 +46,7 @@ example (w : ℝ)
       (1 / 2) * ((1 / 3) / (1 - 1 / 3)) * 1)
     (3 + (1 / 2) * 4 +
       (1 / 2) * (2 / 5) * ((1 / 3) / (1 - 1 / 3)) * (2 / (3 / 4)))
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
     rfl rfl rfl hNash
   convert hw using 1
   norm_num

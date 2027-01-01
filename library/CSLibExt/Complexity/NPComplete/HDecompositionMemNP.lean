@@ -239,26 +239,6 @@ private theorem covered_iff {w e : Bits} {rs : List Bits} (hw : undelimitBlocks 
   · rintro ⟨_, ⟨r, hr, rfl⟩, hh, hu⟩
     exact ⟨r, hr, hh, fun s hs h => congrFun (hu _ ⟨s, hs, rfl⟩ h)⟩
 
-/-- The identity colouring checks well-formedness without a separate colour certificate. -/
-private theorem identity_coloring (n : ℕ) (es : List (ℕ × ℕ)) :
-    ok n n es es = true ↔ WellFormed (n, es) := by
-  refine ⟨fun h => (GraphColoring.Verification.sound h).1, ?_⟩
-  rintro ⟨hnd, hw⟩
-  change ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es at hw
-  have hr := recs_map es id
-  rw [List.map_id] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, allPairs_iff, List.pairwise_map, true_and]
-  refine ⟨⟨eq_or_ne n 0, ?_⟩, ?_⟩
-  · intro r hr'
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hr'
-    obtain ⟨hu, hv, hne, -⟩ := hw p hp
-    exact (single_iff _ _ _).mpr ⟨hu, hv, hu, hv, hne, hne⟩
-  · refine hnd.imp_of_mem fun {p q} hp hq hne => (pairOk_iff _ _).mpr ?_
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
-    apply (hw q hq).2.2.2
-    rwa [show (q.2, q.1) = p from Prod.ext h.1.symm h.2.symm]
-
 private theorem verify_iff {x w : Bits} (hx : bitDecode x = some i) :
     verify H (x, w) = true ↔ WellFormed i ∧ ∃ rs, undelimitBlocks w = some rs ∧
       Partitions H i (rs.map (vertex (m := m))).toFinset := by
@@ -266,7 +246,8 @@ private theorem verify_iff {x w : Bits} (hx : bitDecode x = some i) :
   have hg : gcCheck (delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x))
       (afterFrame x) = true ↔ WellFormed i := by
     simp only [gcCheck, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, he, Option.map_some, identity_coloring]
+      undelimit_delimit, Option.bind_some, hn, he, Option.map_some]
+    exact ok_self_iff_wellFormed i.1 i.2
   simp only [verify, hx, Option.isSome_some, Bool.and_eq_true, true_and, hg]
   cases hw : undelimitBlocks w with
   | none => simp [allF, hw]

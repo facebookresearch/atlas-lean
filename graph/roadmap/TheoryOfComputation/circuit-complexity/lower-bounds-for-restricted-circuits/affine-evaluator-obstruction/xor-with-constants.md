@@ -6,4 +6,4 @@ are different. A symbol $\mathrm{some}(b)$ for a bit $b$ reads no wires and retu
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of binary XOR and the two literal gates is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The interpretation of binary XOR and the two literal gates is defined here.

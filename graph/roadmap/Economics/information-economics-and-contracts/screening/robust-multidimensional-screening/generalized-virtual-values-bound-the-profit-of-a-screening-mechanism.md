@@ -44,14 +44,6 @@ $$
 
 which by flow conservation equals $\pi(\theta)E\bar u(x(\theta), \theta)$. The second inequality holds pointwise. The proof above covers item 1.
 
-## Depends on
-
-- [Joint screening with known marginals](joint-screening-with-known-marginals.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488: Section 4.1, the flow conservation equations (4.7), the generalized virtual values (4.9), the chain (4.10) and Lemma 4.1. For item 2 the source takes the multipliers to be an optimal solution of the dual of the linear program for the optimal mechanism.

@@ -4,7 +4,7 @@ Let $A \to C \to B$ be a tower of commutative rings with $B$ and $C$ discrete va
 
 $$\varphi_{L/K} = \varphi_{K'/K} \circ \varphi_{L/K'}, \qquad \psi_{L/K} = \psi_{L/K'} \circ \psi_{K'/K}.$$
 
-For a finite Galois extension $L/K$ of complete discretely valued fields with perfect residue fields and a Galois subextension $K'/K$, with $B$, $C$ the rings of integers of $L$, $K'$ and $\pi$ the restriction map, these are the Herbrand functions of [Properties of the Herbrand function](properties-of-the-herbrand-function.md).
+For a finite Galois extension $L/K$ of complete discretely valued fields with perfect residue fields and a Galois subextension $K'/K$, with $B$, $C$ the rings of integers of $L$, $K'$ and $\pi$ the restriction map, these are the functions $\varphi$ and $\psi$ of [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md) and [The inverse Herbrand function `ψ`](herbrand-psi.md).
 
 ## Sources
 

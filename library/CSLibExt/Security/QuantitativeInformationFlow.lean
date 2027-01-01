@@ -165,98 +165,20 @@ public theorem posterior_det_uniform {X Y : Type*} [Fintype X]
   posteriorVulnerability (PMF.uniformFintype X) (fun x => PMF.pure (f x)) =
   (Finset.card (Finset.image f Finset.univ) : Real) *
   (1 / (Fintype.card X : Real)) := by
-  set C : X → PMF Y := (fun x => PMF.pure (f x)) with hCdef
-  have hcard : (0 : Real) < (Fintype.card X : Real) := by
-    exact_mod_cast Fintype.card_pos
-  have hcpos : (0 : Real) < 1 / (Fintype.card X : Real) :=
-    div_pos zero_lt_one hcard
-  have hpure : ∀ (x : X) (y : Y),
-    ((C x y).toReal) = (if y = f x then (1 : Real) else 0) := by
-    intro x y
-    rw [hCdef]
-    show ((PMF.pure (f x) y).toReal) = _
-    by_cases h : y = f x <;> simp [h, PMF.pure_apply]
-  have hterm : ∀ (x : X) (y : Y),
-    ((PMF.uniformFintype X x).toReal) * ((C x y).toReal) =
-    (if y = f x then 1 / (Fintype.card X : Real) else 0) := by
-    intro x y
-    rw [uniformFintype_apply_toReal X x, hpure x y]
-    by_cases h : y = f x <;> simp [h]
-  have hmem : ∀ y : Y,
-    y ∈ Finset.image f Finset.univ ↔ ∃ x : X, f x = y := by
-    intro y
-    simp [Finset.mem_image]
-  have per_y : ∀ y : Y,
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal)) =
-    (if y ∈ Finset.image f Finset.univ then
-      1 / (Fintype.card X : Real) else 0) := by
-    intro y
-    by_cases hy : y ∈ Finset.image f Finset.univ
-    · simp only [hy, ite_true]
-      obtain ⟨x0, hx0⟩ := (hmem y).mp hy
-      apply le_antisymm
-      · apply Finset.sup'_le
-        intro x _
-        have hx : ((PMF.uniformFintype X x).toReal) * ((C x y).toReal) ≤
-          1 / (Fintype.card X : Real) := by
-          rw [hterm x y]
-          split_ifs with h
-          · exact le_rfl
-          · exact hcpos.le
-        exact hx
-      · have h0 : (1 / (Fintype.card X : Real)) =
-          ((PMF.uniformFintype X x0).toReal) * ((C x0 y).toReal) := by
-          rw [hterm x0 y]
-          simp [hx0.symm]
-        rw [h0]
-        exact Finset.le_sup' (fun x =>
-          ((PMF.uniformFintype X x).toReal) * ((C x y).toReal)) (Finset.mem_univ x0)
-    · simp only [hy, ite_false]
-      apply Finset.sup'_eq_of_forall
-      intro x _
-      have hx0 : ((PMF.uniformFintype X x).toReal) * ((C x y).toReal) = 0 := by
-        rw [hterm x y]
-        have hne : ¬ y = f x :=
-          fun hcon => hy ((hmem y).mpr ⟨x, hcon.symm⟩)
-        simp only [hne, ite_false]
-      exact hx0
-  have hzero : ∀ y : Y, y ∉ Finset.image f Finset.univ →
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal)) =
-    0 := by
-    intro y hy
-    rw [per_y y]
-    simp only [hy, ite_false]
-  have hon : ∀ y ∈ Finset.image f Finset.univ,
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal)) =
-    1 / (Fintype.card X : Real) := by
-    intro y hy
-    rw [per_y y]
-    simp only [hy, ite_true]
-  have hsub : (∑ y ∈ Finset.image f Finset.univ,
-    Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal))) =
-    (∑ y, Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal))) :=
-    Finset.sum_subset (Finset.subset_univ (Finset.image f Finset.univ)) (fun y _ hy => hzero y hy)
-  have hpost : (∑ y, Finset.univ.sup' Finset.univ_nonempty
-      (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal))) =
-    (Finset.card (Finset.image f Finset.univ) : Real) *
-    (1 / (Fintype.card X : Real)) := by
-    rw [← hsub]
-    calc (∑ y ∈ Finset.image f Finset.univ,
-        Finset.univ.sup' Finset.univ_nonempty
-          (fun x => ((PMF.uniformFintype X x).toReal) * ((C x y).toReal))) =
-      ∑ _ ∈ Finset.image f Finset.univ,
-        (1 / (Fintype.card X : Real)) :=
-      Finset.sum_congr rfl hon
-    _ = (Finset.card (Finset.image f Finset.univ) : Real) *
-        (1 / (Fintype.card X : Real)) := by
-      rw [Finset.sum_const, nsmul_eq_mul]
   unfold posteriorVulnerability
-  exact hpost
+  rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_ite_mem_eq (Finset.univ.image f)]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  split_ifs with hy
+  · apply le_antisymm
+    · refine Finset.sup'_le _ _ fun x _ => ?_
+      rw [← uniformFintype_apply_toReal X x]
+      exact mul_le_of_le_one_right ENNReal.toReal_nonneg (PMF_toReal_le_one (PMF.pure (f x)) y)
+    · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+      refine Finset.le_sup'_of_le _ hx ?_
+      rw [PMF.pure_apply_self, ENNReal.toReal_one, mul_one, uniformFintype_apply_toReal]
+  · refine Finset.sup'_eq_of_forall _ _ fun x hx => ?_
+    have hne : y ≠ f x := fun h => hy (Finset.mem_image.mpr ⟨x, hx, h.symm⟩)
+    rw [PMF.pure_apply_of_ne _ _ hne, ENNReal.toReal_zero, mul_zero]
 
 /-- Leakage of a deterministic channel under the uniform prior. -/
 public theorem leakage_det_uniform {X Y : Type*} [Fintype X] [Nonempty X]

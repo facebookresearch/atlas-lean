@@ -84,19 +84,7 @@ private def hub (b : Bool) : Fin 14 := if b then 3 else 0
 -- The witness tree: the `m`-firework of `base` at its two hubs `0` and `3`.
 local notation "extension " m:max => firework base 0 3 m
 private instance (m : ℕ) : DecidableRel (extension m).Adj := by
-  intro x y
-  cases x with
-  | inl a =>
-    cases y with
-    | inl c => exact inferInstanceAs (Decidable (_ ≠ _ ∧ _))
-    | inr p => cases p with | mk i b => cases b <;> exact inferInstanceAs (Decidable (_ ≠ _ ∧ _))
-  | inr p =>
-    cases p with
-    | mk i b =>
-      cases y with
-      | inl c => cases b <;> exact inferInstanceAs (Decidable (_ ≠ _ ∧ _))
-      | inr q => cases b <;> cases q with | mk j d => cases d <;>
-          exact inferInstanceAs (Decidable (_ ≠ _ ∧ _))
+  rintro (a | ⟨i, _ | _⟩) (c | ⟨j, _ | _⟩) <;> exact inferInstanceAs (Decidable (_ ≠ _ ∧ _))
 private def position (m : ℕ) (b : Bool) (A : Finset (Fin 14)) (S : Finset (Fin m)) :
     Finset (Fin 14 ⊕ (Fin m × Bool)) :=
   A.image Sum.inl ∪ S.image (fun i => Sum.inr (i, b))
@@ -117,42 +105,31 @@ private theorem colored_card_insert {V : Type*} [DecidableEq V]
     (B ∪ insert v A).card = (A ∪ B).card + 1 := by
   rw [Finset.union_insert, Finset.union_comm B A, Finset.card_insert_of_notMem]
   simp [ha, hb]
+private theorem fuel_ge {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ) (A B : Finset V)
+    (hbound : Fintype.card V ≤ k + (A ∪ B).card) (hkl : k ≤ l) :
+    snortMoverWins G l A B = snortMoverWins G k A B := by
+  induction k generalizing l A B with
+  | zero =>
+    have hab : A ∪ B = Finset.univ := Finset.eq_of_subset_of_card_le
+      (Finset.subset_univ _) (by simpa using hbound)
+    cases l with
+    | zero => rfl
+    | succ l =>
+      refine (losing_iff G l A B).mpr fun v ha hb _ => ?_
+      have hv : v ∈ A ∪ B := hab ▸ Finset.mem_univ v
+      simp [ha, hb] at hv
+  | succ k ih =>
+    obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.zero_lt_of_lt hkl)
+    refine decide_eq_decide.mpr (exists_congr fun v =>
+      and_congr_right fun ha => and_congr_right fun hb => ?_)
+    have hc := colored_card_insert A B v ha hb
+    rw [ih l B (insert v A) (by omega) (by omega)]
 private theorem fuel_stable {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (A B : Finset V)
     (h : Fintype.card V ≤ k + (A ∪ B).card) :
-    snortMoverWins G k A B = snortMoverWins G (k + 1) A B := by
-  induction k generalizing A B with
-  | zero =>
-    have hab : A ∪ B = Finset.univ := Finset.eq_of_subset_of_card_le
-      (Finset.subset_univ _) (by simpa using h)
-    change false = snortMoverWins G 1 A B
-    symm
-    rw [losing_iff]
-    intro v ha hb _
-    have hv : v ∈ A ∪ B := hab ▸ Finset.mem_univ v
-    simp [ha, hb] at hv
-  | succ k ih =>
-    have hnext (v : V) (ha : v ∉ A) (hb : v ∉ B) :
-        snortMoverWins G k B (insert v A) = snortMoverWins G (k + 1) B (insert v A) := by
-      have hc := colored_card_insert A B v ha hb
-      exact ih B (insert v A) (by omega)
-    rw [snortMoverWins, snortMoverWins]
-    congr 1
-    apply propext
-    constructor <;> rintro ⟨v, ha, hb, hadj, hwin⟩ <;>
-      refine ⟨v, ha, hb, hadj, ?_⟩
-    · rw [← hnext v ha hb]
-      exact hwin
-    · rw [hnext v ha hb]
-      exact hwin
-private theorem base_move (m : ℕ) (b : Bool) (A B : Finset (Fin 14))
-    (S T : Finset (Fin m)) (v : Fin 14) :
-    Sum.inl v ∉ position m b A S ∧ Sum.inl v ∉ position m (!b) B T ∧
-      (∀ w ∈ position m (!b) B T, ¬ (extension m).Adj (Sum.inl v) w) ↔
-    v ∉ A ∧ v ∉ B ∧
-      (∀ w ∈ B, ¬ (extension m).Adj (Sum.inl v) (Sum.inl w)) ∧
-      (∀ i ∈ T, ¬ (extension m).Adj (Sum.inl v) (Sum.inr (i, !b))) := by
-  simp [position]
+    snortMoverWins G k A B = snortMoverWins G (k + 1) A B :=
+  (fuel_ge G k (k + 1) A B h k.le_succ).symm
 
 private theorem extension_base_adj (m : ℕ) (u v : Fin 14) :
     (extension m).Adj (Sum.inl u) (Sum.inl v) ↔ base.Adj u v := by
@@ -164,16 +141,9 @@ private theorem legal_base (m : ℕ) (b : Bool) (A B : Finset (Fin 14))
     Sum.inl v ∉ position m b A S ∧ Sum.inl v ∉ position m (!b) B T ∧
       (∀ w ∈ position m (!b) B T, ¬ (extension m).Adj (Sum.inl v) w) ↔
     v ∉ A ∧ v ∉ B ∧ (∀ w ∈ B, ¬ base.Adj v w) := by
-  rw [base_move]
-  simp only [extension_base_adj]
-  constructor
-  · rintro ⟨ha, hb, hadj, _⟩
-    exact ⟨ha, hb, hadj⟩
-  · rintro ⟨ha, hb, hadj⟩
-    refine ⟨ha, hb, hadj, ?_⟩
-    have hne : v ≠ hub (!b) := fun h => hb (h ▸ hv)
-    intro i _
-    cases b <;> simp_all [firework, hub]
+  have hne (h : v ∉ B) : v ≠ hub (!b) := fun he => h (he ▸ hv)
+  simp only [position, Finset.forall_mem_union, Finset.forall_mem_image, extension_base_adj]
+  cases b <;> simp_all [firework, hub]
 private theorem legal_leaf (m : ℕ) (b : Bool) (A B : Finset (Fin 14))
     (S T : Finset (Fin m)) (hu : hub b ∈ A) (hv : hub (!b) ∈ B)
     (hd : Disjoint A B) (i : Fin m) (c : Bool) :
@@ -234,15 +204,9 @@ private theorem paired_extension (m : ℕ) (b : Bool) (k : ℕ)
         obtain ⟨i, c⟩ := p
         obtain ⟨hcb, hi⟩ := (legal_leaf m b A B S T hu hv hd i c).mp ⟨hxa, hxb, hxadj⟩
         subst c
-        have hs : S.card < m := by
-          have hsub : S ⊂ Finset.univ := by
-            refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, ?_⟩
-            intro h
-            exact hi (h ▸ Finset.mem_univ i)
-          simpa using Finset.card_lt_card hsub
-        have ht : T.card < m := by omega
+        have hs : S.card < m := by simpa using Finset.card_lt_univ_of_notMem hi
         obtain ⟨j, _, hj⟩ := Finset.exists_mem_notMem_of_card_lt_card
-          (show T.card < (Finset.univ : Finset (Fin m)).card by simpa using ht)
+          (show T.card < (Finset.univ : Finset (Fin m)).card by simpa [← heq] using hs)
         have hc : (A ∪ B).card ≤ 14 := by
           simpa using Finset.card_le_card (Finset.subset_univ (A ∪ B))
         cases k with
@@ -259,11 +223,7 @@ private theorem paired_extension (m : ℕ) (b : Bool) (k : ℕ)
           · simp [Finset.card_insert_of_notMem hi, Finset.card_insert_of_notMem hj, heq]
           · rw [Finset.card_insert_of_notMem hi, Finset.card_insert_of_notMem hj]
             omega
-          · have hbound : 14 ≤ k + (A ∪ B).card := by omega
-            rw [fuel_stable base k A B (by simpa using hbound),
-              fuel_stable base (k + 1) A B
-                (by simpa using (show 14 ≤ k + 1 + (A ∪ B).card by omega))]
-            exact hbase
+          · rwa [← fuel_ge base k (k + 2) A B (by rw [Fintype.card_fin]; omega) (by omega)]
 private def Legal {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (A B : Finset V) (v : V) : Prop :=
   v ∉ A ∧ v ∉ B ∧ ∀ w ∈ B, ¬ G.Adj v w
@@ -288,67 +248,37 @@ private theorem reserve_step {V : Type*} [DecidableEq V] (G : SimpleGraph V)
       ((C.erase v).erase w) ((R.erase v).erase w) ((U.erase v).erase w) := by
   have sub (X : Finset V) : (X.erase v).erase w ⊆ X :=
     (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
-  have legal (X : Finset V) (hl : ∀ x ∈ X, Legal G A B x ∧ Legal G B A x)
-      (hX : X ⊆ R ∪ U) (x : V) (hx : x ∈ (X.erase v).erase w) :
-      Legal G (insert v A) (insert w B) x ∧ Legal G (insert w B) (insert v A) x := by
-    obtain ⟨hxw, hxv, hxX⟩ := (by simpa only [Finset.mem_erase] using hx : x ≠ w ∧ x ≠ v ∧ x ∈ X)
-    obtain ⟨hleft, hright⟩ := hl x hxX
-    have hxv' := h.isolated x (hX hxX) v (Or.inl hv)
-    have hxw' := h.isolated x (hX hxX) w
+  have legal (x : V) (hxw : x ≠ w) (hxv : x ≠ v) (hx : x ∈ R ∪ U) :
+      (Legal G A B x → Legal G (insert v A) (insert w B) x) ∧
+        (Legal G B A x → Legal G (insert w B) (insert v A) x) := by
+    have hxv' := h.isolated x hx v (Or.inl hv)
+    have hxw' := h.isolated x hx w
       (Or.inr (legal_anti G B A B (insert v A) (by rfl) (Finset.subset_insert _ _) w hw))
-    constructor <;> constructor
-    · simpa using And.intro hxv hleft.1
-    · exact ⟨by simpa using And.intro hxw hleft.2.1, by
-        intro y hy
-        rcases Finset.mem_insert.mp hy with rfl | hy
-        · exact hxw'
-        · exact hleft.2.2 y hy⟩
-    · simpa using And.intro hxw hright.1
-    · exact ⟨by simpa using And.intro hxv hright.2.1, by
-        intro y hy
-        rcases Finset.mem_insert.mp hy with rfl | hy
-        · exact hxv'
-        · exact hright.2.2 y hy⟩
+    simp_all [Legal]
   refine ⟨h.disjointCU.mono (sub C) (sub U), h.disjointCR.mono (sub C) (sub R),
     h.disjointRU.mono (sub R) (sub U), ?_, ?_, ?_, ?_, ?_⟩
   · intro r hr
-    obtain ⟨hrw, hrv, hrR⟩ := (by simpa only [Finset.mem_erase] using hr : r ≠ w ∧ r ≠ v ∧ r ∈ R)
-    obtain ⟨hra, hrb, hrAdj⟩ := h.legalR r hrR
-    refine ⟨by simpa using And.intro hrw hra, by simpa using And.intro hrv hrb, ?_⟩
-    intro y hy
-    rcases Finset.mem_insert.mp hy with hy | hy
-    · subst y
-      exact h.isolated r (Finset.mem_union_left _ hrR) v (Or.inl hv)
-    · exact hrAdj y hy
-  · exact legal U h.legalU (Finset.subset_union_right)
+    simp only [Finset.mem_erase] at hr
+    exact (legal r hr.1 hr.2.1 (Finset.mem_union_left _ hr.2.2)).2 (h.legalR r hr.2.2)
+  · intro u hu
+    simp only [Finset.mem_erase] at hu
+    exact (legal u hu.1 hu.2.1 (Finset.mem_union_right _ hu.2.2)).imp
+      (· (h.legalU u hu.2.2).1) (· (h.legalU u hu.2.2).2)
   · intro r hr hlegal
     exact h.forbiddenR r (sub R hr) (legal_anti G A B _ _
       (Finset.subset_insert _ _) (Finset.subset_insert _ _) r hlegal)
   · intro x hx
-    have old := legal_anti G A B _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) x hx
-    have hxv : x ≠ v := fun he => hx.1 (he ▸ Finset.mem_insert_self _ _)
-    have hxw : x ≠ w := fun he => hx.2.1 (he ▸ Finset.mem_insert_self _ _)
-    apply Finset.mem_union.mpr
-    rcases Finset.mem_union.mp (h.coverage x old) with hxC | hxU
-    · exact Or.inl (Finset.mem_erase.mpr ⟨hxw, Finset.mem_erase.mpr ⟨hxv, hxC⟩⟩)
-    · exact Or.inr (Finset.mem_erase.mpr ⟨hxw, Finset.mem_erase.mpr ⟨hxv, hxU⟩⟩)
+    have old := h.coverage x
+      (legal_anti G A B _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) x hx)
+    simp_all [Legal]
   · intro x hx y hy
-    have hxold : x ∈ R ∪ U := Finset.mem_union.mpr <| by
-      rcases Finset.mem_union.mp hx with hr | hu
-      · exact Or.inl (sub R hr)
-      · exact Or.inr (sub U hu)
-    apply h.isolated x hxold y
-    rcases hy with hy | hy
-    · exact Or.inl (legal_anti G A B _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) y hy)
-    · exact Or.inr (legal_anti G B A _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) y hy)
+    exact h.isolated x (Finset.union_subset_union (sub R) (sub U) hx) y (hy.imp
+      (legal_anti G A B _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) y)
+      (legal_anti G B A _ _ (Finset.subset_insert _ _) (Finset.subset_insert _ _) y))
 private theorem legal_after {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (A B : Finset V) (v w : V) (hw : Legal G B A w) (hne : w ≠ v)
     (hadj : ¬ G.Adj w v) : Legal G B (insert v A) w := by
-  refine ⟨hw.1, by simpa using And.intro hne hw.2.1, ?_⟩
-  intro x hx
-  rcases Finset.mem_insert.mp hx with rfl | hx
-  · exact hadj
-  · exact hw.2.2 x hx
+  simp_all [Legal]
 private theorem reservoir_loses {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (t : ℕ) (A B C R U : Finset V)
     (h : ReserveGeometry G A B C R U) (hcard : C.card + U.card % 2 ≤ R.card) :
@@ -360,61 +290,42 @@ private theorem reservoir_loses {V : Type*} [Fintype V] [DecidableEq V]
     apply (losing_iff G (2 * t + 1) A B).mpr
     intro v hva hvb hvadj
     have hv : Legal G A B v := ⟨hva, hvb, hvadj⟩
-    apply (winning_iff G (2 * t) B (insert v A)).mpr
-    rcases Finset.mem_union.mp (h.coverage v hv) with hvC | hvU
-    · have hvR : v ∉ R := fun hr => Finset.disjoint_left.mp h.disjointCR hvC hr
-      have hvU : v ∉ U := fun hu => Finset.disjoint_left.mp h.disjointCU hvC hu
-      have hC : 0 < C.card := Finset.card_pos.mpr ⟨v, hvC⟩
-      have hR : 0 < R.card := by omega
-      obtain ⟨w, hwR⟩ := Finset.card_pos.mp hR
+    have reply (w : V) (hw : Legal G B A w) (hwRU : w ∈ R ∪ U) (hne : w ≠ v)
+        (hc : ((C.erase v).erase w).card + ((U.erase v).erase w).card % 2 ≤
+          ((R.erase v).erase w).card) :
+        snortMoverWins G (2 * t + 1) B (insert v A) = true := by
+      have hw := legal_after G A B v w hw hne (h.isolated w hwRU v (Or.inl hv))
+      exact (winning_iff G (2 * t) B (insert v A)).mpr ⟨w, hw.1, hw.2.1, hw.2.2,
+        ih _ _ _ _ _ (reserve_step G A B C R U h v w hv hw) hc⟩
+    have replyR (hvR : v ∉ R) (hc : (C.erase v).card + (U.erase v).card % 2 < R.card) :
+        snortMoverWins G (2 * t + 1) B (insert v A) = true := by
+      obtain ⟨w, hwR⟩ := Finset.card_pos.mp (Nat.zero_lt_of_lt hc)
       have hwC : w ∉ C := fun hc => Finset.disjoint_left.mp h.disjointCR hc hwR
-      have hwU : w ∉ U := fun hu => Finset.disjoint_left.mp h.disjointRU hwR hu
-      have hne : w ≠ v := fun he => hvR (he ▸ hwR)
-      have hw := legal_after G A B v w (h.legalR w hwR) hne
-        (h.isolated w (Finset.mem_union_left _ hwR) v (Or.inl hv))
-      refine ⟨w, hw.1, hw.2.1, hw.2.2, ?_⟩
-      apply ih (insert v A) (insert w B) ((C.erase v).erase w)
-        ((R.erase v).erase w) ((U.erase v).erase w) (reserve_step G A B C R U h v w hv hw)
-      have hwC' : w ∉ C.erase v := fun hc => hwC (Finset.mem_of_mem_erase hc)
-      simp only [Finset.erase_eq_of_notMem hwC', Finset.erase_eq_of_notMem hvR,
-        Finset.erase_eq_of_notMem hvU, Finset.erase_eq_of_notMem hwU,
-        Finset.card_erase_of_mem hvC, Finset.card_erase_of_mem hwR]
+      have hwU : w ∉ U := Finset.disjoint_left.mp h.disjointRU hwR
+      refine reply w (h.legalR w hwR) (Finset.mem_union_left _ hwR) (fun he => hvR (he ▸ hwR)) ?_
+      simp only [Finset.erase_right_comm (b := w), Finset.erase_eq_of_notMem hwC,
+        Finset.erase_eq_of_notMem hwU, Finset.erase_eq_of_notMem hvR, Finset.card_erase_of_mem hwR]
       omega
+    rcases Finset.mem_union.mp (h.coverage v hv) with hvC | hvU
+    · have hvU : v ∉ U := Finset.disjoint_left.mp h.disjointCU hvC
+      have hC := Finset.card_erase_add_one hvC
+      exact replyR (Finset.disjoint_left.mp h.disjointCR hvC)
+        (by rw [Finset.erase_eq_of_notMem hvU]; omega)
     · have hvC : v ∉ C := fun hc => Finset.disjoint_left.mp h.disjointCU hc hvU
       have hvR : v ∉ R := fun hr => Finset.disjoint_left.mp h.disjointRU hr hvU
-      by_cases hex : (U.erase v).Nonempty
-      · obtain ⟨w, hw⟩ := hex
-        obtain ⟨hnev, hwU⟩ := Finset.mem_erase.mp hw
+      have he := Finset.card_erase_add_one hvU
+      obtain hempty | ⟨w, hw⟩ := (U.erase v).eq_empty_or_nonempty
+      · refine replyR hvR ?_
+        rw [Finset.erase_eq_of_notMem hvC]
+        simp only [hempty, Finset.card_empty] at he ⊢
+        omega
+      · obtain ⟨hne, hwU⟩ := Finset.mem_erase.mp hw
         have hwC : w ∉ C := fun hc => Finset.disjoint_left.mp h.disjointCU hc hwU
         have hwR : w ∉ R := fun hr => Finset.disjoint_left.mp h.disjointRU hr hwU
-        have hwlegal := legal_after G A B v w (h.legalU w hwU).2 hnev
-          (h.isolated w (Finset.mem_union_right _ hwU) v (Or.inl hv))
-        refine ⟨w, hwlegal.1, hwlegal.2.1, hwlegal.2.2, ?_⟩
-        apply ih (insert v A) (insert w B) ((C.erase v).erase w)
-          ((R.erase v).erase w) ((U.erase v).erase w)
-          (reserve_step G A B C R U h v w hv hwlegal)
-        have he : (U.erase v).card + 1 = U.card := Finset.card_erase_add_one hvU
-        have he' : 0 < (U.erase v).card := Finset.card_pos.mpr ⟨w, hw⟩
+        have he' := Finset.card_erase_add_one hw
+        refine reply w (h.legalU w hwU).2 (Finset.mem_union_right _ hwU) hne ?_
         simp only [Finset.erase_eq_of_notMem hvC, Finset.erase_eq_of_notMem hwC,
-          Finset.erase_eq_of_notMem hvR, Finset.erase_eq_of_notMem hwR,
-          Finset.card_erase_of_mem hw, Finset.card_erase_of_mem hvU]
-        omega
-      · have hempty : U.erase v = ∅ := Finset.not_nonempty_iff_eq_empty.mp hex
-        have hU : U.card = 1 := by
-          have he := Finset.card_erase_add_one hvU
-          simpa [hempty] using he.symm
-        have hR : 0 < R.card := by omega
-        obtain ⟨w, hwR⟩ := Finset.card_pos.mp hR
-        have hwC : w ∉ C := fun hc => Finset.disjoint_left.mp h.disjointCR hc hwR
-        have hne : w ≠ v := fun he => hvR (he ▸ hwR)
-        have hw := legal_after G A B v w (h.legalR w hwR) hne
-          (h.isolated w (Finset.mem_union_left _ hwR) v (Or.inl hv))
-        refine ⟨w, hw.1, hw.2.1, hw.2.2, ?_⟩
-        apply ih (insert v A) (insert w B) ((C.erase v).erase w)
-          ((R.erase v).erase w) ((U.erase v).erase w) (reserve_step G A B C R U h v w hv hw)
-        simp only [Finset.erase_eq_of_notMem hvC, Finset.erase_eq_of_notMem hwC,
-          Finset.erase_eq_of_notMem hvR, hempty, Finset.erase_empty, Finset.card_empty,
-          Nat.zero_mod, Nat.add_zero, Finset.card_erase_of_mem hwR]
+          Finset.erase_eq_of_notMem hvR, Finset.erase_eq_of_notMem hwR]
         omega
 
 private theorem extension_leaf_adj (m : ℕ) (i : Fin m) (b : Bool)
@@ -430,10 +341,8 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
     (A B : Finset (Fin 14 ⊕ (Fin m × Bool))) (hd : Disjoint A B)
     (hv : Sum.inl (hub b) ∈ B)
     (hfresh : ∀ i, Sum.inr (i, b) ∉ A ∧ Sum.inr (i, b) ∉ B)
-    (hu : Sum.inl (hub (!b)) ∈ B ∨
-      (Sum.inl (hub (!b)) ∉ A ∧ Sum.inl (hub (!b)) ∉ B ∧
-        ¬ Legal (extension m) A B (Sum.inl (hub (!b))) ∧
-        ¬ Legal (extension m) B A (Sum.inl (hub (!b))))) :
+    (hu : Sum.inl (hub (!b)) ∉ A ∧ ¬ Legal (extension m) A B (Sum.inl (hub (!b))) ∧
+      ¬ Legal (extension m) B A (Sum.inl (hub (!b)))) :
     snortMoverWins (extension m) (2 * t) A B = false := by
   let C := (Finset.univ.image (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool))) \ (A ∪ B)
   let R : Finset (Fin 14 ⊕ (Fin m × Bool)) :=
@@ -447,43 +356,18 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
       ∃ i, x = Sum.inr (i, !b) := by
     by_cases h : Sum.inl (hub (!b)) ∈ B <;> simp [U, h, and_comm, and_assoc, eq_comm]
   have hbnot : Sum.inl (hub b) ∉ A := fun h => Finset.disjoint_left.mp hd h hv
-  have hbplay : ¬ Legal (extension m) A B (Sum.inl (hub b)) ∧
-      ¬ Legal (extension m) B A (Sum.inl (hub b)) :=
-    ⟨fun h => h.2.1 hv, fun h => h.1 hv⟩
-  have huplay : ¬ Legal (extension m) A B (Sum.inl (hub (!b))) ∧
-      ¬ Legal (extension m) B A (Sum.inl (hub (!b))) := by
-    rcases hu with hu | ⟨_, _, hleft, hright⟩
-    · exact ⟨fun h => h.2.1 hu, fun h => h.1 hu⟩
-    · exact ⟨hleft, hright⟩
   have hgeom : ReserveGeometry (extension m) A B C R U := by
     constructor
-    · rw [Finset.disjoint_left]
-      intro x hxC hxU
-      obtain ⟨_, _, v, rfl⟩ := (memC x).mp hxC
-      obtain ⟨_, _, _, i, hi⟩ := (memU _).mp hxU
-      cases hi
-    · rw [Finset.disjoint_left]
-      intro x hxC hxR
-      obtain ⟨_, _, v, rfl⟩ := (memC x).mp hxC
-      obtain ⟨i, hi⟩ := (memR _).mp hxR
-      cases hi
-    · rw [Finset.disjoint_left]
-      intro x hxR hxU
-      obtain ⟨i, rfl⟩ := (memR x).mp hxR
-      obtain ⟨_, _, _, j, hj⟩ := (memU _).mp hxU
-      have hh : b = !b := congrArg Prod.snd (Sum.inr.inj hj)
-      cases b <;> contradiction
+    · simp +contextual [Finset.disjoint_left, memC, memU]
+    · simp +contextual [Finset.disjoint_left, memC, memR]
+    · simp +contextual [Finset.disjoint_left, memR, memU]
     · intro x hx
       obtain ⟨i, rfl⟩ := (memR x).mp hx
       exact (legal_leaf_any m b B A i).mpr ⟨(hfresh i).2, (hfresh i).1, hbnot⟩
     · intro x hx
       obtain ⟨hnB, hxA, hxB, i, rfl⟩ := (memU x).mp hx
-      have hnA : Sum.inl (hub (!b)) ∉ A := by
-        rcases hu with hu | ⟨hnA, _, _, _⟩
-        · exact False.elim (hnB hu)
-        · exact hnA
       exact ⟨(legal_leaf_any m (!b) A B i).mpr ⟨hxA, hxB, hnB⟩,
-        (legal_leaf_any m (!b) B A i).mpr ⟨hxB, hxA, hnA⟩⟩
+        (legal_leaf_any m (!b) B A i).mpr ⟨hxB, hxA, hu.1⟩⟩
     · intro x hx hlegal
       obtain ⟨i, rfl⟩ := (memR x).mp hx
       exact ((legal_leaf_any m b A B i).mp hlegal).2.2 hv
@@ -504,11 +388,11 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
       · obtain ⟨i, rfl⟩ := (memR x).mp hx
         rw [extension_leaf_adj]
         rintro rfl
-        exact hy.elim hbplay.1 hbplay.2
+        exact hy.elim (·.2.1 hv) (·.1 hv)
       · obtain ⟨_, _, _, i, rfl⟩ := (memU x).mp hx
         rw [extension_leaf_adj]
         rintro rfl
-        exact hy.elim huplay.1 huplay.2
+        exact hy.elim hu.2.1 hu.2.2
   have hC : C.card ≤ 14 := by
     calc
       C.card ≤ (Finset.univ.image (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool))).card :=
@@ -517,17 +401,6 @@ private theorem reserve_from_hubs (m : ℕ) (hm : 15 ≤ m) (b : Bool) (t : ℕ)
   have hR : R.card = m := by simp [R]
   apply reservoir_loses (extension m) t A B C R U hgeom
   omega
-private theorem fuel_ge {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (k l : ℕ) (A B : Finset V)
-    (hbound : Fintype.card V ≤ k + (A ∪ B).card) (hkl : k ≤ l) :
-    snortMoverWins G l A B = snortMoverWins G k A B := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hkl
-  clear hkl
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Nat.add_succ, ← fuel_stable G (k + n) A B (by omega)]
-    exact ih
 private theorem paired_outcome (m : ℕ) (b : Bool) (k : ℕ)
     (A B : Finset (Fin 14)) (S T : Finset (Fin m))
     (hu : hub b ∈ A) (hv : hub (!b) ∈ B) (hd : Disjoint A B)
@@ -613,9 +486,6 @@ private theorem after_other_hub (m : ℕ) (hm : 15 ≤ m) (b : Bool)
       (by simp) (by simp) hbase
     simpa [position, Finset.pair_comm] using hout
 
-private theorem disjoint_insert_mine {V : Type*} [DecidableEq V] (G : SimpleGraph V)
-    (A B : Finset V) (hd : Disjoint A B) (v : V) (hv : Legal G A B v) :
-    Disjoint (insert v A) B := by simp [Finset.disjoint_insert_left, hv.2.1, hd]
 private theorem fresh_chosen_leaves (m : ℕ) (b : Bool)
     (x y : Fin 14 ⊕ (Fin m × Bool))
     (hx : Legal (extension m) ∅ {x} (Sum.inl (hub b)))
@@ -642,61 +512,37 @@ private theorem loses_after_reply (m : ℕ) (hm : 15 ≤ m) (b : Bool)
     by_cases hyu : y = Sum.inl (hub (!b))
     · subst y
       exact after_other_hub m hm b x hx hxu
-    · apply (winning_iff (extension m) (2 * m + 10) _ _).mpr
-      have hxv : x ≠ Sum.inl (hub b) := by
+    · have hxv : x ≠ Sum.inl (hub b) := by
         intro he
         exact hx.2.1 (by simp [he])
-      have hd : Disjoint (insert y {x}) {Sum.inl (hub b)} :=
-        disjoint_insert_mine (extension m) {x} _ (by simp [hxv]) y hy
-      have hfresh := fresh_chosen_leaves m b x y hx hy
       have hnotA : Sum.inl (hub (!b)) ∉ (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))) := by
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨fun h => hyu h.symm, fun h => hxu h.symm⟩
-      have hnotB : Sum.inl (hub (!b)) ∉ ({Sum.inl (hub b)} : Finset (Fin 14 ⊕ (Fin m × Bool))) := by
-        simp
+        simp [Ne.symm hyu, Ne.symm hxu]
+      have reply (z) (hz : Legal (extension m) {Sum.inl (hub b)} (insert y {x}) z)
+          (hzb : ∀ i, Sum.inr (i, b) ≠ z)
+          (hl : ¬ Legal (extension m) (insert y {x}) (insert z {Sum.inl (hub b)})
+            (Sum.inl (hub (!b))))
+          (hr : ¬ Legal (extension m) (insert z {Sum.inl (hub b)}) (insert y {x})
+            (Sum.inl (hub (!b)))) :
+          snortMoverWins (extension m) (2 * m + 11) {Sum.inl (hub b)} (insert y {x}) = true := by
+        refine (winning_iff (extension m) (2 * m + 10) _ _).mpr ⟨z, hz.1, hz.2.1, hz.2.2, ?_⟩
+        rw [show 2 * m + 10 = 2 * (m + 5) by omega]
+        exact reserve_from_hubs m hm b (m + 5) _ _ (Finset.disjoint_insert_right.mpr
+          ⟨hz.2.1, by simpa [hxv.symm, eq_comm] using hyb⟩) (by simp)
+          (fun i => ⟨fresh_chosen_leaves m b x y hx hy i, by simp [hzb i]⟩) ⟨hnotA, hl, hr⟩
       by_cases hlegal : Legal (extension m) {Sum.inl (hub b)} (insert y {x}) (Sum.inl (hub (!b)))
-      · refine ⟨Sum.inl (hub (!b)), hlegal.1, hlegal.2.1, hlegal.2.2, ?_⟩
-        have hd' := (disjoint_insert_mine (extension m) _ _ hd.symm _ hlegal).symm
-        have h := reserve_from_hubs m hm b (5 + m) (insert y {x})
-          (insert (Sum.inl (hub (!b))) {Sum.inl (hub b)}) hd' (by simp)
-          (fun i => ⟨hfresh i, by simp⟩) (Or.inl (by simp))
-        have hfuel : 2 * (5 + m) = 2 * m + 10 := by omega
-        simpa only [hfuel] using h
-      · let P : Finset (Fin 14 ⊕ (Fin m × Bool)) :=
-          Finset.univ.map ((Function.Embedding.sectL (Fin m) (!b)).trans Function.Embedding.inr)
-        have hP : P.card = m := by simp [P]
-        have hA : (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))).card ≤ 2 := by
-          simpa using Finset.card_insert_le y {x}
-        obtain ⟨w, hwP, hwA⟩ := Finset.exists_mem_notMem_of_card_lt_card
-          (show (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))).card < P.card by omega)
+      · exact reply _ hlegal (by simp) (·.2.1 (by simp)) (·.1 (by simp))
+      · obtain ⟨w, hwP, hwA⟩ := Finset.exists_mem_notMem_of_card_lt_card
+          (show (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))).card < (Finset.univ.map
+            ((Function.Embedding.sectL (Fin m) (!b)).trans Function.Embedding.inr)).card by
+            have := Finset.card_insert_le y {x}
+            simp only [Finset.card_singleton, Finset.card_map, Finset.card_univ,
+              Fintype.card_fin] at this ⊢
+            omega)
         obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hwP
-        have hw : Legal (extension m) {Sum.inl (hub b)} (insert y {x}) (Sum.inr (i, !b)) :=
-          (legal_leaf_any m (!b) _ _ i).mpr ⟨by simp, hwA, hnotA⟩
-        refine ⟨Sum.inr (i, !b), hw.1, hw.2.1, hw.2.2, ?_⟩
-        have hd' := (disjoint_insert_mine (extension m) _ _ hd.symm _ hw).symm
-        let B' : Finset (Fin 14 ⊕ (Fin m × Bool)) := insert (Sum.inr (i, !b)) {Sum.inl (hub b)}
-        have hu : Sum.inl (hub (!b)) ∈ B' ∨
-            (Sum.inl (hub (!b)) ∉ (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))) ∧
-              Sum.inl (hub (!b)) ∉ B' ∧
-              ¬ Legal (extension m) (insert y {x})
-                (B') (Sum.inl (hub (!b))) ∧
-              ¬ Legal (extension m) (B')
-                (insert y {x}) (Sum.inl (hub (!b)))) := by
-          refine Or.inr ⟨hnotA, by simp [B'], ?_, ?_⟩
-          · intro h
-            exact h.2.2 (Sum.inr (i, !b)) (by simp [B'])
-              ((extension_leaf_adj m i (!b) _).mpr rfl).symm
-          · intro h
-            exact hlegal (legal_anti (extension m) _ _ _ _ (Finset.subset_insert _ _)
-              (by rfl) _ h)
-        have hfresh' : ∀ j, Sum.inr (j, b) ∉ (insert y {x} : Finset (Fin 14 ⊕ (Fin m × Bool))) ∧
-            Sum.inr (j, b) ∉ B' := by
-          intro j
-          exact ⟨hfresh j, by cases b <;> simp [B']⟩
-        have h := reserve_from_hubs m hm b (5 + m) (insert y {x})
-          (B') hd' (by simp [B']) hfresh' hu
-        have hfuel : 2 * (5 + m) = 2 * m + 10 := by omega
-        simpa only [hfuel] using h
+        exact reply (Sum.inr (i, !b)) ((legal_leaf_any m (!b) _ _ i).mpr ⟨by simp, hwA, hnotA⟩)
+          (by simp) (·.2.2 _ (Finset.mem_insert_self _ _)
+            ((extension_leaf_adj m i (!b) _).mpr rfl).symm)
+          (hlegal <| legal_anti (extension m) _ _ _ _ (Finset.subset_insert _ _) (by rfl) _ ·)
 private theorem hub_reply (m : ℕ) (x : Fin 14 ⊕ (Fin m × Bool)) :
     ∃ b, Legal (extension m) ∅ {x} (Sum.inl (hub b)) := by
   cases x with
@@ -723,42 +569,19 @@ private theorem base_tree : base.IsTree := by
   constructor
   · rw [SimpleGraph.connected_iff_exists_forall_reachable]
     refine ⟨0, ?_⟩
-    have h01 : base.Adj 0 1 := by decide
-    have h12 : base.Adj 1 2 := by decide
-    have h23 : base.Adj 2 3 := by decide
-    have h04 : base.Adj 0 4 := by decide
-    have h45 : base.Adj 4 5 := by decide
-    have h56 : base.Adj 5 6 := by decide
-    have h67 : base.Adj 6 7 := by decide
-    have h08 : base.Adj 0 8 := by decide
-    have h89 : base.Adj 8 9 := by decide
-    have h910 : base.Adj 9 10 := by decide
-    have h1011 : base.Adj 10 11 := by decide
-    have h312 : base.Adj 3 12 := by decide
-    have h313 : base.Adj 3 13 := by decide
+    have parent : ∀ v : Fin 14, v = 0 ∨ ∃ u < v, base.Adj u v := by decide +kernel
     intro v
-    fin_cases v
-    · exact SimpleGraph.Reachable.refl 0
-    · exact h01.reachable
-    · exact h01.reachable.trans h12.reachable
-    · exact (h01.reachable.trans h12.reachable).trans h23.reachable
-    · exact h04.reachable
-    · exact h04.reachable.trans h45.reachable
-    · exact (h04.reachable.trans h45.reachable).trans h56.reachable
-    · exact ((h04.reachable.trans h45.reachable).trans h56.reachable).trans h67.reachable
-    · exact h08.reachable
-    · exact h08.reachable.trans h89.reachable
-    · exact (h08.reachable.trans h89.reachable).trans h910.reachable
-    · exact ((h08.reachable.trans h89.reachable).trans h910.reachable).trans h1011.reachable
-    · exact (((h01.reachable.trans h12.reachable).trans h23.reachable).trans h312.reachable)
-    · exact (((h01.reachable.trans h12.reachable).trans h23.reachable).trans h313.reachable)
+    induction v using WellFoundedLT.induction with
+    | ind v ih =>
+      obtain rfl | ⟨u, huv, hadj⟩ := parent v
+      · exact SimpleGraph.Reachable.refl 0
+      · exact (ih u huv).trans hadj.reachable
   · rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
-    decide
+    decide +kernel
 
 private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
-  rw [SimpleGraph.isTree_iff_connected_and_card]
-  constructor
-  · rw [SimpleGraph.connected_iff_exists_forall_reachable]
+  have hconn : (extension m).Connected := by
+    rw [SimpleGraph.connected_iff_exists_forall_reachable]
     refine ⟨Sum.inl 0, ?_⟩
     let f : base →g extension m := ⟨Sum.inl, fun {u v} h => (extension_base_adj m u v).mpr h⟩
     intro x
@@ -768,56 +591,33 @@ private theorem extension_tree (m : ℕ) : (extension m).IsTree := by
       have h : (extension m).Adj (Sum.inr p) (Sum.inl (hub p.2)) :=
         (extension_leaf_adj m p.1 p.2 _).mpr rfl
       exact ((base_tree.connected 0 (hub p.2)).map f).trans h.symm.reachable
-  · let E := base.edgeFinset.image (Sym2.map (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool)))
-    let L := (Finset.univ : Finset (Fin m × Bool)).image (fun p => s(Sum.inl (hub p.2), Sum.inr p))
-    have hedges : (extension m).edgeFinset = E ∪ L := by
-      ext e
-      induction e using Sym2.inductionOn with
-      | hf x y =>
-        simp only [E, L, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-          Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
-        simp only [Sym2.exists, SimpleGraph.mem_edgeSet,
-          Sym2.map_mk, Sym2.eq_iff]
-        cases x with
-        | inl a =>
-          cases y with
-          | inl b =>
-            simp only [extension_base_adj, Sum.inl.injEq, Sum.inr_ne_inl,
-              and_false, or_false, exists_false]
-            constructor
-            · intro h
-              exact ⟨a, b, h, Or.inl ⟨rfl, rfl⟩⟩
-            · rintro ⟨u, v, h, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-              · exact h
-              · exact h.symm
-          | inr p =>
-            rw [(extension m).adj_comm]
-            obtain ⟨i, c⟩ := p
-            simp [extension_leaf_adj, and_comm, eq_comm]
-        | inr p =>
-          obtain ⟨i, c⟩ := p
-          cases y <;> simp [extension_leaf_adj, and_comm, eq_comm]
-    have hdisj : Disjoint E L := by
-      rw [Finset.disjoint_left]
-      intro e he hl
-      obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp he
-      obtain ⟨p, _, hp⟩ := Finset.mem_image.mp hl
-      induction q using Sym2.inductionOn with
-      | hf a b =>
-        have h := Sym2.eq_iff.mp hp
-        rcases h with ⟨_, h⟩ | ⟨_, h⟩ <;> cases h
-    have hiL : Function.Injective
-        (fun p : Fin m × Bool => s(Sum.inl (hub p.2), (Sum.inr p : Fin 14 ⊕ (Fin m × Bool)))) := by
-      intro p q hpq
-      rcases Sym2.eq_iff.mp hpq with ⟨_, h⟩ | ⟨h, _⟩
-      · exact Sum.inr.inj h
-      · cases h
-    have hbasecard : base.edgeFinset.card = 13 := by decide
-    rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, hedges,
-      Finset.card_union_of_disjoint hdisj, Nat.card_eq_fintype_card]
-    simp [E, L, Finset.card_image_of_injective _ (Sym2.map.injective Sum.inl_injective),
-      Finset.card_image_of_injective _ hiL, hbasecard]
-    omega
+  refine SimpleGraph.isTree_iff_connected_and_card.mpr
+    ⟨hconn, le_antisymm ?_ hconn.card_vert_le_card_edgeSet_add_one⟩
+  -- Connectivity gives the lower bound, so it suffices to cover the edges.
+  let E := base.edgeFinset.image (Sym2.map (Sum.inl : Fin 14 → Fin 14 ⊕ (Fin m × Bool)))
+  let L := (Finset.univ : Finset (Fin m × Bool)).image (fun p => s(Sum.inl (hub p.2), Sum.inr p))
+  have hsub : (extension m).edgeFinset ⊆ E ∪ L := by
+    have leaf (p : Fin m × Bool) (x) (h : (extension m).Adj (Sum.inr p) x) :
+        s(x, Sum.inr p) ∈ E ∪ L := by
+      rw [(extension_leaf_adj m p.1 p.2 x).mp h]
+      exact Finset.mem_union_right _ (Finset.mem_image.mpr ⟨p, Finset.mem_univ _, rfl⟩)
+    intro e
+    refine Sym2.inductionOn e fun x y he => ?_
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
+    rcases x with a | p
+    · rcases y with b | p
+      · exact Finset.mem_union_left _ (Finset.mem_image.mpr
+          ⟨s(a, b), SimpleGraph.mem_edgeFinset.mpr ((extension_base_adj m a b).mp he), rfl⟩)
+      · exact leaf p _ he.symm
+    · rw [Sym2.eq_swap]
+      exact leaf p _ he
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
+  calc
+    _ ≤ E.card + L.card + 1 :=
+      Nat.add_le_add_right ((Finset.card_le_card hsub).trans (Finset.card_union_le E L)) 1
+    _ ≤ base.edgeFinset.card + (Finset.univ : Finset (Fin m × Bool)).card + 1 :=
+      Nat.add_le_add_right (Nat.add_le_add Finset.card_image_le Finset.card_image_le) 1
+    _ = _ := by rw [Finset.card_univ, add_right_comm, base_tree.card_edgeFinset, Fintype.card_sum]
 
 private theorem snort_iso {V W : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] (G : SimpleGraph V) (H : SimpleGraph W)
@@ -826,26 +626,9 @@ private theorem snort_iso {V W : Type*} [Fintype V] [DecidableEq V]
   induction k generalizing A B with
   | zero => rfl
   | succ k ih =>
-    rw [snortMoverWins, snortMoverWins]
-    congr 1
-    apply propext
-    constructor
-    · rintro ⟨v, ha, hb, hadj, hlose⟩
-      obtain ⟨u, rfl⟩ := e.surjective v
-      refine ⟨u, by simpa [e.injective.eq_iff] using ha,
-        by simpa [e.injective.eq_iff] using hb, ?_, ?_⟩
-      · intro w hw h
-        exact hadj (e w) (Finset.mem_image_of_mem _ hw) (e.map_adj_iff.mpr h)
-      · rw [← Finset.image_insert, ih] at hlose
-        exact hlose
-    · rintro ⟨u, ha, hb, hadj, hlose⟩
-      refine ⟨e u, by simpa [e.injective.eq_iff] using ha,
-        by simpa [e.injective.eq_iff] using hb, ?_, ?_⟩
-      · intro w hw h
-        obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
-        exact hadj v hv (e.map_adj_iff.mp h)
-      · rw [← Finset.image_insert, ih]
-        exact hlose
+    refine decide_eq_decide.mpr (e.surjective.exists.trans (exists_congr fun u => ?_))
+    rw [← Finset.image_insert, ih]
+    simp [e.injective.eq_iff, e.map_adj_iff]
 
 /-- **Arbitrarily large trees on which the second player wins Snort.** For every natural number
 $N$ there is a tree $T$ on $n \ge N$ vertices such that the second player wins Snort on $T$.

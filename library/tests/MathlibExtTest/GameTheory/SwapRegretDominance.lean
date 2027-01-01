@@ -20,6 +20,8 @@ and only whether its choice is `0` matters. Player `0`'s costs are `-3` and `0` 
 `-3` for `M`, and `-1` for `D`, when player `1` chooses `0` and otherwise.
 
 * `D` is `1/2`-strictly dominated by the mixture of `U` and `M` with weights `1/2`.
+* That margin gives strict domination of `D` by the same mixture, so the bound's form with strict
+  domination applies too.
 * Neither `U` nor `M` alone dominates `D`, even with margin `0`, so the domination is genuinely by
   a mixed strategy.
 * If player `0` plays `D` in every round, its swap regret is at least half the number of rounds.
@@ -83,6 +85,23 @@ example (p : Fin 1 → ∀ _ : Fin 2, StdSimplex ℝ (Fin 3)) (hp : p 0 0 = StdS
     1 ≤ 2 * R := by
   have h := averageWeight_dominated_le_of_swapRegret_le game p 0 {2} Nat.one_pos hR
     (by norm_num : (0 : ℝ) < 1 / 2) (fun a ha => ⟨half, (mem_singleton.mp ha) ▸ dominated_by_half⟩)
+  simp only [Fin.sum_univ_one, sum_singleton, hp, StdSimplex.weights_single,
+    Finsupp.single_eq_same, Nat.cast_one] at h
+  norm_num at h
+  linarith
+
+-- The margin `1/2` gives strict domination of `D` by `half`.
+theorem strictly_dominated_by_half : game.IsStrictlyDominatedByMixed 0 2 half :=
+  fun σ hσ => by linarith [dominated_by_half σ hσ]
+
+-- The bound with strict domination and margin `1/2`, with one round of `D`, reads `1 ≤ 2 R`.
+example (p : Fin 1 → ∀ _ : Fin 2, StdSimplex ℝ (Fin 3)) (hp : p 0 0 = StdSimplex.single 2) {R : ℝ}
+    (hR : swapRegret (fun t => (p t 0).weights)
+      (mixedLoss (fun j s => -game.payoff j s) (fun t j => (p t j).weights) 0) ≤ R) :
+    1 ≤ 2 * R := by
+  have h := averageWeight_strictlyDominated_le_of_swapRegret_le game p 0 {2} Nat.one_pos hR
+    (by norm_num : (0 : ℝ) < 1 / 2)
+    (fun a ha => ⟨half, (mem_singleton.mp ha) ▸ ⟨strictly_dominated_by_half, dominated_by_half⟩⟩)
   simp only [Fin.sum_univ_one, sum_singleton, hp, StdSimplex.weights_single,
     Finsupp.single_eq_same, Nat.cast_one] at h
   norm_num at h

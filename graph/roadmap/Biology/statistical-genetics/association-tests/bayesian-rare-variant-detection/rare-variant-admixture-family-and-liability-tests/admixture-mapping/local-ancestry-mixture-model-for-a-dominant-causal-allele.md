@@ -1,26 +1,24 @@
 # Local-ancestry mixture model for a dominant causal allele
 
-**Model.** Individuals of a two-way admixed population have $k \in \{0, 1, 2\}$ copies of ancestry from source $E$ at a locus (and $2 - k$ from source $A$). A biallelic causal variant has allele $H$ at frequency $P_E$ on $E$-ancestry haplotypes and $P_A$ on $A$-ancestry haplotypes, and each haplotype carries $H$ independently given its ancestry. The phenotype $Y$ is normal with mean $\mu_H$ and standard deviation $\sigma_H$ in carriers of at least one $H$ allele (dominance) and with mean $\mu_L$ and standard deviation $\sigma_L$ in non-carriers.
+**Model.** An individual of a two-way admixed population has $k \in \{0, 1, 2\}$ haplotypes of ancestry $E$ at a locus and $2 - k$ of ancestry $A$. A biallelic causal variant has allele $H$ with probability $P_E \in [0, 1]$ on a haplotype of ancestry $E$ and $P_A \in [0, 1]$ on one of ancestry $A$, and the two haplotypes carry $H$ independently. Given the alleles, the phenotype $Y$ is normal with mean $\mu_H \in \mathbb R$ and standard deviation $\sigma_H > 0$ in carriers of at least one $H$ allele (dominance), and normal with mean $\mu_L \in \mathbb R$ and standard deviation $\sigma_L > 0$ in non-carriers. Write $\varphi(\cdot\,; \mu, \sigma)$ for the normal density with mean $\mu$ and standard deviation $\sigma$.
 
-**Proposition.** Given local ancestry $k$, the carrier probability is
+**Proposition.** For local ancestry $k$, the probability that at least one of the two haplotypes carries $H$ is
 
-$$c_k(P_E, P_A) = 1 - (1 - P_E)^{k}(1 - P_A)^{2-k},$$
+$$c_k = 1 - (1 - P_E)^{k}(1 - P_A)^{2-k},$$
 
 and $Y$ has the two-component normal mixture density
 
 $$g_k(y) = c_k\,\varphi(y; \mu_H, \sigma_H) + (1 - c_k)\,\varphi(y; \mu_L, \sigma_L).$$
 
-For independent individuals with observed $(k_n, y_n)$ the likelihood of the six parameters $(P_E, P_A, \mu_H, \sigma_H, \mu_L, \sigma_L)$ is $\prod_n g_{k_n}(y_n)$. In particular
+For independent individuals $n = 1, \dots, N$ with local ancestries $k_n$, the phenotypes $(y_1, \dots, y_N)$ have the density $\prod_n g_{k_n}(y_n)$ with respect to Lebesgue measure on $\mathbb R^N$. So at observed $(k_n, y_n)$ this product is the likelihood of the six parameters $(P_E, P_A, \mu_H, \sigma_H, \mu_L, \sigma_L)$. The mean phenotypes at local ancestries $2$ and $0$ satisfy
 
-$$\mathbb E[Y \mid k = 2] - \mathbb E[Y \mid k = 0] = (\mu_H - \mu_L)\bigl[(1 - P_A)^2 - (1 - P_E)^2\bigr] = (\mu_H - \mu_L)(P_E - P_A)(2 - P_E - P_A).$$
+$$\mathbb E[Y \mid k = 2] - \mathbb E[Y \mid k = 0] = (\mu_H - \mu_L)\bigl[(1 - P_A)^2 - (1 - P_E)^2\bigr] = (\mu_H - \mu_L)(P_E - P_A)(2 - P_E - P_A),$$
 
-The contrast vanishes when $\mu_H = \mu_L$, whatever the allele frequencies, so its size says nothing about $P_E - P_A$ until the effect $\mu_H - \mu_L$ is pinned down. Since $0 \le 2 - P_E - P_A \le 2$, the contrast is at most $2\,|\mu_H - \mu_L|\,|P_E - P_A|$ in absolute value; when the mixture separates the two components, so that $\mu_H - \mu_L$ is estimated from the within-class distributions, an ancestry contrast close to $\mu_H - \mu_L$ forces $P_E - P_A$ to be large. Profiling the likelihood over a grid of $P_A$ (or $P_E$) with the other parameters maximized gives marginal likelihood curves and hence bounds on the causal allele's frequencies in the source populations.
+and this difference is at most $2\,|\mu_H - \mu_L|\,|P_E - P_A|$ in absolute value.
 
-**Use.** Applied to neutrophil counts in African Americans, local ancestry at chromosome 1q23 implied that the allele raising neutrophil count has frequency below $4.9\%$ in Africans and above $95.2\%$ in Europeans, a differentiation above $91.9\%$; only a handful of known SNPs in the admixture peak are that differentiated, which prioritized the Duffy-null variant.
+## Remarks
 
-## Expansion
-
-A non-carrier must have the non-$H$ allele on each of its two haplotypes; by independence this has probability $(1 - P_E)^k(1 - P_A)^{2-k}$, and $c_k$ is its complement. Conditioning on carrier status gives the mixture. The mean difference follows from $\mathbb E[Y \mid k] = \mu_L + c_k(\mu_H - \mu_L)$ and $c_2 - c_0 = (1 - P_A)^2 - (1 - P_E)^2$; the effect size $\mu_H - \mu_L$ multiplies the whole contrast. If $P_E$ and $P_A$ were close, the three ancestry classes would have nearly equal mixture weights and their phenotype distributions would be nearly identical; the observed dominant pattern (classes $k = 1$ and $k = 2$ alike, class $k = 0$ different) is reproduced only when $c_1 \approx c_2 \approx 1$ and $c_0 \approx 0$, i.e. $P_E \approx 1$ and $P_A \approx 0$.
+The source's claims beyond the statement above. Reich et al. maximize the likelihood over the other parameters on a grid of values of $P_A$ or $P_E$, which gives marginal likelihood curves and bounds on the frequencies of the causal allele in the two source populations. For neutrophil counts in African Americans, with local ancestry at chromosome 1q23, they obtain a frequency of the allele that raises the count below $4.9\%$ in Africans and above $95.2\%$ in Europeans, a differentiation above $91.9\%$. Only a handful of known variants in the admixture peak are that differentiated, which gave priority to the Duffy-null variant (Results and Figure 1) (not read; unverified).
 
 ## Sources
 

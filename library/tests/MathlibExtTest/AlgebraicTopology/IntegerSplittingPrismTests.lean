@@ -104,7 +104,7 @@ private theorem faceLaws (d : ℕ) :
     simp only [prism_is_sum]
     exact (Category.comp_id _).trans
       (face_augmentation (n := d) (⟨j, by omega⟩ : Fin (d + 2))).symm
-  late _ _ j _ hj' := by
+  late _ j _ hj' := by
     simp only [prism_is_sum]
     exact (Category.comp_id _).trans
       (face_augmentation (n := d) (⟨j - 1, by omega⟩ : Fin (d + 2))).symm
@@ -113,7 +113,10 @@ private theorem faceLaws (d : ℕ) :
 private def splitHomotopy : SimplicialObject.Homotopy augmentation augmentation :=
   SplittingPrismFaceDescent.toHomotopy split prescribed augmentation augmentation
     (by rw [prism_is_sum]; exact Category.comp_id _)
-    (by rw [prism_is_sum]; exact Category.comp_id _) faceLaws
+    (by rw [prism_is_sum]; exact Category.comp_id _) fun d =>
+      have h := faceLaws d
+      ⟨by rw [h.zero], by rw [h.last], fun r hr j hj => by rw [h.early r hr j hj],
+        fun r j hj hj' => by rw [h.late r j hj hj'], fun r hr => by rw [h.middle r hr]⟩
 
 private abbrev vertexMap : ⦋0⦌ ⟶ ⦋1⦌ := SimplexCategory.δ (1 : Fin 2)
 private abbrev otherVertexMap : ⦋0⦌ ⟶ ⦋1⦌ := SimplexCategory.δ (0 : Fin 2)

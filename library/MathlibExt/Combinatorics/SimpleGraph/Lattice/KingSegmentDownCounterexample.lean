@@ -372,12 +372,12 @@ theorem ksd_seed_is_11 {M : ℤ}
   · exfalso
     have hbox11 := hMb _ ksd_interior_11
     have hbox22 := hMb _ ksd_interior_22
-    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hbox11
+    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, _⟩⟩ := hbox11
     obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hbox22
     have hlt : rlc_lexMeasure M (![1, 1] : Site 2) < rlc_lexMeasure M (![2, 2] : Site 2) :=
       rlc_lexMeasure_lt (z := (![2, 2] : Site 2)) (z' := (![1, 1] : Site 2))
         (by simpa using g0a) (by simpa using g0b) (by simpa using g1a) (by simpa using g1b)
-        (by simpa using h0a) (by simpa using h0b) (by simpa using h1a) (by simpa using h1b)
+        (by simpa using h0a) (by simpa using h0b) (by simpa using h1a)
         (Or.inl (by norm_num))
     have := hmin _ ksd_mem_interior_11
     rw [h] at this

@@ -21,6 +21,7 @@ Theorem 1.2 is a corollary of a more general statement: if a class $\mathcal{C}$
 - [Finite presentation of the ambient quotient](finite-presentation-of-ambient-quotient.md)
 - [The Burnside quotient survives passage to the exponent quotient](burnside-quotient-embedding.md)
 - [A universal sentence detects word triviality](word-triviality-as-universal-validity.md)
+- [The least prime factor does not exceed its cofactor](../../../NumberTheory/primes-primality/primality-as-having-no-factorization-into-smalle/least-prime-factor-and-cofactor.md)
 
 ## Expansion
 

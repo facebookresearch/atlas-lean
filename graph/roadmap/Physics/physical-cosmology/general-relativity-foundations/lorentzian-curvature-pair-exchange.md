@@ -17,11 +17,12 @@ $$
 
 ## Proof depends on
 
-None.
+- [Algebraic symmetries of the curvature of a metric of any signature](algebraic-symmetries-of-the-curvature-of-a-metric.md), for the two skew symmetries and the first Bianchi identity
+- [Pair symmetry from the two skew symmetries and the first Bianchi identity](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/pair-symmetry-from-skew-symmetries-and-the-bianchi-identity.md)
 
 ## Expansion
 
-Separate the choice of coordinates with vanishing first metric derivatives at a point from the expression for the lowered curvature there in terms of second metric derivatives. Recover pair symmetry in arbitrary coordinates.
+The proof through the algebraic symmetries has pages, listed above; it needs no special coordinates. The route of the cited notes, through coordinates with vanishing first derivatives of the metric at a point, can be added as a comparison.
 
 ## Sources
 

@@ -162,33 +162,19 @@ public theorem faceCutNorm_le_iff (h : Face X j → ℝ) {c : ℝ} :
 private theorem abs_sum_mul_le_of_unit {α : Type*} [Fintype α] [DecidableEq α] (c g : α → ℝ)
     (hg : ∀ u, 0 ≤ g u ∧ g u ≤ 1) :
     ∃ T : Finset α, |∑ u, c u * g u| ≤ |∑ u, c u * if u ∈ T then (1 : ℝ) else 0| := by
-  have h₁ : ∑ u, c u * g u ≤
-      ∑ u, c u * if u ∈ univ.filter (fun u => 0 < c u) then (1 : ℝ) else 0 := by
+  have upper (d : α → ℝ) : ∃ T : Finset α,
+      ∑ u, d u * g u ≤ |∑ u, d u * if u ∈ T then (1 : ℝ) else 0| := by
+    refine ⟨univ.filter (fun u => 0 < d u), le_trans ?_ (le_abs_self _)⟩
     refine Finset.sum_le_sum fun u _ => ?_
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases hc : 0 < c u
-    · rw [ite_eq_left hc, mul_one]
-      nlinarith [(hg u).2]
-    · rw [ite_eq_right hc, mul_zero]
-      nlinarith [(hg u).1, not_lt.mp hc]
-  have h₂ : ∑ u, c u * (if u ∈ univ.filter (fun u => c u < 0) then (1 : ℝ) else 0) ≤
-      ∑ u, c u * g u := by
-    refine Finset.sum_le_sum fun u _ => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases hc : c u < 0
-    · rw [ite_eq_left hc, mul_one]
-      nlinarith [(hg u).2]
-    · rw [ite_eq_right hc, mul_zero]
-      nlinarith [(hg u).1, not_lt.mp hc]
-  set s₁ := ∑ u, c u * if u ∈ univ.filter (fun u => 0 < c u) then (1 : ℝ) else 0
-  set s₂ := ∑ u, c u * if u ∈ univ.filter (fun u => c u < 0) then (1 : ℝ) else 0
-  rcases le_total |s₂| |s₁| with hle | hle
-  · refine ⟨univ.filter (fun u => 0 < c u), abs_le.mpr ⟨?_, ?_⟩⟩
-    · linarith [neg_abs_le s₂, neg_abs_le s₁]
-    · linarith [le_abs_self s₁]
-  · refine ⟨univ.filter (fun u => c u < 0), abs_le.mpr ⟨?_, ?_⟩⟩
-    · linarith [neg_abs_le s₂]
-    · linarith [le_abs_self s₁, le_abs_self s₂]
+    split_ifs with hd
+    · exact mul_le_mul_of_nonneg_left (hg u).2 hd.le
+    · exact mul_le_mul_of_nonpos_left (hg u).1 (not_lt.mp hd)
+  rcases le_total 0 (∑ u, c u * g u) with h | h
+  · rw [abs_of_nonneg h]
+    exact upper c
+  · rw [abs_of_nonpos h]
+    simpa only [neg_mul, Finset.sum_neg_distrib, abs_neg] using upper (fun u => -c u)
 
 omit [∀ i, Nonempty (X i)] in
 private theorem slot_eq (h : Face X j → ℝ) (F : (i : Fin (m + 1)) → Sub X j i → ℝ)
@@ -345,6 +331,10 @@ private theorem mem_cube {D : Finset (Fin (m + 2))} {ω : Fin (m + 2) → Bool} 
     ω ∈ cube D ↔ ∀ k, k ∉ D → ω k = false := by
   simp [cube]
 
+private theorem cube_empty : cube (∅ : Finset (Fin (m + 2))) = {fun _ => false} := by
+  ext ω
+  simp [mem_cube, funext_iff]
+
 private theorem cube_insert {D : Finset (Fin (m + 2))} {k : Fin (m + 2)} (hk : k ∉ D) :
     cube (insert k D) = cube D ∪ (cube D).image (fun ω i => xor (ω i) (single k i)) := by
   ext ω
@@ -372,41 +362,34 @@ private theorem cube_insert {D : Finset (Fin (m + 2))} {k : Fin (m + 2)} (hk : k
     · intro i ⟨hik, hi⟩
       simp [single, hik, hω' i hi]
 
+private theorem cube_disjoint {D : Finset (Fin (m + 2))} {k : Fin (m + 2)} (hk : k ∉ D) :
+    Disjoint (cube D) ((cube D).image (fun ω i => xor (ω i) (single k i))) := by
+  rw [Finset.disjoint_left]
+  intro ω hω hω'
+  obtain ⟨ω', hω'', rfl⟩ := Finset.mem_image.mp hω'
+  have h1 := mem_cube.mp hω k hk
+  have h2 := mem_cube.mp hω'' k hk
+  simp [single, h2] at h1
+
+private theorem cube_injOn (D : Finset (Fin (m + 2))) (k : Fin (m + 2)) :
+    Set.InjOn (fun ω i => xor (ω i) (single k i)) (cube D : Set (Fin (m + 2) → Bool)) := by
+  intro a _ b _ hab
+  funext i
+  have := congrFun hab i
+  by_cases hik : i = k <;> simp_all [single]
+
 private theorem dblSet_insert {D : Finset (Fin (m + 2))} {k : Fin (m + 2)} (hk : k ∉ D)
     (G : Dbl X → ℝ) (x : Dbl X) :
     dblSet (insert k D) G x = dblSet D G x * dblSet D G (flipAt (single k) x) := by
-  have hdisj : Disjoint (cube D) ((cube D).image (fun ω i => xor (ω i) (single k i))) := by
-    rw [Finset.disjoint_left]
-    intro ω hω hω'
-    obtain ⟨ω', hω'', rfl⟩ := Finset.mem_image.mp hω'
-    have h1 := mem_cube.mp hω k hk
-    have h2 := mem_cube.mp hω'' k hk
-    simp [single, h2] at h1
-  have hinj : Set.InjOn (fun ω i => xor (ω i) (single k i))
-      (cube D : Set (Fin (m + 2) → Bool)) := by
-    intro a _ b _ hab
-    funext i
-    have := congrFun hab i
-    by_cases hik : i = k <;> simp_all [single]
-  simp only [dblSet]
-  rw [cube_insert hk, Finset.prod_union hdisj, Finset.prod_image hinj]
-  congr 1
-  refine Finset.prod_congr rfl fun ω _ => ?_
-  rw [flipAt_flipAt]
+  unfold dblSet
+  rw [cube_insert hk, Finset.prod_union (cube_disjoint hk), Finset.prod_image (cube_injOn D k)]
+  simp only [flipAt_flipAt]
 
 private theorem dblSet_empty (G : Dbl X → ℝ) (x : Dbl X) : dblSet ∅ G x = G x := by
-  have : cube (∅ : Finset (Fin (m + 2))) = {fun _ => false} := by
-    ext ω
-    simp only [mem_cube, Finset.notMem_empty, not_false_eq_true, forall_const,
-      Finset.mem_singleton]
-    exact ⟨fun h => funext h, fun h k => by rw [h]⟩
-  rw [dblSet, this, Finset.prod_singleton]
+  rw [dblSet, cube_empty, Finset.prod_singleton]
   congr 1
   funext k b
   simp [flipAt]
-
-private theorem IsLow.of_isFree {k : Fin (m + 2)} {G : Dbl X → ℝ} (h : IsFree k G) :
-    IsLow k G := fun x v => by rw [h, h]
 
 private theorem IsLow.mul {k : Fin (m + 2)} {F G : Dbl X → ℝ} (hF : IsLow k F)
     (hG : IsLow k G) : IsLow k (fun x => F x * G x) := fun x v => by
@@ -452,17 +435,6 @@ private theorem weighted_cs {α : Type*} [Fintype α] (W W' r : α → ℝ) (hW0
   exact h.trans (mul_le_mul hm1 hm2 hn1 hn2)
 
 variable [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)]
-
-omit [∀ i, Nonempty (X i)] in
-private theorem expect_flipAt (ω : Fin (m + 2) → Bool) (F : Dbl X → ℝ) :
-    𝔼 x : Dbl X, F (flipAt ω x) = 𝔼 x : Dbl X, F x := by
-  have hinv : ∀ x : Dbl X, flipAt ω (flipAt ω x) = x := by
-    intro x
-    funext k b
-    simp only [flipAt]
-    congr 1
-    cases ω k <;> cases b <;> rfl
-  exact Fintype.expect_equiv ⟨flipAt ω, flipAt ω, hinv, hinv⟩ _ _ fun x => rfl
 
 private theorem expect_update (k : Fin (m + 2)) (Φ : Dbl X → ℝ) :
     𝔼 x : Dbl X, 𝔼 v : Bool → X k, Φ (Function.update x k v) = 𝔼 x : Dbl X, Φ x := by
@@ -652,31 +624,9 @@ private theorem IsFree.prod {k : Fin (m + 2)} {ι : Type*} (s : Finset ι) {F : 
     (hF : ∀ i ∈ s, IsFree k (F i)) : IsFree k (fun x => ∏ i ∈ s, F i x) := fun x v =>
   Finset.prod_congr rfl fun i hi => hF i hi x v
 
-private theorem cube_disjoint {D : Finset (Fin (m + 2))} {k : Fin (m + 2)} (hk : k ∉ D) :
-    Disjoint (cube D) ((cube D).image (fun ω i => xor (ω i) (single k i))) := by
-  rw [Finset.disjoint_left]
-  intro ω hω hω'
-  obtain ⟨ω', hω'', rfl⟩ := Finset.mem_image.mp hω'
-  have h1 := mem_cube.mp hω k hk
-  have h2 := mem_cube.mp hω'' k hk
-  simp [single, h2] at h1
-
-private theorem cube_injOn (D : Finset (Fin (m + 2))) (k : Fin (m + 2)) :
-    Set.InjOn (fun ω i => xor (ω i) (single k i)) (cube D : Set (Fin (m + 2) → Bool)) := by
-  intro a _ b _ hab
-  funext i
-  have := congrFun hab i
-  by_cases hik : i = k <;> simp_all [single]
-
 private theorem card_cube (D : Finset (Fin (m + 2))) : (cube D).card = 2 ^ D.card := by
   induction D using Finset.induction_on with
-  | empty =>
-    have : cube (∅ : Finset (Fin (m + 2))) = {fun _ => false} := by
-      ext ω
-      simp only [mem_cube, Finset.notMem_empty, not_false_eq_true, forall_const,
-        Finset.mem_singleton]
-      exact ⟨fun h => funext h, fun h k => by rw [h]⟩
-    simp [this]
+  | empty => simp [cube_empty]
   | insert k D hk ih =>
     rw [cube_insert hk, Finset.card_union_of_disjoint (cube_disjoint hk),
       Finset.card_image_of_injOn (cube_injOn D k), ih, Finset.card_insert_of_notMem hk, pow_succ]
@@ -1068,13 +1018,16 @@ private theorem bit_eq_false {j₀ k : Fin (m + 2)} (hk : k ≠ j₀) (b : Bool)
   simp [bit, hk]
 
 omit [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)] in
-private theorem mem_Tset {j₀ : Fin (m + 2)} {fl : Bool → Bool} {D : Finset (Fin (m + 2))}
-    {ω : Fin (m + 2) → Bool} (hω : ω ∈ Tset j₀ fl D) {k : Fin (m + 2)} (hkD : k ∉ D)
-    (hk : k ≠ j₀) : ω k = false := by
+private theorem mem_Tset (j₀ : Fin (m + 2)) (fl : Fin (m + 1) → Bool → Bool)
+    (D : Fin (m + 1) → Finset (Fin (m + 2))) (hD : ∀ i, j₀.succAbove i ∉ D i) :
+    ∀ j, ∀ ω ∈ (Fin.insertNth (α := fun _ => Finset (Fin (m + 2) → Bool)) j₀ ∅
+      fun i => Tset j₀ (fl i) (D i)) j, ω j = false := by
+  rw [Fin.forall_iff_succAbove j₀]
+  refine ⟨by simp, fun i ω hω => ?_⟩
+  rw [Fin.insertNth_apply_succAbove] at hω
   obtain ⟨⟨ω', b⟩, hp, rfl⟩ := Finset.mem_image.mp hω
-  rw [Finset.mem_product] at hp
-  have e : ω' k = false := mem_cube.mp hp.1 k hkD
-  simp [e, bit_eq_false hk]
+  simpa [bit_eq_false (Fin.succAbove_ne j₀ i)] using
+    mem_cube.mp (Finset.mem_product.mp hp).1 _ (hD i)
 
 omit [∀ i, Fintype (X i)] [∀ i, Nonempty (X i)] in
 private theorem dblSet_Mfun (ν : ∀ j, Face X j → ℝ) (j₀ : Fin (m + 2)) (fl : Bool → Bool)
@@ -1107,15 +1060,7 @@ private theorem lf_Mfun {ν : ∀ j, Face X j → ℝ} {η : ℝ} (hν : IsLinea
     (j₀ : Fin (m + 2)) (fl : Fin (m + 1) → Bool → Bool) (D : Fin (m + 1) → Finset (Fin (m + 2)))
     (hD₀ : ∀ i, j₀ ∉ D i) (hD : ∀ i, j₀.succAbove i ∉ D i) :
     |(𝔼 x : Dbl X, ∏ i, dblSet (D i) (Mfun ν j₀ (fl i) (j₀.succAbove i)) x) - 1| ≤ η := by
-  have h := lf_general hν (Fin.insertNth j₀ (∅ : Finset (Fin (m + 2) → Bool))
-    fun i => Tset j₀ (fl i) (D i)) (by
-      intro j ω hω
-      by_cases hj : j = j₀
-      · subst hj
-        simp at hω
-      · obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hj
-        rw [Fin.insertNth_apply_succAbove] at hω
-        exact mem_Tset hω (hD i) (Fin.succAbove_ne j₀ i))
+  have h := lf_general hν _ (mem_Tset j₀ fl D hD)
   rw [Finset.expect_congr rfl fun x _ => (Fin.prod_univ_succAbove _ j₀)] at h
   simp only [Fin.insertNth_apply_same, Finset.prod_empty, one_mul,
     Fin.insertNth_apply_succAbove] at h
@@ -1199,18 +1144,9 @@ private theorem strong_lf {ν : ∀ j, Face X j → ℝ} {η : ℝ} (hν : IsLin
   have hfin := final_bound hν j₀ (cube (univ.image j₀.succAbove))
     ⟨fun _ => false, (mem_cube_image_succAbove j₀).mpr rfl⟩
     (fun ω hω => (mem_cube_image_succAbove j₀).mp hω)
-    (Fin.insertNth (α := fun _ => Finset (Fin (m + 2) → Bool)) j₀ ∅
-      fun i => Tset j₀ fl ((univ.erase i).image j₀.succAbove))
-    (Fin.insertNth_apply_same _ _ _)
-    (by
-      intro j ω hω
-      by_cases hj : j = j₀
-      · subst hj
-        simp at hω
-      · obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hj
-        rw [Fin.insertNth_apply_succAbove] at hω
-        exact mem_Tset hω (succAbove_notMem_image j₀ (Finset.notMem_erase i univ))
-          (Fin.succAbove_ne j₀ i))
+    _ (Fin.insertNth_apply_same _ _ _)
+    (mem_Tset j₀ (fun _ => fl) (fun i => (univ.erase i).image j₀.succAbove)
+      fun i => succAbove_notMem_image j₀ (Finset.notMem_erase i univ))
   rw [card_cube_image_succAbove] at hfin
   rw [h0] at hiter
   refine hiter.trans ?_

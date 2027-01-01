@@ -12,6 +12,9 @@ controls the integrals of Lipschitz functions.
 - [Earthmover distance as a minimum-cost flow](earthmover-by-flows-with-prescribed-net-outflow.md)
 - [Wasserstein distance controlled by total variation](wasserstein-distance-and-total-variation/README.md)
 - [Convergence in W_p is weak convergence with convergence of p-th moments](wasserstein-convergence/README.md)
+- [Uniform transport between nearby densities on a cube](uniform-transport-between-nearby-densities-on-a-cube.md)
+- [Uniform transport between nearby densities on a closed manifold](uniform-transport-between-nearby-densities-on-a-manifold.md)
+- [Uniform transport to an independent sample in a cube](uniform-transport-to-an-independent-sample-in-a-cube.md)
 
 ## Related topics
 

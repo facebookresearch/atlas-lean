@@ -105,12 +105,14 @@ theorem sum_waterFilling {ι : Type*} [Fintype ι] (lam : ι → ℝ) (ν : ℝ)
   rw [← Finset.sum_subset (Finset.filter_subset _ _) h2]
   exact Finset.sum_congr rfl h1
 
-/-- At a level solving `waterLevelSum lam ν = P`, the water-filling allocation is admissible. -/
+/-- At a level with `waterLevelSum lam ν ≤ P`, the water-filling allocation is admissible. In
+particular this holds at a level solving `waterLevelSum lam ν = P`. -/
 theorem waterFilling_mem_powerFeasible {ι : Type*} [Fintype ι] {lam : ι → ℝ} {ν P : ℝ}
-    (hν : waterLevelSum lam ν = P) :
+    (hν : waterLevelSum lam ν ≤ P) :
     waterFilling lam ν ∈ powerFeasible P := by
   refine ⟨fun i => waterFilling_nonneg _ _ _, ?_⟩
-  rw [sum_waterFilling, hν]
+  rw [sum_waterFilling]
+  exact hν
 
 /-! ### Constructing the water level -/
 
@@ -125,9 +127,10 @@ private theorem waterLevelSum_eq_zero_of_nonpos {ι : Type*} [Fintype ι] {lam :
   have h1 : ν - 1 / lam i ≤ 0 := by linarith
   exact max_eq_right h1
 
-/-- **Existence of the water level.** If `P > 0` and some mode has `lam i > 0`, there is a level
-`ν` with `∑_{lam i > 0} max (ν - 1 / lam i) 0 = P`. -/
-theorem exists_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {P : ℝ} (hP : 0 < P)
+/-- **Existence of the water level.** If `P ≥ 0` and some mode has `lam i > 0`, there is a level
+`ν` with `∑_{lam i > 0} max (ν - 1 / lam i) 0 = P`. The case `P > 0` is the special case used for
+the water-filling solution. -/
+theorem exists_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {P : ℝ} (hP : 0 ≤ P)
     (hlam : ∃ i, 0 < lam i) :
     ∃ ν, waterLevelSum lam ν = P := by
   obtain ⟨j, hj⟩ := hlam
@@ -146,14 +149,14 @@ theorem exists_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {P 
   have hterm : max ((P + 1 / lam j) - 1 / lam j) 0 = P := by
     have hring : (P + 1 / lam j) - 1 / lam j = P := by ring
     rw [hring]
-    exact max_eq_left (le_of_lt hP)
+    exact max_eq_left hP
   rw [hterm] at hle
   have hM : (0 : ℝ) ≤ P + 1 / lam j := by
     have hpos : (0 : ℝ) < 1 / lam j := one_div_pos.mpr hj
     linarith
   have hmem : P ∈ Set.Icc (waterLevelSum lam 0) (waterLevelSum lam (P + 1 / lam j)) := by
     rw [hF0]
-    exact ⟨le_of_lt hP, hle⟩
+    exact ⟨hP, hle⟩
   have hsub := intermediate_value_Icc hM hcont.continuousOn
   obtain ⟨ν, _, hνeq⟩ := hsub hmem
   exact ⟨ν, hνeq⟩
@@ -230,16 +233,33 @@ theorem waterFilling_kkt {ι : Type*} (lam : ι → ℝ) {ν : ℝ} (hν : 0 < �
     exact absurd hpos (lt_irrefl 0)
 
 /-- **Sufficient condition for the sum-rate problem (direct concavity proof).** For gains
-`lam i ≥ 0`, a nonnegative allocation `p` spending the whole budget (`∑ i, p i = P`) whose
-scaled marginal gains (the rate derivatives scaled by `2 * Real.log 2`) satisfy the
-water-filling stationarity conditions at level `ν > 0` maximizes
-`sumRateBits lam` on `powerFeasible P`. The proof is direct: the tangent upper bound for `log`
-at each mode, summed against the budget constraint. -/
+`lam i ≥ 0`, an allocation `p` with `1 + lam i * p i > 0` on every mode spending at least the
+budget (`P ≤ ∑ i, p i`) whose scaled marginal gains (the rate derivatives scaled by
+`2 * Real.log 2`) satisfy the water-filling stationarity conditions at a level `ν` maximizes
+`sumRateBits lam` on `powerFeasible P`. The usual setting, a nonnegative allocation spending the
+whole budget (`∑ i, p i = P`) at a level `ν > 0`, is a special case. No sign condition on `ν` is
+needed. The proof is direct: the tangent upper bound for `log` at each mode, summed
+against the budget constraint. -/
 theorem isMaxOn_sumRateBits_of_kkt {ι : Type*} [Fintype ι] {lam p : ι → ℝ} {ν P : ℝ}
-    (hlam : ∀ i, 0 ≤ lam i) (hν : 0 < ν) (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = P)
+    (hlam : ∀ i, 0 ≤ lam i) (hp : ∀ i, 0 < 1 + lam i * p i) (hsum : P ≤ ∑ i, p i)
     (hkkt : ∀ i, lam i / (1 + lam i * p i) ≤ ν⁻¹ ∧
       (0 < p i → lam i / (1 + lam i * p i) = ν⁻¹)) :
     IsMaxOn (sumRateBits lam) (powerFeasible P) p := by
+  by_cases hν : 0 < ν
+  swap
+  · have h0 : ∀ i, lam i = 0 := by
+      intro i
+      have h1 := (hkkt i).1
+      have h2 : ν⁻¹ ≤ 0 := inv_nonpos.mpr (le_of_not_gt hν)
+      have h3 : 0 ≤ lam i / (1 + lam i * p i) := div_nonneg (hlam i) (hp i).le
+      have h4 : lam i / (1 + lam i * p i) = 0 := le_antisymm (h1.trans h2) h3
+      rcases div_eq_zero_iff.mp h4 with h | h
+      · exact h
+      · exact absurd h (hp i).ne'
+    intro q _
+    change sumRateBits lam q ≤ sumRateBits lam p
+    unfold sumRateBits
+    simp [h0]
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hC : 0 < 2 * Real.log 2 := by linarith
   intro q hq
@@ -249,9 +269,8 @@ theorem isMaxOn_sumRateBits_of_kkt {ι : Type*} [Fintype ι] {lam p : ι → ℝ
   have key : ∀ i, Real.log (1 + lam i * q i) - Real.log (1 + lam i * p i)
       ≤ (lam i / (1 + lam i * p i)) * (q i - p i) := by
     intro i
-    have h1 : 0 ≤ lam i * p i := mul_nonneg (hlam i) (hp i)
     have h2 : 0 ≤ lam i * q i := mul_nonneg (hlam i) (hq0 i)
-    have ha : 0 < 1 + lam i * p i := by linarith
+    have ha : 0 < 1 + lam i * p i := hp i
     have hb : 0 < 1 + lam i * q i := by linarith
     have hdiv : 0 < (1 + lam i * q i) / (1 + lam i * p i) := div_pos hb ha
     have hlog := Real.log_le_sub_one_of_pos hdiv
@@ -272,21 +291,21 @@ theorem isMaxOn_sumRateBits_of_kkt {ι : Type*} [Fintype ι] {lam p : ι → ℝ
     obtain ⟨hmle, hmeq⟩ := hkkt i
     by_cases hpi : 0 < p i
     · simp only [hmeq hpi, le_rfl]
-    · have hpi0 : p i = 0 := le_antisymm (le_of_not_gt hpi) (hp i)
-      have hdiff : 0 ≤ q i - p i := by
-        rw [hpi0, sub_zero]
-        exact hq0 i
+    · have hdiff : 0 ≤ q i - p i := by
+        have := le_of_not_gt hpi
+        have := hq0 i
+        linarith
       exact mul_le_mul_of_nonneg_right hmle hdiff
   have hlinle : ∑ i, (lam i / (1 + lam i * p i)) * (q i - p i)
-      ≤ ν⁻¹ * ((∑ i, q i) - P) := by
+      ≤ ν⁻¹ * ((∑ i, q i) - ∑ i, p i) := by
     have h1 := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hlin i)
-    have h2 : ∑ i, ν⁻¹ * (q i - p i) = ν⁻¹ * ((∑ i, q i) - P) := by
-      rw [← Finset.mul_sum, Finset.sum_sub_distrib, hsum]
+    have h2 : ∑ i, ν⁻¹ * (q i - p i) = ν⁻¹ * ((∑ i, q i) - ∑ i, p i) := by
+      rw [← Finset.mul_sum, Finset.sum_sub_distrib]
     rw [h2] at h1
     exact h1
-  have hnonpos : ν⁻¹ * ((∑ i, q i) - P) ≤ 0 := by
+  have hnonpos : ν⁻¹ * ((∑ i, q i) - ∑ i, p i) ≤ 0 := by
     have hνinv : 0 ≤ ν⁻¹ := le_of_lt (inv_pos.mpr hν)
-    have hdiff : (∑ i, q i) - P ≤ 0 := sub_nonpos.mpr hqsum
+    have hdiff : (∑ i, q i) - ∑ i, p i ≤ 0 := by linarith
     exact mul_nonpos_of_nonneg_of_nonpos hνinv hdiff
   have hS : (∑ i, Real.log (1 + lam i * q i)) - (∑ i, Real.log (1 + lam i * p i)) ≤ 0 :=
     le_trans (le_trans hsumle hlinle) hnonpos
@@ -301,20 +320,45 @@ theorem isMaxOn_sumRateBits_of_kkt {ι : Type*} [Fintype ι] {lam p : ι → ℝ
   refine mul_le_mul_of_nonneg_right ?_ (le_of_lt (inv_pos.mpr hC))
   linarith [hS]
 
-/-- **Water-filling is optimal.** For gains `lam i ≥ 0`, `P > 0` and a level `ν` with
+/-- **Water-filling is optimal.** For gains `lam i ≥ 0` and a level `ν` with
 `waterLevelSum lam ν = P`, the water-filling allocation is admissible and maximizes the sum rate
-in bits. -/
+in bits. No sign condition on `P` is needed. The
+cited setting `P > 0` (where `ν > 0`) is a special case. -/
 theorem isMaxOn_waterFilling {ι : Type*} [Fintype ι] {lam : ι → ℝ} {ν P : ℝ}
-    (hlam : ∀ i, 0 ≤ lam i) (hP : 0 < P) (hν : waterLevelSum lam ν = P) :
+    (hlam : ∀ i, 0 ≤ lam i) (hν : waterLevelSum lam ν = P) :
     waterFilling lam ν ∈ powerFeasible P ∧
       IsMaxOn (sumRateBits lam) (powerFeasible P) (waterFilling lam ν) := by
-  have hνpos : 0 < ν := pos_of_waterLevelSum_eq hP hν
-  have hmem : waterFilling lam ν ∈ powerFeasible P := waterFilling_mem_powerFeasible hν
-  have hsum : ∑ i, waterFilling lam ν i = P := by rw [sum_waterFilling, hν]
-  refine ⟨hmem, isMaxOn_sumRateBits_of_kkt hlam hνpos (fun i => waterFilling_nonneg _ _ _)
-    hsum ?_⟩
-  intro i
-  exact waterFilling_kkt lam hνpos i
+  have hmem : waterFilling lam ν ∈ powerFeasible P := waterFilling_mem_powerFeasible hν.le
+  by_cases hνpos : 0 < ν
+  · have hsum : ∑ i, waterFilling lam ν i = P := by rw [sum_waterFilling, hν]
+    refine ⟨hmem, isMaxOn_sumRateBits_of_kkt (ν := ν) hlam
+      (fun i => by have := mul_nonneg (hlam i) (waterFilling_nonneg lam ν i); linarith)
+      hsum.ge ?_⟩
+    intro i
+    exact waterFilling_kkt lam hνpos i
+  · have hw : waterFilling lam ν = 0 := by
+      funext i
+      change (if 0 < lam i then max (ν - 1 / lam i) 0 else 0) = 0
+      split_ifs with h
+      · have := one_div_pos.mpr h
+        exact max_eq_right (by linarith)
+      · rfl
+    have hP0 : P = 0 := by
+      rw [← hν, ← sum_waterFilling, hw]
+      simp
+    subst hP0
+    refine ⟨hmem, ?_⟩
+    rw [hw]
+    intro q hq
+    simp only [powerFeasible, Set.mem_ofPred_eq] at hq
+    obtain ⟨hq0, hqsum⟩ := hq
+    have hall := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hq0 i)).mp
+      (le_antisymm hqsum (Finset.sum_nonneg (fun i _ => hq0 i)))
+    have hq : q = 0 := by
+      funext i
+      simpa using hall i (Finset.mem_univ i)
+    change sumRateBits lam q ≤ sumRateBits lam 0
+    rw [hq]
 
 /-! ### Degenerate cases: zero power and all-zero modes -/
 
@@ -383,9 +427,9 @@ theorem exists_isMaxOn_sumRateBits {ι : Type*} [Fintype ι] {lam : ι → ℝ} 
       ((P = 0 ∨ ∀ i, lam i = 0) → p = 0) := by
   by_cases h : 0 < P ∧ ∃ i, 0 < lam i
   · obtain ⟨hP, hex⟩ := h
-    obtain ⟨ν, hν⟩ := exists_waterLevelSum_eq hP hex
+    obtain ⟨ν, hν⟩ := exists_waterLevelSum_eq hP.le hex
     have hνpos : 0 < ν := pos_of_waterLevelSum_eq hP hν
-    obtain ⟨hmem, hmax⟩ := isMaxOn_waterFilling hlam hP hν
+    obtain ⟨hmem, hmax⟩ := isMaxOn_waterFilling hlam hν
     refine ⟨waterFilling lam ν, hmem, hmax,
       (fun i hi => waterFilling_eq_zero_of_lam_eq_zero ν hi), ?_, ?_⟩
     · intro _

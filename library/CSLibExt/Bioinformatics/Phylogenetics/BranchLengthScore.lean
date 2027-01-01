@@ -116,15 +116,6 @@ private theorem separates_singleton {U : Finset X} (x : X) (B : Finset X) :
   simp only [Finset.mem_inter, Finset.mem_singleton, Finset.mem_sdiff] at hy hz
   exact hz.2.2 (hz.1 ▸ hy.1 ▸ hy.2)
 
-private theorem separates_univ_of_nonempty {B : Finset X} (hB : B.Nonempty)
-    (hBc : Bᶜ.Nonempty) : Separates Finset.univ Finset.univ B := by
-  refine ⟨?_, ?_⟩
-  · obtain ⟨x, hx⟩ := hB
-    exact ⟨x, Finset.mem_inter.mpr ⟨Finset.mem_univ x, hx⟩⟩
-  · obtain ⟨x, hx⟩ := hBc
-    exact ⟨x, Finset.mem_inter.mpr ⟨Finset.mem_univ x,
-      Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, Finset.mem_compl.mp hx⟩⟩⟩
-
 /-! ### The public BLS over `UnrootedBinaryTree` -/
 
 /-- Edge lengths are nonnegative: every dart's undirected edge has nonnegative length. -/
@@ -215,8 +206,9 @@ theorem bls_leaves (a : X) (T : UnrootedBinaryTree X) (w : Sym2 T.V → ℝ) :
   rw [bls, totalLength]
   congr 1
   refine Finset.sum_congr rfl fun t _ => ?_
-  have hsep : Separates Finset.univ Finset.univ (edgeSide T t.fst t.snd) :=
-    separates_univ_of_nonempty (edgeSide_nonempty T a t.adj).1 (edgeSide_nonempty T a t.adj).2
+  have hsep : Separates Finset.univ Finset.univ (edgeSide T t.fst t.snd) := by
+    simpa only [Separates, Finset.univ_inter, ← Finset.compl_eq_univ_sdiff] using
+      edgeSide_nonempty T a t.adj
   rw [ite_eq_left hsep]; simp
 
 /-- **Subadditivity**: for sets of species `S`, `S'` that share a species, the subtree
@@ -254,34 +246,6 @@ theorem blsFrac_le_one (S : Finset X) (T : UnrootedBinaryTree X) (w : Sym2 T.V �
 
 /-! ### Dart sums and pendant edges -/
 
-omit [Fintype X] [DecidableEq X] in
-/-- Every vertex other than the leaf `a` has a neighbor one step closer to `a`. -/
-private theorem exists_parent (T : UnrootedBinaryTree X) (a : X) {v : T.V}
-    (hv : v ≠ T.label a) :
-    ∃ p, T.G.Adj p v ∧ T.G.dist (T.label a) v = T.G.dist (T.label a) p + 1 := by
-  obtain ⟨q, hq⟩ := T.isTree.connected.exists_walk_length_eq_dist v (T.label a)
-  cases q with
-  | nil => exact absurd rfl hv
-  | @cons _ c _ h q' =>
-    refine ⟨c, h.symm, ?_⟩
-    have h1 := SimpleGraph.dist_le q'
-    have h3 := T.isTree.connected.dist_triangle (u := v) (v := c) (w := T.label a)
-    have h2 := SimpleGraph.dist_eq_one_iff_adj.mpr h
-    simp only [SimpleGraph.Walk.length_cons] at hq
-    have e1 : T.G.dist (T.label a : T.V) v = T.G.dist v (T.label a) := SimpleGraph.dist_comm
-    have e2 : T.G.dist (T.label a : T.V) c = T.G.dist c (T.label a) := SimpleGraph.dist_comm
-    omega
-
-private theorem adj_unique_of_degree_one {V : Type} [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {v u w : V} (hv : G.degree v = 1) (hu : G.Adj v u)
-    (hw : G.Adj v w) : u = w := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hv
-  obtain ⟨z, hz⟩ := hv
-  have hu' : u ∈ G.neighborFinset v := (G.mem_neighborFinset v u).mpr hu
-  have hw' : w ∈ G.neighborFinset v := (G.mem_neighborFinset v w).mpr hw
-  rw [hz, Finset.mem_singleton] at hu' hw'
-  rw [hu', hw']
-
 omit [DecidableEq X] in
 /-- **The side of a pendant edge is the singleton of its leaf**: the taxa whose leaf is
 closer to the leaf vertex than to its neighbor are exactly that leaf's taxon. -/
@@ -294,9 +258,9 @@ theorem edgeSide_of_leaf (T : UnrootedBinaryTree X) {x : X} {p : T.V}
     by_contra hyx
     have hne : (T.label x : T.V) ≠ T.label y :=
       fun h => hyx (T.label.injective (Subtype.ext h)).symm
-    obtain ⟨p₀, hp₀, hd₀⟩ := exists_parent T y hne
-    have hdeg : T.G.degree (T.label x) = 1 := (T.label x).2
-    have hpeq : p = p₀ := adj_unique_of_degree_one hdeg hp.symm hp₀.symm
+    obtain ⟨p₀, hp₀, hd₀⟩ := SimpleGraph.exists_parent T.isTree.connected hne
+    have hpeq : p = p₀ :=
+      (SimpleGraph.degree_eq_one_iff_existsUnique_adj.mp (T.label x).2).unique hp.symm hp₀
     rw [← hpeq] at hd₀
     omega
   · rintro rfl

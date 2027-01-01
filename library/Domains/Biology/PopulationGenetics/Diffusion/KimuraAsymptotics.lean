@@ -77,11 +77,6 @@ private theorem tendsto_exp_neg_two_mul_atTop :
     Tendsto.const_mul_atTop_of_neg (by norm_num) tendsto_id
   exact Real.tendsto_exp_atBot.comp h
 
-/-- Sequential version: `Real.exp (-2 * σ M) → 0` when `σ M → ∞`. -/
-private theorem tendsto_exp_neg_two_mul_seq (σ : ℕ → ℝ) (h : Tendsto σ atTop atTop) :
-    Tendsto (fun M : ℕ => Real.exp (-2 * σ M)) atTop (𝓝 0) :=
-  tendsto_exp_neg_two_mul_atTop.comp h
-
 /-- Positivity of `1 - Real.exp (-2 * σ)` for `σ > 0`. -/
 private theorem one_sub_exp_neg_two_mul_pos (σ : ℝ) (hσ : 0 < σ) :
     0 < 1 - Real.exp (-2 * σ) := by

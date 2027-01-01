@@ -20,6 +20,7 @@ Let $G$ be a finite abelian $p$-group for a prime $p$. If $g\in G$ has maximal o
 - [Recognition of a group as the direct product of two normal subgroups](../../../group-basics/products-and-standard-examples/internal-direct-product-criterion.md)
 - [An order-p element outside the cyclic subgroup of a maximal-order element](order-p-element-outside-maximal-order-cyclic-subgroup.md)
 - [A maximal-order element preserves its order in the quotient by a disjoint order-p subgroup](maximal-order-element-preserves-order-in-quotient.md)
+- [Multiplication is injective on two subgroups with trivial intersection](../../../group-basics/subgroup-lattices-and-generated-subgroups/mul-injective-of-disjoint.md)
 
 
 ## Sources

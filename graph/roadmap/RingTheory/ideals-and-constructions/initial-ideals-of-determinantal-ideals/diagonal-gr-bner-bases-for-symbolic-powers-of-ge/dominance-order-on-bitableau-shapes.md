@@ -6,7 +6,7 @@ $$\sum_{i=1}^{k}s_i\le\sum_{i=1}^{k}t_i\qquad\text{for every integer }k\ge1.$$
 
 ## Depends on
 
-- [The straightening law for standard bitableaux](straightening-law.md), for bitableaux and their shapes.
+- [Minors, shapes and standard bitableaux](standard-bitableaux.md), for bitableaux and their shapes.
 
 ## Sources
 

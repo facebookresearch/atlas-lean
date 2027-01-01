@@ -8,11 +8,18 @@ Replacing $M$ by its symmetric difference with the stem keeps $|M|$, keeps $B$ a
 
 ## Depends on
 
-- [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
+- [Alternating path from a missed vertex](../alternating-path-levels/is-free-alternating-path.md)
+- [Blossom of a matching](../blossom-contraction/is-matching-blossom.md)
+- [Base of a blossom](../blossom-contraction/is-blossom-base.md)
+- [Flower with an alternating stem](../blossom-contraction/is-matching-flower.md)
+- [Contracting the complement of a vertex set](../../../paths-cycles-connectivity/fleischner-s-theorem/contract-outside.md)
+- [Contracted matching of a blossom](../blossom-contraction/blossom-contraction.md)
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
 
 ## Proof depends on
 
+- [Uniqueness of the blossom base](../blossom-contraction/exists-unique-blossom-base.md)
+- [Matching after shrinking a blossom](../blossom-contraction/blossom-contraction-is-matching.md)
 - [Berge's lemma for matching subgraphs](../berge-s-lemma/berge-general.md)
 - [Augmenting along a path (Hopcroft–Karp, Lemma 1)](../berge-s-lemma/symm-diff-is-matching.md)
 

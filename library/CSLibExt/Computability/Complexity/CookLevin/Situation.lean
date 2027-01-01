@@ -282,10 +282,6 @@ def depth (M : FinTM2) : ℕ :=
   letI := M.ΛFin
   Finset.univ.sup fun l => ops (M.m l)
 
-theorem ops_le_depth (M : FinTM2) (l : M.Λ) : ops (M.m l) ≤ depth M := by
-  letI := M.ΛFin
-  exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
-
 /-- **The situation step.** Let $M$ be a finite multi-stack Turing machine, let $l$ be either a
 label of $M$ or $\mathrm{none}$ (the halted label), let $v$ be a state of $M$, and let $W$ assign
 to each stack $k$ a window, a list of entries that are symbols of $k$ or the empty cell. If
@@ -427,7 +423,9 @@ theorem res_bound (i : ℕ) (k : M.K) :
   · simp
   · next l _ =>
     have := eff_bound (E.win i) (M.m l) (E.ld (E.la i)).2 (fun _ => []) (fun _ => 0) k
-    have := ops_le_depth M l
+    have : ops (M.m l) ≤ depth M := by
+      let := M.ΛFin
+      exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
     simp only [List.length_nil] at *; omega
 
 theorem pl_le (i k : ℕ) : E.pl i k ≤ depth M := (E.res_bound i (E.kd k)).1
@@ -940,7 +938,11 @@ theorem step_agree (M : FinTM2) (c : M.Cfg) :
   | some l =>
       simp only [stepI, TM2.step, Option.getD_some, sitStep]
       have := eff_agree (depth M) S (M.m l) v (fun _ => []) (fun _ => 0)
-        (fun _ => by simpa using ops_le_depth M l)
+        (fun _ => by
+          let := M.ΛFin
+          have h : ops (M.m l) ≤ depth M :=
+            Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
+          simpa using h)
       simp only [List.nil_append, List.drop_zero] at this
       exact this
 
@@ -1256,7 +1258,9 @@ theorem stepI_height {M : FinTM2} (c : M.Cfg) (k : M.K) :
     · simp
     · next l _ =>
       have := eff_bound (winC M c) (M.m l) c.var (fun _ => []) (fun _ => 0) k
-      have := ops_le_depth M l
+      have : ops (M.m l) ≤ depth M := by
+        let := M.ΛFin
+        exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
       simp only [List.length_nil] at *; omega
   omega
 
@@ -1457,6 +1461,13 @@ theorem clauseSat_dense {V : ℕ} {ls : List (ℕ × Bool)} {a : List Bool}
   simp only [Option.map_some, Option.some.injEq] at hc
   exact ⟨j, b, mem_of_lookup hc, ha⟩
 
+private lemma sat_shBlk {L : Family.Layout} {sa : ℕ → ℕ} {pl cn : ℕ → ℕ → ℕ}
+    {pu : ℕ → ℕ → ℕ → ℕ} {N T H t i k : ℕ} {a : List Bool}
+    (ha : cnfSat (Shift.shFamily L sa pl cn pu N T H) a) (ht : t < T) (hi : i < N)
+    (hk : k < L.KK) : cnfSat (Shift.shBlk L sa pl cn pu T H t i k) a :=
+  fun c hc => ha c (List.mem_flatMap.2 ⟨t, List.mem_range.2 ht, List.mem_flatMap.2
+    ⟨i, List.mem_range.2 hi, List.mem_flatMap.2 ⟨k, List.mem_range.2 hk, hc⟩⟩⟩)
+
 /-- **In-range shift forcing (L1).** Let $L$ be a layout with $K$ stacks and $g$ symbol codes,
 let $sa$, $pl$, $cn$, $pu$ be situation tables and $N, T, H \in \mathbb{N}$, and let $a$ be an
 assignment satisfying the cell-shift clause family of $L$ with these tables and bounds $N$, $T$,
@@ -1472,15 +1483,11 @@ theorem sh_force {L : Family.Layout} {sa : ℕ → ℕ} {pl cn : ℕ → ℕ →
     (hu : u < H - max (pl i k) (cn i k)) (hx : x < L.g)
     (hS : Tr a (L.xIdx H (t + 1) (sa i))) (hC : Tr a (L.cIdx H t k (u + cn i k) x)) :
     Tr a (L.cIdx H (t + 1) k (u + pl i k) x) := by
-  have hm : Family.denseClause (L.numVars T H) (Shift.shLits L sa pl cn H t i k u x) ∈
-      Shift.shFamily L sa pl cn pu N T H := by
-    refine List.mem_flatMap.2 ⟨t, List.mem_range.2 ht, List.mem_flatMap.2 ⟨i, List.mem_range.2 hi,
-      List.mem_flatMap.2 ⟨k, List.mem_range.2 hk, ?_⟩⟩⟩
-    unfold Shift.shBlk
-    exact List.mem_append_left _ (List.mem_append_left _ (List.mem_flatMap.2 ⟨u,
-        List.mem_range.2 hu,
-      List.mem_map.2 ⟨x, List.mem_range.2 hx, rfl⟩⟩))
-  obtain ⟨p, b, hp, hab⟩ := clauseSat_dense (ha _ hm)
+  have hs : clauseSat (Family.denseClause (L.numVars T H)
+      (Shift.shLits L sa pl cn H t i k u x)) a := by
+    refine sat_shBlk ha ht hi hk _ (List.mem_append_left _ (List.mem_append_left _ ?_))
+    exact List.mem_flatMap.2 ⟨u, List.mem_range.2 hu, List.mem_map.2 ⟨x, List.mem_range.2 hx, rfl⟩⟩
+  obtain ⟨p, b, hp, hab⟩ := clauseSat_dense hs
   simp only [Shift.shLits, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hp
   unfold Tr at hS hC ⊢
   rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -1713,6 +1720,15 @@ row $t$ when the label/state variable of row $t$ (at height $H$) whose index is 
 def CodeHolds (a : List Bool) (H t : ℕ) (c : M.Cfg) : Prop :=
   Tr a (E.layout.xIdx H t (E.code c))
 
+private lemma family_hold {T H t : ℕ} {a : List Bool} {nx : ℕ → ℕ} {c : M.Cfg}
+    (ha : cnfSat (Family.family E.layout E.la nx E.wa T H E.N) a) (ht : t < T)
+    (hc : E.Good c) (hdH : depth M ≤ H) (hcode : E.CodeHolds a H t c)
+    (hrow : E.CellsHold a H t (E.cell c)) : Tr a (E.layout.xIdx H (t + 1) (nx (E.sitIdx c))) := by
+  obtain ⟨hi, hla, hwa⟩ := E.sitIdx_spec c hc
+  refine fam_force_kj ha ht hi ?_ fun k hk j hj => ?_
+  · rw [hla]; exact hcode
+  · rw [hwa k hk j hj]; exact hrow k hk j (lt_of_lt_of_le hj hdH)
+
 /-- **L2 (S-definition, positive).** Let $E$ be an encoding of the machine $M$ with $K$ stacks and
 layout $L$, let $d$ be the window depth of $M$, let $H \in \mathbb{N}$ with $d \le H$, let $W$ be
 the row width of $L$ at height $H$, and write $X[t, x] = tW + x$ for the label/state variables and
@@ -1731,10 +1747,7 @@ theorem sd_hold {T H t : ℕ} {a : List Bool}
     (c : M.Cfg) (hc : E.Good c) (hdH : depth M ≤ H)
     (hcode : E.CodeHolds a H t c) (hrow : E.CellsHold a H t (E.cell c)) :
     Tr a (E.layout.xIdx H (t + 1) (E.sa (E.sitIdx c))) := by
-  obtain ⟨hi, hla, hwa⟩ := E.sitIdx_spec c hc
-  refine fam_force_kj ha ht hi ?_ fun k hk j hj => ?_
-  · rw [hla]; exact hcode
-  · rw [hwa k hk j hj]; exact hrow k hk j (lt_of_lt_of_le hj hdH)
+  exact E.family_hold ha ht hc hdH hcode hrow
 
 /-- **L3 (S-definition, real run).** Let $E$ be an encoding of the machine $M$ with $K$ stacks and
 layout $L$, let $d$ be the window depth of $M$, let $H \in \mathbb{N}$ with $d \le H$, let $W$ be
@@ -1812,10 +1825,7 @@ theorem upd_hold {T H t : ℕ} {a : List Bool}
     (c : M.Cfg) (hc : E.Good c) (hdH : depth M ≤ H)
     (hcode : E.CodeHolds a H t c) (hrow : E.CellsHold a H t (E.cell c)) :
     Tr a (E.layout.xIdx H (t + 1) (E.na (E.sitIdx c))) := by
-  obtain ⟨hi, hla, hwa⟩ := E.sitIdx_spec c hc
-  refine fam_force_kj ha ht hi ?_ fun k hk j hj => ?_
-  · rw [hla]; exact hcode
-  · rw [hwa k hk j hj]; exact hrow k hk j (lt_of_lt_of_le hj hdH)
+  exact E.family_hold ha ht hc hdH hcode hrow
 
 /-- **Update forcing, real run.** Let $E$ be an encoding of the machine $M$ with $K$ stacks and
 layout $L$, let $d$ be the window depth of $M$, let $H \in \mathbb{N}$ with $d \le H$, let $W$ be
@@ -1843,6 +1853,15 @@ theorem upd_step_run {T H t : ℕ} {a : List Bool} (s : List (M.Γ M.k₀))
 
 end Enc
 
+private lemma imp_force {a : List Bool} {V p q : ℕ} (hp : Tr a p)
+    (hs : clauseSat (Family.denseClause V [(p, false), (q, true)]) a) : Tr a q := by
+  obtain ⟨v, b, hv, hab⟩ := clauseSat_dense hs
+  simp only [List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hv
+  rcases hv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · unfold Tr at hp
+    simp [hp] at hab
+  · exact hab
+
 /-- **Pushed-fill forcing.** Let $L$ be a layout with $A$ label/state variables, $K$ stacks and
 $g$ symbol codes, let $\mathrm{sa}, \mathrm{pl}, \mathrm{cn}, \mathrm{pu}$ be situation tables and
 $N, T, H \in \mathbb{N}$, and write $W = A + KHg$, $X[t, x] = tW + x$ and
@@ -1856,18 +1875,8 @@ theorem pf_force {L : Family.Layout} {sa : ℕ → ℕ} {pl cn : ℕ → ℕ →
     {N T H : ℕ} {a : List Bool} (ha : cnfSat (Shift.shFamily L sa pl cn pu N T H) a)
     {t i k j : ℕ} (ht : t < T) (hi : i < N) (hk : k < L.KK) (hj : j < pl i k)
     (hS : Tr a (L.xIdx H (t + 1) (sa i))) : Tr a (L.cIdx H (t + 1) k j (pu i k j)) := by
-  have hm : Family.denseClause (L.numVars T H) (Shift.pfLits L sa pu H t i k j) ∈
-      Shift.shFamily L sa pl cn pu N T H := by
-    refine List.mem_flatMap.2 ⟨t, List.mem_range.2 ht, List.mem_flatMap.2 ⟨i, List.mem_range.2 hi,
-      List.mem_flatMap.2 ⟨k, List.mem_range.2 hk, ?_⟩⟩⟩
-    unfold Shift.shBlk
-    exact List.mem_append_right _ (List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩)
-  obtain ⟨p, b, hp, hab⟩ := clauseSat_dense (ha _ hm)
-  simp only [Shift.pfLits, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hp
-  unfold Tr at hS ⊢
-  rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rw [hS] at hab; simp at hab
-  · exact hab
+  refine imp_force (V := L.numVars T H) hS (sat_shBlk ha ht hi hk _ ?_)
+  exact List.mem_append_right _ (List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩)
 
 /-- **Overflow forcing.** Let $L$ be a layout with $K$ stacks, let $\mathrm{sa}$, $\mathrm{pl}$,
 $\mathrm{cn}$ and $\mathrm{pu}$ be situation tables, and let $a$ be an assignment satisfying the
@@ -1882,19 +1891,9 @@ theorem ov_force {L : Family.Layout} {sa : ℕ → ℕ} {pl cn : ℕ → ℕ →
     {t i k r : ℕ} (ht : t < T) (hi : i < N) (hk : k < L.KK) (hr : r < cn i k - pl i k)
     (hS : Tr a (L.xIdx H (t + 1) (sa i))) :
     Tr a (L.cIdx H (t + 1) k (H - cn i k + pl i k + r) 0) := by
-  have hm : Family.denseClause (L.numVars T H) (Shift.ovLits L sa pl cn H t i k r) ∈
-      Shift.shFamily L sa pl cn pu N T H := by
-    refine List.mem_flatMap.2 ⟨t, List.mem_range.2 ht, List.mem_flatMap.2 ⟨i, List.mem_range.2 hi,
-      List.mem_flatMap.2 ⟨k, List.mem_range.2 hk, ?_⟩⟩⟩
-    unfold Shift.shBlk
-    exact List.mem_append_left _ (List.mem_append_right _ (List.mem_map.2
-      ⟨r, List.mem_range.2 hr, rfl⟩))
-  obtain ⟨p, b, hp, hab⟩ := clauseSat_dense (ha _ hm)
-  simp only [Shift.ovLits, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hp
-  unfold Tr at hS ⊢
-  rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rw [hS] at hab; simp at hab
-  · exact hab
+  refine imp_force (V := L.numVars T H) hS (sat_shBlk ha ht hi hk _ ?_)
+  exact List.mem_append_left _ (List.mem_append_right _
+    (List.mem_map.2 ⟨r, List.mem_range.2 hr, rfl⟩))
 
 namespace Enc
 
@@ -2406,16 +2405,8 @@ theorem init_row0 {x Ys : List (M.Γ M.k₀)} {m T H : ℕ} {a : List Bool}
   have pre : ∀ j, x.length ≤ j → j < m → Tr a (E.zIdx H j) → Tr a (E.zIdx H (j + 1)) := by
     intro j h1 h2 hz
     obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le h1
-    have hm : Family.denseClause (E.layout.numVars T H)
-        [(E.zIdx H (x.length + i), false), (E.zIdx H (x.length + i + 1),
-            true)] ∈ E.initPre x m T H :=
-      List.mem_map.2 ⟨i, List.mem_range.2 (by omega), rfl⟩
-    obtain ⟨p, b, hp, hab⟩ := clauseSat_dense (hP _ hm)
-    simp only [List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hp
-    unfold Tr at hz ⊢
-    rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rw [hz] at hab; simp at hab
-    · exact hab
+    refine imp_force (V := E.layout.numVars T H) hz (hP _ ?_)
+    exact List.mem_map.2 ⟨i, List.mem_range.2 (by omega), rfl⟩
   have cert : ∀ j, x.length ≤ j → j < m → ¬ Tr a (E.zIdx H j) →
       ∃ z, z ∈ Ys ∧ Tr a (E.layout.cIdx H 0 (E.kc M.k₀) j (E.enc M.k₀ z)) := by
     intro j h1 h2 hz
@@ -2697,6 +2688,26 @@ theorem shift_pos {T H : ℕ} (hH : depth M ≤ H) :
     FamPos (E.layout.numVars T H) (Shift.shFamily E.layout E.sa E.pl E.cn E.pu E.N T H) :=
   sh_pos (E.wf_sh hH)
 
+private lemma faithful_initCert (Ys : List (M.Γ M.k₀)) {T H j : ℕ} (hj : j < H) :
+    Faithful (E.layout.numVars T H) ((E.zIdx H j, true) ::
+      Ys.map fun z => (E.layout.cIdx H 0 (E.kc M.k₀) j (E.enc M.k₀ z), true)) := by
+  refine faithful_pos fun p b hp => ?_
+  rcases List.mem_cons.1 hp with h | h
+  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+    exact ⟨E.cIdx_lt (Nat.zero_le T) (E.kc_lt _) hj E.g_pos, rfl⟩
+  · obtain ⟨z, _, he⟩ := List.mem_map.1 h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    exact ⟨E.cIdx_lt (Nat.zero_le T) (E.kc_lt _) hj (E.enc_lt _ z (E.input_mem z)), rfl⟩
+
+private lemma faithful_initPre {T H j : ℕ} (hj : j + 1 < H) :
+    Faithful (E.layout.numVars T H) [(E.zIdx H j, false), (E.zIdx H (j + 1), true)] := by
+  refine faithful_of_inc (lo := 0)
+    ⟨Nat.zero_le _, ?_, E.cIdx_lt (Nat.zero_le T) (E.kc_lt _) hj E.g_pos⟩
+  unfold zIdx Family.Layout.cIdx
+  rw [← Nat.add_assoc (E.kc M.k₀ * H) j 1, Nat.add_one_mul]
+  have : 0 < E.layout.g := E.g_pos
+  omega
+
 /-- **The init family is faithful with positive literals.** Let $E$ be an encoding of a machine
 $M$, let $x$ and $Y$ be lists of symbols of the input stack of $M$, and let $m, T, H \in \mathbb{N}$
 with $|x| \le m < H$. Let $V$ be the number of variables of the layout of $E$ at bounds $T$ and
@@ -2726,24 +2737,10 @@ theorem init_pos {x Ys : List (M.Γ M.k₀)} {m T H : ℕ} (hx : x.length ≤ m)
     exact e0 _
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     have hi := List.mem_range.1 hi
-    refine ⟨_, rfl, faithful_pos fun p b hp => ?_, _, List.mem_cons_self⟩
-    rcases List.mem_cons.1 hp with h | h
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      exact ⟨cl _ _ _ (E.kc_lt _) (by omega) E.g_pos, rfl⟩
-    · obtain ⟨z, _, he⟩ := List.mem_map.1 h
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      exact ⟨cl _ _ _ (E.kc_lt _) (by omega) (e0 z), rfl⟩
+    exact ⟨_, rfl, E.faithful_initCert Ys (by omega), _, List.mem_cons_self⟩
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     have hi := List.mem_range.1 hi
-    have h2 := cl (E.kc M.k₀) (x.length + i + 1) 0 (E.kc_lt _) (by omega) E.g_pos
-    have hg := E.g_pos
-    have h1 : E.zIdx H (x.length + i) + 1 ≤ E.zIdx H (x.length + i + 1) := by
-      unfold zIdx Family.Layout.cIdx
-      have : (E.kc M.k₀ * H + (x.length + i + 1)) * E.layout.g =
-          (E.kc M.k₀ * H + (x.length + i)) * E.layout.g + E.layout.g := by ring
-      have : E.layout.g = E.g := rfl
-      omega
-    exact ⟨_, rfl, faithful_of_inc (lo := 0) ⟨Nat.zero_le _, h1, h2⟩, _,
+    exact ⟨_, rfl, E.faithful_initPre (by omega), _,
       List.mem_cons_of_mem _ (List.mem_singleton.2 rfl)⟩
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     have hi := List.mem_range.1 hi
@@ -3443,6 +3440,16 @@ theorem cell0_k₀ (s : List (M.Γ M.k₀)) (j : ℕ) :
     E.cell (initList M s) (E.kc M.k₀) j = (s[j]?).elim 0 (E.enc M.k₀) := by
   rw [E.cell_kc, initList_k₀]
 
+private lemma lit_zIdx (s : List (M.Γ M.k₀)) {H j : ℕ} (hj : j < H) :
+    E.RunLit s H (E.zIdx H j) ↔ s.length ≤ j := by
+  rw [zIdx, E.lit_c s (E.kc_lt _) hj E.g_pos, runI, E.cell0_k₀, ← List.getElem?_eq_none_iff]
+  constructor
+  · intro h
+    have hd := E.decO_cell _ (E.good_init s) M.k₀ j
+    rw [initList_k₀, ← h, E.decO_zero] at hd
+    exact hd.symm
+  · intro h; rw [h]; rfl
+
 /-- **Completeness of the init family.** Let $E$ be an encoding of the machine $M$, let $x$, $y$
 and $Y$ be words over the input alphabet such that every letter of $y$ occurs in $Y$, and let
 $m$, $T$ and $H$ be natural numbers with $|xy| \le m < H$, where $xy$ is the concatenation. Then
@@ -3456,14 +3463,6 @@ theorem init_complete {x y Ys : List (M.Γ M.k₀)} {m T H : ℕ} (hy : ∀ z �
   have e0 : ∀ z : M.Γ M.k₀, E.enc M.k₀ z < E.g := fun z => E.enc_lt _ z (E.input_mem z)
   have hk0 := E.kc_lt M.k₀
   have hxl : x.length ≤ (x ++ y).length := by simp
-  -- the input-stack cell at depth `j` is `⊥` iff `j ≥ |x ++ y|`
-  have z0 : ∀ j, (x ++ y).length ≤ j → E.cell (initList M (x ++ y)) (E.kc M.k₀) j = 0 := by
-    intro j hj; rw [E.cell0_k₀, List.getElem?_eq_none hj]; rfl
-  have z1 : ∀ j, j < (x ++ y).length → E.cell (initList M (x ++ y)) (E.kc M.k₀) j ≠ 0 := by
-    intro j hj
-    rw [E.cell0_k₀, List.getElem?_eq_getElem hj, Option.elim_some]
-    obtain ⟨n, hn⟩ := E.input_mem (x ++ y)[j]
-    rw [← hn, E.enc_dec]; omega
   simp only [initFamily, cnfSat_append]
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · -- I1
@@ -3496,15 +3495,7 @@ theorem init_complete {x y Ys : List (M.Γ M.k₀)} {m T H : ℕ} (hy : ∀ z �
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     rw [List.mem_range] at hi
     have hjH : x.length + i < H := by omega
-    have hf : Faithful (E.layout.numVars T H) ((E.zIdx H (x.length + i), true) ::
-        Ys.map fun z => (E.layout.cIdx H 0 (E.kc M.k₀) (x.length + i) (E.enc M.k₀ z), true)) := by
-      refine faithful_pos fun p b hp => ?_
-      rcases List.mem_cons.1 hp with h | h
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-        exact ⟨cl _ _ _ hk0 hjH E.g_pos, rfl⟩
-      · obtain ⟨z, _, he⟩ := List.mem_map.1 h
-        obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-        exact ⟨cl _ _ _ hk0 hjH (e0 z), rfl⟩
+    have hf := E.faithful_initCert (T := T) Ys hjH
     have hlit := E.lit_cell0 (x ++ y) hk0 hjH
     by_cases hin : x.length + i < (x ++ y).length
     · have hiy : i < y.length := by simp at hin; omega
@@ -3513,43 +3504,25 @@ theorem init_complete {x y Ys : List (M.Γ M.k₀)} {m T H : ℕ} (hy : ∀ z �
         (iff_of_true rfl ?_)
       rwa [E.cell0_k₀, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
         List.getElem?_eq_getElem hiy, Option.elim_some] at hlit
-    · refine E.sat_run hf (p := E.zIdx H (x.length + i)) (b := true) List.mem_cons_self
-        (iff_of_true rfl ?_)
-      unfold zIdx
-      rwa [z0 _ (by omega)] at hlit
+    · exact E.sat_run hf List.mem_cons_self (iff_of_true rfl ((E.lit_zIdx _ hjH).2 (by omega)))
   · -- I5
     intro c hc
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     rw [List.mem_range] at hi
-    have h2 := cl (E.kc M.k₀) (x.length + i + 1) 0 hk0 (by omega) E.g_pos
-    have hg := E.g_pos
-    have h1 : E.zIdx H (x.length + i) + 1 ≤ E.zIdx H (x.length + i + 1) := by
-      unfold zIdx Family.Layout.cIdx
-      have : (E.kc M.k₀ * H + (x.length + i + 1)) * E.layout.g =
-          (E.kc M.k₀ * H + (x.length + i)) * E.layout.g + E.layout.g := by ring
-      have : E.layout.g = E.g := rfl
-      omega
-    have hf := faithful_of_inc (lo := 0) (V := E.layout.numVars T H)
-      (ls := [(E.zIdx H (x.length + i), false), (E.zIdx H (x.length + i + 1), true)])
-      ⟨Nat.zero_le _, h1, h2⟩
+    have hjH : x.length + i + 1 < H := by omega
+    have hf := E.faithful_initPre (T := T) hjH
     by_cases hin : x.length + i < (x ++ y).length
-    · refine E.sat_run hf (p := E.zIdx H (x.length + i)) (b := false) List.mem_cons_self ?_
-      unfold zIdx
-      rw [E.lit_c _ hk0 (by omega) E.g_pos]
-      simpa [runI] using (z1 _ hin).symm
-    · refine E.sat_run hf (p := E.zIdx H (x.length + i + 1)) (b := true)
-        (List.mem_cons_of_mem _ (List.mem_singleton.2 rfl)) (iff_of_true rfl ?_)
-      have := E.lit_cell0 (x ++ y) hk0 (show x.length + i + 1 < H by omega)
-      unfold zIdx
-      rwa [z0 _ (by omega)] at this
+    · refine E.sat_run hf List.mem_cons_self ?_
+      rw [E.lit_zIdx _ (by omega)]
+      exact iff_of_false (by decide) hin.not_ge
+    · exact E.sat_run hf (List.mem_cons_of_mem _ (List.mem_singleton.2 rfl))
+        (iff_of_true rfl ((E.lit_zIdx _ hjH).2 (by omega)))
   · -- I6
     intro c hc
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
     rw [List.mem_range] at hi
-    refine E.sat_unit (cl _ _ _ hk0 (by omega) E.g_pos) ?_
-    have := E.lit_cell0 (x ++ y) hk0 (show m + i < H by omega)
-    unfold zIdx
-    rwa [z0 _ (by omega)] at this
+    have hjH : m + i < H := by omega
+    exact E.sat_unit (cl _ _ _ hk0 hjH E.g_pos) ((E.lit_zIdx _ hjH).2 (by omega))
 
 /-- **Completeness of the accept family.** Let $E$ be an encoding of the machine $M$, let $s$ be
 a word over the input alphabet, let $T$ and $H$ be natural numbers with $H > 0$, and let

@@ -34,34 +34,38 @@ open scoped ENNReal Function
 
 namespace MetaMathlibExt
 
-private theorem measurable_digit : Measurable lurothDigit := by
+public theorem measurable_lurothDigit : Measurable lurothDigit := by
   unfold lurothDigit
   fun_prop
 
-private theorem measurable_map : Measurable lurothMap := by
+public theorem measurable_lurothMap : Measurable lurothMap := by
   unfold lurothMap
   have hd : Measurable fun x => (lurothDigit x : ℝ) :=
-    (measurable_of_countable ((↑) : ℕ → ℝ)).comp measurable_digit
+    (measurable_of_countable ((↑) : ℕ → ℝ)).comp measurable_lurothDigit
   fun_prop
 
-private theorem measurable_seq (n : ℕ) : Measurable fun x => lurothDigitSeq x n :=
-  measurable_digit.comp (measurable_map.iterate n)
+public theorem measurable_lurothDigitSeq_apply (n : ℕ) : Measurable fun x => lurothDigitSeq x n :=
+  measurable_lurothDigit.comp (measurable_lurothMap.iterate n)
 
-private def slope (n : ℕ) : ℝ := (n + 2) * (n + 1)
+public abbrev lurothInterval := Set.Ioc (0 : ℝ) 1
 
-private def affine (n : ℕ) (x : ℝ) : ℝ := slope n * x - (n + 1)
+-- The branch with digit n + 2 is mapped affinely onto the entire unit interval.
+@[expose] public def lurothSlope (n : ℕ) : ℝ := (n + 2) * (n + 1)
 
-private theorem branch_iff (n : ℕ) (x : ℝ) :
-    affine n x ∈ Set.Ioc (0 : ℝ) 1 ↔ x ∈ Set.Ioc (0 : ℝ) 1 ∧ lurothDigit x = n + 2 := by
+@[expose] public def lurothAffine (n : ℕ) (x : ℝ) : ℝ := lurothSlope n * x - (n + 1)
+
+public theorem lurothAffine_mem_iff (n : ℕ) (x : ℝ) :
+    lurothAffine n x ∈ lurothInterval ↔ x ∈ lurothInterval ∧ lurothDigit x = n + 2 := by
   let q : ℝ := n + 1
   have hq : 1 ≤ q := by simp [q]
   have hpos : 0 < q := by linarith
   have hsucc : 0 < q + 1 := by positivity
-  have hlo : 0 < affine n x ↔ 1 < (q + 1) * x := by
-    have : affine n x = q * ((q + 1) * x - 1) := by unfold affine slope q; ring
+  have hlo : 0 < lurothAffine n x ↔ 1 < (q + 1) * x := by
+    have : lurothAffine n x = q * ((q + 1) * x - 1) := by unfold lurothAffine lurothSlope q; ring
     rw [this, mul_pos_iff_of_pos_left hpos, sub_pos]
-  have hhi : affine n x ≤ 1 ↔ q * x ≤ 1 := by
-    have : affine n x - 1 = (q + 1) * (q * x - 1) := by unfold affine slope q; ring
+  have hhi : lurothAffine n x ≤ 1 ↔ q * x ≤ 1 := by
+    have : lurothAffine n x - 1 = (q + 1) * (q * x - 1) := by
+      unfold lurothAffine lurothSlope q; ring
     rw [← sub_nonpos, this, ← mul_zero (q + 1), mul_le_mul_iff_right₀ hsucc, sub_nonpos]
   rw [Set.mem_Ioc, hlo, hhi]
   have hd (hx : 0 < x) : lurothDigit x = n + 2 ↔ q * x ≤ 1 ∧ 1 < (q + 1) * x := by
@@ -74,65 +78,66 @@ private theorem branch_iff (n : ℕ) (x : ℝ) :
   · rintro ⟨hx, h⟩
     exact ((hd hx.1).1 h).symm
 
-private theorem affine_eq_map {n : ℕ} {x : ℝ} (h : lurothDigit x = n + 2) :
-    affine n x = lurothMap x := by
-  simp [affine, slope, lurothMap, h]
+public theorem lurothAffine_eq_lurothMap {n : ℕ} {x : ℝ} (h : lurothDigit x = n + 2) :
+    lurothAffine n x = lurothMap x := by
+  simp [lurothAffine, lurothSlope, lurothMap, h]
   ring
 
-private theorem volume_affine (n : ℕ) (t : Set ℝ) :
-    volume (affine n ⁻¹' t) = ENNReal.ofReal (slope n)⁻¹ * volume t := by
-  have hp : 0 < slope n := by unfold slope; positivity
-  change volume ((slope n * ·) ⁻¹' ((· + -((n : ℝ) + 1)) ⁻¹' t)) = _
+public theorem volume_preimage_lurothAffine (n : ℕ) (t : Set ℝ) :
+    volume (lurothAffine n ⁻¹' t) = ENNReal.ofReal (lurothSlope n)⁻¹ * volume t := by
+  have hp : 0 < lurothSlope n := by unfold lurothSlope; positivity
+  change volume ((lurothSlope n * ·) ⁻¹' ((· + -((n : ℝ) + 1)) ⁻¹' t)) = _
   rw [Real.volume_preimage_mul_left hp.ne', abs_of_pos (inv_pos.mpr hp),
     measure_preimage_add_right]
 
-private noncomputable def cylinder {m : ℕ} (d : Fin m → ℕ) : Set ℝ :=
-  {x ∈ Set.Ioc (0 : ℝ) 1 | ∀ i : Fin m, lurothDigitSeq x i = d i}
+@[expose] public noncomputable def lurothCylinder {m : ℕ} (d : Fin m → ℕ) : Set ℝ :=
+  {x ∈ lurothInterval | ∀ i : Fin m, lurothDigitSeq x i = d i}
 
-private theorem measurable_cylinder {m : ℕ} (d : Fin m → ℕ) :
-    MeasurableSet (cylinder d) := by
-  have heq : cylinder d = Ioc (0 : ℝ) 1 ∩
+public theorem measurableSet_lurothCylinder {m : ℕ} (d : Fin m → ℕ) :
+    MeasurableSet (lurothCylinder d) := by
+  have heq : lurothCylinder d = Ioc (0 : ℝ) 1 ∩
       ⋂ i : Fin m, (fun x => lurothDigitSeq x i) ⁻¹' {d i} := by
     ext x
-    simp [cylinder]
+    simp [lurothCylinder]
   rw [heq]
   exact measurableSet_Ioc.inter
-    (.iInter fun i => (measurable_seq i) (measurableSet_singleton (d i)))
+    (.iInter fun i => (measurable_lurothDigitSeq_apply i) (measurableSet_singleton (d i)))
 
 private theorem volume_cylinder {m : ℕ} (d : Fin m → ℕ) (hd : ∀ i, 2 ≤ d i) :
-    volume (cylinder d) = ∏ i, ENNReal.ofReal (1 / ((d i : ℝ) * ((d i : ℝ) - 1))) := by
+    volume (lurothCylinder d) = ∏ i, ENNReal.ofReal (1 / ((d i : ℝ) * ((d i : ℝ) - 1))) := by
   induction m with
   | zero =>
-    have heq : cylinder d = Ioc (0 : ℝ) 1 := by ext x; simp [cylinder]
+    have heq : lurothCylinder d = Ioc (0 : ℝ) 1 := by ext x; simp [lurothCylinder]
     rw [heq]
     simp
   | succ m ih =>
     let n := d 0 - 2
     have hn : d 0 = n + 2 := (Nat.sub_add_cancel (hd 0)).symm
-    let t := cylinder (fun i : Fin m => d i.succ)
-    have heq : cylinder d = affine n ⁻¹' t := by
+    let t := lurothCylinder (fun i : Fin m => d i.succ)
+    have heq : lurothCylinder d = lurothAffine n ⁻¹' t := by
       ext x
-      simp only [cylinder, t, mem_ofPred_eq, mem_preimage]
-      rw [branch_iff]
+      simp only [lurothCylinder, t, mem_ofPred_eq, mem_preimage]
+      rw [lurothAffine_mem_iff]
       constructor
       · rintro ⟨hx, h⟩
         have he : lurothDigit x = n + 2 := by simpa [lurothDigitSeq, hn] using h 0
         refine ⟨⟨hx, he⟩, fun i => ?_⟩
-        rw [affine_eq_map he]
+        rw [lurothAffine_eq_lurothMap he]
         simpa [lurothDigitSeq, Function.iterate_succ_apply] using h i.succ
       · rintro ⟨⟨hx, he⟩, ht⟩
         refine ⟨hx, Fin.forall_fin_succ.2 ⟨?_, ?_⟩⟩
         · simpa [lurothDigitSeq, hn] using he
         · intro i
-          simpa [lurothDigitSeq, Function.iterate_succ_apply, ← affine_eq_map he] using ht i
-    rw [heq, volume_affine, ih _ (fun i => hd i.succ), Fin.prod_univ_succ]
+          simpa [lurothDigitSeq, Function.iterate_succ_apply, ← lurothAffine_eq_lurothMap he]
+            using ht i
+    rw [heq, volume_preimage_lurothAffine, ih _ (fun i => hd i.succ), Fin.prod_univ_succ]
     congr 1
-    have hs : slope n = (d 0 : ℝ) * ((d 0 : ℝ) - 1) := by
-      simp only [slope, hn, Nat.cast_add, Nat.cast_ofNat]
+    have hs : lurothSlope n = (d 0 : ℝ) * ((d 0 : ℝ) - 1) := by
+      simp only [lurothSlope, hn, Nat.cast_add, Nat.cast_ofNat]
       ring
     rw [hs, one_div, ENNReal.ofReal_inv_of_pos (by
       rw [← hs]
-      unfold slope
+      unfold lurothSlope
       positivity)]
 
 private def floorBox {m : ℕ} (d : Fin m → ℕ) : Set (Fin m → ℝ) :=
@@ -209,7 +214,7 @@ public theorem le_volume_lurothDigits_ge {m : ℕ} (F : (Fin m → ℝ) → ℝ)
     refine ⟨⟨d, hd, hdy⟩, ?_⟩
     intro i _
     exact ⟨Nat.floor_le (by linarith [hx i]), Nat.lt_floor_add_one (x i)⟩
-  have hdisj : Pairwise (Disjoint on fun d : A => cylinder d.val) := by
+  have hdisj : Pairwise (Disjoint on fun d : A => lurothCylinder d.val) := by
     intro d e hne
     apply disjoint_left.2
     rintro x ⟨_, hd⟩ ⟨_, he⟩
@@ -221,8 +226,8 @@ public theorem le_volume_lurothDigits_ge {m : ℕ} (F : (Fin m → ℝ) → ℝ)
       lintegral_iUnion_le _ _
     _ ≤ ∑' d : A, ∏ i, ENNReal.ofReal (1 / ((d.val i : ℝ) * ((d.val i : ℝ) - 1))) :=
       tsum_le_tsum fun d => integral_floorBox d.val d.property.1
-    _ = volume (⋃ d : A, cylinder d.val) := by
-      rw [measure_iUnion hdisj (fun d => measurable_cylinder d.val)]
+    _ = volume (⋃ d : A, lurothCylinder d.val) := by
+      rw [measure_iUnion hdisj (fun d => measurableSet_lurothCylinder d.val)]
       exact tsum_congr fun d => (volume_cylinder d.val d.property.1).symm
     _ ≤ _ := by
       apply measure_mono

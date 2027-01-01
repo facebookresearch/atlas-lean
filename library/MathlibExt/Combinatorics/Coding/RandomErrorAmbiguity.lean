@@ -87,7 +87,7 @@ theorem exists_fraction_le (C E : Finset (Fin n → A)) (r : ℕ) (hC : C.Nonemp
 
 /-- **Exponential scarcity from a finite volume surplus.** Let $C,E\subseteq A^n$ be nonempty
 over a finite additive commutative group of cardinality $q\ge2$. Sample uniformly from $E$,
-whose errors all have weight at most $r$. If $|C||E|\ge q^n q^{\gamma n}$ for some $\gamma>0$,
+whose errors all have weight at most $r$. If $|C||E|\ge q^n q^{\gamma n}$ for any real $\gamma$,
 then one transmitted word has unambiguous fraction at most $q^{-\gamma n}$, with candidates
 always taken from the entire closed radius-$r$ ball.
 
@@ -98,7 +98,7 @@ fraction at most q^(−γn) for some word; positivity of γ is needed to interpr
 not for the finite comparison. -/
 theorem exists_fraction_le_rpow (C E : Finset (Fin n → A)) (r : ℕ) (hC : C.Nonempty)
     (hE : E.Nonempty) (hw : ∀ z ∈ E, hammingNorm z ≤ r) (hq : 2 ≤ Fintype.card A)
-    {γ : ℝ} (_hγ : 0 < γ) (hslack : (Fintype.card A : ℝ) ^ n * (Fintype.card A : ℝ) ^ (γ * n) ≤
+    {γ : ℝ} (hslack : (Fintype.card A : ℝ) ^ n * (Fintype.card A : ℝ) ^ (γ * n) ≤
       C.card * (E.card : ℝ)) : ∃ c ∈ C, ((unambiguousErrors C E r c).card : ℝ) / E.card ≤
         (Fintype.card A : ℝ) ^ (-(γ * n)) := by
   have hq' : 0 < (Fintype.card A : ℝ) := by exact_mod_cast (show 0 < Fintype.card A by omega)
@@ -110,8 +110,9 @@ theorem exists_fraction_le_rpow (C E : Finset (Fin n → A)) (r : ℕ) (hC : C.N
 
 /-- **Finite correction at an integral radius.**
 Let $C$ be a nonempty length-$n$ code over a finite additive commutative group of size $q\ge2$.
-Assume $n>0$, $0\le r\le n$ integral, and base-$q$ rate at least $1-H_q(r/n)+\gamma$ with
-$\gamma>0$. For some transmitted word, uniform errors in the closed ball of radius $r$ leave a
+Assume $n>0$, $0\le r\le n$ integral, and base-$q$ rate at least $1-H_q(r/n)+\gamma$ for
+any real $\gamma$. For some transmitted word, uniform errors in the closed ball of radius $r$
+leave a
 unique candidate with probability at most $(n+1)q^{-\gamma n}$. Here $H_q$ is entropy in nats
 divided by $\log q$. This uses the shell at weight $r$ only to lower-bound the size of the sampled
 ball. The condition $\gamma>0$ matches the asymptotic statement; this finite bound does not use it.
@@ -122,7 +123,7 @@ rate 1−H_q(ρ). Here uniform closed-ball errors at integer radius r give the f
 bound (n+1)q^(−γn), with entropy in base q; γ>0 is relevant to decay, and a shell is used only
 to bound ball size. -/
 theorem exists_ball_fraction_le (C : Finset (Fin n → A)) (hC : C.Nonempty) (hn : 0 < n)
-    (hq : 2 ≤ Fintype.card A) {r : ℕ} (hr : r ≤ n) {γ : ℝ} (_hγ : 0 < γ)
+    (hq : 2 ≤ Fintype.card A) {r : ℕ} (hr : r ≤ n) {γ : ℝ}
     (hR : 1 - qaryEntropy (Fintype.card A) (r / (n : ℝ)) / log (Fintype.card A) + γ ≤
       log C.card / (n * log (Fintype.card A))) :
     let E := Hamming.ball (0 : Fin n → A) r
@@ -202,7 +203,7 @@ theorem eventually_exists_ambiguous (A : Type*) [AddCommGroup A] [Fintype A] [De
     nlinarith only [hrate', congrArg (fun z : ℝ ↦ z * n) hcancel]
   have hw (z : Fin n → A) (hz : z ∈ E) : hammingNorm z ≤ r := by
     simpa only [hammingDist_zero_left] using Hamming.mem_ball.mp hz
-  apply exists_fraction_le_rpow C E r hC ⟨0, by simp [E]⟩ hw hq (half_pos hγ)
+  apply exists_fraction_le_rpow C E r hC ⟨0, by simp [E]⟩ hw hq (γ := γ / 2)
   have h := exp_le_exp.mpr hexp
   rw [exp_add, exp_nat_mul, exp_log (zero_lt_one.trans hq'),
     ← rpow_def_of_pos (zero_lt_one.trans hq'), exp_add, exp_log hc] at h

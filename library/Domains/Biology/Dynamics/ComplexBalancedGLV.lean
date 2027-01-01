@@ -199,6 +199,14 @@ omit [Fintype V] [DecidableEq V] in
 private lemma glvField_apply (κ : V × V → ℝ) (d x : Fin n → ℝ) (k : Fin n) :
     G.glvField κ d x k = d k * x k * G.field κ x k := rfl
 
+omit [Fintype V] [DecidableEq V] in
+private lemma glvField_eq_zero_iff {κ : V × V → ℝ} {d z : Fin n → ℝ}
+    (hd : ∀ k, 0 < d k) (hz : ∀ k, 0 < z k) :
+    G.glvField κ d z = 0 ↔ G.field κ z = 0 := by
+  rw [funext_iff, funext_iff (f := G.field κ z)]
+  refine forall_congr' fun k => ?_
+  rw [glvField_apply, Pi.zero_apply, mul_eq_zero, or_iff_right (mul_pos (hd k) (hz k)).ne']
+
 /-- **Complex-balanced state.** For an E-graph `G` with vertex positions $y_i$, edge weights
 $\kappa$ and $x \in \mathbb{R}^n$, `G.IsComplexBalanced κ x` holds when at every vertex $i$ the
 outflow equals the inflow:
@@ -221,26 +229,21 @@ private def IsWR : Prop :=
   ∀ e ∈ G.edges, Relation.ReflTransGen (fun u v => (u, v) ∈ G.edges) e.2 e.1
 
 omit [Fintype V] [DecidableEq V] in
--- With injective positions, weak reversibility of the network is that of the edges.
-private lemma network_isWeaklyReversible_iff : G.network.IsWeaklyReversible ↔ G.IsWR := by
+-- An injective labelling of the vertices preserves and reflects return paths.
+private lemma isWR_iff_of_injective {W : Type*} {f : V → W} (hf : Function.Injective f) :
+    (∀ r : G.edges, Relation.ReflTransGen
+      (fun a b => ∃ e : G.edges, f e.1.1 = a ∧ f e.1.2 = b) (f r.1.2) (f r.1.1)) ↔ G.IsWR := by
   constructor
   · intro h e he
-    have key : ∀ y y' : Fin n → ℝ, Relation.ReflTransGen G.network.Reacts y y' →
-        ∀ u v, y = G.vertex u → y' = G.vertex v →
-          Relation.ReflTransGen (fun a b => (a, b) ∈ G.edges) u v := by
-      intro y y' hyy'
-      induction hyy' using Relation.ReflTransGen.head_induction_on with
-      | refl =>
-        intro u v hu hv
-        rw [G.vertex_injective (hu.symm.trans hv)]
-      | head hstep _ ih =>
-        intro u v hu hv
-        obtain ⟨r, hra, hrb⟩ := hstep
-        have hu' : r.1.1 = u := G.vertex_injective (hra.trans hu)
-        exact Relation.ReflTransGen.head (hu' ▸ r.2) (ih r.1.2 v hrb.symm hv)
-    exact key _ _ (h ⟨e, he⟩) e.2 e.1 rfl rfl
+    have : Nonempty V := ⟨e.1⟩
+    have hinv := Function.leftInverse_invFun hf
+    have hpath := (h ⟨e, he⟩).lift (p := fun a b => (a, b) ∈ G.edges) (Function.invFun f)
+      (by
+        rintro _ _ ⟨r, rfl, rfl⟩
+        simpa only [Function.onFun, hinv _] using r.property)
+    simpa only [Function.onFun, hinv _] using hpath
   · intro h r
-    exact (h r.1 r.2).lift G.vertex (fun a b hab => ⟨⟨(a, b), hab⟩, rfl, rfl⟩)
+    exact (h r.1 r.2).lift f (fun a b hab => ⟨⟨(a, b), hab⟩, rfl, rfl⟩)
 
 /-- **Deficiency of an E-graph.** For an E-graph `G` with $m$ vertices, `G.deficiency` is
 $\delta = m - \ell - \dim S$, where $\ell$ is the number of connected components of the undirected
@@ -307,8 +310,8 @@ private lemma sum_aux_smul_vertex (κ : V × V → ℝ) (x : Fin n → ℝ) :
 
 omit [Fintype V] [DecidableEq V] in
 private lemma log_mono {x : Fin n → ℝ} (hx : ∀ k, 0 < x k) (v : V) :
-    Real.log (G.mono x v) = ∑ k, G.vertex v k * Real.log (x k) := by
-  rw [mono, Real.log_prod (fun k _ => (Real.rpow_pos_of_pos (hx k) _).ne')]
+    Real.log (G.mono x v) = (fun k => Real.log (x k)) ⬝ᵥ G.vertex v := by
+  rw [mono, Real.log_prod (fun k _ => (Real.rpow_pos_of_pos (hx k) _).ne'), dotProduct_comm]
   exact Finset.sum_congr rfl fun k _ => Real.log_rpow (hx k) _
 
 omit [Fintype V] [DecidableEq V] in
@@ -324,8 +327,8 @@ private lemma helmholtzRate_aux {x xs : Fin n → ℝ} (hx : ∀ k, 0 < x k) (hx
   have hlog : ∀ v, Real.log (G.mono x v) - Real.log (G.mono xs v) =
       (fun k => Real.log (x k) - Real.log (xs k)) ⬝ᵥ G.vertex v := by
     intro v
-    rw [log_mono G hx, log_mono G hxs, ← Finset.sum_sub_distrib, dotProduct]
-    exact Finset.sum_congr rfl fun k _ => by ring
+    rw [log_mono G hx, log_mono G hxs, ← sub_dotProduct]
+    rfl
   simp only [ReactionNetwork.helmholtzRate, hlog]
   rw [← sum_aux_smul_vertex G κ x]
   simp only [dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
@@ -387,107 +390,74 @@ private lemma sum_filter_edges (P : V × V → Prop) [DecidablePred P] (g : V ×
   rw [Finset.sum_filter, Finset.sum_filter]
   exact Finset.sum_coe_sort G.edges (fun e => if P e then g e else 0)
 
-omit [Fintype V] in
-private lemma single_eq_single_iff (a b : V) :
-    (Pi.single a 1 : V → ℕ) = Pi.single b 1 ↔ a = b := by
+-- Only unit vectors occur as complexes, so balance reduces to one flux equation per vertex.
+private lemma aux_balance_iff (κ : V × V → ℝ) (c : V → ℝ) :
+    G.aux.IsComplexBalanced (fun r => κ r.1) c ↔ ∀ v,
+      ∑ r ∈ Finset.univ.filter (fun r : G.edges => r.1.1 = v), κ r.1 * c r.1.1 =
+      ∑ r ∈ Finset.univ.filter (fun r : G.edges => r.1.2 = v), κ r.1 * c r.1.1 := by
+  simp only [ReactionNetwork.IsComplexBalanced, aux_rate]
+  simp only [aux]
   constructor
-  · intro h
-    by_contra hab
-    have := congrFun h a
-    simp [hab] at this
-  · rintro rfl
-    rfl
+  · intro h v
+    simpa only [Pi.single_left_inj one_ne_zero] using h (Pi.single v 1)
+  · intro h z
+    by_cases hz : ∃ v, Pi.single v 1 = z
+    · obtain ⟨v, rfl⟩ := hz
+      simpa only [Pi.single_left_inj one_ne_zero] using h v
+    · push Not at hz
+      simp only [Finset.sum_filter, hz, ite_false]
 
 -- Complex balance of `G` at `x` is complex balance of the auxiliary network at `x^{yᵢ}`.
 private lemma isComplexBalanced_aux_iff (κ : V × V → ℝ) (x : Fin n → ℝ) :
     G.aux.IsComplexBalanced (fun r => κ r.1) (G.mono x) ↔ G.IsComplexBalanced κ x := by
-  have hsrc : ∀ v, ∑ r ∈ Finset.univ.filter (fun r : G.edges => G.aux.src r = Pi.single v 1),
-      G.aux.rate (fun r => κ r.1) (G.mono x) r =
-        ∑ e ∈ G.edges.filter (fun e => e.1 = v), κ e * ∏ k, x k ^ G.vertex e.1 k := by
-    intro v
-    simp only [aux_rate]
-    rw [← sum_filter_edges (fun e => e.1 = v) (fun e => κ e * ∏ k, x k ^ G.vertex e.1 k)]
-    refine Finset.sum_congr (Finset.filter_congr fun r _ => ?_) fun r _ => rfl
-    exact single_eq_single_iff _ _
-  have hprod : ∀ v, ∑ r ∈ Finset.univ.filter (fun r : G.edges => G.aux.prod r = Pi.single v 1),
-      G.aux.rate (fun r => κ r.1) (G.mono x) r =
-        ∑ e ∈ G.edges.filter (fun e => e.2 = v), κ e * ∏ k, x k ^ G.vertex e.1 k := by
-    intro v
-    simp only [aux_rate]
-    rw [← sum_filter_edges (fun e => e.2 = v) (fun e => κ e * ∏ k, x k ^ G.vertex e.1 k)]
-    refine Finset.sum_congr (Finset.filter_congr fun r _ => ?_) fun r _ => rfl
-    exact single_eq_single_iff _ _
-  constructor
-  · intro h v
-    have := h (Pi.single v 1)
-    rwa [hsrc, hprod] at this
-  · intro h z
-    by_cases hz : ∃ v, Pi.single v 1 = z
-    · obtain ⟨v, rfl⟩ := hz
-      rw [hsrc, hprod]
-      exact h v
-    · push Not at hz
-      have h1 : Finset.univ.filter (fun r : G.edges => G.aux.src r = z) = ∅ :=
-        Finset.filter_eq_empty_iff.2 fun r _ => hz r.1.1
-      have h2 : Finset.univ.filter (fun r : G.edges => G.aux.prod r = z) = ∅ :=
-        Finset.filter_eq_empty_iff.2 fun r _ => hz r.1.2
-      rw [h1, h2]
+  rw [aux_balance_iff, IsComplexBalanced]
+  refine forall_congr' fun v => ?_
+  rw [sum_filter_edges (fun e => e.1 = v) (fun e => κ e * G.mono x e.1),
+    sum_filter_edges (fun e => e.2 = v) (fun e => κ e * G.mono x e.1)]
+  rfl
 
--- The complexes of the auxiliary network are unit vectors, so its steady states are exactly its
--- complex-balanced states.
+-- Steady states of the auxiliary network are exactly its complex-balanced states.
 private lemma aux_isComplexBalanced_iff (κ : V × V → ℝ) (c : V → ℝ) :
     G.aux.IsComplexBalanced (fun r => κ r.1) c ↔
       G.aux.massActionField (fun r => κ r.1) c = 0 := by
-  refine ⟨G.aux.massActionField_eq_zero_of_isComplexBalanced, fun h z => ?_⟩
-  by_cases hz : ∃ v, Pi.single v 1 = z
-  · obtain ⟨v, rfl⟩ := hz
-    have hv := congrFun h v
-    rw [aux_massActionField] at hv
-    simp only [Pi.zero_apply, mul_sub, Finset.sum_sub_distrib, Pi.single_apply, mul_ite, mul_one,
-      mul_zero] at hv
-    rw [← Finset.sum_filter, ← Finset.sum_filter, sub_eq_zero] at hv
-    simp only [aux_rate]
-    have hsrc : Finset.univ.filter (fun r : G.edges => G.aux.src r = Pi.single v 1) =
-        Finset.univ.filter (fun r : G.edges => v = r.1.1) :=
-      Finset.filter_congr fun r _ => (single_eq_single_iff _ _).trans eq_comm
-    have hprod : Finset.univ.filter (fun r : G.edges => G.aux.prod r = Pi.single v 1) =
-        Finset.univ.filter (fun r : G.edges => v = r.1.2) :=
-      Finset.filter_congr fun r _ => (single_eq_single_iff _ _).trans eq_comm
-    rw [hsrc, hprod]
-    exact hv.symm
-  · push Not at hz
-    have h1 : Finset.univ.filter (fun r : G.edges => G.aux.src r = z) = ∅ :=
-      Finset.filter_eq_empty_iff.2 fun r _ => hz r.1.1
-    have h2 : Finset.univ.filter (fun r : G.edges => G.aux.prod r = z) = ∅ :=
-      Finset.filter_eq_empty_iff.2 fun r _ => hz r.1.2
-    rw [h1, h2]
+  refine ⟨G.aux.massActionField_eq_zero_of_isComplexBalanced, fun h => ?_⟩
+  rw [aux_balance_iff]
+  intro v
+  have hv := congrFun h v
+  rw [aux_massActionField] at hv
+  simp only [Pi.zero_apply, mul_sub, Finset.sum_sub_distrib, Pi.single_apply, mul_ite, mul_one,
+    mul_zero, sub_eq_zero] at hv
+  simpa only [Finset.sum_filter, eq_comm (a := v)] using hv.symm
+
+-- A positive balanced reference vector turns the auxiliary equilibrium condition into
+-- linear equations for `log x`, even when the reference need not be a monomial vector.
+private lemma aux_zero_iff_log (hκ : ∀ e ∈ G.edges, 0 < κ e) {cs : V → ℝ}
+    (hcs : ∀ v, 0 < cs v) (hcbs : G.aux.IsComplexBalanced (fun r => κ r.1) cs)
+    {x : Fin n → ℝ} (hx : ∀ k, 0 < x k) :
+    G.aux.massActionField (fun r => κ r.1) (G.mono x) = 0 ↔ ∀ e ∈ G.edges,
+      (fun k => Real.log (x k)) ⬝ᵥ (G.vertex e.2 - G.vertex e.1) =
+        Real.log (cs e.2) - Real.log (cs e.1) := by
+  have hk : ∀ r : G.edges, 0 < κ r.1 := fun r => hκ r.1 r.2
+  have hset := Set.ext_iff.1 (G.aux.positiveEquilibria_eq hk hcs hcbs) (G.mono x)
+  simp only [Set.mem_ofPred_eq, and_iff_right (G.mono_pos hx), aux_orth_iff] at hset
+  rw [hset]
+  refine forall₂_congr fun e _ => ?_
+  rw [log_mono G hx, log_mono G hx, dotProduct_sub]
+  constructor <;> intro h <;> linarith
 
 variable (hκ : ∀ e ∈ G.edges, 0 < κ e) {xs : Fin n → ℝ} (hxs : ∀ k, 0 < xs k)
   (hcb : G.IsComplexBalanced κ xs)
 include hκ hxs hcb
 
--- The auxiliary field vanishes at `x^{yᵢ}` exactly when `log z - log x*` is orthogonal to `S`.
+-- The auxiliary field vanishes at `z^{yᵢ}` exactly when `log z - log x*` is orthogonal to `S`.
 private lemma aux_field_eq_zero_iff {z : Fin n → ℝ} (hz : ∀ k, 0 < z k) :
     G.aux.massActionField (fun r => κ r.1) (G.mono z) = 0 ↔
       ∀ v ∈ G.network.stoichiometricSubspace,
         (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ v = 0 := by
-  have hk : ∀ r : G.edges, 0 < κ r.1 := fun r => hκ r.1 r.2
-  have hcbaux := (isComplexBalanced_aux_iff κ xs).2 hcb
-  have hset := Set.ext_iff.1 (G.aux.positiveEquilibria_eq hk (G.mono_pos hxs) hcbaux) (G.mono z)
-  simp only [Set.mem_ofPred_eq] at hset
-  have hmem : G.aux.massActionField (fun r => κ r.1) (G.mono z) = 0 ↔
-      ∀ v ∈ G.aux.stoichiometricSubspace,
-        (fun s => Real.log (G.mono z s) - Real.log (G.mono xs s)) ⬝ᵥ v = 0 :=
-    ⟨fun h => (hset.1 ⟨G.mono_pos hz, h⟩).2, fun h => (hset.2 ⟨G.mono_pos hz, h⟩).2⟩
-  rw [hmem, aux_orth_iff, orth_iff]
+  rw [aux_zero_iff_log hκ (G.mono_pos hxs) ((isComplexBalanced_aux_iff κ xs).2 hcb) hz, orth_iff]
   refine forall₂_congr fun e _ => ?_
-  simp only [log_mono G hz, log_mono G hxs]
-  have hdot : (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ (G.vertex e.2 - G.vertex e.1) =
-      ((∑ k, G.vertex e.2 k * Real.log (z k)) - ∑ k, G.vertex e.2 k * Real.log (xs k)) -
-        ((∑ k, G.vertex e.1 k * Real.log (z k)) - ∑ k, G.vertex e.1 k * Real.log (xs k)) := by
-    simp only [dotProduct, Pi.sub_apply, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun k _ => by ring
-  rw [hdot, sub_eq_zero]
+  rw [log_mono G hxs, log_mono G hxs, ← dotProduct_sub, ← sub_eq_zero, ← sub_dotProduct]
+  rfl
 
 private lemma field_eq_zero_iff_aux {z : Fin n → ℝ} (hz : ∀ k, 0 < z k) :
     G.field κ z = 0 ↔ G.aux.massActionField (fun r => κ r.1) (G.mono z) = 0 := by
@@ -1108,19 +1078,6 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
               G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) →
             G.glvField κ d z = 0 → Tendsto x atTop (𝓝 z) := by
   have := Fintype.ofFinite V
-  -- the steady states of the scaled system are those of `f`
-  have hglv : ∀ d : Fin n → ℝ, (∀ k, 0 < d k) → ∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
-      (G.glvField κ d z = 0 ↔ G.field κ z = 0) := by
-    intro d hd z hz
-    constructor
-    · intro h
-      funext k
-      have := congrFun h k
-      simp only [glvField_apply, Pi.zero_apply] at this
-      exact (mul_eq_zero.1 this).resolve_left (mul_pos (hd k) (hz k)).ne'
-    · intro h
-      funext k
-      simp [glvField_apply, h]
   have hone : ∀ k, (0 : ℝ) < (1 : Fin n → ℝ) k := fun k => one_pos
   have hmap1 : G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ (1 : Fin n → ℝ)) =
       G.network.stoichiometricSubspace := by
@@ -1148,7 +1105,7 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
     have hsteady : ∀ z : Fin n → ℝ, (∀ k, 0 < z k) → (G.glvField κ d z = 0 ↔
         ∀ v ∈ G.network.stoichiometricSubspace, ((fun k => Real.log (z k)) - ξs) ⬝ᵥ v = 0) := by
       intro z hz
-      rw [hglv d hd z hz, field_eq_zero_iff hκ hxstar hcb hz]
+      rw [G.glvField_eq_zero_iff hd hz, field_eq_zero_iff hκ hxstar hcb hz]
       rfl
     refine ⟨?_, ?_, fun x hx0 hx => ?_⟩
     · obtain ⟨ζ, ⟨hζ₁, hζ₂⟩, huniq⟩ := existsUnique_scaled hd G.network.stoichiometricSubspace ξ₀ ξs
@@ -1195,17 +1152,18 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
         exact Real.exp_log ((hx t ht).1 k)
   refine ⟨fun z hz => ?_, fun z hz hf => ?_, fun x₀ hx₀ => ?_, fun d hd => ⟨fun z hz => ?_,
     fun z hz hf => ?_, hscaled d hd⟩⟩
-  · rw [hglv 1 hone z hz]
+  · rw [G.glvField_eq_zero_iff hone hz]
     exact field_eq_zero_iff hκ hxstar hcb hz
-  · have hcbz := isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((hglv 1 hone z hz).1 hf)
+  · have hcbz := isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz
+      ((G.glvField_eq_zero_iff hone hz).1 hf)
     exact ⟨hcbz, lyapunov_stable hκ hone hz hcbz⟩
   · have := hscaled 1 hone x₀ hx₀
     rw [hmap1] at this
     obtain ⟨h1, h2, h3⟩ := this
     exact ⟨h1, h2, fun x hx0 hx z hz hz₁ hz₂ => (h3 x hx0 hx).2 z hz hz₁ hz₂⟩
-  · rw [hglv d hd z hz, hglv 1 hone z hz]
+  · rw [G.glvField_eq_zero_iff hd hz, G.glvField_eq_zero_iff hone hz]
   · exact lyapunov_stable hκ hd hz
-      (isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((hglv d hd z hz).1 hf))
+      (isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((G.glvField_eq_zero_iff hd hz).1 hf))
 
 /-! ### Deficiency -/
 
@@ -1341,34 +1299,10 @@ private lemma aux_deficiency [Finite V] : G.aux.deficiency = 0 := by
     exact absurd hc h
 
 omit [Fintype V] in
-private lemma aux_isWR_iff : G.aux.IsWeaklyReversible ↔ G.IsWR := by
-  constructor
-  · intro h e he
-    have hpath := h ⟨e, he⟩
-    -- every complex on a path of the auxiliary network is a unit vector
-    have key : ∀ c c' : V → ℕ, Relation.ReflTransGen G.aux.Reacts c c' →
-        ∀ u v, c = Pi.single u 1 → c' = Pi.single v 1 →
-          Relation.ReflTransGen (fun a b => (a, b) ∈ G.edges) u v := by
-      intro c c' hcc'
-      induction hcc' using Relation.ReflTransGen.head_induction_on with
-      | refl =>
-        intro u v hu hv
-        rw [(single_eq_single_iff u v).1 (hu.symm.trans hv)]
-      | head hstep _ ih =>
-        rename_i a b
-        intro u v hu hv
-        obtain ⟨r, hra, hrb⟩ := hstep
-        have hu' : r.1.1 = u := (single_eq_single_iff _ _).1 (hra.trans hu)
-        exact Relation.ReflTransGen.head (hu' ▸ r.2) (ih r.1.2 v hrb.symm hv)
-    exact key _ _ hpath e.2 e.1 rfl rfl
-  · intro h r
-    exact (h r.1 r.2).lift (fun u => (Pi.single u 1 : V → ℕ))
-      (fun a b hab => ⟨⟨(a, b), hab⟩, rfl, rfl⟩)
-
-omit [Fintype V] in
 private lemma aux_isWeaklyReversible_iff :
     G.aux.IsWeaklyReversible ↔ G.network.IsWeaklyReversible :=
-  G.aux_isWR_iff.trans G.network_isWeaklyReversible_iff.symm
+  (G.isWR_iff_of_injective (Pi.single_left_injective (one_ne_zero : (1 : ℕ) ≠ 0))).trans
+    (G.isWR_iff_of_injective G.vertex_injective).symm
 
 variable {κ : V × V → ℝ}
 
@@ -1380,28 +1314,7 @@ private lemma isComplexBalanced_iff_of_aux (hκ : ∀ e ∈ G.edges, 0 < κ e) {
     G.IsComplexBalanced κ x ↔ ∀ e ∈ G.edges,
       (fun k => Real.log (x k)) ⬝ᵥ (G.vertex e.2 - G.vertex e.1) =
         Real.log (cs e.2) - Real.log (cs e.1) := by
-  have hk : ∀ r : G.edges, 0 < κ r.1 := fun r => hκ r.1 r.2
-  rw [← isComplexBalanced_aux_iff]
-  have hset := Set.ext_iff.1 (G.aux.positiveEquilibria_eq hk hcs hcbs) (G.mono x)
-  simp only [Set.mem_ofPred_eq] at hset
-  have h1 : G.aux.IsComplexBalanced (fun r => κ r.1) (G.mono x) ↔
-      G.aux.massActionField (fun r => κ r.1) (G.mono x) = 0 :=
-    ⟨G.aux.massActionField_eq_zero_of_isComplexBalanced,
-      G.aux.isComplexBalanced_of_massActionField_eq_zero hk hcs hcbs (G.mono_pos hx)⟩
-  rw [h1]
-  have h2 : G.aux.massActionField (fun r => κ r.1) (G.mono x) = 0 ↔
-      ∀ v ∈ G.aux.stoichiometricSubspace,
-        (fun s => Real.log (G.mono x s) - Real.log (cs s)) ⬝ᵥ v = 0 :=
-    ⟨fun h => (hset.1 ⟨G.mono_pos hx, h⟩).2, fun h => (hset.2 ⟨G.mono_pos hx, h⟩).2⟩
-  rw [h2, aux_orth_iff]
-  refine forall₂_congr fun e _ => ?_
-  simp only [log_mono G hx]
-  have hdot : (fun k => Real.log (x k)) ⬝ᵥ (G.vertex e.2 - G.vertex e.1) =
-      (∑ k, G.vertex e.2 k * Real.log (x k)) - ∑ k, G.vertex e.1 k * Real.log (x k) := by
-    simp only [dotProduct, Pi.sub_apply, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun k _ => by ring
-  rw [hdot]
-  constructor <;> intro h <;> linarith
+  rw [← isComplexBalanced_aux_iff, aux_isComplexBalanced_iff, aux_zero_iff_log hκ hcs hcbs hx]
 
 -- The linear map `ξ ↦ (ξ · (yⱼ - yᵢ))_{(i,j) ∈ E}`.
 private noncomputable def edgeMap (G : EGraph n V) : (Fin n → ℝ) →ₗ[ℝ] (G.edges → ℝ) where
@@ -1519,6 +1432,10 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.network.IsWeakly
     refine intervalIntegral.intervalIntegral_pos_of_pos_on (hcont e).intervalIntegrable
       (fun t ht => mul_pos (hκ e he) (Finset.prod_pos fun j _ =>
         Real.rpow_pos_of_pos ((hx t ht.1.le).1 j) _)) hT
+  have hfield (k : Fin n) : (fun t => G.field κ (x t) k) = fun t => ∑ e ∈ G.edges,
+      κ e * (∏ j, x t j ^ G.vertex e.1 j) * (G.vertex e.2 k - G.vertex e.1 k) := by
+    funext t
+    simp [field_eq_sum, Finset.sum_apply, mul_assoc]
   -- `∫₀ᵀ f(x(t))ₖ dt = log xₖ(T) - log xₖ(0) = 0`
   have hξ := log_solution hx
   have hint : ∀ k, ∫ t in (0 : ℝ)..T, G.field κ (x t) k = 0 := by
@@ -1533,11 +1450,7 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.network.IsWeakly
       simp only [xiField, Pi.one_apply, one_mul, hexp] at this
       exact this
     have hfc : ContinuousOn (fun t => G.field κ (x t) k) (Set.uIcc 0 T) := by
-      have e : (fun t => G.field κ (x t) k) = fun t => ∑ e ∈ G.edges,
-          κ e * (∏ j, x t j ^ G.vertex e.1 j) * (G.vertex e.2 k - G.vertex e.1 k) := by
-        funext t
-        simp [field_eq_sum, Finset.sum_apply, mul_assoc]
-      rw [e]
+      rw [hfield k]
       exact continuousOn_finsetSum _ fun e _ => (hcont e).mul continuousOn_const
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hfc.intervalIntegrable,
       show T = 0 + T by ring, hper 0 le_rfl, sub_self]
@@ -1545,11 +1458,7 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.network.IsWeakly
   have hfield1 : G.field α (fun _ => 1) = 0 := by
     funext k
     have h := hint k
-    have e : (fun t => G.field κ (x t) k) = fun t => ∑ e ∈ G.edges,
-        κ e * (∏ j, x t j ^ G.vertex e.1 j) * (G.vertex e.2 k - G.vertex e.1 k) := by
-      funext t
-      simp [field_eq_sum, Finset.sum_apply, mul_assoc]
-    rw [e, intervalIntegral.integral_finsetSum] at h
+    rw [hfield k, intervalIntegral.integral_finsetSum] at h
     · simp only [intervalIntegral.integral_mul_const] at h
       simp only [field_eq_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply,
         Real.one_rpow,
@@ -1704,11 +1613,7 @@ theorem deficiencyZero {G : EGraph n V} (hδ : G.deficiency = 0) {κ : V × V �
     obtain ⟨-, h2, h3, -⟩ := globalStability hκ hxs hcbs
     obtain ⟨h31, h32, h33⟩ := h3 x₀ hx₀
     exact ⟨h31, h2, h32, h33⟩
-  · have hf : G.field κ z = 0 := by
-      funext k
-      have := congrFun hz0 k
-      simp only [glvField_apply, Pi.one_apply, one_mul, Pi.zero_apply] at this
-      exact (mul_eq_zero.1 this).resolve_left (hz k).ne'
-    exact field_ne_zero hδ hwr hκ hz hf
+  · rw [G.glvField_eq_zero_iff (d := 1) (fun _ => one_pos) hz] at hz0
+    exact field_ne_zero hδ hwr hκ hz hz0
 
 end Domains.Biology.Dynamics.ComplexBalancedGLV

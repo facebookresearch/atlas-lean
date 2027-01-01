@@ -8,9 +8,17 @@ Let $U\subseteq\mathbb C^n$ be a complete Reinhardt domain. If $U$ admits a cont
 - [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md)
 - [Logarithmic convexity of a complete Reinhardt domain](logarithmic-image.md)
 
+## Proof depends on
+
+- [Torus symmetrization of continuous plurisubharmonic exhaustions](torus-symmetrization-of-continuous-plurisubharmonic-exhaustions.md): a rotation-invariant continuous plurisubharmonic exhaustion.
+- [Convexity in logarithmic radii for invariant plurisubharmonic functions](convexity-in-logarithmic-radii.md): the convexity inequality on segments contained in the logarithmic image.
+- [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): boundedness above on a compact segment.
+- [Generalized tube lemma](../../../../../Topology/compactness/generalized-tube-lemma.md): product neighbourhoods of compact fibres.
+- [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): intermediate values of continuous functions on a real interval.
+
 ## Expansion
 
-Supply the proof of the logarithmic convexity implication posed as an exercise in Exercise 2.6.18, p. 102.
+- Convexity of a coordinatewise downward closed open set $D\subseteq\mathbb R^n$ admitting a continuous $f:D\to\mathbb R$ that is convex on each segment in $D$ and has every sublevel $\{x\in D:f(x)\le c\}$ closed in $\mathbb R^n$.
 
 ## Sources
 

@@ -87,11 +87,7 @@ lemma zbd_sideHasInfinite_measurableSet {d : ℕ} (S : Set (Site d)) :
     ext omega
     simp [zbd_sideHasInfinite]
   rw [heq]
-  apply MeasurableSet.iUnion
-  intro x
-  apply MeasurableSet.iUnion
-  intro hx
-  exact measurableSet_clusterInfinite x
+  exact MeasurableSet.biUnion (Set.to_countable S) fun x _ => measurableSet_clusterInfinite x
 
 lemma zbd_sideHasInfinite_isIncreasing {d : ℕ} (S : Set (Site d)) :
     IsIncreasing (zbd_sideHasInfinite S) := by
@@ -108,25 +104,16 @@ lemma zbd_boxHitsInfinite_measurableSet (n : ℕ) :
   zbd_sideHasInfinite_measurableSet (box 2 n)
 
 lemma zbd_boxHitsInfinite_mono : Monotone zbd_boxHitsInfinite := by
-  intro n m hnm ω
-  rintro ⟨x, hx, hinf⟩
-  refine ⟨x, ?_, hinf⟩
-  rw [mem_box] at hx ⊢
-  intro i
-  exact le_trans (hx i) hnm
+  rintro n m hnm ω ⟨x, hx, hinf⟩
+  exact ⟨x, box_mono 2 hnm hx, hinf⟩
 
 lemma zbd_iUnion_boxHitsInfinite :
     (⋃ n, zbd_boxHitsInfinite n) =
       {ω : ConfigSpace (Sym2 (Site 2)) | ∃ x : Site 2, (cluster 2 ω x).Infinite} := by
   ext ω
   simp only [Set.mem_iUnion, zbd_boxHitsInfinite, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨n, x, _hx, hinf⟩
-    exact ⟨x, hinf⟩
-  · rintro ⟨x, hinf⟩
-    have hxall : x ∈ ⋃ n, box 2 n := by rw [iUnion_box]; trivial
-    obtain ⟨n, hx⟩ := Set.mem_iUnion.mp hxall
-    exact ⟨n, x, hx, hinf⟩
+  rw [exists_comm]
+  simp only [exists_and_right, ← Set.mem_iUnion, iUnion_box, Set.mem_univ, true_and]
 
 lemma zbd_existsInfinite_halfMeasure_one
     (hpos : 0 < halfMeasure.real (Universality.percolationEvent 2)) :
@@ -166,6 +153,13 @@ lemma zbd_existsInfinite_halfMeasure_one
       exact ⟨hC.2.choose, hC.2.choose_spec ▸ hC.1⟩
     exact le_antisymm prob_le_one (hone ▸ measure_mono hsub)
 
+lemma zbd_boxHitsInfinite_tendsto_one
+    (hpos : 0 < halfMeasure.real (Universality.percolationEvent 2)) :
+    Tendsto (fun n => halfMeasure.real (zbd_boxHitsInfinite n)) atTop (nhds 1) := by
+  have hmeasure := tendsto_measure_iUnion_atTop (μ := halfMeasure) zbd_boxHitsInfinite_mono
+  rw [zbd_iUnion_boxHitsInfinite, zbd_existsInfinite_halfMeasure_one hpos] at hmeasure
+  exact (ENNReal.tendsto_toReal (by norm_num : (1 : ℝ≥0∞) ≠ ∞)).comp hmeasure
+
 lemma zbd_boxHit_rotated_union_tendsto
     (hpos : 0 < halfMeasure.real (Universality.percolationEvent 2)) :
     Tendsto (fun n =>
@@ -173,17 +167,9 @@ lemma zbd_boxHit_rotated_union_tendsto
         ∪ zrs_sideFamily (zbd_boxHitsInfinite n) 1
         ∪ zrs_sideFamily (zbd_boxHitsInfinite n) 2
         ∪ zrs_sideFamily (zbd_boxHitsInfinite n) 3)) atTop (nhds 1) := by
-  have hmeasure := tendsto_measure_iUnion_atTop (μ := halfMeasure) zbd_boxHitsInfinite_mono
-  rw [zbd_iUnion_boxHitsInfinite, zbd_existsInfinite_halfMeasure_one hpos] at hmeasure
-  have hreal : Tendsto (fun n => halfMeasure.real (zbd_boxHitsInfinite n)) atTop (nhds 1) := by
-    exact (ENNReal.tendsto_toReal (by norm_num : (1 : ℝ≥0∞) ≠ ∞)).comp hmeasure
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le hreal tendsto_const_nhds
-  · intro n
-    apply measureReal_mono (h₂ := measure_ne_top _ _)
-    intro ω hω
-    exact Or.inl (Or.inl (Or.inl hω))
-  · intro n
-    exact measureReal_le_one
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (zbd_boxHitsInfinite_tendsto_one hpos)
+    tendsto_const_nhds (fun n => ?_) fun _ => measureReal_le_one
+  exact measureReal_mono fun _ hω => Or.inl (Or.inl (Or.inl hω))
 
 lemma zbd_connectedWithin_box_of_connected {d : ℕ}
     (omega : ConfigSpace (Sym2 (Site d))) {x y : Site d}
@@ -220,30 +206,9 @@ lemma zbd_iUnion_connectedWithinBox {d : ℕ} (x y : Site d) :
 
 lemma zbd_connectedWithinBox_measurableSet {d : ℕ} (x y : Site d) (n : ℕ) :
     MeasurableSet (zbd_connectedWithinBox x y n) := by
-  classical
-  by_cases hx : x ∈ box d n
-  · by_cases hy : y ∈ box d n
-    · have heq : zbd_connectedWithinBox x y n =
-          {omega | ConnectedWithin d omega (box d n) ⟨x, hx⟩ ⟨y, hy⟩} := by
-        ext omega
-        simp only [zbd_connectedWithinBox, Set.mem_ofPred_eq]
-        constructor
-        · rintro ⟨hx', hy', h⟩
-          simpa using h
-        · intro h
-          exact ⟨hx, hy, h⟩
-      rw [heq]
-      exact StatMech.RSW.Box.measurableSet_connectedWithin (box d n) ⟨x, hx⟩ ⟨y, hy⟩
-    · have : zbd_connectedWithinBox x y n = ∅ := by
-        ext omega
-        simp [zbd_connectedWithinBox, hy]
-      rw [this]
-      exact MeasurableSet.empty
-  · have : zbd_connectedWithinBox x y n = ∅ := by
-      ext omega
-      simp [zbd_connectedWithinBox, hx]
-    rw [this]
-    exact MeasurableSet.empty
+  simp only [zbd_connectedWithinBox, Set.ofPred_exists]
+  exact MeasurableSet.iUnion fun hx => MeasurableSet.iUnion fun hy =>
+    StatMech.RSW.Box.measurableSet_connectedWithin (box d n) ⟨x, hx⟩ ⟨y, hy⟩
 
 /-! ## C. Two-scale merge -/
 
@@ -265,32 +230,17 @@ def zbd_twoScaleError {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
 
 lemma zbd_twoScaleMerge_measurableSet {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
     MeasurableSet (zbd_twoScaleMerge L R n) := by
-  have heq : zbd_twoScaleMerge L R n = ⋃ x : Site d, ⋃ (_hx : x ∈ L),
-      ⋃ y : Site d, ⋃ (_hy : y ∈ R),
-        ({omega | (cluster d omega x).Infinite} ∩
-          {omega | (cluster d omega y).Infinite}) ∩ zbd_connectedWithinBox x y n := by
+  have heq : zbd_twoScaleMerge L R n = ⋃ x ∈ L, ⋃ y ∈ R,
+      {omega | (cluster d omega x).Infinite} ∩
+        ({omega | (cluster d omega y).Infinite} ∩ zbd_connectedWithinBox x y n) := by
     ext omega
-    constructor
-    · rintro ⟨x, hxL, y, hyR, hxinf, hyinf, hconn⟩
-      exact Set.mem_iUnion.mpr ⟨x, Set.mem_iUnion.mpr ⟨hxL,
-        Set.mem_iUnion.mpr ⟨y, Set.mem_iUnion.mpr ⟨hyR, ⟨⟨hxinf, hyinf⟩, hconn⟩⟩⟩⟩⟩
-    · intro h
-      obtain ⟨x, hx⟩ := Set.mem_iUnion.mp h
-      obtain ⟨hxL, hx⟩ := Set.mem_iUnion.mp hx
-      obtain ⟨y, hy⟩ := Set.mem_iUnion.mp hx
-      obtain ⟨hyR, hrest⟩ := Set.mem_iUnion.mp hy
-      exact ⟨x, hxL, y, hyR, hrest.1.1, hrest.1.2, hrest.2⟩
+    simp only [Set.mem_iUnion, exists_prop]
+    rfl
   rw [heq]
-  apply MeasurableSet.iUnion
-  intro x
-  apply MeasurableSet.iUnion
-  intro hx
-  apply MeasurableSet.iUnion
-  intro y
-  apply MeasurableSet.iUnion
-  intro hy
-  exact ((measurableSet_clusterInfinite x).inter
-    (measurableSet_clusterInfinite y)).inter (zbd_connectedWithinBox_measurableSet x y n)
+  refine MeasurableSet.biUnion (Set.to_countable L) fun x _ =>
+    MeasurableSet.biUnion (Set.to_countable R) fun y _ => ?_
+  exact (measurableSet_clusterInfinite x).inter
+    ((measurableSet_clusterInfinite y).inter (zbd_connectedWithinBox_measurableSet x y n))
 
 lemma zbd_twoScaleError_measurableSet {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
     MeasurableSet (zbd_twoScaleError L R n) :=
@@ -300,14 +250,9 @@ lemma zbd_twoScaleError_measurableSet {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
 
 lemma zbd_connectedWithinBox_mono {d : ℕ} (x y : Site d) :
     Monotone (zbd_connectedWithinBox x y) := by
-  intro n m hnm omega
-  rintro ⟨hx, hy, hxy⟩
-  have hbox : box d n ⊆ box d m := by
-    intro z hz
-    rw [mem_box] at hz ⊢
-    exact fun i => le_trans (hz i) hnm
-  exact ⟨hbox hx, hbox hy,
-    StatMech.Lattice.connectedWithin_mono_set omega hbox hxy⟩
+  rintro n m hnm omega ⟨hx, hy, hxy⟩
+  have hbox := box_mono d hnm
+  exact ⟨hbox hx, hbox hy, connectedWithin_mono_set omega hbox hxy⟩
 
 lemma zbd_twoScaleMerge_mono {d : ℕ} (L R : Set (Site d)) :
     Monotone (zbd_twoScaleMerge L R) := by
@@ -337,13 +282,8 @@ lemma zbd_iInter_twoScaleError_subset_atLeastTwo {d : ℕ} (L R : Set (Site d)) 
     intro heq
     have : y ∈ cluster d omega x := heq ▸ self_mem_cluster omega y
     exact hnconn this
-  have hnt : (infiniteClusters d omega).Nontrivial := ⟨_, hcx, _, hcy, hcne⟩
-  have hone : (1 : ℕ∞) < (infiniteClusters d omega).encard :=
-    Set.one_lt_encard_iff_nontrivial.mpr hnt
-  change 2 ≤ numInfiniteClusters d omega
-  rw [numInfiniteClusters, ← one_add_one_eq_two,
-    ENat.add_one_le_iff ENat.one_ne_top]
-  exact hone
+  exact (ENat.add_one_le_iff ENat.one_ne_top).2
+    (Set.one_lt_encard_iff_nontrivial.mpr ⟨_, hcx, _, hcy, hcne⟩)
 
 lemma zbd_twoScaleError_tendsto_zero (L R : Set (Site 2)) :
     Tendsto (fun n => halfMeasure.real (zbd_twoScaleError L R n)) atTop (nhds 0) := by
@@ -368,65 +308,36 @@ lemma zbd_exists_diagonal_outerRadius
       halfMeasure.real (zbd_twoScaleError (L n) (R n) m) <
         1 / ((n : ℝ) + 1) := by
     intro n
-    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-    have hsmall : ∀ᶠ m : ℕ in atTop,
-        halfMeasure.real (zbd_twoScaleError (L n) (R n) m) <
-          1 / ((n : ℝ) + 1) :=
-      (zbd_twoScaleError_tendsto_zero (L n) (R n)).eventually_lt_const hpos
-    have hlarge : ∀ᶠ m : ℕ in atTop, n + 1 ≤ m := eventually_ge_atTop (n + 1)
-    obtain ⟨m, hm, hmn⟩ := (hsmall.and hlarge).exists
-    exact ⟨m, hmn, hm⟩
+    have hlim := zbd_twoScaleError_tendsto_zero (L n) (R n)
+    exact ((eventually_ge_atTop (n + 1)).and (hlim.eventually_lt_const (by positivity))).exists
   choose M hMge hMsmall using hex
   refine ⟨M, hMge, ?_⟩
-  have hupper : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (nhds 0) :=
+  exact squeeze_zero (fun _ => measureReal_nonneg) (fun n => (hMsmall n).le)
     tendsto_one_div_add_atTop_nhds_zero_nat
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
-    (fun n => measureReal_nonneg) (fun n => (hMsmall n).le)
 
 lemma zbd_twoScale_merge_cover {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
     zbd_sideHasInfinite L ∩ zbd_sideHasInfinite R ⊆
       zbd_twoScaleMerge L R n ∪ zbd_twoScaleError L R n := by
-  intro omega hcap
-  by_cases hmerge : omega ∈ zbd_twoScaleMerge L R n
-  · exact Or.inl hmerge
-  · exact Or.inr ⟨hcap, hmerge⟩
+  exact Set.subset_union_right.trans (Set.union_sdiff_self (s := zbd_twoScaleMerge L R n)).ge
 
 lemma zbd_walk_first_hit_fn {omega : ConfigSpace (Sym2 (Site 2))} {x y : Site 2}
     (p : (openSubgraph 2 omega).Walk x y) (f : Site 2 → ℤ) (t : ℤ)
     (hstep : ∀ {u v}, (hypercubicLattice 2).Adj u v → (f u - f v).natAbs ≤ 1)
     (hx : f x < t) (hy : t ≤ f y) :
     ∃ j ≤ p.length, f (p.getVert j) = t ∧ ∀ m < j, f (p.getVert m) < t := by
-  have hlen : t ≤ f (p.getVert p.length) := by rw [p.getVert_length]; exact hy
-  classical
-  let P : ℕ → Prop := fun m => t ≤ f (p.getVert m)
-  have hPex : ∃ m, P m := ⟨p.length, hlen⟩
-  let j := Nat.find hPex
-  have hjP : t ≤ f (p.getVert j) := Nat.find_spec hPex
+  have hlen : t ≤ f (p.getVert p.length) := by simpa using hy
+  have hex : ∃ m, t ≤ f (p.getVert m) := ⟨p.length, hlen⟩
+  let j := Nat.find hex
+  have hj : t ≤ f (p.getVert j) := Nat.find_spec hex
   have hjle : j ≤ p.length := Nat.find_le hlen
-  have hbelow : ∀ m < j, f (p.getVert m) < t := by
-    intro m hm
-    have hnot := Nat.find_min hPex hm
-    simpa [P, not_le] using hnot
-  have hj0 : j ≠ 0 := by
-    intro h0
-    rw [h0, p.getVert_zero] at hjP
-    exact (not_le_of_gt hx) hjP
+  have hbelow : ∀ m < j, f (p.getVert m) < t := fun _ hm => not_le.mp (Nat.find_min hex hm)
+  refine ⟨j, hjle, le_antisymm ?_ hj, hbelow⟩
+  have hj0 : j ≠ 0 := fun h0 => hx.not_ge (by simpa [h0] using hj)
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  have hkj : k < j := by omega
-  have hkt : f (p.getVert k) < t := hbelow k hkj
-  have hklt : k < p.length := by omega
-  have hadj := p.adj_getVert_succ hklt
-  rw [hk] at hjP
-  have hdiff := hstep hadj.1
-  have hle : f (p.getVert (k + 1)) ≤ t := by
-    have habs : |f (p.getVert k) - f (p.getVert (k + 1))| ≤ 1 := by
-      rw [Int.abs_eq_natAbs]
-      exact_mod_cast hdiff
-    rw [abs_le] at habs
-    omega
-  refine ⟨k + 1, by omega, le_antisymm hle hjP, ?_⟩
-  intro m hm
-  exact hbelow m (by omega)
+  have hkt := hbelow k (by omega)
+  have hdiff := hstep (p.adj_getVert_succ (i := k) (by omega)).1
+  rw [hk, Nat.succ_eq_add_one]
+  omega
 
 lemma zbd_connectedWithin_restrict_fn {omega : ConfigSpace (Sym2 (Site 2))}
     {S T : Set (Site 2)} {x y : Site 2} (hxS : x ∈ S) (hyS : y ∈ S)
@@ -438,45 +349,24 @@ lemma zbd_connectedWithin_restrict_fn {omega : ConfigSpace (Sym2 (Site 2))}
     ∃ (u : Site 2) (_ : u ∈ S), f u = t ∧
       ∃ (huT : u ∈ T) (hxT : x ∈ T),
         ConnectedWithin 2 omega T ⟨x, hxT⟩ ⟨u, huT⟩ := by
-  classical
   obtain ⟨w⟩ := h
   let p : (openSubgraph 2 omega).Walk x y :=
     w.map (SimpleGraph.Embedding.induce S).toHom
-  have hpsupp : ∀ z ∈ p.support, z ∈ S := by
+  have hmem (m : ℕ) : p.getVert m ∈ S := by
+    unfold p
+    erw [SimpleGraph.Walk.getVert_map]
+    exact (w.getVert m).property
+  obtain ⟨j, _, hhit, hbelow⟩ := zbd_walk_first_hit_fn p f t hstep hx hy
+  have hprefix : ∀ z ∈ (p.take j).support, z ∈ T := by
     intro z hz
-    have hz' : z ∈ (w.map (SimpleGraph.Embedding.induce S).toHom).support := hz
-    erw [SimpleGraph.Walk.support_map] at hz'
-    simp only [List.mem_map] at hz'
-    obtain ⟨a, _ha, rfl⟩ := hz'
-    exact a.2
-  obtain ⟨j, hjle, hju, hjbelow⟩ :=
-    zbd_walk_first_hit_fn p f t hstep hx hy
-  let u : Site 2 := p.getVert j
-  have huS : u ∈ S := hpsupp u (p.getVert_mem_support j)
-  let q : (openSubgraph 2 omega).Walk x u := p.take j
-  have hcoord : ∀ n ≤ j, f (p.getVert n) ≤ t := by
-    intro n hn
-    rcases lt_or_eq_of_le hn with hnj | rfl
-    · exact le_of_lt (hjbelow n hnj)
-    · exact le_of_eq hju
-  have hqsupp : ∀ z ∈ q.support, z ∈ T := by
-    intro z hz
-    rw [SimpleGraph.Walk.support_take] at hz
-    have hzp : z ∈ p.support := List.mem_of_mem_take hz
-    have hzS : z ∈ S := hpsupp z hzp
-    obtain ⟨m, hmlt, hmz⟩ := List.mem_iff_getElem.mp hz
-    rw [List.length_take] at hmlt
-    have hmle : m ≤ j := by omega
-    have hzm : z = p.getVert m := by
-      have hmp : m ≤ p.length := le_trans hmle hjle
-      rw [List.getElem_take] at hmz
-      rw [← hmz, ← SimpleGraph.Walk.getVert_eq_support_getElem p hmp]
-    apply hslab z hzS
-    rw [hzm]
-    exact hcoord m hmle
-  have hxT : x ∈ T := hqsupp x q.start_mem_support
-  have huT : u ∈ T := hqsupp u q.end_mem_support
-  exact ⟨u, huS, hju, huT, hxT, ⟨q.induce T hqsupp⟩⟩
+    obtain ⟨m, rfl, _⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.mp hz
+    rw [SimpleGraph.Walk.take_getVert]
+    apply hslab _ (hmem _)
+    rcases (min_le_left j m).lt_or_eq with hlt | heq
+    · exact (hbelow _ hlt).le
+    · rw [heq, hhit]
+  exact ⟨p.getVert j, hmem j, hhit, hslab _ (hmem j) hhit.le, hslab _ hxS hx.le,
+    ⟨(p.take j).induce T hprefix⟩⟩
 
 /-! ## D. Centered sides and rotations -/
 
@@ -523,23 +413,10 @@ lemma zbd_rot_clusterInfinite_iff
     (cluster 2 (kdi_rotConfig omega) x).Infinite ↔
       (cluster 2 omega (rot90Inv x)).Infinite := by
   let e : Site 2 ≃ Site 2 := rot90Equiv.symm
-  have himage : e '' cluster 2 (kdi_rotConfig omega) x = cluster 2 omega (e x) := by
-    ext z
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (zbd_rot_connected_iff omega x y).mp hy
-    · intro hz
-      refine ⟨rot90Equiv z, ?_, ?_⟩
-      · apply (zbd_rot_connected_iff omega x (rot90Equiv z)).mpr
-        have hez : e (rot90Equiv z) = z := Equiv.symm_apply_apply rot90Equiv z
-        change Connected 2 omega (e x) (e (rot90Equiv z))
-        rw [hez]
-        exact hz
-      · exact Equiv.symm_apply_apply rot90Equiv z
-  change (cluster 2 (kdi_rotConfig omega) x).Infinite ↔
-    (cluster 2 omega (e x)).Infinite
-  rw [← himage]
-  exact (Set.infinite_image_iff e.injective.injOn).symm
+  have hpre : cluster 2 (kdi_rotConfig omega) x = e ⁻¹' cluster 2 omega (e x) :=
+    Set.ext fun y => zbd_rot_connected_iff omega x y
+  rw [hpre, ← Equiv.image_symm_eq_preimage]
+  exact Set.infinite_image_iff e.symm.injective.injOn
 
 lemma zbd_rotInv_sq (x : Site 2) : rot90Inv (rot90Inv x) = -x := by
   funext i
@@ -627,22 +504,11 @@ lemma zbd_boundaryInfinite_mem_sideUnion (n : ℕ)
       zbd_sideHasInfinite (zbd_centeredTopSide n) ∪
       zbd_sideHasInfinite (zbd_centeredBottomSide n) := by
   obtain ⟨i, hi⟩ := hbd
-  have hsign := Int.natAbs_eq (z i)
-  fin_cases i
-  · rcases hsign with hpos | hneg
-    · change (z 0).natAbs = n at hi
-      change z 0 = ((z 0).natAbs : ℤ) at hpos
-      exact Or.inl (Or.inl (Or.inr ⟨z, ⟨hzbox, by rw [hpos, hi]⟩, hzinf⟩))
-    · change (z 0).natAbs = n at hi
-      change z 0 = -((z 0).natAbs : ℤ) at hneg
-      exact Or.inl (Or.inl (Or.inl ⟨z, ⟨hzbox, by rw [hneg, hi]⟩, hzinf⟩))
-  · rcases hsign with hpos | hneg
-    · change (z 1).natAbs = n at hi
-      change z 1 = ((z 1).natAbs : ℤ) at hpos
-      exact Or.inl (Or.inr ⟨z, ⟨hzbox, by rw [hpos, hi]⟩, hzinf⟩)
-    · change (z 1).natAbs = n at hi
-      change z 1 = -((z 1).natAbs : ℤ) at hneg
-      exact Or.inr ⟨z, ⟨hzbox, by rw [hneg, hi]⟩, hzinf⟩
+  fin_cases i <;> rcases Int.natAbs_eq_iff.mp hi with h | h
+  · exact Or.inl (Or.inl (Or.inr ⟨z, ⟨hzbox, h⟩, hzinf⟩))
+  · exact Or.inl (Or.inl (Or.inl ⟨z, ⟨hzbox, h⟩, hzinf⟩))
+  · exact Or.inl (Or.inr ⟨z, ⟨hzbox, h⟩, hzinf⟩)
+  · exact Or.inr ⟨z, ⟨hzbox, h⟩, hzinf⟩
 
 lemma zbd_boxHitsInfinite_subset_centeredSideUnion (n : ℕ) :
     zbd_boxHitsInfinite n ⊆
@@ -650,60 +516,20 @@ lemma zbd_boxHitsInfinite_subset_centeredSideUnion (n : ℕ) :
       zbd_sideHasInfinite (zbd_centeredRightSide n) ∪
       zbd_sideHasInfinite (zbd_centeredTopSide n) ∪
       zbd_sideHasInfinite (zbd_centeredBottomSide n) := by
-  intro omega
-  rintro ⟨x, hxbox, hxinf⟩
-  by_cases hxBoundary : ∃ i : Fin 2, (x i).natAbs = n
-  · exact zbd_boundaryInfinite_mem_sideUnion n hxbox hxinf hxBoundary
-  obtain ⟨y, hybox, hxy⟩ := (cluster_infinite_iff omega x).mp hxinf n
-  rcases hxy with ⟨w⟩
-  classical
-  let P : ℕ → Prop := fun m => w.getVert m ∉ box 2 n
-  have hPend : P w.length := by simpa [P] using hybox
-  let j := Nat.find ⟨w.length, hPend⟩
-  have hjP : w.getVert j ∉ box 2 n := Nat.find_spec ⟨w.length, hPend⟩
-  have hjle : j ≤ w.length := Nat.find_le hPend
-  have hj0 : j ≠ 0 := by
-    intro hj
-    rw [hj, w.getVert_zero] at hjP
-    exact hjP hxbox
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  have hklt : k < w.length := by omega
-  have hknotP : ¬ P k := Nat.find_min ⟨w.length, hPend⟩ (by omega)
-  have hkbox : w.getVert k ∈ box 2 n := by simpa [P] using hknotP
-  have hnextOutside : w.getVert (k + 1) ∉ box 2 n := by simpa [hk] using hjP
-  have hadj := w.adj_getVert_succ hklt
-  rw [mem_box] at hnextOutside
-  push Not at hnextOutside
-  obtain ⟨i, hiOutside⟩ := hnextOutside
-  have hpredLe : ((w.getVert k) i).natAbs ≤ n := by
-    rw [mem_box] at hkbox
-    exact hkbox i
-  have hdiff : (((w.getVert (k + 1)) i) - ((w.getVert k) i)).natAbs ≤ 1 := by
-    have h := bxa_adj_coord_diff_le hadj.1 i
-    rw [show (w.getVert (k + 1)) i - (w.getVert k) i =
-      -((w.getVert k) i - (w.getVert (k + 1)) i) by ring, Int.natAbs_neg]
-    exact h
-  have htri : ((w.getVert (k + 1)) i).natAbs ≤
-      (((w.getVert (k + 1)) i) - ((w.getVert k) i)).natAbs +
-        ((w.getVert k) i).natAbs := by
-    have h := Int.natAbs_add_le
-      (((w.getVert (k + 1)) i) - ((w.getVert k) i)) ((w.getVert k) i)
-    rw [show ((w.getVert (k + 1)) i - (w.getVert k) i) + (w.getVert k) i =
-      (w.getVert (k + 1)) i by ring] at h
-    exact h
-  have hpredEq : ((w.getVert k) i).natAbs = n := by omega
-  have hxz : Connected 2 omega x (w.getVert k) := ⟨w.take k⟩
-  have hzinf : (cluster 2 omega (w.getVert k)).Infinite := by
-    rw [← cluster_eq_of_connected hxz]
-    exact hxinf
-  exact zbd_boundaryInfinite_mem_sideUnion n hkbox hzinf ⟨i, hpredEq⟩
-
-lemma zbd_boxHitsInfinite_tendsto_one
-    (hpos : 0 < halfMeasure.real (Universality.percolationEvent 2)) :
-    Tendsto (fun n => halfMeasure.real (zbd_boxHitsInfinite n)) atTop (nhds 1) := by
-  have hmeasure := tendsto_measure_iUnion_atTop (μ := halfMeasure) zbd_boxHitsInfinite_mono
-  rw [zbd_iUnion_boxHitsInfinite, zbd_existsInfinite_halfMeasure_one hpos] at hmeasure
-  exact (ENNReal.tendsto_toReal (by norm_num : (1 : ℝ≥0∞) ≠ ∞)).comp hmeasure
+  rintro omega ⟨x, hxbox, hxinf⟩
+  obtain ⟨y, hybox, ⟨w⟩⟩ := (cluster_infinite_iff omega x).mp hxinf n
+  obtain ⟨e, he, hin, hout⟩ := w.exists_boundary_dart (box 2 n) hxbox hybox
+  have hconn : Connected 2 omega x e.fst :=
+    SimpleGraph.Walk.reachable_of_mem_support w.start_mem_support
+      (w.dart_fst_mem_support_of_mem_darts he)
+  rw [cluster_eq_of_connected hconn] at hxinf
+  apply zbd_boundaryInfinite_mem_sideUnion n hin hxinf
+  rw [mem_box] at hout
+  push Not at hout
+  obtain ⟨i, hi⟩ := hout
+  have hle := mem_box.mp hin i
+  have hdiff := bxa_adj_coord_diff_le e.adj.1 i
+  exact ⟨i, by omega⟩
 
 lemma zbd_centeredSide_union_tendsto
     (hpos : 0 < halfMeasure.real (Universality.percolationEvent 2)) :

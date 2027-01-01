@@ -95,14 +95,14 @@ private lemma gridMax_mono (M : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) 
   exact Finset.le_sup' (fun j ↦ |M (gridPt t (n + 1) j) ω|)
     (Finset.mem_range.2 (by rw [pow_succ]; omega))
 
-/-- **Doob's `L²` maximal inequality in continuous time.** Let `M` be a martingale indexed by
-`ℝ≥0`, with continuous paths and `M t ∈ L²` for every `t`, on a probability space. Then for every
-`t ≥ 0`, `E[(sup_{0 ≤ s ≤ t} |M s|)²] ≤ 4 E[M_t²]` (Le Gall, *Brownian Motion, Martingales, and
-Stochastic Calculus*, Chapter 3, section "Continuous time martingales and supermartingales"; the
-discrete-time inequality is Proposition 12.4.3 of his ENS notes, with `p = 2`). -/
-theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
+/-- For a square-integrable martingale with almost surely right-continuous paths, the running
+supremum of the absolute value is almost everywhere measurable. The integral of the square of
+this supremum is at most four times the terminal second moment. -/
+theorem Martingale.aemeasurable_iSup_and_lintegral_sq_le_of_rightContinuous [IsProbabilityMeasure μ]
     {ℱ : Filtration ℝ≥0 m0} {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M ℱ μ)
-    (hcont : ∀ ω, Continuous fun t ↦ M t ω) (hL2 : ∀ t, MemLp (M t) 2 μ) (t : ℝ≥0) :
+    (hcont : ∀ᵐ ω ∂μ, ∀ s, ContinuousWithinAt (fun t ↦ M t ω) (Ici s) s) (hL2 :
+      ∀ t, MemLp (M t) 2 μ) (t : ℝ≥0) :
+    AEMeasurable (fun ω => ⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal |M s ω|) μ ∧
     ∫⁻ ω, (⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal |M s ω|) ^ 2 ∂μ ≤
       4 * ∫⁻ ω, ENNReal.ofReal (M t ω ^ 2) ∂μ := by
   have hMmeas : ∀ s, Measurable (M s) := fun s ↦ ((hM.1 s).mono (ℱ.le s)).measurable
@@ -139,9 +139,9 @@ theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
       ← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)]
     exact ENNReal.ofReal_le_ofReal hD
   -- the supremum over `[0, t]` is the increasing limit of the dyadic maxima
-  have hsup : ∀ ω, (⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal |M s ω|) =
+  have hsup : ∀ᵐ ω ∂μ, (⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal |M s ω|) =
       ⨆ n, ENNReal.ofReal (gridMax M t n ω) := by
-    intro ω
+    filter_upwards [hcont] with ω hr
     apply le_antisymm
     · refine iSup_le fun s ↦ ?_
       rcases eq_or_ne t 0 with ht | ht
@@ -150,43 +150,44 @@ theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
         have h0 : gridPt t 0 0 = 0 := by simp [gridPt]
         rw [hs0, ← h0]
         exact Finset.le_sup' (fun j ↦ |M (gridPt t 0 j) ω|) (Finset.mem_range.2 (by norm_num))
-      · -- dyadic times approaching `s` from below
-        set kn : ℕ → ℕ := fun n ↦ ⌊(s : ℝ≥0) * 2 ^ n / t⌋₊ with hkn
+      · -- dyadic times approaching `s` from above
+        set kn : ℕ → ℕ := fun n ↦ ⌈(s : ℝ≥0) * 2 ^ n / t⌉₊ with hkn
         have hkle : ∀ n, kn n ≤ 2 ^ n := fun n ↦ by
           rw [hkn]
-          refine Nat.floor_le_of_le ?_
+          refine Nat.ceil_le.mpr ?_
           rw [div_le_iff₀ (pos_iff_ne_zero.2 ht)]
           push_cast
           rw [mul_comm]
           exact mul_le_mul_of_nonneg_left s.2.2 (by positivity)
-        have hgrid : ∀ n, (gridPt t n (kn n) : ℝ) ≤ s ∧ (s : ℝ) - t / 2 ^ n < gridPt t n (kn n) :=
-          fun n ↦ by
-            have htpos : (0 : ℝ) < t := by exact_mod_cast pos_iff_ne_zero.2 ht
-            have hfl := Nat.floor_le (a := (s : ℝ≥0) * 2 ^ n / t) (by positivity)
-            have hlt := Nat.lt_floor_add_one ((s : ℝ≥0) * 2 ^ n / t)
-            have hfl' : ((kn n : ℝ≥0) : ℝ) ≤ (s : ℝ) * 2 ^ n / t := by rw [hkn]; exact_mod_cast hfl
-            have hlt' : (s : ℝ) * 2 ^ n / t < ((kn n : ℝ≥0) : ℝ) + 1 := by
-              rw [hkn]; exact_mod_cast hlt
-            simp only [gridPt, min_eq_left (hkle n)]
-            push_cast at hfl' hlt' ⊢
-            rw [le_div_iff₀ htpos] at hfl'
-            rw [div_lt_iff₀ htpos] at hlt'
-            constructor
-            · rw [div_le_iff₀ (by positivity)]; linarith
-            · rw [lt_div_iff₀ (by positivity), sub_mul, div_mul_cancel₀ _ (by positivity)]
-              linarith
-        have htend : Tendsto (fun n ↦ gridPt t n (kn n)) atTop (𝓝 (s : ℝ≥0)) := by
+        have hgrid (n : ℕ) : (s : ℝ) ≤ gridPt t n (kn n) ∧
+          (gridPt t n (kn n) : ℝ) ≤ s + t / 2 ^ n := by
+          have htpos : (0 : ℝ) < t := by exact_mod_cast pos_iff_ne_zero.2 ht
+          have hfl := Nat.le_ceil ((s : ℝ≥0) * 2 ^ n / t)
+          have hlt := Nat.ceil_lt_add_one (a := (s : ℝ≥0) * 2 ^ n / t) (by positivity)
+          have hfl' : (s : ℝ) * 2 ^ n / t ≤ (kn n : ℝ) := by rw [hkn]; exact_mod_cast hfl
+          have hlt' : (kn n : ℝ) < (s : ℝ) * 2 ^ n / t + 1 := by rw [hkn]; exact_mod_cast hlt
+          rw [div_le_iff₀ htpos] at hfl'
+          have hlt'' : (kn n : ℝ) * t < (s : ℝ) * 2 ^ n + t := by
+            have H := mul_lt_mul_of_pos_right hlt' htpos
+            rwa [add_mul, div_mul_cancel₀ _ htpos.ne', one_mul] at H
+          simp only [gridPt, min_eq_left (hkle n)]
+          push_cast
+          constructor
+          · rw [le_div_iff₀ (by positivity)]; linarith
+          · rw [div_le_iff₀ (by positivity), add_mul, div_mul_cancel₀ _ (by positivity)]; linarith
+        have htend : Tendsto (fun n ↦ gridPt t n (kn n)) atTop (𝓝[≥] (s : ℝ≥0)) := by
+          refine tendsto_nhdsWithin_iff.mpr ⟨?_, .of_forall fun n => (hgrid n).1⟩
           rw [← NNReal.tendsto_coe]
-          have hlim : Tendsto (fun n : ℕ ↦ (s : ℝ) - t / 2 ^ n) atTop (𝓝 s) := by
+          have hlim : Tendsto (fun n : ℕ ↦ (s : ℝ) + t / 2 ^ n) atTop (𝓝 s) := by
             have h := ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
-              (by norm_num)).const_mul (t : ℝ)).const_sub (s : ℝ)
+              (by norm_num)).const_mul (t : ℝ)).const_add (s : ℝ)
             simpa [div_eq_mul_inv, inv_pow] using h
-          exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlim tendsto_const_nhds
-            (fun n ↦ (hgrid n).2.le) fun n ↦ (hgrid n).1
+          exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
+            (fun n ↦ (hgrid n).1) fun n ↦ (hgrid n).2
         have hval : Tendsto (fun n ↦ ENNReal.ofReal |M (gridPt t n (kn n)) ω|) atTop
             (𝓝 (ENNReal.ofReal |M s ω|)) :=
           (ENNReal.continuous_ofReal.tendsto _).comp
-            ((continuous_abs.tendsto _).comp ((hcont ω).tendsto _ |>.comp htend))
+            ((continuous_abs.tendsto _).comp ((hr s).tendsto.comp htend))
         refine le_of_tendsto' hval fun n ↦ le_iSup_of_le n (ENNReal.ofReal_le_ofReal ?_)
         exact Finset.le_sup' (fun j ↦ |M (gridPt t n j) ω|)
           (Finset.mem_range.2 (Nat.lt_succ_of_le (hkle n)))
@@ -197,7 +198,11 @@ theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
       exact le_iSup (fun s : Set.Icc (0 : ℝ≥0) t ↦ ENNReal.ofReal |M s ω|)
         ⟨gridPt t n k, zero_le, gridPt_le t n k⟩
   -- monotone convergence
-  simp_rw [hsup, ENNReal.iSup_pow]
+  refine ⟨((Measurable.iSup (fun n => ENNReal.measurable_ofReal.comp
+    (hmeasMax n))).aemeasurable.congr (hsup.mono fun _ h => h.symm)), ?_⟩
+  trans ∫⁻ ω, (⨆ n, ENNReal.ofReal (gridMax M t n ω))^2 ∂μ
+  · exact (lintegral_congr_ae (hsup.mono fun ω h => congrArg (fun v : ℝ≥0∞ => v^2) h)).le
+  simp_rw [ENNReal.iSup_pow]
   rw [lintegral_iSup (f := fun n ω ↦ ENNReal.ofReal (gridMax M t n ω) ^ 2)
     (fun n ↦ ((ENNReal.measurable_ofReal.comp (hmeasMax n)).pow_const 2))
     (fun a b hab ω ↦ pow_le_pow_left₀ zero_le
@@ -210,5 +215,18 @@ theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
           (Finset.le_sup' (fun j ↦ |M (gridPt t n j) ω|) (Finset.mem_range.2 (Nat.succ_pos _)))
         rw [ENNReal.ofReal_pow h0]
     _ ≤ _ := hbound n
+
+/-- **Doob's `L²` maximal inequality in continuous time.** Let `M` be a martingale indexed by
+`ℝ≥0`, with continuous paths and `M t ∈ L²` for every `t`, on a probability space. Then for every
+`t ≥ 0`, `E[(sup_{0 ≤ s ≤ t} |M s|)²] ≤ 4 E[M_t²]` (Le Gall, *Brownian Motion, Martingales, and
+Stochastic Calculus*, Chapter 3, section "Continuous time martingales and supermartingales"; the
+discrete-time inequality is Proposition 12.4.3 of his ENS notes, with `p = 2`). -/
+theorem Martingale.lintegral_iSup_sq_le_of_continuous [IsProbabilityMeasure μ]
+    {ℱ : Filtration ℝ≥0 m0} {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M ℱ μ)
+    (hcont : ∀ ω, Continuous fun t ↦ M t ω) (hL2 : ∀ t, MemLp (M t) 2 μ) (t : ℝ≥0) :
+    ∫⁻ ω, (⨆ s : Set.Icc (0 : ℝ≥0) t, ENNReal.ofReal |M s ω|) ^ 2 ∂μ ≤
+      4 * ∫⁻ ω, ENNReal.ofReal (M t ω ^ 2) ∂μ :=
+  (hM.aemeasurable_iSup_and_lintegral_sq_le_of_rightContinuous
+    (.of_forall fun ω _ => (hcont ω).continuousWithinAt) hL2 t).2
 
 end MeasureTheory

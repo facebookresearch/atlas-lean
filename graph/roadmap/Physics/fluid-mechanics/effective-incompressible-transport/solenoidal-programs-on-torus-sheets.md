@@ -22,3 +22,4 @@ Construct the finite sheet shears and quantify their separated supports before c
 
 - OpenAI, [Comparator statement and definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SolenoidalSheetPrograms.lean#L17-L191) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/376.md).
 - OpenAI, [Geometric Programs for Solenoidal Forcing](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Geometric-Programs-for-Solenoidal-Forcing-September-27-2026/manuscript.pdf) (September 27, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

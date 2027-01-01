@@ -20,6 +20,8 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 - [Normal quotient bound](normal-quotient-bound.md)
 - [Lucchini's cyclic-core bound](cyclic-core-index-bound.md)
 - [Submultiplicativity](direct-product-bound.md)
+- [Number of even permutations of a given cycle type](../../permutation-groups/symmetric-groups/conjugacy-and-class-splitting/even-permutations-of-a-given-cycle-type.md)
+- [The order of a permutation of a finite set is the least common multiple of its cycle lengths](../../permutation-groups/symmetric-groups/cycles-and-transpositions/order-of-a-permutation-is-the-lcm-of-its-cycle-lengths.md)
 
 ## Expansion
 

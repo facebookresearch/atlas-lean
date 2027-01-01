@@ -14,6 +14,8 @@ Imagine drawing a straight stripe across neighboring orbits. The two ends move a
 - [Zonal pressure balance and vorticity](zonal-pressure-balance.md)
 - [Swing and peak amplitude of a shearing wave](swing-of-a-shearing-wave.md)
 - [Force balance inside an elliptical vortex](elliptical-vortex.md)
+- [Dust and gas with linear drag in the Keplerian sheet](dust-and-gas-with-linear-drag.md)
+- [The linear balance of uniform drifts of dust and gas](uniform-drifts-of-dust-and-gas.md)
 - [Opposite radial drifts of dust and gas](drift-of-dust-and-gas.md)
 - [Inertial dust modes in an elliptical vortex](inertial-dust-modes.md)
 - [A steady dust profile on elliptical streamlines](steady-dust-in-a-vortex.md)

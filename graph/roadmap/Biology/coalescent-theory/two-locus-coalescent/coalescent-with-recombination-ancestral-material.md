@@ -9,17 +9,27 @@ The conventions are fixed explicitly. Under the reduced convention, material at 
 
 For two loci and a sample of two this is [the two-locus coalescent](two-locus-rate.md) on its six states.
 
+## Depends on
+
+- [Set partitions of a labeled sample](../partition-valued-kingman-coalescent/sample-partition.md)
+- [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Hitting time of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+- [States of the two-locus ancestral process](two-locus-state.md)
+- [Rate matrix of the two-locus coalescent](two-locus-rate.md)
+
 ## Proof depends on
 
 - [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)
 - [Transition function of a rate matrix is stochastic](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
+- [Partition obtained by merging two blocks](../partition-valued-kingman-coalescent/is-merge.md)
+- [Recognizing the one-block partition](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/eq-top-iff-card-parts-eq-one.md)
+- [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
 
 ## Expansion
 
-1. The generator is a rate matrix: its rows sum to $0$.
-2. Projection to $L = 2$ and $n = 2$ recovers [the rate matrix of the two-locus coalescent](two-locus-rate.md) exactly.
-3. For $\rho = 0$ the generator lumps to [the rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md).
-4. For $n = 2$ and $\rho = 0$, under the reduced convention the number of lineages jumps from $2$ to $0$ at the coalescence: there is no state with one lineage.
+1. The generator is a rate matrix: its off-diagonal entries are nonnegative and its rows sum to $0$. The reduced chain first hits the empty state at $\max_x T_{\mathrm{MRCA}}(x)$.
+2. For $L = 2$ and sample size $n = 2$, projection onto the six states gives exactly the two-locus rate matrix.
+3. For $\rho = 0$ the generator lumps to the rate matrix of Kingman's partition-valued coalescent. In this case, for $n = 2$ the reduced lineage count jumps from $2$ to $0$ at coalescence: there is no one-lineage state.
 
 ## Sources
 

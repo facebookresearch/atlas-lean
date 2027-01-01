@@ -8,7 +8,7 @@ Theorem 20 of the source (p. 14): whether an $\mathcal{EL}$ KB $\Sigma$-CQ entai
 
 ## Depends on
 
-- [EL concepts and TBoxes](el-concepts-and-tboxes.md)
+- [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)

@@ -97,7 +97,7 @@ example (t : ℝ≥0) : ∫ ω, modifiedProcess xHalf t ω ∂rawMeasure xHalf =
 /-! The natural filtration. -/
 
 example : StronglyAdapted (naturalFiltration xHalf) (modifiedProcess xHalf) :=
-  stronglyAdapted_naturalFiltration xHalf
+  Filtration.stronglyAdapted_natural _
 
 example : Measurable[naturalFiltration xHalf 5] (modifiedProcess xHalf 2) :=
   measurable_modifiedProcess_naturalFiltration xHalf (by norm_num)
@@ -126,7 +126,6 @@ example (t : ℝ≥0) : ∫ ω, modifiedProcess 1 t ω ∂rawMeasure 1 = 1 := by
 #print axioms map_modifiedState_pair_of_lt
 #print axioms integral_modifiedState
 #print axioms integral_modifiedProcess
-#print axioms stronglyAdapted_naturalFiltration
 #print axioms measurable_modifiedProcess_naturalFiltration
 #print axioms ae_forall_modifiedProcess_zero
 #print axioms ae_forall_modifiedProcess_one

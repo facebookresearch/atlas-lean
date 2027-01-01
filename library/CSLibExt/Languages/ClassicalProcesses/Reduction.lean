@@ -114,17 +114,7 @@ theorem Proc.rename_liftName (c : ℕ) (p : Proc Atom) :
           show c + 1 ≤ i + 1 by omega]
       · simp only [PiCalculus.liftName, hci, ↓reduceIte, Nat.zero_le,
           show ¬ c + 1 ≤ i + 1 by omega]
-  induction p generalizing c with
-  | link x y => rfl
-  | cut a p q ihp ihq => simp only [Proc.rename, Proc.liftAt, hl, ihp, ihq]
-  | output x p q ihp ihq => simp only [Proc.rename, Proc.liftAt, hl, ihp, ihq]
-  | input x p ih => simp only [Proc.rename, Proc.liftAt, hl, ih]
-  | selectLeft x p ih => simp only [Proc.rename, Proc.liftAt, ih]
-  | selectRight x p ih => simp only [Proc.rename, Proc.liftAt, ih]
-  | choice x p q ihp ihq => simp only [Proc.rename, Proc.liftAt, ihp, ihq]
-  | emptyOutput x => rfl
-  | emptyInput x p ih => simp only [Proc.rename, Proc.liftAt, ih]
-  | emptyChoice x => rfl
+  induction p generalizing c <;> simp only [Proc.rename, Proc.liftAt, *]
 
 /-- Renaming composes: renaming by `g` after `f` is renaming by `g ∘ f`. -/
 theorem Proc.rename_comp (f g : PiCalculus.Name → PiCalculus.Name)
@@ -138,17 +128,7 @@ theorem Proc.rename_comp (f g : PiCalculus.Name → PiCalculus.Name)
     · exact liftRename_liftName g (f (.const n))
     · rfl
     · exact liftRename_liftName g (f (.var i))
-  induction p generalizing f g with
-  | link x y => rfl
-  | cut a p q ihp ihq => simp only [Proc.rename, ihp, ihq, hc]
-  | output x p q ihp ihq => simp only [Proc.rename, ihp, ihq, hc, Function.comp_apply]
-  | input x p ih => simp only [Proc.rename, ih, hc, Function.comp_apply]
-  | selectLeft x p ih => simp only [Proc.rename, ih, Function.comp_apply]
-  | selectRight x p ih => simp only [Proc.rename, ih, Function.comp_apply]
-  | choice x p q ihp ihq => simp only [Proc.rename, ihp, ihq, Function.comp_apply]
-  | emptyOutput x => rfl
-  | emptyInput x p ih => simp only [Proc.rename, ih, Function.comp_apply]
-  | emptyChoice x => rfl
+  induction p generalizing f g <;> simp only [Proc.rename, Function.comp_apply, *]
 
 /-- Exchanging the two innermost variables after lifting at `0` is
 lifting at `1`. -/
@@ -709,8 +689,8 @@ private theorem union_insert_right {X Y : Context Atom} {k : PiCalculus.Name}
     · rw [Finmap.lookup_union_right hxX, Finmap.lookup_union_right hxX,
         Finmap.lookup_insert_of_ne _ hx]
 
-/-- Inversion of the cut rule at an arbitrary environment. -/
-private theorem HasType.cut_inv {C : Context Atom} {a : Logic.CLL.Proposition Atom}
+-- Inversion of the cut rule at an arbitrary environment.
+theorem HasType.cut_inv {C : Context Atom} {a : Logic.CLL.Proposition Atom}
     {p q : Proc Atom} (h : HasType C (.cut a p q)) :
     ∃ X Y : Context Atom, C = X ∪ Y ∧ HasType (X.lift.insert (.var 0) a) p ∧
       HasType (Y.lift.insert (.var 0) a.dual) q ∧ Finmap.Disjoint X Y := by
@@ -763,17 +743,7 @@ private theorem Proc.rename_id (p : Proc Atom) : p.rename id = p := by
   have hl : liftRename id = id := by
     funext x
     rcases x with n | _ | i <;> rfl
-  induction p with
-  | link x y => rfl
-  | cut a p q ihp ihq => simp only [Proc.rename, hl, ihp, ihq]
-  | output x p q ihp ihq => simp only [Proc.rename, hl, ihp, ihq, id]
-  | input x p ih => simp only [Proc.rename, hl, ih, id]
-  | selectLeft x p ih => simp only [Proc.rename, ih, id]
-  | selectRight x p ih => simp only [Proc.rename, ih, id]
-  | choice x p q ihp ihq => simp only [Proc.rename, ihp, ihq, id]
-  | emptyOutput x => rfl
-  | emptyInput x p ih => simp only [Proc.rename, ih, id]
-  | emptyChoice x => rfl
+  induction p <;> simp only [Proc.rename, id, *]
 
 /-- Cut symmetry preserves typing. -/
 private theorem HasType.cut_swap {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
@@ -794,17 +764,7 @@ a cut or tensor premise, which is what derivation-level ownership allows. -/
 /-- Absorption does not depend on channel names. -/
 private theorem Proc.absorbs_rename (f : PiCalculus.Name → PiCalculus.Name) (p : Proc Atom) :
     (p.rename f).absorbs = p.absorbs := by
-  induction p generalizing f with
-  | link => rfl
-  | cut _ _ _ ihp ihq => simp only [Proc.rename, Proc.absorbs, ihp, ihq]
-  | output _ _ _ ihp ihq => simp only [Proc.rename, Proc.absorbs, ihp, ihq]
-  | input _ _ ih => simp only [Proc.rename, Proc.absorbs, ih]
-  | selectLeft _ _ ih => simp only [Proc.rename, Proc.absorbs, ih]
-  | selectRight _ _ ih => simp only [Proc.rename, Proc.absorbs, ih]
-  | choice _ _ _ ihp ihq => simp only [Proc.rename, Proc.absorbs, ihp, ihq]
-  | emptyOutput => rfl
-  | emptyInput _ _ ih => simp only [Proc.rename, Proc.absorbs, ih]
-  | emptyChoice => rfl
+  induction p generalizing f <;> simp only [Proc.rename, Proc.absorbs, *]
 
 /-- A name is free at depth zero in itself. -/
 private theorem mem_freeNameAt_zero (x : PiCalculus.Name) : x ∈ freeNameAt 0 x := by
@@ -830,22 +790,8 @@ private theorem mem_freeNameAt_succ (d : ℕ) (x y : PiCalculus.Name) :
 lift is free. -/
 private theorem mem_freeNamesAt_succ (p : Proc Atom) (d : ℕ) (y : PiCalculus.Name) :
     y ∈ p.freeNamesAt (d + 1) ↔ PiCalculus.liftName 0 y ∈ p.freeNamesAt d := by
-  induction p generalizing d with
-  | link x z => simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ]
-  | cut _ _ _ ihp ihq => simp only [Proc.freeNamesAt, Finset.mem_union, ihp, ihq]
-  | output x _ _ ihp ihq =>
-    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ihp, ihq]
-  | input x _ ih => simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ih]
-  | selectLeft x _ ih =>
-    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ih]
-  | selectRight x _ ih =>
-    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ih]
-  | choice x _ _ ihp ihq =>
-    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ihp, ihq]
-  | emptyOutput x => simp only [Proc.freeNamesAt, mem_freeNameAt_succ]
-  | emptyInput x _ ih =>
-    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, ih]
-  | emptyChoice x => simp only [Proc.freeNamesAt, mem_freeNameAt_succ]
+  induction p generalizing d <;>
+    simp only [Proc.freeNamesAt, Finset.mem_union, mem_freeNameAt_succ, *]
 
 /-- Lifting at a cutoff removes the variable at that cutoff from a name. -/
 private theorem var_not_mem_freeNameAt_liftName (x : PiCalculus.Name) {c d e : ℕ}
@@ -863,47 +809,13 @@ private theorem var_not_mem_freeNameAt_liftName (x : PiCalculus.Name) {c d e : �
 /-- Lifting at a cutoff removes the variable at that cutoff from a process. -/
 private theorem var_not_mem_freeNamesAt_liftAt (p : Proc Atom) (c : ℕ) :
     ∀ {d e : ℕ}, e = c + d → PiCalculus.Name.var c ∉ (p.liftAt e).freeNamesAt d := by
-  induction p with
-  | link x z =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨var_not_mem_freeNameAt_liftName x he, var_not_mem_freeNameAt_liftName z he⟩
-  | cut _ _ _ ihp ihq =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨ihp (by omega), ihq (by omega)⟩
-  | output x _ _ ihp ihq =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨⟨var_not_mem_freeNameAt_liftName x he, ihp (by omega)⟩, ihq he⟩
-  | input x _ ih =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨var_not_mem_freeNameAt_liftName x he, ih (by omega)⟩
-  | selectLeft x _ ih =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨var_not_mem_freeNameAt_liftName x he, ih he⟩
-  | selectRight x _ ih =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨var_not_mem_freeNameAt_liftName x he, ih he⟩
-  | choice x _ _ ihp ihq =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨⟨var_not_mem_freeNameAt_liftName x he, ihp he⟩, ihq he⟩
-  | emptyOutput x =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt]
-    exact var_not_mem_freeNameAt_liftName x he
-  | emptyInput x _ ih =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt, Finset.mem_union, not_or]
-    exact ⟨var_not_mem_freeNameAt_liftName x he, ih he⟩
-  | emptyChoice x =>
-    intro d e he
-    simp only [Proc.liftAt, Proc.freeNamesAt]
-    exact var_not_mem_freeNameAt_liftName x he
+  intro d e he
+  subst e
+  have hn (d : ℕ) (x : PiCalculus.Name) :
+      PiCalculus.Name.var c ∉ freeNameAt d (PiCalculus.liftName (c + d) x) :=
+    var_not_mem_freeNameAt_liftName x rfl
+  induction p generalizing d <;>
+    simp [Proc.liftAt, Proc.freeNamesAt, Nat.add_assoc, *]
 
 /-- The variable at a lifting cutoff is not free in the lifted process. -/
 private theorem var_not_mem_freeNames_liftAt (p : Proc Atom) (c : ℕ) :
@@ -931,70 +843,51 @@ private theorem exists_liftName_of_not_mem {x : PiCalculus.Name} {c d e : ℕ} (
         PiCalculus.Name.var.injEq]
       omega
 
-/-- A process in which the variable at a lifting cutoff is not free is a
-lift at that cutoff. -/
-private theorem exists_liftAt_of_not_mem (p : Proc Atom) (c : ℕ) :
+-- A process in which the variable at a lifting cutoff is not free is a
+-- lift at that cutoff.
+theorem exists_liftAt_of_not_mem (p : Proc Atom) (c : ℕ) :
     ∀ {d e : ℕ}, e = c + d → PiCalculus.Name.var c ∉ p.freeNamesAt d →
       ∃ p₀ : Proc Atom, p = p₀.liftAt e := by
-  induction p with
-  | link x z =>
-    intro d e he h
+  induction p <;> intro d e he h <;>
     simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case link x z =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1
     obtain ⟨z₀, rfl⟩ := exists_liftName_of_not_mem he h.2
     exact ⟨.link x₀ z₀, rfl⟩
-  | cut a _ _ ihp ihq =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case cut a _ _ ihp ihq =>
     obtain ⟨p₀, rfl⟩ := ihp (d := d + 1) (e := e + 1) (by omega) h.1
     obtain ⟨q₀, rfl⟩ := ihq (d := d + 1) (e := e + 1) (by omega) h.2
     exact ⟨.cut a p₀ q₀, rfl⟩
-  | output x _ _ ihp ihq =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case output x _ _ ihp ihq =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1.1
     obtain ⟨p₀, rfl⟩ := ihp (d := d + 1) (e := e + 1) (by omega) h.1.2
     obtain ⟨q₀, rfl⟩ := ihq he h.2
     exact ⟨.output x₀ p₀ q₀, rfl⟩
-  | input x _ ih =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case input x _ ih =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1
     obtain ⟨p₀, rfl⟩ := ih (d := d + 1) (e := e + 1) (by omega) h.2
     exact ⟨.input x₀ p₀, rfl⟩
-  | selectLeft x _ ih =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case selectLeft x _ ih =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1
     obtain ⟨p₀, rfl⟩ := ih he h.2
     exact ⟨.selectLeft x₀ p₀, rfl⟩
-  | selectRight x _ ih =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case selectRight x _ ih =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1
     obtain ⟨p₀, rfl⟩ := ih he h.2
     exact ⟨.selectRight x₀ p₀, rfl⟩
-  | choice x _ _ ihp ihq =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case choice x _ _ ihp ihq =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1.1
     obtain ⟨p₀, rfl⟩ := ihp he h.1.2
     obtain ⟨q₀, rfl⟩ := ihq he h.2
     exact ⟨.choice x₀ p₀ q₀, rfl⟩
-  | emptyOutput x =>
-    intro d e he h
-    simp only [Proc.freeNamesAt] at h
+  case emptyOutput x =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h
     exact ⟨.emptyOutput x₀, rfl⟩
-  | emptyInput x _ ih =>
-    intro d e he h
-    simp only [Proc.freeNamesAt, Finset.mem_union, not_or] at h
+  case emptyInput x _ ih =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h.1
     obtain ⟨p₀, rfl⟩ := ih he h.2
     exact ⟨.emptyInput x₀ p₀, rfl⟩
-  | emptyChoice x =>
-    intro d e he h
-    simp only [Proc.freeNamesAt] at h
+  case emptyChoice x =>
     obtain ⟨x₀, rfl⟩ := exists_liftName_of_not_mem he h
     exact ⟨.emptyChoice x₀, rfl⟩
 
@@ -1139,18 +1032,15 @@ private theorem liftName_not_mem_lift_insert {Γ : Context Atom} {k : PiCalculus
 environment. -/
 private theorem HasType.strengthen {C : Context Atom} {p : Proc Atom} (h : HasType C p) :
     ∀ {k : PiCalculus.Name}, k ∉ p.freeNames → HasType (C.erase k) p := by
-  induction h with
-  | @ax w x a hwx =>
-    intro k hk
+  induction h <;> intro k hk <;>
     simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case ax w x a hwx =>
     rw [erase_of_not_mem]
     · exact HasType.ax hwx
     · rw [Finmap.mem_insert, Finmap.mem_insert, not_or, not_or]
       exact ⟨fun h => hk.2 (by rw [h]; exact mem_freeNameAt_zero x),
         fun h => hk.1 (by rw [h]; exact mem_freeNameAt_zero w), Finmap.notMem_empty⟩
-  | @cut Γ Δ a p q hp hq hd ihp ihq =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case cut Γ Δ a p q hp hq hd ihp ihq =>
     have hp' := ihp (k := PiCalculus.liftName 0 k)
       (by rw [Proc.freeNames, ← mem_freeNamesAt_succ]; exact hk.1)
     have hq' := ihq (k := PiCalculus.liftName 0 k)
@@ -1158,9 +1048,7 @@ private theorem HasType.strengthen {C : Context Atom} {p : Proc Atom} (h : HasTy
     rw [erase_insert_of_ne (liftName_zero_ne_var_zero k), ← lift_erase] at hp' hq'
     rw [erase_union]
     exact HasType.cut hp' hq' (disjoint_erase hd k)
-  | @tensor Γ Δ x a b p q hp hq hd hxΓ hxΔ ihp ihq =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case tensor Γ Δ x a b p q hp hq hd hxΓ hxΔ ihp ihq =>
     have hkx : k ≠ x := fun h => hk.1.1 (by rw [h]; exact mem_freeNameAt_zero x)
     have hp' := ihp (k := PiCalculus.liftName 0 k)
       (by rw [Proc.freeNames, ← mem_freeNamesAt_succ]; exact hk.1.2)
@@ -1170,9 +1058,7 @@ private theorem HasType.strengthen {C : Context Atom} {p : Proc Atom} (h : HasTy
     rw [erase_insert_of_ne hkx, erase_union]
     exact HasType.tensor hp' hq' (disjoint_erase hd k)
       (fun h => hxΓ (Finmap.mem_erase.mp h).2) (fun h => hxΔ (Finmap.mem_erase.mp h).2)
-  | @parr Γ x a b p hp hxΓ ih =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case parr Γ x a b p hp hxΓ ih =>
     have hkx : k ≠ x := fun h => hk.1 (by rw [h]; exact mem_freeNameAt_zero x)
     have hp' := ih (k := PiCalculus.liftName 0 k)
       (by rw [Proc.freeNames, ← mem_freeNamesAt_succ]; exact hk.2)
@@ -1180,25 +1066,19 @@ private theorem HasType.strengthen {C : Context Atom} {p : Proc Atom} (h : HasTy
       erase_insert_of_ne (liftName_zero_ne_var_zero k), ← lift_erase] at hp'
     rw [erase_insert_of_ne hkx]
     exact HasType.parr hp' (fun h => hxΓ (Finmap.mem_erase.mp h).2)
-  | @oplusLeft Γ x a b p hp hxΓ ih =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case oplusLeft Γ x a b p hp hxΓ ih =>
     have hkx : k ≠ x := fun h => hk.1 (by rw [h]; exact mem_freeNameAt_zero x)
     have hp' := ih (k := k) hk.2
     rw [erase_insert_of_ne hkx] at hp'
     rw [erase_insert_of_ne hkx]
     exact HasType.oplusLeft hp' (fun h => hxΓ (Finmap.mem_erase.mp h).2)
-  | @oplusRight Γ x a b p hp hxΓ ih =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case oplusRight Γ x a b p hp hxΓ ih =>
     have hkx : k ≠ x := fun h => hk.1 (by rw [h]; exact mem_freeNameAt_zero x)
     have hp' := ih (k := k) hk.2
     rw [erase_insert_of_ne hkx] at hp'
     rw [erase_insert_of_ne hkx]
     exact HasType.oplusRight hp' (fun h => hxΓ (Finmap.mem_erase.mp h).2)
-  | @«with» Γ x a b p q hp hq hxΓ ihp ihq =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case «with» Γ x a b p q hp hq hxΓ ihp ihq =>
     have hkx : k ≠ x := fun h => hk.1.1 (by rw [h]; exact mem_freeNameAt_zero x)
     have hp' := ihp (k := k) hk.1.2
     have hq' := ihq (k := k) hk.2
@@ -1206,22 +1086,16 @@ private theorem HasType.strengthen {C : Context Atom} {p : Proc Atom} (h : HasTy
     rw [erase_insert_of_ne hkx] at hq'
     rw [erase_insert_of_ne hkx]
     exact HasType.«with» hp' hq' (fun h => hxΓ (Finmap.mem_erase.mp h).2)
-  | @one x =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt] at hk
+  case one x =>
     rw [erase_of_not_mem]
     · exact HasType.one
     · rw [Finmap.mem_insert, not_or]
       exact ⟨fun h => hk (by rw [h]; exact mem_freeNameAt_zero x), Finmap.notMem_empty⟩
-  | @bot Γ x p hp hxΓ ih =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt, Finset.mem_union, not_or] at hk
+  case bot Γ x p hp hxΓ ih =>
     have hkx : k ≠ x := fun h => hk.1 (by rw [h]; exact mem_freeNameAt_zero x)
     rw [erase_insert_of_ne hkx]
     exact HasType.bot (ih hk.2) (fun h => hxΓ (Finmap.mem_erase.mp h).2)
-  | @top Γ x hxΓ =>
-    intro k hk
-    simp only [Proc.freeNames, Proc.freeNamesAt] at hk
+  case top Γ x hxΓ =>
     have hkx : k ≠ x := fun h => hk (by rw [h]; exact mem_freeNameAt_zero x)
     rw [erase_insert_of_ne hkx]
     exact HasType.top (fun h => hxΓ (Finmap.mem_erase.mp h).2)
@@ -1698,16 +1572,16 @@ inductive Step : Proc Atom → Proc Atom → Prop where
 def Steps : Proc Atom → Proc Atom → Prop :=
   Relation.ReflTransGen Step
 
-/-- Inversion of the axiom rule. -/
-private theorem HasType.link_inv {C : Context Atom} {w x : PiCalculus.Name}
+-- Inversion of the axiom rule.
+theorem HasType.link_inv {C : Context Atom} {w x : PiCalculus.Name}
     (h : HasType C (.link w x)) :
     ∃ a : Logic.CLL.Proposition Atom, w ≠ x ∧
       C = ((∅ : Context Atom).insert w a.dual).insert x a := by
   cases h with
   | ax hwx => exact ⟨_, hwx, rfl⟩
 
-/-- Inversion of the `1` rule. -/
-private theorem HasType.emptyOutput_inv {C : Context Atom} {x : PiCalculus.Name}
+-- Inversion of the `1` rule.
+theorem HasType.emptyOutput_inv {C : Context Atom} {x : PiCalculus.Name}
     (h : HasType C (.emptyOutput x)) : C = (∅ : Context Atom).insert x .one := by
   cases h
   rfl
@@ -1756,8 +1630,8 @@ private theorem HasType.choice_inv {C : Context Atom} {x : PiCalculus.Name}
   cases h with
   | «with» hp hq hxΓ => exact ⟨_, _, _, rfl, hp, hq, hxΓ⟩
 
-/-- Inversion of the `⊥` rule. -/
-private theorem HasType.emptyInput_inv {C : Context Atom} {x : PiCalculus.Name}
+-- Inversion of the `⊥` rule.
+theorem HasType.emptyInput_inv {C : Context Atom} {x : PiCalculus.Name}
     {p : Proc Atom} (h : HasType C (.emptyInput x p)) :
     ∃ Γ : Context Atom, C = Γ.insert x .bot ∧ HasType Γ p ∧ x ∉ Γ := by
   cases h with

@@ -10,10 +10,13 @@ relative to the neutral gene genealogy; the larger the value of $\sqrt{S/M}$ (at
 
 - [Rate matrix of Kingman's partition-valued coalescent](../../../coalescent-theory/partition-valued-kingman-coalescent/partition-rate.md)
 - [Holding times of Kingman's coalescent](../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Scaled mutation and selection parameters for balanced alleles](scaled-mutation-and-selection-parameters.md)
 
 ## Expansion
 
 1. The model of strong symmetric balancing selection with mutation to new selected alleles, and the parameters $M = Nu$ and $S = 2Ns$.
+
+   See [Scaled mutation and selection parameters for balanced alleles](scaled-mutation-and-selection-parameters.md) for the definition of $(M,S)=(Nu,2Ns)$. Specifying the balancing-selection model remains a separate step.
 2. The allelic genealogy and its approximation by a time-changed Kingman coalescent, with the scaling factor above and the regime $\sqrt{S/M} \ge 100$.
 3. Linked neutral variation: the allelic classes as subpopulations exchanging lineages by recombination or mutation, and coalescence of lineages in different classes only after moving into a common class, as a separate statement.
 4. Trans-species polymorphism: the probability that allelic lineages predate a speciation event under the rescaled coalescent.

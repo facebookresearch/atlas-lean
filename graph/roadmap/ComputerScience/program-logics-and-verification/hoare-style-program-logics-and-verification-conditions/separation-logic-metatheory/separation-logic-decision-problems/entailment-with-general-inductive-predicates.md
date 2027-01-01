@@ -15,10 +15,20 @@ Entailment between separation-logic assertions built from points-to atoms, separ
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [Correctness of the two-list reduction from binary PCP to separation-logic non-entailment](pcp-two-list-reduction.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Computable predicates are closed under negation](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-pred-not.md)
 
 ## Expansion
 
-For a PCP instance $(v_1, w_1), \dots, (v_k, w_k)$ over $\{0, 1\}$ one defines predicates where $\mathsf{PCP}(x, y)$ generates all tilings, the $v$-word as a list from $x$ and the $w$-word from $y$, letters being pointers to two fixed stack variables $x_0, x_1$, and $\overline{\mathsf{PCP}}(x, y)$ is built to hold on the encodings of incorrect tilings: the empty tiling, those with a position where the two words differ, and those with words of different lengths. It can also hold on other heaps: the branch ending in $* \,\mathsf{tt}$ has models that are not tilings, and the list ends are unconstrained, so for the single tile $(0, 0)$ the heap $x \mapsto (x_0, y) * y \mapsto (x_0, z)$, with $x, y, z, x_0, x_1$ distinct, encodes a correct tiling and satisfies the one-sided clause of the unequal-length branch. The reduction uses two directions only: every model of $\mathsf{PCP}(x, y) \wedge x_0 \ne x_1$ that encodes an incorrect tiling satisfies $\overline{\mathsf{PCP}}(x, y)$, and every nonempty solution has an encoding, with both terminal pointers fresh and unallocated, that does not. A tile $(\varepsilon, \varepsilon)$ is a solution by itself, and its encoding allocates no cell, so instances with such a tile are handled before the construction as yes-instances, mapped to a fixed entailment that fails. For the other instances, the instance has a solution iff $\mathsf{PCP}(x, y) \wedge x_0 \ne x_1 \not\models_{\mathcal{P}} \overline{\mathsf{PCP}}(x, y)$. The same paper shows that the fragment of Iosif, Rogalewicz and Simacek with decidable entailment is EXPTIME-hard, and a referee's remark gives undecidability of satisfiability once conjunction of spatial formulas is allowed. A good expansion links a page for the correctness of the two predicate systems in the two directions the reduction rests on: every model of $\mathsf{PCP}(x, y) \wedge x_0 \ne x_1$ encoding an incorrect tiling (the empty tiling, unequal word lengths, or different letters at some position) satisfies $\overline{\mathsf{PCP}}(x, y)$; and, for an instance without a tile $(\varepsilon, \varepsilon)$, every nonempty solution has a model of $\mathsf{PCP}(x, y) \wedge x_0 \ne x_1$ encoding it, with both terminal pointers fresh and unallocated, that does not satisfy $\overline{\mathsf{PCP}}(x, y)$.
+A remaining prerequisite is a primitive recursive encoding of the finite assertions and predicate definitions in the entailment problem.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+The same paper shows that the fragment of Iosif, Rogalewicz and Simacek with decidable entailment is EXPTIME-hard, and a referee's remark gives undecidability of satisfiability once conjunction of spatial formulas is allowed.
 
 ## Sources
 

@@ -96,16 +96,20 @@ def IsLocalGaloisInvolution {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ 
 spectral-curve data; unlike the compact algebraic curves in Eynard and Orantin (2007, §3), the
 surface need not be compact or connected, and no period normalisation is specified. Construct the
 predicate on quadruples
-`(S, x, y, B)` with exactly the following characterization: `S` is a Hausdorff, second-countable
-complex Riemann surface, `x` and `y` are meromorphic maps to the projective line, the zero locus
+`(S, x, y, B)` with exactly the following characterization: `S` is a topological space with an
+atlas of charts to `ℂ`, `x` and `y` are meromorphic maps to the projective line, the zero locus
 of `dx` is finite with simple zeros, and `dy` is nonzero there. At each such point there is a
 nonidentity local holomorphic involution fixing that point and preserving `x`, unique as a germ
 among such involutions. The symmetric
 bidifferential `B = ω₀,₂` is holomorphic off the diagonal and has expansion
 `((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder.
 
-No compactness, connectedness, or nonemptiness is required. The finite values and holomorphic
-representatives of `x` and `y` at ramification points make the differential evaluations precise.
+No compactness, connectedness, or nonemptiness is required. The characterization is stated
+chart by chart over the whole atlas, so it also needs no Hausdorff or second-countability
+assumption and no holomorphic compatibility of the charts; the Hausdorff, second-countable
+complex Riemann surfaces of the cited setting are the special case. The finite values and
+holomorphic representatives of `x` and `y` at ramification points make the differential
+evaluations precise.
 The genus prerequisite is imported, but its compactness and connectedness assumptions are not
 imposed on this definition.
 
@@ -113,10 +117,8 @@ Sources: B. Eynard and N. Orantin, *Invariants of algebraic curves and topologic
 Commun. Number Theory Phys. 1 (2007), §3, (3-1)–(3-2), §§3.1.2, 3.1.5 and 3.1.8 (compact algebraic
 setting), https://doi.org/10.4310/CNTP.2007.v1.n2.a4; B. Eynard, *Counting Surfaces*, Progress in
 Mathematical Physics 70 (2016), Chapter 5, §5.1, https://doi.org/10.1007/978-3-7643-8797-6. -/
-@[nolint unusedArguments]
 public def regularSpectralCurve
-    (S : Type u) [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ChartedSpace ℂ S] [IsManifold (modelWithCornersSelf ℂ ℂ) ω S] :
+    (S : Type u) [TopologicalSpace S] [ChartedSpace ℂ S] :
     {regular : (S → OnePoint ℂ) → (S → OnePoint ℂ) → Bidifferential S → Prop //
       ∀ x y B, regular x y B ↔
         IsMeromorphicMap x ∧ IsMeromorphicMap y ∧

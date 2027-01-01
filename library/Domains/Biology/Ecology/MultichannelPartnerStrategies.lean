@@ -177,17 +177,14 @@ theorem coopOne_le_one (t : ℕ) (k : Fin m) : coopOne σ τ t k ≤ 1 := by
   split_ifs <;> simp [this]
 
 theorem coopTwo_nonneg (t : ℕ) (k : Fin m) : 0 ≤ coopTwo σ τ t k :=
-  Finset.sum_nonneg fun ω _ => mul_nonneg (outcomeDist_nonneg σ τ t ω) (by split_ifs <;> norm_num)
+  (coopOne_nonneg τ σ t k).trans_eq (coopOne_swap σ τ t k)
 
 theorem coopTwo_le_one (t : ℕ) (k : Fin m) : coopTwo σ τ t k ≤ 1 := by
-  rw [← sum_outcomeDist σ τ t]
-  refine Finset.sum_le_sum fun ω _ => ?_
-  have := outcomeDist_nonneg σ τ t ω
-  split_ifs <;> simp [this]
+  exact (coopOne_swap σ τ t k).symm.trans_le (coopOne_le_one τ σ t k)
 
 /- In self-play both players cooperate equally often. -/
 theorem coopTwo_self (t : ℕ) (k : Fin m) : coopTwo σ σ t k = coopOne σ σ t k :=
-  sum_outcomeDist_self_other σ t fun a => if a k then 1 else 0
+  (coopOne_swap σ σ t k).symm
 
 /- In self-play, a player earns `∑ k, (b k - c k) γ_k` in a round, with `γ_k` the cooperation rate
 in game `k`. -/
@@ -331,6 +328,15 @@ private theorem one_sub_mul_le_pow {ε : ℝ} (hε : ε ≤ 1) (n : ℕ) : 1 - n
   have := one_add_mul_le_pow (a := -ε) (by linarith) n
   simpa [sub_eq_add_neg] using this
 
+/-- For any positive tolerance `η`, all sufficiently large round counts `n` are positive
+and make the contribution `B / n` of a fixed term `B` less than `η`. -/
+private theorem exists_round_bound (B : ℝ) {η : ℝ} (hη : 0 < η) :
+    ∃ N : ℕ, ∀ n ≥ N, 0 < (n : ℝ) ∧ B / n < η := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (max 0 (B / η))
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨hpos, hlt⟩ := max_lt_iff.mp (hN.trans_le (Nat.cast_le.mpr hn))
+  exact ⟨hpos, (div_lt_comm₀ hpos hη).2 hlt⟩
+
 /-! ### Necessity: the constant deviations -/
 
 /- The indicator of an action lies in `[0, 1]`. -/
@@ -434,18 +440,11 @@ theorem condition_of_isNash {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : �
     nlinarith
   obtain ⟨N, hNn⟩ := hε ⟨ε, hεpos.le, hε1⟩ hεpos hεlt
   set B := |L| + K + C + 1 with hB
-  have hB0 : 0 < B := by positivity
-  set n := max N (⌈8 * B / (L - S)⌉₊ + 1) with hn
+  obtain ⟨N', hN'⟩ := exists_round_bound B (show 0 < (L - S) / 8 by positivity)
+  set n := max N N'
   have hnN : N ≤ n := le_max_left _ _
-  have hn1 : 1 ≤ n := le_trans (Nat.le_add_left 1 _) (le_max_right _ _)
-  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hBn : B / n ≤ (L - S) / 8 := by
-    have h1 : 8 * B / (L - S) < n := by
-      refine lt_of_le_of_lt (Nat.le_ceil _) ?_
-      exact_mod_cast Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right N _)
-    rw [div_lt_iff₀ hD] at h1
-    rw [div_le_iff₀ hnpos]
-    nlinarith
+  obtain ⟨hnpos, hBn⟩ := hN' n (le_max_right _ _)
+  have hn1 : 0 < n := Nat.cast_pos.mp hnpos
   have hstep := payoffTwo_constProfile_succ_ge (p₀ := p₀) (hp := hp) (hp₀ := hp₀) hb hc' a
     ⟨ε, hεpos.le, hε1⟩
   have hlow : L - ε * K - B / n ≤ avgPayoffTwo b c (withErrors ⟨ε, hεpos.le, hε1⟩
@@ -510,20 +509,13 @@ theorem isNash_of_condition {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : �
   obtain ⟨ε₁, hε₁, hu⟩ := hsc.uniform (η := η / (3 * (S + 1))) (by positivity)
   refine ⟨min ε₁ (η / (3 * (B + 1))), lt_min hε₁ (by positivity), fun ε h0 h1 => ?_⟩
   obtain ⟨N₁, hN₁⟩ := hu ε h0 (lt_of_lt_of_le h1 (min_le_left _ _))
-  refine ⟨max N₁ (⌈3 * (B + 1) / η⌉₊ + 1), fun n hn n' hn' => ?_⟩
+  obtain ⟨N₂, hN₂⟩ := exists_round_bound B (show 0 < η / 3 by positivity)
+  refine ⟨max N₁ N₂, fun n hn n' hn' => ?_⟩
   have hεB : (ε : ℝ) * B ≤ η / 3 := by
     have h2 : (ε : ℝ) < η / (3 * (B + 1)) := lt_of_lt_of_le h1 (min_le_right _ _)
     rw [lt_div_iff₀ (by positivity)] at h2
     nlinarith [ε.2.1]
-  have hn1 : 1 ≤ n := le_trans (Nat.le_add_left 1 _) (le_trans (le_max_right _ _) hn)
-  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hBn : B / n ≤ η / 3 := by
-    have h1 : 3 * (B + 1) / η < n := by
-      refine lt_of_le_of_lt (Nat.le_ceil _) ?_
-      exact_mod_cast Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_trans (le_max_right N₁ _) hn)
-    rw [div_lt_iff₀ hη] at h1
-    rw [div_le_iff₀ hnpos]
-    nlinarith
+  obtain ⟨hnpos, hBn⟩ := hN₂ n ((le_max_right _ _).trans hn)
   have hM : ∀ a : Fin m → Bool, ∑ k, (b k * perturb ε (p k a) - c k * (if a k then 1 else 0)) ≤
       S + ε * B := by
     intro a
@@ -707,7 +699,10 @@ theorem isSelfCooperative_of_generous (hall : ∀ k, p k (fun _ => true) = 1) {x
   have hεy : (ε : ℝ) * (4 * m + 4) ≤ η * y := by
     have := (lt_of_lt_of_le h1 (min_le_right _ _)).le
     rwa [le_div_iff₀ (by positivity)] at this
-  refine ⟨⌈4 / (η * y)⌉₊ + 1, fun n hn => ?_⟩
+  obtain ⟨N, hN⟩ := exists_round_bound 4 (mul_pos hη hypos)
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨hnpos, hny⟩ := hN n hn
+  rw [div_lt_iff₀ hnpos, mul_comm (η * y)] at hny
   rw [withErrors_reactive]
   set σ' := reactive (fun k a => perturb ε (p k a)) (fun k => perturb ε (p₀ k))
     (fun k a => perturb_mem ε.2 (hp k a)) (fun k => perturb_mem ε.2 (hp₀ k))
@@ -773,13 +768,6 @@ theorem isSelfCooperative_of_generous (hall : ∀ k, p k (fun _ => true) = 1) {x
     nlinarith [hα0 0, hα1 n]
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun t _ => hα0 t
   have hScoop : S ≤ ∑ t ∈ range n, coopOne σ' σ' t k := Finset.sum_le_sum fun t _ => hcoop t
-  have hn1 : 1 ≤ n := le_trans (Nat.le_add_left 1 _) hn
-  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hny : 4 < n * (η * y) := by
-    have h1 : 4 / (η * y) < n := by
-      refine lt_of_le_of_lt (Nat.le_ceil _) ?_
-      exact_mod_cast Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hn
-    rwa [div_lt_iff₀ (by positivity)] at h1
   have hl : 1 - lam ≤ η * y / 2 := by nlinarith [ε.2.1]
   unfold avgCoopOne
   rw [le_inv_mul_iff₀ hnpos]
@@ -839,42 +827,59 @@ theorem image_unlinked_eq_linked (hm : m ≤ 1) :
     funext j
     exact congrArg a (Fin.ext (by omega))
 
+/-- A profile with a single defection in game `k` differs from full cooperation. -/
+private theorem singleDefection_ne_allC (k : Fin m) :
+    (fun j => decide (j ≠ k)) ≠ fun _ => true := by
+  intro h
+  simpa using congrFun h k
+
+/-- With at least two games, if every unlinked strategy in `U` maps into `L` and some `p ∈ L`
+responds differently in game `0` to full cooperation and a lone defection in game `1`, the
+image of `U` is a proper subset of `L`. -/
+private theorem unlinked_ssubset_of_distinguishes (hm : 2 ≤ m)
+    {U : Set (Fin m → Bool → ℝ)} {L : Set (Fin m → (Fin m → Bool) → ℝ)}
+    (hsub : ∀ q ∈ U, (fun k a => q k (a k)) ∈ L)
+    {p : Fin m → (Fin m → Bool) → ℝ} (hp : p ∈ L)
+    (hne : p ⟨0, by omega⟩ (fun _ => true) ≠
+      p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨1, by omega⟩))) :
+    (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) '' U ⊂ L := by
+  refine Set.ssubset_iff_exists.2 ⟨Set.image_subset_iff.2 (fun q hq => hsub q hq), p, hp, ?_⟩
+  rintro ⟨q, -, rfl⟩
+  exact hne (by simp [Fin.ext_iff])
+
 /- The unlinked reactive strategies form a proper subset of the linked ones exactly when there
 are at least two channels. -/
 theorem image_unlinked_ssubset_linked_iff :
     (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
         {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
       2 ≤ m := by
-  have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-      {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊆ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} := by
-    rintro _ ⟨q, hq, rfl⟩ k a
-    exact hq k (a k)
-  rw [Set.ssubset_iff_of_subset hsub]
   constructor
-  · rintro ⟨p, hp, hnot⟩
+  · intro h
     by_contra hm
-    refine hnot ⟨fun k x => p k fun _ => x, fun k x => hp k _, ?_⟩
-    funext k a
-    change p k (fun _ => a k) = p k a
-    congr 1
-    funext j
-    exact congrArg a (Fin.ext (by omega))
+    exact (Set.ssubset_iff_subset_ne.mp h).2 (image_unlinked_eq_linked (by omega))
   · intro hm
-    set k0 : Fin m := ⟨0, by omega⟩
-    set k1 : Fin m := ⟨1, by omega⟩
-    refine ⟨fun _ a => if a = fun _ => true then 1 else 0,
-      fun k a => by dsimp only; split_ifs <;> simp, ?_⟩
-    rintro ⟨q, -, hq⟩
-    have h1 := congrFun (congrFun hq k0) fun _ => true
-    have h2 := congrFun (congrFun hq k0) fun k => decide (k ≠ k1)
-    have hne : (fun k => decide (k ≠ k1)) ≠ fun _ => true := by
-      intro h
-      simpa using congrFun h k1
-    have hk : decide (k0 ≠ k1) = true := by
-      simp [k0, k1, Fin.ext_iff]
-    simp only [hk, hne, ite_false] at h2
-    simp only [ite_true] at h1
-    linarith
+    refine unlinked_ssubset_of_distinguishes hm (fun q hq k a => hq k (a k))
+      (p := fun _ a => if a = fun _ => true then 1 else 0) ?_ ?_
+    · intro k a
+      dsimp only
+      split_ifs <;> simp
+    · simp only [ite_true, singleDefection_ne_allC, ite_false]
+      exact one_ne_zero
+
+/-- If `q j true = 1` in every game, a lone defection in game `k` contributes only the
+`k`-term to the weighted sum of shortfalls from full cooperation. -/
+private theorem sum_loss_single_defection (w : Fin m → ℝ) {q : Fin m → Bool → ℝ}
+    (hC : ∀ j, q j true = 1) (k : Fin m) :
+    ∑ j, w j * (1 - q j (decide (j ≠ k))) = w k * (1 - q k false) := by
+  rw [Finset.sum_eq_single_of_mem k (mem_univ _)]
+  · simp
+  · intro j _ hj
+    simp [hj, hC]
+
+/-- The cost saved by a lone defection in game `k` is `c k`. -/
+private theorem cost_single_defection (c : Fin m → ℝ) (k : Fin m) :
+    ∑ j, c j * (1 - (if decide (j ≠ k) then 1 else 0)) = c k := by
+  simpa using sum_loss_single_defection c (q := fun _ x => if x then 1 else 0) (fun _ => rfl) k
 
 section Witness
 
@@ -943,12 +948,8 @@ theorem exists_forgiving_partner (hm : 2 ≤ m) {b c : Fin m → ℝ} (hc : ∀ 
     · simp
     · exact ⟨hy0.le, hy1.le⟩
     · exact ⟨hx0.le, by linarith⟩
-  have ha₀C : a₀ ≠ allC := by
-    intro h
-    simpa [a₀, allC] using congrFun h k0
-  have ha₁C : a₁ ≠ allC := by
-    intro h
-    simpa [a₁, allC] using congrFun h k1
+  have ha₀C : a₀ ≠ allC := singleDefection_ne_allC k0
+  have ha₁C : a₁ ≠ allC := singleDefection_ne_allC k1
   have ha₁₀ : a₁ ≠ a₀ := by
     intro h
     have := congrFun h k0
@@ -965,12 +966,7 @@ theorem exists_forgiving_partner (hm : 2 ≤ m) {b c : Fin m → ℝ} (hc : ∀ 
       simp [hpC, allC]
     by_cases ha0 : a = a₀
     · subst ha0
-      have hl : ∑ k, c k * (1 - (if a₀ k then 1 else 0)) = c k0 := by
-        rw [Finset.sum_eq_single k0]
-        · simp [a₀]
-        · intro k _ hk
-          simp [a₀, hk]
-        · simp
+      have hl : ∑ k, c k * (1 - (if a₀ k then 1 else 0)) = c k0 := cost_single_defection c k0
       have hr : b k0 * (1 - p k0 a₀) + b k1 * (1 - p k1 a₀) ≤ ∑ k, b k * (1 - p k a₀) := by
         rw [← Finset.sum_pair (f := fun k => b k * (1 - p k a₀)) hk01]
         refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun k _ _ => ?_
@@ -1037,34 +1033,26 @@ theorem isPartner_unlinked_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb 
   rw [isPartner_reactive_iff hc hcb hsc]
   have hb : ∀ k, 0 < b k := fun k => (hc k).trans (hcb k)
   have hC : ∀ k, q k true = 1 := fun k => coop_allC_of_isSelfCooperative hsc k
+  have hbound (k : Fin m) : q k false ≤ 1 - c k / b k ↔ c k ≤ b k * (1 - q k false) := by
+    rw [le_sub_comm, div_le_iff₀ (hb k), mul_comm]
   constructor
   · intro h k
     have hk := h fun j => decide (j ≠ k)
-    have hl : ∑ j, c j * (1 - (if decide (j ≠ k) then 1 else 0)) = c k := by
-      rw [Finset.sum_eq_single k]
-      · simp
-      · intro j _ hj
-        simp [hj]
-      · simp
-    have hr : ∑ j, b j * (1 - q j (decide (j ≠ k))) = b k * (1 - q k false) := by
-      rw [Finset.sum_eq_single k]
-      · simp
-      · intro j _ hj
-        simp [hj, hC]
-      · simp
-    rw [hl, hr] at hk
-    have : c k / b k ≤ 1 - q k false := by
-      rw [div_le_iff₀ (hb k)]
-      linarith
-    linarith
+    rw [cost_single_defection, sum_loss_single_defection b hC] at hk
+    exact (hbound k).2 hk
   · intro h a
     refine Finset.sum_le_sum fun j _ => ?_
-    rcases ha : a j with _ | _
-    · have h1 : c j / b j ≤ 1 - q j false := by linarith [h j]
-      rw [div_le_iff₀ (hb j)] at h1
-      simp only [Bool.false_eq_true, ite_false, sub_zero, mul_one]
-      linarith
+    cases a j
+    · simpa using (hbound j).1 (h j)
     · simp [hC]
+
+/-- In two games, a self-cooperative reactive strategy with response and first-move
+probabilities in `[0, 1]` cooperates in both games after `CC`. -/
+private theorem coop_CC_of_isSelfCooperative {p : Fin 2 → (Fin 2 → Bool) → ℝ} {p₀ : Fin 2 → ℝ}
+    {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1}
+    (hsc : IsSelfCooperative (reactive p p₀ hp hp₀)) (k : Fin 2) : p k ![true, true] = 1 := by
+  rw [vec_single_eq_const, vecCons_const]
+  exact coop_allC_of_isSelfCooperative hsc k
 
 /- For two games and `0 < c k < b k`, a self-cooperative linked reactive strategy is a partner
 exactly when `p 0 CC = p 1 CC = 1` and the benefit-weighted averages of its cooperation
@@ -1082,13 +1070,7 @@ theorem isPartner_two_iff {b c : Fin 2 → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀
       (b 0 * p 0 ![false, false] + b 1 * p 1 ![false, false]) / (b 0 + b 1) ≤
         1 - (c 0 + c 1) / (b 0 + b 1) := by
   rw [isPartner_reactive_iff hc hcb hsc]
-  have hC : ∀ k, p k ![true, true] = 1 := by
-    intro k
-    have := coop_allC_of_isSelfCooperative hsc k
-    have e : (fun _ => true : Fin 2 → Bool) = ![true, true] := by
-      funext i
-      fin_cases i <;> rfl
-    rwa [e] at this
+  have hC := coop_CC_of_isSelfCooperative hsc
   have hB : 0 < b 0 + b 1 := by linarith [hc 0, hc 1, hcb 0, hcb 1]
   have key : ∀ x y z : ℝ, (b 0 * x + b 1 * y) / (b 0 + b 1) ≤ 1 - z / (b 0 + b 1) ↔
       z ≤ b 0 * (1 - x) + b 1 * (1 - y) := by
@@ -1196,31 +1178,16 @@ theorem linked_multichannel_partners :
     fun _ => ⟨fun _ ⟨q, hq, e⟩ => e ▸ fun k a => hq k (a k),
       fun hm => image_unlinked_ssubset_linked_iff.2 hm⟩,
     fun m hm b c hbc => ?_⟩
-  · have e : (![true, true] : Fin 2 → Bool) = fun _ => true := by
-      funext i
-      fin_cases i <;> rfl
-    have h0 := coop_allC_of_isSelfCooperative hsc 0
-    have h1 := coop_allC_of_isSelfCooperative hsc 1
-    rw [← e] at h0 h1
-    refine ⟨h0, h1, ?_⟩
+  · have hC := coop_CC_of_isSelfCooperative hsc
+    refine ⟨hC 0, hC 1, ?_⟩
     rw [isPartner_two_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc]
-    exact ⟨fun h => h.2.2, fun h => ⟨h0, h1, h⟩⟩
+    exact ⟨fun h => h.2.2, fun h => ⟨hC 0, hC 1, h⟩⟩
   · obtain ⟨p, hp, hpart, -, -, hne⟩ :=
       exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
-    have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-        {q | ∃ (hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
-          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
-          IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊆
-        {p | ∃ (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
-          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
-      rintro _ ⟨q, ⟨hq, p₀, hp₀, hpq⟩, rfl⟩
-      exact ⟨fun k a => hq k (a k), p₀, hp₀, hpq⟩
-    refine (Set.ssubset_iff_of_subset hsub).2
-      ⟨p, ⟨hp, fun _ => 0, fun _ => ⟨le_rfl, zero_le_one⟩, hpart _ _⟩, ?_⟩
-    rintro ⟨q, -, hq⟩
-    apply hne
-    rw [← hq]
-    simp [Fin.ext_iff]
+    refine unlinked_ssubset_of_distinguishes hm ?_
+      ⟨hp, fun _ => 0, fun _ => ⟨le_rfl, zero_le_one⟩, hpart _ _⟩ hne
+    rintro q ⟨hq, p₀, hp₀, hpq⟩
+    exact ⟨fun k a => hq k (a k), p₀, hp₀, hpq⟩
 
 /-- **Linked and unlinked reactive strategies for one game.** For `m = 1` donation game, the
 unlinked reactive strategies `𝓡_U`, identified with linked ones through
@@ -1265,19 +1232,9 @@ theorem linked_multichannel_partners_every_first_move (m : ℕ) (hm : 2 ≤ m) (
         (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
   obtain ⟨p, hp, hpart, -, -, hne⟩ :=
     exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
-  have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-      {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
-        (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
-        IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊆
-      {p | ∃ hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
-        (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
-    rintro _ ⟨q, ⟨hq, hpq⟩, rfl⟩
-    exact ⟨fun k a => hq k (a k), hpq⟩
-  refine (Set.ssubset_iff_of_subset hsub).2 ⟨p, ⟨hp, hpart⟩, ?_⟩
-  rintro ⟨q, -, hq⟩
-  apply hne
-  rw [← hq]
-  simp [Fin.ext_iff]
+  refine unlinked_ssubset_of_distinguishes hm ?_ ⟨hp, hpart⟩ hne
+  rintro q ⟨hq, hpq⟩
+  exact ⟨fun k a => hq k (a k), hpq⟩
 
 /-- **A linked partner more forgiving than any unlinked one.** In the setting of
 `linked_multichannel_partners`, for `m ≥ 2` donation games with `0 < c k < b k`, some linked

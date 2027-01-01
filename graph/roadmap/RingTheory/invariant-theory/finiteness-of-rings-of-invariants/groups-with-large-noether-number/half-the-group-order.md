@@ -26,13 +26,20 @@ Here $C_r$ denotes a cyclic group of order $r$, $A_4$ the alternating group on f
 
 ## Proof depends on
 
+
 - The field-extension invariance recalled from Knop in §1.2 (v5, p. 4) allows the proof to use an algebraically closed field of the given characteristic.
 - The proof uses the subgroup lower bound recalled from Schmid in §1.1, the subquotient and index estimates in §§1.2–1.3, and the bounds and computations in §§1.4–3, including those for the four exceptional groups.
 - Theorem 4.1 (v5, p. 25) provides the group-theoretic alternatives to which these degree bounds are applied in the proof of Theorem 1.1.
+- [The generalized Noether number](generalized-noether-number.md)
+- [The subgroup-index bound for generalized Noether numbers](generalized-noether-subgroup-index.md)
 
 ## Expansion
 
-Follow the cases in the proof of Theorem 1.1 (v5, pp. 28–29), distinguishing equality at the threshold from a strict upper bound below it.
+Use the field-extension invariance recalled in §1.2 and the structural alternatives in Theorem 4.1. Then separate the three parts of the proof in §4.2:
+
+1. For a cyclic subgroup of index at most two, use the cyclic Noether number and Schmid’s subgroup lower bound, including index one.
+2. For the subgroup alternatives, apply the generalized subgroup-index inequality. Supply the abelian computations from §1.4 and Propositions 1.13–1.14, the alternating-group computation from Theorem 3.4, and the binary tetrahedral computation and normal-subgroup estimate from Corollary 3.6 and Lemma 1.4. Verify that the bounds are strictly below half the order for proper overgroups and for $C_p\times C_p$ with $p>3$. At index one, verify equality for $C_2^3$, $A_4$, and $\widetilde A_4$, and verify that $C_3\times C_3$ has Noether number $5$, strictly above $9/2$.
+3. Use normalized subquotient monotonicity (Lemma 1.2) with the strict bounds for all six subquotient types in Theorem 4.1: extensions of the Klein four group by the Klein four group; nonabelian $C_p\rtimes C_q$ for odd primes $p,q$; faithful $C_p\rtimes C_4$ for odd primes $p$, treating $p=5$ separately from larger primes; products of dihedral groups of orders $2p$ and $2q$ for distinct odd primes $p,q$; extensions with Klein four kernel and dihedral quotient of order $2n$ for odd $n$ in the inversion case of Proposition 4.7; and the nonabelian $(C_2\times C_2)\rtimes C_9$.
 
 ## Related results
 

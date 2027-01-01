@@ -103,7 +103,9 @@ theorem multiplication_projection :
     ((α_ G G X).inv ≫ μ[G] ▷ X) ≫ snd G X = snd G (G ⊗ X) ≫ snd G X := by
   simp
 
-/-- The normalized cocycle on the actual G×G×X action diagram. -/
+/-- The cocycle condition on the actual G×G×X action diagram, for a morphism `α` that need not be an
+isomorphism. The normalization along the unit section is the separate condition
+`identityComparison G X α = 𝟙 L`. -/
 def IsActionCocycle {L : X.left.Modules}
     (α : (Scheme.Modules.pullback (action G X)).obj L ⟶
       (Scheme.Modules.pullback (projection G X)).obj L) : Prop :=
@@ -184,10 +186,6 @@ variable {G X} {Y : Over S} (Q : CategoricalQuotient G X Y)
 /-- Descend an invariant actual scheme map by the stated universal property. -/
 def descend {Z : Over S} (f : X ⟶ Z) (hf : γ[G,X] ≫ f = snd G X ≫ f) : Y ⟶ Z :=
   (Q.universal Z f hf).choose
-
-theorem quotient_descend {Z : Over S} (f : X ⟶ Z)
-    (hf : γ[G,X] ≫ f = snd G X ≫ f) : Q.quotient ≫ Q.descend f hf = f :=
-  (Q.universal Z f hf).choose_spec.1
 
 end CategoricalQuotient
 

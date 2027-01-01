@@ -395,6 +395,19 @@ private theorem jacobian_stationaryPoint_trace_det {k₀ k₁ kb k₂ eT : ℝ} 
   · field_simp
     ring
 
+/-- If `d² = trace² - 4 det` for a real `2 × 2` matrix, its characteristic polynomial
+factors with roots `(trace ± d) / 2`. -/
+private theorem charpoly_of_discr_eq_sq (J : Matrix (Fin 2) (Fin 2) ℝ) {d : ℝ}
+    (hd : d ^ 2 = J.trace ^ 2 - 4 * J.det) :
+    J.charpoly = (X - C ((J.trace - d) / 2)) * (X - C ((J.trace + d) / 2)) := by
+  have htr : J.trace = (J.trace - d) / 2 + (J.trace + d) / 2 := by ring
+  have hdet : J.det = (J.trace - d) / 2 * ((J.trace + d) / 2) := by
+    linear_combination hd / 4
+  rw [Matrix.charpoly_fin_two]
+  conv_lhs => rw [htr, hdet]
+  rw [C_add, C_mul]
+  ring
+
 /-- **$P_0$ is an attracting node.** Let $k_0, k_{-1} \ge 0$, $k_1, k_2 > 0$ and let $e_T$ satisfy
 $k_2e_T > k_0$ (so the genericity conditions hold). The characteristic polynomial of the Jacobian
 matrix (`jacobian`) at $P_0$ (`stationaryPoint`) is $(X - \mu_1)(X - \mu_2)$ for some real
@@ -440,18 +453,8 @@ theorem charpoly_jacobian_stationaryPoint_of_lt {k₀ k₁ kb k₂ eT : ℝ} (hk
     calc Real.sqrt D < Real.sqrt ((A + B + k₂) ^ 2) := Real.sqrt_lt_sqrt hD0 h4
       _ = A + B + k₂ := Real.sqrt_sq (by positivity)
       _ = -(-A - B - k₂) := by ring
-  refine ⟨(J.trace + Real.sqrt D) / 2, (J.trace - Real.sqrt D) / 2, by linarith,
-    by linarith [Real.sqrt_nonneg D], ?_⟩
-  have h1 : J.trace = (J.trace + Real.sqrt D) / 2 + (J.trace - Real.sqrt D) / 2 := by ring
-  have h2 : J.det = (J.trace + Real.sqrt D) / 2 * ((J.trace - Real.sqrt D) / 2) := by
-    have : (J.trace + Real.sqrt D) / 2 * ((J.trace - Real.sqrt D) / 2) =
-        (J.trace ^ 2 - Real.sqrt D ^ 2) / 4 := by ring
-    rw [this, hsq, hD]
-    ring
-  rw [Matrix.charpoly_fin_two]
-  conv_lhs => rw [h1, h2]
-  rw [C_add, C_mul]
-  ring
+  exact ⟨(J.trace - Real.sqrt D) / 2, (J.trace + Real.sqrt D) / 2,
+    by linarith [Real.sqrt_nonneg D], by linarith, charpoly_of_discr_eq_sq J hsq⟩
 
 /-- **$P_0$ is a saddle.** Let $k_1, k_2 > 0$, let $k_{-1}$ be real and let $k_0$, $e_T$ satisfy
 $k_2e_T < k_0$ (so the genericity conditions hold). The characteristic polynomial of the Jacobian
@@ -477,17 +480,8 @@ theorem charpoly_jacobian_stationaryPoint_of_gt {k₀ k₁ kb k₂ eT : ℝ} (hk
     rw [← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_lt_sqrt (sq_nonneg _) (by rw [hD]; linarith)
   have h3 := abs_lt.1 habs
-  refine ⟨(J.trace - Real.sqrt D) / 2, (J.trace + Real.sqrt D) / 2, by linarith, by linarith, ?_⟩
-  have h1 : J.trace = (J.trace - Real.sqrt D) / 2 + (J.trace + Real.sqrt D) / 2 := by ring
-  have h2 : J.det = (J.trace - Real.sqrt D) / 2 * ((J.trace + Real.sqrt D) / 2) := by
-    have : (J.trace - Real.sqrt D) / 2 * ((J.trace + Real.sqrt D) / 2) =
-        (J.trace ^ 2 - Real.sqrt D ^ 2) / 4 := by ring
-    rw [this, hsq, hD]
-    ring
-  rw [Matrix.charpoly_fin_two]
-  conv_lhs => rw [h1, h2]
-  rw [C_add, C_mul]
-  ring
+  exact ⟨(J.trace - Real.sqrt D) / 2, (J.trace + Real.sqrt D) / 2,
+    by linarith, by linarith, charpoly_of_discr_eq_sq J hsq⟩
 
 /-! ### Derivatives along curves -/
 
@@ -764,6 +758,12 @@ private theorem openSubstrateRate_add_complexRate (s c : ℝ) :
   unfold complexRate
   ring
 
+/-- Along a solution at any `t ≥ 0`, the derivative of `s + c` is `k₀ - k₂ c(t)`. -/
+private theorem IsSolution.hasDerivAt_total {s c : ℝ → ℝ} (h : IsSolution k₀ k₁ kb k₂ eT s c)
+    {t : ℝ} (ht : 0 ≤ t) : HasDerivAt (fun τ => s τ + c τ) (k₀ - k₂ * c t) t := by
+  simpa only [openSubstrateRate_add_complexRate] using
+    (h.hasDerivAt_substrate t ht).fun_add (h.hasDerivAt_complex t ht)
+
 /-- **Solutions stay in the strip $c \le e_T$.** Let $k_0, k_1, k_{-1}, k_2, e_T \ge 0$ and let
 $(s, c)$ be a solution of the open system on $[0, \infty)$ (`IsSolution`) with $s(0) \ge 0$ and
 $c(0) \ge 0$. If $c(t_0) \le e_T$ at a time $t_0 \ge 0$, then $c(t) \le e_T$ for every $t \ge t_0$.
@@ -849,6 +849,81 @@ private theorem IsSolution.substrate_pos (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k�
   rw [openSubstrateRate_def]
   nlinarith [mul_nonneg (mul_nonneg hk₁ hnn.2) hnn.1, mul_nonneg hkb hnn.2]
 
+/-- A continuous function on `[a, ∞)` without zeros there has constant sign; a corollary of
+`IsPreconnected.sign_eq_of_continuousOn`. -/
+private theorem pos_or_neg_of_ne_zero {f : ℝ → ℝ} {a : ℝ} (hf : ContinuousOn f (Ici a))
+    (h0 : ∀ t ∈ Ici a, f t ≠ 0) : (∀ t ∈ Ici a, 0 < f t) ∨ (∀ t ∈ Ici a, f t < 0) := by
+  have hs := fun t (ht : t ∈ Ici a) =>
+    isPreconnected_Ici.sign_eq_of_continuousOn hf h0 ht (self_mem_Ici (a := a))
+  rcases lt_or_gt_of_ne (h0 a self_mem_Ici) with ha | ha
+  · exact Or.inr fun t ht => sign_eq_neg_one_iff.1 ((hs t ht).trans (sign_neg ha))
+  · exact Or.inl fun t ht => sign_eq_one_iff.1 ((hs t ht).trans (sign_pos ha))
+
+/-- A function with a continuous, nowhere zero derivative on `[a, ∞)` is monotone or
+antitone there. -/
+private theorem monotoneOn_or_antitoneOn_of_deriv_ne_zero {f f' : ℝ → ℝ} {a : ℝ}
+    (hd : ∀ t ∈ Ici a, HasDerivAt f (f' t) t) (hc : ContinuousOn f' (Ici a))
+    (hne : ∀ t ∈ Ici a, f' t ≠ 0) : MonotoneOn f (Ici a) ∨ AntitoneOn f (Ici a) := by
+  rcases pos_or_neg_of_ne_zero hc hne with hp | hn
+  · exact Or.inl (monotoneOn_of_hasDerivAt (convex_Ici a) hd (fun t ht => (hp t ht).le))
+  · exact Or.inr (antitoneOn_of_hasDerivAt (convex_Ici a) hd (fun t ht => (hn t ht).le))
+
+/-- For a solution with nonnegative `k₀`, `k₁`, `kb`, `k₂`, `eT`, `s 0` and `c 0`, if `c t ≤ eT`
+for all `t ≥ t₁` with `t₁ ≥ 0`, then from some `t₀ ≥ t₁` on, `s` and `c` are each monotone or
+antitone. -/
+private theorem IsSolution.eventually_monotoneOn (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁) (hkb : 0 ≤ kb)
+    (hk₂ : 0 ≤ k₂) (heT : 0 ≤ eT) {s c : ℝ → ℝ} (h : IsSolution k₀ k₁ kb k₂ eT s c)
+    (hs₀ : 0 ≤ s 0) (hc₀ : 0 ≤ c 0) {t₁ : ℝ} (ht₁ : 0 ≤ t₁) (hstrip : ∀ t, t₁ ≤ t → c t ≤ eT) :
+    ∃ t₀, t₁ ≤ t₀ ∧ (MonotoneOn s (Ici t₀) ∨ AntitoneOn s (Ici t₀)) ∧
+      (MonotoneOn c (Ici t₀) ∨ AntitoneOn c (Ici t₀)) := by
+  set χ : ℝ → ℝ := fun t => openSubstrateRate k₀ k₁ kb eT (s t) (c t) with hχ
+  set ψ : ℝ → ℝ := fun t => complexRate k₁ kb k₂ (s t) (c t) (eT - c t) with hψ
+  have hds : ∀ t, t₁ ≤ t → HasDerivAt s (χ t) t := fun t ht =>
+    h.hasDerivAt_substrate t (ht₁.trans ht)
+  have hdc : ∀ t, t₁ ≤ t → HasDerivAt c (ψ t) t := fun t ht =>
+    h.hasDerivAt_complex t (ht₁.trans ht)
+  -- the cone from a time `τ ≥ t₁`
+  have hcone : ∀ τ, t₁ ≤ τ → ∀ σ : ℝ, 0 ≤ σ * χ τ → 0 ≤ σ * ψ τ →
+      ∀ t, τ ≤ t → 0 ≤ σ * χ t ∧ 0 ≤ σ * ψ t := by
+    intro τ hτ σ h4 h5 t ht
+    have hτ0 : 0 ≤ τ := ht₁.trans hτ
+    have hnn := h.nonneg hk₀ hk₁ hkb heT hs₀ hc₀ hτ0
+    have := h.cone hk₀ hk₁ hkb hk₂ σ hτ0 hnn.1 hnn.2 (hstrip τ hτ) h4 h5 ht
+    exact ⟨this.2.2.2.1, this.2.2.2.2⟩
+  by_cases hA : ∃ τ, t₁ ≤ τ ∧ 0 ≤ χ τ ∧ 0 ≤ ψ τ
+  · obtain ⟨τ, hτ, h4, h5⟩ := hA
+    have hc1 := hcone τ hτ 1 (by simpa using h4) (by simpa using h5)
+    refine ⟨τ, hτ, Or.inl ?_, Or.inl ?_⟩
+    · exact monotoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hds t (hτ.trans ht))
+        (fun t ht => by simpa using (hc1 t ht).1)
+    · exact monotoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hdc t (hτ.trans ht))
+        (fun t ht => by simpa using (hc1 t ht).2)
+  by_cases hB : ∃ τ, t₁ ≤ τ ∧ χ τ ≤ 0 ∧ ψ τ ≤ 0
+  · obtain ⟨τ, hτ, h4, h5⟩ := hB
+    have hc1 := hcone τ hτ (-1) (by simpa using h4) (by simpa using h5)
+    refine ⟨τ, hτ, Or.inr ?_, Or.inr ?_⟩
+    · exact antitoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hds t (hτ.trans ht))
+        (fun t ht => by simpa using (hc1 t ht).1)
+    · exact antitoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hdc t (hτ.trans ht))
+        (fun t ht => by simpa using (hc1 t ht).2)
+  simp only [not_exists, not_and, not_le] at hA hB
+  have hχne : ∀ t ∈ Ici t₁, χ t ≠ 0 := fun t ht h0 => by
+    rcases le_total 0 (ψ t) with h5 | h5
+    · exact absurd (hA t ht h0.ge) (not_lt.2 h5)
+    · exact absurd (hB t ht h0.le) (not_lt.2 h5)
+  have hψne : ∀ t ∈ Ici t₁, ψ t ≠ 0 := fun t ht h0 => by
+    rcases le_total 0 (χ t) with h4 | h4
+    · exact absurd (hA t ht h4) (not_lt.2 h0.ge)
+    · exact absurd (hB t ht h4) (not_lt.2 h0.le)
+  have hχc : ContinuousOn χ (Ici t₁) := fun t ht =>
+    (hasDerivAt_openSubstrateRate (k₀ := k₀) (k₁ := k₁) (kb := kb) (eT := eT) (hds t ht)
+      (hdc t ht)).continuousAt.continuousWithinAt
+  have hψc : ContinuousOn ψ (Ici t₁) := fun t ht =>
+    (hasDerivAt_complexRate (k₁ := k₁) (kb := kb) (k₂ := k₂) (eT := eT) (hds t ht)
+      (hdc t ht)).continuousAt.continuousWithinAt
+  exact ⟨t₁, le_rfl, monotoneOn_or_antitoneOn_of_deriv_ne_zero hds hχc hχne,
+    monotoneOn_or_antitoneOn_of_deriv_ne_zero hdc hψc hψne⟩
+
 /-- A function with period `T ≥ 0` on `[0, ∞)` takes at `t + n T` its value at `t ≥ 0`. -/
 private theorem eq_add_nat_mul_of_periodic {f : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hper : ∀ t, 0 ≤ t → f (t + T) = f t) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) : f (t + n * T) = f t := by
@@ -891,6 +966,16 @@ private theorem eq_of_periodic_of_monotoneOn {f : ℝ → ℝ} {T t₀ : ℝ} (h
     have h2 := hmono hymem hzmem (by linarith)
     linarith
 
+/-- For a solution with `s, c ≥ 0` on `[0, ∞)` and `kb + k₂ ≥ 0`, the complex concentration is
+antitone there if `k₁ (eT - c(t)) ≤ 0` throughout that interval. -/
+private theorem IsSolution.antitoneOn_complex {s c : ℝ → ℝ} (h : IsSolution k₀ k₁ kb k₂ eT s c)
+    (hK : 0 ≤ kb + k₂) (hnn : ∀ t, 0 ≤ t → 0 ≤ s t ∧ 0 ≤ c t)
+    (hle : ∀ t, 0 ≤ t → k₁ * (eT - c t) ≤ 0) : AntitoneOn c (Ici 0) := by
+  refine antitoneOn_of_hasDerivAt (convex_Ici 0) (fun t ht => h.hasDerivAt_complex t ht) ?_
+  intro t ht
+  obtain ⟨hs, hc⟩ := hnn t ht
+  exact sub_nonpos.mpr ((mul_nonpos_of_nonpos_of_nonneg (hle t ht) hs).trans (mul_nonneg hK hc))
+
 /-- **No non-constant periodic solutions.** Let $k_0, k_1, k_{-1}, k_2, e_T \ge 0$ and let $(s, c)$
 be a solution of the open system on $[0, \infty)$ (`IsSolution`) with $s(0) \ge 0$ and $c(0) \ge 0$.
 If for some $T > 0$, $s(t + T) = s(t)$ and $c(t + T) = c(t)$ for all $t \ge 0$, then $s(t) = s(0)$
@@ -906,77 +991,29 @@ theorem IsSolution.eq_of_periodic (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁) (hkb
   have hpc : ∀ t, 0 ≤ t → c (t + T) = c t := fun t ht => (hper t ht).2
   by_cases hA : ∃ t₁, 0 ≤ t₁ ∧ c t₁ ≤ eT
   · obtain ⟨t₁, ht₁, hct₁⟩ := hA
-    have hstrip : ∀ τ, 0 ≤ τ → c τ ≤ eT := by
-      intro τ hτ
-      obtain ⟨n, hn⟩ := exists_nat_ge (t₁ / T)
-      have hn' : t₁ ≤ n * T := by rwa [div_le_iff₀ hT] at hn
-      rw [← eq_add_nat_mul_of_periodic hT.le hpc n hτ]
-      exact h.complex_le_of_le hk₀ hk₁ hkb hk₂ heT hs₀ hc₀ ht₁ hct₁ (by linarith)
-    obtain ⟨τ, hτ, hχ⟩ := exists_hasDerivAt_eq_zero hT
-      (fun x hx => (h.hasDerivAt_substrate x hx.1).continuousAt.continuousWithinAt)
-      (by simpa using (hps 0 le_rfl).symm) (fun x hx => h.hasDerivAt_substrate x hx.1.le)
-    have hτ0 : 0 ≤ τ := hτ.1.le
-    have hnn := h.nonneg hk₀ hk₁ hkb heT hs₀ hc₀ hτ0
-    rcases le_total 0 (complexRate k₁ kb k₂ (s τ) (c τ) (eT - c τ)) with hψ | hψ
-    · have hcone := fun x (hx : x ∈ Ici τ) => h.cone hk₀ hk₁ hkb hk₂ 1 hτ0 hnn.1 hnn.2
-        (hstrip τ hτ0) (by simp [hχ]) (by simpa using hψ) hx
-      have hms : MonotoneOn s (Ici τ) := monotoneOn_of_hasDerivAt (convex_Ici τ)
-        (fun x hx => h.hasDerivAt_substrate x (hτ0.trans hx))
-        (fun x hx => by simpa using (hcone x hx).2.2.2.1)
-      have hmc : MonotoneOn c (Ici τ) := monotoneOn_of_hasDerivAt (convex_Ici τ)
-        (fun x hx => h.hasDerivAt_complex x (hτ0.trans hx))
-        (fun x hx => by simpa using (hcone x hx).2.2.2.2)
-      exact ⟨eq_of_periodic_of_monotoneOn hT hps (Or.inl hms) ht,
-        eq_of_periodic_of_monotoneOn hT hpc (Or.inl hmc) ht⟩
-    · have hcone := fun x (hx : x ∈ Ici τ) => h.cone hk₀ hk₁ hkb hk₂ (-1) hτ0 hnn.1 hnn.2
-        (hstrip τ hτ0) (by simp [hχ]) (by simpa using hψ) hx
-      have has : AntitoneOn s (Ici τ) := antitoneOn_of_hasDerivAt (convex_Ici τ)
-        (fun x hx => h.hasDerivAt_substrate x (hτ0.trans hx))
-        (fun x hx => by simpa using (hcone x hx).2.2.2.1)
-      have hac : AntitoneOn c (Ici τ) := antitoneOn_of_hasDerivAt (convex_Ici τ)
-        (fun x hx => h.hasDerivAt_complex x (hτ0.trans hx))
-        (fun x hx => by simpa using (hcone x hx).2.2.2.2)
-      exact ⟨eq_of_periodic_of_monotoneOn hT hps (Or.inr has) ht,
-        eq_of_periodic_of_monotoneOn hT hpc (Or.inr hac) ht⟩
+    have hstrip := fun τ (hτ : t₁ ≤ τ) =>
+      h.complex_le_of_le hk₀ hk₁ hkb hk₂ heT hs₀ hc₀ ht₁ hct₁ hτ
+    obtain ⟨_, _, hms, hmc⟩ := h.eventually_monotoneOn hk₀ hk₁ hkb hk₂ heT hs₀ hc₀ ht₁ hstrip
+    exact ⟨eq_of_periodic_of_monotoneOn hT hps hms ht, eq_of_periodic_of_monotoneOn hT hpc hmc ht⟩
   · simp only [not_exists, not_and, not_le] at hA
-    have hac : AntitoneOn c (Ici 0) := antitoneOn_of_hasDerivAt (convex_Ici 0)
-      (fun x hx => h.hasDerivAt_complex x hx)
-      (fun x hx => by
-        have hcx := hA x hx
-        have hsx := (h.nonneg hk₀ hk₁ hkb heT hs₀ hc₀ hx).1
-        unfold complexRate
-        nlinarith [mul_nonneg (mul_nonneg hk₁ (by linarith : (0 : ℝ) ≤ c x - eT)) hsx,
-          mul_nonneg (add_nonneg hkb hk₂) (by linarith : (0 : ℝ) ≤ c x)])
+    have hac := h.antitoneOn_complex (add_nonneg hkb hk₂)
+      (fun _ hx => h.nonneg hk₀ hk₁ hkb heT hs₀ hc₀ hx)
+      (fun x hx => mul_nonpos_of_nonneg_of_nonpos hk₁ (sub_nonpos.mpr (hA x hx).le))
     have hcc : ∀ τ, 0 ≤ τ → c τ = c 0 := fun τ hτ =>
       eq_of_periodic_of_monotoneOn hT hpc (Or.inr hac) hτ
-    set κ := k₀ - k₂ * c 0 with hκ
-    have hg : ∀ τ ∈ Ici (0 : ℝ), HasDerivAt (fun τ => s τ + c τ - κ * τ) 0 τ := by
+    -- With `c` constant the total has constant derivative, hence is monotone or antitone.
+    have hd : ∀ τ ∈ Ici (0 : ℝ), HasDerivAt (fun x => s x + c x) (k₀ - k₂ * c 0) τ := by
       intro τ hτ
-      have h1 := ((h.hasDerivAt_substrate τ hτ).fun_add (h.hasDerivAt_complex τ hτ)).fun_sub
-        ((hasDerivAt_id' τ).const_mul κ)
-      convert h1 using 1
-      rw [openSubstrateRate_add_complexRate, hcc τ hτ, hκ]
-      ring
-    -- `constant_of_has_deriv_right_zero`, applied as in the private `eq_of_hasDerivAt_zero` of
-    -- `Domains/Biology/Dynamics/MichaelisMenten.lean`
-    have hconst := constant_of_has_deriv_right_zero (a := 0) (b := max T t)
-      (fun x hx => (hg x hx.1).continuousAt.continuousWithinAt)
-      (fun x hx => (hg x hx.1).hasDerivWithinAt)
-    have hgT := hconst T ⟨hT.le, le_max_left _ _⟩
-    have hκ0 : κ = 0 := by
-      simp only [mul_zero, sub_zero] at hgT
-      have h1 := hps 0 le_rfl
-      have h2 := hpc 0 le_rfl
-      simp only [zero_add] at h1 h2
-      rw [h1, h2] at hgT
-      have : κ * T = 0 := by linarith
-      rcases mul_eq_zero.1 this with h3 | h3
-      · exact h3
-      · exact absurd h3 hT.ne'
-    have hgt := hconst t ⟨ht, le_max_right _ _⟩
-    simp only [mul_zero, sub_zero, hκ0, zero_mul] at hgt
-    have hct := hcc t ht
-    exact ⟨by linarith, hct⟩
+      simpa only [hcc τ hτ] using h.hasDerivAt_total hτ
+    have hm : MonotoneOn (fun x => s x + c x) (Ici 0) ∨
+        AntitoneOn (fun x => s x + c x) (Ici 0) := by
+      rcases le_total 0 (k₀ - k₂ * c 0) with hpos | hneg
+      · exact Or.inl (monotoneOn_of_hasDerivAt (convex_Ici 0) hd (fun _ _ => hpos))
+      · exact Or.inr (antitoneOn_of_hasDerivAt (convex_Ici 0) hd (fun _ _ => hneg))
+    have hsum := eq_of_periodic_of_monotoneOn hT
+      (fun x hx => congrArg₂ (· + ·) (hps x hx) (hpc x hx)) hm ht
+    rw [hcc t ht] at hsum
+    exact ⟨add_right_cancel hsum, hcc t ht⟩
 
 
 /-! ### The wedge and the approach to the QSS curve -/
@@ -1206,6 +1243,13 @@ theorem mem_qssCurve_iff_complexRate_eq_zero {p : ℝ × ℝ} (hD : k₁ * p.1 +
     · exact absurd h2 hD
     · exact ⟨h1, h2.symm⟩
 
+/-- For `k₁ > 0` and `s > 0`, the QSS value at `kb = k₂ = 0` is `eT`. -/
+private theorem qssValue_zero_zero {s : ℝ} (hk₁ : 0 < k₁) (hs : 0 < s) :
+    qssValue k₁ 0 0 eT s = eT := by
+  rw [qssValue_def]
+  field_simp
+  ring
+
 /-- **QSS parameter values.** Let $k_0, k_1, k_{-1}, k_2, e_T \ge 0$. The QSS curve
 $\{(s, w(s)) : s > 0\}$ (`qssCurve`) is forward invariant for the open system (`IsForwardInvariant`)
 if and only if $e_T = 0$, or $k_1 = 0$, or $k_0 = k_2 = 0$, or $k_{-1} = k_2 = 0$.
@@ -1283,31 +1327,18 @@ theorem isForwardInvariant_qssCurve_iff (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁
     have hst : 0 < s t := h.substrate_pos hk₀ hk₁ hkb heT hs0 hc0nn ht
     refine ⟨hst, ?_⟩
     have hnn := fun τ (hτ : 0 ≤ τ) => h.nonneg hk₀ hk₁ hkb heT hs0.le hc0nn hτ
-    by_cases hk₁0 : k₁ = 0
-    · -- `w = 0` and `c' = -(k₋₁ + k₂) c`
-      have hw : ∀ x, qssValue k₁ kb k₂ eT x = 0 := fun x => by rw [qssValue_def, hk₁0]; simp
+    by_cases hzero : k₁ * eT = 0
+    · -- `w = 0` and `c` is antitone from zero.
+      have hw : ∀ x, qssValue k₁ kb k₂ eT x = 0 := fun x => by simp [qssValue_def, hzero]
       rw [hw] at hc0 ⊢
-      have hac : AntitoneOn c (Ici 0) := antitoneOn_of_hasDerivAt (convex_Ici 0)
-        (fun τ hτ => h.hasDerivAt_complex τ hτ) (fun τ hτ => by
-          unfold complexRate
-          rw [hk₁0]
-          nlinarith [mul_nonneg (add_nonneg hkb hk₂) (hnn τ hτ).2])
-      have := hac self_mem_Ici ht ht
-      linarith [(hnn t ht).2]
-    have hk₁pos : 0 < k₁ := lt_of_le_of_ne hk₁ (Ne.symm hk₁0)
-    rcases hcase with heT0 | hk₁0' | ⟨hk₀0, hk₂0⟩ | ⟨hkb0, hk₂0⟩
-    · -- `e_T = 0`: `w = 0` and `c` is antitone
-      have hw : ∀ x, qssValue k₁ kb k₂ eT x = 0 := fun x => by rw [qssValue_def, heT0]; simp
-      rw [hw] at hc0 ⊢
-      have hac : AntitoneOn c (Ici 0) := antitoneOn_of_hasDerivAt (convex_Ici 0)
-        (fun τ hτ => h.hasDerivAt_complex τ hτ) (fun τ hτ => by
-          unfold complexRate
-          rw [heT0]
-          nlinarith [mul_nonneg (mul_nonneg hk₁ (hnn τ hτ).2) (hnn τ hτ).1,
-            mul_nonneg (add_nonneg hkb hk₂) (hnn τ hτ).2])
-      have := hac self_mem_Ici ht ht
-      linarith [(hnn t ht).2]
-    · exact absurd hk₁0' hk₁0
+      have hac := h.antitoneOn_complex (add_nonneg hkb hk₂) hnn fun τ hτ => by
+        rw [mul_sub, hzero]
+        exact sub_nonpos.mpr (mul_nonneg hk₁ (hnn τ hτ).2)
+      exact le_antisymm ((hac self_mem_Ici ht ht).trans hc0.le) (hnn t ht).2
+    have hk₁pos : 0 < k₁ := lt_of_le_of_ne hk₁ (left_ne_zero_of_mul hzero).symm
+    rcases hcase with heT0 | hk₁0 | ⟨hk₀0, hk₂0⟩ | ⟨hkb0, hk₂0⟩
+    · exact absurd heT0 (right_ne_zero_of_mul hzero)
+    · exact absurd hk₁0 hk₁pos.ne'
     · -- `k₀ = k₂ = 0`: both cones from `ψ(0) = 0`, `s'(0) = 0`
       have hψ0 : complexRate k₁ kb k₂ (s 0) (c 0) (eT - c 0) = 0 := by
         rw [complexRate_eq_mul_qssValue_sub (by nlinarith [mul_pos hk₁pos hs0]), ← hc0, sub_self,
@@ -1338,12 +1369,8 @@ theorem isForwardInvariant_qssCurve_iff (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁
       · exact absurd h' hD
       · linarith
     · -- `k₋₁ = k₂ = 0`: `w = e_T` on `s > 0` and `c` is monotone below `e_T`
-      have hw : ∀ x, 0 < x → qssValue k₁ kb k₂ eT x = eT := fun x hx => by
-        rw [qssValue_def, hkb0, hk₂0]
-        field_simp
-        ring
-      rw [hw (s t) hst]
-      rw [hw (s 0) hs0] at hc0
+      rw [hkb0, hk₂0, qssValue_zero_zero hk₁pos hst]
+      rw [hkb0, hk₂0, qssValue_zero_zero hk₁pos hs0] at hc0
       have hle : ∀ τ, 0 ≤ τ → c τ ≤ eT := fun τ hτ =>
         h.complex_le_of_le hk₀ hk₁ hkb hk₂ heT hs0.le hc0nn le_rfl hc0.le hτ
       have hmc : MonotoneOn c (Ici 0) := monotoneOn_of_hasDerivAt (convex_Ici 0)
@@ -1364,19 +1391,9 @@ derived here. -/
 theorem qssCurve_zero_zero {k₁ eT : ℝ} (hk₁ : 0 < k₁) :
     qssCurve k₁ 0 0 eT = {p | 0 < p.1 ∧ p.2 = eT} := by
   ext p
-  rw [mem_qssCurve_iff, qssValue_def]
+  rw [mem_qssCurve_iff]
   change _ ↔ 0 < p.1 ∧ p.2 = eT
-  constructor
-  · rintro ⟨hp, hq⟩
-    refine ⟨hp, ?_⟩
-    rw [hq]
-    field_simp
-    ring
-  · rintro ⟨hp, hq⟩
-    refine ⟨hp, ?_⟩
-    rw [hq]
-    field_simp
-    ring
+  exact and_congr_right fun hp => by rw [qssValue_zero_zero hk₁ hp]
 
 /-- **The other component is not invariant.** Let $k_0, k_1, e_T \ge 0$ with $k_0k_1e_T \ne 0$, and
 $k_{-1} = k_2 = 0$. Neither the line $\{s = 0\}$ nor the zero set $\{(s, c) : k_1(e_T - c)s = 0\}$
@@ -1410,39 +1427,29 @@ theorem not_isForwardInvariant_zero_zero {k₀ k₁ eT : ℝ} (hk₀ : 0 ≤ k�
 
 /-! ### Global dynamics -/
 
-/-- A continuous function on `[a, ∞)` without zeros there has constant sign; a corollary of
-`IsPreconnected.sign_eq_of_continuousOn`. -/
-private theorem pos_or_neg_of_ne_zero {f : ℝ → ℝ} {a : ℝ} (hf : ContinuousOn f (Ici a))
-    (h0 : ∀ t ∈ Ici a, f t ≠ 0) : (∀ t ∈ Ici a, 0 < f t) ∨ (∀ t ∈ Ici a, f t < 0) := by
-  have hs := fun t (ht : t ∈ Ici a) =>
-    isPreconnected_Ici.sign_eq_of_continuousOn hf h0 ht (self_mem_Ici (a := a))
-  rcases lt_or_gt_of_ne (h0 a self_mem_Ici) with ha | ha
-  · exact Or.inr fun t ht => sign_eq_neg_one_iff.1 ((hs t ht).trans (sign_neg ha))
-  · exact Or.inl fun t ht => sign_eq_one_iff.1 ((hs t ht).trans (sign_pos ha))
+/-- A function monotone or antitone on `[a, ∞)` and bounded below there tends to `+∞`
+or has a finite limit. -/
+private theorem tendsto_atTop_or_exists_of_monotoneOn {f : ℝ → ℝ} {a lo : ℝ}
+    (hm : MonotoneOn f (Ici a) ∨ AntitoneOn f (Ici a)) (hlo : ∀ t, a ≤ t → lo ≤ f t) :
+    Tendsto f atTop atTop ∨ ∃ L, Tendsto f atTop (𝓝 L) := by
+  rcases hm with hm | ha
+  · have hm' : Monotone (fun x : Ici a => f x) := hm.monotone
+    simpa only [tendsto_comp_val_Ici_atTop] using tendsto_atTop_of_monotone hm'
+  · have ha' : Antitone (fun x : Ici a => f x) := fun x y hxy => ha x.property y.property hxy
+    have hb : BddBelow (range fun x : Ici a => f x) := by
+      refine ⟨lo, ?_⟩
+      rintro _ ⟨x, rfl⟩
+      exact hlo _ x.property
+    exact Or.inr ⟨_, tendsto_comp_val_Ici_atTop.1 (tendsto_atTop_ciInf ha' hb)⟩
 
 /-- A function monotone or antitone on `[a, ∞)` and bounded there converges at `∞`. -/
--- Same construction as the private `exists_tendsto_of_monotoneOn` (with its antitone companion) of
--- `MathlibExt/Analysis/ODE/PlanarCompetitive.lean`.
 private theorem exists_tendsto_of_monotoneOn {f : ℝ → ℝ} {a lo hi : ℝ}
     (hm : MonotoneOn f (Ici a) ∨ AntitoneOn f (Ici a)) (hlo : ∀ t, a ≤ t → lo ≤ f t)
     (hhi : ∀ t, a ≤ t → f t ≤ hi) : ∃ L, Tendsto f atTop (𝓝 L) := by
-  set g : ℝ → ℝ := fun x => f (max x a) with hg
-  have heq : g =ᶠ[atTop] f := by
-    filter_upwards [eventually_ge_atTop a] with x hx
-    simp [hg, max_eq_left hx]
-  rcases hm with hm | hm
-  · have hgm : Monotone g := fun x y hxy =>
-      hm (le_max_right x a) (le_max_right y a) (max_le_max hxy le_rfl)
-    have hb : BddAbove (range g) := ⟨hi, by
-      rintro _ ⟨x, rfl⟩
-      exact hhi _ (le_max_right x a)⟩
-    exact ⟨_, (tendsto_atTop_ciSup hgm hb).congr' heq⟩
-  · have hga : Antitone g := fun x y hxy =>
-      hm (le_max_right x a) (le_max_right y a) (max_le_max hxy le_rfl)
-    have hb : BddBelow (range g) := ⟨lo, by
-      rintro _ ⟨x, rfl⟩
-      exact hlo _ (le_max_right x a)⟩
-    exact ⟨_, (tendsto_atTop_ciInf hga hb).congr' heq⟩
+  refine (tendsto_atTop_or_exists_of_monotoneOn hm hlo).resolve_left fun ht => ?_
+  obtain ⟨t, hat, hgt⟩ :=
+    ((eventually_ge_atTop a).and (ht.eventually (eventually_gt_atTop hi))).exists
+  exact (hhi t hat).not_gt hgt
 
 /-- If `f' ≥ M` on `[T, ∞)`, then `f(t) ≥ f(T) + M (t - T)` there; a corollary of
 `Convex.mul_sub_le_image_sub_of_le_deriv`. -/
@@ -1455,69 +1462,6 @@ private theorem le_of_deriv_ge {f f' : ℝ → ℝ} {T M : ℝ}
     (fun y hy => (hf y (hint y hy)).differentiableAt.differentiableWithinAt)
     (fun y hy => by rw [(hf y (hint y hy)).deriv]; exact hge y (hint y hy))
   linarith [key T self_mem_Ici t ht ht]
-
-/-- In the strip, the substrate and the complex are each monotone or antitone from some time on. -/
-private theorem IsSolution.eventually_monotoneOn (hk₀ : 0 ≤ k₀) (hk₁ : 0 ≤ k₁) (hkb : 0 ≤ kb)
-    (hk₂ : 0 ≤ k₂) (heT : 0 ≤ eT) {s c : ℝ → ℝ} (h : IsSolution k₀ k₁ kb k₂ eT s c)
-    (hs₀ : 0 ≤ s 0) (hc₀ : 0 ≤ c 0) {t₁ : ℝ} (ht₁ : 0 ≤ t₁) (hstrip : ∀ t, t₁ ≤ t → c t ≤ eT) :
-    ∃ t₀, t₁ ≤ t₀ ∧ (MonotoneOn s (Ici t₀) ∨ AntitoneOn s (Ici t₀)) ∧
-      (MonotoneOn c (Ici t₀) ∨ AntitoneOn c (Ici t₀)) := by
-  set χ : ℝ → ℝ := fun t => openSubstrateRate k₀ k₁ kb eT (s t) (c t) with hχ
-  set ψ : ℝ → ℝ := fun t => complexRate k₁ kb k₂ (s t) (c t) (eT - c t) with hψ
-  have hds : ∀ t, t₁ ≤ t → HasDerivAt s (χ t) t := fun t ht =>
-    h.hasDerivAt_substrate t (ht₁.trans ht)
-  have hdc : ∀ t, t₁ ≤ t → HasDerivAt c (ψ t) t := fun t ht =>
-    h.hasDerivAt_complex t (ht₁.trans ht)
-  -- the cone from a time `τ ≥ t₁`
-  have hcone : ∀ τ, t₁ ≤ τ → ∀ σ : ℝ, 0 ≤ σ * χ τ → 0 ≤ σ * ψ τ →
-      ∀ t, τ ≤ t → 0 ≤ σ * χ t ∧ 0 ≤ σ * ψ t := by
-    intro τ hτ σ h4 h5 t ht
-    have hτ0 : 0 ≤ τ := ht₁.trans hτ
-    have hnn := h.nonneg hk₀ hk₁ hkb heT hs₀ hc₀ hτ0
-    have := h.cone hk₀ hk₁ hkb hk₂ σ hτ0 hnn.1 hnn.2 (hstrip τ hτ) h4 h5 ht
-    exact ⟨this.2.2.2.1, this.2.2.2.2⟩
-  by_cases hA : ∃ τ, t₁ ≤ τ ∧ 0 ≤ χ τ ∧ 0 ≤ ψ τ
-  · obtain ⟨τ, hτ, h4, h5⟩ := hA
-    have hc1 := hcone τ hτ 1 (by simpa using h4) (by simpa using h5)
-    refine ⟨τ, hτ, Or.inl ?_, Or.inl ?_⟩
-    · exact monotoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hds t (hτ.trans ht))
-        (fun t ht => by simpa using (hc1 t ht).1)
-    · exact monotoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hdc t (hτ.trans ht))
-        (fun t ht => by simpa using (hc1 t ht).2)
-  by_cases hB : ∃ τ, t₁ ≤ τ ∧ χ τ ≤ 0 ∧ ψ τ ≤ 0
-  · obtain ⟨τ, hτ, h4, h5⟩ := hB
-    have hc1 := hcone τ hτ (-1) (by simpa using h4) (by simpa using h5)
-    refine ⟨τ, hτ, Or.inr ?_, Or.inr ?_⟩
-    · exact antitoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hds t (hτ.trans ht))
-        (fun t ht => by simpa using (hc1 t ht).1)
-    · exact antitoneOn_of_hasDerivAt (convex_Ici τ) (fun t ht => hdc t (hτ.trans ht))
-        (fun t ht => by simpa using (hc1 t ht).2)
-  simp only [not_exists, not_and, not_le] at hA hB
-  have hχne : ∀ t ∈ Ici t₁, χ t ≠ 0 := fun t ht h0 => by
-    rcases le_total 0 (ψ t) with h5 | h5
-    · exact absurd (hA t ht h0.ge) (not_lt.2 h5)
-    · exact absurd (hB t ht h0.le) (not_lt.2 h5)
-  have hψne : ∀ t ∈ Ici t₁, ψ t ≠ 0 := fun t ht h0 => by
-    rcases le_total 0 (χ t) with h4 | h4
-    · exact absurd (hA t ht h4) (not_lt.2 h0.ge)
-    · exact absurd (hB t ht h4) (not_lt.2 h0.le)
-  have hχc : ContinuousOn χ (Ici t₁) := fun t ht =>
-    (hasDerivAt_openSubstrateRate (k₀ := k₀) (k₁ := k₁) (kb := kb) (eT := eT) (hds t ht)
-      (hdc t ht)).continuousAt.continuousWithinAt
-  have hψc : ContinuousOn ψ (Ici t₁) := fun t ht =>
-    (hasDerivAt_complexRate (k₁ := k₁) (kb := kb) (k₂ := k₂) (eT := eT) (hds t ht)
-      (hdc t ht)).continuousAt.continuousWithinAt
-  refine ⟨t₁, le_rfl, ?_, ?_⟩
-  · rcases pos_or_neg_of_ne_zero hχc hχne with hp | hn
-    · exact Or.inl (monotoneOn_of_hasDerivAt (convex_Ici t₁) (fun t ht => hds t ht)
-        (fun t ht => (hp t ht).le))
-    · exact Or.inr (antitoneOn_of_hasDerivAt (convex_Ici t₁) (fun t ht => hds t ht)
-        (fun t ht => (hn t ht).le))
-  · rcases pos_or_neg_of_ne_zero hψc hψne with hp | hn
-    · exact Or.inl (monotoneOn_of_hasDerivAt (convex_Ici t₁) (fun t ht => hdc t ht)
-        (fun t ht => (hp t ht).le))
-    · exact Or.inr (antitoneOn_of_hasDerivAt (convex_Ici t₁) (fun t ht => hdc t ht)
-        (fun t ht => (hn t ht).le))
 
 /-- In the strip, if `s → ∞` and `c` converges, then `c → e_T`. -/
 private theorem IsSolution.limit_complex_eq (hk₁ : 0 < k₁) (hkb : 0 ≤ kb) (hk₂ : 0 ≤ k₂)
@@ -1596,17 +1540,9 @@ theorem IsSolution.tendsto_stationaryPoint (hk₀ : 0 ≤ k₀) (hk₁ : 0 < k�
   have ht₀0 : 0 ≤ t₀ := hT₁.le.trans ht₀
   obtain ⟨cs, hcs⟩ := exists_tendsto_of_monotoneOn hmc (fun t ht => (hnn t (ht₀0.trans ht)).2)
     (fun t ht => hstrip t (ht₀.trans ht))
-  have hbdd : ∃ B, ∀ t, t₀ ≤ t → s t ≤ B := by
-    by_contra hno
-    simp only [not_exists, not_forall, not_le] at hno
-    have hmono : MonotoneOn s (Ici t₀) := by
-      rcases hms with hm | ha
-      · exact hm
-      · obtain ⟨t, ht, hlt'⟩ := hno (s t₀)
-        exact absurd (ha self_mem_Ici ht ht) (not_le.2 hlt')
-    have hs_top : Tendsto s atTop atTop := tendsto_atTop_atTop.2 fun b => by
-      obtain ⟨t, ht, hlt'⟩ := hno b
-      exact ⟨t, fun u hu => hlt'.le.trans (hmono ht (ht.trans hu) hu)⟩
+  obtain ⟨ss, hss⟩ : ∃ ss, Tendsto s atTop (𝓝 ss) := by
+    refine (tendsto_atTop_or_exists_of_monotoneOn hms
+      (fun t ht => (hnn t (ht₀0.trans ht)).1)).resolve_left fun hs_top => ?_
     have hcsE := h.limit_complex_eq hk₁ hkb hk₂.le (fun t ht => (hnn t ht).2) hT₁.le hstrip
       hs_top hcs
     -- near `e_T`, the total `s + c` decreases, so `s` stays bounded
@@ -1618,12 +1554,8 @@ theorem IsSolution.tendsto_stationaryPoint (hk₀ : 0 ≤ k₀) (hk₁ : 0 < k�
     have hT₃0 : 0 ≤ T₃ := le_max_right _ _
     have hanti : AntitoneOn (fun t => s t + c t) (Ici T₃) :=
       antitoneOn_of_hasDerivAt (convex_Ici T₃)
-        (g' := fun t => openSubstrateRate k₀ k₁ kb eT (s t) (c t) +
-          complexRate k₁ kb k₂ (s t) (c t) (eT - c t))
-        (fun t ht => (h.hasDerivAt_substrate t (hT₃0.trans ht)).fun_add
-          (h.hasDerivAt_complex t (hT₃0.trans ht)))
+        (g' := fun t => k₀ - k₂ * c t) (fun t ht => h.hasDerivAt_total (hT₃0.trans ht))
         (fun t ht => by
-          rw [openSubstrateRate_add_complexRate]
           have h1 := hT₂ t ((le_max_left _ _).trans ht)
           rw [hcsE] at h1
           have h2 : k₂ * (eT - ε) < k₂ * c t := mul_lt_mul_of_pos_left h1 hk₂
@@ -1637,8 +1569,6 @@ theorem IsSolution.tendsto_stationaryPoint (hk₀ : 0 ≤ k₀) (hk₁ : 0 < k�
     have h3 := (hnn t (hT₃0.trans (le_max_right _ _))).2
     simp only at h1
     linarith
-  obtain ⟨B, hB⟩ := hbdd
-  obtain ⟨ss, hss⟩ := exists_tendsto_of_monotoneOn hms (fun t ht => (hnn t (ht₀0.trans ht)).1) hB
   have hstat := h.stationary_of_tendsto hss hcs
   have hP := (stationary_iff hk₁.ne' hk₂.ne' (by linarith) ss cs).1 hstat
   rw [← hP]
@@ -1672,12 +1602,8 @@ theorem IsSolution.tendsto_atTop_of_lt (hk₀ : 0 ≤ k₀) (hk₁ : 0 < k₁) (
       have h2 : (b - s 0) / k₀ ≤ t := (le_max_right _ _).trans ht
       rw [div_le_iff₀ hk₀pos] at h2
       linarith
-    · have hac : AntitoneOn c (Ici 0) := antitoneOn_of_hasDerivAt (convex_Ici 0)
-        (fun τ hτ => h.hasDerivAt_complex τ hτ) (fun τ hτ => by
-          have := hnn τ hτ
-          unfold complexRate
-          nlinarith [mul_nonneg (mul_nonneg hk₁.le this.2) this.1,
-            mul_nonneg (add_nonneg hkb hk₂.le) this.2])
+    · have hac := h.antitoneOn_complex (add_nonneg hkb hk₂.le) hnn fun τ hτ =>
+        mul_nonpos_of_nonneg_of_nonpos hk₁.le (sub_nonpos.mpr (hnn τ hτ).2)
       obtain ⟨cs, hcs⟩ := exists_tendsto_of_monotoneOn (Or.inr hac)
         (fun t ht => (hnn t ht).2) (fun t ht => hac self_mem_Ici ht ht)
       have hcs0 : 0 ≤ cs := ge_of_tendsto hcs (eventually_atTop.2 ⟨0, fun t ht => (hnn t ht).2⟩)
@@ -1711,24 +1637,15 @@ theorem IsSolution.tendsto_atTop_of_lt (hk₀ : 0 ≤ k₀) (hk₁ : 0 < k₁) (
     obtain ⟨cs, hcs⟩ := exists_tendsto_of_monotoneOn hmc
       (fun t ht => (hnn t (ht₀0.trans ht)).2) (fun t ht => hstrip t (ht₀.trans ht))
     have hcsle : cs ≤ eT := le_of_tendsto hcs (eventually_atTop.2 ⟨T₁, hstrip⟩)
-    have hnotbdd : ¬ ∃ B, ∀ t, t₀ ≤ t → s t ≤ B := by
-      rintro ⟨B, hB⟩
-      obtain ⟨ss, hss⟩ := exists_tendsto_of_monotoneOn hms
-        (fun t ht => (hnn t (ht₀0.trans ht)).1) hB
+    have hs_top : Tendsto s atTop atTop := by
+      refine (tendsto_atTop_or_exists_of_monotoneOn hms
+        (fun t ht => (hnn t (ht₀0.trans ht)).1)).resolve_right ?_
+      rintro ⟨ss, hss⟩
       have hstat := h.stationary_of_tendsto hss hcs
       have hsum := openSubstrateRate_add_complexRate (k₀ := k₀) (k₁ := k₁) (kb := kb) (k₂ := k₂)
         (eT := eT) ss cs
       rw [hstat.1, hstat.2] at hsum
       nlinarith [mul_le_mul_of_nonneg_left hcsle hk₂.le]
-    simp only [not_exists, not_forall, not_le] at hnotbdd
-    have hmono : MonotoneOn s (Ici t₀) := by
-      rcases hms with hm | ha
-      · exact hm
-      · obtain ⟨t, ht, hlt'⟩ := hnotbdd (s t₀)
-        exact absurd (ha self_mem_Ici ht ht) (not_le.2 hlt')
-    have hs_top : Tendsto s atTop atTop := tendsto_atTop_atTop.2 fun b => by
-      obtain ⟨t, ht, hlt'⟩ := hnotbdd b
-      exact ⟨t, fun u hu => hlt'.le.trans (hmono ht (ht.trans hu) hu)⟩
     have hcsE := h.limit_complex_eq hk₁ hkb hk₂.le (fun t ht => (hnn t ht).2) hT₁.le hstrip
       hs_top hcs
     rw [hcsE] at hcs

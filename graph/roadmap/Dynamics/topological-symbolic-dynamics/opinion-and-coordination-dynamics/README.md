@@ -11,7 +11,9 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 
 ## Bounded-confidence opinion dynamics
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md): let $x_i(t) \in \mathbb R^d$ be the opinion of agent $i$ among $n$ agents at integer time $t \ge 0$, with $n,d \ge 1$. From any initial profile, all agents simultaneously replace their opinions by the uniform averages over their respective neighborhoods.
+- [Confidence neighborhoods](confidence-neighbors.md): for a fixed radius $\varepsilon > 0$, the set $N_i(t)$ consists of all agents $j$ with $\|x_j(t)-x_i(t)\|_2 \le \varepsilon$, including $i$ itself. The simple undirected interaction graph $G(t)$ joins distinct agents $i$ and $j$ exactly when $j \in N_i(t)$.
+- [Confidence weights](confidence-weights.md): row $i$ of the row-stochastic matrix $A(x(t))$ assigns weight $1/|N_i(t)|$ to each agent in $N_i(t)$ and zero elsewhere. The update $x(t+1)=A(x(t))\,x(t)$ is one [DeGroot step](de-groot/degroot-opinion.md) in each coordinate.
 - [Order preservation and convex-hull contraction in Hegselmann–Krause dynamics](hegselmann-krause-order-preservation-and-convex-hull.md)
 - [Quadratic energy dissipation in Hegselmann–Krause dynamics](hegselmann-krause-energy-lyapunov-monotonicity.md)
 - [Finite-time convergence and clustering in Hegselmann–Krause dynamics](hegselmann-krause-finite-time-convergence-and-clustering.md)
@@ -32,8 +34,8 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 
 - [Susceptibility matrix](susceptibility-matrix.md)
 
-- [Confidence Neighbors](confidence-neighbors.md)
+## Sources
+- [Single-cluster limit for rotationally symmetric Eulerian opinions](rotational-symmetry-in-eulerian-bounded-confidence.md)
 
-- [Confidence Weights](confidence-weights.md)
-
-- [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md)
+- R. Hegselmann and U. Krause, ["Opinion dynamics and bounded confidence: models, analysis and simulation"](https://www.jasss.org/5/3/2.html), *Journal of Artificial Societies and Social Simulation* 5 (2002), no. 3, paper 2.
+- V. D. Blondel, J. M. Hendrickx, and J. N. Tsitsiklis, ["On Krause's multi-agent consensus model with state-dependent connectivity"](https://doi.org/10.1109/TAC.2009.2024564), *IEEE Transactions on Automatic Control* 54 (2009), no. 11, 2586–2597, Section II.

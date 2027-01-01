@@ -111,7 +111,7 @@ private theorem inst1 : L1.toFinset = E1 ∧ L1.SortedGT ∧
       cascade.coldUtility = cascade.residual cascade.minimumHotUtility (Fin.last n1) ∧
       0 ≤ cascade.coldUtility :=
   heatStreams_temperatureIntervals 1 1 hotSupply1 hotTarget1 hotCapacity1 coldSupply1
-    coldTarget1 coldCapacity1 10 hΔ1 hHotT1 hColdT1 hHotC1 hColdC1
+    coldTarget1 coldCapacity1 10 hHotT1 hColdT1 hHotC1 hColdC1
 
 -- Levels cover the shifted endpoints in strict descending order.
 open Classical in
@@ -342,7 +342,7 @@ private theorem inst0 : L0.toFinset = E0 ∧ L0.SortedGT ∧
       cascade.coldUtility = cascade.residual cascade.minimumHotUtility (Fin.last n0) ∧
       0 ≤ cascade.coldUtility :=
   heatStreams_temperatureIntervals 1 0 hotSupply1 hotTarget1 hotCapacity1 coldSupply0
-    coldTarget0 coldCapacity0 10 hΔ1 hHotT1 (fun j => Fin.elim0 j) hHotC1
+    coldTarget0 coldCapacity0 10 hHotT1 (fun j => Fin.elim0 j) hHotC1
     (fun j => Fin.elim0 j)
 
 -- With no cold streams the levels still cover the hot shifted endpoints.

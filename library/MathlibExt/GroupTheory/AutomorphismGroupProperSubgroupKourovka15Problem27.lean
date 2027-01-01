@@ -168,7 +168,7 @@ private def hAction (i : Fin 6) (v : H) : H :=
   | 4 => hElt x (y + x + t) (z + x + t) t
   | 5 => hElt t (x + y + t) (x + z + t + x * t) x
 
-private def involutionAut {A : Type} [Group A] (f : A → A)
+private def involutionAut {A : Type} [Mul A] (f : A → A)
     (hf : Function.Involutive f) (hm : ∀ x y, f (x * y) = f x * f y) : MulAut A where
   toFun := f
   invFun := f

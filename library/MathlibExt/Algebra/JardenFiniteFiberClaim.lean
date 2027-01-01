@@ -70,7 +70,7 @@ private lemma exists_pow_vars_le {K σ ι : Type*} [Field K] [IsAlgClosed K] [Fi
 
 -- In the quotient, a generator of positive degree becomes a scalar. Thus the surviving
 -- terms of the degree-k component of g * f come from terms of g of degree strictly below k.
-private lemma component_mul_mem {K σ A : Type*} [CommSemiring K] [CommSemiring A] [Algebra K A]
+private lemma component_mul_mem {K σ A : Type*} [CommSemiring K] [Semiring A] [Algebra K A]
     (q : MvPolynomial σ K →ₐ[K] A) (V : Submodule K A) {k d : ℕ} (hd : 0 < d)
     (ih : ∀ l < k, ∀ p : MvPolynomial σ K, p.IsHomogeneous l → q p ∈ V)
     {f : MvPolynomial σ K} (hf : f.IsHomogeneous d) {b : K} (hb : q f = algebraMap K A b)
@@ -81,17 +81,16 @@ private lemma component_mul_mem {K σ A : Type*} [CommSemiring K] [CommSemiring 
     have he := isHomogeneous_monomial (d := e) c rfl
     rw [homogeneousComponent_of_mem (he.mul hf)]
     split_ifs with h
-    · rw [map_mul, hb, mul_comm, ← Algebra.smul_def]
+    · rw [map_mul, hb, ← Algebra.commutes, ← Algebra.smul_def]
       exact V.smul_mem _ (ih e.degree (by omega) _ he)
     · rw [map_zero]
       exact V.zero_mem
 
-private lemma finite_of_scalar_images {K σ ι A : Type*} [CommSemiring K] [CommSemiring A]
-    [Algebra K A] [Finite σ] [Finite ι] {N d : ℕ} (hd : 0 < d) (f : ι → MvPolynomial σ K)
+private lemma finite_of_scalar_images {K σ ι A : Type*} [CommSemiring K] [Semiring A]
+    [Algebra K A] [Finite σ] {N d : ℕ} (hd : 0 < d) (f : ι → MvPolynomial σ K)
     (hf : ∀ i, (f i).IsHomogeneous d) (hN : idealOfVars σ K ^ N ≤ Ideal.span (Set.range f))
     (q : MvPolynomial σ K →ₐ[K] A) (hq : Function.Surjective q)
     (b : ι → K) (hb : ∀ i, q (f i) = algebraMap K A (b i)) : Module.Finite K A := by
-  let := Fintype.ofFinite ι
   let L := q.toLinearMap.comp (restrictTotalDegree σ K N).subtype
   have bounded (k : ℕ) : ∀ p : MvPolynomial σ K, p.IsHomogeneous k → q p ∈ LinearMap.range L := by
     induction k using Nat.strong_induction_on with
@@ -100,10 +99,11 @@ private lemma finite_of_scalar_images {K σ ι A : Type*} [CommSemiring K] [Comm
       by_cases hk : k ≤ N
       · exact ⟨⟨p, (mem_restrictTotalDegree σ N p).2 (hp.totalDegree_le.trans hk)⟩, rfl⟩
       · have hmem := hN ((mem_pow_idealOfVars_iff' N p).2 fun e he => hp.coeff_eq_zero (by omega))
-        obtain ⟨g, hg⟩ := Ideal.mem_span_range_iff_exists_fun.mp hmem
-        rw [← homogeneousComponent_eq_self hp, ← hg, map_sum, map_sum]
-        exact (LinearMap.range L).sum_mem fun i _ =>
-          component_mul_mem q _ hd ih (hf i) (hb i) (g i)
+        obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hmem
+        rw [← homogeneousComponent_eq_self hp, ← hc, Finsupp.sum, map_sum, map_sum]
+        exact (LinearMap.range L).sum_mem fun i _ => by
+          rw [smul_eq_mul]
+          exact component_mul_mem q _ hd ih (hf i) (hb i) (c i)
   apply Module.Finite.of_surjective L
   intro a
   obtain ⟨p, rfl⟩ := hq a

@@ -70,83 +70,62 @@ private theorem popcornApprox_nonneg (n : ℕ) (x : ℝ) : 0 ≤ popcornApprox n
   (tent_nonneg (n + 1) 0 1 x).trans
     (Finset.le_sup' (fun pq : ℕ × ℕ ↦ tent (n + 1) pq.1 pq.2 x) (b := (0, 1)) (by simp [fracs]))
 
+/-- If `x ≤ 1` equals no fraction `p / q` with natural `p` and `1 ≤ q ≤ Q`, then the
+approximations at `x` are eventually at most `1 / (Q + 1)`. -/
+private theorem popcornApprox_le {x : ℝ} (hx : x ≤ 1) {Q : ℕ}
+    (hQ : ∀ p q : ℕ, 1 ≤ q → q ≤ Q → x ≠ p / q) :
+    ∀ᶠ n in atTop, popcornApprox n x ≤ 1 / ((Q : ℝ) + 1) := by
+  -- the finitely many fractions with denominator at most `Q` that could be close to `x`
+  have hev : ∀ᶠ n : ℕ in atTop, ∀ pq ∈ Finset.range (2 * Q + 1) ×ˢ Finset.Icc 1 Q,
+      1 ≤ ((n + 1 : ℕ) : ℝ) ^ 3 * |x - pq.1 / pq.2| := by
+    refine (eventually_all_finset _).2 fun pq hpq ↦ ?_
+    simp only [Finset.mem_product, Finset.mem_Icc] at hpq
+    exact (((tendsto_pow_atTop three_ne_zero).comp (tendsto_natCast_atTop_atTop.comp
+      (tendsto_add_atTop_nat 1))).atTop_mul_const
+        (abs_sub_pos.2 (hQ _ _ hpq.2.1 hpq.2.2))).eventually_ge_atTop 1
+  filter_upwards [hev] with n hn
+  refine Finset.sup'_le _ _ fun ⟨p, q⟩ hpq ↦ ?_
+  simp only [fracs, Finset.mem_product, Finset.mem_range, Finset.mem_Icc] at hpq hn
+  obtain hqQ | hqQ := Nat.lt_or_ge Q q
+  · exact (tent_le _ _ _ _).trans
+      (one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hqQ))
+  rw [tent_eq_zero]
+  · positivity
+  by_cases hp : p < 2 * Q + 1
+  · exact hn (p, q) ⟨hp, hpq.2.1, hqQ⟩
+  · -- such a fraction is at least `2`, hence at distance at least `1` from `x`
+    have hpq2 : (2 : ℝ) ≤ p / q := by
+      rw [le_div_iff₀ (by exact_mod_cast hpq.2.1)]
+      exact_mod_cast (by omega : 2 * q ≤ p)
+    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by simp))
+      (le_abs.2 (.inr (by linarith)))
+
 /-- At a rational point of the unit interval the approximations are eventually equal to the
 reciprocal of the reduced denominator. -/
 private theorem popcornApprox_rat {r : ℚ} (h0 : 0 ≤ r) (h1 : r ≤ 1) :
     ∀ᶠ n in atTop, popcornApprox n r = 1 / (r.den : ℝ) := by
-  filter_upwards [eventually_ge_atTop r.den] with n hn
-  have hq0 : (0 : ℝ) < r.den := by exact_mod_cast r.den_pos
-  have hp0 : (0 : ℤ) ≤ r.num := Rat.num_nonneg.mpr h0
-  have hnum : r.num ≤ r.den := by
-    have h := Rat.mul_den_eq_num r
-    have hd : (0 : ℚ) ≤ r.den := by positivity
-    have : (r.num : ℚ) ≤ r.den := by rw [← h]; nlinarith
-    exact_mod_cast this
-  set p0 := r.num.toNat with hp0def
-  have hp0eq : (p0 : ℤ) = r.num := Int.toNat_of_nonneg hp0
-  have hp0le : p0 ≤ r.den := by omega
-  have hr : (r : ℝ) = (p0 : ℝ) / r.den := by
-    conv_lhs => rw [← Rat.num_div_den r]
-    push_cast
-    rw [← hp0eq]
-    push_cast
-    ring
-  apply le_antisymm
-  · apply Finset.sup'_le
-    rintro ⟨p, q⟩ hpq
-    simp only [fracs, Finset.mem_product, Finset.mem_range, Finset.mem_Icc] at hpq
-    obtain ⟨-, hq1, hqn⟩ := hpq
-    have hqpos : (0 : ℝ) < q := by exact_mod_cast hq1
-    by_cases heq : (r : ℝ) = p / q
-    · -- the same point, written with a multiple of the reduced denominator
-      have hrq : r = (p : ℚ) / (q : ℚ) := by
-        have : ((r : ℚ) : ℝ) = (((p : ℚ) / (q : ℚ) : ℚ) : ℝ) := by push_cast; exact heq
-        exact_mod_cast this
-      have hdvd : (r.den : ℤ) ∣ q := by
-        have h := Rat.den_dvd (p : ℤ) (q : ℤ)
-        rw [Rat.divInt_eq_div] at h
-        push_cast at h
-        rwa [← hrq] at h
-      have hle : r.den ≤ q := Nat.le_of_dvd (by omega) (by exact_mod_cast hdvd)
-      calc tent (n + 1) p q r ≤ 1 / (q : ℝ) := tent_le _ _ _ _
-        _ ≤ 1 / (r.den : ℝ) := one_div_le_one_div_of_le hq0 (by exact_mod_cast hle)
-    · -- a different fraction lies at distance at least `1 / (r.den * q)`
-      rw [tent_eq_zero]
-      · positivity
-      set k : ℤ := (p0 : ℤ) * q - p * r.den with hkdef
-      have hk : k ≠ 0 := by
-        intro hk
-        apply heq
-        rw [hr, div_eq_div_iff hq0.ne' hqpos.ne']
-        exact_mod_cast (by omega : (p0 : ℤ) * q = p * r.den)
-      have hk1 : (1 : ℝ) ≤ |(k : ℝ)| := by
-        rw [← Int.cast_abs]
-        exact_mod_cast Int.one_le_abs hk
-      have hdist : |(r : ℝ) - p / q| = |(k : ℝ)| / (r.den * q) := by
-        rw [hr, div_sub_div _ _ hq0.ne' hqpos.ne', abs_div, abs_of_pos (mul_pos hq0 hqpos)]
-        congr 2
-        rw [hkdef]
-        push_cast
-        ring
-      have hN : (r.den : ℝ) * q ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := by
-        have h1 : (r.den : ℝ) ≤ (n + 1 : ℕ) := by exact_mod_cast (by omega : r.den ≤ n + 1)
-        have h2 : (q : ℝ) ≤ (n + 1 : ℕ) := by exact_mod_cast hqn
-        have h3 : (1 : ℝ) ≤ (n + 1 : ℕ) := by exact_mod_cast (by omega : 1 ≤ n + 1)
-        calc (r.den : ℝ) * q ≤ (n + 1 : ℕ) * (n + 1 : ℕ) := by gcongr
-          _ = (n + 1 : ℕ) * (n + 1 : ℕ) * 1 := (mul_one _).symm
-          _ ≤ (n + 1 : ℕ) * (n + 1 : ℕ) * (n + 1 : ℕ) := by gcongr
-          _ = ((n + 1 : ℕ) : ℝ) ^ 3 := by ring
-      rw [hdist, mul_div_assoc', le_div_iff₀ (by positivity), one_mul]
-      calc (r.den : ℝ) * q ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := hN
-        _ = ((n + 1 : ℕ) : ℝ) ^ 3 * 1 := (mul_one _).symm
-        _ ≤ ((n + 1 : ℕ) : ℝ) ^ 3 * |(k : ℝ)| := by gcongr
-  · have hmem : (p0, r.den) ∈ fracs n := by
-      simp only [fracs, Finset.mem_product, Finset.mem_range, Finset.mem_Icc]
-      exact ⟨by omega, r.den_pos, by omega⟩
-    refine le_trans (le_of_eq ?_) (Finset.le_sup' (f := fun pq : ℕ × ℕ ↦ tent (n + 1) pq.1 pq.2 r)
-      hmem)
-    simp only [tent, hr, sub_self, abs_zero, mul_zero, sub_zero]
-    rw [max_eq_right zero_le_one, mul_one]
+  have hr1 : (r : ℝ) ≤ 1 := by exact_mod_cast h1
+  have hle := popcornApprox_le hr1 (Q := r.den - 1) fun p q hq hqQ h ↦ by
+    have hrq : r = Rat.divInt p q := by
+      rw [Rat.divInt_eq_div, ← Rat.cast_inj (α := ℝ)]
+      push_cast
+      exact h
+    have hdvd : (r.den : ℤ) ∣ q := hrq ▸ Rat.den_dvd p q
+    have := Nat.le_of_dvd hq (by exact_mod_cast hdvd)
+    have := r.den_pos
+    omega
+  rw [← Nat.cast_add_one, Nat.sub_add_cancel r.den_pos] at hle
+  filter_upwards [hle, eventually_ge_atTop r.den] with n hn hnr
+  refine hn.antisymm ?_
+  lift r to ℚ≥0 using h0
+  have hnum := Rat.num_le_denom_iff.2 h1
+  have hr : ((r : ℚ) : ℝ) = r.num / r.den := by exact_mod_cast NNRat.cast_def r
+  refine le_trans (le_of_eq ?_) (Finset.le_sup' (fun pq : ℕ × ℕ ↦ tent (n + 1) pq.1 pq.2 (r : ℚ))
+    (b := (r.num, r.den)) ?_)
+  · simp [tent, hr, NNRat.den_coe]
+  · simp only [fracs, Finset.mem_product, Finset.mem_range, Finset.mem_Icc]
+    norm_cast at hnum hnr
+    exact ⟨by omega, r.den_pos, by omega⟩
 
 /-- At an irrational point of the unit interval the approximations tend to zero. -/
 private theorem popcornApprox_irrational {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hirr : Irrational x) :
@@ -154,48 +133,8 @@ private theorem popcornApprox_irrational {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) 
   refine tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun n ↦
     ha.trans_le (popcornApprox_nonneg n x), fun ε hε ↦ ?_⟩
   obtain ⟨Q, hQ⟩ := exists_nat_one_div_lt hε
-  -- the finitely many fractions with denominator at most `Q` that could be close to `x`
-  let T : Finset (ℕ × ℕ) := Finset.range (2 * Q + 1) ×ˢ Finset.Icc 1 Q
-  have hev : ∀ pq ∈ T, ∀ᶠ n : ℕ in atTop,
-      1 ≤ ((n + 1 : ℕ) : ℝ) ^ 3 * |x - pq.1 / pq.2| := by
-    intro pq _
-    have hd : 0 < |x - pq.1 / pq.2| := by
-      rw [abs_pos, sub_ne_zero]
-      intro h
-      exact hirr.ne_rat (pq.1 / pq.2 : ℚ) (by push_cast; exact h)
-    filter_upwards [eventually_ge_atTop ⌈1 / |x - pq.1 / pq.2|⌉₊] with n hn
-    have h1 : 1 / |x - pq.1 / pq.2| ≤ ((n + 1 : ℕ) : ℝ) :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (by omega : ⌈1 / |x - pq.1 / pq.2|⌉₊ ≤ n + 1))
-    have h2 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ n + 1)
-    have h3 : ((n + 1 : ℕ) : ℝ) ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := by
-      calc ((n + 1 : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) ^ 1 := (pow_one _).symm
-        _ ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := pow_le_pow_right₀ h2 (by norm_num)
-    rw [div_le_iff₀ hd] at h1
-    nlinarith
-  filter_upwards [(Filter.eventually_all_finset T).2 hev] with n hn
-  refine lt_of_le_of_lt ?_ hQ
-  apply Finset.sup'_le
-  rintro ⟨p, q⟩ hpq
-  simp only [fracs, Finset.mem_product, Finset.mem_range, Finset.mem_Icc] at hpq
-  obtain ⟨-, hq1, -⟩ := hpq
-  by_cases hqQ : Q + 1 ≤ q
-  · calc tent (n + 1) p q x ≤ 1 / (q : ℝ) := tent_le _ _ _ _
-      _ ≤ 1 / ((Q : ℝ) + 1) := one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hqQ)
-  · rw [tent_eq_zero]
-    · positivity
-    by_cases hp : p ≤ 2 * Q
-    · exact hn (p, q) (by
-        simp only [T, Finset.mem_product, Finset.mem_range, Finset.mem_Icc]; omega)
-    · -- such a fraction is at least `2`, hence at distance at least `1` from `x`
-      have hqpos : (0 : ℝ) < q := by exact_mod_cast hq1
-      have hpq2 : (2 : ℝ) ≤ p / q := by
-        rw [le_div_iff₀ hqpos]
-        exact_mod_cast (by omega : 2 * q ≤ p)
-      have habs : 1 ≤ |x - p / q| := by
-        rw [abs_sub_comm]
-        exact le_trans (by linarith [hx.2]) (le_abs_self _)
-      have h2 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast (by omega))
-      nlinarith
+  exact (popcornApprox_le hx.2 fun p q _ _ h ↦ hirr.ne_rat (p / q) (by push_cast; exact h)).mono
+    fun n hn ↦ hn.trans_lt hQ
 
 /-- **The popcorn function is a pointwise limit of continuous functions.** Let
 $f:[0,1]\to\mathbb R$ be the popcorn function: $f(r)=1/q$ when $r=p/q$ is rational, written in

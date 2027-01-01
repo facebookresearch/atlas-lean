@@ -40,7 +40,9 @@ open List (replicate)
 
 /-! ### Occupied gaps and the two-one test -/
 
-private def occupied : List Bool → Finset ℕ
+/-- The gaps containing a one in a binary word. A gap is numbered by the number of zeros
+preceding it, starting at zero. Here `true` is one and `false` is zero. -/
+@[expose] public def occupied : List Bool → Finset ℕ
   | [] => ∅
   | true :: w => insert 0 (occupied w)
   | false :: w => (occupied w).image Nat.succ
@@ -97,7 +99,9 @@ private theorem occupied_mono {u w : List Bool} (h : u.Sublist w)
   simp at hz
   omega
 
-private def twoOnes (a b c : ℕ) : List Bool :=
+/-- The binary word with two ones and `a`, `b`, and `c` zeros before, between, and after them,
+respectively. -/
+@[expose] public def twoOnes (a b c : ℕ) : List Bool :=
   replicate a false ++ true :: (replicate b false ++ true :: replicate c false)
 
 private theorem twoOnes_of_gaps {a b c p q : ℕ} {w : List Bool}
@@ -119,7 +123,9 @@ private theorem twoOnes_of_gaps {a b c p q : ℕ} {w : List Bool}
       ((List.replicate_sublist_iff.mpr (by omega : b ≤ d.count false)).append
         (.cons_cons _ (List.replicate_sublist_iff.mpr (by omega : c ≤ v.count false)))))
 
-private theorem gaps_of_twoOnes {a b c : ℕ} {w : List Bool}
+/-- If `w` contains `twoOnes a b c` as a subsequence and has exactly one more zero than that
+word, then gap `a` or gap `a + b + 1` of `w` contains a one. -/
+public theorem gaps_of_twoOnes {a b c : ℕ} {w : List Bool}
     (h : (twoOnes a b c).Sublist w) (hz : w.count false = a + b + c + 1) :
     a ∈ occupied w ∨ a + b + 1 ∈ occupied w := by
   obtain ⟨l, r, rfl, hl, hr⟩ := split_one h
@@ -132,7 +138,9 @@ private theorem gaps_of_twoOnes {a b c : ℕ} {w : List Bool}
 
 /-! ### The spine and the optional gaps -/
 
-private def spine (s : Finset ℕ) : ℕ → List Bool
+/-- The binary word `spine s n` has `2n` zeros, a one in each even gap, and a one in odd gap
+`2i + 1` precisely when `i < n` and `i ∈ s`. -/
+@[expose] public def spine (s : Finset ℕ) : ℕ → List Bool
   | 0 => [true]
   | i + 1 => spine s i ++ (if i ∈ s then [false, true, false, true] else [false, false, true])
 
@@ -149,7 +157,9 @@ private theorem spine_ones (s : Finset ℕ) (n : ℕ) :
     rw [spine, List.count_append, ih, Finset.range_add_one, Finset.filter_insert]
     split <;> simp <;> omega
 
-private theorem spine_sublist (s : Finset ℕ) (n : ℕ) : (spine ∅ n).Sublist (spine s n) := by
+/-- Adding the ones selected by `s` in odd gaps preserves the empty-selection spine as a
+subsequence. -/
+public theorem spine_sublist (s : Finset ℕ) (n : ℕ) : (spine ∅ n).Sublist (spine s n) := by
   induction n with
   | zero => exact .refl _
   | succ n ih =>
@@ -194,9 +204,14 @@ private theorem word_length (w : List Bool) : w.length = w.count false + w.count
   | nil => rfl
   | cons b w ih => cases b <;> simp [ih] <;> omega
 
-private def edgeWord (n i j : ℕ) := twoOnes (2 * i + 1) (2 * (j - i - 1) + 1) (2 * (n - j - 1) + 1)
+/-- The two-one demand for an edge. For `i < j < n` it has `2n - 1` zeros and ones in gaps
+`2i + 1` and `2j`. The definition uses truncated subtraction for all natural inputs. -/
+@[expose] public def edgeWord (n i j : ℕ) :=
+  twoOnes (2 * i + 1) (2 * (j - i - 1) + 1) (2 * (n - j - 1) + 1)
 
-private theorem edge_fits {n i j : ℕ} {s : Finset ℕ} (h : i < j) (hj : j < n)
+/-- For `i < j < n`, selecting either endpoint in `s` makes the edge word a subsequence of
+`spine s n`. -/
+public theorem edge_fits {n i j : ℕ} {s : Finset ℕ} (h : i < j) (hj : j < n)
     (hs : i ∈ s ∨ j ∈ s) : (edgeWord n i j).Sublist (spine s n) := by
   obtain ⟨even, odd⟩ := spine_gaps s n
   have := spine_zeros s n
@@ -214,7 +229,9 @@ private theorem mem_demands {n : ℕ} {f : ℕ × ℕ → Bool} {w : List Bool} 
     w ∈ demands n f (pairs n) ↔ ∃ i j, i < j ∧ j < n ∧ f (i, j) = true ∧ w = edgeWord n i j := by
   simp [demands, List.mem_flatMap, Prod.exists, and_assoc]
 
-private theorem odd_budget {n k : ℕ} {w : List Bool} (hz : w.count false = 2 * n)
+/-- A binary word with exactly `2n` zeros and at most `n + 1 + k` ones that contains
+`spine ∅ n` as a subsequence has at most `k` occupied odd gaps among `2i + 1` for `i < n`. -/
+public theorem odd_budget {n k : ℕ} {w : List Bool} (hz : w.count false = 2 * n)
     (ho : w.count true ≤ n + 1 + k) (hs : (spine ∅ n).Sublist w) :
     (Finset.univ.filter fun i : Fin n => 2 * i.val + 1 ∈ occupied w).card ≤ k := by
   let s := Finset.univ.filter fun i : Fin n => 2 * i.val + 1 ∈ occupied w

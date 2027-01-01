@@ -17,7 +17,7 @@
 - [Point masses on bits ordered by implication](pure-true-le.md)
 - [Union bound](apply-true-map-le-sum.md)
 - [Flipping a fair coin averages the branches](fair-coin-bind-apply.md)
-- [Winning probability is monotone](win-prob-mono.md)
+- [Monotonicity of coercion from extended nonnegative reals to reals](win-prob-mono.md)
 
 ## The schemes
 

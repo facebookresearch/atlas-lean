@@ -20,9 +20,15 @@ with $|\cdot|$ denoting planar Lebesgue area.
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [The Euclidean plane](../../../../Analysis/potential-theory/harmonic-extension-to-a-half-space/r2.md)
 
+## Proof depends on
+
+- [Nonnegative polar integration on the complex plane](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/integration-in-planar-polar-coordinates/nonnegative-polar-integration-on-the-complex-plane.md), for the sector indicator.
+- [Outer measure of a Cartesian rectangle](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/rectangle-product-measure.md), for products of radial and angular intervals.
+- [Area of an open disk in the complex plane](../../../lebesgue-measure/area-of-an-open-disk-in-the-complex-plane.md), for the denominator.
+
 ## Expansion
 
-Attach the circular-sector area formula used for the angle ratio in Kinnunen, §2.5, Example 2.37(3), p. 54.
+The circular-sector area formula $|A_\alpha\cap B(0,r)|=\pi\alpha r^2$ for $r>0$.
 
 ## Sources
 

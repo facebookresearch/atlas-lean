@@ -141,7 +141,7 @@ public theorem tsum_fibPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ}
           ((fibPoly_pow_odd_sub hi.le m).1 ho) (by simp [pow_mul, i])
           (by simp [pow_add, ho.neg_one_pow, i])
       _ = _ := by
-        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl) ho hpow]
+        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl) hpow]
   · intro he
     have hstart : 2 * 𝔏[k] = k + 2 := by
       rw [ite_eq_right (Nat.not_odd_iff_even.mpr he)]
@@ -159,7 +159,7 @@ public theorem tsum_fibPoly_odd_pow_even_index {x : ℝ} (hx : 0 < x) {k : ℕ}
           ((fibPoly_pow_odd_sub hi.le m).2 he) (by simp [pow_mul, pow_succ, i])
           (by simp [pow_add, he.neg_one_pow, i])
       _ = _ := by
-        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl) he hpow]
+        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl) hpow]
 
 /-- **Odd-power series over odd-indexed Fibonacci polynomials.** Let $x > 0$ be real, let $f_n$
 and $\ell_n$ denote the Fibonacci and Lucas polynomials evaluated at $x$, given by $f_0 = 0$,
@@ -211,7 +211,7 @@ public theorem tsum_fibPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
           ((fibPoly_pow_odd_sub ha.le m).1 ho) (by simp [pow_mul, pow_succ, a])
           (by simp [pow_add, ho.neg_one_pow, a])
       _ = _ := by
-        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inl rfl) ho hpow]
+        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inl rfl) hpow]
   · intro he
     have hstart : 2 * 𝔐[k] + 1 = k + 1 := by
       rw [ite_eq_right (Nat.not_odd_iff_even.mpr he)]
@@ -229,6 +229,6 @@ public theorem tsum_fibPoly_odd_pow_odd_index {x : ℝ} (hx : 0 < x) {k : ℕ}
           ((fibPoly_pow_odd_sub ha.le m).2 he) (by simp [pow_mul, pow_succ, a])
           (by simp [pow_add, he.neg_one_pow, a])
       _ = _ := by
-        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inl rfl) he hpow]
+        rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inl rfl) hpow]
 
 end MetaMathlibExt

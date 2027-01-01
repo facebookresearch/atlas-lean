@@ -75,61 +75,6 @@ differentiability. -/
 noncomputable def discriminatorOutput (z : ℝ → ℂ) (t : ℝ) : ℝ :=
   (starRingEnd ℂ (z t) * deriv z t).im / (2 * Real.pi * ‖z t‖ ^ 2)
 
-/-- Phase derivative from the derivative of `t ↦ ∫ s in 0..t, m s`. -/
-private theorem hasDerivAt_fmPhase_of_hasDerivAt_integral (fc kf : ℝ) (m : ℝ → ℝ)
-    (t : ℝ) (hInt : HasDerivAt (fun u : ℝ => ∫ s in (0 : ℝ)..u, m s) (m t) t) :
-    HasDerivAt (fmPhase fc kf m) (2 * Real.pi * fc + 2 * Real.pi * kf * m t) t := by
-  have hlin : HasDerivAt (fun y : ℝ => 2 * Real.pi * fc * y) (2 * Real.pi * fc) t :=
-    hasDerivAt_const_mul (2 * Real.pi * fc)
-  have hint : HasDerivAt (fun y : ℝ => 2 * Real.pi * kf * ∫ s in (0 : ℝ)..y, m s)
-      ((2 * Real.pi * kf) * m t) t :=
-    HasDerivAt.const_mul (2 * Real.pi * kf) hInt
-  have hadd : HasDerivAt
-      (fun y : ℝ => 2 * Real.pi * fc * y + 2 * Real.pi * kf * ∫ s in (0 : ℝ)..y, m s)
-      (2 * Real.pi * fc + (2 * Real.pi * kf) * m t) t :=
-    hlin.add hint
-  have heq : 2 * Real.pi * fc + (2 * Real.pi * kf) * m t
-      = 2 * Real.pi * fc + 2 * Real.pi * kf * m t := by ring
-  rw [heq] at hadd
-  exact hadd
-
-/-- Signal derivative from the phase derivative. -/
-private theorem hasDerivAt_fmSignal_of_hasDerivAt_fmPhase (A fc kf : ℝ) (m : ℝ → ℝ)
-    (t : ℝ)
-    (hphase : HasDerivAt (fmPhase fc kf m)
-      (2 * Real.pi * fc + 2 * Real.pi * kf * m t) t) :
-    HasDerivAt (fmSignal A fc kf m)
-      (Complex.I * ((2 * Real.pi * (fc + kf * m t) : ℝ) : ℂ)
-        * fmSignal A fc kf m t) t := by
-  have h1 : HasDerivAt (fun y : ℝ => ((fmPhase fc kf m y : ℝ) : ℂ))
-      (((2 * Real.pi * fc + 2 * Real.pi * kf * m t : ℝ)) : ℂ) t :=
-    hphase.ofReal_comp
-  have h2 : HasDerivAt (fun y : ℝ => Complex.I * ((fmPhase fc kf m y : ℝ) : ℂ))
-      (Complex.I * (((2 * Real.pi * fc + 2 * Real.pi * kf * m t : ℝ)) : ℂ)) t :=
-    HasDerivAt.const_mul Complex.I h1
-  have h3 := HasDerivAt.cexp h2
-  have h4 := HasDerivAt.const_mul ((A : ℝ) : ℂ) h3
-  have hrr : (2 * Real.pi * fc + 2 * Real.pi * kf * m t : ℝ)
-      = 2 * Real.pi * (fc + kf * m t) := by ring
-  have hDeq : (A : ℂ) * (Complex.exp (Complex.I * ((fmPhase fc kf m t : ℝ) : ℂ))
-      * (Complex.I * (((2 * Real.pi * fc + 2 * Real.pi * kf * m t : ℝ)) : ℂ)))
-      = Complex.I * ((2 * Real.pi * (fc + kf * m t) : ℝ) : ℂ)
-        * ((A : ℂ) * Complex.exp (Complex.I * ((fmPhase fc kf m t : ℝ) : ℂ))) := by
-    rw [hrr]
-    ring
-  have h4' : HasDerivAt
-      (fun y : ℝ => (A : ℂ) * Complex.exp (Complex.I * ((fmPhase fc kf m y : ℝ) : ℂ)))
-      ((A : ℂ) * (Complex.exp (Complex.I * ((fmPhase fc kf m t : ℝ) : ℂ))
-        * (Complex.I * (((2 * Real.pi * fc + 2 * Real.pi * kf * m t : ℝ)) : ℂ)))) t :=
-    h4
-  rw [hDeq] at h4'
-  exact h4'
-
-/-- Constant envelope from `‖exp (I * θ)‖ = 1`. -/
-private theorem norm_fmSignal_aux (A fc kf : ℝ) (m : ℝ → ℝ) (t : ℝ) :
-    ‖fmSignal A fc kf m t‖ = |A| := by
-  simp [fmSignal, Real.norm_eq_abs]
-
 /-- Discriminator identity from the signal derivative. -/
 private theorem fmDiscriminator_of_hasDerivAt_fmSignal (A fc kf : ℝ) (m : ℝ → ℝ)
     (t : ℝ) (hA : A ≠ 0)
@@ -137,8 +82,8 @@ private theorem fmDiscriminator_of_hasDerivAt_fmSignal (A fc kf : ℝ) (m : ℝ 
       (Complex.I * ((2 * Real.pi * (fc + kf * m t) : ℝ) : ℂ)
         * fmSignal A fc kf m t) t) :
     discriminatorOutput (fmSignal A fc kf m) t = fc + kf * m t := by
-  have hnorm : ‖fmSignal A fc kf m t‖ = |A| :=
-    norm_fmSignal_aux A fc kf m t
+  have hnorm : ‖fmSignal A fc kf m t‖ = |A| := by
+    simp [fmSignal, Real.norm_eq_abs]
   have hderiv_eq : deriv (fmSignal A fc kf m) t
       = Complex.I * ((2 * Real.pi * (fc + kf * m t) : ℝ) : ℂ)
         * fmSignal A fc kf m t :=
@@ -173,20 +118,23 @@ private theorem fmDiscriminator_of_hasDerivAt_fmSignal (A fc kf : ℝ) (m : ℝ 
 /-- The FM phase has derivative `2π f_c + 2π k_f m(t)` for continuous `m`. -/
 theorem hasDerivAt_fmPhase (fc kf : ℝ) (m : ℝ → ℝ) (hm : Continuous m) (t : ℝ) :
     HasDerivAt (fmPhase fc kf m) (2 * Real.pi * fc + 2 * Real.pi * kf * m t) t := by
-  exact hasDerivAt_fmPhase_of_hasDerivAt_integral fc kf m t
-    (hm.integral_hasStrictDerivAt 0 t).hasDerivAt
+  have hInt := (hm.integral_hasStrictDerivAt 0 t).hasDerivAt
+  exact (hasDerivAt_const_mul (2 * Real.pi * fc)).add (hInt.const_mul (2 * Real.pi * kf))
 
 /-- The complex FM signal has derivative `i · 2π (f_c + k_f m(t)) · z(t)`. -/
 lemma hasDerivAt_fmSignal (A fc kf : ℝ) (m : ℝ → ℝ) (hm : Continuous m) (t : ℝ) :
     HasDerivAt (fmSignal A fc kf m)
       (Complex.I * ((2 * Real.pi * (fc + kf * m t) : ℝ) : ℂ) * fmSignal A fc kf m t) t := by
-  exact hasDerivAt_fmSignal_of_hasDerivAt_fmPhase A fc kf m t
-    (hasDerivAt_fmPhase fc kf m hm t)
+  have hphase := hasDerivAt_fmPhase fc kf m hm t
+  refine ((hphase.ofReal_comp.const_mul I).cexp.const_mul (A : ℂ)).congr_deriv ?_
+  unfold fmSignal
+  push_cast
+  ring
 
 /-- Constant envelope: `‖z(t)‖ = |A|`. -/
 lemma norm_fmSignal (A fc kf : ℝ) (m : ℝ → ℝ) (t : ℝ) :
     ‖fmSignal A fc kf m t‖ = |A| := by
-  exact norm_fmSignal_aux A fc kf m t
+  simp [fmSignal, Real.norm_eq_abs]
 
 /-- Ideal discriminator identity:
 `Im(conj(z) z') / (2π ‖z‖²) = f_c + k_f m(t)` for `A ≠ 0` and continuous `m`. -/
@@ -213,9 +161,13 @@ lemma fmDiscriminator_eq_instantaneousFrequency_of_continuousOn (A fc kf T : ℝ
       (hm.mono Set.Ioo_subset_Icc_self) t ht
   have hInt : HasDerivAt (fun u : ℝ => ∫ s in (0 : ℝ)..u, m s) (m t) t :=
     (intervalIntegral.integral_hasStrictDerivAt_right hint hmeas hcont).hasDerivAt
-  exact fmDiscriminator_of_hasDerivAt_fmSignal A fc kf m t hA
-    (hasDerivAt_fmSignal_of_hasDerivAt_fmPhase A fc kf m t
-      (hasDerivAt_fmPhase_of_hasDerivAt_integral fc kf m t hInt))
+  have hphase : HasDerivAt (fmPhase fc kf m) (2 * Real.pi * fc + 2 * Real.pi * kf * m t) t :=
+    (hasDerivAt_const_mul (2 * Real.pi * fc)).add (hInt.const_mul (2 * Real.pi * kf))
+  apply fmDiscriminator_of_hasDerivAt_fmSignal A fc kf m t hA
+  refine ((hphase.ofReal_comp.const_mul I).cexp.const_mul (A : ℂ)).congr_deriv ?_
+  unfold fmSignal
+  push_cast
+  ring
 
 /-- Ideal demodulation for `k_f ≠ 0`:
 `m(t) = (discriminatorOutput z t - f_c) / k_f`. -/

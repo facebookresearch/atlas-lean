@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/cost-register-reachability-games/reachability-games-on-additive-cost-register-aut.md"}], "id": "af_426b4232ce2931c430bc2205", "object": [{"location": {"declaration": "Cslib.Games.AdditiveCostRegister.Game.HasWinningStrategy"}}]}

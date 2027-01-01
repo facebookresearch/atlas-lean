@@ -6,9 +6,12 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](rayleigh-quotient-residual-lemma.md)
 - [Kato–Temple inequality](kato-temple-inequality.md)
 - [Rayleigh quotient error and the spectral gap](rayleigh-quotient-error-and-the-spectral-gap.md)
+- [Characteristic polynomial coefficients are continuous in the matrix entries](characteristic-polynomial-coefficients-are-continuous-in-the-matrix-entries.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
 - [Eigenvalue multisets depend continuously on the matrix](eigenvalue-multisets-depend-continuously-on-the-matrix.md)
-- [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](eigenvalue-count-in-isolated-gerschgorin-discs.md)
+- [Gerschgorin discs along the diagonal homotopy](gerschgorin-discs-along-the-diagonal-homotopy.md)
+- [Eigenvalue counts across separated disc groups](eigenvalue-counts-across-separated-disc-groups.md)
+- [Algebraic multiplicities in an isolated union of row discs](algebraic-multiplicities-in-an-isolated-union-of-row-discs.md)
 - [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
 
 ## The power method
@@ -39,6 +42,11 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 ## Davis–Kahan bounds with a population eigengap
 
 - [Sin Principal Angles Norm](sin-principal-angles-norm.md)
+
+## Sources for the Gerschgorin disc count
+
+- Y. Saad, [*Numerical Methods for Large Eigenvalue Problems*](https://www-users.cse.umn.edu/~saad/eig_book_2ndEd.pdf), revised edition, SIAM, 2011, §3.4, Theorems 3.11 and 3.12, including the case of an isolated single disc after the proof of Theorem 3.12.
+- C.-K. Li and F. Zhang, [*Eigenvalue Continuity and Geršgorin's Theorem*](https://doi.org/10.13001/ela.2019.5179), *Electronic Journal of Linear Algebra* 35 (2019), pp. 619–625, §4, Proposition 6, pp. 623–624, the multiplicity count using matching continuity on each connected Gerschgorin region.
 
 ## Related topics
 

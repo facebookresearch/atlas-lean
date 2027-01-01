@@ -15,6 +15,9 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 - [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)
+- [Unit sphere $S^n$ in Euclidean space $\mathbb{R}^{n+1}$](../../../manifolds-geometric-topology/annulus-theorem/sph.md)
+- [Wedge sum of pointed spaces](wedge-sum-of-pointed-spaces.md)
+- [Free abelian group on a set](../../../../Algebra/categories-of-algebraic-structures/groups-and-monoids/free-abelian-groups-and-the-forgetful-functor/statement.md)
 
 ## Proof depends on
 
@@ -28,14 +31,19 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [The $n$-th homotopy group of the $n$-sphere is infinite cyclic](pi-n-sphere-isomorphic-to-integers.md)
 - [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
+- [The wedge of a family of based CW complexes](../../../not-yet-classified/based-cwcomplex/wedge.md)
+- [The one-point CW complex](../../../not-yet-classified/based-cwcomplex/punit.md) for the empty product
+- [Product cells for two countable CW complexes](cw-product-of-two-countable-complexes.md) for the binary product step
+- [Finite CW complexes are compact](../../../not-yet-classified/is-compact-of-finite.md)
+- [Compactness of products](../../../compactness/tychonoff-theorem.md)
+- [Continuous images of compact sets are compact](../../../compactness/compact-subsets/image-of-compact-subset.md)
+- [Compact subsets of CW complexes lie in finite subcomplexes](cw-compact-subset-finite-subcomplex.md)
 
 ## Expansion
 
-- Define the wedge sum $\bigvee_{\alpha \in A} (X_\alpha, x_\alpha)$ of a family of pointed [topological spaces](../../../topological-spaces/topological-space.md) as the [quotient](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md) of their disjoint union $\bigsqcup_{\alpha \in A} X_\alpha$ obtained by identifying all basepoints $x_\alpha$ to a single wedge point $x_0$ (Hatcher, 2002, Chapter 0, p. 10), with main's convention (see [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)) that for empty $A$, which Hatcher does not discuss, the wedge sum is the one-point space $\{x_0\}$.
-- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (Hatcher, 2002, Standard Notations, p. xii).
 - Prove that a finite product of finite [CW complexes](../cw-complex.md) equipped with the [product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md) carries the product CW structure whose cells are the products of one cell from each factor (Hatcher, 2002, Appendix, Theorem A.6, p. 524).
-- Prove that every [compact subset](../../../compactness/compact-subsets/compact-subset.md) of a [CW complex](../cw-complex.md) is contained in a finite [subcomplex](../cw-subcomplex.md) (Hatcher, 2002, Appendix, Proposition A.1, p. 520).
 
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), University of Chicago Press, 1999, author's revised PDF, §§10.1–10.2, pp. 73–74 (spheres and wedges as CW complexes), §13.2, p. 99 (proof of the suspension lemma for a wedge of spheres), and §15.1, p. 118 (proof of the lemma on the Hurewicz map for a wedge of spheres).

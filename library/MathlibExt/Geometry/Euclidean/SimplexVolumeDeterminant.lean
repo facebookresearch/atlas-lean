@@ -29,9 +29,8 @@ singular edge matrix.
 
 ## References
 
-* I. Pak, *Lectures on Discrete and Polyhedral Geometry*,
-  <https://www.math.ucla.edu/~pak/geompol8.pdf>, §41.6, proof of Theorem 34.5, for the
-  determinant formula in homogeneous coordinates.
+* [I. Pak, *Lectures on Discrete and Polyhedral Geometry* (20 April 2010, §41.6, proof of
+  Theorem 34.5, p. 364)][pak2010geometry], for the determinant in homogeneous coordinates.
 -/
 
 open MeasureTheory Set Matrix
@@ -264,7 +263,15 @@ $\operatorname{vol}(\operatorname{conv}\{p_0, \dots, p_n\}) =
 vectors $p_i - p_0$. Both sides vanish exactly when the points are affinely dependent, so the
 formula needs no nondegeneracy hypothesis.
 
-This combines `volume_convexHull_fin_succ_eq_det` and `volume_convexHull_fin_succ_eq_zero_iff`. -/
+This combines `volume_convexHull_fin_succ_eq_det` and `volume_convexHull_fin_succ_eq_zero_iff`.
+
+Sources:
+- [Wikipedia, *Simplex* (revision 1386848390, 21 November 2026,
+  section "Volume")][wikipedia2026simplex] gives the edge determinant formula for a simplex
+  and the volume $1/n!$ of a simplex along a coordinate path in the unit cube.
+- [I. Pak, *Lectures on Discrete and Polyhedral Geometry* (20 April 2010, §41.6, proof of
+  Theorem 34.5, p. 364)][pak2010geometry] uses homogeneous vertex coordinates. Here the formula
+  uses the absolute determinant. The degenerate case and both vanishing criteria are proved here. -/
 public theorem volume_convexHull_fin_succ_eq_det_and_eq_zero_iff {n : ℕ} (hn : 0 < n)
     (p : Fin (n + 1) → (Fin n → ℝ)) :
     volume (convexHull ℝ (Set.range p)) =

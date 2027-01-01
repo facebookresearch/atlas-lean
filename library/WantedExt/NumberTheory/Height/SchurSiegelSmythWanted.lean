@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.AbsoluteTrace
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.ClassicalUpperBound
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.OrloskiSardariSmith2025LowerBound
 public import MathlibExt.NumberTheory.Height.SchurSiegelSmyth.SchurLowerBound
+public import MathlibExt.NumberTheory.Height.SchurSiegelSmythSmith2024UpperBoundWanted
 
 @[expose] public section
 
@@ -30,19 +31,9 @@ algebraic integers.
 The proved modules give the lower bound `1.80203` and the classical upper bound `2`.
 The remaining requests concern Smith's strict upper bound and the upper bound from
 explicit limiting measures. The decimal bounds denote exact rationals.
+
+Proved targets (`smith2024UpperBound_wanted`) are re-exported via the module header above.
 -/
-
-/-- **Smith's upper bound for the Schur–Siegel–Smyth trace constant.** The
-Schur–Siegel–Smyth trace constant $C_{86}$, an extended real number, satisfies
-$C_{86} < 1.89831$.
-
-Source: Smith (2024), strict upper bound `C₈₆ < 1.89831` (the form of
-Smith's theorem recorded in the neighbouring
-`AlgebraicIntegersWanted` file as `lambda_SSS < 1.89831`), disproving
-the conjectured value `2`: infinitely many totally positive algebraic
-integers have absolute trace below `1.89831`. -/
-theorem_wanted smith2024UpperBound_wanted :
-    schurSiegelSmythConstant < ((189831 / 100000 : ℝ) : EReal)
 
 /-- **Sardari–Orloski upper bound for the Schur–Siegel–Smyth constant.** The Schur–Siegel–Smyth
 trace constant $C_{86}$, an extended real number, satisfies $C_{86} \le 1.8216$.

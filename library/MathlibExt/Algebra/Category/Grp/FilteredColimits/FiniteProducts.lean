@@ -163,7 +163,7 @@ private theorem comparison_injective_of_finite [Finite ι] :
   have hmap := congrArg (((F i).map (homOfLE (hki i))).hom) (hk i)
   simpa only [← GrpCat.comp_apply, ← (F i).map_comp, hf, hg] using hmap
 
-variable [Fintype ι]
+variable [Finite ι]
 
 /-- The finite-product comparison is an isomorphism of the native colimits. -/
 def comparisonIso : colimit (diagram F) ≅ GrpCat.of (∀ i, colimit (F i)) :=

@@ -9,3 +9,4 @@ Spectral radius bounds (row sums, shifted resolvents, rank-one matrices, joint s
 - [A diagonal coefficient of a varying unitary operator fills the closed unit disc](exists-inner-apply-self-eq-iff.md)
 - [Unitary Diagonal Power Eigen](norm-eq-one-of-det-diagonal-pow-sub-eq-z.md)
 - [Spectral radius of a rank-one matrix](spectral-radius-vec-mul-vec.md)
+- [Eigenvalue arguments of a product of unitary matrices](eigenvalue-arguments-of-a-product-of-unitary-matrices.md)

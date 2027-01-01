@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/of-alc.md"}], "id": "af_67c89a223a0ef0eaa812144b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.ModalFreeDescriptionWanted.ofALC"}}]}

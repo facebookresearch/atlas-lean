@@ -69,7 +69,7 @@ private theorem cornerWeight (n k : Fin 2 → ℕ) (hk : k ≤ n) (j : Fin 2) :
     funext m
     rw [Finset.prod_eq_single j (fun i _ hi => by simp [x, hi]) (by simp)]
     by_cases h : m j = 0 <;> simp [x, h]
-  rw [ha, weighted_diff_prod_pow x hk]
+  rw [ha, weighted_diff_prod_pow x]
   by_cases h : k = (fun i => if i = j then n i else 0)
   · rw [ite_eq_left h, h]
     apply Finset.prod_eq_one

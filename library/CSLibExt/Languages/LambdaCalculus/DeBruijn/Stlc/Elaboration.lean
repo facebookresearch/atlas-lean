@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `290c48922e071d1e4267dd103a14e73b547adf60`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -146,11 +145,6 @@ theorem lookupVar_result_toNat {Base : Type u} {Γ : List (Ty Base)}
               cases h
               simpa [Var.toNat] using congrArg Nat.succ (ih hv)
 
-theorem lookupVar_some_toNat {Base : Type u} {Γ : List (Ty Base)}
-    {n : Nat} {A : Ty Base} {x : Var Γ A}
-    (h : lookupVar Γ n = some ⟨A, x⟩) : x.toNat = n :=
-  lookupVar_result_toNat h
-
 /-- **Erasure of intrinsically typed terms.** The erasure of an intrinsically typed term in a
 context $\Gamma$ is the raw term defined by recursion: a variable becomes the raw variable whose
 index is its position in $\Gamma$ (counting from $0$ at the front); an application of $f$ to $a$
@@ -233,7 +227,7 @@ theorem elaborate_faithful [DecidableEq Base] {raw : RawTm Base}
           have hs : (some ⟨B, Tm.var x⟩ : Option (Checked Base Γ)) =
               some ⟨A, t⟩ := by simpa [elaborate, hv] using h
           cases Option.some.inj hs
-          simp [Tm.erase, lookupVar_some_toNat hv]
+          simp [Tm.erase, lookupVar_result_toNat hv]
   | lam B body ih =>
       cases hb : elaborate (B :: Γ) body with
       | none => simp [elaborate, hb] at h

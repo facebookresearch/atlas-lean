@@ -24,11 +24,16 @@ Conventions: $B$ is fixed and the complex and class are the input; for each fixe
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Gordon’s presentation associated to a word](gordon-word-presentation.md)
+- [The generator a in Gordon’s presentation is a commutator](gordon-a-commutator.md)
+- [The generator b in Gordon’s presentation is a commutator](gordon-b-commutator.md)
+- [The surface attachment in the minimal-genus reduction](minimal-genus-reduction-complex.md)
 
 ## Expansion
 
-The reduction is from the word problem for finitely presented groups, via a construction of Gordon (C. McA. Gordon, "Some embedding theorems and undecidability questions for groups", in *Combinatorial and Geometric Group Theory (Edinburgh, 1993)*, London Mathematical Society Lecture Note Series 204, Cambridge University Press, 1995, pp. 105–110, as stated in the source). Given a finite presentation $\Pi$ and a word $w$, one adds generators $a, \alpha, b, \beta$ and $m + 4$ relations, $m$ being the number of generators of $\Pi$, to obtain a presentation $\Pi_w$ of a group that is trivial if $w = 1$ in the group of $\Pi$, while $a$ and $b$ have infinite order otherwise; in both cases $a$ and $b$ are explicit commutators. The complex $X_{\Pi, w}$ is the presentation complex of $\Pi_w$ with a cell of type $\Sigma_{B,2}$, a surface of genus $B$ with two boundary circles, glued along $a$ and $b$, and $\omega_{\Pi, w}$ is the fundamental class of that cell plus the classes of the two commutators. Then $\omega_{\Pi,w}$ has a representative of genus at most $B$ exactly when $w$ is trivial, so an algorithm for the problem would solve the word problem. Minimizing representatives here are essentially connected, which transfers the conclusion from $g$ to $\chi^-$. A good expansion links Gordon's construction of $\Pi_w$ and its properties, and the computation of the minimal genus of $\omega_{\Pi,w}$ in both cases.
+Establish Gordon’s word-dependent dichotomy: $G_{\Pi,w}$ is trivial when $w=1$ in $G_{\Pi}$, while both attaching generators $a$ and $b$ have infinite order when $w\ne 1$. Section 7 attributes this step to the proof of Gordon’s Theorem 3. Specify how the relative fundamental class of $\Sigma_{B,2}$ and the two commutator fillings give the integral class $\omega_{\Pi,w}$, and show how to encode the resulting complex and class effectively from $(\Pi,w)$. Prove the genus bound $g(\omega_{\Pi,w})\le B$ when $w=1$ and the obstruction to this bound when $w\ne 1$, then apply the word-problem theorem. For the $\chi^-$ reduction, justify when minimizers can be chosen with exactly one nonspherical component, rather than asserting this for every minimizer: a torus mapped constantly adds no $\chi^-$. Use the connected-surface formula to give the threshold comparison and specify the attachment genus for each fixed positive $\chi^-$ bound.
 
 ## Sources
 

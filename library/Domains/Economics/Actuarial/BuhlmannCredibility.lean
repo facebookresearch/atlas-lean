@@ -49,9 +49,9 @@ open scoped Topology
 with `0 < n` in a finite mixture, see `isMinOn_centeredRisk_iff`. -/
 noncomputable def credibilityFactor (a v : ℝ) (n : ℕ) : ℝ := n * a / (n * a + v)
 
-/-- For fixed between-class variance `a > 0` and expected within-class variance `v ≥ 0`,
+/-- For fixed `a > 0` and arbitrary real `v`,
 the Bühlmann credibility factor tends to one as the sample size grows. -/
-theorem tendsto_credibilityFactor {a v : ℝ} (ha : 0 < a) (_hv : 0 ≤ v) :
+theorem tendsto_credibilityFactor {a v : ℝ} (ha : 0 < a) :
     Tendsto (credibilityFactor a v) atTop (𝓝 1) := by
   unfold credibilityFactor
   simpa only [zero_add, div_self ha.ne', mul_comm a, add_comm v] using

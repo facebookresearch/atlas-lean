@@ -8,7 +8,7 @@ Read simple types built from atomic types by $\wedge$ (product) and $\Rightarrow
 4. $\Rightarrow$-introduction discharging parcel $i$ in a deduction of $B$ corresponds to the abstraction $\lambda x^A_i.\, v$;
 5. $\Rightarrow$-elimination from deductions of $A$ and $A \Rightarrow B$ corresponds to the application $t\,u$.
 
-This is a bijection between deductions of $A$ from labelled parcels of hypotheses and typed terms of type $A$, whose free variables are the hypotheses. It is an isomorphism: under it, the conversions of natural deduction correspond exactly to $\beta$-conversion and the projection conversions of the typed calculus. These are the conversions that remove an introduction immediately followed by an elimination. In particular normal deductions correspond to normal terms, and the normal form theorem for typed terms is the normalization theorem for natural deduction.
+This is a bijection between deductions of $A$ from labelled parcels of hypotheses and typed terms of type $A$ in this fragment, whose free variables are the hypotheses. It is an isomorphism: under it, the conversions of natural deduction correspond exactly to $\beta$-conversion and the projection conversions of the typed calculus. These are the conversions that remove an introduction immediately followed by an elimination. In particular normal deductions correspond to normal terms, and the normal form theorem for typed terms is the normalization theorem for natural deduction.
 
 The labelled parcels matter. If hypotheses of the same formula are not distinguished, $\lambda x^A.\, \lambda y^A.\, x$ and $\lambda x^A.\, \lambda y^A.\, y$ erase to the same deduction of $A \Rightarrow A \Rightarrow A$, and only the correspondence between provability and inhabitation remains.
 

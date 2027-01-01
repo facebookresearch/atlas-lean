@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [RESILIENCE OF THE TRIANGLE QUERY belongs to NP](triangle-query-resilience-mem-np.md), and [3SAT reduces to RESILIENCE OF THE TRIANGLE QUERY](sat3-dec-poly-many-one-red-triangle-quer.md), a reduction in the direction from 3SAT to this problem. Since 3SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The RESILIENCE OF THE TRIANGLE QUERY decision problem](triangle-query-resilience-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [RESILIENCE OF THE TRIANGLE QUERY belongs to NP](triangle-query-resilience-mem-np.md)
-- [3SAT reduces to RESILIENCE OF THE TRIANGLE QUERY](sat3-dec-poly-many-one-red-triangle-quer.md)
-- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - C. Freire, W. Gatterbauer, N. Immerman and A. Meliou, "The complexity of resilience and responsibility for self-join-free conjunctive queries", Proceedings of the VLDB Endowment 9(3) (2015), 180-191, doi:10.14778/2850583.2850592, Definition 2 (resilience) and Proposition 10 ($\mathrm{RES}(q_\triangle)$ is NP-complete).

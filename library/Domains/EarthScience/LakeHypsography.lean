@@ -108,11 +108,6 @@ theorem hypsographicArea_eq_zero_of_forall_lt {μ : Measure X} {F : Set X} {d : 
     eq_empty_of_forall_notMem fun x hx => not_le.2 (h x hx.1) hx.2
   rw [hypsographicArea, hempty, measure_empty]
 
--- The hypsographic area is a measurable function of the depth.
-theorem measurable_hypsographicArea (μ : Measure X) (F : Set X) (d : X → ℝ) :
-    Measurable (hypsographicArea μ F d) :=
-  (hypsographicArea_antitone μ F d).measurable
-
 /-- **Volume between two depths from the area-at-depth curve.** Let $X$ be a measurable space of
 horizontal locations with an s-finite measure $\mu$ of horizontal area (a countable sum of finite
 measures, such as Lebesgue measure on the plane), let $F \subseteq X$ be a measurable footprint and

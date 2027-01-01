@@ -44,6 +44,7 @@
 ## Algebraic curvature tensors and sectional curvature
 
 - [Algebraic curvature tensors](is-algebraic-curvature-tensor.md)
+- [Pair symmetry from the two skew symmetries and the first Bianchi identity](pair-symmetry-from-skew-symmetries-and-the-bianchi-identity.md)
 - [Wedge Norm Sq](wedge-norm-sq.md)
 - [The squared area is nonnegative](wedge-norm-sq-nonneg.md)
 - [The squared area vanishes exactly on dependent pairs](wedge-norm-sq-eq-zero-iff.md)

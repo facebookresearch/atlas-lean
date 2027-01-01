@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/xassociation/test-triple.md"}], "id": "af_f49497cf66acba77b2f19e27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.XAssociation.testTriple"}}]}

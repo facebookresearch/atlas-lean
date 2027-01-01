@@ -25,6 +25,7 @@ Here $\deg_K z=[K:k(z)]$ for $z\notin k$, and $\deg_K z=0$ for a nonzero constan
 
 ## Proof depends on
 
+- [Rational functions agreeing at two points of a Laurent fibre](equalizer-for-a-laurent-inner-function.md), for the fixed-subfield assertion with any conjugate satisfying the exclusions above.
 - [Irreducibility of the reduced relation polynomial](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/irreducible-relation.md)
 - [Lüroth’s theorem](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/luroth-theorem.md)
 - [Tower law for extension degrees](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
@@ -36,7 +37,9 @@ Here $\deg_K z=[K:k(z)]$ for $z\notin k$, and $\deg_K z=0$ for a nonzero constan
 
 ## Expansion
 
-Separate the fixed-subfield assertion from the height bound. For pole orders $e$ and $s=d-e$, distinguish $\delta\le63$, the range $\min(e,s)\le\tfrac34\max(e,s)$ of Lemma 3.1, and the remaining large-degree case. In the last case record the branch counts in the selected factor for (H1) and the quadratic lifts over $x+\eta/x$ for (H2).
+Choose a single conjugate for the height bound, avoiding the excluded values. For pole orders $e$ and $s=d-e$, distinguish $\delta\le63$, the range $\min(e,s)\le\tfrac34\max(e,s)$ of Lemma 3.1, and the remaining large-degree case. In the last case record the branch counts in the selected factor for (H1) and the quadratic lifts over $x+\eta/x$ for (H2).
+
+Check the three ranges and the constant $63$ against the cited argument.
 
 ## Sources
 

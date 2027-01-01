@@ -53,12 +53,12 @@ each pair of opposite faces with weights $x,y$. Their discriminants coincide. Mi
 front and back faces by a determinant-one substitution changes the first form by that
 substitution, fixes the other two forms, and preserves the cube discriminant. The cube is
 assumed primitive (its eight entries generate the unit ideal of $\mathbb Z$), the source's
-standing assumption on cubes; the proof does not use this hypothesis.
+standing assumption on cubes; the identity for arbitrary integer $2 \times 2 \times 2$ cubes is
+derived here.
 
 Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf),
 Chapter 4, §4.3, pp. 67–69, the common discriminant formula and Lemma 4.12. -/
 public theorem binary_cube_slice_unimodular_covariance (t : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ)
-    (_primitive : Ideal.span (Set.range (fun v : Fin 2 × Fin 2 × Fin 2 ↦ t v.1 v.2.1 v.2.2)) = ⊤)
     (S : SL(2, ℤ)) :
     let F (c : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ) (x y : ℤ) :=
       -(Matrix.of fun i j ↦ x * c 0 i j + y * c 1 i j).det

@@ -12,16 +12,40 @@ Then $\mathbb E\,(\eta_n(X)-\eta(X))^2\to0$, hence $\mathbb E\,L(g_n)\to L^*$, f
 
 ## Expansion
 
-Define local averaging estimators and the three weight conditions. Reduce consistency of $g_n$ to $L^2$ consistency of $\eta_n$ via the plug-in excess-risk bound. Split $\mathbb E(\eta_n-\eta)^2$ into a variance term controlled by condition 3 and a bias term; approximate $\eta$ by a continuous compactly supported function and use conditions 1 and 2. For k-NN, verify condition 1 with Stone's cone-covering lemma ($c$ depends only on $d$) and conditions 2–3 from $k/n\to0$ and $k\to\infty$.
+Stone's cone-covering lemma: for any indexed sample $x_0,\ldots,x_n\in\mathbb R^d$ and $1\le k\le n$, each index $i$ is among the $k$ nearest neighbors of at most $C_d k$ indices $j$ with $x_j\ne x_i$. Each query excludes its own index, distance ties are broken by index, and $C_d$ depends only on $d$.
 
 ## Depends on
 
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Equality in distribution on possibly different measure spaces](../../../../Probability/foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Convergence in measure in the textbook ε-formulation](../../../../Probability/convergence-of-measures/convergence-in-probability/tendsto-in-measure-iff-tendsto-measure-a.md)
+- [Kernel True Prob](../../pac-learning/bayes-optimal-predictor/kernel-true-prob.md)
+- [Binary Bayes Classifier](../../pac-learning/1-nearest-neighbor-rule/binary-bayes-classifier.md)
+- [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
+- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
+- [Nearest Neighbor Index](../../pac-learning/1-nearest-neighbor-rule/nearest-neighbor-index.md)
 
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Regression error bounds for plug-in classification](../bayes-decision-and-discriminant-analysis/plug-in-regression-error-bounds.md)
+- [Measurable kernel True Prob](../../pac-learning/bayes-optimal-predictor/measurable-kernel-true-prob.md)
+- [Joint law of a finite independent family of random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [The risk of the 0-1 loss is the 0-1 error](../../pac-learning/risk-of-the-0-1-loss/risk-zero-one-loss-eq-to-real-error.md)
+- [Regular conditional distribution (kernel form)](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
+- [Variance of a zero–one random variable](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/variance-of-a-zero-one-random-variable/variance-of-a-zero-one-random-variable.md)
+- [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+- [L² weak law of large numbers](../../../../Probability/laws-of-large-numbers/l2-weak-law-of-large-numbers/l2-weak-law.md)
 
 ## Sources
 

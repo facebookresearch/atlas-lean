@@ -57,9 +57,6 @@ private lemma red_ker (n : ℕ) : RingHom.ker (red n) = J n := by
 private noncomputable def coord (n : ℕ) [NeZero n] : (GaussianInt ⧸ J n) ≃+* Q n :=
   (Ideal.quotEquivOfEq (red_ker n).symm).trans ((red n).quotientKerEquivOfSurjective (red_surj n))
 
-private lemma coord_mk (n : ℕ) [NeZero n] (z : GaussianInt) :
-    coord n (Ideal.Quotient.mk _ z) = red n z := rfl
-
 private def splitHom : Q 5 →+* ZMod 5 × ZMod 5 :=
   let e (r : ZMod 5) (hr : r*r = -1) : Q 5 →+* ZMod 5 :=
     (QuadraticAlgebra.lift ⟨r,by simpa using hr⟩).toRingHom

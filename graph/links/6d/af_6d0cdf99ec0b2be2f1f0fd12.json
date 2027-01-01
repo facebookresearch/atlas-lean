@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/is-admissible.md"}], "id": "af_6d0cdf99ec0b2be2f1f0fd12", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BanachGModule.IsAdmissible"}}]}

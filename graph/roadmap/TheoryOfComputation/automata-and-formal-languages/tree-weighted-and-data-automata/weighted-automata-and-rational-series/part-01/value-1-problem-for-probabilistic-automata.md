@@ -11,7 +11,7 @@ $\mathcal{A}$ with probability above $1/2$, and accepts every word with probabil
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](undecidability-of-emptiness-for-probabilistic-automata.md)
 
 ## Sources
 

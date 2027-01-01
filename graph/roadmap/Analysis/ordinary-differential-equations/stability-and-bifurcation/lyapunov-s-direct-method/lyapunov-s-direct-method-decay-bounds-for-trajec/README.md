@@ -6,3 +6,5 @@
 - [Lyapunov's direct method, exponential decay of the state](norm-sub-le-of-lyapunov.md)
 - [Sublevel invariance](maps-to-sublevel-of-lyapunov.md)
 - [Trapping and volume decay in the Lorenz system](trapping-and-volume-decay-in-the-lorenz-system/README.md)
+- [Entry time and trapping below a level of uniform decrease](entry-time-below-a-level-of-uniform-decrease.md)
+- [Entry and trapping below a level with one-sided derivatives](entry-and-trapping-with-one-sided-derivatives.md)

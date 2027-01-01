@@ -61,11 +61,6 @@ section Criterion
 
 variable {A : Type*} [CommRing A]
 
-private lemma eval_mem_span_pow_of_isHomogeneous {σ : Type*} (t : σ → A) {F : MvPolynomial σ A} {n :
-    ℕ}
-    (hF : F.IsHomogeneous n) : eval t F ∈ Ideal.span (Set.range t) ^ n :=
-  (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2 ⟨F, hF, rfl⟩
-
 private lemma eval_mem_pow_succ_of_map_eq_zero {σ : Type*} (t : σ → A) (𝔪 : Ideal A)
     (h𝔪 : Ideal.span (Set.range t) = 𝔪) {F : MvPolynomial σ A} {n : ℕ}
     (hF : F.IsHomogeneous n) (h0 : MvPolynomial.map (Ideal.Quotient.mk 𝔪) F = 0) :
@@ -79,18 +74,12 @@ private lemma eval_mem_pow_succ_of_map_eq_zero {σ : Type*} (t : σ → A) (𝔪
     rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.mp hd)
   have hmon : eval t (monomial d (1 : A)) ∈ 𝔪 ^ n := by
     rw [← h𝔪]
-    exact eval_mem_span_pow_of_isHomogeneous t (isHomogeneous_monomial _ hdeg)
+    exact (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2
+      ⟨_, isHomogeneous_monomial _ hdeg, rfl⟩
   have : monomial d (F.coeff d) = C (F.coeff d) * monomial d 1 := by
     rw [C_mul_monomial, mul_one]
   rw [this, map_mul, eval_C, pow_succ']
   exact Ideal.mul_mem_mul hc hmon
-
-private lemma isHomogeneous_map {σ S : Type*} [CommRing S] (f : A →+* S) {F : MvPolynomial σ A} {n :
-    ℕ}
-    (hF : F.IsHomogeneous n) : (MvPolynomial.map f F).IsHomogeneous n := by
-  intro d hd
-  rw [coeff_map] at hd
-  exact hF fun h => hd (by rw [h, map_zero])
 
 private lemma exists_isHomogeneous_map_eq {σ : Type*} (𝔪 : Ideal A) {n : ℕ}
     (Q : MvPolynomial σ (A ⧸ 𝔪)) (hQ : Q.IsHomogeneous n) :
@@ -107,36 +96,7 @@ private lemma exists_isHomogeneous_map_eq {σ : Type*} (𝔪 : Ideal A) {n : ℕ
     simp_rw [map_monomial, hs]
     exact Q.support_sum_monomial_coeff
 
-section graded
-
-variable {R σ : Type*} [CommRing R]
-
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-private lemma coe_decompose_eq_homogeneousComponent (φ : MvPolynomial σ R) (n : ℕ) :
-    ((DirectSum.decompose (homogeneousSubmodule σ R) φ n : homogeneousSubmodule σ R n) :
-      MvPolynomial σ R) = homogeneousComponent n φ :=
-  decomposition.decompose'_apply φ n
-
-private lemma homogeneousComponent_mul_left {c : MvPolynomial σ R} {i : ℕ} (hc : c.IsHomogeneous i)
-    (Q : MvPolynomial σ R) (n : ℕ) :
-    homogeneousComponent n (c * Q) =
-      if i ≤ n then c * homogeneousComponent (n - i) Q else 0 := by
-  classical
-  have h := DirectSum.coe_decompose_mul_of_left_mem (𝒜 := homogeneousSubmodule σ R) (b := Q) n
-    (show c ∈ homogeneousSubmodule σ R i from hc)
-  rwa [coe_decompose_eq_homogeneousComponent, coe_decompose_eq_homogeneousComponent] at h
-
-private lemma homogeneousComponent_mul_right (c : MvPolynomial σ R) {F : MvPolynomial σ R} {d : ℕ}
-    (hF : F.IsHomogeneous d) (n : ℕ) :
-    homogeneousComponent n (c * F) =
-      if d ≤ n then homogeneousComponent (n - d) c * F else 0 := by
-  classical
-  have h := DirectSum.coe_decompose_mul_of_right_mem (𝒜 := homogeneousSubmodule σ R) (a := c) n
-    (show F ∈ homogeneousSubmodule σ R d from hF)
-  rwa [coe_decompose_eq_homogeneousComponent, coe_decompose_eq_homogeneousComponent] at h
-
-end graded
 
 variable (𝔪 : Ideal A) {σ : Type*} (t : σ → A) (I : Ideal A)
 
@@ -163,7 +123,8 @@ private lemma InitProp.add {Q₁ Q₂ : MvPolynomial σ (A ⧸ 𝔪)} (h₁ : In
 private lemma eval_mul_mem_sup_pow_succ (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {P : MvPolynomial σ A} {i k n : ℕ} (hP : P.IsHomogeneous i) (hn : i + k = n) {x : A}
     (hx : x ∈ I ⊔ 𝔪 ^ (k + 1)) : eval t P * x ∈ I ⊔ 𝔪 ^ (n + 1) := by
-  have hPev : eval t P ∈ 𝔪 ^ i := h𝔪 ▸ eval_mem_span_pow_of_isHomogeneous t hP
+  have hPev : eval t P ∈ 𝔪 ^ i :=
+    h𝔪 ▸ (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2 ⟨P, hP, rfl⟩
   have hprod := Ideal.mul_mem_mul hPev hx
   rw [Ideal.mul_sup] at hprod
   rw [← hn, add_assoc, pow_add 𝔪 i (k + 1)]
@@ -173,7 +134,10 @@ private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 
     {c : MvPolynomial σ (A ⧸ 𝔪)} {i : ℕ} (hc : c.IsHomogeneous i)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : InitProp 𝔪 t I Q) : InitProp 𝔪 t I (c * Q) := by
   intro n
-  rw [homogeneousComponent_mul_left hc]
+  have hmul := DirectSum.coe_decompose_mul_of_left_mem (homogeneousSubmodule σ (A ⧸ 𝔪))
+    (b := Q) n hc
+  erw [decomposition.decompose'_apply, decomposition.decompose'_apply] at hmul
+  rw [hmul]
   split_ifs with hin
   · obtain ⟨C', hC'h, hC'map⟩ := exists_isHomogeneous_map_eq 𝔪 c hc
     obtain ⟨P, hPh, hPmap, hPev⟩ := hQ (n - i)
@@ -205,9 +169,7 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
     (hG : G.IsHomogeneous m) (hev : eval t G ∈ I ⊔ 𝔪 ^ (m + 1)) :
     MvPolynomial.map (Ideal.Quotient.mk 𝔪) G ∈ initIdeal 𝔪 t I h𝔪 := by
   intro n
-  rw [homogeneousComponent_of_mem
-    (show MvPolynomial.map (Ideal.Quotient.mk 𝔪) G ∈ homogeneousSubmodule σ (A ⧸ 𝔪) m from
-      isHomogeneous_map _ hG)]
+  rw [homogeneousComponent_of_mem (hG.map (Ideal.Quotient.mk 𝔪))]
   by_cases hnm : n = m
   · subst hnm
     exact ⟨G, hG, by rw [ite_eq_left rfl], hev⟩
@@ -216,13 +178,9 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
 private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : Q ∈ initIdeal 𝔪 t I h𝔪) (m : ℕ) :
     homogeneousComponent m Q ∈ initIdeal 𝔪 t I h𝔪 := by
-  intro n
-  rw [homogeneousComponent_of_mem (homogeneousComponent_mem m Q)]
-  by_cases hnm : n = m
-  · subst hnm
-    rw [ite_eq_left rfl]
-    exact hQ n
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
+  obtain ⟨G, hG, hmap, hev⟩ := hQ m
+  rw [← hmap]
+  exact map_mem_initIdeal h𝔪 hG hev
 
 private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)] (I : Ideal A) :
@@ -276,6 +234,14 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
   let J : Ideal A := Ideal.span (y '' ↑T)
   have hJI : J ≤ I := Ideal.span_le.mpr (by rintro _ ⟨p, hp, rfl⟩; exact hyI p hp)
   have hJfg : J.FG := ⟨T.image y, by simp [J, Finset.coe_image]⟩
+  -- Each chosen lift already witnesses membership in the initial ideal of J.
+  have hinit : Ish ≤ initIdeal 𝔪 t J h𝔪t := by
+    refine hIsh_le.trans (Ideal.span_le.mpr ?_)
+    rintro _ ⟨p, hp, rfl⟩
+    rw [← hFmap p hp]
+    apply map_mem_initIdeal h𝔪t (hFh p hp)
+    rw [hFev p hp]
+    exact Submodule.add_mem_sup (Ideal.subset_span ⟨p, hp, rfl⟩) (hm'𝔪 p hp)
   refine ⟨J, hJI, hJfg, fun m => ?_⟩
   induction m with
   | zero => simp
@@ -289,50 +255,13 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
     obtain ⟨G, hGh, hGw⟩ := (Ideal.mem_span_pow_iff_exists_isHomogeneous t w).mp hw
     have hGb : MvPolynomial.map π G ∈ Ish :=
       map_mem_initIdeal h𝔪t hGh (by rw [hGw]; exact Submodule.mem_sup_left hwI)
-    obtain ⟨l, hl, hlG⟩ :=
-      (Finsupp.mem_span_image_iff_linearCombination _).mp (hIsh_le hGb)
-    rw [Finsupp.linearCombination_apply_of_mem_supported _ hl] at hlG
-
-    have hcomp : MvPolynomial.map π G =
-        ∑ p ∈ T with p.2 ≤ m, homogeneousComponent (m - p.2) (l p) * Fb p := by
-      have h1 : homogeneousComponent m (MvPolynomial.map π G) = MvPolynomial.map π G := by
-        rw [homogeneousComponent_of_mem (show MvPolynomial.map π G ∈
-          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), ite_eq_left rfl]
-      rw [← h1, ← hlG, map_sum, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [smul_eq_mul, homogeneousComponent_mul_right _ (hFb_hom p)]
-
-    have hH : ∀ p : MvPolynomial s (A ⧸ 𝔪) × ℕ, ∃ H : MvPolynomial s A,
-        H.IsHomogeneous (m - p.2) ∧
-          MvPolynomial.map π H = homogeneousComponent (m - p.2) (l p) := fun p =>
-      exists_isHomogeneous_map_eq 𝔪 _ (homogeneousComponent_isHomogeneous _ _)
-    choose H hHh hHmap using hH
-    set G' : MvPolynomial s A := G - ∑ p ∈ T with p.2 ≤ m, H p * F p with hG'
-    have hG'h : G'.IsHomogeneous m := by
-      refine hGh.sub (IsHomogeneous.sum _ _ _ fun p hp => ?_)
-      obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      have := (hHh p).mul (hFh p hpT)
-      rwa [Nat.sub_add_cancel hp2] at this
-    have hG'map : MvPolynomial.map π G' = 0 := by
-      rw [hG', map_sub, map_sum, hcomp, sub_eq_zero]
-      refine Finset.sum_congr rfl fun p hp => ?_
-      rw [map_mul, hHmap, hFmap p (Finset.mem_filter.mp hp).1]
-    have hG'ev : eval t G' ∈ 𝔪 ^ (m + 1) :=
-      eval_mem_pow_succ_of_map_eq_zero t 𝔪 h𝔪t hG'h hG'map
-    have hsum : eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) ∈ J ⊔ 𝔪 ^ (m + 1) := by
-      rw [map_sum]
-      refine Submodule.sum_mem _ fun p hp => ?_
-      obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      rw [map_mul, hFev p hpT]
-      exact eval_mul_mem_sup_pow_succ h𝔪t (hHh p) (Nat.sub_add_cancel hp2)
-        (Submodule.add_mem_sup (Ideal.subset_span ⟨p, hpT, rfl⟩) (hm'𝔪 p hpT))
-    have hwmem : w ∈ J ⊔ 𝔪 ^ (m + 1) := by
-      have : w = eval t G' + eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) := by
-        rw [hG', map_sub, sub_add_cancel, hGw]
-      rw [this]
-      exact Submodule.add_mem _ (Submodule.mem_sup_right hG'ev) hsum
-    rw [← hjw]
-    exact Submodule.add_mem _ (Submodule.mem_sup_left hj) hwmem
+    obtain ⟨H, hH, hHmap, hHev⟩ := hinit hGb m
+    rw [homogeneousComponent_eq_self (hGh.map π)] at hHmap
+    have hdiff : eval t (G - H) ∈ 𝔪 ^ (m + 1) :=
+      eval_mem_pow_succ_of_map_eq_zero t 𝔪 h𝔪t (hGh.sub hH) (by rw [map_sub, hHmap, sub_self])
+    rw [← hjw, ← hGw, ← sub_add_cancel G H, map_add]
+    exact Submodule.add_mem _ (Submodule.mem_sup_left hj)
+      (Submodule.add_mem _ (Submodule.mem_sup_right hdiff) hHev)
 
 private theorem isNoetherianRing_of_fg_of_forall_fg_iInf_sup_pow_le (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)]
@@ -584,10 +513,11 @@ end P2mTowerNoetherian
 between comparable stages and with the maximal ideal of each stage extending
 to the maximal ideal of any larger stage, is itself Noetherian
 and local, and is faithfully flat over every stage, with each stage maximal
-ideal extending to the maximal ideal of the union. -/
+ideal extending to the maximal ideal of the union. The index set is not assumed to
+be nonempty. -/
 public theorem
     Subring.exists_isLocalRing_isNoetherianRing_faithfullyFlat_of_directed_of_flat_of_map_maximalIdeal_eq
-    (A : Type u) [CommRing A] {ι : Type v} [Preorder ι] [Nonempty ι] [IsDirected ι (· ≤ ·)]
+    (A : Type u) [CommRing A] {ι : Type v} [Preorder ι] [IsDirected ι (· ≤ ·)]
     (S : ι → Subring A) (hS : Monotone S) (hcov : ∀ x : A, ∃ i, x ∈ S i)
     [∀ i, IsLocalRing (S i)] [∀ i, IsNoetherianRing (S i)]
     (hflat : ∀ ⦃i j : ι⦄ (h : i ≤ j), (Subring.inclusion (hS h)).Flat)
@@ -598,4 +528,5 @@ public theorem
       ∀ i, Module.FaithfullyFlat (S i) A ∧
         Ideal.map (algebraMap (S i) A) (IsLocalRing.maximalIdeal (S i)) =
           IsLocalRing.maximalIdeal A :=
+  have : Nonempty ι := ⟨(hcov 0).choose⟩
   P2mTowerNoetherian.main S hS hcov hflat hmax

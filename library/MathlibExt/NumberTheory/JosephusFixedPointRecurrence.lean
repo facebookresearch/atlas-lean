@@ -58,8 +58,8 @@ private theorem exists_next_highExtremal {a : ℕ} (ha : IsJosephusThreeHighExtr
       change 2 * (b : ℤ) = _ at hsize
       change (b : ℤ) - josephus 3 b = _ at hgap
       omega
-    have haJ := (josephus_range 3 a (by decide) ha.1).2
-    have hbJ := (josephus_range 3 b (by decide) hb.1).2
+    have haJ := (josephus_range 3 a ha.1).2
+    have hbJ := (josephus_range 3 b hb.1).2
     rw [← Int.natCast_sub haJ, ← Int.natCast_sub hbJ] at hsum
     unfold stepWeight
     exact_mod_cast hsum

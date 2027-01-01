@@ -24,8 +24,9 @@ left eigenvector of `A` is annihilated by `B`; equivalently `rank [λ I - A, B] 
 
 * `kalman_matrix_iff_hautus`: the Kalman condition in matrix form is equivalent to the Hautus
   condition;
-* `isControllableOn_iff_hautus`: controllability on `[0, T]`, `T > 0`, of the system on Euclidean
-  space defined by the matrices is equivalent to the Hautus condition.
+* `isControllableOn_iff_hautus`: controllability on `[0, T]`, `T ≠ 0`, of the system on Euclidean
+  space defined by the matrices is equivalent to the Hautus condition. Sontag's setting `T > 0` is
+  the special case; at `T = 0` a system with `n ≥ 1` is never controllable.
 -/
 
 open Matrix
@@ -141,12 +142,15 @@ private theorem inner_matrix_eq (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fi
   rw [mulVec_mulVec, star_trivial, dotProduct_comm, dotProduct_mulVec]
 
 /-- **Hautus test for controllability** (Hautus 1969; Sontag, *Mathematical Control Theory*,
-2nd ed., Lemma 3.3.7). For `T > 0`, the real system `ẋ = A x + B u` on `ℝⁿ` with
+2nd ed., Lemma 3.3.7). For `T ≠ 0`, the real system `ẋ = A x + B u` on `ℝⁿ` with
 `A ∈ ℝ^{n×n}`, `B ∈ ℝ^{n×m}` is controllable on `[0, T]` if and only if for every `λ ∈ ℂ`
 no nonzero complex row vector `w` satisfies `w A = λ w` and `w B = 0`, that is,
-`rank [λ I - A, B] = n` for every `λ ∈ ℂ`. -/
+`rank [λ I - A, B] = n` for every `λ ∈ ℂ`. The case `T > 0` is the setting of Sontag's
+lemma; `T < 0` follows by reversing time (see `isControllableOn_iff_kalman`). `T = 0` is
+excluded: then a system with `n ≥ 1` is never controllable, although `A = 0`, `B = 1` on `ℝ¹`
+passes the test. -/
 theorem isControllableOn_iff_hautus (A : Matrix (Fin n) (Fin n) ℝ)
-    (B : Matrix (Fin n) (Fin m) ℝ) {T : ℝ} (hT : 0 < T) :
+    (B : Matrix (Fin n) (Fin m) ℝ) {T : ℝ} (hT : T ≠ 0) :
     IsControllableOn (toEuclideanCLM (𝕜 := ℝ) A) (toEuclideanLin B).toContinuousLinearMap T ↔
       ∀ (μ : ℂ) (w : Fin n → ℂ), w ᵥ* A.map (↑) = μ • w → w ᵥ* B.map (↑) = 0 → w = 0 := by
   rw [isControllableOn_iff_kalman _ _ hT, kalmanSubspace_eq_top_iff, ← kalman_matrix_iff_hautus]

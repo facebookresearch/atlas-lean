@@ -9,7 +9,7 @@ $x_1, x_2, \dots$ of $K \cap D$ given by:
 - $x_1$ is a point of $K \cap D$ at which $F$ attains its minimum over $K$;
 - for $t = 1, 2, \dots$, $w_{t+1} = \nabla F^*\big(\nabla F(x_t) - \eta g_t\big)$, the point of $D$ with
   $\nabla F(w_{t+1}) = \nabla F(x_t) - \eta g_t$ (see the
-  [gradient of the conjugate](gradient-of-the-conjugate-of-a-legendre-function.md)), and $x_{t+1}$ is the
+  [gradient of the conjugate](inverse-gradient-and-bregman-duality.md)), and $x_{t+1}$ is the
   [Bregman projection](bregman-projection-onto-a-closed-convex-set.md) of $w_{t+1}$ onto $K$.
 
 When the forecaster plays $x_t$ against a loss $\ell_t$ on $K$, online mirror descent takes for $g_t$ a subgradient of
@@ -19,7 +19,7 @@ stochastic mirror descent takes for $g_t$ a random estimate of such a subgradien
 ## Depends on
 
 - [Legendre function](legendre-function.md)
-- [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
+- [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
 
 ## Proof depends on

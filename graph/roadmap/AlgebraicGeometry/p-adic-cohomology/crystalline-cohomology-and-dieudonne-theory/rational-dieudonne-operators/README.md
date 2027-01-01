@@ -2,7 +2,7 @@
 
 - [Rational Coefficients](rational-coefficients.md)
 - [Coefficient Frobenius](coefficient-frobenius.md)
-- [Coefficient Frobenius coefficients](coefficient-frobenius-coefficients.md)
+- [Universal property of the lift from a localization away from an element](coefficient-frobenius-coefficients.md)
 - [Frobenius Pullback](frobenius-pullback.md)
 - [Twist Comparison](twist-comparison.md)
 - [Frobenius](frobenius.md)

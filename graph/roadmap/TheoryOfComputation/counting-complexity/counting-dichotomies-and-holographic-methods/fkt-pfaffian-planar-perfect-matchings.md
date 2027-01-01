@@ -14,19 +14,20 @@ for nonnegative weights $w$. Thus counting perfect matchings in planar graphs li
 
 ## Expansion
 
-Factor the Fisher–Kasteleyn–Temperley theorem into four self-contained lemmas:
-
-1. *Pfaffian expansion over perfect matchings*: prove the matching sum $\operatorname{Pf}(A) = \sum_M \operatorname{sgn}(M) w(M)$ and $\operatorname{Pf}(A)^2 = \det(A)$ for every $2m \times 2m$ skew-symmetric matrix $A$.
-2. *Even-cycle sign criterion*: prove that two perfect matchings $M_1, M_2$ have the same sign in $\operatorname{Pf}(A(\vec{G}))$ if every alternating cycle of $M_1 \triangle M_2$ is oddly oriented (contains an odd number of edges in each traversal direction).
-3. *Planar facial parity lemma*: show that if every bounded face of a plane embedding of $G$ is clockwise-odd, then every cycle enclosing an even number of vertices (in particular every $M_1 \triangle M_2$ cycle) is oddly oriented.
-4. *Spanning-tree orientation construction*: orient a spanning tree arbitrarily and orient the remaining dual-tree edges bottom-up to force every bounded face to be clockwise-odd in $O(n)$ time.
+- The signed expansion of the Pfaffian over perfect matchings and the identity $\operatorname{Pf}(A)^2 = \det(A)$ for skew-symmetric integer matrices of even order.
+- Agreement of the Pfaffian signs of two perfect matchings when each alternating cycle in their symmetric difference is oddly oriented.
+- The relation between clockwise parity on bounded faces and odd orientation of those alternating cycles (an odd number of edges in each traversal direction).
+- A linear-time bound for finding a clockwise-odd orientation of a plane graph and a polynomial-time bound for exact evaluation of the weighted matching sum.
 
 ## Depends on
 
+- [Perfect matching of a simple graph](perfect-matching-subgraph.md)
 - [The 0-1 permanent counts perfect matchings](../complexity-of-the-permanent/permanent-boole-eq-card.md)
 
 ## Proof depends on
 
+- [Degrees in the symmetric difference of two perfect matchings](perfect-matching-difference-degrees.md)
+- [Alternation in the symmetric difference of two perfect matchings](perfect-matching-difference-alternation.md)
 - [The 0-1 permanent counts perfect matchings](../complexity-of-the-permanent/permanent-boole-eq-card.md)
 
 ## Background

@@ -37,19 +37,24 @@ Proves the classification of finite-dimensional associative division ℝ-algebra
 -/
 
 -- Helper 3: every element satisfies a real polynomial of degree ≤ 2.
-private lemma minpoly_natDegree_le_two {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] (x : A) : (minpoly ℝ x).natDegree ≤ 2 := by
+private lemma minpoly_natDegree_le_two {A : Type*} [Ring A] [IsDomain A] [Algebra ℝ A]
+    [Algebra.IsIntegral ℝ A] (x : A) : (minpoly ℝ x).natDegree ≤ 2 := by
   have hirr : Irreducible (minpoly ℝ x) :=
-    minpoly.irreducible (IsIntegral.of_finite ℝ x)
+    minpoly.irreducible (Algebra.IsIntegral.isIntegral x)
   have hdeg : (minpoly ℝ x).degree ≤ 2 := Irreducible.degree_le_two hirr
   exact Polynomial.natDegree_le_of_degree_le hdeg
 
--- Helper 4 (degree analysis): a nonreal element has quadratic minpoly, giving
--- an explicit relation `x ^ 2 + c₁ • x + c₀ = 0`.
-private lemma quad_relation {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] {x : A} (hx : ∀ r : ℝ, algebraMap ℝ A r ≠ x) :
+-- Helper 4 (degree analysis): every element satisfies an explicit relation
+-- `x ^ 2 + c₁ • x + c₀ = 0`. A real scalar `r` does so trivially (`c₁ = -r`, `c₀ = 0`); a
+-- nonreal element, the case the main proof uses, has quadratic minpoly.
+private lemma quad_relation {A : Type*} [Ring A] [IsDomain A] [Algebra ℝ A]
+    [Algebra.IsIntegral ℝ A] (x : A) :
     ∃ c₁ c₀ : ℝ, x ^ 2 + algebraMap ℝ A c₁ * x + algebraMap ℝ A c₀ = 0 := by
-  have hint : IsIntegral ℝ x := IsIntegral.of_finite ℝ x
+  by_cases hreal : ∃ r : ℝ, algebraMap ℝ A r = x
+  · obtain ⟨r, rfl⟩ := hreal
+    exact ⟨-r, 0, by rw [map_neg, map_zero, add_zero, neg_mul, pow_two, add_neg_cancel]⟩
+  have hx : ∀ r : ℝ, algebraMap ℝ A r ≠ x := fun r hr => hreal ⟨r, hr⟩
+  have hint : IsIntegral ℝ x := Algebra.IsIntegral.isIntegral x
   have hmonic : (minpoly ℝ x).Monic := minpoly.monic hint
   have hdeg2 : (minpoly ℝ x).natDegree ≤ 2 := minpoly_natDegree_le_two x
   have haeval : Polynomial.aeval x (minpoly ℝ x) = 0 := minpoly.aeval ℝ x
@@ -126,10 +131,10 @@ private lemma quad_relation {A : Type*} [DivisionRing A] [Algebra ℝ A]
     Polynomial.aeval_C] at haeval
   exact ⟨_, _, haeval⟩
 
-/-- In a real division algebra, an element whose square is a nonnegative real scalar is
-itself a real scalar. -/
-private lemma exists_eq_algebraMap_of_mul_self_eq_nonneg {A : Type*} [DivisionRing A]
-    [Algebra ℝ A] {t : A} {r : ℝ} (hr : 0 ≤ r) (ht : t * t = algebraMap ℝ A r) :
+/-- In a real algebra without zero divisors (for example a real division algebra), an element
+whose square is a nonnegative real scalar is itself a real scalar. -/
+private lemma exists_eq_algebraMap_of_mul_self_eq_nonneg {A : Type*} [Ring A]
+    [NoZeroDivisors A] [Algebra ℝ A] {t : A} {r : ℝ} (hr : 0 ≤ r) (ht : t * t = algebraMap ℝ A r) :
     ∃ s : ℝ, t = algebraMap ℝ A s := by
   set s := Real.sqrt r with hs
   have hss : s * s = r := Real.mul_self_sqrt hr
@@ -153,10 +158,10 @@ private lemma exists_mul_algebraMap_mul_self_eq_neg_one {A : Type*} [Ring A]
     hed, map_neg, map_one]
 
 -- Helper 5 (complete the square): a nonreal element yields `u` with `u * u = -1`.
-private lemma exists_sq_eq_neg_one {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] {x : A} (hx : ∀ r : ℝ, algebraMap ℝ A r ≠ x) :
+private lemma exists_sq_eq_neg_one {A : Type*} [Ring A] [IsDomain A] [Algebra ℝ A]
+    [Algebra.IsIntegral ℝ A] {x : A} (hx : ∀ r : ℝ, algebraMap ℝ A r ≠ x) :
     ∃ u : A, u * u = -1 := by
-  obtain ⟨c₁, c₀, hquad⟩ := quad_relation hx
+  obtain ⟨c₁, c₀, hquad⟩ := quad_relation x
   have hcentral : ∀ y : ℝ, algebraMap ℝ A y * x = x * algebraMap ℝ A y :=
     fun y => (Algebra.commute_algebraMap_left y x).eq
   have hxx : x ^ 2
@@ -210,21 +215,22 @@ private lemma exists_sq_eq_neg_one {A : Type*} [DivisionRing A] [Algebra ℝ A]
     exact ⟨t * algebraMap ℝ A c, hc⟩
 
 -- Helper 6: the complex embedding from a square root of `-1`, and its injectivity.
-private noncomputable def complexHom {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private noncomputable def complexHom {A : Type*} [Ring A] [Algebra ℝ A]
     {u : A} (hu : u * u = -1) : ℂ →ₐ[ℝ] A :=
   Complex.lift ⟨u, hu⟩
 
-private lemma complexHom_injective {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma complexHom_injective {A : Type*} [Ring A] [Nontrivial A] [Algebra ℝ A]
     (f : ℂ →ₐ[ℝ] A) : Function.Injective f :=
   RingHom.injective f.toRingHom
 
 -- Helper 7: a linear injection between spaces of equal finite rank is surjective.
 private lemma surjective_of_injective_of_finrank_eq {E F : Type*}
     [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
-    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
+    [FiniteDimensional ℝ F]
     (g : E →ₗ[ℝ] F) (hinj : Function.Injective g)
     (h : Module.finrank ℝ E = Module.finrank ℝ F) :
     Function.Surjective g := by
+  have : FiniteDimensional ℝ E := Module.Finite.of_injective g hinj
   rw [← LinearMap.range_eq_top]
   apply Submodule.eq_top_of_finrank_eq
   have hker : LinearMap.ker g = ⊥ := LinearMap.ker_eq_bot.mpr hinj
@@ -233,9 +239,11 @@ private lemma surjective_of_injective_of_finrank_eq {E F : Type*}
   rw [hfr, h]
 
 -- Helper 8: the dimension-one case is `ℝ` itself.
-private lemma equiv_real_of_finrank_one {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] (h : Module.finrank ℝ A = 1) :
+private lemma equiv_real_of_finrank_one {A : Type*} [Ring A] [Algebra ℝ A]
+    (h : Module.finrank ℝ A = 1) :
     Nonempty (A ≃ₐ[ℝ] ℝ) := by
+  have : Nontrivial A := Module.nontrivial_of_finrank_pos (R := ℝ) (M := A) (by omega)
+  have : FiniteDimensional ℝ A := Module.finite_of_finrank_pos (R := ℝ) (M := A) (by omega)
   have hbij : Function.Bijective (Algebra.ofId ℝ A) := by
     refine ⟨(algebraMap ℝ A).injective, ?_⟩
     have hs := surjective_of_injective_of_finrank_eq
@@ -245,9 +253,12 @@ private lemma equiv_real_of_finrank_one {A : Type*} [DivisionRing A] [Algebra �
   exact ⟨(AlgEquiv.ofBijective (Algebra.ofId ℝ A) hbij).symm⟩
 
 -- Helper 9: the dimension-two case is `ℂ`.
-private lemma equiv_complex_of_finrank_two {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] (f : ℂ →ₐ[ℝ] A) (hf : Function.Injective f)
+private lemma equiv_complex_of_finrank_two {A : Type*} [Ring A] [Algebra ℝ A]
+    (f : ℂ →ₐ[ℝ] A)
     (h : Module.finrank ℝ A = 2) : Nonempty (A ≃ₐ[ℝ] ℂ) := by
+  have : Nontrivial A := Module.nontrivial_of_finrank_pos (R := ℝ) (M := A) (by omega)
+  have : FiniteDimensional ℝ A := Module.finite_of_finrank_pos (R := ℝ) (M := A) (by omega)
+  have hf : Function.Injective f := RingHom.injective f.toRingHom
   have hbij : Function.Bijective f := by
     refine ⟨hf, ?_⟩
     have hs := surjective_of_injective_of_finrank_eq f.toLinearMap hf
@@ -256,7 +267,7 @@ private lemma equiv_complex_of_finrank_two {A : Type*} [DivisionRing A] [Algebra
   exact ⟨(AlgEquiv.ofBijective f hbij).symm⟩
 
 -- Helper 10: with a copy of `ℂ` inside, the real dimension is even.
-private lemma finrank_complex_tower {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma finrank_complex_tower {A : Type*} [Ring A] [Algebra ℝ A]
     (f : ℂ →ₐ[ℝ] A) :
     ∃ m : ℕ, Module.finrank ℝ A = 2 * m := by
   -- Name the structures explicitly: the `ℂ`-action via `f`, and the original
@@ -304,7 +315,7 @@ private lemma field_finrank {K : Type*} [Field K] [Algebra ℝ K]
           intro r hr
           apply hne
           exact ⟨algebraMap ℝ ℂ r, by rw [AlgHom.commutes f r]; exact hr⟩
-        obtain ⟨c₁, c₀, hquad⟩ := quad_relation hαne
+        obtain ⟨c₁, c₀, hquad⟩ := quad_relation α
         -- A square root in `ℂ` of the discriminant remainder, via FTA.
         have hnat : (Polynomial.X ^ 2
             - Polynomial.C (algebraMap ℝ ℂ ((c₁ / 2) ^ 2 - c₀)) :
@@ -373,14 +384,14 @@ private lemma field_finrank {K : Type*} [Field K] [Algebra ℝ K]
     omega
 
 -- Helper 12: expand `complexHom` on `z = re + im * I`.
-private lemma complexHom_apply {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma complexHom_apply {A : Type*} [Ring A] [Algebra ℝ A]
     {u : A} (hu : u * u = -1) (z : ℂ) :
     complexHom hu z = algebraMap ℝ A z.re + z.im • u := by
   change (Complex.lift ⟨u, hu⟩) z = _
   rw [Complex.lift_apply, Complex.liftAux_apply]
 
 -- Helper 13: the adjoin of two commuting elements is commutative.
-private lemma adjoin_pair_comm {A : Type*} [Ring A] [Algebra ℝ A] {i y : A}
+private lemma adjoin_pair_comm {A : Type*} [Semiring A] [Algebra ℝ A] {i y : A}
     (h : Commute i y) : ∀ x ∈ Algebra.adjoin ℝ ({i, y} : Set A),
     ∀ z ∈ Algebra.adjoin ℝ ({i, y} : Set A), Commute x z := by
   intro x hx
@@ -494,28 +505,12 @@ private lemma centralizer_eq_range {A : Type*} [DivisionRing A] [Algebra ℝ A]
   rw [← heq] at hyT
   exact (Subalgebra.mem_toSubmodule _).mp hyT
 
--- Helper 15: `(2 : A)` is nonzero.
-private lemma two_ne_zero {A : Type*} [DivisionRing A] [Algebra ℝ A] : (2 : A) ≠ 0 := by
-  have h22 : (2 : A) = algebraMap ℝ A 2 := by
-    rw [show (2 : ℝ) = 1 + 1 from one_add_one_eq_two.symm,
-      show (2 : A) = 1 + 1 from one_add_one_eq_two.symm,
-      map_add, RingHom.map_one]
-  intro hcon
-  have h2r : (2 : ℝ) ≠ 0 := by norm_num
-  apply h2r
-  have hcon2 : algebraMap ℝ A 2 = algebraMap ℝ A 0 := by
-    rw [← h22, hcon, map_zero]
-  exact (algebraMap ℝ A).injective hcon2
-
 -- Helper 16: `X + X = 0` forces `X = 0` (characteristic zero).
-private lemma eq_zero_of_add_self {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma eq_zero_of_add_self {A : Type*} [Semiring A] [Algebra ℝ A]
     {X : A} (h : X + X = 0) : X = 0 := by
-  have h2Y : (2 : A) * X = 0 := by
-    have hcc : (2 : A) * X = X + X := two_mul X
-    rw [hcc]; exact h
-  rcases mul_eq_zero.mp h2Y with h2ne | h0
-  · exact absurd h2ne two_ne_zero
-  · exact h0
+  have h2 : (2 : ℝ) • X = 0 := by rw [two_smul]; exact h
+  have h3 := congrArg (fun y => (2 : ℝ)⁻¹ • y) h2
+  rwa [smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_smul, smul_zero] at h3
 
 -- Helper 17: outside the complex subalgebra sits an anticommuting square root of `-1`.
 private lemma exists_anticommute {A : Type*} [DivisionRing A] [Algebra ℝ A]
@@ -613,7 +608,7 @@ private lemma exists_anticommute {A : Type*} [DivisionRing A] [Algebra ℝ A]
 
 -- Helper 18: quaternion basis data from `i`, `j`
 -- (`Quaternion ℝ = QuaternionAlgebra ℝ (-1) 0 (-1)`).
-private noncomputable def quatBasis {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private noncomputable def quatBasis {A : Type*} [Ring A] [Algebra ℝ A]
     {i j : A} (hi : i * i = -1) (hj : j * j = -1)
     (hanti : i * j + j * i = 0) :
     QuaternionAlgebra.Basis (R := ℝ) A (-1) 0 (-1) := by
@@ -624,17 +619,17 @@ private noncomputable def quatBasis {A : Type*} [DivisionRing A] [Algebra ℝ A]
     exact eq_neg_of_add_eq_zero_right hanti
 
 -- Helper 19: the quaternion embedding and its injectivity.
-private noncomputable def quatHom {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private noncomputable def quatHom {A : Type*} [Ring A] [Algebra ℝ A]
     {i j : A} (hi : i * i = -1) (hj : j * j = -1)
     (hanti : i * j + j * i = 0) : Quaternion ℝ →ₐ[ℝ] A :=
   (quatBasis hi hj hanti).liftHom
 
-private lemma quatHom_injective {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma quatHom_injective {A : Type*} [Ring A] [Nontrivial A] [Algebra ℝ A]
     (f : Quaternion ℝ →ₐ[ℝ] A) : Function.Injective f :=
   RingHom.injective f.toRingHom
 
 -- Helper 20: expansion of `quatHom` on components.
-private lemma quatHom_mk {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma quatHom_mk {A : Type*} [Ring A] [Algebra ℝ A]
     {i j : A} (hi : i * i = -1) (hj : j * j = -1)
     (hanti : i * j + j * i = 0) (a b c d : ℝ) :
     quatHom hi hj hanti (QuaternionAlgebra.mk a b c d)
@@ -644,7 +639,7 @@ private lemma quatHom_mk {A : Type*} [DivisionRing A] [Algebra ℝ A]
   rfl
 
 -- Helper 21: product of two anticommuting elements commutes.
-private lemma comm_of_anticomm_anticomm {A : Type*} [DivisionRing A]
+private lemma comm_of_anticomm_anticomm {A : Type*} [Semigroup A] [HasDistribNeg A]
     {i j a : A} (ha : i * a = -(a * i)) (hji : j * i = -(i * j)) :
     (a * j) * i = i * (a * j) := by
   have e1 : (a * j) * i = -(a * (i * j)) := by
@@ -654,7 +649,7 @@ private lemma comm_of_anticomm_anticomm {A : Type*} [DivisionRing A]
   rw [e1, e2]
 
 -- Helper 22: a non-`ℝ` element exists unless the dimension is one.
-private lemma exists_nonreal {A : Type*} [DivisionRing A] [Algebra ℝ A]
+private lemma exists_nonreal {A : Type*} [Ring A] [Nontrivial A] [Algebra ℝ A]
     (h1 : Module.finrank ℝ A ≠ 1) :
     ∃ x : A, ∀ r : ℝ, algebraMap ℝ A r ≠ x := by
   by_contra hcon
@@ -773,8 +768,7 @@ theorem frobenius_real_division_algebra
     · obtain ⟨x, hx⟩ := exists_nonreal h1
       obtain ⟨i, hi⟩ := exists_sq_eq_neg_one hx
       exact Or.inr (Or.inl
-        (equiv_complex_of_finrank_two (complexHom hi) (complexHom_injective _)
-          h2))
+        (equiv_complex_of_finrank_two (complexHom hi) h2))
     · obtain ⟨x, hx⟩ := exists_nonreal h1
       obtain ⟨i, hi⟩ := exists_sq_eq_neg_one hx
       have hex : ∃ w : A, w ∉ AlgHom.range (complexHom hi) := by

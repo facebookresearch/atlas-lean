@@ -277,14 +277,6 @@ private theorem card_ge_of_list {S : Finset ℤ} {L : List ℤ} (hL : L.Nodup)
   have := Finset.card_le_card (show L.toFinset ⊆ S from fun x hx => hm x (List.mem_toFinset.mp hx))
   rwa [List.toFinset_card_of_nodup hL] at this
 
-/-- Seven pairwise distinct elements of `S` give `7 ≤ S.card`. -/
-private theorem seven_le {S : Finset ℤ} {x0 x1 x2 x3 x4 x5 x6 : ℤ} (h0 : x0 ∈ S) (h1 : x1 ∈ S)
-    (h2 : x2 ∈ S) (h3 : x3 ∈ S) (h4 : x4 ∈ S) (h5 : x5 ∈ S) (h6 : x6 ∈ S)
-    (hd : [x0, x1, x2, x3, x4, x5, x6].Nodup) : 7 ≤ S.card := by
-  refine card_ge_of_list hd fun x hx => ?_
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
-
 /-- The elements of the `(n+1)`-fold sumset of `apT a c e (n+1)` below the threshold
 `apF n - apS n`, which is the least element of the copy shifted by the next term. -/
 private def lowPart (a c e : ℤ) (n : ℕ) : Finset ℤ :=
@@ -325,114 +317,36 @@ private theorem lowPart_two_mem (hac : a < c) (he : 0 < e) (u : Fin 4 → ℤ)
   refine Finset.mem_filter.mpr ⟨hm, ?_⟩
   rw [hS3, hF2]; linarith
 
-private theorem nodup7 {x0 x1 x2 x3 x4 x5 x6 : ℤ}
-    (h01 : x0 ≠ x1) (h02 : x0 ≠ x2) (h03 : x0 ≠ x3) (h04 : x0 ≠ x4) (h05 : x0 ≠ x5)
-    (h06 : x0 ≠ x6) (h12 : x1 ≠ x2) (h13 : x1 ≠ x3) (h14 : x1 ≠ x4) (h15 : x1 ≠ x5)
-    (h16 : x1 ≠ x6) (h23 : x2 ≠ x3) (h24 : x2 ≠ x4) (h25 : x2 ≠ x5) (h26 : x2 ≠ x6)
-    (h34 : x3 ≠ x4) (h35 : x3 ≠ x5) (h36 : x3 ≠ x6) (h45 : x4 ≠ x5) (h46 : x4 ≠ x6)
-    (h56 : x5 ≠ x6) : [x0, x1, x2, x3, x4, x5, x6].Nodup := by
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-    List.nodup_nil, and_true, not_false_eq_true]
-  exact ⟨⟨h01, h02, h03, h04, h05, h06⟩, ⟨h12, h13, h14, h15, h16⟩, ⟨h23, h24, h25, h26⟩,
-    ⟨h34, h35, h36⟩, ⟨h45, h46⟩, h56⟩
+/-- **Counting signed sums below `e - c`.** Let `a < c` and `0 < e`, and let `L` be a list of
+coefficient vectors for `(a, c, c + e, c + 2e)`. If every vector in `L` has all entries in
+`{-1, 0, 1}`, has exactly three nonzero entries and gives a sum below `e - c`, and the sums given
+by `L` are pairwise distinct, then the low part for `n = 2` has at least `L.length` elements. -/
+private theorem length_le_card_lowPart_two (hac : a < c) (he : 0 < e) (L : List (Fin 4 → ℤ))
+    (hL : ∀ u ∈ L, (∀ i, u i = -1 ∨ u i = 0 ∨ u i = 1) ∧ ∑ i, |u i| = 3)
+    (hlt : ∀ u ∈ L, u 0 * a + u 1 * c + u 2 * (c + e) + u 3 * (c + 2 * e) < e - c)
+    (hd : (L.map fun u => u 0 * a + u 1 * c + u 2 * (c + e) + u 3 * (c + 2 * e)).Nodup) :
+    L.length ≤ (lowPart a c e 2).card := by
+  rw [← List.length_map]
+  refine card_ge_of_list hd fun x hx => ?_
+  obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hx
+  exact lowPart_two_mem hac he u (hL u hu).1 (hL u hu).2 (hlt u hu)
 
-private theorem card_lowPart_two_gen (hac : a < c) (he : 0 < e) (ha : 0 < a)
-    (h1 : c ≠ e + a) (h3 : c ≠ 2 * e + a) : 7 ≤ (lowPart a c e 2).card := by
-  have r0 := lowPart_two_mem hac he ![0, -1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r1 := lowPart_two_mem hac he ![-1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r2 := lowPart_two_mem hac he ![1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r3 := lowPart_two_mem hac he ![1, -1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  have r4 := lowPart_two_mem hac he ![1, -1, -1, 0] (by decide) (by decide) (by simp; linarith)
-  have r5 := lowPart_two_mem hac he ![0, 1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r6 := lowPart_two_mem hac he ![0, -1, 1, -1] (by decide) (by decide) (by simp; linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at r0 r1 r2 r3 r4 r5 r6
-  refine seven_le r0 r1 r2 r3 r4 r5 r6 (nodup7 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_) <;>
-    first
-    | (intro h; linarith)
-    | (intro h; exact h1 (by linarith))
-    | (intro h; exact h3 (by linarith))
-
-private theorem card_lowPart_two_e1 (hac : a < c) (he : 0 < e) (ha : 0 < a)
-    (h1 : c = e + a) (h2 : e ≠ 2 * a) : 7 ≤ (lowPart a c e 2).card := by
-  have r0 := lowPart_two_mem hac he ![0, -1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r1 := lowPart_two_mem hac he ![-1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r2 := lowPart_two_mem hac he ![1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r7 := lowPart_two_mem hac he ![-1, -1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  have r4 := lowPart_two_mem hac he ![1, -1, -1, 0] (by decide) (by decide) (by simp; linarith)
-  have r5 := lowPart_two_mem hac he ![0, 1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r6 := lowPart_two_mem hac he ![0, -1, 1, -1] (by decide) (by decide) (by simp; linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at r0 r1 r2 r7 r4 r5 r6
-  subst h1
-  refine seven_le r0 r1 r2 r7 r4 r5 r6 (nodup7 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_) <;>
-    first
-    | (intro h; linarith)
-    | (intro h; exact h2 (by linarith))
-
-private theorem card_lowPart_two_e1' (hac : a < c) (he : 0 < e) (ha : 0 < a)
-    (h1 : c = e + a) (h2 : e = 2 * a) : 7 ≤ (lowPart a c e 2).card := by
-  have r0 := lowPart_two_mem hac he ![0, -1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r1 := lowPart_two_mem hac he ![-1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r2 := lowPart_two_mem hac he ![1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r4 := lowPart_two_mem hac he ![1, -1, -1, 0] (by decide) (by decide) (by simp; linarith)
-  have r5 := lowPart_two_mem hac he ![0, 1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r6 := lowPart_two_mem hac he ![0, -1, 1, -1] (by decide) (by decide) (by simp; linarith)
-  have r8 := lowPart_two_mem hac he ![-1, 1, -1, 0] (by decide) (by decide) (by simp; linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at r0 r1 r2 r4 r5 r6 r8
-  subst h1; subst h2
-  refine seven_le r0 r1 r2 r4 r5 r6 r8 (nodup7 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_) <;> (intro h; linarith)
-
-private theorem card_lowPart_two_e2 (hac : a < c) (he : 0 < e) (ha : 0 < a)
-    (h3 : c = 2 * e + a) (h2 : e ≠ 2 * a) : 7 ≤ (lowPart a c e 2).card := by
-  have r0 := lowPart_two_mem hac he ![0, -1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r1 := lowPart_two_mem hac he ![-1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r2 := lowPart_two_mem hac he ![1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r3 := lowPart_two_mem hac he ![1, -1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  have r7 := lowPart_two_mem hac he ![-1, -1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  have r5 := lowPart_two_mem hac he ![0, 1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r6 := lowPart_two_mem hac he ![0, -1, 1, -1] (by decide) (by decide) (by simp; linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at r0 r1 r2 r3 r7 r5 r6
-  subst h3
-  refine seven_le r0 r1 r2 r3 r7 r5 r6 (nodup7 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_) <;>
-    first
-    | (intro h; linarith)
-    | (intro h; exact h2 (by linarith))
-
-private theorem card_lowPart_two_e2' (hac : a < c) (he : 0 < e) (ha : 0 < a)
-    (h3 : c = 2 * e + a) (h2 : e = 2 * a) : 7 ≤ (lowPart a c e 2).card := by
-  have r0 := lowPart_two_mem hac he ![0, -1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r1 := lowPart_two_mem hac he ![-1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r2 := lowPart_two_mem hac he ![1, 0, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r3 := lowPart_two_mem hac he ![1, -1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  have r5 := lowPart_two_mem hac he ![0, 1, -1, -1] (by decide) (by decide) (by simp; linarith)
-  have r6 := lowPart_two_mem hac he ![0, -1, 1, -1] (by decide) (by decide) (by simp; linarith)
-  have r9 := lowPart_two_mem hac he ![-1, 1, 0, -1] (by decide) (by decide) (by simp; linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at r0 r1 r2 r3 r5 r6 r9
-  subst h3; subst h2
-  refine seven_le r0 r1 r2 r3 r5 r6 r9 (nodup7 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    ?_ ?_ ?_) <;> (intro h; linarith)
-
-/-- At least seven elements of the threefold sumset of `{a, c, c + e, c + 2e}` lie below
-`e - c`. -/
+/-- For `0 < a < c` and `0 < e`, at least seven elements of the threefold restricted signed sumset
+of `{a, c, c + e, c + 2e}` lie below `e - c`. -/
 private theorem card_lowPart_two (hac : a < c) (he : 0 < e) (ha : 0 < a) :
     7 ≤ (lowPart a c e 2).card := by
+  -- Five of these sums are always distinct; the other two are chosen according to `a`, `c`, `e`.
+  have count (u v : Fin 4 → ℤ) := length_le_card_lowPart_two hac he [![0, -1, -1, -1],
+    ![-1, 0, -1, -1], ![1, 0, -1, -1], ![0, 1, -1, -1], ![0, -1, 1, -1], u, v]
   by_cases h1 : c = e + a
   · by_cases h2 : e = 2 * a
-    · exact card_lowPart_two_e1' hac he ha h1 h2
-    · exact card_lowPart_two_e1 hac he ha h1 h2
+    · refine count ![1, -1, -1, 0] ![-1, 1, -1, 0] (by decide) ?_ ?_ <;> simp <;> omega
+    · refine count ![-1, -1, 0, -1] ![1, -1, -1, 0] (by decide) ?_ ?_ <;> simp <;> omega
   · by_cases h3 : c = 2 * e + a
     · by_cases h2 : e = 2 * a
-      · exact card_lowPart_two_e2' hac he ha h3 h2
-      · exact card_lowPart_two_e2 hac he ha h3 h2
-    · exact card_lowPart_two_gen hac he ha h1 h3
+      · refine count ![1, -1, 0, -1] ![-1, 1, 0, -1] (by decide) ?_ ?_ <;> simp <;> omega
+      · refine count ![1, -1, 0, -1] ![-1, -1, 0, -1] (by decide) ?_ ?_ <;> simp <;> omega
+    · refine count ![1, -1, 0, -1] ![1, -1, -1, 0] (by decide) ?_ ?_ <;> simp <;> omega
 
 end
 
@@ -733,30 +647,14 @@ private theorem card_rss_apT_ge (ha : 0 < a) (hac : a < c) (he : 0 < e) {n : ℕ
 For positive `c` and `e` with `c ≠ e`, the two-fold sumset has at least eight elements.
 The low part starts at six or more, so the strict surplus over `n(n+1)+1` persists. -/
 
-private theorem six_le {S : Finset ℤ} {x₀ x₁ x₂ x₃ x₄ x₅ : ℤ} (h₀ : x₀ ∈ S)
-    (h₁ : x₁ ∈ S) (h₂ : x₂ ∈ S)
-    (h₃ : x₃ ∈ S) (h₄ : x₄ ∈ S)
-    (h₅ : x₅ ∈ S) (hd : [x₀, x₁, x₂, x₃, x₄, x₅].Nodup) :
-    6 ≤ S.card := by
-  refine card_ge_of_list hd fun x hx => ?_
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
-
 private theorem card_lowPart_zero_two (hc : 0 < c) (he : 0 < e) (hne : c ≠ e) :
     6 ≤ (lowPart 0 c e 2).card := by
-  have r0 := lowPart_two_mem hc he ![0, -1, -1, -1] (by decide) (by decide) (by simp; omega)
-  have r1 := lowPart_two_mem hc he ![1, 0, -1, -1] (by decide) (by decide) (by simp; omega)
-  have r2 := lowPart_two_mem hc he ![1, -1, 0, -1] (by decide) (by decide) (by simp; omega)
-  have r3 := lowPart_two_mem hc he ![1, -1, -1, 0] (by decide) (by decide) (by simp; omega)
-  have r4 := lowPart_two_mem hc he ![0, 1, -1, -1] (by decide) (by decide) (by simp; omega)
-  have r5 := lowPart_two_mem hc he ![0, -1, 1, -1] (by decide) (by decide) (by simp; omega)
-  -- The fourth and fifth witnesses coincide exactly when `c = 2e`.
+  have count (u : Fin 4 → ℤ) := length_le_card_lowPart_two hc he [![0, -1, -1, -1],
+    ![1, 0, -1, -1], ![1, -1, 0, -1], ![1, -1, -1, 0], u, ![0, -1, 1, -1]]
+  -- The sums given by `![1, -1, -1, 0]` and `![0, 1, -1, -1]` coincide exactly when `c = 2e`.
   by_cases h : c = 2 * e
-  · have r := lowPart_two_mem hc he ![1, 1, 0, -1] (by decide) (by decide) (by simp; omega)
-    refine six_le r0 r1 r2 r3 r r5 ?_
-    simp [List.nodup_cons]; omega
-  · refine six_le r0 r1 r2 r3 r4 r5 ?_
-    simp [List.nodup_cons]; omega
+  · refine count ![1, 1, 0, -1] (by decide) ?_ ?_ <;> simp <;> omega
+  · refine count ![0, 1, -1, -1] (by decide) ?_ ?_ <;> simp <;> omega
 
 private theorem card_rss_zero_two (hc : 0 < c) (he : 0 < e) (hne : c ≠ e) :
     8 ≤ (restrictedSignedSumset 2 (apT 0 c e 2)).card := by
@@ -1074,12 +972,12 @@ private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i) (
   have hc1 := Finset.card_union_add_card_inter Z X
   have hc2 := Finset.card_union_add_card_inter (Z ∪ X) Y
   -- Nathanson's lower bound for `h^∧ A'` and `h^∧ (-A')`
-  have hYlb := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne hh
+  have hYlb := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hh
     (by rw [hTcard]; omega)).1
   have hnegcard : ((tailFinset a).image (-·)).card = k - 1 := by
     rw [Finset.card_image_of_injective _ neg_injective, hTcard]
   have hZlb := (card_restrictedSumset_ge_and_eq_iff_ap h ((tailFinset a).image (-·))
-    (hTne.image _) hh (by rw [hnegcard]; omega)).1
+    hh (by rw [hnegcard]; omega)).1
   rw [hTcard] at hYlb
   rw [hnegcard] at hZlb
   have hUcard := Finset.card_le_card hU
@@ -1351,6 +1249,21 @@ private theorem indexedAP_of_extremal
     · rw [hf n hn]
       push_cast
       linear_combination hb - hgap + hh1 - hh0
+  -- With `k ≥ h + 3` and the bound on the prefix sumset, `A'` is an arithmetic progression by
+  -- Nathanson's inverse theorem, so `A` is a progression.
+  have finish_prefix : h + 3 ≤ k → prefixBound h (a ⟨0, by omega⟩) ≤
+      ((restrictedSignedSumset h (initialSegment a (h + 1))).card : ℤ) →
+      ∃ d, IsIndexedAP a d := by
+    intro hk3 hX
+    have hk2 : h + 2 ≤ k := by omega
+    obtain ⟨hUeq, hYcard⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX
+    have hTcard := card_tailFinset' ha (show 0 < k by omega)
+    have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a)
+      (by omega) (by rw [hTcard]; omega)).2 (by rw [hTcard]; omega) (by omega)
+      (by rw [hTcard]; omega)
+    rw [hTcard] at hiff
+    obtain ⟨b, d, hd, hS⟩ := hiff.mp (by rw [hYcard, hkcast])
+    exact finish_tail hd hS hk2 hUeq.subset
   rcases hcase with hA | ⟨b, d, hd, hS⟩ | ⟨hX, -, hk3⟩ | ⟨hUeq, b, d, hd, hS⟩ | ⟨hX, b, d, hd, hS⟩
   · exact hA
   · -- (b): the first `h + 1` terms are a progression
@@ -1385,7 +1298,7 @@ private theorem indexedAP_of_extremal
             hpos' hap').1
           simp only [prefixBound, ite_eq_right hp.ne']
           split_ifs at hX <;> linarith
-      obtain ⟨hUeq, hYcard⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX'
+      obtain ⟨hUeq, -⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX'
       have hgap := gap_eq_of_union ha hpos (by omega) hk2 hUeq.subset
       by_cases hk3 : k = h + 2
       · refine ⟨d, isIndexedAP_of_formula hd (by omega) fun n hn => ?_⟩
@@ -1398,28 +1311,9 @@ private theorem indexedAP_of_extremal
           have hh' : a ⟨h, by omega⟩ = b + h * d := hf h (by omega)
           push_cast
           linear_combination hgap + hh' + h1 - 2 * h0
-      · -- `A'` is a progression by Nathanson's inverse theorem
-        have hTcard := card_tailFinset' ha (show 0 < k by omega)
-        have hTne : (tailFinset a).Nonempty := by rw [← Finset.card_pos, hTcard]; omega
-        have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne
-          (by omega) (by rw [hTcard]; omega)).2 (by rw [hTcard]; omega) (by omega)
-          (by rw [hTcard]; omega)
-        rw [hTcard] at hiff
-        obtain ⟨b', d', hd', hS'⟩ := hiff.mp (by
-          rw [hYcard, hkcast])
-        exact finish_tail hd' hS' hk2 hUeq.subset
+      · exact finish_prefix (by omega) hX'
   · -- (c)
-    have hk2 : h + 2 ≤ k := by omega
-    obtain ⟨hUeq, hYcard⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX
-    have hTcard := card_tailFinset' ha (show 0 < k by omega)
-    have hTne : (tailFinset a).Nonempty := by rw [← Finset.card_pos, hTcard]; omega
-    have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne
-      (by omega) (by rw [hTcard]; omega)).2 (by rw [hTcard]; omega) (by omega)
-      (by rw [hTcard]; omega)
-    rw [hTcard] at hiff
-    obtain ⟨b', d', hd', hS'⟩ := hiff.mp (by
-      rw [hYcard, hkcast])
-    exact finish_tail hd' hS' hk2 hUeq.subset
+    exact finish_prefix (by omega) hX
   · -- (d)
     by_cases hkh : k = h + 1
     · exact ap_of_tail_ap_eq_succ hh hkh ha hpos heq hd hS

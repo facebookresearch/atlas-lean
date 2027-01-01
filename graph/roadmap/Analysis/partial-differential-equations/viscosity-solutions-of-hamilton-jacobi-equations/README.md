@@ -20,11 +20,16 @@ The pages below give the definitions, consistency with classical solutions, the 
 - [Stability of viscosity supersolutions under locally uniform limits](supersolution-of-tendsto-locally-uniformly-on.md)
 - [Stability of viscosity solutions under locally uniform limits](solution-of-tendsto-locally-uniformly-on.md)
 - [Comparison principle for $\gamma u + H(Du) = f(x)$](comparison-principle-model-case.md)
+- [Negative curvature of nonconstant periodic data](negative-curvature-of-nonconstant-periodic-data.md)
+- [Inverting the quadratic characteristic map by minimization](inverting-the-quadratic-characteristic-map.md)
+- [The smooth periodic branch of quadratic Hamilton–Jacobi flow](smooth-periodic-branch-of-the-quadratic-flow.md)
+- [A straight-line test for classical quadratic Hamilton–Jacobi solutions](straight-line-test-for-classical-quadratic-flow.md)
 - [First loss of classical regularity for quadratic Hamilton–Jacobi flow](first-singularity-of-quadratic-hamilton-jacobi-flow.md)
 - [Uniqueness for the Dirichlet problem for $\gamma u + H(Du) = f(x)$](eq-on-of-is-viscosity-solution.md)
 - [Comparison principle for first-order equations, continuous case](comparison-principle-continuous-case.md)
 - [Comparison principle for first-order equations](comparison-principle-structure-conditions.md)
 - [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md)
+- [Lax–Oleinik formula for continuous periodic Burgers data](lax-oleinik-formula-for-periodic-burgers-data.md)
 
 ## Related topics
 

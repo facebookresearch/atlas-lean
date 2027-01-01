@@ -10,17 +10,23 @@ Equivalently, the kernel $x\mapsto K_x=\text{law of }\eta+\delta_x$ is a version
 
 ## Expansion
 
-Define the unreduced Campbell measure C(dx, dmu) = E sum over points x of eta of 1{(x, eta) in (dx, dmu)} and the Palm kernel P_x as its disintegration with respect to the intensity lambda. For finite intensity, prove the identity from the representation of a Poisson process as a mixed binomial process; extend it to sigma-finite intensities by decomposing the space into countably many pieces of finite intensity, using independence of the restrictions and monotone convergence. The identity says exactly that the Palm kernel of the unreduced Campbell measure is x -> law of eta + delta_x; equivalently, the reduced Palm law, the law of eta minus delta_x under P_x, equals the law of eta. For the converse, apply the identity to products of indicators to derive the factorial moment measures and the void probabilities of a Poisson process.
+Define the unreduced Campbell measure and specify what it means for a Palm kernel to disintegrate it with respect to the intensity. Extend the finite-intensity Mecke equation to $\sigma$-finite intensity using a countable partition into sets of finite intensity and monotone convergence. Identify the Palm kernel and the reduced Palm law, and prove the almost-everywhere uniqueness assertion. For the converse, recover the Poisson factorial moment measures and void probabilities and identify the joint laws of counts on disjoint sets.
 
 ## Depends on
 
 - [Poisson random measure with σ-finite intensity](../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
 - [Poisson point process with finite intensity](../poisson-point-processes/poisson-point-process.md)
+- [A probability law at every input](../../kernels/markov-kernels/a-probability-law-at-every-input.md)
+- [Reconstruction from a marginal and a kernel](../../kernels/disintegration-of-a-joint-measure/reconstruction-from-a-marginal-and-a-kernel.md)
 
 ## Proof depends on
 
 - [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
 - [Mixed binomial process is a Poisson process](../poisson-point-processes/map-apply-pi.md)
+- [Conditional law of a Poisson restriction given the count](poisson-restriction-given-the-count.md)
+- [Independence of Poisson restrictions to disjoint sets](independence-of-poisson-restrictions.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 
 ## Sources
 

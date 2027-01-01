@@ -9,4 +9,5 @@
 - [Compound singleton apply](compound-singleton-apply.md)
 - [Compound top apply](compound-top-apply.md)
 - [Det mul eq sum minors](det-mul-eq-sum-minors.md)
+- [Cauchy–Binet with a countable inner index over an adically complete ring](countable-cauchy-binet.md)
 - [Gram det eq sum minors](gram-det-eq-sum-minors.md)

@@ -63,7 +63,8 @@ The proof is Herbst's argument applied to Gross' logarithmic Sobolev inequality
 
 The theorem keeps the full name it had in the wanted module, so its namespace still reads
 `HighDimensionalStatisticsWanted`. The intermediate steps are private and are stated for the
-standard Gaussian measure on any finite-dimensional real inner product space.
+standard Gaussian measure on any finite-dimensional real inner product space, except the smoothing
+lemma `exists_contDiff_lipschitzWith_abs_sub_le`, which is public and involves no measure.
 
 ## References
 
@@ -339,7 +340,7 @@ private lemma mgf_sub_integral_le_of_contDiff {g : E → ℝ} (hg : ContDiff ℝ
 
 /-- A Lipschitz function is uniformly approximated by smooth functions with the same Lipschitz
 constant: convolve it with a normed bump function supported in a small ball. -/
-private lemma exists_contDiff_lipschitzWith_abs_sub_le {f : E → ℝ} {L : ℝ≥0}
+lemma exists_contDiff_lipschitzWith_abs_sub_le {f : E → ℝ} {L : ℝ≥0}
     (hf : LipschitzWith L f) {δ : ℝ} (hδ : 0 < δ) :
     ∃ g : E → ℝ, ContDiff ℝ ∞ g ∧ LipschitzWith L g ∧ ∀ x, |g x - f x| ≤ δ := by
   set μ : Measure E := Measure.addHaar

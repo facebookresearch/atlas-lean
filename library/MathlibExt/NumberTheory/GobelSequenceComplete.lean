@@ -29,11 +29,11 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.Data.ZMod.Units
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.RingTheory.Nilpotent.Exp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -117,22 +117,10 @@ private lemma valGe_mul {s t : ℤ} {x y : ℚ} (hx : ValGe p s x) (hy : ValGe p
   · exact Or.inl (by simp [hy0])
   exact Or.inr (by rw [padicValRat.mul hx0 hy0]; linarith)
 
-private lemma valGe_intCast_of_dvd {r : ℕ} {z : ℤ} (h : ((p : ℤ) ^ r) ∣ z) :
-    ValGe p r (z : ℚ) := by
-  by_cases hz : z = 0
-  · exact Or.inl (by simp [hz])
-  refine Or.inr ?_
-  have hp : p.Prime := Fact.out
-  obtain ⟨q, rfl⟩ := h
-  have hq : q ≠ 0 := right_ne_zero_of_mul hz
-  have hpr : ((p : ℚ) ^ r) ≠ 0 := pow_ne_zero r (Nat.cast_ne_zero.mpr hp.ne_zero)
-  have hq' : (q : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hq
-  rw [Int.cast_mul, Int.cast_pow, Int.cast_natCast, padicValRat.mul hpr hq',
-    padicValRat.pow (p : ℚ), padicValRat.self hp.one_lt, mul_one]
-  have hqv : 0 ≤ padicValRat p (q : ℚ) := by
-    rw [padicValRat.of_int]
-    exact Nat.cast_nonneg _
-  linarith
+/-- For a prime `p`, an integer lies in `p ^ r ℤ_(p)` if and only if `p ^ r` divides it. -/
+private lemma valGe_intCast_iff {r : ℕ} {z : ℤ} : ValGe p r (z : ℚ) ↔ (p : ℤ) ^ r ∣ z := by
+  rw [padicValInt_dvd_iff, ValGe, padicValRat.of_int]
+  norm_cast
 
 private lemma valGe_div_nat {s : ℤ} {x : ℚ} {m : ℕ} (hm : m ≠ 0) (hx : ValGe p s x) :
     ValGe p (s - padicValNat p m) (x / m) := by
@@ -145,12 +133,17 @@ private lemma valGe_div_nat {s : ℤ} {x : ℚ} {m : ℕ} (hm : m ≠ 0) (hx : V
   rw [padicValRat.div hx0 hm', padicValRat.of_nat, Nat.padicValNat_def]
   linarith
 
-private lemma valGe_pow_zero {k : ℕ} {x : ℚ} (hx : ValGe p 0 x) : ValGe p 0 (x ^ k) := by
+/-- For a prime `p`, if `x` lies in `p ^ s ℤ_(p)`, then `x ^ k` lies in `p ^ (k * s) ℤ_(p)`. -/
+private lemma valGe_pow {k : ℕ} {s : ℤ} {x : ℚ} (hx : ValGe p s x) :
+    ValGe p (k * s) (x ^ k) := by
   induction k with
   | zero => exact Or.inr (by simp)
   | succ k ih =>
-    rw [pow_succ]
-    simpa using valGe_mul ih hx
+    rw [pow_succ, Nat.cast_succ, add_one_mul]
+    exact valGe_mul ih hx
+
+private lemma valGe_pow_zero {k : ℕ} {x : ℚ} (hx : ValGe p 0 x) : ValGe p 0 (x ^ k) := by
+  simpa using valGe_pow (k := k) hx
 
 private lemma valGe_sub_pow {k : ℕ} {s : ℤ} {x y : ℚ}
     (hx : ValGe p 0 x) (hy : ValGe p 0 y) (hxy : ValGe p s (x - y)) :
@@ -167,117 +160,68 @@ private lemma valGe_sub_pow {k : ℕ} {s : ℤ} {x y : ℚ}
     exact valGe_add h1 h2
 
 private lemma not_dvd_den_of_valGe_zero {x : ℚ} (hx : ValGe p 0 x) : ¬ p ∣ x.den := by
-  have hp : p.Prime := Fact.out
   intro hd
-  rcases eq_or_ne x 0 with rfl | hx0
-  · exact hp.not_dvd_one hd
-  have hdef : padicValRat p x = (padicValInt p x.num : ℤ) - (padicValNat p x.den : ℤ) := by
-    simp only [padicValRat, Nat.padicValNat_def]
-  have hcop : Nat.Coprime x.num.natAbs x.den := x.reduced
-  have hndvd_num : ¬ p ∣ x.num.natAbs := fun hn =>
-    hp.not_dvd_one (hcop ▸ Nat.dvd_gcd hn hd)
-  have hvn : padicValInt p x.num = 0 := by
-    rw [padicValInt]
-    exact multiplicity_eq_zero_of_not_dvd hndvd_num
-  have hvd : 0 < padicValNat p x.den := by
-    rw [Nat.padicValNat_def]
-    exact one_le_multiplicity_of_dvd x.den_nz hd
-  have hge : 0 ≤ padicValRat p x := (valGe_zero_iff x).mp hx
+  have hvn : padicValInt p x.num = 0 := padicValInt.eq_zero_of_not_dvd fun hn =>
+    (Fact.out : p.Prime).not_dvd_one (x.reduced ▸ Nat.dvd_gcd (Int.natCast_dvd.mp hn) hd)
+  have hvd := one_le_multiplicity_of_dvd x.den_nz hd
+  have hge := (valGe_zero_iff x).mp hx
+  rw [padicValRat_def] at hge
   omega
 
+/-- For a prime `p`, dividing by a natural number `m` not divisible by `p` preserves membership
+in `p ^ s ℤ_(p)`. -/
+private lemma valGe_div_of_not_dvd {s : ℤ} {x : ℚ} {m : ℕ} (hm : ¬ p ∣ m) (hx : ValGe p s x) :
+    ValGe p s (x / m) := by
+  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
+  simpa [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hm] using valGe_div_nat hm0 hx
+
+/-- For a prime `p`, a natural number not divisible by `p` is a unit modulo `p ^ r`. -/
+private lemma isUnit_natCast_of_not_dvd {r m : ℕ} (hm : ¬ p ∣ m) :
+    IsUnit (m : ZMod (p ^ r)) :=
+  (ZMod.isUnit_iff_coprime m (p ^ r)).mpr
+    (((Fact.out : p.Prime).coprime_iff_not_dvd.mpr hm).symm.pow_right r)
+
 private lemma valGe_pow_sub_pow_of_modEq_totient {r k₁ k₂ : ℕ} {x : ℚ}
-    (hr : 1 ≤ r) (hx : ValGe p 0 x) (hk₁ : r ≤ k₁) (hk₂ : r ≤ k₂)
+    (hx : ValGe p 0 x) (hk₁ : r ≤ k₁) (hk₂ : r ≤ k₂)
     (hk : k₁ ≡ k₂ [MOD (p ^ r).totient]) :
     ValGe p r (x ^ k₁ - x ^ k₂) := by
-  have hp : p.Prime := Fact.out
   by_cases hx1 : ValGe p 1 x
-  · have hpow : ∀ k : ℕ, r ≤ k → ValGe p r (x ^ k) := by
-      intro k hk'
-      rcases hx1 with rfl | hx1
-      · exact Or.inl (zero_pow (by omega))
-      by_cases hx0 : x = 0
-      · exact Or.inl (by rw [hx0, zero_pow (by omega)])
-      refine Or.inr ?_
-      rw [padicValRat.pow x]
-      have hk_int : (r : ℤ) ≤ (k : ℤ) := Int.ofNat_le.mpr hk'
-      nlinarith
+  · have hpow (k : ℕ) (hk' : r ≤ k) : ValGe p r (x ^ k) :=
+      valGe_mono (by simpa using hk') (valGe_pow hx1)
     exact valGe_sub (hpow k₁ hk₁) (hpow k₂ hk₂)
-  · have hx0 : x ≠ 0 := fun h => hx1 (Or.inl h)
-    have hv0 : padicValRat p x = 0 := by
-      have hge : 0 ≤ padicValRat p x := (valGe_zero_iff x).mp hx
-      have hlt : padicValRat p x < 1 := by
-        by_contra h
-        push Not at h
-        exact hx1 (Or.inr h)
-      omega
-    have hnum_ne : x.num ≠ 0 := Rat.num_ne_zero.mpr hx0
-    have hden_ne : x.den ≠ 0 := x.den_nz
-    have hdef : padicValRat p x = (padicValInt p x.num : ℤ) - (padicValNat p x.den : ℤ) := by
-      simp only [padicValRat, Nat.padicValNat_def]
-    rw [hv0] at hdef
-    have hndvd_den : ¬ p ∣ x.den := not_dvd_den_of_valGe_zero hx
-    have hndvd_num : ¬ p ∣ x.num.natAbs := by
-      intro hn
-      have hvd : padicValNat p x.den = 0 := by
-        rw [Nat.padicValNat_def]
-        exact multiplicity_eq_zero_of_not_dvd hndvd_den
-      have hvn : 0 < padicValInt p x.num := by
-        rw [padicValInt]
-        exact one_le_multiplicity_of_dvd (Int.natAbs_ne_zero.mpr hnum_ne) hn
-      omega
-    have hcop_den : Nat.Coprime x.den (p ^ r) :=
-      (hp.coprime_iff_not_dvd.mpr hndvd_den).symm.pow_right r
-    have hcop_num : Nat.Coprime x.num.natAbs (p ^ r) :=
-      (hp.coprime_iff_not_dvd.mpr hndvd_num).symm.pow_right r
-    have hunit_pow : ∀ u : (ZMod (p ^ r))ˣ, (u : ZMod (p ^ r)) ^ k₁ = (u : ZMod (p ^ r)) ^ k₂ := by
-      intro u
-      have htot : (u : ZMod (p ^ r)) ^ (p ^ r).totient = 1 := by
-        have : NeZero (p ^ r) := ⟨pow_ne_zero r hp.ne_zero⟩
-        rw [← Units.val_pow_eq_pow_val, ZMod.pow_totient u, Units.val_one]
-      have hstep : ∀ e : ℕ, (u : ZMod (p ^ r)) ^ e =
-          (u : ZMod (p ^ r)) ^ (e % (p ^ r).totient) := by
-        intro e
-        conv_lhs => rw [← Nat.div_add_mod e (p ^ r).totient]
-        rw [pow_add, pow_mul, htot, one_pow, one_mul]
-      rw [hstep k₁, hstep k₂, hk]
-    have hden_unit : IsUnit (x.den : ZMod (p ^ r)) :=
-      (ZMod.isUnit_iff_coprime x.den (p ^ r)).mpr hcop_den
+  · have hden : ¬ p ∣ x.den := not_dvd_den_of_valGe_zero hx
+    have hnum : ¬ p ∣ x.num.natAbs := fun h => hx1 (by
+      rw [← Rat.num_div_den x]
+      exact valGe_div_of_not_dvd hden (valGe_intCast_iff (r := 1).mpr
+        (by simpa using Int.natCast_dvd.mpr h)))
+    have hunit {a : ZMod (p ^ r)} (ha : IsUnit a) : a ^ k₁ = a ^ k₂ := by
+      obtain ⟨u, rfl⟩ := ha
+      exact_mod_cast congrArg Units.val (pow_eq_pow_of_modEq hk (ZMod.pow_totient u))
     have hnum_unit : IsUnit (x.num : ZMod (p ^ r)) := by
-      have habs : IsUnit (x.num.natAbs : ZMod (p ^ r)) :=
-        (ZMod.isUnit_iff_coprime x.num.natAbs (p ^ r)).mpr hcop_num
+      have habs := isUnit_natCast_of_not_dvd (r := r) hnum
       rcases Int.natAbs_eq x.num with h | h
       · rw [h, Int.cast_natCast]; exact habs
       · rw [h, Int.cast_neg, Int.cast_natCast]; exact habs.neg
-    obtain ⟨u_num, hu_num⟩ := hnum_unit
-    obtain ⟨u_den, hu_den⟩ := hden_unit
-    have hzmod : ((x.num ^ k₁ * (x.den : ℤ) ^ k₂ - x.num ^ k₂ * (x.den : ℤ) ^ k₁ : ℤ) :
-        ZMod (p ^ r)) = 0 := by
-      push_cast
-      rw [← hu_num, ← hu_den, hunit_pow u_num, hunit_pow u_den, sub_self]
-    have hdvd : ((p : ℤ) ^ r) ∣
-        (x.num ^ k₁ * (x.den : ℤ) ^ k₂ - x.num ^ k₂ * (x.den : ℤ) ^ k₁) := by
-      have hdvd' : ((p ^ r : ℕ) : ℤ) ∣
-          (x.num ^ k₁ * (x.den : ℤ) ^ k₂ - x.num ^ k₂ * (x.den : ℤ) ^ k₁) := by
-        rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-        exact hzmod
-      simpa using hdvd'
-    have hnum_val : ValGe p r
-        ((x.num ^ k₁ * (x.den : ℤ) ^ k₂ - x.num ^ k₂ * (x.den : ℤ) ^ k₁ : ℤ) : ℚ) :=
-      valGe_intCast_of_dvd hdvd
-    have hden_pow_ne : x.den ^ (k₁ + k₂) ≠ 0 := pow_ne_zero _ hden_ne
-    have hden_pow_val : padicValNat p (x.den ^ (k₁ + k₂)) = 0 := by
-      rw [Nat.padicValNat_def, Nat.multiplicity_pow x.den (k₁ + k₂),
-        multiplicity_eq_zero_of_not_dvd hndvd_den, mul_zero]
     have hxeq : x ^ k₁ - x ^ k₂ =
         ((x.num ^ k₁ * (x.den : ℤ) ^ k₂ - x.num ^ k₂ * (x.den : ℤ) ^ k₁ : ℤ) : ℚ) /
           ((x.den ^ (k₁ + k₂) : ℕ) : ℚ) := by
-      have hden_q : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hden_ne
+      have hden_q : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.den_nz
       conv_lhs => rw [← Rat.num_div_den x]
       push_cast
       rw [div_pow, div_pow, pow_add]
       field_simp [hden_q]
     rw [hxeq]
-    simpa [hden_pow_val] using valGe_div_nat hden_pow_ne hnum_val
+    refine valGe_div_of_not_dvd (fun h => hden ((Fact.out : p.Prime).dvd_of_dvd_pow h))
+      (valGe_intCast_iff.mpr ?_)
+    rw [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    rw [hunit hnum_unit, hunit (isUnit_natCast_of_not_dvd hden), sub_self]
+
+/-- The Göbel recurrence solved for the next term, for an index `n ≥ 1`. -/
+private lemma gobelSequence_succ_eq_div (k l : ℕ) {n : ℕ} (hn : 1 ≤ n) :
+    gobelSequence k l (n + 1) =
+      gobelSequence k l n * ((n : ℚ) + gobelSequence k l n ^ (k - 1)) / ((n + 1 : ℕ) : ℚ) := by
+  rw [eq_div_iff (by positivity), mul_comm, ← gobelSequence_succ k l n hn, Nat.cast_succ]
 
 private lemma padicValRat_gobelSequence_nonneg_of_lt (k l n : ℕ)
     (hn : 1 ≤ n) (hnp : n < p) :
@@ -289,151 +233,82 @@ private lemma padicValRat_gobelSequence_nonneg_of_lt (k l n : ℕ)
     exact valGe_natCast l
   | succ n hn ih =>
     have hih : ValGe p 0 (gobelSequence k l n) := ih (by omega)
-    have hrec := gobelSequence_succ k l n hn
-    have hden : (n + 1 : ℚ) ≠ 0 := by positivity
-    have hgs : gobelSequence k l (n + 1) =
-        gobelSequence k l n * ((n : ℚ) + gobelSequence k l n ^ (k - 1)) / ((n + 1 : ℕ) : ℚ) := by
-      push_cast
-      rw [eq_div_iff hden, mul_comm]
-      exact hrec
-    rw [hgs]
-    have hnum : ValGe p 0 (gobelSequence k l n * ((n : ℚ) + gobelSequence k l n ^ (k - 1))) := by
-      simpa using valGe_mul hih (valGe_add (valGe_natCast n) (valGe_pow_zero hih))
-    have hndvd : ¬ p ∣ (n + 1) := Nat.not_dvd_of_pos_of_lt (Nat.succ_pos n) hnp
-    have hv0 : padicValNat p (n + 1) = 0 := by
-      rw [Nat.padicValNat_def]
-      exact multiplicity_eq_zero_of_not_dvd hndvd
-    simpa [hv0] using valGe_div_nat (Nat.succ_ne_zero n) hnum
+    rw [gobelSequence_succ_eq_div k l hn]
+    exact valGe_div_of_not_dvd (Nat.not_dvd_of_pos_of_lt (Nat.succ_pos n) hnp)
+      (by simpa using valGe_mul hih (valGe_add (valGe_natCast n) (valGe_pow_zero hih)))
 
-private lemma padicValRat_gobelSequence_succ_neg {k l n : ℕ}
-    (hk : 1 ≤ k) (hn : 1 ≤ n) (hneg : padicValRat p (gobelSequence k l n) < 0) :
+/-- For a prime `p`, the valuation of `(n + 1)!` is that of `n!` plus that of `n + 1`. -/
+private lemma padicValNat_factorial_succ (n : ℕ) :
+    padicValNat p (n + 1).factorial = padicValNat p n.factorial + padicValNat p (n + 1) := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def, Nat.factorial_succ,
+    Nat.multiplicity_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n), add_comm]
+
+/-- For a prime `p`, the valuation of `n!` is monotone in `n`. -/
+private lemma padicValNat_factorial_mono {n N : ℕ} (h : n ≤ N) :
+    padicValNat p n.factorial ≤ padicValNat p N.factorial := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, ← multiplicity_dvd_iff_le (Nat.factorial_ne_zero N)]
+  exact (pow_multiplicity_dvd p _).trans (Nat.factorial_dvd_factorial h)
+
+private lemma padicValRat_gobelSequence_succ_neg {k l n : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l)
+    (hn : 1 ≤ n) (hneg : padicValRat p (gobelSequence k l n) < 0) :
     padicValRat p (gobelSequence k l (n + 1)) < 0 := by
-  have hrec := gobelSequence_succ k l n hn
-  have hden : (n + 1 : ℚ) ≠ 0 := by positivity
-  have hgs : gobelSequence k l (n + 1) =
-      gobelSequence k l n * ((n : ℚ) + gobelSequence k l n ^ (k - 1)) / (n + 1 : ℚ) := by
-    rw [eq_div_iff hden, mul_comm]
-    exact hrec
-  by_cases hk1 : k = 1
-  · subst hk1
-    have : gobelSequence 1 l (n + 1) = gobelSequence 1 l n := by
-      rw [hgs, Nat.sub_self, pow_zero, mul_div_cancel_right₀ _ hden]
-    rwa [this]
-  · have hg0 : gobelSequence k l n ≠ 0 := by
-      intro h0
-      rw [h0, padicValRat.zero] at hneg
-      exact lt_irrefl 0 hneg
-    have hv_pow : padicValRat p (gobelSequence k l n ^ (k - 1)) < padicValRat p (n : ℚ) := by
-      rw [padicValRat.pow (gobelSequence k l n)]
-      have hnn : 0 ≤ padicValRat p (n : ℚ) := zero_le_padicValRat_of_nat n
-      have hk' : (1 : ℤ) ≤ ((k - 1 : ℕ) : ℤ) := by omega
-      nlinarith
-    have hsum_ne : (n : ℚ) + gobelSequence k l n ^ (k - 1) ≠ 0 := by
-      intro h0
-      have heq : gobelSequence k l n ^ (k - 1) = -(n : ℚ) := eq_neg_of_add_eq_zero_right h0
-      rw [heq, padicValRat.neg] at hv_pow
-      exact lt_irrefl _ hv_pow
-    have hv_sum : padicValRat p ((n : ℚ) + gobelSequence k l n ^ (k - 1)) =
-        padicValRat p (gobelSequence k l n ^ (k - 1)) := by
-      have hn_ne : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hpow_ne : gobelSequence k l n ^ (k - 1) ≠ 0 := pow_ne_zero _ hg0
-      rw [padicValRat.add_eq_min hsum_ne hn_ne hpow_ne (ne_of_gt hv_pow),
-        min_eq_right hv_pow.le]
-    rw [hgs, padicValRat.div (mul_ne_zero hg0 hsum_ne) hden, padicValRat.mul hg0 hsum_ne,
-      hv_sum, padicValRat.pow (gobelSequence k l n)]
-    have hden_nn : 0 ≤ padicValRat p ((n + 1 : ℕ) : ℚ) := zero_le_padicValRat_of_nat (n + 1)
-    have hden_eq : padicValRat p ((n : ℚ) + 1) = padicValRat p ((n + 1 : ℕ) : ℚ) := by
-      push_cast; rfl
-    rw [hden_eq]
-    have hk' : (1 : ℤ) ≤ ((k - 1 : ℕ) : ℤ) := by omega
-    nlinarith
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hiff := gobelResidueWithSeed_eq_none_iff k l p (padicValNat p (m + 2).factorial) hk hl
+    Fact.out
+  refine (hiff (m + 2) (by omega) le_rfl).mp ?_
+  rw [gobelResidueWithSeed_succ, (hiff (m + 1) hn
+    (padicValNat_factorial_mono (Nat.le_succ _))).mpr hneg]
 
-private lemma padic_congr_step {N r k₁ k₂ l₁ l₂ n : ℕ}
-    (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (hn : 1 ≤ n) (hnN : n < N)
-    (hr_eq : r = padicValNat p N.factorial)
-    (hpow_diff : ∀ x : ℚ, ValGe p 0 x → ValGe p (r - padicValNat p n.factorial) (x ^ k₁ - x ^ k₂))
-    (hih_iff : 0 ≤ padicValRat p (gobelSequence k₁ l₁ n) ↔
-      0 ≤ padicValRat p (gobelSequence k₂ l₂ n))
-    (hih_val : 0 ≤ padicValRat p (gobelSequence k₁ l₁ n) →
+/-- **Congruence of Göbel sequences modulo powers of `p`.** Let `p` be prime, `k₁, k₂, l₁, l₂, n`
+positive and `ν_p(n!) ≤ r`. If the exponents are equal, or both at least `r` and congruent modulo
+`φ(p ^ r)`, and the seeds are congruent modulo `p ^ r`, then the two sequences are `p`-integral
+at `n` together, and in that case their difference at `n` lies in `p ^ (r - ν_p(n!)) ℤ_(p)`. -/
+private lemma gobelSequence_padic_congr {r k₁ k₂ l₁ l₂ n : ℕ} (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂)
+    (hl₁ : 1 ≤ l₁) (hl₂ : 1 ≤ l₂) (hn : 1 ≤ n) (hnr : padicValNat p n.factorial ≤ r)
+    (hk : k₁ = k₂ ∨ r ≤ k₁ ∧ r ≤ k₂ ∧ k₁ ≡ k₂ [MOD (p ^ r).totient])
+    (hl : l₁ ≡ l₂ [MOD p ^ r]) :
+    (0 ≤ padicValRat p (gobelSequence k₁ l₁ n) ↔ 0 ≤ padicValRat p (gobelSequence k₂ l₂ n)) ∧
+    (0 ≤ padicValRat p (gobelSequence k₁ l₁ n) →
       ValGe p ((r : ℤ) - padicValNat p n.factorial)
-        (gobelSequence k₁ l₁ n - gobelSequence k₂ l₂ n)) :
-    (0 ≤ padicValRat p (gobelSequence k₁ l₁ (n + 1)) ↔
-      0 ≤ padicValRat p (gobelSequence k₂ l₂ (n + 1))) ∧
-    (0 ≤ padicValRat p (gobelSequence k₁ l₁ (n + 1)) →
-      ValGe p ((r : ℤ) - padicValNat p (n + 1).factorial)
-        (gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1))) := by
+        (gobelSequence k₁ l₁ n - gobelSequence k₂ l₂ n)) := by
   have hp : p.Prime := Fact.out
-  by_cases hg1 : 0 ≤ padicValRat p (gobelSequence k₁ l₁ n)
-  · have hg2 : 0 ≤ padicValRat p (gobelSequence k₂ l₂ n) := hih_iff.mp hg1
-    have hvg1 : ValGe p 0 (gobelSequence k₁ l₁ n) := (valGe_zero_iff _).mpr hg1
-    have hvg2 : ValGe p 0 (gobelSequence k₂ l₂ n) := (valGe_zero_iff _).mpr hg2
-    have hdiff_n : ValGe p ((r : ℤ) - padicValNat p n.factorial)
-        (gobelSequence k₁ l₁ n - gobelSequence k₂ l₂ n) := hih_val hg1
-    have hfact_le : padicValNat p (n + 1).factorial ≤ r := by
-      rw [hr_eq, Nat.padicValNat_def, Nat.padicValNat_def]
-      have hdvd : p ^ multiplicity p (n + 1).factorial ∣ N.factorial :=
-        dvd_trans (pow_multiplicity_dvd p _) (Nat.factorial_dvd_factorial (by omega))
-      exact (Nat.pow_dvd_iff_le_multiplicity hp.ne_one (Nat.factorial_ne_zero N)).mp hdvd
-    have hfact_succ : padicValNat p (n + 1).factorial =
-        padicValNat p n.factorial + padicValNat p (n + 1) := by
-      rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
-        Nat.factorial_succ, Nat.multiplicity_mul (Nat.succ_ne_zero n) (Nat.factorial_ne_zero n),
-        add_comm]
-    have hs1_nn : 0 ≤ (r : ℤ) - padicValNat p (n + 1).factorial := by omega
-    have hrec1 := gobelSequence_succ k₁ l₁ n hn
-    have hrec2 := gobelSequence_succ k₂ l₂ n hn
-    have hden : ((n + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-    have hpow_mul : ∀ (k : ℕ) (x : ℚ), 1 ≤ k → x * x ^ (k - 1) = x ^ k := by
-      intro k x hk
-      conv_rhs => rw [← Nat.sub_add_cancel hk, pow_succ']
-    have hsub_eq : gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1) =
+  have hiff (m : ℕ) (hm : 1 ≤ m) (hmr : padicValNat p m.factorial ≤ r) :
+      0 ≤ padicValRat p (gobelSequence k₁ l₁ m) ↔
+        0 ≤ padicValRat p (gobelSequence k₂ l₂ m) := by
+    rw [← not_lt, ← not_lt, ← gobelResidueWithSeed_eq_none_iff k₁ l₁ p r hk₁ hl₁ hp m hm hmr,
+      ← gobelResidueWithSeed_eq_none_iff k₂ l₂ p r hk₂ hl₂ hp m hm hmr,
+      gobelResidueWithSeed_eq_of_modEq hp hk hl hm]
+  refine ⟨hiff n hn hnr, ?_⟩
+  induction n, hn using Nat.le_induction with
+  | base =>
+    intro _
+    refine valGe_mono (t := r) (by omega) ?_
+    rw [gobelSequence_one, gobelSequence_one]
+    simpa using (valGe_intCast_iff (z := (l₁ : ℤ) - l₂)).mpr (by exact_mod_cast hl.symm.dvd)
+  | succ n hn ih =>
+    intro h
+    have hfact := padicValNat_factorial_succ (p := p) n
+    have hg₁ : 0 ≤ padicValRat p (gobelSequence k₁ l₁ n) :=
+      not_lt.mp fun hneg => h.not_gt (padicValRat_gobelSequence_succ_neg hk₁ hl₁ hn hneg)
+    have hv₁ := (valGe_zero_iff _).mpr hg₁
+    have hv₂ := (valGe_zero_iff _).mpr ((hiff n hn (by omega)).mp hg₁)
+    have hdiff := ih (by omega) hg₁
+    have hpow : ValGe p ((r : ℤ) - padicValNat p n.factorial)
+        (gobelSequence k₁ l₁ n ^ k₁ - gobelSequence k₁ l₁ n ^ k₂) := by
+      rcases hk with rfl | ⟨hr₁, hr₂, hmod⟩
+      · rw [sub_self]; exact valGe_zero _
+      · exact valGe_mono (by omega) (valGe_pow_sub_pow_of_modEq_totient hv₁ hr₁ hr₂ hmod)
+    have hsub : gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1) =
         ((n : ℚ) * (gobelSequence k₁ l₁ n - gobelSequence k₂ l₂ n) +
           ((gobelSequence k₁ l₁ n ^ k₁ - gobelSequence k₁ l₁ n ^ k₂) +
             (gobelSequence k₁ l₁ n ^ k₂ - gobelSequence k₂ l₂ n ^ k₂))) / ((n + 1 : ℕ) : ℚ) := by
-      rw [eq_div_iff hden, sub_mul, mul_comm _ ((n + 1 : ℕ) : ℚ), mul_comm _ ((n + 1 : ℕ) : ℚ)]
-      push_cast
-      rw [hrec1, hrec2, mul_add, mul_add, hpow_mul k₁ _ hk₁, hpow_mul k₂ _ hk₂]
+      rw [gobelSequence_succ_eq_div k₁ l₁ hn, gobelSequence_succ_eq_div k₂ l₂ hn, ← sub_div,
+        mul_add, mul_add, mul_pow_sub_one (by omega), mul_pow_sub_one (by omega)]
       ring
-    have hterm1 : ValGe p ((r : ℤ) - padicValNat p n.factorial)
-        ((n : ℚ) * (gobelSequence k₁ l₁ n - gobelSequence k₂ l₂ n)) := by
-      simpa using valGe_mul (valGe_natCast n) hdiff_n
-    have hterm2 : ValGe p ((r : ℤ) - padicValNat p n.factorial)
-        (gobelSequence k₁ l₁ n ^ k₁ - gobelSequence k₁ l₁ n ^ k₂) :=
-      hpow_diff (gobelSequence k₁ l₁ n) hvg1
-    have hterm3 : ValGe p ((r : ℤ) - padicValNat p n.factorial)
-        (gobelSequence k₁ l₁ n ^ k₂ - gobelSequence k₂ l₂ n ^ k₂) :=
-      valGe_sub_pow hvg1 hvg2 hdiff_n
-    have hdiff_succ : ValGe p ((r : ℤ) - padicValNat p (n + 1).factorial)
-        (gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1)) := by
-      rw [hsub_eq]
-      have hdiv := valGe_div_nat (Nat.succ_ne_zero n) (valGe_add hterm1 (valGe_add hterm2 hterm3))
-      have heq_exp : ((r : ℤ) - padicValNat p n.factorial) - padicValNat p (n + 1) =
-          (r : ℤ) - padicValNat p (n + 1).factorial := by omega
-      rwa [heq_exp] at hdiv
-    have hdiff_zero : ValGe p 0 (gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1)) :=
-      valGe_mono hs1_nn hdiff_succ
-    refine ⟨?_, fun _ => hdiff_succ⟩
-    rw [← valGe_zero_iff, ← valGe_zero_iff]
-    constructor
-    · intro h1
-      have : gobelSequence k₂ l₂ (n + 1) = gobelSequence k₁ l₁ (n + 1) -
-          (gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1)) := by ring
-      rw [this]
-      exact valGe_sub h1 hdiff_zero
-    · intro h2
-      have : gobelSequence k₁ l₁ (n + 1) = gobelSequence k₂ l₂ (n + 1) +
-          (gobelSequence k₁ l₁ (n + 1) - gobelSequence k₂ l₂ (n + 1)) := by ring
-      rw [this]
-      exact valGe_add h2 hdiff_zero
-  · push Not at hg1
-    have hg2 : padicValRat p (gobelSequence k₂ l₂ n) < 0 := by
-      by_contra h
-      push Not at h
-      exact hg1.not_ge (hih_iff.mpr h)
-    have h1 := padicValRat_gobelSequence_succ_neg hk₁ hn hg1
-    have h2 := padicValRat_gobelSequence_succ_neg hk₂ hn hg2
-    refine ⟨⟨fun h => (h1.not_ge h).elim, fun h => (h2.not_ge h).elim⟩,
-      fun h => (h1.not_ge h).elim⟩
+    rw [hsub, hfact, Nat.cast_add, ← sub_sub]
+    exact valGe_div_nat (Nat.succ_ne_zero n) (valGe_add
+      (by simpa using valGe_mul (valGe_natCast n) hdiff)
+      (valGe_add hpow (valGe_sub_pow hv₁ hv₂ hdiff)))
 
 end PadicKeyProperties
 
@@ -485,42 +360,17 @@ public theorem gobelSequence_padic_key_properties (p : ℕ) (hp : p.Prime)
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro k l _ _ hNp
     exact padicValRat_gobelSequence_nonneg_of_lt k l N hN hNp
-  · intro k l n hk _ hn _ hneg
-    exact padicValRat_gobelSequence_succ_neg hk hn hneg
-  · intro k₁ k₂ l n hpN _ hn hnN hk₁ hk₂ hkmod
-    set r := padicValNat p N.factorial with hr_def
-    have hr1 : 1 ≤ r := by
-      rw [hr_def, Nat.padicValNat_def]
-      exact one_le_multiplicity_of_dvd (Nat.factorial_ne_zero N)
-        ((Nat.Prime.dvd_factorial hp).mpr hpN)
-    induction n, hn using Nat.le_induction with
-    | base =>
-      refine ⟨by simp [gobelSequence_one], fun _ => Or.inl (by simp [gobelSequence_one])⟩
-    | succ n hn ih =>
-      obtain ⟨hih_iff, hih_val⟩ := ih (by omega)
-      exact padic_congr_step (by omega) (by omega) hn (by omega) hr_def
-        (fun x hx => valGe_mono (by omega)
-          (valGe_pow_sub_pow_of_modEq_totient hr1 hx hk₁ hk₂ hkmod))
-        hih_iff hih_val
-  · intro k l₁ l₂ n hpN hk _ _ hn hnN hlmod
-    set r := padicValNat p N.factorial with hr_def
-    induction n, hn using Nat.le_induction with
-    | base =>
-      refine ⟨by simp [gobelSequence_one], fun _ => ?_⟩
-      have h1 : padicValNat p (Nat.factorial 1) = 0 := by
-        rw [Nat.padicValNat_def]
-        exact multiplicity_eq_zero_of_not_dvd hp.not_dvd_one
-      rw [gobelSequence_one, gobelSequence_one, h1, Nat.cast_zero, sub_zero]
-      have hdvd : ((p : ℤ) ^ r) ∣ ((l₁ : ℤ) - (l₂ : ℤ)) := by
-        rw [← Int.modEq_iff_dvd]
-        exact_mod_cast hlmod.symm
-      have h := valGe_intCast_of_dvd (p := p) hdvd
-      simpa [ValGe] using h
-    | succ n hn ih =>
-      obtain ⟨hih_iff, hih_val⟩ := ih (by omega)
-      exact padic_congr_step hk hk hn (by omega) hr_def
-        (fun x _ => by rw [sub_self]; exact valGe_zero _)
-        hih_iff hih_val
+  · intro k l n hk hl hn _ hneg
+    exact padicValRat_gobelSequence_succ_neg hk hl hn hneg
+  · intro k₁ k₂ l n hpN hl hn hnN hk₁ hk₂ hkmod
+    have hr : 1 ≤ padicValNat p N.factorial := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd (Nat.factorial_ne_zero N) (hp.dvd_factorial.mpr hpN)
+    exact gobelSequence_padic_congr (hr.trans hk₁) (hr.trans hk₂) hl hl hn
+      (padicValNat_factorial_mono hnN) (Or.inr ⟨hk₁, hk₂, hkmod⟩) rfl
+  · intro k l₁ l₂ n _ hk hl₁ hl₂ hn hnN hlmod
+    exact gobelSequence_padic_congr hk hk hl₁ hl₂ hn (padicValNat_factorial_mono hnN)
+      (Or.inl rfl) hlmod
 
 /-! ### Part 2: Sondow–Hadjicostas asymptotic expansion (`somos_tsum_asymptotic_expansion`) -/
 
@@ -549,84 +399,22 @@ private lemma expPoly_eq_expTrunc (k R : ℕ) : expPoly k R = expTrunc R (logPol
 private lemma expTrunc_add_dvd (r : ℕ) {p q : ℝ[X]}
     (hp : (X : ℝ[X]) ∣ p) (hq : (X : ℝ[X]) ∣ q) :
     (X : ℝ[X]) ^ (r + 1) ∣ expTrunc r (p + q) - expTrunc r p * expTrunc r q := by
-  have hadd : expTrunc r (p + q) =
-      ∑ h ∈ range (r + 1), ∑ i ∈ range (h + 1),
-        (C (1 / (i.factorial : ℝ)) * p ^ i) * (C (1 / ((h - i).factorial : ℝ)) * q ^ (h - i)) := by
-    simp only [expTrunc]
-    apply Finset.sum_congr rfl
-    intro h _
-    rw [add_pow, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hih : i ≤ h := Nat.lt_succ_iff.mp (mem_range.mp hi)
-    have hch : (h.choose i : ℝ) * (i.factorial : ℝ) * ((h - i).factorial : ℝ) =
-        (h.factorial : ℝ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hih
-    have hfac : (1 / (h.factorial : ℝ)) * (h.choose i : ℝ) =
-        (1 / (i.factorial : ℝ)) * (1 / ((h - i).factorial : ℝ)) := by
-      have hi0 : (i.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero i)
-      have hhi0 : ((h - i).factorial : ℝ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (h - i))
-      have hch0 : (h.choose i : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hih).ne'
-      rw [← hch]
-      field_simp [hi0, hhi0, hch0]
-    have hC : C (1 / (h.factorial : ℝ)) * (h.choose i : ℝ[X]) =
-        C (1 / (i.factorial : ℝ)) * C (1 / ((h - i).factorial : ℝ)) := by
-      rw [← map_natCast C, ← map_mul, ← map_mul, hfac]
-    calc C (1 / (h.factorial : ℝ)) * (p ^ i * q ^ (h - i) * ↑(h.choose i))
-        = (C (1 / (h.factorial : ℝ)) * ↑(h.choose i)) * (p ^ i * q ^ (h - i)) := by ring
-      _ = (C (1 / (i.factorial : ℝ)) * C (1 / ((h - i).factorial : ℝ))) *
-          (p ^ i * q ^ (h - i)) := by rw [hC]
-      _ = (C (1 / (i.factorial : ℝ)) * p ^ i) *
-          (C (1 / ((h - i).factorial : ℝ)) * q ^ (h - i)) := by ring
-  let term (a b : ℕ) : ℝ[X] :=
-    (C (1 / (a.factorial : ℝ)) * p ^ a) * (C (1 / (b.factorial : ℝ)) * q ^ b)
-  have hmul : expTrunc r p * expTrunc r q =
-      ∑ x ∈ range (r + 1) ×ˢ range (r + 1), term x.1 x.2 := by
-    rw [Finset.sum_product]
-    simp only [expTrunc, Finset.sum_mul, Finset.mul_sum, term]
-    rw [Finset.sum_comm]
-  have hsum_le : expTrunc r (p + q) =
-      ∑ x ∈ (range (r + 1) ×ˢ range (r + 1)).filter (fun x => x.1 + x.2 ≤ r), term x.1 x.2 := by
-    rw [hadd, Finset.sum_sigma']
-    refine Finset.sum_nbij (fun s => (s.2, s.1 - s.2)) ?_ ?_ ?_ ?_
-    · intro ⟨h, i⟩ hs
-      simp only [Finset.mem_sigma, Finset.mem_range] at hs
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-      omega
-    · intro ⟨h₁, i₁⟩ hs₁ ⟨h₂, i₂⟩ hs₂ heq
-      simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range] at hs₁ hs₂
-      have h1 : i₁ = i₂ := congrArg Prod.fst heq
-      have h2 : h₁ - i₁ = h₂ - i₂ := congrArg Prod.snd heq
-      have h12 : h₁ = h₂ := by omega
-      subst h12
-      exact Sigma.ext rfl (heq_of_eq h1)
-    · intro ⟨a, b⟩ hab
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hab
-      refine ⟨⟨a + b, a⟩, ?_, ?_⟩
-      · simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range]; omega
-      · ext
-        · rfl
-        · dsimp; omega
-    · intro ⟨h, i⟩ _
-      rfl
-  rw [hsum_le, hmul,
-    ← Finset.sum_filter_add_sum_filter_not (range (r + 1) ×ˢ range (r + 1))
-      (fun x => x.1 + x.2 ≤ r)]
-  rw [sub_add_cancel_left]
-  refine dvd_neg.mpr (Finset.dvd_sum fun ⟨a, b⟩ hab => ?_)
-  simp only [Finset.mem_filter, not_le] at hab
-  have hpa : (X : ℝ[X]) ^ a ∣ p ^ a := pow_dvd_pow_of_dvd hp a
-  have hqb : (X : ℝ[X]) ^ b ∣ q ^ b := pow_dvd_pow_of_dvd hq b
-  have hpow : (X : ℝ[X]) ^ (r + 1) ∣ (X : ℝ[X]) ^ (a + b) := pow_dvd_pow X (by omega)
-  have hmul_dvd : (X : ℝ[X]) ^ (a + b) ∣ p ^ a * q ^ b := by
-    rw [pow_add]
-    exact mul_dvd_mul hpa hqb
-  have hre : term a b =
-      (C (1 / (a.factorial : ℝ)) * C (1 / (b.factorial : ℝ))) * (p ^ a * q ^ b) := by
-    dsimp only [term]; ring
-  rw [hre]
-  exact dvd_mul_of_dvd_right (hpow.trans hmul_dvd) _
+  let π := Ideal.Quotient.mk (Ideal.span {(X : ℝ[X]) ^ (r + 1)})
+  have hnil {f : ℝ[X]} (hf : X ∣ f) : π f ^ (r + 1) = 0 := by
+    rw [← map_pow, Ideal.Quotient.eq_zero_iff_dvd]
+    exact pow_dvd_pow_of_dvd hf _
+  have hexp {f : ℝ[X]} (hf : X ∣ f) : π (expTrunc r f) = IsNilpotent.exp (π f) := by
+    rw [IsNilpotent.exp_eq_sum (hnil hf), expTrunc, map_sum]
+    refine Finset.sum_congr rfl fun h _ => ?_
+    rw [← map_pow]
+    change π _ = π ((h.factorial : ℚ)⁻¹ • f ^ h)
+    congr 1
+    ext
+    simp [Rat.smul_def]
+  rw [← Ideal.Quotient.eq_zero_iff_dvd]
+  change π _ = 0
+  rw [map_sub, map_mul, hexp (dvd_add hp hq), hexp hp, hexp hq, map_add,
+    IsNilpotent.exp_add_of_commute (Commute.all _ _) ⟨_, hnil hp⟩ ⟨_, hnil hq⟩, sub_self]
 
 private lemma expTrunc_sum_dvd {ι : Type*} (r : ℕ) (s : Finset ι)
     (f : ι → ℝ[X]) (hf : ∀ i ∈ s, (X : ℝ[X]) ∣ f i) :
@@ -755,38 +543,14 @@ variable {p : ℕ} [Fact p.Prime]
 
 private lemma ratResidue_eq_zero_of_valGe {r : ℕ} {x : ℚ} (hx : ValGe p r x) :
     ratResidue (p ^ r) x = 0 := by
-  rcases hx with rfl | hx
-  · simp [ratResidue]
-  by_cases hx0 : x = 0
-  · subst hx0; simp [ratResidue]
-  have hdef : padicValRat p x = (padicValInt p x.num : ℤ) - (padicValNat p x.den : ℤ) := by
-    simp only [padicValRat, Nat.padicValNat_def]
-  have hndvd_den : ¬ p ∣ x.den :=
-    not_dvd_den_of_valGe_zero (valGe_mono (Nat.cast_nonneg r) (Or.inr hx))
-  have hvd : padicValNat p x.den = 0 := by
-    rw [Nat.padicValNat_def]
-    exact multiplicity_eq_zero_of_not_dvd hndvd_den
-  have hvn : r ≤ multiplicity p x.num.natAbs := by
-    rw [padicValInt] at hdef
-    omega
-  have hdvd : (p ^ r : ℤ) ∣ x.num := by
-    have hnat : p ^ r ∣ x.num.natAbs := (pow_dvd_pow p hvn).trans (pow_multiplicity_dvd p _)
-    exact Int.natCast_dvd.mpr hnat
-  have hnum0 : (x.num : ZMod (p ^ r)) = 0 := by
-    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact_mod_cast hdvd
-  simp [ratResidue, hnum0]
+  have hnum : (p : ℤ) ^ r ∣ x.num := by
+    rw [← valGe_intCast_iff, ← Rat.mul_den_eq_num x]
+    simpa using valGe_mul hx (valGe_natCast x.den)
+  rw [ratResidue, (ZMod.intCast_zmod_eq_zero_iff_dvd x.num (p ^ r)).mpr (mod_cast hnum), zero_mul]
 
 private lemma ratResidue_natMul_eq_of_valGe {r n : ℕ} {x y : ℚ}
     (hx : ValGe p 0 x) (hy : ValGe p 0 y) (hxy : ValGe p r (n * x - y)) :
     (n : ZMod (p ^ r)) * ratResidue (p ^ r) x = ratResidue (p ^ r) y := by
-  have hp : p.Prime := Fact.out
-  have hxden : IsUnit (x.den : ZMod (p ^ r)) :=
-    (ZMod.isUnit_iff_coprime x.den (p ^ r)).mpr
-      ((hp.coprime_iff_not_dvd.mpr (not_dvd_den_of_valGe_zero hx)).symm.pow_right r)
-  have hyden : IsUnit (y.den : ZMod (p ^ r)) :=
-    (ZMod.isUnit_iff_coprime y.den (p ^ r)).mpr
-      ((hp.coprime_iff_not_dvd.mpr (not_dvd_den_of_valGe_zero hy)).symm.pow_right r)
   have hprod : ValGe p r (((n : ℤ) * x.num * (y.den : ℤ) - y.num * (x.den : ℤ) : ℤ) : ℚ) := by
     have heq : (((n : ℤ) * x.num * (y.den : ℤ) - y.num * (x.den : ℤ) : ℤ) : ℚ) =
         (x.den : ℚ) * (y.den : ℚ) * (n * x - y) := by
@@ -806,22 +570,13 @@ private lemma ratResidue_natMul_eq_of_valGe {r n : ℕ} {x y : ℚ}
     push_cast at hzero
     exact sub_eq_zero.mp hzero
   have hxinv : (x.den : ZMod (p ^ r)) * (x.den : ZMod (p ^ r))⁻¹ = 1 :=
-    ZMod.mul_inv_of_unit _ hxden
+    ZMod.mul_inv_of_unit _ (isUnit_natCast_of_not_dvd (not_dvd_den_of_valGe_zero hx))
   have hyinv : (y.den : ZMod (p ^ r)) * (y.den : ZMod (p ^ r))⁻¹ = 1 :=
-    ZMod.mul_inv_of_unit _ hyden
+    ZMod.mul_inv_of_unit _ (isUnit_natCast_of_not_dvd (not_dvd_den_of_valGe_zero hy))
   dsimp only [ratResidue]
-  calc (n : ZMod (p ^ r)) * ((x.num : ZMod (p ^ r)) * (x.den : ZMod (p ^ r))⁻¹)
-      = ((n : ZMod (p ^ r)) * (x.num : ZMod (p ^ r)) * (y.den : ZMod (p ^ r))) *
-          ((x.den : ZMod (p ^ r))⁻¹ * (y.den : ZMod (p ^ r))⁻¹) := by
-        calc _ = (n : ZMod (p ^ r)) * (x.num : ZMod (p ^ r)) * (x.den : ZMod (p ^ r))⁻¹ *
-              ((y.den : ZMod (p ^ r)) * (y.den : ZMod (p ^ r))⁻¹) := by rw [hyinv, mul_one]; ring
-          _ = _ := by ring
-    _ = ((y.num : ZMod (p ^ r)) * (x.den : ZMod (p ^ r))) *
-          ((x.den : ZMod (p ^ r))⁻¹ * (y.den : ZMod (p ^ r))⁻¹) := by rw [hz]
-    _ = (y.num : ZMod (p ^ r)) * (y.den : ZMod (p ^ r))⁻¹ := by
-        calc _ = (y.num : ZMod (p ^ r)) * ((x.den : ZMod (p ^ r)) * (x.den : ZMod (p ^ r))⁻¹) *
-              (y.den : ZMod (p ^ r))⁻¹ := by ring
-          _ = _ := by rw [hxinv, mul_one]
+  linear_combination ((x.den : ZMod (p ^ r))⁻¹ * (y.den : ZMod (p ^ r))⁻¹) * hz -
+    (n : ZMod (p ^ r)) * x.num * (x.den : ZMod (p ^ r))⁻¹ * hyinv +
+    (y.num : ZMod (p ^ r)) * (y.den : ZMod (p ^ r))⁻¹ * hxinv
 
 private lemma exists_digit_of_valGe {r : ℕ} {x : ℚ} (hr : 1 ≤ r) (hx : ValGe p (r - 1) x) :
     ∃ b : ℕ, b < p ∧ ValGe p r (x - b * (p : ℚ) ^ (r - 1)) := by
@@ -856,8 +611,6 @@ private lemma exists_digit_of_valGe {r : ℕ} {x : ℚ} (hr : 1 ≤ r) (hx : Val
   have hdvd : (p : ℤ) ^ 1 ∣ (y.num - (b : ℤ) * (y.den : ℤ)) := by
     rw [pow_one, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact_mod_cast hzmod
-  have hnum_val : ValGe p 1 ((y.num - (b : ℤ) * (y.den : ℤ) : ℤ) : ℚ) :=
-    valGe_intCast_of_dvd (r := 1) hdvd
   have hyb_eq : y - (b : ℚ) = ((y.num - (b : ℤ) * (y.den : ℤ) : ℤ) : ℚ) / (y.den : ℚ) := by
     conv_lhs => rw [← Rat.num_div_den y]
     have hyn : (y.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr y.den_nz
@@ -865,10 +618,7 @@ private lemma exists_digit_of_valGe {r : ℕ} {x : ℚ} (hr : 1 ≤ r) (hx : Val
     field_simp [hyn]
   have hyb : ValGe p 1 (y - (b : ℚ)) := by
     rw [hyb_eq]
-    have hvd : padicValNat p y.den = 0 := by
-      rw [Nat.padicValNat_def]
-      exact multiplicity_eq_zero_of_not_dvd hndvd_den
-    simpa [hvd] using valGe_div_nat y.den_nz hnum_val
+    exact valGe_div_of_not_dvd hndvd_den (valGe_intCast_iff.mpr hdvd)
   have hpow_val : ValGe p (r - 1) ((p : ℚ) ^ (r - 1)) := by
     refine Or.inr ?_
     rw [padicValRat.pow (p : ℚ), padicValRat.self hp.one_lt, mul_one]
@@ -946,11 +696,8 @@ public theorem gobelSequence_residues_singleton_or_injective (p : ℕ) (hp : p.P
         have hnp : n < p := (Finset.mem_Ico.mp hn_ico).2
         have hc := hcongr n hn
         rw [hb0, mul_zero, zero_mul, Nat.cast_zero] at hc
-        have hunit : IsUnit (n : ZMod (p ^ r)) :=
-          (ZMod.isUnit_iff_coprime n (p ^ r)).mpr
-            ((hp.coprime_iff_not_dvd.mpr
-              (Nat.not_dvd_of_pos_of_lt (by omega) hnp)).symm.pow_right r)
-        exact hunit.mul_right_eq_zero.mp hc
+        exact (isUnit_natCast_of_not_dvd
+          (Nat.not_dvd_of_pos_of_lt (by omega) hnp)).mul_right_eq_zero.mp hc
       ext z
       simp only [Finset.mem_image, Finset.mem_singleton]
       constructor
@@ -998,14 +745,7 @@ public theorem gobelSequence_residues_singleton_or_injective (p : ℕ) (hp : p.P
           · exact hdiff
           · exact (hndvd_a ha').elim
         · exact (hndvd_b hb').elim
-      obtain ⟨q, hq⟩ := hdvd_diff
-      have hq0 : q = 0 := by
-        by_contra hq0
-        rcases lt_or_gt_of_ne hq0 with hneg | hpos
-        · nlinarith [hn₁_ico.1, hn₁_ico.2, hn₂_ico.1, hn₂_ico.2]
-        · nlinarith [hn₁_ico.1, hn₁_ico.2, hn₂_ico.1, hn₂_ico.2]
-      rw [hq0, mul_zero] at hq
-      omega
+      exact ((Nat.modEq_iff_dvd.mpr hdvd_diff).eq_of_lt_of_lt hn₂_ico.2 hn₁_ico.2).symm
   · rw [Finset.not_nonempty_iff_eq_empty.mp hI]
     right
     simp

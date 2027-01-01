@@ -1132,25 +1132,6 @@ private theorem absNorm_pow_le_relIndex (k : HOS →₀ ℕ) (v₀ : HOS) (n : �
 
 private def normProd (k : HOS →₀ ℕ) : ℕ := k.prod fun v n => Ideal.absNorm v.asIdeal ^ n
 
-private theorem normProd_single_add {a : HOS} {b : ℕ} {f : HOS →₀ ℕ} (ha : a ∉ f.support)
-    (hb : b ≠ 0) :
-    normProd F (Finsupp.single a b + f) = Ideal.absNorm a.asIdeal ^ b * normProd F f := by
-  classical
-  have hsupp : (Finsupp.single a b + f).support = insert a f.support := by
-    ext v
-    simp only [Finsupp.mem_support_iff, Finsupp.add_apply, Finset.mem_insert, Finsupp.single_apply]
-    by_cases hv : a = v
-    · subst hv; simp [hb]
-    · simp [hv, Ne.symm hv]
-  have hva : ∀ v ∈ f.support, (Finsupp.single a b + f) v = f v := fun v hv => by
-    have : a ≠ v := fun h => ha (h ▸ hv)
-    rw [Finsupp.add_apply, Finsupp.single_eq_of_ne this.symm, zero_add]
-  simp only [normProd, Finsupp.prod]
-  rw [hsupp, Finset.prod_insert ha, Finsupp.add_apply, Finsupp.single_eq_same,
-      Finsupp.notMem_support_iff.mp ha, add_zero]
-  congr 1
-  exact Finset.prod_congr rfl fun v hv => by rw [hva v hv]
-
 private theorem one_le_normProd (k : HOS →₀ ℕ) : 1 ≤ normProd F k := by
   rw [normProd, Finsupp.prod]
   exact Finset.one_le_prod fun v _ => Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (by
@@ -1160,12 +1141,15 @@ private theorem normProd_le_relIndex (k : HOS →₀ ℕ) :
     normProd F k ≤ (intLattice F).relIndex (latt F k) := by
   induction k using Finsupp.induction with
   | zero => exact Nat.one_le_iff_ne_zero.mpr (relIndex_latt_ne_zero F 0)
-  | single_add a b f ha hb ih =>
-    rw [normProd_single_add F ha hb, add_comm (Finsupp.single a b) f,
+  | single_add a b f _ _ ih =>
+    rw [add_comm (Finsupp.single a b) f, normProd,
+      Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ => pow_add _),
       ← AddSubgroup.relIndex_mul_relIndex (hHK := intLattice_le_latt F f)
-          (hKL := latt_mono F (le_self_add : f ≤ f + Finsupp.single a b)),
-      mul_comm]
-    exact Nat.mul_le_mul ih (absNorm_pow_le_relIndex F f a b)
+        (hKL := latt_mono F (le_self_add : f ≤ f + Finsupp.single a b))]
+    refine Nat.mul_le_mul ih ?_
+    rw [Finsupp.prod_single_index]
+    · exact absNorm_pow_le_relIndex F f a b
+    · exact pow_zero _
 
 end R2
 
@@ -1179,11 +1163,6 @@ variable (F : Type*) [Field F] [NumberField F]
 local notation "HOS" => HeightOneSpectrum (𝓞 F)
 
 private def idealOf (k : HOS →₀ ℕ) : Ideal (𝓞 F) := k.prod fun v n => v.asIdeal ^ n
-
-omit [NumberField F] in
-private theorem idealOf_ne_bot (k : HOS →₀ ℕ) : idealOf F k ≠ ⊥ := by
-  rw [idealOf, Finsupp.prod]
-  exact Finset.prod_ne_zero_iff.mpr fun v _ => pow_ne_zero _ v.ne_bot
 
 private theorem absNorm_idealOf (k : HOS →₀ ℕ) : Ideal.absNorm (idealOf F k) = normProd F k := by
   rw [idealOf, normProd, Finsupp.prod, Finsupp.prod, map_prod]
@@ -1255,70 +1234,36 @@ private theorem summable_zetaTerm {t : ℝ} (ht : 1 < t) : Summable (zetaTerm F 
   · rfl
   · rw [Complex.norm_of_nonneg (idealCount_nonneg F n), Complex.ofReal_re]
 
-private theorem tsum_fibre_card_mul (ψ : ℕ → ℝ≥0∞) :
-    ∑' I : {I : Ideal (𝓞 F) // I ≠ ⊥}, ψ (Ideal.absNorm I.1) = ∑' n : ℕ,
-      (Nat.card {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n} : ℝ≥0∞) * ψ n := by
-  rw [← Equiv.tsum_eq (Equiv.sigmaFiberEquiv fun I : {I : Ideal (𝓞 F) // I ≠ ⊥} => Ideal.absNorm
-      I.1), tsum_sigma']
-  refine tsum_congr fun n => ?_
+/-- For a number field, the sum of a constant nonnegative extended real over exponent vectors
+of norm product `n` is at most that constant times the number of integral ideals of norm `n`. -/
+private theorem tsum_normProd_fibre_le (n : ℕ) (c : ℝ≥0∞) :
+    ∑' _ : normProd F ⁻¹' {n}, c ≤ ENNReal.ofReal (idealCount F n) * c := by
+  let ι : (normProd F ⁻¹' {n}) → {I : Ideal (𝓞 F) // Ideal.absNorm I = n} :=
+    fun k => ⟨idealOf F k, (absNorm_idealOf F k).trans k.property⟩
+  have hι : Function.Injective ι := fun _ _ h =>
+    Subtype.ext (idealOf_injective F (congrArg Subtype.val h))
   have : Finite {I : Ideal (𝓞 F) // Ideal.absNorm I = n} :=
-      (Ring.HasFiniteQuotients.finite_absNorm_eq n).to_subtype
-  have : Finite {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n} :=
-    Finite.of_injective (fun I => (⟨I.1.1, I.2⟩ : {I : Ideal (𝓞 F) // Ideal.absNorm I = n}))
-      (fun I J h => Subtype.ext (Subtype.ext (congrArg (fun x : {I : Ideal (𝓞 F) // Ideal.absNorm I
-          = n} => x.1) h)))
-  have := Fintype.ofFinite {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n}
-  have hconst : ∀ I : {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n},
-      ψ (Ideal.absNorm ((Equiv.sigmaFiberEquiv fun I : {I : Ideal (𝓞 F) // I ≠ ⊥} => Ideal.absNorm
-          I.1) ⟨n, I⟩).1) = ψ n :=
-    fun I => by rw [Equiv.sigmaFiberEquiv_apply, I.2]
-  rw [tsum_congr hconst, tsum_fintype, Finset.sum_const, Finset.card_univ,
-      ← Nat.card_eq_fintype_card, nsmul_eq_mul]
-
-private theorem card_fibre_le (n : ℕ) :
-    (Nat.card {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n} : ℝ≥0∞) ≤ ENNReal.ofReal
-        (idealCount F n) := by
-  rw [idealCount, ENNReal.ofReal_natCast]
-  have : Finite {I : Ideal (𝓞 F) // Ideal.absNorm I = n} :=
-      (Ring.HasFiniteQuotients.finite_absNorm_eq n).to_subtype
-  exact_mod_cast Nat.card_le_card_of_injective
-    (fun I : {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = n} => (⟨I.1.1,
-        I.2⟩ : {I : Ideal (𝓞 F) // Ideal.absNorm I = n}))
-    (fun I J h => Subtype.ext (Subtype.ext (congrArg (fun x : {I : Ideal (𝓞 F) // Ideal.absNorm I
-        = n} => x.1) h)))
+    (Ring.HasFiniteQuotients.finite_absNorm_eq n).to_subtype
+  refine (tsum_comp_le_tsum_of_injective hι (fun _ => c)).trans_eq ?_
+  simp [ENNReal.tsum_const, ENat.card_eq_coe_natCard, idealCount]
 
 private theorem tsum_normProd_rpow_neg_lt_top {t : ℝ} (ht : 1 < t) : ∑' k : HOS →₀ ℕ,
     ((normProd F k : ℝ≥0∞) ^ (-t)) < ∞ := by
-  have ht0 : 0 < t := zero_lt_one.trans ht
-  let ι : (HOS →₀ ℕ) → {I : Ideal (𝓞 F) // I ≠ ⊥} := fun k => ⟨idealOf F k, idealOf_ne_bot F k⟩
-  have hι : Function.Injective ι := fun k k' h => idealOf_injective F (congrArg Subtype.val h)
-  let ψ : ℕ → ℝ≥0∞ := fun n => (n : ℝ≥0∞) ^ (-t)
-  have h1 : ∑' k : HOS →₀ ℕ, ((normProd F k : ℝ≥0∞) ^ (-t)) = ∑' k, ψ (Ideal.absNorm (ι k).1) := by
-    refine tsum_congr fun k => ?_; simp only [ψ, ι, absNorm_idealOf]
-  have h2 : ∑' k, ψ (Ideal.absNorm (ι k).1) ≤ ∑' I : {I : Ideal (𝓞 F) // I ≠ ⊥},
-      ψ (Ideal.absNorm I.1) :=
-    tsum_comp_le_tsum_of_injective hι (fun I : {I : Ideal (𝓞 F) // I ≠ ⊥} => ψ (Ideal.absNorm I.1))
-  have h3 : ∑' I : {I : Ideal (𝓞 F) // I ≠ ⊥}, ψ (Ideal.absNorm I.1) ≤ ∑' n,
-      ENNReal.ofReal (zetaTerm F t n) := by
-    rw [tsum_fibre_card_mul]
-    refine tsum_le_tsum fun n => ?_
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · have : Nat.card {I : {I : Ideal (𝓞 F) // I ≠ ⊥} // Ideal.absNorm I.1 = 0} = 0 := by
-        rw [Nat.card_eq_zero]; left
-        exact ⟨fun I => I.1.2 (Ideal.absNorm_eq_zero_iff.mp I.2)⟩
-      rw [this, Nat.cast_zero, zero_mul]; exact bot_le
-    · have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-      have hψ : ψ n = ENNReal.ofReal ((n : ℝ) ^ t)⁻¹ := by
-        simp only [ψ]
-        rw [← ENNReal.ofReal_natCast, ENNReal.ofReal_rpow_of_pos hnpos, Real.rpow_neg hnpos.le, ]
-      rw [hψ, zetaTerm, ite_eq_right (by omega), div_eq_mul_inv,
-        ENNReal.ofReal_mul (idealCount_nonneg F n)]
-      exact mul_le_mul' (card_fibre_le F n) le_rfl
-  have h4 : ∑' n, ENNReal.ofReal (zetaTerm F t n) = ENNReal.ofReal (∑' n, zetaTerm F t n) :=
-    (ENNReal.ofReal_tsum_of_nonneg (zetaTerm_nonneg F t) (summable_zetaTerm F ht)).symm
-  calc ∑' k : HOS →₀ ℕ, ((normProd F k : ℝ≥0∞) ^ (-t)) ≤ ∑' n,
-      ENNReal.ofReal (zetaTerm F t n) := h1.le.trans (h2.trans h3)
-    _ < ∞ := by rw [h4]; exact ENNReal.ofReal_lt_top
+  rw [← tsum_fiberwise _ (normProd F)]
+  refine lt_of_le_of_lt (b := ∑' n, ENNReal.ofReal (zetaTerm F t n)) (tsum_le_tsum fun n => ?_) ?_
+  · rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have : IsEmpty (normProd F ⁻¹' {0}) :=
+        ⟨fun k => (Nat.ne_of_gt (one_le_normProd F k)) k.property⟩
+      rw [tsum_empty]
+      exact bot_le
+    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+    have hnorm : ∀ k : normProd F ⁻¹' {n}, normProd F k = n := fun k => k.property
+    simp only [hnorm]
+    refine (tsum_normProd_fibre_le F n _).trans_eq ?_
+    rw [zetaTerm, ite_eq_right hn.ne', div_eq_mul_inv, ENNReal.ofReal_mul (idealCount_nonneg F n),
+      ← ENNReal.ofReal_natCast, ENNReal.ofReal_rpow_of_pos hnpos, Real.rpow_neg hnpos.le]
+  · rw [← ENNReal.ofReal_tsum_of_nonneg (zetaTerm_nonneg F t) (summable_zetaTerm F ht)]
+    exact ENNReal.ofReal_lt_top
 
 private theorem tsum_relIndex_rpow_lt_top {a : ℝ} (ha : 2 < a) :
     ∑' k : HOS →₀ ℕ, (((intLattice F).relIndex (latt F k) : ℝ≥0∞) ^ (1 - a)) < ∞ := by
@@ -1380,55 +1325,35 @@ private theorem integrable_max_one_norm_rpow_neg {E : Type*} [NormedAddCommGroup
     _ = (2 : ℝ) ^ r := rfl
 
 omit [NumberField F] in
-private theorem norm_ringEquivRealOfIsReal_symm {w : InfinitePlace F} (hw : w.IsReal) (t : ℝ) :
-    ‖(Completion.ringEquivRealOfIsReal hw).symm t‖ = ‖t‖ := by
-  set e := Completion.ringEquivRealOfIsReal hw
-  have hnorm : ∀ a : w.Completion, ‖e a‖ = ‖a‖ := fun a => by
-    calc ‖e a‖ = dist (e a) (e 0) := by rw [map_zero, dist_zero_right]
-      _ = dist a 0 := (Completion.isometry_extensionEmbeddingOfIsReal hw).dist_eq a 0
-      _ = ‖a‖ := dist_zero_right a
-  rw [← hnorm (e.symm t), RingEquiv.apply_symm_apply]
-
-omit [NumberField F] in
-private theorem norm_ringEquivComplexOfIsComplex_symm {w : InfinitePlace F} (hw : w.IsComplex)
-    (t : ℂ) : ‖(Completion.ringEquivComplexOfIsComplex hw).symm t‖ = ‖t‖ := by
-  set e := Completion.ringEquivComplexOfIsComplex hw
-  have hnorm : ∀ a : w.Completion, ‖e a‖ = ‖a‖ := fun a => by
-    calc ‖e a‖ = dist (e a) (e 0) := by rw [map_zero, dist_zero_right]
-      _ = dist a 0 := (Completion.isometry_extensionEmbedding w).dist_eq a 0
-      _ = ‖a‖ := dist_zero_right a
-  rw [← hnorm (e.symm t), RingEquiv.apply_symm_apply]
+/-- For a zero-preserving isometry from a finite-dimensional real normed space with Borel
+additive Haar measure into the completion at an infinite place of a field, the place weight
+is integrable for the pushforward measure when its decay exponent exceeds the real dimension. -/
+private theorem integrable_placeWeight_map {w : InfinitePlace F} {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+    [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {e : E → w.Completion}
+    (he : Isometry e) (he0 : e 0 = 0) {r : ℝ} (hr : (Module.finrank ℝ E : ℝ) < r) :
+    Integrable (placeWeight w r) (μ.map e) := by
+  rw [integrable_map_measure (continuous_placeWeight w r).aestronglyMeasurable
+    he.continuous.measurable.aemeasurable]
+  refine (integrable_max_one_norm_rpow_neg μ hr).congr (Filter.Eventually.of_forall fun x => ?_)
+  simp only [Function.comp_apply, placeWeight, he.norm_map_of_map_zero he0]
 
 omit [NumberField F] in
 private theorem integrable_placeWeight (w : InfinitePlace F) {b : ℝ} (hb : 1 < b) : Integrable
     (placeWeight w (b * w.mult)) (placeMeasure F w) := by
-  have hcont := continuous_placeWeight w (b * w.mult)
   unfold placeMeasure
   split_ifs with hw
   · unfold placeMeasureReal
-    have he : Measurable ⇑(Completion.ringEquivRealOfIsReal hw).symm :=
-        (Completion.isometryEquivRealOfIsReal hw).symm.continuous.measurable
-    rw [integrable_map_measure hcont.aestronglyMeasurable he.aemeasurable]
-    have hmult : (b * w.mult : ℝ) = b := by rw [InfinitePlace.mult, ite_eq_left hw]; push_cast; ring
-    have : (placeWeight w (b * w.mult)) ∘ ⇑(Completion.ringEquivRealOfIsReal hw).symm
-        = fun t : ℝ => (max 1 ‖t‖) ^ (-b) := by
-      ext t; simp only [Function.comp_apply, placeWeight, norm_ringEquivRealOfIsReal_symm, hmult]
-    rw [this]
-    exact integrable_max_one_norm_rpow_neg volume (by rw [Module.finrank_self]; exact_mod_cast hb)
+    refine integrable_placeWeight_map (Completion.isometryEquivRealOfIsReal hw).symm.isometry
+      (map_zero (Completion.ringEquivRealOfIsReal hw).symm) ?_
+    simpa [InfinitePlace.mult, hw] using hb
   · unfold placeMeasureComplex
-    have hw' : w.IsComplex := not_isReal_iff_isComplex.mp hw
-    have he : Measurable ⇑(Completion.ringEquivComplexOfIsComplex hw').symm :=
-      (Completion.isometryEquivComplexOfIsComplex hw').symm.continuous.measurable
-    rw [integrable_map_measure hcont.aestronglyMeasurable he.aemeasurable]
-    have hmult : (b * w.mult : ℝ) = 2 * b := by
-        rw [InfinitePlace.mult, ite_eq_right hw]; push_cast; ring
-    have : (placeWeight w (b * w.mult)) ∘ ⇑(Completion.ringEquivComplexOfIsComplex hw').symm
-        = fun t : ℂ => (max 1 ‖t‖) ^ (-(2 * b)) := by
-      ext t; simp only [Function.comp_apply, placeWeight, norm_ringEquivComplexOfIsComplex_symm,
-          hmult]
-    rw [this]
-    exact integrable_max_one_norm_rpow_neg volume (by
-        rw [Complex.finrank_real_complex]; push_cast; linarith)
+    have hw' := not_isReal_iff_isComplex.mp hw
+    refine integrable_placeWeight_map (Completion.isometryEquivComplexOfIsComplex hw').symm.isometry
+      (map_zero (Completion.ringEquivComplexOfIsComplex hw').symm) ?_
+    rw [Complex.finrank_real_complex, InfinitePlace.mult, ite_eq_right hw]
+    push_cast
+    linarith
 
 end Place
 

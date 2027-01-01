@@ -28,7 +28,6 @@ theorem constructedFactors
     [LocallySmall.{w} M] [HasCoproducts.{w} M]
     (hI : UniformRelativeSourceSmallness.{w} I)
     (hJ : UniformRelativeSourceSmallness.{w} J)
-    (hIteration : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], HasIterationOfShape κ.ord.ToType M)
     (hIrlp : I.rlp = HomotopicalAlgebra.trivialFibrations M)
     (hJrlp : J.rlp = HomotopicalAlgebra.fibrations M) :
     Nonempty
@@ -38,7 +37,7 @@ theorem constructedFactors
           (HomotopicalAlgebra.fibrations M)) := by
   obtain ⟨κ, hκ, hb, d, _, _⟩ :=
     HomotopicalAlgebra.exists_cofibrantGenerationData_of_uniform_relative_smallness
-      I J hI hJ hIteration hIrlp hJrlp
+      I J hI hJ hIrlp hJrlp
   let : Fact κ.IsRegular := hκ
   let : OrderBot κ.ord.ToType := hb
   exact ⟨(d.cofibrantFactorizationData, d.fibrantFactorizationData)⟩

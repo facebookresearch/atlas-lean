@@ -40,19 +40,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved by
-`steinerTree_mem_NP` in `CSLibExt.Complexity.NPComplete.SteinerTreeMemNP`.
+This module holds no wanted statement; the wanted modules for STEINER TREE on restricted graph
+classes import it for these definitions. The polynomial-time many-one reduction
+`satDec_polyManyOneRed_steinerTree` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.SteinerTreeHardness`, and membership in `Cslib.Complexity.NP`,
+`steinerTree_mem_NP`, in `CSLibExt.Complexity.NPComplete.SteinerTreeMemNP`.
 -/
-
-/-- **SAT reduces to STEINER TREE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), STEINER TREE IN GRAPHS; R. M. Karp, "Reducibility among combinatorial
-problems" (1972). -/
-public theorem_wanted satDec_polyManyOneRed_steinerTree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTree

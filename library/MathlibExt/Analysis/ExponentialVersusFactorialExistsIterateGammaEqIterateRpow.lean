@@ -65,7 +65,7 @@ private theorem iterate_Gamma_tendsto_atTop {z x : ℝ} (hz : 1 < z)
     tendsto_const_nhds.add_atTop (tendsto_natCast_atTop_atTop.atTop_mul_const hδ)
   exact tendsto_atTop_mono hbound ht
 
-private theorem Gamma_polynomial_upper {s : ℝ} (hs : 5 ≤ s) :
+private theorem Gamma_polynomial_upper {s : ℝ} (hs : 4 ≤ s) :
     Real.Gamma s ≤ 24 * s ^ (s - 4) := by
   let n := ⌊s⌋₊
   have hn : 4 ≤ n := Nat.le_floor (by linarith : (4 : ℝ) ≤ s)
@@ -97,7 +97,7 @@ private theorem Gamma_polynomial_upper {s : ℝ} (hs : 5 ≤ s) :
       apply mul_le_mul_of_nonneg_left _ (by norm_num)
       exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
 
-private theorem Gamma_log_upper {s : ℝ} (hs : 5 ≤ s) :
+private theorem Gamma_log_upper {s : ℝ} (hs : 4 ≤ s) :
     Real.log (Real.Gamma s) ≤ Real.log 24 + (s - 4) * Real.log s := by
   have hΓ := Real.Gamma_pos_of_pos (by linarith : 0 < s)
   have h := Real.log_le_log hΓ (Gamma_polynomial_upper hs)
@@ -105,8 +105,10 @@ private theorem Gamma_log_upper {s : ℝ} (hs : 5 ≤ s) :
     Real.log_rpow (by linarith : 0 < s)] at h
   exact h
 
-private theorem shifted_power_bound {s : ℝ} (hs : 1 < s) :
+private theorem shifted_power_bound {s : ℝ} (hs : 1 ≤ s) :
     s ^ (s - 1) ≤ Real.exp 1 * (s - 1) ^ (s - 1) := by
+  rcases hs.eq_or_lt with rfl | hs
+  · norm_num
   have ht : 0 < s - 1 := by linarith
   have hlog : Real.log s - Real.log (s - 1) ≤ 1 / (s - 1) := by
     have h := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < s) ht)
@@ -147,7 +149,7 @@ private theorem Gamma_comparison_bounds {b : ℝ} (hb : 1 < b) :
       (by norm_num) (by change 2 ≤ s; linarith) (by linarith)
     simpa using h
   have hΓlog : Real.log (Real.Gamma s) ≤ s ^ 2 := by
-    have h := Gamma_log_upper (by linarith : 5 ≤ s)
+    have h := Gamma_log_upper (by linarith : 4 ≤ s)
     have hl := Real.log_le_self hspos.le
     have h24 := Real.log_le_self (by norm_num : (0 : ℝ) ≤ 24)
     have hh := mul_le_mul_of_nonneg_left hl (by linarith : 0 ≤ s - 4)
@@ -247,11 +249,11 @@ private theorem log_Gamma_shifted_asymptotic :
   · filter_upwards [eventually_ge_atTop (5 : ℝ)] with s hs
     have hsp : 0 < s - 1 := by linarith
     have hlp : 0 < Real.log (s - 1) := Real.log_pos (by linarith)
-    have hp := shifted_power_bound (by linarith : 1 < s)
+    have hp := shifted_power_bound (by linarith : 1 ≤ s)
     have hlog := Real.log_le_log (Real.rpow_pos_of_pos (by linarith : 0 < s) (s - 1)) hp
     rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp,
       Real.log_rpow (by linarith : 0 < s), Real.log_rpow hsp] at hlog
-    have hb := Gamma_log_upper hs
+    have hb := Gamma_log_upper (by linarith : 4 ≤ s)
     have hls : 0 ≤ Real.log s := Real.log_nonneg (by linarith)
     have hprod : (s - 4) * Real.log s ≤ (s - 1) * Real.log s := by nlinarith
     apply (div_le_iff₀ (mul_pos hsp hlp)).mpr
@@ -316,7 +318,7 @@ private theorem exists_bounded_inverse_orbit (f u : ℝ → ℝ) (a : ℕ → �
 
 private theorem normalize_inverse_orbit {b : ℝ} (hb : Real.exp (1 / Real.exp 1) < b)
     (d : ℕ → ℝ) (L : ℝ) (hd : StrictMono d) (hdt : Tendsto d atTop (𝓝 L))
-    (hlarge : Real.exp (1 / Real.exp 1) < d 0) :
+    (hlarge : 1 ≤ d 0) :
     ∃ p M : ℕ, ∃ c : ℝ, ∃ q : ℕ → ℝ,
       1 < c ∧ c ≤ b ∧ (fun t : ℝ => b ^ t)^[p] c = L ∧
       (∀ n, 1 < q n ∧ q n ≤ b ∧ (fun t : ℝ => b ^ t)^[p] (q n) = d (M + n)) ∧
@@ -327,9 +329,13 @@ private theorem normalize_inverse_orbit {b : ℝ} (hb : Real.exp (1 / Real.exp 1
   have hf : StrictMono f := Real.strictMono_rpow_of_base_gt_one hb1
   have hc : Continuous f := continuous_const_rpow (by linarith : b ≠ 0)
   have hdl (n : ℕ) : d n ≤ L := hd.monotone.ge_of_tendsto hdt n
-  obtain ⟨p, c, hcI, hpc⟩ := exists_tetration_eq_iterate_rpow
-    (hlarge.trans_le (hdl 0)) hb (n := 1) (by decide)
-  have he : f^[p] c = L := by simpa only [Function.iterate_one, Real.rpow_one] using hpc.symm
+  -- when `L ≤ exp (1 / exp 1)`, take `p = 0` and `c = L`
+  have hL1 : 1 < L := hlarge.trans_lt ((hd zero_lt_one).trans_le (hdl 1))
+  obtain ⟨p, c, hcI, he⟩ : ∃ p : ℕ, ∃ c ∈ Set.Ioc (1 : ℝ) b, f^[p] c = L := by
+    by_cases hL : Real.exp (1 / Real.exp 1) < L
+    · obtain ⟨p, c, hcI, hpc⟩ := exists_tetration_eq_iterate_rpow hL hb (n := 1) (by decide)
+      exact ⟨p, c, hcI, by simpa only [Function.iterate_one, Real.rpow_one] using hpc.symm⟩
+    · exact ⟨0, L, ⟨hL1, (not_lt.1 hL).trans hb.le⟩, rfl⟩
   have hfirst : f^[p] 1 < L := by
     rw [← he]
     exact hf.iterate p hcI.1
@@ -416,7 +422,8 @@ public theorem exists_iterate_Gamma_eq_iterate_rpow {z b x : ℝ} (hz : 1 < z)
   have hlarge : Real.exp (1 / Real.exp 1) < d 0 :=
     hb.trans_le (((le_max_left b 5).trans (hbounds 0).2).trans (hd 0).1)
   obtain ⟨p, M, c, q, _, _, hpc, hq, hqm, hqt⟩ :=
-    normalize_inverse_orbit hb d D hdm hdt hlarge
+    normalize_inverse_orbit hb d D hdm hdt
+      ((Real.one_lt_exp_iff.mpr (by positivity)).trans hlarge).le
   have hpos (n : ℕ) : 0 < (a n - 1) * Real.log (a n - 1) := by
     have hn := ha5 n
     exact mul_pos (by linarith) (Real.log_pos (by linarith))

@@ -17,10 +17,12 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # A strict Fourier bound at nonzero frequencies
 
-Let $n\in\mathbb N$ and let $f:\mathbb R^n\to(0,\infty)$ be Lebesgue-integrable. Write $i$
+Let $n\in\mathbb N$ and let $f:\mathbb R^n\to\mathbb R$ be Lebesgue-integrable and positive
+almost everywhere. Write $i$
 for the imaginary unit and $\langle\cdot,\cdot\rangle$ for the Euclidean inner product. For
 $y\in\mathbb R^n$, put $\widehat f(y)=\int_{\mathbb R^n} e^{i\langle y,x\rangle}f(x)\,dx$. If
-$y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$.
+$y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$. An everywhere positive
+$f:\mathbb R^n\to(0,\infty)$ is a special case.
 -/
 
 public section
@@ -55,14 +57,16 @@ private theorem volume_inner_eq {y : E} (hy : y ≠ 0) (t : ℝ) :
   exact measure_mono_null hsub (Measure.addHaar_affineSubspace volume s hne)
 
 /-- **A strict Fourier bound at nonzero frequencies.** Let $n\in\mathbb N$ and let
-$f:\mathbb R^n\to(0,\infty)$ be Lebesgue-integrable. Write $i$
+$f:\mathbb R^n\to\mathbb R$ be Lebesgue-integrable and positive almost everywhere. Write $i$
 for the imaginary unit and $\langle\cdot,\cdot\rangle$ for the Euclidean inner product. For
 $y\in\mathbb R^n$, put $\widehat f(y)=\int_{\mathbb R^n} e^{i\langle y,x\rangle}f(x)\,dx$. If
 $y\ne0$, then $|\widehat f(y)|<\int_{\mathbb R^n} f(x)\,dx$.
 
+The cited exercise, for $f:\mathbb R^n\to(0,\infty)$ positive everywhere, is the special case.
+
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 16.3, p. 170, (16.1), p. 161, hint p. 446 (not read; unverified). -/
-theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x, 0 < f x)
+theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ᵐ x, 0 < f x)
     {y : E} (hy : y ≠ 0) : ‖∫ x : E, exp (inner ℝ y x * I) * f x‖ < ∫ x, f x := by
   set F : ℂ := ∫ x : E, exp (inner ℝ y x * I) * f x with hF
   have hfC : Integrable (fun x ↦ (f x : ℂ)) := hf.ofReal
@@ -72,10 +76,13 @@ theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x
     exact norm_exp_ofReal_mul_I _
   have hint : Integrable fun x : E ↦ exp (inner ℝ y x * I) * f x :=
     hfC.bdd_mul hexp_meas (ae_of_all _ fun x ↦ (hnorm_exp x).le)
+  have hf0 : 0 ≤ᵐ[volume] f := hpos.mono fun x hx ↦ hx.le
   have hfpos : 0 < ∫ x, f x := by
-    rw [integral_pos_iff_support_of_nonneg (fun x ↦ (hpos x).le) hf]
-    have : Function.support f = univ := eq_univ_of_forall fun x ↦ (hpos x).ne'
-    rw [this]; exact isOpen_univ.measure_pos volume univ_nonempty
+    rcases (integral_nonneg_of_ae hf0).lt_or_eq with h | h
+    · exact h
+    · obtain ⟨x, hx, hx0⟩ :=
+        (hpos.and ((integral_eq_zero_iff_of_nonneg_ae hf0 hf).mp h.symm)).exists
+      exact absurd hx0 hx.ne'
   rcases eq_or_ne F 0 with hF0 | hF0
   · rw [hF0, norm_zero]; exact hfpos
   -- rotate `F` onto the positive real axis
@@ -117,25 +124,26 @@ theorem norm_fourier_lt_of_pos {f : E → ℝ} (hf : Integrable f) (hpos : ∀ x
     have : ∫ x, (1 - g x) * f x = (∫ x, f x) - ∫ x, g x * f x := by
       rw [← integral_sub hf hgint]; congr 1; funext x; ring
     rw [this]
-    have := integral_mono hgint hf fun x ↦ by
-      dsimp only; nlinarith [hg_le x, hpos x]
+    have := integral_mono_ae hgint hf (hpos.mono fun x hx ↦ by
+      dsimp only; nlinarith [hg_le x, hx])
     linarith
-  have hnn : 0 ≤ fun x ↦ (1 - g x) * f x := fun x ↦
-    mul_nonneg (by linarith [hg_le x]) (hpos x).le
+  have hnn : 0 ≤ᵐ[volume] fun x ↦ (1 - g x) * f x := hpos.mono fun x hx ↦
+    show (0 : ℝ) ≤ (1 - g x) * f x from mul_nonneg (by linarith [hg_le x]) hx.le
   have hint2 : Integrable fun x ↦ (1 - g x) * f x := by
     have := hf.sub hgint
     refine this.congr (ae_of_all _ fun x ↦ ?_)
     simp only [Pi.sub_apply]; ring
-  have hae := (integral_eq_zero_iff_of_nonneg hnn hint2).mp hdiff
+  have hae := (integral_eq_zero_iff_of_nonneg_ae hnn hint2).mp hdiff
   -- so `c e^{i⟨y,x⟩} = 1` almost everywhere, which confines `x` to a countable union of null
   -- hyperplanes
-  have hS : ∀ᵐ x : E ∂volume, c * exp (inner ℝ y x * I) = 1 := hae.mono fun x hx ↦ by
+  have hS : ∀ᵐ x : E ∂volume, c * exp (inner ℝ y x * I) = 1 := (hae.and hpos).mono
+    fun x ⟨hx, hfx⟩ ↦ by
     simp only [Pi.zero_apply] at hx
     have hg1 : g x = 1 := by
       have := mul_eq_zero.mp hx
       rcases this with h | h
       · linarith
-      · exact absurd h (hpos x).ne'
+      · exact absurd h hfx.ne'
     have hn : ‖c * exp (inner ℝ y x * I)‖ = 1 := by rw [norm_mul, hnc, hnorm_exp, one_mul]
     apply Complex.ext
     · rw [one_re]; exact hg1

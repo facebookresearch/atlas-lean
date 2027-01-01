@@ -41,12 +41,13 @@ space is injective.
 ## Main results
 
 * `Domains.Biology.Dynamics.MonomolecularNetworks.eq_of_pos_nondegenerate_steadyState`:
-  two positive nondegenerate steady states in the same stoichiometric compatibility
-  class of a monomolecular network are equal.
+  for any real rate vector, two steady states in the same stoichiometric compatibility
+  class of a monomolecular network are equal whenever the first is nondegenerate.
+
 
 Source: E. Gross, H. Harrington, N. Meshkat and A. Shiu, "Joining and decomposing reaction
 networks", Journal of Mathematical Biology (2020), Section 5, Definitions 5.1–5.2 and
-Proposition 5.3, `https://doi.org/10.1007/s00285-020-01477-y`.
+Proposition 5.3 (not read; unverified).
 -/
 
 @[expose] public section
@@ -196,33 +197,25 @@ private theorem eq_zero_of_mem_of_map_eq {S ρ : Type*} [Fintype S] [Fintype ρ]
 /-- **Monomolecular networks are not nondegenerately multistationary**
 (Gross–Harrington–Meshkat–Shiu 2020, Proposition 5.3). For a reaction network with finitely
 many species and reactions, suppose every reactant complex is either zero or a single species
-with coefficient one. For any positive rate constants, two positive nondegenerate steady
-states in the same stoichiometric compatibility class are equal. Nondegeneracy means that the
+with coefficient one. For any real rate constants, two steady states `x` and `y` in the same
+stoichiometric compatibility class are equal whenever `x` is nondegenerate.
+Nondegeneracy means that the
 image of the derivative restricted to the stoichiometric subspace is that subspace.
 The finiteness assumptions express the finite reaction networks of the source.
 
 Source: E. Gross, H. Harrington, N. Meshkat and A. Shiu, "Joining and decomposing reaction
 networks", Journal of Mathematical Biology (2020), Section 5, Definitions 5.1–5.2 and
-Proposition 5.3, https://doi.org/10.1007/s00285-020-01477-y. -/
+Proposition 5.3 (not read; unverified). -/
 public theorem eq_of_pos_nondegenerate_steadyState {S ρ : Type*} [Fintype S] [Fintype ρ]
     (N : ReactionNetwork S ρ)
     (hreactant : ∀ r, (∀ s, N.src r s = 0) ∨
       ∃ s, N.src r s = 1 ∧ ∀ t, t ≠ s → N.src r t = 0)
-    {k : ρ → ℝ} (hk : ∀ r, 0 < k r) {x y : S → ℝ}
-    (hx : ∀ s, 0 < x s) (hy : ∀ s, 0 < y s)
+    {k : ρ → ℝ} {x y : S → ℝ}
     (hxy : x - y ∈ N.stoichiometricSubspace)
     (hxe : N.massActionField k x = 0) (hye : N.massActionField k y = 0)
     (hxnd : N.stoichiometricSubspace.map (fderiv ℝ (N.massActionField k) x).toLinearMap =
-      N.stoichiometricSubspace)
-    (hynd : N.stoichiometricSubspace.map (fderiv ℝ (N.massActionField k) y).toLinearMap =
       N.stoichiometricSubspace) :
     x = y := by
-  -- The affine argument below needs only nondegeneracy at `x`; rate and state
-  -- positivity and nondegeneracy at `y` are part of the pinned interface.
-  have _ := hk
-  have _ := hx
-  have _ := hy
-  have _ := hynd
   have hderiv : fderiv ℝ (N.massActionField k) x = fieldLin N k :=
     field_fderiv N hreactant k x
   have h0 : (fieldLin N k).toLinearMap (x - y) = 0 := by

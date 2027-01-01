@@ -14,7 +14,8 @@ Portions of this file are adapted from:
 c496df0d9beea9deaeabcea8492605f9a0a2313b):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Modifications: module paths and outer namespace are adapted for Atlas; source-only documentation
-cross-reference attributes are omitted. All original mathematical proof bodies are retained.
+cross-reference attributes are omitted. Original mathematical statements are retained; some proof
+bodies are shortened.
 -/
 
 public import MathlibExt.RingTheory.DeRhamSource.Basic
@@ -95,13 +96,9 @@ public lemma coe_ιMulti_succ (p : ℕ) (f : Fin (p + 1) → M) :
     (exteriorPower.ιMulti R (p + 1) f : ExteriorAlgebra R M) =
       ExteriorAlgebra.ι R (f 0) *
         (exteriorPower.ιMulti R p (fun i ↦ f i.succ) : ExteriorAlgebra R M) := by
-  rw [exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply]
-  have hf : (fun i : Fin (p + 1) ↦ ExteriorAlgebra.ι R (f i)) =
-      Fin.cons (ExteriorAlgebra.ι R (f 0)) (fun i ↦ ExteriorAlgebra.ι R (f i.succ)) := by
-    funext i
-    cases i using Fin.cases <;> simp
-  rw [hf, List.ofFn_cons, List.prod_cons, ← ExteriorAlgebra.ιMulti_apply,
-    exteriorPower.ιMulti_apply_coe]
+  rw [exteriorPower.ιMulti_apply_coe, exteriorPower.ιMulti_apply_coe,
+    ExteriorAlgebra.ιMulti_succ_apply]
+  rfl
 
 end Wedges
 
@@ -358,79 +355,38 @@ public theorem targetD_span (π : Ω[B⁄A] →ₗ[B] Omega)
   rw [heq, ← Submodule.map_span, KaehlerDifferential.span_range_derivation,
     Submodule.map_top, LinearMap.range_eq_top.mpr hπ]
 
-open Pointwise in
-private theorem targetFormGenerators_span
-    (π : Ω[B⁄A] →ₗ[B] Omega) (hπ : Function.Surjective π) (p : ℕ)
-    [Module A Omega] [IsScalarTower A B Omega] :
-    Submodule.span A
-      (Set.range fun b : Fin (p + 1) → B =>
-        b 0 • exteriorPower.ιMulti B p fun i => SourceDeRham.targetD π (b i.succ)) = ⊤ :=
-  span_range_smul_ιMulti_eq_top (R := A) (SourceDeRham.targetD π) (targetD_span π hπ) p
-
+/-- Let `B` be a commutative algebra over a commutative ring `A`, let `Omega` be a `B`-module, and
+let `π : Ω[B⁄A] → Omega` be a surjective `B`-linear map. Let `dΩ` be a family of `A`-linear maps
+between successive exterior powers of `Omega` satisfying the defining rule
+`dΩ (b₀ · d b₁ ∧ ⋯ ∧ d b_p) = d b₀ ∧ d b₁ ∧ ⋯ ∧ d b_p`, where `d b = π (D b)`. Then
+`dΩ (b • ω) = b • dΩ ω + d b ∧ ω` for every `b : B` and every degree-`p` form `ω`. -/
 private theorem descendedDifferential_leibniz
     (π : Ω[B⁄A] →ₗ[B] Omega) (dΩ : ∀ p, TgtA A B Omega p →ₗ[A] TgtA A B Omega (p + 1))
-    (hπ : Function.Surjective π) (hrule : SourceDeRham.SatisfiesRule π dΩ) (p : ℕ)
-    [Module A Omega] [IsScalarTower A B Omega] (b : B)
+    (hπ : Function.Surjective π) (hrule : SourceDeRham.SatisfiesRule π dΩ) (p : ℕ) (b : B)
     (ω : ⋀[B]^p Omega) :
     descendedDifferential dΩ p (b • ω) =
       b • descendedDifferential dΩ p ω + leftWedge p (SourceDeRham.targetD π b) ω := by
-  let e := RestrictScalars.addEquiv A B (⋀[B]^(p + 1) Omega)
-  let ei := RestrictScalars.addEquiv A B (⋀[B]^p Omega)
-  classical
-  have hmem : ω ∈ Submodule.span A
-      (Set.range fun c : Fin (p + 1) → B =>
-        c 0 • exteriorPower.ιMulti B p fun i => SourceDeRham.targetD π (c i.succ)) := by
-    rw [targetFormGenerators_span π hπ p]
-    exact Submodule.mem_top
-  induction hmem using Submodule.span_induction with
-  | mem v hv =>
-      obtain ⟨c, rfl⟩ := hv
-      let c' : Fin (p + 1) → B := Fin.cons (b * c 0) (fun i => c i.succ)
-      have hmul : b • SourceDeRham.tgtGen π p c = SourceDeRham.tgtGen π p c' := by
-        simp [SourceDeRham.tgtGen, c', mul_smul]
-      have hmul' : ei.symm (b • SourceDeRham.tgtGen π p c) =
-          ei.symm (SourceDeRham.tgtGen π p c') := by
-        apply ei.injective
-        exact hmul
-      change e (dΩ p (ei.symm (b • SourceDeRham.tgtGen π p c))) =
-        b • e (dΩ p (ei.symm (SourceDeRham.tgtGen π p c))) +
-          leftWedge p (SourceDeRham.targetD π b) (SourceDeRham.tgtGen π p c)
-      rw [hmul', show ei.symm (SourceDeRham.tgtGen π p c') =
-        SourceDeRham.tgtGen π p c' from rfl,
-        show ei.symm (SourceDeRham.tgtGen π p c) =
-          SourceDeRham.tgtGen π p c from rfl]
-      rw [hrule p c', hrule p c]
-      change SourceDeRham.tgtGenRes π p c' =
-        b • SourceDeRham.tgtGenRes π p c +
-          leftWedge p (SourceDeRham.targetD π b) (SourceDeRham.tgtGen π p c)
-      apply Subtype.ext
-      simp only [SourceDeRham.tgtGenRes, SourceDeRham.tgtGen]
-      rw [Submodule.coe_add, Submodule.coe_smul, leftWedge_coe]
-      rw [coe_ιMulti_succ, coe_ιMulti_succ]
-      simp only [c', Fin.cons_zero, Fin.cons_succ]
-      simp only [SourceDeRham.targetD]
-      have hd : π (KaehlerDifferential.D A B (b * c 0)) =
-          b • π (KaehlerDifferential.D A B (c 0)) +
-            c 0 • π (KaehlerDifferential.D A B b) := by
-        rw [Derivation.leibniz]
-        simp only [map_add, map_smul]
-      rw [hd]
-      simp only [map_add, map_smul]
-      rw [Submodule.coe_smul]
-      rw [Algebra.mul_smul_comm (c 0)
-        (ExteriorAlgebra.ι B (π (KaehlerDifferential.D A B b))) _]
-      simp only [add_mul, smul_mul_assoc]
+  have hmem := (span_range_ιMulti_eq_top _ (targetD_span π hπ) p).ge (Submodule.mem_top (x := ω))
+  induction hmem using Submodule.closure_induction with
   | zero => simp
-  | add v w hv hw ihv ihw =>
-      simp only [map_add, smul_add, ihv, ihw, add_assoc]
+  | add v w _ _ ihv ihw =>
+      simp only [map_add, smul_add, ihv, ihw]
       abel
-  | smul a v hv ih =>
-      have hswap : b • (a • v) = algebraMap A B a • (b • v) := by
-        rw [IsScalarTower.algebraMap_smul B a (b • v)]
-        exact (smul_comm a b v).symm
-      rw [hswap, descendedDifferential_algebraMap_smul, ih,
-        ← IsScalarTower.algebraMap_smul B a v, descendedDifferential_algebraMap_smul, map_smul,
-        smul_add, smul_comm (algebraMap A B a) b]
+  | smul_mem x v hv =>
+      obtain ⟨c, rfl⟩ := hv
+      have key (y : B) : descendedDifferential dΩ p
+          (y • exteriorPower.ιMulti B p fun i ↦ SourceDeRham.targetD π (c i)) =
+          leftWedge p (SourceDeRham.targetD π y)
+            (exteriorPower.ιMulti B p fun i ↦ SourceDeRham.targetD π (c i)) := by
+        rw [leftWedge_ιMulti]
+        refine (hrule p (Fin.cons y c)).trans (congrArg (exteriorPower.ιMulti B (p + 1)) ?_)
+        funext i
+        cases i using Fin.cases <;> rfl
+      have hd : SourceDeRham.targetD π (b * x) =
+          b • SourceDeRham.targetD π x + x • SourceDeRham.targetD π b := by
+        simp [SourceDeRham.targetD]
+      rw [smul_smul, key, key, hd]
+      simp
 
 /-- The biadditive map `(m, ω) ↦ (∇ m) ∧ ω + m ⊗ dΩ ω` whose lift is the extension of a
 connection to degree `p`. -/
@@ -473,14 +429,6 @@ public theorem connectionFormPair_balance
     (m : M) (ω : ⋀[B]^p Omega) (b : B) :
     connectionFormPair π dΩ nabla p (b • m) ω =
       connectionFormPair π dΩ nabla p m (b • ω) := by
-  let _ : Module A Omega := Module.compHom Omega (algebraMap A B)
-  let _ : IsScalarTower A B Omega := ⟨fun a c x => by
-    rw [Algebra.smul_def, mul_smul]
-    rfl⟩
-  let _ : Module B (RestrictScalars A B (⋀[B]^p Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^p Omega)
-  let _ : Module B (RestrictScalars A B (⋀[B]^(p + 1) Omega)) :=
-    RestrictScalars.moduleOrig A B (⋀[B]^(p + 1) Omega)
   change TensorProduct.map LinearMap.id ((leftWedge p).flip ω) (nabla (b • m)) +
         (b • m) ⊗ₜ[B] descendedDifferential dΩ p ω =
       TensorProduct.map LinearMap.id ((leftWedge p).flip (b • ω)) (nabla m) +

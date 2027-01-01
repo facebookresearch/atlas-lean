@@ -39,7 +39,7 @@ example :
     let M := Matrix.of fun i j : Fin 2 ↦ if j ≤ i then P (i - j) else 0
     M 0 1 = 0 ∧ M 1 0 = 3 ∧ M.det = 1 := by
   intro P M
-  have hK := trinomialNegPowSeries_neg_one 2 3 (m := 2) (by decide)
+  have hK := trinomialNegPowSeries_neg_one 2 3 (m := 2)
   have h0 : P 0 = 1 := by
     simp [P, hK]
   have hA : Polynomial.aeval (3 : ℝ) (Polynomial.C (5 : ℤ)) = 5 := by

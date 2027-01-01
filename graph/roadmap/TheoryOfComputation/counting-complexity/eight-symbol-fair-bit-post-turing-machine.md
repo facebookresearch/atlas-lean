@@ -17,3 +17,4 @@ Adopt the same tape initialization and head-inclusive output when formalizing th
 - [Eight-symbol alphabet, explicit tape and halted rational output](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingFPRAS.lean#L25-L89)
 - [The common tape semantics in the table comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L7-L54)
 - [Margin and output encodings and finite-prefix probabilities](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContingencyTables.lean#L103-L143)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

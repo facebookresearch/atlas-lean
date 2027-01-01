@@ -19,10 +19,12 @@ This is strictly larger than $\bigcup_{p\in B_r(0)}\omega_+(\{p\})$. Allowing th
 - [Limits from fixed initial points in the cubic flow](limits-from-fixed-initial-points-in-the-cubic-flow.md)
 - [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$. For $(a,b)\in B_r(0)$ this controls the vertical coordinate uniformly, since $|b e^{-t}|\le r e^{-t}$.
+- [Horizontal section of a ball under the cubic flow](horizontal-section-of-a-ball-under-the-cubic-flow.md)
+- [The closure of a set is closed](../../../Topology/topological-spaces/closure-is-closed.md)
 
 ## Expansion
 
-Attach a proof of the two inclusions in Teschl’s stated formula (8.4), §8.1, pp. 229–230: bound the late-time images of the entire ball, and construct varying initial points that reach each interior point of the segment. The example states the set equality without giving those estimates or preimages.
+Check the source for the convention on setwise limits in (8.4), §8.1, pp. 229–230. Enclose each sufficiently late tail of the images in a closed rectangle and intersect the resulting bounds. Use the varying preimages on the horizontal axis for the reverse inclusion, then close the open segment to get both endpoints. Compare with the three limits obtained from fixed initial points.
 
 ## Sources
 

@@ -304,21 +304,7 @@ private theorem run_buffer {N : Network} {c c' : MailboxConfig} {e : List Action
   induction h with
   | nil c => simp
   | cons hs _ ih =>
-    cases hs with
-    | send m s' h =>
-      by_cases hq : m.2.1 = q
-      · subst hq
-        simp only [Function.update_self] at ih
-        simp [← ih]
-      · simp only [Function.update_of_ne (Ne.symm hq)] at ih
-        simp [hq, ih]
-    | receive m s' rest h hb =>
-      by_cases hq : m.2.1 = q
-      · subst hq
-        simp only [Function.update_self] at ih
-        simp [hb, ih]
-      · simp only [Function.update_of_ne (Ne.symm hq)] at ih
-        simp [hq, ih]
+    cases hs <;> grind [sentTo_cons_send, sentTo_cons_recv, recvdBy_cons_send, recvdBy_cons_recv]
 
 /-! ### Building runs -/
 
@@ -348,52 +334,29 @@ private theorem reach_of_path {N : Network} {p σ σ' : ℕ} {a : List Action}
   induction h with
   | @refl s =>
     intro c hs hb
-    refine ⟨c, ⟨[], .nil c⟩, ?_, ?_⟩
-    · rw [← hs, Function.update_eq_self]
-    · funext q
-      by_cases hq : q = p
-      · subst hq
-        simpa using hb
-      · simp [Function.update_of_ne hq]
+    refine ⟨c, ⟨[], .nil c⟩, ?_, ?_⟩ <;> simp_all
   | @stepL s act s₁ e s₂ ht _ ih =>
     intro c hs hb
-    have ih' := ih (fun x hx ↦ ha x (List.mem_cons_of_mem _ hx))
-      (fun x hx ↦ hself x (List.mem_cons_of_mem _ hx))
-    obtain ⟨b, m⟩ := act
-    have hact := ha (b, m) List.mem_cons_self
-    cases b
-    · simp only [actor, Bool.cond_false] at hact
-      subst hact
-      simp only [recvdBy_cons_recv, ↓reduceIte] at hb
-      obtain ⟨c', hr, hs', hb'⟩ := ih'
-        ⟨Function.update c.state m.2.1 s₁, Function.update c.buffer m.2.1 (recvdBy m.2.1 e ++ R)⟩
-        (by simp) (by simp)
-      refine ⟨c', Reach.trans ⟨_, .cons (.receive c m s₁ _ (hs ▸ ht) (by simpa using hb))
-        (.nil _)⟩ hr, ?_, ?_⟩
-      · rw [hs']
-        simp
-      · rw [hb']
-        funext q
-        by_cases hq : q = m.2.1 <;> simp [Function.update_apply, hq]
-    · simp only [actor, Bool.cond_true] at hact
-      subst hact
-      have hne : m.2.1 ≠ m.1 := hself (true, m) List.mem_cons_self rfl
-      rw [recvdBy_cons_send] at hb
-      obtain ⟨c', hr, hs', hb'⟩ := ih'
-        ⟨Function.update c.state m.1 s₁, Function.update c.buffer m.2.1 (c.buffer m.2.1 ++ [m])⟩
-        (by simp) (by simp [Function.update_of_ne hne.symm, hb])
-      refine ⟨c', Reach.trans ⟨_, .cons (.send c m s₁ (hs ▸ ht)) (.nil _)⟩ hr, ?_, ?_⟩
-      · rw [hs']
-        simp
-      · rw [hb']
-        funext q
-        by_cases hq : q = m.1
-        · subst hq
-          simp
-        · by_cases hq' : q = m.2.1
-          · subst hq'
-            simp [Function.update_of_ne hq]
-          · simp [Function.update_of_ne hq, Function.update_of_ne hq', Ne.symm hq']
+    obtain ⟨c₁, hc₁, hst, hbuf⟩ : ∃ c₁, MailboxStep N c act c₁ ∧
+        c₁.state = Function.update c.state p s₁ ∧
+        c₁.buffer = Function.update (fun q ↦ c.buffer q ++ sentTo q [act]) p
+          (recvdBy p e ++ R) := by
+      obtain ⟨b, m⟩ := act
+      have hact := ha (b, m) List.mem_cons_self
+      cases b
+      · obtain rfl : m.2.1 = p := hact
+        exact ⟨_, .receive c m s₁ _ (hs ▸ ht) (by simpa using hb), rfl, by simp⟩
+      · obtain rfl : m.1 = p := hact
+        have hne : m.2.1 ≠ m.1 := hself (true, m) List.mem_cons_self rfl
+        exact ⟨_, .send c m s₁ (hs ▸ ht), rfl, by
+          funext q; grind [sentTo_cons_send, sentTo_nil, recvdBy_cons_send]⟩
+    obtain ⟨c', hr, hs', hb'⟩ := ih (fun x hx ↦ ha x (List.mem_cons_of_mem _ hx))
+      (fun x hx ↦ hself x (List.mem_cons_of_mem _ hx)) c₁ (by simp [hst]) (by simp [hbuf])
+    refine ⟨c', Reach.trans ⟨_, .cons hc₁ (.nil _)⟩ hr, by simp [hs', hst], ?_⟩
+    have hsent : ∀ q, sentTo q (act :: e) = sentTo q [act] ++ sentTo q e :=
+      (sentTo_append · [act] e)
+    funext q
+    by_cases hq : q = p <;> simp [hb', hbuf, hsent, hq]
 
 /-! ### The network of a PCP instance -/
 
@@ -422,17 +385,21 @@ private def transI (P : List (Post.Domino Bool)) : List Transition :=
   P.flatMap (fun d ↦ (0, guess, code (acts d)) :: (code [], guess, code (acts d)) ::
     chain (acts d)) ++ [(code [], (true, (0, 1, 2)), 1), (1, (true, (0, 2, 2)), 2)]
 
+/-- For any action families `r, w`, three paths from state `0` have labels `[r a, w a]`:
+the bits `a = 0, 1` loop back to `0` via `3, 4` respectively, and the end marker `a = 2`
+leads via `2` to state `1`. -/
+private def letters (r w : ℕ → Action) : List Transition :=
+  [(0, r 0, 3), (3, w 0, 0), (0, r 1, 4), (4, w 1, 0), (0, r 2, 2), (2, w 2, 1)]
+
 /-- The relay `p`: forwards to the checker `3` the letters it receives from the guesser, then
 the end marker `2`. -/
 private def transW (p : ℕ) : List Transition :=
-  [(0, (false, (0, p, 0)), 3), (3, (true, (p, 3, 0)), 0), (0, (false, (0, p, 1)), 4),
-    (4, (true, (p, 3, 1)), 0), (0, (false, (0, p, 2)), 2), (2, (true, (p, 3, 2)), 1)]
+  letters (fun a ↦ (false, (0, p, a))) fun a ↦ (true, (p, 3, a))
 
 /-- The checker: receives a letter from relay `1`, the same letter from relay `2`, and so on,
 until both end markers. -/
 private def transL : List Transition :=
-  [(0, (false, (1, 3, 0)), 3), (3, (false, (2, 3, 0)), 0), (0, (false, (1, 3, 1)), 4),
-    (4, (false, (2, 3, 1)), 0), (0, (false, (1, 3, 2)), 2), (2, (false, (2, 3, 2)), 1)]
+  letters (fun a ↦ (false, (1, 3, a))) fun a ↦ (false, (2, 3, a))
 
 /-- The network of a PCP instance `P`: the guesser, the two relays, the checker and a
 participant that never receives. -/
@@ -493,39 +460,21 @@ private theorem mem_transI {P : List (Post.Domino Bool)} {s s' : ℕ} {act : Act
   simp only [transI, List.mem_append, List.mem_flatMap, List.mem_cons, Prod.mk.injEq,
     List.mem_nil_iff, or_false] at h
   rcases h with ⟨d, hd, ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | h⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact Or.inl ⟨d, hd, rfl, rfl, Or.inl rfl⟩
-  · exact Or.inl ⟨d, hd, rfl, rfl, Or.inr rfl⟩
-  · obtain ⟨hmem, w, rfl, rfl⟩ := mem_chain h
-    exact Or.inr (Or.inl ⟨w, rfl, rfl, mem_acts hmem⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl⟩))
+    <;> grind [mem_chain, mem_acts]
 
 /-! ### Well-formedness and the synchronous system -/
 
 private theorem wellFormed_net (P : List (Post.Domino Bool)) : WellFormed (net P) := by
   intro p hp s b m s' h
   rw [length_net] at hp ⊢
-  rcases (by omega : p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3 ∨ p = 4) with rfl | rfl | rfl | rfl | rfl
-  · rw [automaton_net_zero] at h
-    rcases mem_transI h with ⟨d, -, h, -⟩ | ⟨w, -, -, h₁, h₂, h₃⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
-    · simp only [guess, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp
-    · simp only at h₁ h₂ h₃
-      subst h₁
-      exact ⟨by omega, by omega, by omega, fun _ ↦ h₂, by simp⟩
-    · simp only [Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp
-    · simp only [Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp
-  all_goals first
-    | (simp at h; done)
-    | simp only [automaton_net_one, automaton_net_two, automaton_net_three, transW, transL,
-        List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at h
-      rcases h with ⟨-, ⟨rfl, rfl⟩, -⟩ | ⟨-, ⟨rfl, rfl⟩, -⟩ | ⟨-, ⟨rfl, rfl⟩, -⟩ |
-        ⟨-, ⟨rfl, rfl⟩, -⟩ | ⟨-, ⟨rfl, rfl⟩, -⟩ | ⟨-, ⟨rfl, rfl⟩, -⟩ <;> simp
+  rcases (by omega : p = 4 ∨ p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3) with rfl | rfl | rfl | rfl | rfl
+  · simp at h
+  · rcases mem_transI h with ⟨d, -, h, -⟩ | ⟨w, -, -, h₁, h₂, h₃⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩ <;>
+      grind [guess]
+  all_goals
+    simp only [automaton_net_one, automaton_net_two, automaton_net_three, transW, transL, letters,
+      List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at h
+    grind
 
 /-- In the synchronous system the guesser never moves: its first move sends to `4`, which has
 no transition. -/
@@ -575,197 +524,85 @@ private theorem path_transI {P : List (Post.Domino Bool)} {σ σ' : ℕ} {a : Li
     (σ = 0 → ∃ s, s ≠ [] ∧ (∀ d ∈ s, d ∈ P) ∧ a = word s ++ endActs) ∧
     (∀ w, σ = code w → ∃ s, (∀ d ∈ s, d ∈ P) ∧ a = w ++ word s ++ endActs) ∧
     (σ = 1 → a = [(true, (0, 2, 2))]) ∧ (σ = 2 → a = []) := by
+  have hc : ∀ w, 3 ≤ code w := fun w ↦ Nat.le_add_left 3 _
   induction h with
-  | @refl s =>
-    subst h2
-    refine ⟨fun h ↦ by omega, fun w hw ↦ ?_, fun h ↦ by omega, fun _ ↦ rfl⟩
-    simp only [code] at hw
-    omega
+  | refl => grind
   | stepL ht _ ih =>
     obtain ⟨-, ihc, ih1, ih2⟩ := ih h2
-    rcases mem_transI ht with ⟨d, hd, rfl, rfl, rfl | rfl⟩ | ⟨w, rfl, rfl, -⟩ |
+    rcases mem_transI ht with ⟨d, hd, rfl, rfl, hstart⟩ | ⟨w, rfl, rfl, -⟩ |
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · obtain ⟨s, hsP, rfl⟩ := ihc (acts d) rfl
-      refine ⟨fun _ ↦ ⟨d :: s, List.cons_ne_nil _ _, ?_, by simp [word_cons]⟩, fun w hw ↦ ?_,
-        fun h ↦ by omega, fun h ↦ by omega⟩
-      · intro d' hd'
-        rcases List.mem_cons.mp hd' with rfl | hd'
-        · exact hd
-        · exact hsP d' hd'
-      · simp only [code] at hw
-        omega
-    · obtain ⟨s, hsP, rfl⟩ := ihc (acts d) rfl
-      refine ⟨fun h ↦ ?_, fun w hw ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
-      · simp only [code] at h
-        omega
-      · obtain rfl := code_injective hw
-        refine ⟨d :: s, ?_, by simp [word_cons]⟩
-        intro d' hd'
-        rcases List.mem_cons.mp hd' with rfl | hd'
-        · exact hd
-        · exact hsP d' hd'
-      · simp only [code] at h
-        omega
-      · simp only [code] at h
-        omega
+      have hs : ∀ d' ∈ d :: s, d' ∈ P := by simpa [hd] using hsP
+      refine ⟨fun _ ↦ ⟨d :: s, by simp, hs, by simp [word_cons]⟩, fun w hw ↦ ?_, by grind⟩
+      have hw' : w = [] := code_injective (by grind)
+      exact ⟨d :: s, hs, by simp [hw', word_cons]⟩
     · obtain ⟨s, hsP, rfl⟩ := ihc w rfl
-      refine ⟨fun h ↦ ?_, fun w' hw ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
-      · simp only [code] at h
-        omega
-      · obtain rfl := code_injective hw
-        exact ⟨s, hsP, by simp⟩
-      · simp only [code] at h
-        omega
-      · simp only [code] at h
-        omega
+      refine ⟨by grind, fun w' hw ↦ ?_, by grind⟩
+      obtain rfl := code_injective hw
+      exact ⟨s, hsP, by simp⟩
     · obtain rfl := ih1 rfl
-      refine ⟨fun h ↦ ?_, fun w hw ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
-      · simp only [code] at h
-        omega
-      · obtain rfl := code_injective hw
-        exact ⟨[], by simp, rfl⟩
-      · simp only [code] at h
-        omega
-      · simp only [code] at h
-        omega
-    · obtain rfl := ih2 rfl
-      exact ⟨fun h ↦ by omega, fun w hw ↦ by simp only [code] at hw; omega, fun _ ↦ rfl,
-        fun h ↦ by omega⟩
+      refine ⟨by grind, fun w hw ↦ ?_, by grind⟩
+      obtain rfl := code_injective hw
+      exact ⟨[], by simp, rfl⟩
+    · grind
 
-private theorem path_transW {p σ σ' : ℕ} {a : List Action} (h : (autLTS (transW p)).MTr σ a σ')
-    (h1 : σ' = 1) :
-    (σ = 0 → ∃ l : List Bool, recvdBy p a = l.map (fun b ↦ (0, p, b.toNat)) ++ [(0, p, 2)] ∧
-      sentTo 3 a = l.map (fun b ↦ (p, 3, b.toNat)) ++ [(p, 3, 2)]) ∧
-    (∀ b : Bool, σ = 3 + b.toNat → ∃ l : List Bool,
-      recvdBy p a = l.map (fun b ↦ (0, p, b.toNat)) ++ [(0, p, 2)] ∧
-      sentTo 3 a = (b :: l).map (fun b ↦ (p, 3, b.toNat)) ++ [(p, 3, 2)]) ∧
-    (σ = 2 → recvdBy p a = [] ∧ sentTo 3 a = [(p, 3, 2)]) ∧
-    (σ = 1 → recvdBy p a = [] ∧ sentTo 3 a = []) := by
-  induction h with
-  | @refl s =>
-    subst h1
-    refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun _ ↦ ⟨rfl, rfl⟩⟩
-    cases b <;> simp at hb
-  | stepL ht _ ih =>
-    obtain ⟨ih0, ihb, ih2, ih1⟩ := ih h1
-    simp only [transW, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at ht
-    rcases ht with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · obtain ⟨l, hl₁, hl₂⟩ := ihb false rfl
-      refine ⟨fun _ ↦ ⟨false :: l, by simp [hl₁], by simpa using hl₂⟩, fun b hb ↦ ?_,
-        fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · obtain ⟨l, hl₁, hl₂⟩ := ih0 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b
-      · exact ⟨l, by simpa using hl₁, by simp [hl₂]⟩
-      · simp at hb
-    · obtain ⟨l, hl₁, hl₂⟩ := ihb true rfl
-      refine ⟨fun _ ↦ ⟨true :: l, by simp [hl₁], by simpa using hl₂⟩, fun b hb ↦ ?_,
-        fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · obtain ⟨l, hl₁, hl₂⟩ := ih0 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b
-      · simp at hb
-      · exact ⟨l, by simpa using hl₁, by simp [hl₂]⟩
-    · obtain ⟨hl₁, hl₂⟩ := ih2 rfl
-      refine ⟨fun _ ↦ ⟨[], by simp [hl₁], by simpa using hl₂⟩, fun b hb ↦ ?_,
-        fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · obtain ⟨hl₁, hl₂⟩ := ih1 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun _ ↦ ⟨by simpa using hl₁, by simp [hl₂]⟩,
-        fun h ↦ by omega⟩
-      cases b <;> simp at hb
+private theorem path_letters {r w : ℕ → Action} :
+    ∀ {a : List Action}, (autLTS (letters r w)).MTr 0 a 1 →
+      ∃ l : List Bool, a = l.flatMap (fun b ↦ [r b.toNat, w b.toNat]) ++ [r 2, w 2]
+  | [], h => by simp at h
+  | [_], h => by simp [autLTS, letters] at h
+  | x :: y :: a, h => by
+    obtain ⟨s, hx, h⟩ := LTS.MTr.cons_iff.mp h
+    obtain ⟨t, hy, h⟩ := LTS.MTr.cons_iff.mp h
+    -- Two steps either complete a bit and return to `0`, or finish at `1`.
+    have step : (∃ b : Bool, x = r b.toNat ∧ y = w b.toNat ∧ t = 0) ∨
+        (x = r 2 ∧ y = w 2 ∧ t = 1) := by
+      simp only [letters, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at hx hy
+      rw [Bool.exists_bool]
+      grind
+    rcases step with ⟨b, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+    · obtain ⟨l, rfl⟩ := path_letters h
+      exact ⟨b :: l, rfl⟩
+    · cases h with
+      | refl => exact ⟨[], rfl⟩
+      | stepL ht _ => simp [letters] at ht
+
+private theorem path_transW {p : ℕ} {a : List Action} (h : (autLTS (transW p)).MTr 0 a 1) :
+    ∃ l : List Bool, recvdBy p a = l.map (fun b ↦ (0, p, b.toNat)) ++ [(0, p, 2)] ∧
+      sentTo 3 a = l.map (fun b ↦ (p, 3, b.toNat)) ++ [(p, 3, 2)] := by
+  obtain ⟨l, rfl⟩ := path_letters h
+  exact ⟨l, by simp [recvdBy, sentTo, List.filterMap_flatMap, List.map_eq_flatMap]⟩
 
 /-- The letters the checker receives from both relays, end markers included. -/
 private def pairs (l : List Bool) : List Message :=
   l.flatMap (fun b ↦ [(1, 3, b.toNat), (2, 3, b.toNat)]) ++ [(1, 3, 2), (2, 3, 2)]
 
-private theorem path_transL {σ σ' : ℕ} {a : List Action} (h : (autLTS transL).MTr σ a σ')
-    (h1 : σ' = 1) :
-    (σ = 0 → ∃ l : List Bool, recvdBy 3 a = pairs l) ∧
-    (∀ b : Bool, σ = 3 + b.toNat → ∃ l : List Bool, recvdBy 3 a = (2, 3, b.toNat) :: pairs l) ∧
-    (σ = 2 → recvdBy 3 a = [(2, 3, 2)]) ∧ (σ = 1 → recvdBy 3 a = []) := by
-  induction h with
-  | @refl s =>
-    subst h1
-    refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun _ ↦ rfl⟩
-    cases b <;> simp at hb
-  | stepL ht _ ih =>
-    obtain ⟨ih0, ihb, ih2, ih1⟩ := ih h1
-    simp only [transL, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at ht
-    rcases ht with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · obtain ⟨l, hl⟩ := ihb false rfl
-      refine ⟨fun _ ↦ ⟨false :: l, by simp [hl, pairs]⟩, fun b hb ↦ ?_, fun h ↦ by omega,
-        fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · obtain ⟨l, hl⟩ := ih0 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b
-      · exact ⟨l, by simp [hl]⟩
-      · simp at hb
-    · obtain ⟨l, hl⟩ := ihb true rfl
-      refine ⟨fun _ ↦ ⟨true :: l, by simp [hl, pairs]⟩, fun b hb ↦ ?_, fun h ↦ by omega,
-        fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · obtain ⟨l, hl⟩ := ih0 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun h ↦ by omega, fun h ↦ by omega⟩
-      cases b
-      · simp at hb
-      · exact ⟨l, by simp [hl]⟩
-    · have hl := ih2 rfl
-      refine ⟨fun _ ↦ ⟨[], by simp [hl, pairs]⟩, fun b hb ↦ ?_, fun h ↦ by omega,
-        fun h ↦ by omega⟩
-      cases b <;> simp at hb
-    · have hl := ih1 rfl
-      refine ⟨fun h ↦ by omega, fun b hb ↦ ?_, fun _ ↦ by simp [hl], fun h ↦ by omega⟩
-      cases b <;> simp at hb
+private theorem path_transL {a : List Action} (h : (autLTS transL).MTr 0 a 1) :
+    ∃ l : List Bool, recvdBy 3 a = pairs l := by
+  obtain ⟨l, rfl⟩ := path_letters h
+  exact ⟨l, by simp [recvdBy, pairs, List.filterMap_flatMap]⟩
 
 private theorem filter_pairs (l : List Bool) (p : ℕ) (hp : p = 1 ∨ p = 2) :
     (pairs l).filter (fun m ↦ m.1 = p) = l.map (fun b ↦ (p, 3, b.toNat)) ++ [(p, 3, 2)] := by
-  induction l with
-  | nil => rcases hp with rfl | rfl <;> simp [pairs]
-  | cons b l ih =>
-    simp only [pairs, List.flatMap_cons, List.append_assoc, List.filter_append] at ih ⊢
-    rw [ih]
-    rcases hp with rfl | rfl <;> simp
+  rcases hp with rfl | rfl <;> simp [pairs, List.filter_flatMap, List.map_eq_flatMap]
 
 private theorem toNat_ne_two (b : Bool) : b.toNat ≠ 2 := by
   cases b <;> decide
 
-private theorem sentTo_map_send (q r : ℕ) (u : List Bool) :
-    sentTo q (u.map fun b ↦ (true, (0, r, b.toNat))) =
-      if r = q then u.map (fun b ↦ (0, r, b.toNat)) else [] := by
-  induction u with
-  | nil => simp
-  | cons b u ih =>
-    by_cases h : r = q
-    · subst h
-      simp [ih]
-    · simp [h, ih]
-
-private theorem sentTo_word_one (s : List (Post.Domino Bool)) :
-    sentTo 1 (word s) = (Post.top s).map fun b ↦ (0, 1, b.toNat) := by
-  induction s with
-  | nil => rfl
-  | cons d s ih => simp [word_cons, guess, acts, sentTo_map_send, ih]
-
-private theorem sentTo_word_two (s : List (Post.Domino Bool)) :
-    sentTo 2 (word s) = (Post.bottom s).map fun b ↦ (0, 2, b.toNat) := by
-  induction s with
-  | nil => rfl
-  | cons d s ih => simp [word_cons, guess, acts, sentTo_map_send, ih]
+private theorem sentTo_word (s : List (Post.Domino Bool)) :
+    sentTo 1 (word s) = (Post.top s).map (fun b ↦ (0, 1, b.toNat)) ∧
+      sentTo 2 (word s) = (Post.bottom s).map (fun b ↦ (0, 2, b.toNat)) := by
+  simp [word, guess, acts, sentTo, Post.top, Post.bottom, List.filterMap_flatMap,
+    List.map_flatMap]
 
 private theorem transW_send {p s s' : ℕ} {m : Message} (h : (s, (true, m), s') ∈ transW p) :
     m.2.1 = 3 := by
-  have key : ∀ t ∈ transW p, t.2.1.1 = true → t.2.1.2.2.1 = 3 := by simp [transW]
+  have key : ∀ t ∈ transW p, t.2.1.1 = true → t.2.1.2.2.1 = 3 := by simp [transW, letters]
   exact key _ h rfl
 
 private theorem transL_recv {s s' : ℕ} {act : Action} (h : (s, act, s') ∈ transL) :
     act.1 = false := by
-  have key : ∀ t ∈ transL, t.2.1.1 = false := by simp [transL]
+  have key : ∀ t ∈ transL, t.2.1.1 = false := by simp [transL, letters]
   exact key _ h
 
 /-- The sender of a send to the relays `1` and `2` is the guesser `0`. -/
@@ -803,47 +640,40 @@ private theorem pcp_of_run {P : List (Post.Domino Bool)} {e : List Action} {c : 
   have hfin : ∀ p < 5, c.state p ∈ (automaton (net P) p).2.2 := fun p hp ↦
     hc p (by simpa using hp)
   have e0 : c.state 0 = 2 := by simpa using hfin 0 (by omega)
-  have e1 : c.state 1 = 1 := by simpa using hfin 1 (by omega)
-  have e2 : c.state 2 = 1 := by simpa using hfin 2 (by omega)
   have e3 : c.state 3 = 1 := by simpa using hfin 3 (by omega)
   have hI := run_proj h 0
-  have hW₁ := run_proj h 1
-  have hW₂ := run_proj h 2
   have hL := run_proj h 3
   rw [e0] at hI
-  rw [e1] at hW₁
-  rw [e2] at hW₂
   rw [e3] at hL
   obtain ⟨s, hs, hsP, hsI⟩ := (path_transI (σ := 0) hI rfl).1 rfl
-  obtain ⟨l₁, hr₁, hs₁⟩ := (path_transW (σ := 0) hW₁ rfl).1 rfl
-  obtain ⟨l₂, hr₂, hs₂⟩ := (path_transW (σ := 0) hW₂ rfl).1 rfl
-  obtain ⟨l, hl⟩ := (path_transL (σ := 0) hL rfl).1 rfl
-  have hb := run_buffer h
-  have hsend : ∀ q, (q = 1 ∨ q = 2) → sentTo q (proj 0 e) = sentTo q e := fun q hq ↦
-    sentTo_proj_of fun act hact h1 h2 ↦ by
+  obtain ⟨l, hl⟩ := path_transL hL
+  -- Compare the word sent to each relay with the one the checker reads from it.
+  have relay_word : ∀ p, (p = 1 ∨ p = 2) → ∀ v : List Bool,
+      sentTo p (word s) = v.map (fun b ↦ (0, p, b.toNat)) → v = l := by
+    intro p hp v hv
+    have hN : automaton (net P) p = (0, transW p, [1]) := by rcases hp with rfl | rfl <;> rfl
+    have hW := run_proj h p
+    have hcp := hfin p (by omega)
+    rw [hN, List.mem_singleton] at hcp
+    rw [hN, hcp, show (mailboxInit (net P)).state p = 0 from init_state_net P p] at hW
+    obtain ⟨l', hr', hs'⟩ := path_transW hW
+    have hsend : sentTo p (proj 0 e) = sentTo p e := sentTo_proj_of fun act hact h1 h2 ↦ by
       obtain ⟨s₁, s₂, hm⟩ := run_label h act hact
       obtain ⟨b, m⟩ := act
-      simp only at h1 h2
       subst h1 h2
-      exact sender_eq_zero hm hq
-  have hb1 := hb 1
-  rw [← hsend 1 (Or.inl rfl), hsI, ← recvdBy_proj, hr₁, sentTo_append, sentTo_word_one] at hb1
-  simp only [mailboxInit, endActs, List.nil_append, sentTo_cons_send, sentTo_nil,
-    ↓reduceIte] at hb1
-  have hb2 := hb 2
-  rw [← hsend 2 (Or.inr rfl), hsI, ← recvdBy_proj, hr₂, sentTo_append, sentTo_word_two] at hb2
-  simp only [mailboxInit, endActs, List.nil_append, sentTo_cons_send, sentTo_nil,
-    ↓reduceIte] at hb2
-  have hb31 := congrArg (List.filter fun m : Message ↦ m.1 = 1) (hb 3)
-  rw [List.filter_append, List.filter_append, ← sentTo_proj, hs₁, ← recvdBy_proj, hl,
-    filter_pairs l 1 (Or.inl rfl)] at hb31
-  simp only [mailboxInit, List.filter_nil, List.nil_append] at hb31
-  have hb32 := congrArg (List.filter fun m : Message ↦ m.1 = 2) (hb 3)
-  rw [List.filter_append, List.filter_append, ← sentTo_proj, hs₂, ← recvdBy_proj, hl,
-    filter_pairs l 2 (Or.inr rfl)] at hb32
-  simp only [mailboxInit, List.filter_nil, List.nil_append] at hb32
-  refine ⟨s, hs, hsP, ?_⟩
-  rw [eq_of_letters hb1, eq_of_letters hb2, eq_of_letters hb31, eq_of_letters hb32]
+      exact sender_eq_zero hm hp
+    have hbp := run_buffer h p
+    rw [← hsend, hsI, ← recvdBy_proj, hr', sentTo_append, hv] at hbp
+    have hb3 := congrArg (List.filter fun m : Message ↦ m.1 = p) (run_buffer h 3)
+    rw [List.filter_append, List.filter_append, ← sentTo_proj, hs', ← recvdBy_proj, hl,
+      filter_pairs l p hp] at hb3
+    have hv' : v = l' := by
+      apply eq_of_letters (p := 0) (q := p) (r := c.buffer p)
+      rcases hp with rfl | rfl <;> exact hbp
+    exact hv'.trans (eq_of_letters (by simpa [mailboxInit] using hb3))
+  obtain ⟨htop, hbottom⟩ := sentTo_word s
+  exact ⟨s, hs, hsP, (relay_word 1 (.inl rfl) _ htop).trans
+    (relay_word 2 (.inr rfl) _ hbottom).symm⟩
 
 /-! ### A PCP solution gives a final mailbox run -/
 
@@ -882,22 +712,37 @@ private theorem path_I {P s : List (Post.Domino Bool)} (hne : s ≠ []) (hs : �
     (LTS.MTr.comp _ (path_chain (acts d) fun t ht ↦ mem_transI_of_mem hd (by simp [ht]))
       (LTS.MTr.comp _ (path_word s fun d' hd' ↦ hs d' (List.mem_cons_of_mem _ hd')) hend))
 
-private theorem pathW_letter (p : ℕ) (b : Bool) :
-    (autLTS (transW p)).MTr 0 [(false, (0, p, b.toNat)), (true, (p, 3, b.toNat))] 0 :=
-  .stepL (s2 := 3 + b.toNat) (by cases b <;> simp [transW])
-    (.stepL (by cases b <;> simp [transW]) .refl)
+private theorem path_letter (r w : ℕ → Action) (b : Bool) :
+    (autLTS (letters r w)).MTr 0 [r b.toNat, w b.toNat] 0 :=
+  .stepL (s2 := 3 + b.toNat) (by cases b <;> simp [letters])
+    (.stepL (by cases b <;> simp [letters]) .refl)
 
-private theorem pathW_end (p : ℕ) :
-    (autLTS (transW p)).MTr 0 [(false, (0, p, 2)), (true, (p, 3, 2))] 1 :=
-  .stepL (s2 := 2) (by simp [transW]) (.stepL (by simp [transW]) .refl)
+private theorem path_end (r w : ℕ → Action) : (autLTS (letters r w)).MTr 0 [r 2, w 2] 1 :=
+  .stepL (s2 := 2) (by simp [letters]) (.stepL (by simp [letters]) .refl)
 
-private theorem pathL_letter (b : Bool) :
-    (autLTS transL).MTr 0 [(false, (1, 3, b.toNat)), (false, (2, 3, b.toNat))] 0 :=
-  .stepL (s2 := 3 + b.toNat) (by cases b <;> simp [transL])
-    (.stepL (by cases b <;> simp [transL]) .refl)
-
-private theorem pathL_end : (autLTS transL).MTr 0 [(false, (1, 3, 2)), (false, (2, 3, 2))] 1 :=
-  .stepL (s2 := 2) (by simp [transL]) (.stepL (by simp [transL]) .refl)
+/-- Suppose every choice of `r, w` admits the path `[r a, w a]` from `0` to `σ` in
+`letters r w`. In the network for any `P`, start both relays and the checker in state `0`,
+with `(0, p, a)` at the head of relay `p`'s mailbox for `p = 1, 2` and the checker's mailbox
+empty. They can reach state `σ` with those heads removed, the tails intact, the checker's
+mailbox empty and the states of `0` and `4` unchanged. -/
+private theorem round (P : List (Post.Domino Bool)) {a σ : ℕ}
+    (ha : ∀ r w, (autLTS (letters r w)).MTr 0 [r a, w a] σ) {R₁ R₂ : List Message}
+    (c : MailboxConfig) (h1 : c.state 1 = 0) (h2 : c.state 2 = 0) (h3 : c.state 3 = 0)
+    (hb1 : c.buffer 1 = (0, 1, a) :: R₁) (hb2 : c.buffer 2 = (0, 2, a) :: R₂)
+    (hb3 : c.buffer 3 = []) :
+    ∃ c', Reach (net P) c c' ∧ c'.state 0 = c.state 0 ∧ c'.state 1 = σ ∧ c'.state 2 = σ ∧
+      c'.state 3 = σ ∧ c'.state 4 = c.state 4 ∧ c'.buffer 1 = R₁ ∧ c'.buffer 2 = R₂ ∧
+      c'.buffer 3 = [] := by
+  have hW : ∀ p, (autLTS (transW p)).MTr 0 [(false, (0, p, a)), (true, (p, 3, a))] σ :=
+    fun p ↦ ha _ _
+  have hL : (autLTS transL).MTr 0 [(false, (1, 3, a)), (false, (2, 3, a))] σ := ha _ _
+  obtain ⟨c₁, hr₁, hs₁, hq₁⟩ := reach_of_path (N := net P) (p := 1) (hW 1)
+    (by simp [actor]) (by simp) R₁ c h1 (by simp [hb1])
+  obtain ⟨c₂, hr₂, hs₂, hq₂⟩ := reach_of_path (N := net P) (p := 2) (hW 2)
+    (by simp [actor]) (by simp) R₂ c₁ (by simp [hs₁, h2]) (by simp [hq₁, hb2])
+  obtain ⟨c₃, hr₃, hs₃, hq₃⟩ := reach_of_path (N := net P) (p := 3) hL
+    (by simp [actor]) (by simp) [] c₂ (by simp [hs₂, hs₁, h3]) (by simp [hq₂, hq₁, hb3])
+  exact ⟨c₃, hr₁.trans (hr₂.trans hr₃), by simp [hs₃, hs₂, hs₁, hq₃, hq₂, hq₁]⟩
 
 /-- Once the guesser is done, the relays forward the letters in lockstep and the checker
 receives them alternately. -/
@@ -908,48 +753,21 @@ private theorem lockstep (P : List (Post.Domino Bool)) :
       ∃ c', Reach (net P) c c' ∧ c'.state 0 = c.state 0 ∧ c'.state 1 = 1 ∧ c'.state 2 = 1 ∧
         c'.state 3 = 1 ∧ c'.state 4 = c.state 4
   | [], c, h1, h2, h3, hb1, hb2, hb3 => by
-    obtain ⟨c₁, hr₁, hs₁, hq₁⟩ := reach_of_path (N := net P) (p := 1) (pathW_end 1)
-      (by simp [actor]) (by simp) [] c h1 (by simpa using hb1)
-    obtain ⟨c₂, hr₂, hs₂, hq₂⟩ := reach_of_path (N := net P) (p := 2) (pathW_end 2)
-      (by simp [actor]) (by simp) [] c₁ (by simp [hs₁, h2]) (by simp [hq₁, hb2])
-    obtain ⟨c₃, hr₃, hs₃, hq₃⟩ := reach_of_path (N := net P) (p := 3) pathL_end
-      (by simp [actor]) (by simp) [] c₂ (by simp [hs₂, hs₁, h3]) (by simp [hq₂, hq₁, hb3])
-    exact ⟨c₃, hr₁.trans (hr₂.trans hr₃), by simp [hs₃, hs₂, hs₁], by simp [hs₃, hs₂, hs₁],
-      by simp [hs₃, hs₂], by simp [hs₃], by simp [hs₃, hs₂, hs₁]⟩
+    obtain ⟨c₁, hr, s₀, s₁, s₂, s₃, s₄, -⟩ := round P path_end c h1 h2 h3 hb1 hb2 hb3
+    exact ⟨c₁, hr, s₀, s₁, s₂, s₃, s₄⟩
   | b :: l, c, h1, h2, h3, hb1, hb2, hb3 => by
-    obtain ⟨c₁, hr₁, hs₁, hq₁⟩ := reach_of_path (N := net P) (p := 1) (pathW_letter 1 b)
-      (by simp [actor]) (by simp) (l.map (fun b ↦ (0, 1, b.toNat)) ++ [(0, 1, 2)]) c h1
-      (by simp [hb1])
-    obtain ⟨c₂, hr₂, hs₂, hq₂⟩ := reach_of_path (N := net P) (p := 2) (pathW_letter 2 b)
-      (by simp [actor]) (by simp) (l.map (fun b ↦ (0, 2, b.toNat)) ++ [(0, 2, 2)]) c₁
-      (by simp [hs₁, h2]) (by simp [hq₁, hb2])
-    obtain ⟨c₃, hr₃, hs₃, hq₃⟩ := reach_of_path (N := net P) (p := 3) (pathL_letter b)
-      (by simp [actor]) (by simp) [] c₂ (by simp [hs₂, hs₁, h3]) (by simp [hq₂, hq₁, hb3])
-    obtain ⟨c₄, hr₄, h₀, h₁, h₂, h₃, h₄⟩ := lockstep P l c₃
-      (by simp [hs₃, hs₂, hs₁]) (by simp [hs₃, hs₂, hs₁]) (by simp [hs₃])
-      (by simp [hq₃, hq₂, hq₁]) (by simp [hq₃, hq₂, hq₁]) (by simp [hq₃])
-    exact ⟨c₄, hr₁.trans (hr₂.trans (hr₃.trans hr₄)), by simp [h₀, hs₃, hs₂, hs₁], h₁, h₂, h₃,
-      by simp [h₄, hs₃, hs₂, hs₁]⟩
+    obtain ⟨c₁, hr, s₀, s₁, s₂, s₃, s₄, q₁, q₂, q₃⟩ :=
+      round P (path_letter · · b) c h1 h2 h3 hb1 hb2 hb3
+    obtain ⟨c₂, hr', h₀, h₁, h₂, h₃, h₄⟩ := lockstep P l c₁ s₁ s₂ s₃ q₁ q₂ q₃
+    exact ⟨c₂, hr.trans hr', h₀.trans s₀, h₁, h₂, h₃, h₄.trans s₄⟩
 
 private theorem recvdBy_eq_nil {q : ℕ} {a : List Action} (h : ∀ x ∈ a, x.1 = true) :
-    recvdBy q a = [] := by
-  induction a with
-  | nil => rfl
-  | cons x a ih =>
-    obtain ⟨b, m⟩ := x
-    obtain rfl : b = true := h _ List.mem_cons_self
-    rw [recvdBy_cons_send]
-    exact ih fun y hy ↦ h y (List.mem_cons_of_mem _ hy)
+    recvdBy q a = [] :=
+  List.filterMap_eq_nil_iff.mpr fun x hx ↦ by simp [h x hx]
 
 private theorem sentTo_eq_nil {q : ℕ} {a : List Action} (h : ∀ x ∈ a, x.2.2.1 ≠ q) :
-    sentTo q a = [] := by
-  induction a with
-  | nil => rfl
-  | cons x a ih =>
-    obtain ⟨b, m⟩ := x
-    have hx := h _ List.mem_cons_self
-    have ih := ih fun y hy ↦ h y (List.mem_cons_of_mem _ hy)
-    cases b <;> simp_all
+    sentTo q a = [] :=
+  List.filterMap_eq_nil_iff.mpr fun x hx ↦ by simp [h x hx]
 
 private theorem mem_word_endActs {s : List (Post.Domino Bool)} {x : Action}
     (hx : x ∈ word s ++ endActs) :
@@ -974,8 +792,8 @@ private theorem run_of_pcp {P : List (Post.Domino Bool)} (h : Post.PCP P) :
     (by rw [recvdBy_eq_nil fun x hx ↦ (mem_word_endActs hx).1]; rfl)
   obtain ⟨c₂, hr₂, h0, h1, h2, h3, h4⟩ := lockstep P (Post.top s) c₁
     (by simp [hs₁, mailboxInit]) (by simp [hs₁, mailboxInit]) (by simp [hs₁, mailboxInit])
-    (by simp [hq₁, mailboxInit, sentTo_word_one, endActs])
-    (by simp [hq₁, mailboxInit, sentTo_word_two, endActs, heq])
+    (by simp [hq₁, mailboxInit, sentTo_word, endActs])
+    (by simp [hq₁, mailboxInit, sentTo_word, endActs, heq])
     (by
       simp only [hq₁, mailboxInit, Function.update_apply, List.nil_append]
       exact sentTo_eq_nil fun x hx ↦ by have := (mem_word_endActs hx).2.2; omega)

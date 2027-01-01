@@ -24,6 +24,8 @@ Efron's bootstrap estimates the sampling distribution of a statistic by recomput
 - [Bickel–Freedman bootstrap central limit theorem for the mean](bootstrap-mean-tendsto-gaussian-real.md)
 - [Consistency of the bootstrap standard deviation](bootstrap-sd-tendsto.md)
 - [Bootstrap of the mean in $\mathbb R^k$](bootstrap-mean-tendsto-multivariate-gaus.md)
+- [Exact bootstrap event probabilities and unbiased Monte Carlo frequencies](bootstrap-event-probability-and-unbiased-frequency.md)
+- [Uniform almost sure convergence of bootstrap event frequencies for fixed data](uniform-convergence-of-bootstrap-event-frequencies.md)
 - [Resamples that reproduce the maximum](card-resample-sup-eq.md)
 - [Bootstrap probability that the maximum is reproduced](bootstrap-prob-max-eq.md)
 - [The bootstrap of the maximum has an atom of mass $1 - e^{-1}$ at $0$](tendsto-bootstrap-prob-max.md)

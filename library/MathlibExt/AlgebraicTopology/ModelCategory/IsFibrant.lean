@@ -19,20 +19,23 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 /-!
 # Fibrancy under object isomorphisms
 
-Let C have a terminal object and a specified class of fibrations that respects isomorphisms.
-An object X is fibrant when its map X → terminal C is a fibration.
+Let C have a terminal object and a specified class of fibrations that is stable under
+precomposition with isomorphisms. An object X is fibrant when its map X → terminal C is a
+fibration.
 
-An isomorphism X ≅ Y induces an isomorphism of their terminal arrows. Therefore X is fibrant
-if and only if Y is fibrant, and fibrancy can be transported in either direction. These
-transfers require a terminal object and `(fibrations C).RespectsIso` for the specified
-fibration class.
+For an isomorphism e : X ≅ Y, the terminal map of Y is e.inv followed by the terminal map of X,
+and symmetrically. Therefore X is fibrant if and only if Y is fibrant, and fibrancy can be
+transported in either direction. These transfers require a terminal object and
+`(fibrations C).RespectsLeft (isomorphisms C)` for the specified fibration class. The case of
+fibrations respecting isomorphisms, `(fibrations C).RespectsIso`, is a special case; the
+declaration names keep the `respectsIso` suffix for compatibility.
 -/
 
 @[expose] public section
 
 namespace HomotopicalAlgebra
 
-open CategoryTheory Limits
+open CategoryTheory Limits MorphismProperty
 
 variable {C : Type*} [Category* C]
 
@@ -42,22 +45,30 @@ variable [CategoryWithFibrations C] [HasTerminal C]
 
 /-- Fibrancy equivalence along an object isomorphism.
 
-In a category with terminal object and fibrations respecting isomorphisms, an isomorphism e :
-X ≅ Y gives IsFibrant X ↔ IsFibrant Y. The terminal arrows are isomorphic as objects of the
-arrow category. -/
-theorem isFibrant_iff_of_iso_of_respectsIso [(fibrations C).RespectsIso] {X Y : C}
-    (e : X ≅ Y) : IsFibrant X ↔ IsFibrant Y := by
+In a category with terminal object and fibrations stable under precomposition with
+isomorphisms, an isomorphism e : X ≅ Y gives IsFibrant X ↔ IsFibrant Y. The terminal map of
+each object is the inverse or forward isomorphism followed by the terminal map of the other.
+Fibrations respecting isomorphisms are a special case. -/
+theorem isFibrant_iff_of_iso_of_respectsIso [(fibrations C).RespectsLeft (isomorphisms C)]
+    {X Y : C} (e : X ≅ Y) : IsFibrant X ↔ IsFibrant Y := by
   simp only [fibration_iff]
-  exact (fibrations C).arrow_mk_iso_iff
-    (Arrow.isoMk' (terminal.from X) (terminal.from Y) e (Iso.refl _)
-      (by simp [terminal.comp_from]))
+  constructor
+  · intro h
+    have hY : terminal.from Y = e.inv ≫ terminal.from X := terminal.hom_ext _ _
+    rw [hY]
+    exact RespectsLeft.precomp e.inv (isomorphisms.infer_property _) _ h
+  · intro h
+    have hX : terminal.from X = e.hom ≫ terminal.from Y := terminal.hom_ext _ _
+    rw [hX]
+    exact RespectsLeft.precomp e.hom (isomorphisms.infer_property _) _ h
 
 /-- Transport of fibrancy along an isomorphism.
 
-If fibrations respect isomorphisms and C has a terminal object, an isomorphism X ≅ Y and
-fibrancy of X imply fibrancy of Y. -/
-theorem IsFibrant.of_iso_of_respectsIso [(fibrations C).RespectsIso] {X Y : C}
-    (h : IsFibrant X) (e : X ≅ Y) : IsFibrant Y :=
+If fibrations are stable under precomposition with isomorphisms and C has a terminal object,
+an isomorphism X ≅ Y and fibrancy of X imply fibrancy of Y. Fibrations respecting isomorphisms
+are a special case. -/
+theorem IsFibrant.of_iso_of_respectsIso [(fibrations C).RespectsLeft (isomorphisms C)]
+    {X Y : C} (h : IsFibrant X) (e : X ≅ Y) : IsFibrant Y :=
   (isFibrant_iff_of_iso_of_respectsIso e).mp h
 
 end

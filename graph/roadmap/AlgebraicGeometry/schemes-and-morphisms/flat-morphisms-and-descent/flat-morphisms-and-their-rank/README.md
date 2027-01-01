@@ -1,5 +1,7 @@
 # Flat morphisms and their rank
 
+- [The rank-one criterion for finite flat morphisms](is-iso-iff-finrank-eq.md)
+- [The rank of a finite flat morphism locally of finite presentation is locally constant](is-locally-constant-finrank.md)
 - [Dimension formula for flat morphisms](ring-krull-dim-stalk-eq-add-of-flat.md)
 - [Ring Krull Dim stalk quotient eq zero iff](ring-krull-dim-stalk-quotient-eq-zero-if.md)
 - [Ring Krull Dim stalk Spec eq one of is Dedekind Domain](ring-krull-dim-stalk-spec-eq-one-of-is-d.md)

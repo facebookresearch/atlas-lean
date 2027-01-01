@@ -1091,6 +1091,55 @@ private theorem mem_E {a x : ι} (hx : x ∈ (E a).1) : x = a ∨ x = f a := by
   rw [E_eq hmem hf a] at hx
   simpa [edgeOf] using Sym2.mem_iff.1 hx
 
+-- If the edges before the end of a chain move forward, then any agent other than the
+-- last either passes its edge forward or lies outside the chain.
+omit [Fintype ι] [DecidableEq ι] in
+private theorem shift_or_off_chain {a x : ι} {q : ℕ} {E' : ι → Edge ι}
+    (hstep : ∀ t < q, E' (f^[t + 1] a) = E (f^[t] a)) (hx : x ≠ f^[q] a) :
+    E' (f x) = E x ∨ (x ≠ a ∧ ∀ t < q, f^[t + 1] a ≠ x) := by
+  by_cases h : ∃ t ≤ q, f^[t] a = x
+  · obtain ⟨t, ht, rfl⟩ := h
+    have hlt := lt_of_le_of_ne ht (fun heq => hx (by rw [heq]))
+    exact .inl (by rw [← Function.iterate_succ_apply' f t a, hstep t hlt])
+  push Not at h
+  exact .inr ⟨(h 0 (Nat.zero_le _)).symm, fun t ht => h (t + 1) ht⟩
+
+-- Each agent `x` originally holds a distinct edge to `f x`. Each edge except `E r` stays
+-- at one of its endpoints, and `a` gets an incident edge `g`, either fresh or `E r`.
+-- Counting `g` in place of `E r`, the new holders are distinct and hence, by finiteness,
+-- exhaust the agents.
+omit [Fintype ι] [DecidableEq ι] in
+include hmem hE hf in
+private theorem shifted_edges [fin : Finite ι] {a r : ι} {g : Edge ι} {E' : ι → Edge ι}
+    (ha : a ∈ g.1) (hg : ∀ x, E x = g → x = r) (hstart : E' a = g)
+    (hmove : ∀ x, x ≠ r → E' (f x) = E x ∨ E' x = E x) :
+    (∀ y, y ∈ (E' y).1) ∧ Function.Injective E' ∧
+      (∀ y, y ≠ a → ∃ x, E x = E' y) ∧ (∀ x, x ≠ r → ∃ y, E' y = E x) := by
+  have hdest : ∀ x, ∃ y, y ∈ (E' y).1 ∧ ((x = r ∧ y = a) ∨ E' y = E x) := by
+    intro x
+    by_cases hx : x = r
+    · exact ⟨a, by rwa [hstart], .inl ⟨hx, rfl⟩⟩
+    rcases hmove x hx with h | h
+    · exact ⟨f x, by rw [h]; exact (hf x).1, .inr h⟩
+    · exact ⟨x, by rw [h]; exact hmem x, .inr h⟩
+  choose d hinc hd using hdest
+  have hcomp : Function.Injective (E' ∘ d) := by
+    intro x y h
+    change E' (d x) = E' (d y) at h
+    rcases hd x with ⟨hx, hx'⟩ | hx' <;> rcases hd y with ⟨hy, hy'⟩ | hy'
+    · exact hx.trans hy.symm
+    · rw [hx', hstart, hy'] at h
+      exact hx.trans (hg _ h.symm).symm
+    · rw [hy', hstart, hx'] at h
+      exact (hg _ h).trans hy.symm
+    · exact hE (hx'.symm.trans (h.trans hy'))
+  have hsurj := Finite.surjective_of_injective hcomp.of_comp
+  refine ⟨hsurj.forall.mpr hinc, hcomp.of_comp_right hsurj, ?_, ?_⟩
+  · intro y hya
+    obtain ⟨x, rfl⟩ := hsurj y
+    exact ⟨x, ((hd x).resolve_left fun h => hya h.2).symm⟩
+  · exact fun x hx => ⟨d x, (hd x).resolve_left fun h => hx h.1⟩
+
 include hw hirr
 
 -- In a single-edge orientation, an agent is unenvied when the other endpoint of its edge does not
@@ -1130,40 +1179,14 @@ private theorem lemma11_case1 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
     subst this
     exact hqi hi
   have hinj := chain_inj henvi hqi
-  have hinjj := chain_inj henvj hpj
-  set r := f^[q] i with hr_def
-  set s := f^[p] j with hs_def
+  set r := f^[q] i
+  set s := f^[p] j
   -- `j` and `s` are off `i`'s chain.
-  have hj_off : ∀ t < q, f^[t + 1] i ≠ j := by
-    intro t ht hjt
-    have hk : ∀ k, f^[k] j = f^[t + 1 + k] i := fun k => by
-      rw [← hjt, ← Function.iterate_add_apply, Nat.add_comm k]
-    have hp_le : p ≤ q - t - 1 := by
-      by_contra hlt
-      have := henvj (q - t - 1) (by omega)
-      rw [hk, show t + 1 + (q - t - 1) = q by omega] at this
-      exact hqi this
-    have hge : q ≤ t + 1 + p := by
-      by_contra hlt
-      have := henvi (t + 1 + p) (by omega)
-      rw [← hk] at this
-      exact hpj this
-    have hsr : s = r := by
-      rw [hs_def, hk, show t + 1 + p = q by omega]
-    have := hs
-    rw [hsr, hr] at this
-    exact hij this.symm
-  have hji : j ≠ i := Ne.symm hij
-  have hs_off : ∀ t < q, f^[t + 1] i ≠ s := by
-    intro t ht hst
-    have ht1 : t + 1 = q := by
-      by_contra hne
-      exact hpj (hst ▸ henvi (t + 1) (by omega))
-    have hsr : s = r := by rw [← hst, ht1]
-    have := hs
-    rw [hsr, hr] at this
-    exact hij this.symm
-  have hsi : s ≠ i := fun h => hpj (h ▸ hi)
+  have hdisj := chains_disjoint henvi hqi henvj hpj (by rw [hr, hs]; exact hij.symm)
+  have hj_off : ∀ t < q, f^[t + 1] i ≠ j := fun t ht => hdisj (t + 1) ht 0 (Nat.zero_le _)
+  have hji : j ≠ i := hij.symm
+  have hs_off : ∀ t < q, f^[t + 1] i ≠ s := fun t ht => hdisj (t + 1) ht p le_rfl
+  have hsi : s ≠ i := (hdisj 0 (Nat.zero_le _) p le_rfl).symm
   have hne_i : ∀ t < q, f^[t + 1] i ≠ i := fun t ht h =>
     absurd (hinj (t + 1) (by omega) 0 (by omega) h) (by omega)
   -- `i`'s best unallocated edge.
@@ -1188,59 +1211,9 @@ private theorem lemma11_case1 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
       exact (hgain t ht).le
     · push Not at hx
       rw [hE'o x hxi hx]
-  have hmem' : ∀ y, y ∈ (E' y).1 := fun y => by
-    by_cases hyi : y = i
-    · subst hyi
-      rw [hE'i]
-      exact hig
-    by_cases hy : ∃ t < q, f^[t + 1] i = y
-    · obtain ⟨t, ht, rfl⟩ := hy
-      rw [hE'c t ht, Function.iterate_succ_apply']
-      exact (hf _).1
-    · push Not at hy
-      rw [hE'o y hyi hy]
-      exact hmem y
-  -- The edges `E'` assigns: `g`, the edges of the chain before `r`, and the others' own edges.
-  have hcases : ∀ y, (y = i ∧ E' y = g) ∨ (∃ t < q, f^[t + 1] i = y ∧ E' y = E (f^[t] i)) ∨
-      (y ≠ i ∧ (∀ t < q, f^[t + 1] i ≠ y) ∧ E' y = E y) := fun y => by
-    by_cases hyi : y = i
-    · exact Or.inl ⟨hyi, hyi ▸ hE'i⟩
-    by_cases hy : ∃ t < q, f^[t + 1] i = y
-    · obtain ⟨t, ht, rfl⟩ := hy
-      exact Or.inr (Or.inl ⟨t, ht, rfl, hE'c t ht⟩)
-    · push Not at hy
-      exact Or.inr (Or.inr ⟨hyi, hy, hE'o y hyi hy⟩)
-  have hinj' : Function.Injective E' := by
-    intro y z hyz
-    rcases hcases y with ⟨rfl, hy⟩ | ⟨t, ht, rfl, hy⟩ | ⟨hyi, hy1, hy⟩ <;>
-      rcases hcases z with ⟨rfl, hz⟩ | ⟨u, hu, rfl, hz⟩ | ⟨hzi, hz1, hz⟩
-    · rfl
-    · rw [hy, hz] at hyz
-      exact absurd hyz.symm (hgfree _)
-    · rw [hy, hz] at hyz
-      exact absurd hyz.symm (hgfree _)
-    · rw [hy, hz] at hyz
-      exact absurd hyz (hgfree _)
-    · rw [hy, hz] at hyz
-      rw [hinj t (by omega) u (by omega) (hE hyz)]
-    · rw [hy, hz] at hyz
-      have h1 := hE hyz
-      exfalso
-      rcases Nat.eq_zero_or_pos t with h0 | hpos
-      · subst h0
-        exact hzi h1.symm
-      · exact hz1 (t - 1) (by omega) (by rw [show t - 1 + 1 = t by omega]; exact h1)
-    · rw [hy, hz] at hyz
-      exact absurd hyz (hgfree _)
-    · rw [hy, hz] at hyz
-      have h1 := hE hyz
-      exfalso
-      rcases Nat.eq_zero_or_pos u with h0 | hpos
-      · subst h0
-        exact hyi h1
-      · exact hy1 (u - 1) (by omega) (by rw [show u - 1 + 1 = u by omega]; exact h1.symm)
-    · rw [hy, hz] at hyz
-      exact hE hyz
+  obtain ⟨hmem', hinj', -, hrange'⟩ := shifted_edges hmem hE hf (r := r) hig
+    (fun x hx => (hgfree x hx).elim) hE'i fun x hx =>
+      (shift_or_off_chain hE'c hx).imp_right fun h => hE'o x h.1 h.2
   have hor' := orient_ownOf hinj' hmem'
   have hefx' := efx_ownOf hw hinj'
   -- Property (2).
@@ -1254,16 +1227,8 @@ private theorem lemma11_case1 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
       -- The only edge of `E` that `E'` does not assign is `E r`.
       have hyr : y = r := by
         by_contra hyr
-        by_cases hy : ∃ t < q, f^[t] i = y
-        · obtain ⟨t, ht, rfl⟩ := hy
-          exact hefree _ (hE'c t ht)
-        · push Not at hy
-          have hyi : y ≠ i := fun h => hy 0 (by omega) h.symm
-          have hy1 : ∀ t < q, f^[t + 1] i ≠ y := fun t ht h => by
-            rcases Nat.lt_or_ge (t + 1) q with h' | h'
-            · exact hy (t + 1) h' h
-            · exact hyr (by rw [← h, show t + 1 = q by omega])
-          exact hefree y (hE'o y hyi hy1)
+        obtain ⟨z, hz⟩ := hrange' y hyr
+        exact hefree z hz
       subst hyr
       rcases mem_E hmem hf hxe with rfl | rfl
       · -- `r` gave up `E r` for a better edge.
@@ -1364,78 +1329,21 @@ private theorem lemma11_cycle (h2 : P2 w (ownOf E)) {a : ι} (ha : Env w (ownOf 
     fun t ht => by
       have := env_ownOf hw hirr hE hmem hf (henv t ht)
       rwa [← Function.iterate_succ_apply' f t a] at this
-  have hmem' : ∀ y, y ∈ (E' y).1 := fun y => by
-    by_cases hya : y = a
-    · subst hya
-      rw [hE'a]
-      have := (hf r).1
-      rwa [hr] at this
-    by_cases hy : ∃ t < q, f^[t + 1] a = y
-    · obtain ⟨t, ht, rfl⟩ := hy
-      rw [hE'c t ht, Function.iterate_succ_apply']
-      exact (hf _).1
-    · push Not at hy
-      rw [hE'o y hya hy]
-      exact hmem y
-  have hcases : ∀ y, (y = a ∧ E' y = E r) ∨ (∃ t < q, f^[t + 1] a = y ∧ E' y = E (f^[t] a)) ∨
-      (y ≠ a ∧ (∀ t < q, f^[t + 1] a ≠ y) ∧ E' y = E y) := fun y => by
-    by_cases hya : y = a
-    · exact Or.inl ⟨hya, hya ▸ hE'a⟩
-    by_cases hy : ∃ t < q, f^[t + 1] a = y
-    · obtain ⟨t, ht, rfl⟩ := hy
-      exact Or.inr (Or.inl ⟨t, ht, rfl, hE'c t ht⟩)
-    · push Not at hy
-      exact Or.inr (Or.inr ⟨hya, hy, hE'o y hya hy⟩)
-  have hr_off : ∀ y, y ≠ a → (∀ t < q, f^[t + 1] a ≠ y) → y ≠ r := fun y _ hy h =>
-    hy (q - 1) (by omega) (by rw [show q - 1 + 1 = q by omega]; exact h.symm)
-  have hinj' : Function.Injective E' := by
-    intro y z hyz
-    rcases hcases y with ⟨rfl, hy⟩ | ⟨t, ht, rfl, hy⟩ | ⟨hya, hy1, hy⟩ <;>
-      rcases hcases z with ⟨rfl, hz⟩ | ⟨u, hu, rfl, hz⟩ | ⟨hza, hz1, hz⟩
-    · rfl
-    · rw [hy, hz] at hyz
-      exact absurd (hinj q le_rfl u (by omega) (hE hyz)) (by omega)
-    · rw [hy, hz] at hyz
-      exact absurd (hE hyz).symm (hr_off z hza hz1)
-    · rw [hy, hz] at hyz
-      exact absurd (hinj q le_rfl t (by omega) (hE hyz).symm) (by omega)
-    · rw [hy, hz] at hyz
-      rw [hinj t (by omega) u (by omega) (hE hyz)]
-    · rw [hy, hz] at hyz
-      have h1 := hE hyz
-      exfalso
-      rcases Nat.eq_zero_or_pos t with h0 | hpos
-      · subst h0
-        exact hza h1.symm
-      · exact hz1 (t - 1) (by omega) (by rw [show t - 1 + 1 = t by omega]; exact h1)
-    · rw [hy, hz] at hyz
-      exact absurd (hE hyz) (hr_off y hya hy1)
-    · rw [hy, hz] at hyz
-      have h1 := hE hyz
-      exfalso
-      rcases Nat.eq_zero_or_pos u with h0 | hpos
-      · subst h0
-        exact hya h1
-      · exact hy1 (u - 1) (by omega) (by rw [show u - 1 + 1 = u by omega]; exact h1.symm)
-    · rw [hy, hz] at hyz
-      exact hE hyz
-  -- Every value of `E'` is a value of `E`.
+  have hag : a ∈ (E r).1 := by
+    have := (hf r).1
+    rwa [hr] at this
+  obtain ⟨hmem', hinj', hprev, hnext⟩ := shifted_edges hmem hE hf (r := r) hag
+    (fun _ hx => hE hx) hE'a fun x hx =>
+      (shift_or_off_chain hE'c hx).imp_right fun h => hE'o x h.1 h.2
+  -- The cycle reassigns the last edge to `a`, so the range is unchanged.
   have hrange : ∀ y, ∃ x, E x = E' y := fun y => by
-    rcases hcases y with ⟨-, hy⟩ | ⟨t, -, -, hy⟩ | ⟨-, -, hy⟩
-    · exact ⟨r, hy.symm⟩
-    · exact ⟨_, hy.symm⟩
-    · exact ⟨y, hy.symm⟩
+    by_cases hya : y = a
+    · exact ⟨r, hya ▸ hE'a.symm⟩
+    exact hprev y hya
   have hrange' : ∀ x, ∃ y, E' y = E x := fun x => by
     by_cases hxr : x = r
     · exact ⟨a, hxr ▸ hE'a⟩
-    by_cases hx : ∃ t < q, f^[t] a = x
-    · obtain ⟨t, ht, rfl⟩ := hx
-      exact ⟨_, hE'c t ht⟩
-    · push Not at hx
-      refine ⟨x, hE'o x (fun h => hx 0 (by omega) h.symm) fun t ht h => ?_⟩
-      rcases Nat.lt_or_ge (t + 1) q with h' | h'
-      · exact hx (t + 1) h' h
-      · exact hxr (by rw [← h, show t + 1 = q by omega])
+    exact hnext x hxr
   have hnotU : ∀ y, E' y ∉ U own a := fun y h => by
     obtain ⟨x, hx⟩ := hrange y
     have := (mem_U.1 h).1
@@ -1694,131 +1602,16 @@ private theorem lemma11_case2 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
     fun u hu => by
       have := env_ownOf hw hirr hE hmem hf (henvj u hu)
       rwa [← Function.iterate_succ_apply' f u j] at this
-  -- The five kinds of agents.
-  have hcases : ∀ y, (y = i ∧ E' y = g) ∨ (y = j ∧ E' y = E r) ∨
-      (∃ t < q, f^[t + 1] i = y ∧ E' y = E (f^[t] i)) ∨
-      (∃ u < p, f^[u + 1] j = y ∧ E' y = E (f^[u] j)) ∨
-      (y ≠ i ∧ y ≠ j ∧ (∀ t < q, f^[t + 1] i ≠ y) ∧ (∀ u < p, f^[u + 1] j ≠ y) ∧
-        E' y = E y) := fun y => by
-    by_cases hyi : y = i
-    · exact Or.inl ⟨hyi, hyi ▸ hE'i⟩
-    by_cases hyj : y = j
-    · exact Or.inr (Or.inl ⟨hyj, hyj ▸ hE'j⟩)
-    by_cases h1 : ∃ t < q, f^[t + 1] i = y
-    · obtain ⟨t, ht, rfl⟩ := h1
-      exact Or.inr (Or.inr (Or.inl ⟨t, ht, rfl, hE'ci t ht⟩))
-    by_cases h2 : ∃ u < p, f^[u + 1] j = y
-    · obtain ⟨u, hu, rfl⟩ := h2
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨u, hu, rfl, hE'cj u hu⟩)))
-    push Not at h1 h2
-    exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hyi, hyj, h1, h2, hE'o y hyi hyj h1 h2⟩)))
-  -- Which agents `E` values come from.
-  have hr_ci : ∀ y, (∀ t < q, f^[t + 1] i ≠ y) → y ≠ r := fun y hy h =>
-    hy (q - 1) (by omega) (by rw [show q - 1 + 1 = q by omega]; exact h.symm)
-  have hs_cj : ∀ y, (∀ u < p, f^[u + 1] j ≠ y) → y ≠ s := fun y hy h =>
-    hy (p - 1) (by omega) (by rw [show p - 1 + 1 = p by omega]; exact h.symm)
-  have hpre_i : ∀ t < q, ∀ y, f^[t] i = y → y = i ∨ ∃ t' < q, f^[t' + 1] i = y := by
-    intro t ht y hy
-    rcases Nat.eq_zero_or_pos t with h0 | hpos
-    · subst h0
-      exact Or.inl hy.symm
-    · exact Or.inr ⟨t - 1, by omega, by rw [show t - 1 + 1 = t by omega]; exact hy⟩
-  have hpre_j : ∀ u < p, ∀ y, f^[u] j = y → y = j ∨ ∃ u' < p, f^[u' + 1] j = y := by
-    intro u hu y hy
-    rcases Nat.eq_zero_or_pos u with h0 | hpos
-    · subst h0
-      exact Or.inl hy.symm
-    · exact Or.inr ⟨u - 1, by omega, by rw [show u - 1 + 1 = u by omega]; exact hy⟩
-  have hrs : r ≠ s := fun h => by
-    have := hr
-    rw [h, hs] at this
-    exact hij this
-  have hinj' : Function.Injective E' := by
-    intro y z hyz
-    rcases hcases y with ⟨rfl, hy⟩ | ⟨rfl, hy⟩ | ⟨t, ht, rfl, hy⟩ | ⟨u, hu, rfl, hy⟩ |
-        ⟨hyi, hyj, hy1, hy2, hy⟩ <;>
-      rcases hcases z with ⟨rfl, hz⟩ | ⟨rfl, hz⟩ | ⟨t', ht', rfl, hz⟩ | ⟨u', hu', rfl, hz⟩ |
-        ⟨hzi, hzj, hz1, hz2, hz⟩ <;>
-      simp only [hy, hz] at hyz
-    -- `y = i`
-    · rfl
-    · exact absurd (hg_range r hyz.symm) hrs
-    · exact absurd (hg_range _ hyz.symm) (hdisj t' (by omega) p le_rfl)
-    · exact absurd (hinjj u' (by omega) p le_rfl (hg_range _ hyz.symm)) (by omega)
-    · exact absurd (hg_range z hyz.symm) (hs_cj z hz2)
-    -- `y = j`
-    · exact absurd (hg_range r hyz) hrs
-    · rfl
-    · exact absurd (hinj q le_rfl t' (by omega) (hE hyz)) (by omega)
-    · exact absurd (hE hyz) (hdisj q le_rfl u' (by omega))
-    · exact absurd (hE hyz).symm (hr_ci z hz1)
-    -- `y` on `i`'s chain
-    · exact absurd (hg_range _ hyz) (hdisj t (by omega) p le_rfl)
-    · exact absurd (hinj q le_rfl t (by omega) (hE hyz).symm) (by omega)
-    · rw [hinj t (by omega) t' (by omega) (hE hyz)]
-    · exact absurd (hE hyz) (hdisj t (by omega) u' (by omega))
-    · exfalso
-      rcases hpre_i t ht z (hE hyz) with h | ⟨t'', ht'', h⟩
-      · exact hzi h
-      · exact hz1 t'' ht'' h
-    -- `y` on `j`'s chain
-    · exact absurd (hinjj u (by omega) p le_rfl (hg_range _ hyz)) (by omega)
-    · exact absurd (hE hyz).symm (hdisj q le_rfl u (by omega))
-    · exact absurd (hE hyz).symm (hdisj t' (by omega) u (by omega))
-    · rw [hinjj u (by omega) u' (by omega) (hE hyz)]
-    · exfalso
-      rcases hpre_j u hu z (hE hyz) with h | ⟨u'', hu'', h⟩
-      · exact hzj h
-      · exact hz2 u'' hu'' h
-    -- the others
-    · exact absurd (hg_range y hyz) (hs_cj y hy2)
-    · exact absurd (hE hyz) (hr_ci y hy1)
-    · exfalso
-      rcases hpre_i t' ht' y (hE hyz).symm with h | ⟨t'', ht'', h⟩
-      · exact hyi h
-      · exact hy1 t'' ht'' h
-    · exfalso
-      rcases hpre_j u' hu' y (hE hyz).symm with h | ⟨u'', hu'', h⟩
-      · exact hyj h
-      · exact hy2 u'' hu'' h
-    · exact hE hyz
-  have hmem' : ∀ y, y ∈ (E' y).1 := fun y => by
-    rcases hcases y with ⟨rfl, hy⟩ | ⟨rfl, hy⟩ | ⟨t, ht, rfl, hy⟩ | ⟨u, hu, rfl, hy⟩ |
-        ⟨-, -, -, -, hy⟩ <;> rw [hy]
-    · exact hig
-    · rw [hEr]
-      simp [edgeOf]
-    · rw [Function.iterate_succ_apply']
-      exact (hf _).1
-    · rw [Function.iterate_succ_apply']
-      exact (hf _).1
-    · exact hmem y
-  -- Every value of `E` except possibly `E s` is a value of `E'`.
-  have hrange' : ∀ x, x ≠ s → ∃ y, E' y = E x := fun x hxs => by
+  -- The first chain passes its last edge to `j`; only the second chain can lose an edge.
+  have hmove : ∀ x, x ≠ s → E' (f x) = E x ∨ E' x = E x := by
+    intro x hxs
     by_cases hxr : x = r
-    · exact ⟨j, hxr ▸ hE'j⟩
-    by_cases hx1 : ∃ t < q, f^[t] i = x
-    · obtain ⟨t, ht, rfl⟩ := hx1
-      exact ⟨_, hE'ci t ht⟩
-    by_cases hx2 : ∃ u < p, f^[u] j = x
-    · obtain ⟨u, hu, rfl⟩ := hx2
-      exact ⟨_, hE'cj u hu⟩
-    push Not at hx1 hx2
-    refine ⟨x, hE'o x (fun h => hx1 0 (by omega) h.symm) (fun h => hx2 0 (by omega) h.symm)
-      (fun t ht h => ?_) (fun u hu h => ?_)⟩
-    · rcases Nat.lt_or_ge (t + 1) q with h' | h'
-      · exact hx1 (t + 1) h' h
-      · exact hxr (by rw [← h, show t + 1 = q by omega])
-    · rcases Nat.lt_or_ge (u + 1) p with h' | h'
-      · exact hx2 (u + 1) h' h
-      · exact hxs (by rw [← h, show u + 1 = p by omega])
-  have hrange : ∀ y, y ≠ i → ∃ x, E x = E' y := fun y hyi => by
-    rcases hcases y with ⟨h, -⟩ | ⟨-, hy⟩ | ⟨t, -, -, hy⟩ | ⟨u, -, -, hy⟩ | ⟨-, -, -, -, hy⟩
-    · exact absurd h hyi
-    · exact ⟨r, hy.symm⟩
-    · exact ⟨_, hy.symm⟩
-    · exact ⟨_, hy.symm⟩
-    · exact ⟨y, hy.symm⟩
+    · left
+      rw [hxr, hr, hE'j]
+    rcases shift_or_off_chain hE'ci hxr with h | ⟨hxi, hi⟩
+    · exact .inl h
+    exact (shift_or_off_chain hE'cj hxs).imp_right fun h => hE'o x hxi h.1 hi h.2
+  obtain ⟨hmem', hinj', hrange, hrange'⟩ := shifted_edges hmem hE hf hig hg_range hE'i hmove
   set W := insert (E r) (U own j) with hW
   have hnotW : ∀ y, y ≠ j → E' y ∉ W := fun y hyj h => by
     rcases mem_insert.1 h with h | h
@@ -1885,14 +1678,16 @@ private theorem lemma11_case2 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
     · subst hyj
       exact hgain_jj.le
     rw [hBy y hyj, hBown y]
-    rcases hcases y with ⟨h, -⟩ | ⟨h, -⟩ | ⟨t, ht, rfl, hy⟩ | ⟨u, hu, rfl, hy⟩ | ⟨-, -, -, -, hy⟩
-    · exact absurd h hyi
-    · exact absurd h hyj
-    · rw [hy]
+    by_cases hci : ∃ t < q, f^[t + 1] i = y
+    · obtain ⟨t, ht, rfl⟩ := hci
+      rw [hE'ci t ht]
       exact (hgain_i t ht).le
-    · rw [hy]
+    by_cases hcj : ∃ u < p, f^[u + 1] j = y
+    · obtain ⟨u, hu, rfl⟩ := hcj
+      rw [hE'cj u hu]
       exact (hgain_j u hu).le
-    · rw [hy]
+    push Not at hci hcj
+    rw [hE'o y hyi hyj hci hcj]
   -- `j` is not envied.
   have hnj : ¬ Env w own' j := by
     rintro ⟨z, hz⟩

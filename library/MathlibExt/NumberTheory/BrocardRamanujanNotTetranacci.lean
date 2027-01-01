@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import MathlibExt.NumberTheory.TetranacciSequence
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
 
@@ -142,6 +143,11 @@ private theorem shift_sq (d : ℤ) (B : Mat) :
         rw [hc, key, hX]
     _ = 1 + (4 * d) • (B + d • (B * B)) := by rw [smul_add, smul_smul, add_assoc]
 
+/-- For $k \ge 2$, every integer multiple of $2^k$ is divisible by $4$. -/
+private theorem four_dvd_two_pow_mul {k : ℕ} (hk : 2 ≤ k) (z : ℤ) :
+    (4 : ℤ) ∣ 2 ^ k * z :=
+  dvd_mul_of_dvd_left (pow_dvd_pow (2 : ℤ) hk) z
+
 /-- The $2^k$-fold $5$-step shift, for $k \ge 2$, is $1$ plus a multiple of
 $2^{k+1}$ whose entries agree with `slopeMatrixTwo` modulo $4$. -/
 private theorem companion_pow_two_pow (k : ℕ) (hk : 2 ≤ k) :
@@ -165,21 +171,11 @@ private theorem companion_pow_two_pow (k : ℕ) (hk : 2 ≤ k) :
           congr 1; omega
         rw [hsc]
       · intro i j
-        have hdvd : (4 : ℤ) ∣ ((B + (2 : ℤ) ^ k • (B * B)) i j - B i j) := by
-          have h : (B + (2 : ℤ) ^ k • (B * B)) i j - B i j =
-              (2 : ℤ) ^ k * (B * B) i j := by
-            rw [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_sub_cancel_left]
-          rw [h]
-          have h4 : (4 : ℤ) ∣ (2 : ℤ) ^ k := by
-            rw [show (4 : ℤ) = (2 : ℤ) ^ 2 by norm_num]
-            exact pow_dvd_pow _ hk
-          exact dvd_mul_of_dvd_left h4 _
-        have hdvd' : (4 : ℤ) ∣ B i j - (B + (2 : ℤ) ^ k • (B * B)) i j := by
-          rw [← neg_sub]
-          exact dvd_neg.mpr hdvd
-        have hmod : (B + (2 : ℤ) ^ k • (B * B)) i j ≡ B i j [ZMOD 4] :=
-          Int.modEq_iff_dvd.mpr hdvd'
-        exact hmod.trans (hB4 i j)
+        refine Eq.trans ?_ (hB4 i j)
+        apply Int.ModEq.symm
+        rw [Int.modEq_iff_dvd, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+          add_sub_cancel_left]
+        exact four_dvd_two_pow_mul hk _
 
 /-- The first component of the slope matrix applied to a state. -/
 private def beta (B : Mat) (n : ℤ) : ℤ := (B *ᵥ state n) 0
@@ -215,12 +211,13 @@ private theorem beta_step (k : ℕ) (hk : 1 ≤ k) (B : Mat)
     rw [h, Matrix.mulVec_add, Matrix.mulVec_smul]
     simp [Pi.add_apply]
   rw [hbeta]
-  have hc : (4 : ℤ) ∣ (2 : ℤ) ^ (k + 1) := by
-    rw [show (4 : ℤ) = (2 : ℤ) ^ 2 by norm_num]
-    exact pow_dvd_pow _ (by omega)
-  obtain ⟨c0, hc0⟩ := hc
-  refine ⟨c0 * (B *ᵥ (B *ᵥ state n)) 0, ?_⟩
-  rw [hc0]; ring
+  obtain ⟨w, hw⟩ := four_dvd_two_pow_mul (Nat.succ_le_succ hk) ((B *ᵥ (B *ᵥ state n)) 0)
+  exact ⟨w, congrArg (beta B n + ·) hw⟩
+
+/-- The index after $s + 1$ shifts of size $d$ is one shift past the index after $s$ shifts. -/
+private theorem shift_index_succ (a d : ℤ) (s : ℕ) :
+    a + d * ((s + 1 : ℕ) : ℤ) = (a + d * s) + d := by
+  rw [Nat.cast_succ, mul_add, mul_one, add_assoc]
 
 private theorem beta_cong (k : ℕ) (hk : 1 ≤ k) (B : Mat)
     (hB : (companion ^ 5) ^ (2 ^ k) = 1 + (2 : ℤ) ^ (k + 1) • B) (a : ℤ) (s : ℕ) :
@@ -231,10 +228,7 @@ private theorem beta_cong (k : ℕ) (hk : 1 ≤ k) (B : Mat)
       obtain ⟨w, hw⟩ := ih
       obtain ⟨w', hw'⟩ := beta_step k hk B hB (a + (5 * (2 : ℤ) ^ k) * s)
       refine ⟨w + w', ?_⟩
-      have harg : a + (5 * (2 : ℤ) ^ k) * ((s + 1 : ℕ) : ℤ) =
-          (a + (5 * (2 : ℤ) ^ k) * s) + 5 * (2 : ℤ) ^ k := by
-        push_cast; ring
-      rw [harg, hw', hw]
+      rw [shift_index_succ, hw', hw]
       ring
 
 private theorem lifted_multiple (k : ℕ) (hk : 1 ≤ k) (B : Mat)
@@ -247,32 +241,16 @@ private theorem lifted_multiple (k : ℕ) (hk : 1 ≤ k) (B : Mat)
       obtain ⟨z, hz⟩ := ih
       obtain ⟨w, hw⟩ := beta_cong k hk B hB a s
       refine ⟨z + w, ?_⟩
-      have harg : a + (5 * (2 : ℤ) ^ k) * ((s + 1 : ℕ) : ℤ) =
-          (a + (5 * (2 : ℤ) ^ k) * s) + 5 * (2 : ℤ) ^ k := by
-        push_cast; ring
       have hstep := lifted_step k hk B hB (a + (5 * (2 : ℤ) ^ k) * s)
-      rw [harg, hstep, hw, sub_eq_iff_eq_add.mp hz]
+      rw [shift_index_succ, hstep, hw, sub_eq_iff_eq_add.mp hz]
       push_cast; ring
 
 /-- Two slope matrices agreeing modulo $4$ give the same `beta` modulo $4$. -/
 private theorem beta_mod_four_of_congr (B B' : Mat) (n : ℤ)
     (h : ∀ i j, (B i j) % 4 = (B' i j) % 4) :
     (beta B n) % 4 = (beta B' n) % 4 := by
-  change ((B *ᵥ state n) 0) % 4 = ((B' *ᵥ state n) 0) % 4
-  have hdvd : (4 : ℤ) ∣ (B *ᵥ state n) 0 - (B' *ᵥ state n) 0 := by
-    have e1 : (B *ᵥ state n) 0 = ∑ j, B 0 j * state n j := rfl
-    have e2 : (B' *ᵥ state n) 0 = ∑ j, B' 0 j * state n j := rfl
-    rw [e1, e2, ← Finset.sum_sub_distrib]
-    apply Finset.dvd_sum
-    intro j _
-    rw [← sub_mul]
-    have hj : (4 : ℤ) ∣ B 0 j - B' 0 j := by
-      have hmod : B 0 j ≡ B' 0 j [ZMOD 4] := h 0 j
-      have h' := Int.modEq_iff_dvd.mp hmod
-      rw [← neg_sub]
-      exact dvd_neg.mpr h'
-    exact dvd_mul_of_dvd_left hj _
-  exact Int.modEq_iff_dvd.mpr (by rw [← neg_sub]; exact dvd_neg.mpr hdvd)
+  change (∑ j, B 0 j * state n j) ≡ (∑ j, B' 0 j * state n j) [ZMOD 4]
+  exact Int.ModEq.sum fun j _ => Int.ModEq.mul_right _ (h 0 j)
 
 /-- At the centres $-1$ and $4$, the $10$-step slope is odd. -/
 private theorem beta_one_odd (a : ℤ) (ha : a = -1 ∨ a = 4) :
@@ -300,6 +278,14 @@ private theorem four_not_dvd_mul_add (s : ℕ) (hs : ¬ (2 : ℕ) ∣ s) (β : �
   intro hcon
   omega
 
+/-- If an integer is nonzero modulo $4$, its absolute value has $2$-adic valuation at most one. -/
+private theorem factorization_two_le_one {z : ℤ} (hz : z % 4 ≠ 0) :
+    z.natAbs.factorization 2 ≤ 1 := by
+  by_contra! h
+  have hd : (4 : ℕ) ∣ z.natAbs :=
+    (pow_dvd_pow 2 (show 2 ≤ z.natAbs.factorization 2 from h)).trans (Nat.ordProj_dvd _ _)
+  exact hz (Int.emod_eq_zero_of_dvd (Int.dvd_natAbs.mp (by exact_mod_cast hd)))
+
 /-- From a lifted $2$-adic expansion of $Q \mp 1$, the $2$-adic valuation of
 $Q^2 - 1$ is at most $k + 3$. -/
 private theorem factorization_bound_from_lift
@@ -320,58 +306,23 @@ private theorem factorization_bound_from_lift
     rw [Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one]
   have huv : (Q : ℤ) ^ 2 - 1 = ((Q : ℤ) - qc) * ((Q : ℤ) + qc) := by
     linear_combination hqc2
-  have hUV : ((U * V : ℕ) : ℤ) = ((Q : ℤ) - qc) * ((Q : ℤ) + qc) := by
-    have eU : ((U : ℕ) : ℤ) = (Q : ℤ) - qc := by
-      rw [hU_def]; exact Int.natAbs_of_nonneg (le_of_lt hu0)
-    have eV : ((V : ℕ) : ℤ) = (Q : ℤ) + qc := by
-      rw [hV_def]; exact Int.natAbs_of_nonneg (le_of_lt hv0)
-    rw [Nat.cast_mul, eU, eV]
   have hQUV : Q ^ 2 - 1 = U * V := by
-    apply Nat.cast_injective (R := ℤ)
-    rw [hcast, huv, ← hUV]
+    rw [hU_def, hV_def, ← Int.natAbs_mul, ← huv, ← hcast, Int.natAbs_natCast]
   have hfac : (Q ^ 2 - 1).factorization 2 =
       U.factorization 2 + V.factorization 2 := by
     rw [hQUV, Nat.factorization_mul hU0 hV0, Finsupp.add_apply]
   have hVle : V.factorization 2 ≤ 1 := by
-    by_contra hcon
-    have hcon : 1 < V.factorization 2 := not_le.mp hcon
-    have hdvd : (2 : ℕ) ^ 2 ∣ V := by
-      rw [Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 2) hV0]
-      exact hcon
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num] at hdvd
-    have hv4 : ((Q : ℤ) + qc) % 4 = 2 := by
-      have hu4 : ((Q : ℤ) - qc) % 4 = 0 := by
-        apply Int.emod_eq_zero_of_dvd
-        rw [hw]
-        have h4 : (4 : ℤ) ∣ (2 : ℤ) ^ (k + 1) := by
-          rw [show (4 : ℤ) = (2 : ℤ) ^ 2 by norm_num]
-          exact pow_dvd_pow _ (by omega)
-        exact dvd_mul_of_dvd_left h4 _
-      rcases hqc with rfl | rfl <;> omega
-    have h4v : (4 : ℤ) ∣ (Q : ℤ) + qc := by
-      have h : (4 : ℤ) ∣ ((V : ℕ) : ℤ) := by exact_mod_cast hdvd
-      rw [hV_def] at h
-      exact Int.dvd_natAbs.mp h
-    rw [Int.emod_eq_zero_of_dvd h4v] at hv4
-    norm_num at hv4
+    apply factorization_two_le_one
+    have hu4 : ((Q : ℤ) - qc) % 4 = 0 := by
+      rw [hw]
+      exact Int.emod_eq_zero_of_dvd (four_dvd_two_pow_mul (Nat.succ_le_succ hk) w)
+    rcases hqc with rfl | rfl <;> omega
   have hUle : U.factorization 2 ≤ k + 2 := by
-    by_contra hcon
-    have hcon : k + 2 < U.factorization 2 := not_le.mp hcon
-    have hdvd : (2 : ℕ) ^ (k + 3) ∣ U := by
-      rw [Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 2) hU0]
-      omega
-    have hUeq : U = 2 ^ (k + 1) * w.natAbs := by
-      have h2 : ((2 : ℤ).natAbs) = 2 := rfl
-      rw [hU_def, hw, Int.natAbs_mul, Int.natAbs_pow, h2]
-    rw [hUeq] at hdvd
-    have hpow : (2 : ℕ) ^ (k + 3) = 2 ^ (k + 1) * 4 := by
-      rw [show k + 3 = (k + 1) + 2 by omega, pow_add]; norm_num
-    rw [hpow, Nat.mul_dvd_mul_iff_left (pow_pos (by norm_num : 0 < 2) _)] at hdvd
-    have h4w : (4 : ℤ) ∣ w := by
-      have h : (4 : ℤ) ∣ ((w.natAbs : ℕ) : ℤ) := by exact_mod_cast hdvd
-      exact Int.dvd_natAbs.mp h
-    rw [Int.emod_eq_zero_of_dvd h4w] at hw4
-    exact hw4 rfl
+    have hw0 : w.natAbs ≠ 0 := by omega
+    rw [hU_def, hw, Int.natAbs_mul, Int.natAbs_pow, show (2 : ℤ).natAbs = 2 by rfl,
+      Nat.factorization_mul (by positivity) hw0, Finsupp.add_apply,
+      Nat.factorization_pow_self Nat.prime_two]
+    exact Nat.add_le_add_left (factorization_two_le_one hw4) _
   rw [hfac]; omega
 
 private theorem tetranacci_rec (k : ℕ) :
@@ -436,16 +387,8 @@ private theorem tetranacci_sq_ge (n : ℕ) (hn : 8 ≤ n) :
     exact Nat.pow_le_pow_left (le_trans hge hmono) 2
   exact le_trans hexp hsq
 
-private theorem factorial_le_self_pow (m : ℕ) : Nat.factorial m ≤ m ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-      have h1 : m ^ m ≤ (m + 1) ^ m := Nat.pow_le_pow_left (Nat.le_succ m) m
-      rw [Nat.factorial_succ, pow_succ, mul_comm ((m + 1) ^ m) (m + 1)]
-      exact Nat.mul_le_mul (le_refl _) (le_trans ih h1)
-
 private theorem factorial_le_pow_sq (m : ℕ) : Nat.factorial m ≤ (2 : ℕ) ^ (m * m) := by
-  calc Nat.factorial m ≤ m ^ m := factorial_le_self_pow m
+  calc Nat.factorial m ≤ m ^ m := Nat.factorial_le_pow m
     _ ≤ (2 ^ m) ^ m := Nat.pow_le_pow_left (by have := Nat.lt_two_pow_self (n := m); omega) m
     _ = (2 : ℕ) ^ (m * m) := by rw [← pow_mul]
 
@@ -479,39 +422,18 @@ private theorem tetranacci_index_le (m n : ℕ) (h : tetranacci n ^ 2 = Nat.fact
           _ ≤ m * m := Nat.mul_le_mul h1m h1m
       omega
 
-/-- If $2^m$ divides $2^k \cdot s$ with $s$ odd, then $m \le k$. -/
-private theorem pow_exponent_ge_of_dvd (D k s : ℕ) (hD : D = 2 ^ k * s)
-    (hs : ¬ (2 : ℕ) ∣ s) (m : ℕ) (hdvd : 2 ^ m ∣ D) : m ≤ k := by
-  by_contra hcon
-  have hklt : k < m := not_le.mp hcon
-  have h2 : (2 : ℕ) ^ m ∣ (2 : ℕ) ^ k * s := by rw [← hD]; exact hdvd
-  rw [show m = k + (m - k) by omega, pow_add] at h2
-  have h3 : (2 : ℕ) ^ (m - k) ∣ s :=
-    (Nat.mul_dvd_mul_iff_left (pow_pos (by norm_num : 0 < 2) _)).mp h2
-  have h2s : (2 : ℕ) ∣ s :=
-    dvd_trans (dvd_pow_self 2 (by omega : m - k ≠ 0)) h3
-  exact hs h2s
-
 /-- Write a positive integer difference as $2^k \cdot s$ with $s$ odd, keeping a
 divisibility lower bound on $k$. -/
 private theorem obtain_pow_data (t : ℕ) (a : ℤ) (ha : 1 ≤ (t : ℤ) - a) (m : ℕ)
     (hdvd : (2 : ℤ) ^ m ∣ (t : ℤ) - a) :
     ∃ k s : ℕ, (t : ℤ) - a = (2 : ℤ) ^ k * (s : ℤ) ∧ ¬ (2 : ℕ) ∣ s ∧ m ≤ k := by
-  have hD : (((t : ℤ) - a).toNat : ℤ) = (t : ℤ) - a :=
-    Int.toNat_of_nonneg (by omega)
-  have hD0 : ((t : ℤ) - a).toNat ≠ 0 := by
-    intro h
-    rw [h] at hD
-    simp at hD
-    omega
-  obtain ⟨k, s, hs, hDseq⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd hD0 2 (by norm_num)
-  have hdvdD : (2 : ℕ) ^ m ∣ ((t : ℤ) - a).toNat := by
-    have h' : (2 : ℤ) ^ m ∣ (((t : ℤ) - a).toNat : ℤ) := by rw [hD]; exact hdvd
-    exact_mod_cast h'
-  refine ⟨k, s, ?_, hs, pow_exponent_ge_of_dvd _ k s hDseq hs m hdvdD⟩
-  rw [← hD, hDseq]
-  push_cast; ring
+  let D := ((t : ℤ) - a).toNat
+  have hD : (D : ℤ) = (t : ℤ) - a := Int.toNat_of_nonneg (by omega)
+  have hD0 : D ≠ 0 := by omega
+  rw [← hD] at hdvd ⊢
+  refine ⟨D.factorization 2, _, ?_, Nat.not_dvd_ordCompl Nat.prime_two hD0,
+    (Nat.prime_two.pow_dvd_iff_le_factorization hD0).mp (by exact_mod_cast hdvd)⟩
+  exact_mod_cast (Nat.ordProj_mul_ordCompl_eq_self D 2).symm
 
 /-- The slope matrix for a $2^k$-fold $5$-step shift with $k \ge 2$, at one of
 the six centres. -/
@@ -588,9 +510,7 @@ private theorem tetranacciInt_mod_two_periodic (r : ℤ) (t : ℕ) :
   induction t with
   | zero => simp
   | succ t ih =>
-      rw [show r + 5 * ((t + 1 : ℕ) : ℤ) = (r + 5 * (t : ℤ)) + 5 by push_cast; ring,
-        tetranacciInt_add_five_mod_two]
-      exact ih
+      rw [shift_index_succ, tetranacciInt_add_five_mod_two, ih]
 
 private theorem tetranacci_mod_two_of_residue (n : ℕ) (r : ℕ) (hr : n % 5 = r)
     (hr0 : tetranacci r = 0) : tetranacci n % 2 = 0 := by
@@ -606,6 +526,37 @@ private theorem tetranacci_mod_two_of_residue (n : ℕ) (r : ℕ) (hr : n % 5 = 
     rw [Int.natCast_mod]; exact e
   exact Nat.cast_eq_zero.mp e2
 
+/-- Let `n ≥ 5` with `n % 5 = r`, and let `center = 5 * a + r`, where `-3 ≤ a ≤ 0`, be one
+of the six centres `-12, -7, -2, -1, 3, 4`, at which the two-sided Tetranacci sequence takes a
+value `qc = ±1`. Suppose that `2 ^ m` divides `n / 5 - a`, where either `m = 2`, or `m = 1` and
+`center` is `-1` or `4`. If `2 ≤ Q_n`, then there are `k` and `t ≤ n` such that the $2$-adic
+valuation of $Q_n^2 - 1$ is at most $k + 3$ and $2^k \le t + 3$. -/
+private theorem factorization_bound_of_residue (n r : ℕ) (a center qc : ℤ) (m : ℕ)
+    (hn : 5 ≤ n) (hr : n % 5 = r) (hcenter : center = 5 * a + (r : ℤ))
+    (hcenters : center = -12 ∨ center = -7 ∨ center = -2 ∨ center = -1 ∨
+      center = 3 ∨ center = 4)
+    (hqc : tetranacciInt center = qc) (hqc1 : qc = 1 ∨ qc = -1)
+    (ha3 : -3 ≤ a) (ha0 : a ≤ 0) (hm : m = 2 ∨ m = 1 ∧ (center = -1 ∨ center = 4))
+    (hdvd : (2 : ℤ) ^ m ∣ ((n / 5 : ℕ) : ℤ) - a) (hQ : 2 ≤ tetranacci n) :
+    ∃ k t : ℕ, (tetranacci n ^ 2 - 1).factorization 2 ≤ k + 3 ∧
+      (2 : ℕ) ^ k ≤ t + 3 ∧ t ≤ n := by
+  have hnr : n = 5 * (n / 5) + r := by
+    have h := Nat.div_add_mod n 5; omega
+  have ht : 1 ≤ n / 5 := by omega
+  obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) a (by omega) m hdvd
+  have hk1 : 1 ≤ k := by rcases hm with rfl | ⟨rfl, _⟩ <;> omega
+  obtain ⟨B, hB, hβ⟩ : ∃ B : Mat, (companion ^ 5) ^ (2 ^ k) = 1 + (2 : ℤ) ^ (k + 1) • B ∧
+      (beta B center) % 4 ≠ 0 := by
+    by_cases hk2 : 2 ≤ k
+    · exact obtain_slope_ge_two k hk2 center hcenters
+    · rcases hm with rfl | ⟨rfl, hc⟩
+      · omega
+      · obtain rfl : k = 1 := by omega
+        exact obtain_slope_one center hc
+  obtain ⟨hfact, h2k⟩ := factorization_bound_case n r (n / 5) a center qc hnr hcenter hqc hqc1
+    ht ha3 ha0 k s hds hk1 hs B hB hβ hQ
+  exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
+
 private theorem pow_factorization_le (n : ℕ) (hn : 5 ≤ n) :
     (2 : ℕ) ^ (tetranacci n ^ 2 - 1).factorization 2 ≤ 8 * (n + 12) := by
   have hQ : 2 ≤ tetranacci n := by
@@ -616,67 +567,28 @@ private theorem pow_factorization_le (n : ℕ) (hn : 5 ≤ n) :
       ∃ k t : ℕ, (tetranacci n ^ 2 - 1).factorization 2 ≤ k + 3 ∧
         (2 : ℕ) ^ k ≤ t + 3 ∧ t ≤ n := by
     by_cases hr3 : n % 5 = 3
-    · have hnr : n = 5 * (n / 5) + 3 := by
-        have h := Nat.div_add_mod n 5; omega
-      have ht : 1 ≤ n / 5 := by omega
-      have hmod : ((n / 5 : ℕ) : ℤ) % 4 = 0 ∨ ((n / 5 : ℕ) : ℤ) % 4 = 1 ∨
+    · have hmod : ((n / 5 : ℕ) : ℤ) % 4 = 0 ∨ ((n / 5 : ℕ) : ℤ) % 4 = 1 ∨
           ((n / 5 : ℕ) : ℤ) % 4 = 2 ∨ ((n / 5 : ℕ) : ℤ) % 4 = 3 := by omega
       rcases hmod with hmod | hmod | hmod | hmod
-      · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) 0 (by omega) 2 (by omega)
-        obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk 3 (by decide)
-        obtain ⟨hfact, h2k⟩ := factorization_bound_case n 3 (n / 5) 0 3 1 hnr (by norm_num)
-          (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) k s hds (by omega) hs B hB hβ hQ
-        exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-      · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) (-3) (by omega) 2 (by omega)
-        obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk (-12) (by decide)
-        obtain ⟨hfact, h2k⟩ := factorization_bound_case n 3 (n / 5) (-3) (-12) (-1) hnr
-          (by norm_num) (by decide) (Or.inr rfl) ht (by norm_num) (by norm_num) k s hds
-          (by omega) hs B hB hβ hQ
-        exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-      · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) (-2) (by omega) 2 (by omega)
-        obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk (-7) (by decide)
-        obtain ⟨hfact, h2k⟩ := factorization_bound_case n 3 (n / 5) (-2) (-7) 1 hnr (by norm_num)
-          (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) k s hds (by omega) hs B hB hβ hQ
-        exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-      · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) (-1) (by omega) 2 (by omega)
-        obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk (-2) (by decide)
-        obtain ⟨hfact, h2k⟩ := factorization_bound_case n 3 (n / 5) (-1) (-2) (-1) hnr
-          (by norm_num) (by decide) (Or.inr rfl) ht (by norm_num) (by norm_num) k s hds
-          (by omega) hs B hB hβ hQ
-        exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
+      · exact factorization_bound_of_residue n 3 0 3 1 2 hn hr3 (by norm_num) (by decide)
+          (by decide) (Or.inl rfl) (by norm_num) (by norm_num) (Or.inl rfl) (by omega) hQ
+      · exact factorization_bound_of_residue n 3 (-3) (-12) (-1) 2 hn hr3 (by norm_num)
+          (by decide) (by decide) (Or.inr rfl) (by norm_num) (by norm_num) (Or.inl rfl)
+          (by omega) hQ
+      · exact factorization_bound_of_residue n 3 (-2) (-7) 1 2 hn hr3 (by norm_num) (by decide)
+          (by decide) (Or.inl rfl) (by norm_num) (by norm_num) (Or.inl rfl) (by omega) hQ
+      · exact factorization_bound_of_residue n 3 (-1) (-2) (-1) 2 hn hr3 (by norm_num)
+          (by decide) (by decide) (Or.inr rfl) (by norm_num) (by norm_num) (Or.inl rfl)
+          (by omega) hQ
     · by_cases hr4 : n % 5 = 4
-      · have hnr : n = 5 * (n / 5) + 4 := by
-          have h := Nat.div_add_mod n 5; omega
-        have ht : 1 ≤ n / 5 := by omega
-        have hmod : ((n / 5 : ℕ) : ℤ) % 2 = 0 ∨ ((n / 5 : ℕ) : ℤ) % 2 = 1 := by omega
+      · have hmod : ((n / 5 : ℕ) : ℤ) % 2 = 0 ∨ ((n / 5 : ℕ) : ℤ) % 2 = 1 := by omega
         rcases hmod with hmod | hmod
-        · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) 0 (by omega) 1 (by omega)
-          by_cases hk2 : 2 ≤ k
-          · obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk2 4 (by decide)
-            obtain ⟨hfact, h2k⟩ := factorization_bound_case n 4 (n / 5) 0 4 1 hnr (by norm_num)
-              (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) k s hds hk hs B hB hβ hQ
-            exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-          · have hk1 : k = 1 := by omega
-            subst hk1
-            obtain ⟨B, hB, hβ⟩ := obtain_slope_one 4 (Or.inr rfl)
-            obtain ⟨hfact, h2k⟩ := factorization_bound_case n 4 (n / 5) 0 4 1 hnr (by norm_num)
-              (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) 1 s hds (by norm_num) hs
-              B hB hβ hQ
-            exact ⟨1, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-        · obtain ⟨k, s, hds, hs, hk⟩ := obtain_pow_data (n / 5) (-1) (by omega) 1 (by omega)
-          by_cases hk2 : 2 ≤ k
-          · obtain ⟨B, hB, hβ⟩ := obtain_slope_ge_two k hk2 (-1) (by decide)
-            obtain ⟨hfact, h2k⟩ := factorization_bound_case n 4 (n / 5) (-1) (-1) 1 hnr
-              (by norm_num) (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) k s hds hk
-              hs B hB hβ hQ
-            exact ⟨k, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
-          · have hk1 : k = 1 := by omega
-            subst hk1
-            obtain ⟨B, hB, hβ⟩ := obtain_slope_one (-1) (Or.inl rfl)
-            obtain ⟨hfact, h2k⟩ := factorization_bound_case n 4 (n / 5) (-1) (-1) 1 hnr
-              (by norm_num) (by decide) (Or.inl rfl) ht (by norm_num) (by norm_num) 1 s hds
-              (by norm_num) hs B hB hβ hQ
-            exact ⟨1, n / 5, hfact, h2k, Nat.div_le_self n 5⟩
+        · exact factorization_bound_of_residue n 4 0 4 1 1 hn hr4 (by norm_num) (by decide)
+            (by decide) (Or.inl rfl) (by norm_num) (by norm_num) (Or.inr ⟨rfl, Or.inr rfl⟩)
+            (by omega) hQ
+        · exact factorization_bound_of_residue n 4 (-1) (-1) 1 1 hn hr4 (by norm_num)
+            (by decide) (by decide) (Or.inl rfl) (by norm_num) (by norm_num)
+            (Or.inr ⟨rfl, Or.inl rfl⟩) (by omega) hQ
       · have hfact0 : (tetranacci n ^ 2 - 1).factorization 2 = 0 := by
           apply Nat.factorization_eq_zero_of_not_dvd
           intro hdvd
@@ -699,22 +611,10 @@ private theorem pow_factorization_le (n : ℕ) (hn : 5 ≤ n) :
   omega
 
 private theorem two_pow_dvd_factorial (m : ℕ) : (2 : ℕ) ^ (m / 2) ∣ Nat.factorial m := by
-  induction m using Nat.twoStepInduction with
-  | zero => simp
-  | one => simp
-  | more m ih1 _ih2 =>
-      have hdiv : (m + 2) / 2 = m / 2 + 1 := by omega
-      rw [hdiv, pow_succ]
-      have hfact : Nat.factorial (m + 2) = ((m + 2) * (m + 1)) * Nat.factorial m := by
-        rw [Nat.factorial_succ, Nat.factorial_succ]; ring
-      rw [hfact]
-      have heven : (2 : ℕ) ∣ (m + 2) * (m + 1) := by
-        have h := even_iff_two_dvd.mp (Nat.even_mul_succ_self (m + 1))
-        rwa [mul_comm] at h
-      have hd := Nat.mul_dvd_mul ih1 heven
-      have heq : Nat.factorial m * ((m + 2) * (m + 1)) = ((m + 2) * (m + 1)) * Nat.factorial m := by
-        ring
-      rwa [heq] at hd
+  apply dvd_trans _ (Nat.factorial_dvd_factorial (Nat.mul_div_le m 2))
+  rw [Nat.prime_two.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero _),
+    Nat.factorization_factorial_mul Nat.prime_two]
+  exact Nat.le_add_left _ _
 
 private theorem eight_sq_bound (x : ℕ) (hx : 28 ≤ x) :
     8 * (x + 2) ^ 2 + 144 ≤ 2 * (8 * x ^ 2 + 144) := by
@@ -724,55 +624,32 @@ private theorem eight_sq_bound (x : ℕ) (hx : 28 ≤ x) :
   have hsq : (x + 2) ^ 2 = x ^ 2 + 4 * x + 4 := by ring
   rw [hsq]; omega
 
+/-- If $x \ge 28$ and $8x^2 + 144 < 2^{\lfloor x/2 \rfloor}$, the same inequality holds
+at $x + 2k$ for every natural number $k$. -/
+private theorem quadratic_lt_two_pow_add_even (x : ℕ) (hx : 28 ≤ x)
+    (h : 8 * x ^ 2 + 144 < 2 ^ (x / 2)) (k : ℕ) :
+    8 * (x + 2 * k) ^ 2 + 144 < 2 ^ ((x + 2 * k) / 2) := by
+  induction k with
+  | zero => simpa using h
+  | succ k ih =>
+      rw [Nat.mul_succ, ← add_assoc, Nat.add_div_right _ (by norm_num : 0 < 2), pow_succ' 2]
+      exact (eight_sq_bound _ (by omega)).trans_lt (Nat.mul_lt_mul_of_pos_left ih (by norm_num))
+
 private theorem lt_twenty_eight_of_pow_le (m : ℕ)
     (h : (2 : ℕ) ^ (m / 2) ≤ 8 * m ^ 2 + 144) : m < 28 := by
   by_contra hcon
-  have h28 : 28 ≤ m := not_lt.mp hcon
-  have key : ∀ k, (2 : ℕ) ^ ((28 + 2 * k) / 2) > 8 * (28 + 2 * k) ^ 2 + 144 ∧
-      (2 : ℕ) ^ ((29 + 2 * k) / 2) > 8 * (29 + 2 * k) ^ 2 + 144 := by
-    intro k
-    induction k with
-    | zero => constructor <;> norm_num
-    | succ k ih =>
-        obtain ⟨ih1, ih2⟩ := ih
-        have e1 : (28 + 2 * (k + 1)) / 2 = (28 + 2 * k) / 2 + 1 := by omega
-        have e2 : (29 + 2 * (k + 1)) / 2 = (29 + 2 * k) / 2 + 1 := by omega
-        refine ⟨?_, ?_⟩
-        · rw [e1, pow_succ, show 28 + 2 * (k + 1) = (28 + 2 * k) + 2 by omega]
-          have hX := eight_sq_bound (28 + 2 * k) (by omega)
-          have hlt : 2 * (2 : ℕ) ^ ((28 + 2 * k) / 2) > 2 * (8 * (28 + 2 * k) ^ 2 + 144) :=
-            Nat.mul_lt_mul_of_pos_left ih1 (by norm_num)
-          omega
-        · rw [e2, pow_succ, show 29 + 2 * (k + 1) = (29 + 2 * k) + 2 by omega]
-          have hX := eight_sq_bound (29 + 2 * k) (by omega)
-          have hlt : 2 * (2 : ℕ) ^ ((29 + 2 * k) / 2) > 2 * (8 * (29 + 2 * k) ^ 2 + 144) :=
-            Nat.mul_lt_mul_of_pos_left ih2 (by norm_num)
-          omega
   obtain ⟨k, hk⟩ : ∃ k, m = 28 + 2 * k ∨ m = 29 + 2 * k := ⟨(m - 28) / 2, by omega⟩
   rcases hk with rfl | rfl
-  · have hkey := (key k).1
-    omega
-  · have hkey := (key k).2
-    omega
+  · exact h.not_gt (quadratic_lt_two_pow_add_even 28 le_rfl (by norm_num) k)
+  · exact h.not_gt (quadratic_lt_two_pow_add_even 29 (by norm_num) (by norm_num) k)
 
 private theorem tetranacci_ne_five_eleven_seventy_one (n : ℕ) :
     tetranacci n ≠ 5 ∧ tetranacci n ≠ 11 ∧ tetranacci n ≠ 71 := by
+  have hmono : Monotone tetranacci := fun {_ _} h => tetranacci_mono h
   refine ⟨?_, ?_, ?_⟩
-  · by_cases hn : n < 7
-    · interval_cases n <;> decide
-    · have h7 : tetranacci 7 = 8 := rfl
-      have hmono := tetranacci_mono (show 7 ≤ n by omega)
-      omega
-  · by_cases hn : n < 8
-    · interval_cases n <;> decide
-    · have h8 : tetranacci 8 = 15 := rfl
-      have hmono := tetranacci_mono (show 8 ≤ n by omega)
-      omega
-  · by_cases hn : n < 11
-    · interval_cases n <;> decide
-    · have h11 : tetranacci 11 = 108 := rfl
-      have hmono := tetranacci_mono (show 11 ≤ n by omega)
-      omega
+  · exact Monotone.ne_of_lt_of_lt_nat hmono 6 (x := 5) (by decide) (by decide) n
+  · exact Monotone.ne_of_lt_of_lt_nat hmono 7 (x := 11) (by decide) (by decide) n
+  · exact Monotone.ne_of_lt_of_lt_nat hmono 10 (x := 71) (by decide) (by decide) n
 
 private theorem not_isSquare_of_sqrt (N : ℕ)
     (hne : Nat.sqrt N * Nat.sqrt N ≠ N) : ¬ IsSquare N := by
@@ -786,25 +663,11 @@ private theorem factorial_add_one_not_tetranacci_square_of_lt (m : ℕ) (hm : m 
     Nat.factorial m + 1 ≠ tetranacci n ^ 2 := by
   intro h
   by_cases hm' : m = 4 ∨ m = 5 ∨ m = 7
-  · rcases hm' with rfl | rfl | rfl
-    · have hQ : tetranacci n = 5 := by
-        have h2 := congrArg Nat.sqrt h
-        rw [Nat.sqrt_eq'] at h2
-        norm_num at h2
-        exact h2.symm
-      exact (tetranacci_ne_five_eleven_seventy_one n).1 hQ
-    · have hQ : tetranacci n = 11 := by
-        have h2 := congrArg Nat.sqrt h
-        rw [Nat.sqrt_eq'] at h2
-        norm_num at h2
-        exact h2.symm
-      exact (tetranacci_ne_five_eleven_seventy_one n).2.1 hQ
-    · have hQ : tetranacci n = 71 := by
-        have h2 := congrArg Nat.sqrt h
-        rw [Nat.sqrt_eq'] at h2
-        norm_num at h2
-        exact h2.symm
-      exact (tetranacci_ne_five_eleven_seventy_one n).2.2 hQ
+  · have hsqrt : Nat.sqrt (Nat.factorial m + 1) = tetranacci n := by rw [h, Nat.sqrt_eq']
+    rcases hm' with rfl | rfl | rfl <;> norm_num at hsqrt
+    · exact (tetranacci_ne_five_eleven_seventy_one n).1 hsqrt.symm
+    · exact (tetranacci_ne_five_eleven_seventy_one n).2.1 hsqrt.symm
+    · exact (tetranacci_ne_five_eleven_seventy_one n).2.2 hsqrt.symm
   · have hnsq : ¬ IsSquare (Nat.factorial m + 1) := by
       interval_cases m <;>
         first
@@ -838,14 +701,7 @@ public theorem brocardRamanujan_not_tetranacci :
   · have hge : 5 ≤ n := by omega
     have hdvd : (2 : ℕ) ^ (m / 2) ∣ Nat.factorial m :=
       brocardRamanujan_not_tetranacci.two_pow_dvd_factorial m
-    have hfact_eq : Nat.factorial m = tetranacci n ^ 2 - 1 := by
-      have h1 : 1 ≤ tetranacci n ^ 2 := by
-        have h5 : tetranacci 5 = 2 := rfl
-        have hmono := brocardRamanujan_not_tetranacci.tetranacci_mono hge
-        have h2 : (2 : ℕ) ≤ tetranacci n := by omega
-        calc (1 : ℕ) ≤ 2 ^ 2 := by norm_num
-          _ ≤ tetranacci n ^ 2 := Nat.pow_le_pow_left h2 2
-      omega
+    have hfact_eq : Nat.factorial m = tetranacci n ^ 2 - 1 := by rw [← h, Nat.add_sub_cancel]
     have hle_fact : m / 2 ≤ (tetranacci n ^ 2 - 1).factorization 2 := by
       rw [← hfact_eq]
       exact (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 2)

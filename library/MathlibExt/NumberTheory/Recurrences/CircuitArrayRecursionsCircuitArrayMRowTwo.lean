@@ -68,11 +68,6 @@ private theorem front_denom_ne (j : ℕ) :
   apply front_nonsingular j
   linear_combination -hcon
 
-private theorem rf_ne (j : ℕ) :
-    (9 * 9 ^ j - 1 + circuitVar 1 : FractionRing (MvPolynomial ℕ ℚ)) /
-        (3 * (3 * 9 ^ j - 1 + circuitVar 1)) ≠ 0 :=
-  div_ne_zero (rf_num_ne j) (mul_ne_zero (by norm_num) (front_denom_ne j))
-
 private theorem arm_combined (j : ℕ) :
     ((9 * 9 ^ j - 1 + circuitVar 1) / (3 * (3 * 9 ^ j - 1 + circuitVar 1)) +
         (9 * 9 ^ j - 1 + circuitVar 1) / (3 * (3 * 9 ^ j - 1 + circuitVar 1)) +

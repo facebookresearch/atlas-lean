@@ -12,10 +12,11 @@ import CSLibExt.AutomatedReasoning.Certificates.RupRat
 import CSLibExt.Logics.Propositional.CNF.RestrictionCons
 
 /-!
-# Tests for RUP and pivoted RAT
+# Tests for RUP, pivoted RAT and LRAT steps
 
 The conflict witnesses follow concrete unit-propagation traces. The negative examples use
-models or an explicit formula on which unit propagation cannot start.
+models or an explicit formula on which unit propagation cannot start. The LRAT steps are checked
+by evaluation.
 -/
 
 open Cslib.Algorithms.SAT.UnitPropagation
@@ -157,3 +158,71 @@ example : CNF.LogicallyEquivalent [[(0, true)], [(0, true)]] [[(0, true)]] ∧
   · exact CNF.logicallyEquivalent_iff.mpr (by intro v; simp)
   · apply CNF.satEquivalent_iff.mpr
     simp [cnfSat_iff_exists_satisfies]
+
+section LRAT
+
+open CNF.LRAT
+
+-- Clauses 1 to 4 forbid the four assignments to x and y.
+private def fourClauses : ClauseMap :=
+  [⟨1, [(0, true), (1, true)]⟩, ⟨2, [(0, true), (1, false)]⟩,
+    ⟨3, [(0, false), (1, true)]⟩, ⟨4, [(0, false), (1, false)]⟩].toAList
+
+-- The clause x follows by hints: clause 1 forces y, then clause 2 is falsified.
+example : checkAddition fourClauses [(0, true)] [1, 2] [] = .byHints := by decide
+
+-- The hints alone matter: stopping after clause 1 leaves the groups, and none is given.
+example : checkAddition fourClauses [(0, true)] [1] [] = .rejected := by decide
+
+-- A hint is rejected if its clause has two literals outside the list, or if it names no clause.
+example : checkAddition fourClauses [] [1] [] = .rejected ∧
+    checkAddition fourClauses [(0, true)] [9] [] = .rejected := by decide
+
+-- Repeated literals of a hinted clause count once.
+example : followHints [⟨1, [(0, true), (0, true)]⟩].toAList [1] [] = .extended [(0, false)] := by
+  decide
+
+-- The empty clause has no pivot, so it is rejected once the positive hints run out.
+example : checkAddition ∅ [] [] [] = .rejected := by decide
+
+-- The pivot is ¬x. Clause 1 contains x and needs a group, whose hint is the unit y in clause 2.
+private def twoClauses : ClauseMap := [⟨1, [(0, true), (1, true)]⟩, ⟨2, [(1, true)]⟩].toAList
+
+example : checkAddition twoClauses [(0, false)] [] [(1, [2])] = .byGroups (0, false) ∧
+    checkAddition twoClauses [(0, false)] [] [(2, [2])] = .rejected ∧
+    checkAddition twoClauses [(0, false)] [] [(1, [])] = .rejected := by decide
+
+-- Clause 1 shares y and ¬y with the new clause, so it needs no group.
+example : checkAddition [⟨1, [(0, false), (1, true)]⟩].toAList [(0, true), (1, false)] [] [] =
+    .byGroups (0, true) := by decide
+
+-- The pair x, ¬x on the pivot is no reason to skip a clause.
+example : ¬GroupsAccept [⟨1, [(0, true), (0, false)]⟩].toAList [(0, true), (0, false)]
+    (0, true) [] := by decide
+
+-- Deletion ignores unused identifiers; addition under a used identifier replaces the clause.
+example : (applyStep fourClauses (.delete [2, 9, 3])).map clauses =
+      some [[(0, true), (1, true)], [(0, false), (1, false)]] ∧
+    (applyStep twoClauses (.add 1 [(0, false)] [] [(1, [2])])).map clauses =
+      some [[(0, false)], [(1, true)]] ∧
+    applyStep twoClauses (.add 3 [(0, false)] [] []) = none := by decide
+
+-- Under a new identifier the clause is put in front of the formula.
+example : clauses (fourClauses.insert 5 [(0, true)]) = [(0, true)] :: clauses fourClauses :=
+  clauses_insert_of_notMem (by decide)
+
+-- Client: two accepted additions, x and then the empty clause, refute the four clauses.
+example : ¬CNFSat (clauses fourClauses) := by
+  intro h
+  have h₁ := step_certifies.1 fourClauses (fourClauses.insert 5 [(0, true)])
+    (.add 5 [(0, true)] [1, 2] []) (ite_eq_right (by decide)) h
+  have h₂ := (step_certifies.2.1 (fourClauses.insert 5 [(0, true)]) [] [5, 3, 4] []
+    (by decide)).2.1
+  obtain ⟨v, hv⟩ := cnfSat_iff_exists_satisfies.mp h₁
+  exact (CNFClause.satisfies_nil v).mp (h₂ v hv)
+
+-- Client: a clause accepted by its groups is RAT on its first literal.
+example : (clauses twoClauses).IsRAT [(0, false)] (0, false) :=
+  (step_certifies.2.2.1 twoClauses [(0, false)] [] [(1, [2])] (0, false) (by decide)).2.1
+
+end LRAT

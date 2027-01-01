@@ -334,6 +334,47 @@ private theorem pow_ne_exponent_mod_two_mul_add_one (p : ℕ) (hp2 : 2 ≤ p)
     have hle : 2 * p + 1 ≤ p + 1 := Nat.le_of_dvd (by positivity) hdvd
     omega
 
+private theorem seven_le_two_mul_add_one {p : ℕ} (hp : Odd p) (hpprime : Nat.Prime p) :
+    7 ≤ 2 * p + 1 := by
+  have := hpprime.two_le
+  have := Nat.odd_iff.mp hp
+  omega
+
+private theorem sumFactorsPow {p x y z : ℕ} (hp : Odd p) (hpprime : Nat.Prime p)
+    (hxy0 : 0 < x + y) (hxy : Nat.Coprime x y) (hpz : ¬ p ∣ z)
+    (h : x ^ p + y ^ p = z ^ p) :
+    (∃ s, x + y = s ^ p) ∧ (∃ m, z ^ p / (x + y) = m ^ p) ∧
+      ((z ^ p / (x + y) : ℕ) : ℤ) =
+        ∑ i ∈ Finset.range p, (x : ℤ) ^ i * (-(y : ℤ)) ^ (p - 1 - i) := by
+  have hdvd : x + y ∣ z ^ p := by
+    rw [← h]
+    exact Odd.nat_add_dvd_pow_add_pow x y hp
+  have hprod := Nat.mul_div_cancel' hdvd
+  have hform := sumCofactorForm x y z _ p hp hprod h hxy0
+  have hcop := coprime_add_cofactor x y _ z p hp hpprime hpz hxy hprod hform
+  exact ⟨natPowOfCoprimeMul _ _ z p hcop hprod hp,
+    natPowOfCoprimeMul _ _ z p hcop.symm (Nat.div_mul_cancel hdvd) hp, hform⟩
+
+private theorem subFactorsPow {p x y z : ℕ} (hp : Odd p) (hpprime : Nat.Prime p)
+    (hx0 : 0 < x) (hyz : Nat.Coprime y z) (hpx : ¬ p ∣ x)
+    (h : x ^ p + y ^ p = z ^ p) :
+    y < z ∧ (∃ t, z - y = t ^ p) ∧ (∃ l, x ^ p / (z - y) = l ^ p) ∧
+      ((x ^ p / (z - y) : ℕ) : ℤ) =
+        ∑ i ∈ Finset.range p, (z : ℤ) ^ i * (y : ℤ) ^ (p - 1 - i) := by
+  have hyz_lt : y < z := by
+    apply lt_of_pow_lt_pow_left₀ p (Nat.zero_le _)
+    rw [← h]
+    exact Nat.lt_add_of_pos_left (pow_pos hx0 p)
+  have hdiff : x ^ p = z ^ p - y ^ p := by rw [← h, Nat.add_sub_cancel]
+  have hdvd : z - y ∣ x ^ p := by
+    rw [hdiff]
+    exact Nat.sub_dvd_pow_sub_pow z y p
+  have hprod := Nat.mul_div_cancel' hdvd
+  have hform := subCofactorForm z y x _ p hyz_lt.le hprod hdiff hyz_lt
+  have hcop := coprime_sub_cofactor z y _ x p hyz_lt.le hpprime hpx hyz hprod hform
+  exact ⟨hyz_lt, natPowOfCoprimeMul _ _ x p hcop hprod hp,
+    natPowOfCoprimeMul _ _ x p hcop.symm (Nat.div_mul_cancel hdvd) hp, hform⟩
+
 private theorem case_q_dvd_x (p x y z : ℕ)
     (hp_odd : Odd p) (hpprime : Nat.Prime p) (hqprime : Nat.Prime (2 * p + 1))
     (hx0 : 0 < x) (hy0 : 0 < y)
@@ -342,89 +383,14 @@ private theorem case_q_dvd_x (p x y z : ℕ)
     (hpx : ¬ p ∣ x) (hpy : ¬ p ∣ y) (hpz : ¬ p ∣ z)
     (hqx : (2 * p + 1) ∣ x) : False := by
   have : Fact (Nat.Prime (2 * p + 1)) := ⟨hqprime⟩
-  have hp3 : 3 ≤ p := by
-    have h2 := hpprime.two_le
-    have hne2 : p ≠ 2 := by
-      intro hcon2
-      rw [hcon2] at hp_odd
-      have hodd := Nat.odd_iff.mp hp_odd
-      norm_num at hodd
-    omega
-  have hpne : p ≠ 0 := by omega
-  have hq7 : 7 ≤ 2 * p + 1 := by omega
-  have heven : Even (p - 1) := by
-    obtain ⟨t, ht⟩ := hp_odd
-    exact ⟨t, by omega⟩
-  have hxz_lt : x < z := by
-    by_contra hcon
-    have hcon' : z ≤ x := not_lt.mp hcon
-    have hle : z ^ p ≤ x ^ p := pow_le_pow_left₀ (Nat.zero_le _) hcon' p
-    have hx1 : 1 ≤ x ^ p := by
-      have hpos := pow_pos hx0 p
-      omega
-    have hy1 : 1 ≤ y ^ p := by
-      have hpos := pow_pos hy0 p
-      omega
-    omega
-  have hyz_lt : y < z := by
-    by_contra hcon
-    have hcon' : z ≤ y := not_lt.mp hcon
-    have hle : z ^ p ≤ y ^ p := pow_le_pow_left₀ (Nat.zero_le _) hcon' p
-    have hx1 : 1 ≤ x ^ p := by
-      have hpos := pow_pos hx0 p
-      omega
-    have hy1 : 1 ≤ y ^ p := by
-      have hpos := pow_pos hy0 p
-      omega
-    omega
-  have hdvdM : (x + y) ∣ z ^ p := by
-    rw [← h]
-    exact Odd.nat_add_dvd_pow_add_pow x y hp_odd
-  have hdiffN : y ^ p = z ^ p - x ^ p := by omega
-  have hdvdN : (z - x) ∣ y ^ p := by
-    have h1 := Nat.sub_dvd_pow_sub_pow z x p
-    rwa [hdiffN]
-  have hdiffK : x ^ p = z ^ p - y ^ p := by omega
-  have hdvdK : (z - y) ∣ x ^ p := by
-    have h1 := Nat.sub_dvd_pow_sub_pow z y p
-    rwa [hdiffK]
-  have hprodM : (x + y) * (z ^ p / (x + y)) = z ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdM
-  have hprodN : (z - x) * (y ^ p / (z - x)) = y ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdN
-  have hprodK : (z - y) * (x ^ p / (z - y)) = x ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdK
-  have hprodK' : (x ^ p / (z - y)) * (z - y) = x ^ p :=
-    Nat.div_mul_cancel hdvdK
-  have hMform := sumCofactorForm x y z (z ^ p / (x + y)) p hp_odd hprodM h
-    (show 0 < x + y by omega)
-  have hNform := subCofactorForm z x y (y ^ p / (z - x)) p
-    (le_of_lt hxz_lt) hprodN hdiffN hxz_lt
-  have hKform := subCofactorForm z y x (x ^ p / (z - y)) p
-    (le_of_lt hyz_lt) hprodK hdiffK hyz_lt
-  have hcopM := coprime_add_cofactor x y (z ^ p / (x + y)) z p hp_odd hpprime
-    hpz hxy hprodM hMform
-  have hcopN := coprime_sub_cofactor z x (y ^ p / (z - x)) y p
-    (le_of_lt hxz_lt) hpprime hpy hxz hprodN hNform
-  have hcopK := coprime_sub_cofactor z y (x ^ p / (z - y)) x p
-    (le_of_lt hyz_lt) hpprime hpx hyz hprodK hKform
-  obtain ⟨s, hs⟩ := natPowOfCoprimeMul (x + y) (z ^ p / (x + y)) z p
-    hcopM hprodM hp_odd
-  obtain ⟨u, hu⟩ := natPowOfCoprimeMul (z - x) (y ^ p / (z - x)) y p
-    hcopN hprodN hp_odd
-  obtain ⟨t, ht⟩ := natPowOfCoprimeMul (z - y) (x ^ p / (z - y)) x p
-    hcopK hprodK hp_odd
-  obtain ⟨l, hl⟩ := natPowOfCoprimeMul (x ^ p / (z - y)) (z - y) x p
-    hcopK.symm hprodK' hp_odd
-  have hcast : (x : ZMod (2 * p + 1)) ^ p + (y : ZMod (2 * p + 1)) ^ p
-      = (z : ZMod (2 * p + 1)) ^ p := by
-    have h2 : (((x ^ p + y ^ p : ℕ)) : ZMod (2 * p + 1))
-        = (((z ^ p : ℕ)) : ZMod (2 * p + 1)) :=
-      congrArg (fun n : ℕ => (n : ZMod (2 * p + 1))) h
-    rwa [Nat.cast_add, Nat.cast_pow, Nat.cast_pow, Nat.cast_pow] at h2
+  have hpne := hpprime.ne_zero
+  have hq7 := seven_le_two_mul_add_one hp_odd hpprime
+  have heven : Even (p - 1) := Nat.Odd.sub_odd hp_odd odd_one
+  obtain ⟨⟨s, hs⟩, _, _⟩ := sumFactorsPow hp_odd hpprime (by omega) hxy hpz h
+  obtain ⟨hxz_lt, ⟨u, hu⟩, _, _⟩ :=
+    subFactorsPow hp_odd hpprime hy0 hxz hpy ((add_comm _ _).trans h)
+  obtain ⟨hyz_lt, ⟨t, ht⟩, ⟨l, hl⟩, hKform⟩ :=
+    subFactorsPow hp_odd hpprime hx0 hyz hpx h
   have hqy_n : ¬ (2 * p + 1) ∣ y :=
     notDvdOfCoprimeDiv (2 * p + 1) x y hq7 hxy hqx
   have hqz_n : ¬ (2 * p + 1) ∣ z :=
@@ -548,81 +514,13 @@ private theorem case_q_dvd_z (p x y z : ℕ)
     (hpx : ¬ p ∣ x) (hpy : ¬ p ∣ y) (hpz : ¬ p ∣ z)
     (hqz : (2 * p + 1) ∣ z) : False := by
   have : Fact (Nat.Prime (2 * p + 1)) := ⟨hqprime⟩
-  have hp3 : 3 ≤ p := by
-    have h2 := hpprime.two_le
-    have hne2 : p ≠ 2 := by
-      intro hcon2
-      rw [hcon2] at hp_odd
-      have hodd := Nat.odd_iff.mp hp_odd
-      norm_num at hodd
-    omega
-  have hpne : p ≠ 0 := by omega
-  have hq7 : 7 ≤ 2 * p + 1 := by omega
-  have heven : Even (p - 1) := by
-    obtain ⟨t, ht⟩ := hp_odd
-    exact ⟨t, by omega⟩
-  have hxz_lt : x < z := by
-    by_contra hcon
-    have hcon' : z ≤ x := not_lt.mp hcon
-    have hle : z ^ p ≤ x ^ p := pow_le_pow_left₀ (Nat.zero_le _) hcon' p
-    have hx1 : 1 ≤ x ^ p := by
-      have hpos := pow_pos hx0 p
-      omega
-    have hy1 : 1 ≤ y ^ p := by
-      have hpos := pow_pos hy0 p
-      omega
-    omega
-  have hyz_lt : y < z := by
-    by_contra hcon
-    have hcon' : z ≤ y := not_lt.mp hcon
-    have hle : z ^ p ≤ y ^ p := pow_le_pow_left₀ (Nat.zero_le _) hcon' p
-    have hx1 : 1 ≤ x ^ p := by
-      have hpos := pow_pos hx0 p
-      omega
-    have hy1 : 1 ≤ y ^ p := by
-      have hpos := pow_pos hy0 p
-      omega
-    omega
-  have hdvdM : (x + y) ∣ z ^ p := by
-    rw [← h]
-    exact Odd.nat_add_dvd_pow_add_pow x y hp_odd
-  have hdiffN : y ^ p = z ^ p - x ^ p := by omega
-  have hdvdN : (z - x) ∣ y ^ p := by
-    have h1 := Nat.sub_dvd_pow_sub_pow z x p
-    rwa [hdiffN]
-  have hdiffK : x ^ p = z ^ p - y ^ p := by omega
-  have hdvdK : (z - y) ∣ x ^ p := by
-    have h1 := Nat.sub_dvd_pow_sub_pow z y p
-    rwa [hdiffK]
-  have hprodM : (x + y) * (z ^ p / (x + y)) = z ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdM
-  have hprodM' : (z ^ p / (x + y)) * (x + y) = z ^ p :=
-    Nat.div_mul_cancel hdvdM
-  have hprodN : (z - x) * (y ^ p / (z - x)) = y ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdN
-  have hprodK : (z - y) * (x ^ p / (z - y)) = x ^ p := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdvdK
-  have hMform := sumCofactorForm x y z (z ^ p / (x + y)) p hp_odd hprodM h
-    (show 0 < x + y by omega)
-  have hNform := subCofactorForm z x y (y ^ p / (z - x)) p
-    (le_of_lt hxz_lt) hprodN hdiffN hxz_lt
-  have hKform := subCofactorForm z y x (x ^ p / (z - y)) p
-    (le_of_lt hyz_lt) hprodK hdiffK hyz_lt
-  have hcopM := coprime_add_cofactor x y (z ^ p / (x + y)) z p hp_odd hpprime
-    hpz hxy hprodM hMform
-  have hcopN := coprime_sub_cofactor z x (y ^ p / (z - x)) y p
-    (le_of_lt hxz_lt) hpprime hpy hxz hprodN hNform
-  have hcopK := coprime_sub_cofactor z y (x ^ p / (z - y)) x p
-    (le_of_lt hyz_lt) hpprime hpx hyz hprodK hKform
-  obtain ⟨u, hu⟩ := natPowOfCoprimeMul (z - x) (y ^ p / (z - x)) y p
-    hcopN hprodN hp_odd
-  obtain ⟨t, ht⟩ := natPowOfCoprimeMul (z - y) (x ^ p / (z - y)) x p
-    hcopK hprodK hp_odd
-  obtain ⟨m1, hm1⟩ := natPowOfCoprimeMul (z ^ p / (x + y)) (x + y) z p
-    hcopM.symm hprodM' hp_odd
+  have hpne := hpprime.ne_zero
+  have hq7 := seven_le_two_mul_add_one hp_odd hpprime
+  have heven : Even (p - 1) := Nat.Odd.sub_odd hp_odd odd_one
+  obtain ⟨_, ⟨m1, hm1⟩, hMform⟩ := sumFactorsPow hp_odd hpprime (by omega) hxy hpz h
+  obtain ⟨hxz_lt, ⟨u, hu⟩, _, _⟩ :=
+    subFactorsPow hp_odd hpprime hy0 hxz hpy ((add_comm _ _).trans h)
+  obtain ⟨hyz_lt, ⟨t, ht⟩, _, _⟩ := subFactorsPow hp_odd hpprime hx0 hyz hpx h
   have hcast : (x : ZMod (2 * p + 1)) ^ p + (y : ZMod (2 * p + 1)) ^ p
       = (z : ZMod (2 * p + 1)) ^ p := by
     have h2 : (((x ^ p + y ^ p : ℕ)) : ZMod (2 * p + 1))
@@ -745,14 +643,7 @@ theorem sophieGermain (p x y z : ℕ) :
   have hpy : ¬ p ∣ y := fun hd =>
     hcon ((hd.trans (dvd_mul_left y x)).mul_right z)
   have hpz : ¬ p ∣ z := fun hd => hcon (hd.mul_left (x * y))
-  have hq7 : 7 ≤ 2 * p + 1 := by
-    have h2 := hpprime.two_le
-    have hne2 : p ≠ 2 := by
-      intro hcon2
-      rw [hcon2] at hp_odd
-      have hodd := Nat.odd_iff.mp hp_odd
-      norm_num at hodd
-    omega
+  have hq7 := seven_le_two_mul_add_one hp_odd hpprime
   have hqxyz := sgDvd x y z p (2 * p + 1) hqprime rfl hpprime.pos h hq7
   rcases hqxyz with hqx | hqy | hqz
   · exact case_q_dvd_x p x y z hp_odd hpprime hqprime hx0 hy0 hxy hyz hxz

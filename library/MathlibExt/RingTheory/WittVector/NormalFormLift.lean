@@ -3757,10 +3757,6 @@ theorem rhoZeroEquiv_apply (x : TruncatedWittVector p 1 K) : rhoZeroEquiv p K x 
 abbrev piT (m : ℕ) : TruncatedWittVector p (m + 2) K →+* TruncatedWittVector p (m + 1) K :=
   TruncatedWittVector.truncate (Nat.le_succ (m + 1))
 
-omit [CharP K p] [PerfectRing K p] in
-theorem piT_surjective (m : ℕ) : Function.Surjective (piT p K m) :=
-  TruncatedWittVector.truncate_surjective _
-
 theorem rho_piT (m : ℕ) (a : TruncatedWittVector p (m + 2) K) :
     rho p K m (piT p K m a) = rho p K (m + 1) a := by
   rw [rho_apply, rho_apply, TruncatedWittVector.coeff_truncate]
@@ -3916,7 +3912,7 @@ theorem exists_step (m : ℕ)
     Aux9.lift_normal_form K n B D.b D.d
       D.hb0 D.hd0 D.hd D.hdeg D.hinf
       (TruncatedWittVector p (m + 2) K) (TruncatedWittVector p (m + 1) K) (piT p K m)
-      (piT_surjective p K m) ((p : TruncatedWittVector p (m + 2) K) ^ (m + 1))
+      (TruncatedWittVector.truncate_surjective _) ((p : TruncatedWittVector p (m + 2) K) ^ (m + 1))
       (piT_eq_zero_iff p K m) (rho p K m) (rho_surjective p K m)
       (p_pow_mul_eq_zero_of_rho_piT_eq_zero p K m) (isNilpotent_of_rho_piT_eq_zero p K m)
       γ hγ.unit hγ.comm hγ.assoc hγ.deg hγ.red

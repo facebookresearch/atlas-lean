@@ -14,6 +14,8 @@ The sign condition relates quadratic equations to orderability ([When a field ad
 - [Odd natural powers attain every field element](odd-natural-powers.md) — uses odd-degree roots for the binomial equation with an arbitrary right-hand side.
 - [Every square has a root for each nonzero integer exponent](integer-powers-of-squares.md) — treats nonzero integral exponents for a square, with the field convention for inversion.
 - [The real numbers form a real closed field](the-real-field.md) — supplies the real numbers as an example.
+- [Polynomials over a real closed field factor into linear and positive quadratic factors](polynomial-factorization.md) — uses the extension by a square root of $-1$.
+- [A polynomial over a real closed field has constant sign on an interval without roots](constant-sign-between-roots.md) — follows from the factorization.
 
 ## Sources
 

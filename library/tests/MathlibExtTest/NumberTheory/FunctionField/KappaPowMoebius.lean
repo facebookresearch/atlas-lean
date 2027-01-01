@@ -11,7 +11,7 @@ module
 import Mathlib.Algebra.Field.ZMod
 import MathlibExt.NumberTheory.FunctionField.KappaPowMoebius
 
-/-! # Tests for variable powers and the Möbius bound over the field with two elements -/
+/-! # Tests for variable powers, Möbius and divisor bounds over the field with two elements -/
 
 open Polynomial UniqueFactorizationMonoid
 
@@ -61,5 +61,31 @@ example :
         ∑ᶠ ℓ ∈ {ℓ : (ZMod 2)[X] | ℓ.Monic ∧ ℓ ∣ f}, (moebius ℓ : ℝ)| ≤ 2 := by
   have h := abs_sum_moebius_kappaPow_le exponents (fun p _ _ ↦ two_le_exponents p) (N := 2)
   simpa [minimum_eq_two, ZMod.card, show (2 : ℝ) / 2 = 1 by norm_num] using h
+
+-- The constant polynomial contributes one pair of divisors, even at cutoff zero.
+example :
+    (∑ᶠ f ∈ {f : (ZMod 2)[X] | f.Monic ∧ f ∣ kappaPow exponents 1},
+      Nat.card {ℓ : (ZMod 2)[X] // ℓ.Monic ∧ ℓ ∣ f}) = 1 := by
+  have h : {f : (ZMod 2)[X] | f.Monic ∧ f ∣ 1} = {1} := by
+    ext f
+    exact ⟨fun hf ↦ hf.1.isUnit_iff.mp (isUnit_of_dvd_one hf.2), by
+      rintro (rfl : f = 1)
+      exact ⟨monic_one, dvd_rfl⟩⟩
+  rw [kappaPow_one, h, finsum_mem_singleton, Nat.card_eq_one_iff_exists]
+  exact ⟨⟨1, monic_one, dvd_rfl⟩, fun f ↦ Subtype.ext
+    (f.2.1.isUnit_iff.mp (isUnit_of_dvd_one f.2.2))⟩
+
+open Filter Asymptotics
+
+-- With ε = 1/2 this nonconstant choice of exponents gives the upper bound O(2 ^ N).
+example :
+    (fun N : ℕ => ((∑ᶠ r ∈ {r : (ZMod 2)[X] | r.Monic ∧ (kappaPow exponents r).natDegree ≤ N},
+        ∑ᶠ f ∈ {f : (ZMod 2)[X] | f.Monic ∧ f ∣ kappaPow exponents r},
+          Nat.card {ℓ : (ZMod 2)[X] // ℓ.Monic ∧ ℓ ∣ f} : ℕ) : ℝ)) =O[atTop]
+      fun N : ℕ => (2 : ℝ) ^ N := by
+  have h := sum_divisors_kappaPow_isBigO exponents (fun p _ _ ↦ two_le_exponents p)
+    (ε := 1 / 2) (by norm_num)
+  simpa only [minimum_eq_two, ZMod.card, Nat.cast_ofNat,
+    show (1 : ℝ) / 2 + 1 / 2 = 1 by norm_num, one_mul, Real.rpow_natCast] using h
 
 end MetaMathlibExt.abs_sum_moebius_kappaPow_le

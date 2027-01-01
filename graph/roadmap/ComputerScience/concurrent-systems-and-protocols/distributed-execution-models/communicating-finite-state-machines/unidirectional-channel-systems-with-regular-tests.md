@@ -10,16 +10,22 @@ Without tests, E-E-Reach is decidable (a result of Chambart and Schnoebelen). Th
 
 ## Depends on
 
+
 - [Lossy channel systems](lossy-channel-systems.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Unidirectional channel systems with regular tests](unidirectional-channel-system-semantics.md)
 
 ## Proof depends on
 
-None.
+
+- [Sender parity tests simulate a queue automaton](parity-tests-simulate-queue-automata.md)
+- [Opposite-color head tests acknowledge a read with a successor](head-test-read-acknowledgment.md)
 
 ## Expansion
 
-The reduction simulates queue automata, finite-state machines with one reliable FIFO queue that they both write and read, which are Turing-powerful. Sender plays the queue automaton and writes to $\mathtt{r}$ itself. To read a message $a$ from $\mathtt{r}$, which Sender cannot do, it records the parity of the length of $\mathtt{r}$ with a parity test and writes the request $a$ on $\mathtt{l}$; Receiver, acting as a proxy, reads the request from $\mathtt{l}$ and then reads $a$ from $\mathtt{r}$ if it is there; Sender waits until the parity of $\mathtt{r}$ has changed and concludes that the read happened. A lost request, or a guess of a message that is not at the head of $\mathtt{r}$, only makes the protocol deadlock, so the simulation is faithful. Head tests serve the same purpose. A good expansion links a page for the Turing-completeness of queue automata (equivalently, the undecidability of control-state reachability for a finite-state machine with one reliable FIFO queue), the result the reduction starts from.
+The parity simulation gives the run correspondence: Sender writes directly to the reliable channel, and a simulated read completes only when Receiver removes the requested head letter and Sender observes the parity change. A lost request or a mismatched head cannot complete the read.
+
+Two proof steps remain. First, establish undecidability of empty-to-empty reachability for queue automata, or establish undecidability of control-state reachability and give the reduction to the empty-to-empty form used here. Second, complete the head-test simulation. The opposite-color acknowledgment detects a proxy read when a successor message remains, but does not detect removal of the last message. The full construction must handle that case and prove the empty-to-empty run correspondence, including that a lost request or an incorrect head cannot yield a spurious completed read.
 
 ## Sources
 

@@ -60,10 +60,6 @@ private lemma val_castSucc {n : ℕ} (i : Fin n) : (i.castSucc).val = i.val := b
   obtain ⟨v, hv⟩ := i
   rfl
 
-private lemma mk_castSucc_eq {n : ℕ} (k : Fin n) :
-    (⟨k.val, by have h := k.isLt; omega⟩ : Fin (n + 1)) = k.castSucc := by
-  obtain ⟨v, hv⟩ := k
-  rfl
 
 private lemma mk_succ_eq {n : ℕ} (k : Fin n) :
     (⟨k.val + 1, by have h := k.isLt; omega⟩ : Fin (n + 1)) = k.succ := by

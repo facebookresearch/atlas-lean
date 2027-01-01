@@ -11,6 +11,7 @@ module
 public import MathlibExt.MeasureTheory.Function.Lusin
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.TietzeExtension
+import Mathlib.Topology.Order.AtTopBotIxx
 
 @[expose] public section
 
@@ -32,51 +33,11 @@ a time: each piece has finite measure, so the finite-measure Lusin theorem and i
 apply, and closed sets chosen inside these disjoint intervals have a closed union.
 -/
 
-/-- Closed sets chosen inside the intervals `(m, m + 1)` have a closed union. -/
-private lemma isClosed_iUnion_of_subset_Ioo {K : ℤ → Set ℝ} (hK : ∀ m, IsClosed (K m))
-    (hsub : ∀ m, K m ⊆ Ioo (m : ℝ) (m + 1)) : IsClosed (⋃ m, K m) := by
-  refine LocallyFinite.isClosed_iUnion ?_ hK
-  intro x
-  refine ⟨Ioo (x - 1) (x + 1), Ioo_mem_nhds (by linarith) (by linarith), ?_⟩
-  refine (Set.finite_Icc (⌊x⌋ - 2) (⌊x⌋ + 1)).subset ?_
-  rintro m ⟨y, hyK, hy⟩
-  obtain ⟨h1, h1'⟩ := hsub m hyK
-  obtain ⟨hy, hy'⟩ := hy
-  have hfl := Int.floor_le x
-  have hfl' := Int.lt_floor_add_one x
-  have hlo : ⌊x⌋ - 2 < m + 1 := (Int.cast_lt (R := ℝ)).mp (by push_cast; linarith)
-  have hhi : m < ⌊x⌋ + 2 := (Int.cast_lt (R := ℝ)).mp (by push_cast; linarith)
-  simp only [mem_Icc]
-  omega
-
-/-- The union of sets chosen inside the intervals `(m, m + 1)` meets `(m, m + 1)` exactly in the
-`m`-th set. -/
-private lemma iUnion_inter_Ioo {K : ℤ → Set ℝ} (hsub : ∀ m, K m ⊆ Ioo (m : ℝ) (m + 1)) (m : ℤ) :
-    (⋃ n, K n) ∩ Ioo (m : ℝ) (m + 1) = K m := by
-  ext y
-  constructor
-  · rintro ⟨hy, hym⟩
-    obtain ⟨n, hn⟩ := mem_iUnion.1 hy
-    obtain ⟨h1, h1'⟩ := hsub n hn
-    obtain ⟨hym, hym'⟩ := hym
-    have hnm : n = m := by
-      have : n < m + 1 := (Int.cast_lt (R := ℝ)).mp (by push_cast; linarith)
-      have : m < n + 1 := (Int.cast_lt (R := ℝ)).mp (by push_cast; linarith)
-      omega
-    exact hnm ▸ hn
-  · intro hy
-    exact ⟨mem_iUnion.2 ⟨m, hy⟩, hsub m hy⟩
-
-/-- A function continuous on each of sets chosen inside the intervals `(m, m + 1)` is continuous
-on their union. -/
-private lemma continuousOn_iUnion_of_subset_Ioo {g : ℝ → ℝ} {K : ℤ → Set ℝ}
-    (hsub : ∀ m, K m ⊆ Ioo (m : ℝ) (m + 1)) (hg : ∀ m, ContinuousOn g (K m)) :
-    ContinuousOn g (⋃ m, K m) := by
-  intro x hx
-  obtain ⟨m, hm⟩ := mem_iUnion.1 hx
-  have hU : Ioo (m : ℝ) (m + 1) ∈ 𝓝 x := Ioo_mem_nhds (hsub m hm).1 (hsub m hm).2
-  rw [← continuousWithinAt_inter hU, iUnion_inter_Ioo hsub m]
-  exact hg m x hm
+/-- The intervals `(m, m + 1)`, for integers `m`, form a locally finite family. -/
+private lemma locallyFinite_Ioo_intCast :
+    LocallyFinite fun m : ℤ => Ioo (m : ℝ) (m + 1) :=
+  locallyFinite_Ioo_of_tendsto tendsto_intCast_atTop_atTop
+    (Filter.tendsto_atBot_add_const_right _ 1 (tendsto_intCast_atBot_iff.2 Filter.tendsto_id))
 
 /-- Outside the integers, a set is covered by its pieces in the intervals `(m, m + 1)`. -/
 private lemma volume_sdiff_iUnion_le (A : Set ℝ) (K : ℤ → Set ℝ) :
@@ -98,10 +59,6 @@ private lemma volume_sdiff_iUnion_le (A : Set ℝ) (K : ℤ → Set ℝ) :
         rw [(countable_range _).measure_zero volume, zero_add]
     _ ≤ ∑' m : ℤ, volume ((A ∩ Ioo (m : ℝ) (m + 1)) \ K m) := measure_iUnion_le _
 
-private lemma volume_inter_Ioo_ne_top (A : Set ℝ) (m : ℤ) :
-    volume (A ∩ Ioo (m : ℝ) (m + 1)) ≠ ∞ :=
-  ne_top_of_le_ne_top (by simp [Real.volume_Ioo]) (measure_mono inter_subset_right)
-
 /-- Every Borel subset of the real line contains a closed set whose complement in it has
 Lebesgue measure as small as we like, even when the set has infinite measure. -/
 private lemma exists_isClosed_subset_volume_sdiff_lt {A : Set ℝ} (hA : MeasurableSet A)
@@ -109,11 +66,13 @@ private lemma exists_isClosed_subset_volume_sdiff_lt {A : Set ℝ} (hA : Measura
   obtain ⟨δ, hδpos, hδsum⟩ := ENNReal.exists_pos_sum_of_countable hε ℤ
   have h : ∀ m : ℤ, ∃ F ⊆ A ∩ Ioo (m : ℝ) (m + 1), IsClosed F ∧
       volume ((A ∩ Ioo (m : ℝ) (m + 1)) \ F) < δ m := fun m =>
-    (hA.inter measurableSet_Ioo).exists_isClosed_sdiff_lt (volume_inter_Ioo_ne_top A m)
+    (hA.inter measurableSet_Ioo).exists_isClosed_sdiff_lt
+      (measure_inter_lt_top_of_right_ne_top measure_Ioo_lt_top.ne).ne
       (by exact_mod_cast (hδpos m).ne')
   choose F hFA hFc hFμ using h
   refine ⟨⋃ m, F m, iUnion_subset fun m => (hFA m).trans inter_subset_left,
-    isClosed_iUnion_of_subset_Ioo hFc fun m => (hFA m).trans inter_subset_right, ?_⟩
+    (locallyFinite_Ioo_intCast.subset fun m =>
+      (hFA m).trans inter_subset_right).isClosed_iUnion hFc, ?_⟩
   calc volume (A \ ⋃ m, F m)
       ≤ ∑' m : ℤ, volume ((A ∩ Ioo (m : ℝ) (m + 1)) \ F m) := volume_sdiff_iUnion_le A F
     _ ≤ ∑' m : ℤ, (δ m : ℝ≥0∞) := tsum_le_tsum fun m => (hFμ m).le
@@ -144,12 +103,13 @@ theorem exists_isClosed_volume_compl_lt_continuousOn {g : ℝ → ℝ} (hg : Mea
   have h2 : ∀ m : ℤ, ∃ F ⊆ K m ∩ Ioo (m : ℝ) (m + 1), IsClosed F ∧
       volume ((K m ∩ Ioo (m : ℝ) (m + 1)) \ F) < ENNReal.ofReal ((δ m : ℝ) / 2) := fun m =>
     ((hKc m).measurableSet.inter measurableSet_Ioo).exists_isClosed_sdiff_lt
-      (volume_inter_Ioo_ne_top _ m) (ENNReal.ofReal_pos.2 (hhalf m)).ne'
+      (measure_inter_lt_top_of_right_ne_top measure_Ioo_lt_top.ne).ne
+      (ENNReal.ofReal_pos.2 (hhalf m)).ne'
   choose F hFsub hFc hFμ using h2
-  have hFIoo : ∀ m, F m ⊆ Ioo (m : ℝ) (m + 1) := fun m => (hFsub m).trans inter_subset_right
-  refine ⟨⋃ m, F m, isClosed_iUnion_of_subset_Ioo hFc hFIoo, ?_,
-    continuousOn_iUnion_of_subset_Ioo hFIoo fun m =>
-      (hKg m).mono ((hFsub m).trans inter_subset_left)⟩
+  have hF : LocallyFinite F :=
+    locallyFinite_Ioo_intCast.subset fun m => (hFsub m).trans inter_subset_right
+  refine ⟨⋃ m, F m, hF.isClosed_iUnion hFc, ?_, hF.continuousOn_iUnion hFc fun m =>
+    (hKg m).mono ((hFsub m).trans inter_subset_left)⟩
   rw [compl_eq_univ_sdiff]
   calc volume (univ \ ⋃ m, F m)
       ≤ ∑' m : ℤ, volume ((univ ∩ Ioo (m : ℝ) (m + 1)) \ F m) := volume_sdiff_iUnion_le _ _

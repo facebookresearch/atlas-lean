@@ -6,9 +6,19 @@ For every Frey package, suppose its $p$-torsion fails the nontrivial irreducibil
 
 - [Frey torsion and the cofixed predicate](frey-torsion-and-cofixed-lines.md)
 
+## Proof depends on
+
+- [A Frey curve has no rational point of order p](no-rational-point-of-order-p-on-a-frey-curve.md)
+- [Structure of the prime-power torsion of an elliptic curve](../../isogenies-and-endomorphisms/isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
+
 ## Expansion
 
-Separate the nontriviality of the torsion from reducibility and make explicit where absence of rational $p$-torsion rules out the opposite arrangement.
+The torsion is nontrivial: it is a plane over $\mathbb F_p$, by the structure of the prime-power torsion in characteristic zero. Let $L$ be a Galois-stable line, and let $\chi_1$ and $\chi_2$ be the characters by which the Galois group acts on $L$ and on the quotient by $L$. If $\chi_2$ is trivial, then $L$ is a cofixed line. The opposite arrangement, $\chi_1$ trivial, is ruled out by the [absence of rational points of order $p$](no-rational-point-of-order-p-on-a-frey-curve.md). What remains is to show that one of $\chi_1$ and $\chi_2$ is trivial. The pieces are:
+
+- the product $\chi_1 \chi_2$ is the cyclotomic character modulo $p$, by the Weil pairing;
+- at a prime $\ell \ne p$ of bad reduction the reduction is multiplicative, and inertia acts unipotently on the $p$-torsion, by the Tate curve, so $\chi_1$ and $\chi_2$ are unramified at $\ell$;
+- at $p$, where the reduction is good or multiplicative, one of $\chi_1$ and $\chi_2$ is unramified;
+- a character of the Galois group of $\mathbb Q$ that is unramified at every prime is trivial, by Minkowski's bound for the discriminant.
 
 ## Conventions
 

@@ -37,52 +37,31 @@ private def kCodes : ℕ → List (List Bool)
   | 1 => [[false]]
   | (n + 2) => (kCodes n).map (List.cons true) ++ (kCodes (n + 1)).map (List.cons false)
 
+/-- Putting the letter `b` in front of a code `u` multiplies `2 ^ kWeight u` by `4` if `b` is
+`true` and by `2` if `b` is `false`. -/
+private theorem kTwoPow_weight_cons (b : Bool) (u : List Bool) :
+    2 ^ kWeight (b :: u) = (bif b then 4 else 2) * 2 ^ kWeight u := by
+  cases b <;> simp [kWeight, pow_add]
+
+/-- Reading the letter `b` sends `y` to `4 * y + 1` if `b` is `true` and to `2 * y + 1` if `b` is
+`false`, written with one multiplier for both letters. -/
+private theorem kYStep_eq (y : ℕ) (b : Bool) : kYStep y b = (bif b then 4 else 2) * y + 1 := by
+  cases b <;> rfl
+
 private theorem kY_affine : ∀ (l : List Bool) (y : ℕ),
     l.foldl kYStep y = 2 ^ (kWeight l) * y + l.foldl kYStep 0
   | [], y => by simp [kWeight]
   | b :: u, y => by
-    have h1 := kY_affine u (kYStep y b)
-    have h0 := kY_affine u (kYStep 0 b)
-    change u.foldl kYStep (kYStep y b) = 2 ^ (kWeight (b :: u)) * y + u.foldl kYStep (kYStep 0 b)
-    rw [h1, h0]
-    cases b
-    case true =>
-      have hy : kYStep y true = 4 * y + 1 := rfl
-      have hz : kYStep 0 true = 1 := rfl
-      have hw : kWeight (true :: u) = 2 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (2 + kWeight u) = 4 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hy, hz, hw, hp]
-      ring
-    case false =>
-      have hy : kYStep y false = 2 * y + 1 := rfl
-      have hz : kYStep 0 false = 1 := rfl
-      have hw : kWeight (false :: u) = 1 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (1 + kWeight u) = 2 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hy, hz, hw, hp]
-      ring
+    rw [List.foldl_cons, List.foldl_cons, kY_affine u (kYStep y b), kY_affine u (kYStep 0 b),
+      kTwoPow_weight_cons, kYStep_eq, kYStep_eq]
+    ring
 
 private theorem kR_lt : ∀ (w : List Bool), w.foldl kYStep 0 < 2 ^ (kWeight w)
   | [] => by simp [kWeight]
   | b :: u => by
     have ih := kR_lt u
-    have h1 := kY_affine u (kYStep 0 b)
-    change u.foldl kYStep (kYStep 0 b) < 2 ^ (kWeight (b :: u))
-    rw [h1]
-    cases b
-    case true =>
-      have hz : kYStep 0 true = 1 := rfl
-      have hw : kWeight (true :: u) = 2 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (2 + kWeight u) = 4 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hz, hw, hp]; omega
-    case false =>
-      have hz : kYStep 0 false = 1 := rfl
-      have hw : kWeight (false :: u) = 1 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (1 + kWeight u) = 2 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hz, hw, hp]; omega
+    rw [List.foldl_cons, kY_affine, kTwoPow_weight_cons, kYStep_eq]
+    cases b <;> dsimp only [cond] <;> omega
 
 private theorem kStep_ge_one {x : ℕ} (hx : 1 ≤ x) (b : Bool) : 1 ≤ kStep x b := by
   cases b
@@ -101,32 +80,11 @@ private theorem kFoldY_gen : ∀ (w : List Bool) (s : ℕ), 1 ≤ s →
     2 * (w.foldl kStep s) - 1 = 2 ^ (kWeight w) * (2 * s - 1) + w.foldl kYStep 0
   | [], s, _ => by simp [kWeight]
   | b :: u, s, hs => by
-    have hs' : 1 ≤ kStep s b := kStep_ge_one hs b
-    have h := kFoldY_gen u (kStep s b) hs'
-    change 2 * (u.foldl kStep (kStep s b)) - 1
-      = 2 ^ (kWeight (b :: u)) * (2 * s - 1) + u.foldl kYStep (kYStep 0 b)
-    rw [h]
-    have hR := kY_affine u (kYStep 0 b)
-    rw [hR]
-    cases b
-    case true =>
-      have e : kStep s true = 4 * s - 1 := rfl
-      have hst : 2 * (kStep s true) - 1 = 4 * (2 * s - 1) + 1 := by omega
-      have hz : kYStep 0 true = 1 := rfl
-      have hw : kWeight (true :: u) = 2 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (2 + kWeight u) = 4 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hst, hz, hw, hp]
-      ring
-    case false =>
-      have e : kStep s false = 2 * s := rfl
-      have hst : 2 * (kStep s false) - 1 = 2 * (2 * s - 1) + 1 := by omega
-      have hz : kYStep 0 false = 1 := rfl
-      have hw : kWeight (false :: u) = 1 + kWeight u := rfl
-      have hp : (2 : ℕ) ^ (1 + kWeight u) = 2 * 2 ^ kWeight u := by
-        rw [pow_add]; norm_num
-      rw [hst, hz, hw, hp]
-      ring
+    have hst : 2 * kStep s b - 1 = (bif b then 4 else 2) * (2 * s - 1) + 1 := by
+      cases b <;> dsimp only [kStep, cond] <;> omega
+    rw [List.foldl_cons, List.foldl_cons, kFoldY_gen u _ (kStep_ge_one hs b),
+      kY_affine u (kYStep 0 b), kTwoPow_weight_cons, hst, kYStep_eq]
+    ring
 
 private theorem kVal_bounds (w : List Bool) :
     2 ^ (kWeight w) ≤ 2 * (kVal w) - 1 ∧ 2 * (kVal w) - 1 < 2 ^ (kWeight w + 1) := by
@@ -165,76 +123,16 @@ private theorem kWeight_eq_zero_iff (w : List Bool) : kWeight w = 0 ↔ w = [] :
     | cons b t => intro h; have hpos := kWeight_pos_of_cons b t; omega
   · intro h; rw [h]; rfl
 
-private theorem kCodes_mem : ∀ (m : ℕ) (w : List Bool), w ∈ kCodes m ↔ kWeight w = m := by
-  intro m
-  have Q : ∀ m : ℕ, (∀ w, w ∈ kCodes m ↔ kWeight w = m) ∧
-      (∀ w, w ∈ kCodes (m+1) ↔ kWeight w = m+1) := by
-    intro m
-    induction m with
-    | zero =>
-      constructor
-      · intro w
-        have h0 : kCodes 0 = [[]] := rfl
-        rw [h0]
-        simp only [List.mem_singleton]
-        constructor
-        · intro h; rw [h]; rfl
-        · intro h
-          have hz := (kWeight_eq_zero_iff w).mp h
-          exact hz
-      · intro w
-        have h1 : kCodes 1 = [[false]] := rfl
-        rw [h1]
-        simp only [List.mem_singleton]
-        constructor
-        · intro h; rw [h]; rfl
-        · intro h
-          cases w with
-          | nil => simp [kWeight] at h
-          | cons b t =>
-            cases b with
-            | true =>
-              have e : kWeight (true :: t) = 2 + kWeight t := rfl
-              omega
-            | false =>
-              cases t with
-              | nil => rfl
-              | cons c u =>
-                have e : 2 ≤ kWeight (false :: c :: u) := by
-                  cases c <;> simp [kWeight] <;> omega
-                omega
-    | succ n ih =>
-      obtain ⟨ih0, ih1⟩ := ih
-      constructor
-      · exact ih1
-      · intro w
-        have hsplit : kCodes (n + 2) = (kCodes n).map (List.cons true) ++ (kCodes (n + 1)).map
-            (List.cons false) := rfl
-        rw [hsplit, List.mem_append, List.mem_map, List.mem_map]
-        constructor
-        · rintro (⟨a, ha, rfl⟩ | ⟨b, hb, rfl⟩)
-          · have hwa := (ih0 a).mp ha
-            have e : kWeight (true :: a) = 2 + kWeight a := rfl
-            omega
-          · have hwb := (ih1 b).mp hb
-            have e : kWeight (false :: b) = 1 + kWeight b := rfl
-            omega
-        · intro h
-          cases w with
-          | nil => simp [kWeight] at h
-          | cons b t =>
-            cases b with
-            | true =>
-              have hwt : kWeight t = n := by
-                have e : kWeight (true :: t) = 2 + kWeight t := rfl
-                omega
-              exact Or.inl ⟨t, (ih0 t).mpr hwt, rfl⟩
-            | false =>
-              have hwt : kWeight t = n + 1 := by
-                have e : kWeight (false :: t) = 1 + kWeight t := rfl
-                omega
-              exact Or.inr ⟨t, (ih1 t).mpr hwt, rfl⟩
-  exact (Q m).1
+private theorem kCodes_mem : ∀ (m : ℕ) (w : List Bool), w ∈ kCodes m ↔ kWeight w = m
+  | 0, w => by rw [kWeight_eq_zero_iff]; exact List.mem_singleton
+  | 1, [] => by simp [kCodes, kWeight]
+  | 1, true :: t => by simp [kCodes, kWeight]; omega
+  | 1, false :: t => by simp [kCodes, kWeight, ← kWeight_eq_zero_iff t]
+  | _ + 2, [] => by simp [kCodes, kWeight]
+  | n + 2, b :: t => by
+    have h0 := kCodes_mem n t
+    have h1 := kCodes_mem (n + 1) t
+    cases b <;> simp [kCodes, kWeight, h0, h1] <;> omega
 
 private theorem kVs_lt_of_R_lt {Vs1 Vs2 R1 R2 T : ℕ} (h1 : 1 ≤ Vs1) (h2 : 1 ≤ Vs2)
     (e1 : 2 * Vs1 - 1 = T + R1) (e2 : 2 * Vs2 - 1 = T + R2) :
@@ -257,27 +155,13 @@ private theorem kVal_cons_mono {a1 a2 : List Bool} {s : ℕ} (hs : 1 ≤ s)
   have k2 := (kVs_lt_of_R_lt q1 q2 g1 g2).mp
   exact k1 (k2 h')
 
-private theorem kBlock_mono_true {a b : List Bool} {m : ℕ}
+/-- Putting the same letter `c` in front of two codes `a` and `b`, both in the list
+`kCodes m`, keeps a strict order `kVal a < kVal b` of their values. -/
+private theorem kBlock_mono (c : Bool) {a b : List Bool} {m : ℕ}
     (ha : a ∈ kCodes m) (hb : b ∈ kCodes m) (hlt : kVal a < kVal b) :
-    kVal (true :: a) < kVal (true :: b) := by
-  have wa := (kCodes_mem m a).mp ha
-  have wb := (kCodes_mem m b).mp hb
-  have h' : a.foldl kStep 1 < b.foldl kStep 1 := hlt
-  have e1 : kVal (true :: a) = a.foldl kStep 3 := rfl
-  have e2 : kVal (true :: b) = b.foldl kStep 3 := rfl
-  rw [e1, e2]
-  exact kVal_cons_mono (by norm_num) (wa.trans wb.symm) h'
-
-private theorem kBlock_mono_false {a b : List Bool} {m : ℕ}
-    (ha : a ∈ kCodes m) (hb : b ∈ kCodes m) (hlt : kVal a < kVal b) :
-    kVal (false :: a) < kVal (false :: b) := by
-  have wa := (kCodes_mem m a).mp ha
-  have wb := (kCodes_mem m b).mp hb
-  have h' : a.foldl kStep 1 < b.foldl kStep 1 := hlt
-  have e1 : kVal (false :: a) = a.foldl kStep 2 := rfl
-  have e2 : kVal (false :: b) = b.foldl kStep 2 := rfl
-  rw [e1, e2]
-  exact kVal_cons_mono (by norm_num) (wa.trans wb.symm) h'
+    kVal (c :: a) < kVal (c :: b) :=
+  kVal_cons_mono (s := kStep 1 c) (kStep_ge_one le_rfl c)
+    (((kCodes_mem m a).mp ha).trans ((kCodes_mem m b).mp hb).symm) hlt
 
 private theorem kBlock_cross {a b : List Bool} {m : ℕ}
     (ha : a ∈ kCodes m) (hb : b ∈ kCodes (m + 1)) :
@@ -319,16 +203,10 @@ private theorem kCodes_pairwise_step (n : ℕ)
     rfl
   rw [hsplit, List.pairwise_append]
   refine ⟨?_, ?_, ?_⟩
-  · have ih0' : (kCodes n).Pairwise fun a b => kVal a < kVal b := by
-      rwa [List.pairwise_map] at ih0
-    have hA : (kCodes n).Pairwise fun a b => kVal (true :: a) < kVal (true :: b) :=
-      List.Pairwise.imp_of_mem (fun ha hb hlt => kBlock_mono_true ha hb hlt) ih0'
-    rwa [List.pairwise_map]
-  · have ih1' : (kCodes (n + 1)).Pairwise fun a b => kVal a < kVal b := by
-      rwa [List.pairwise_map] at ih1
-    have hB : (kCodes (n + 1)).Pairwise fun a b => kVal (false :: a) < kVal (false :: b) :=
-      List.Pairwise.imp_of_mem (fun ha hb hlt => kBlock_mono_false ha hb hlt) ih1'
-    rwa [List.pairwise_map]
+  · rw [List.pairwise_map] at ih0 ⊢
+    exact ih0.imp_of_mem (kBlock_mono true)
+  · rw [List.pairwise_map] at ih1 ⊢
+    exact ih1.imp_of_mem (kBlock_mono false)
   · intro x hx y hy
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hy
@@ -352,20 +230,15 @@ private theorem kL_mem (N : ℕ) (w : List Bool) : w ∈ kL N ↔ kWeight w < N 
   · intro h
     exact ⟨kWeight w, List.mem_range.mpr h, (kCodes_mem _ w).mpr rfl⟩
 
+private theorem kL_succ (N : ℕ) : kL (N + 1) = kL N ++ kCodes N := by
+  unfold kL
+  rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
+
 private theorem kL_pairwise : ∀ N, ((kL N).map kVal).Pairwise (· < ·)
   | 0 => by simp [kL]
   | N + 1 => by
     have ih := kL_pairwise N
-    have e : List.flatMap kCodes [N] = kCodes N := by
-      rw [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    have h0 : kL (N + 1) = kL N ++ kCodes N := by
-      change (List.range (N + 1)).flatMap kCodes = kL N ++ kCodes N
-      rw [List.range_succ, List.flatMap_append, e]
-      rfl
-    have hsplit : ((kL (N + 1)).map kVal)
-        = ((kL N).map kVal) ++ ((kCodes N).map kVal) := by
-      rw [h0, List.map_append]
-    rw [hsplit, List.pairwise_append]
+    rw [kL_succ, List.map_append, List.pairwise_append]
     refine ⟨ih, kCodes_pairwise N, ?_⟩
     intro x hx y hy
     obtain ⟨wa, hwa, rfl⟩ := List.mem_map.mp hx
@@ -388,96 +261,39 @@ private theorem kFirst_eq : ∀ (l : List ℕ) (S : ℕ → ℕ) (K : Set ℕ),
     l.Pairwise (· < ·) → (∀ x ∈ l, x ∈ K) →
     (∀ x ∈ l, ∀ y ∈ K, y ∉ l → x < y) →
     ∀ (i : ℕ) (hi : i < l.length), S i = l[i]'hi
-  | [], S, K, hS, hK, _, _, _ => fun i hi => by simp at hi
-  | a :: t, S, K, hS, hK, hsorted, hmem, hbelow => fun i hi => by
-    have hsorted_t : t.Pairwise (· < ·) := (List.pairwise_cons.mp hsorted).2
-    have hleast : ∀ x ∈ t, a < x := (List.pairwise_cons.mp hsorted).1
-    have haK : a ∈ K := hmem a ((List.mem_cons).mpr (Or.inl rfl))
-    have hmin : ∀ y ∈ K, S 0 ≤ y := by
-      intro y hy
-      rw [← hK] at hy
-      obtain ⟨n, rfl⟩ := hy
-      cases n with
-      | zero => exact le_rfl
-      | succ n => exact le_of_lt (hS (Nat.zero_lt_succ n))
+  | [], _, _, _, _, _, _, _ => fun i hi => by simp at hi
+  | a :: t, S, _, hS, rfl, hsorted, hmem, hbelow => fun i hi => by
+    obtain ⟨hleast, hsorted_t⟩ := List.pairwise_cons.mp hsorted
     have hS0 : S 0 = a := by
-      have hS0K : S 0 ∈ K := by
-        rw [← hK]
-        exact ⟨0, rfl⟩
-      have hle : S 0 ≤ a := hmin a haK
+      obtain ⟨n, hn⟩ := hmem a List.mem_cons_self
+      have hle : S 0 ≤ a := hn ▸ hS.monotone n.zero_le
       by_contra hne
-      have hmemST : S 0 ∈ a :: t := by
-        by_contra hnotin
-        have hlt := hbelow a ((List.mem_cons).mpr (Or.inl rfl)) (S 0) hS0K hnotin
-        omega
-      cases List.mem_cons.mp hmemST with
-      | inl h => exact hne h
-      | inr h =>
-        have hlt := hleast (S 0) h
-        omega
-    have hS1 : StrictMono (fun n => S (n + 1)) := by
-      intro x y hxy
-      change S (x + 1) < S (y + 1)
-      exact hS (by omega)
-    have hK1 : Set.range (fun n => S (n + 1)) = { y ∈ K | y ≠ a } := by
-      ext y
-      constructor
-      · rintro ⟨n, hn⟩
-        have hn' : S (n + 1) = y := hn
-        subst hn'
-        constructor
-        · rw [← hK]
-          exact ⟨n + 1, rfl⟩
-        · intro hy
-          have hlt : S 0 < S (n + 1) := hS (Nat.zero_lt_succ n)
-          omega
-      · rintro ⟨hyK, hnea⟩
-        rw [← hK] at hyK
-        obtain ⟨n, rfl⟩ := hyK
+      have hnotin : S 0 ∉ a :: t := fun h =>
+        (List.mem_cons.mp h).elim hne fun h => (hleast _ h).not_ge hle
+      exact (hbelow a List.mem_cons_self _ ⟨0, rfl⟩ hnotin).not_ge hle
+    have ih := kFirst_eq t (fun n => S (n + 1)) _ (fun x y hxy => hS (Nat.succ_lt_succ hxy)) rfl
+      hsorted_t
+      (fun x hx => by
+        obtain ⟨n, rfl⟩ := hmem x (List.mem_cons_of_mem a hx)
         cases n with
-        | zero => exact (hnea hS0).elim
-        | succ n => exact ⟨n, rfl⟩
-    have hmem_t : ∀ x ∈ t, x ∈ { y ∈ K | y ≠ a } := by
-      intro x hx
-      have hxK := hmem x ((List.mem_cons).mpr (Or.inr hx))
-      have hne : x ≠ a := by
-        intro heq
-        have hlt := hleast x hx
-        omega
-      exact ⟨hxK, hne⟩
-    have hbelow_t : ∀ x ∈ t, ∀ y ∈ { y ∈ K | y ≠ a }, y ∉ t → x < y := by
-      intro x hx y hyK hyt
-      obtain ⟨hyK', hne⟩ := hyK
-      have hynot : y ∉ a :: t := by
-        intro hc
-        cases List.mem_cons.mp hc with
-        | inl he => exact hne he
-        | inr ht => exact hyt ht
-      exact hbelow x ((List.mem_cons).mpr (Or.inr hx)) y hyK' hynot
-    have ih := kFirst_eq t (fun n => S (n + 1)) { y ∈ K | y ≠ a } hS1 hK1
-      hsorted_t hmem_t hbelow_t
+        | zero => exact absurd hS0 (hleast _ hx).ne'
+        | succ n => exact ⟨n, rfl⟩)
+      (fun x hx => by
+        rintro _ ⟨n, rfl⟩ hnot
+        have hne : S (n + 1) ≠ a := hS0 ▸ (hS n.succ_pos).ne'
+        exact hbelow x (List.mem_cons_of_mem a hx) _ ⟨n + 1, rfl⟩
+          fun h => (List.mem_cons.mp h).elim hne hnot)
     cases i with
-    | zero => simpa using hS0
-    | succ i =>
-      have hlen : (a :: t).length = t.length + 1 := rfl
-      have hti : i < t.length := by omega
-      have h := ih i hti
-      simpa using h
+    | zero => exact hS0
+    | succ i => exact ih i (Nat.lt_of_succ_lt_succ hi)
 
-private theorem kFold_append_false (l : List Bool) (s : ℕ) :
-    ((l ++ [false]).foldl kStep s) % 2 = 0 := by
-  have h : (l ++ [false]).foldl kStep s = 2 * (l.foldl kStep s) := by
-    rw [List.foldl_append]
-    rfl
-  rw [h]; omega
-
-private theorem kFold_append_true (l : List Bool) (s : ℕ) (hs : 1 ≤ s) :
-    ((l ++ [true]).foldl kStep s) % 2 = 1 := by
-  have ht : 1 ≤ l.foldl kStep s := kFold_ge_one l s hs
-  have h : (l ++ [true]).foldl kStep s = 4 * (l.foldl kStep s) - 1 := by
-    rw [List.foldl_append]
-    rfl
-  rw [h]; omega
+/-- Read from a start value `s ≥ 1`, a word ending in the letter `c` has an odd value if `c` is
+`true` and an even value if `c` is `false`. -/
+private theorem kFold_append_mod_two (l : List Bool) (c : Bool) {s : ℕ} (hs : 1 ≤ s) :
+    ((l ++ [c]).foldl kStep s) % 2 = c.toNat := by
+  have ht := kFold_ge_one l s hs
+  rw [List.foldl_append]
+  cases c <;> dsimp only [List.foldl, kStep, cond, Bool.toNat] <;> omega
 
 private theorem kFold_parity_congr : ∀ (a : List Bool) (s1 s2 : ℕ),
     1 ≤ s1 → 1 ≤ s2 → s1 % 2 = s2 % 2 →
@@ -488,15 +304,7 @@ private theorem kFold_parity_congr : ∀ (a : List Bool) (s1 s2 : ℕ),
     apply kFold_parity_congr
     · exact kStep_ge_one h1 b
     · exact kStep_ge_one h2 b
-    · cases b with
-      | true =>
-        have e1 : kStep s1 true = 4 * s1 - 1 := rfl
-        have e2 : kStep s2 true = 4 * s2 - 1 := rfl
-        omega
-      | false =>
-        have e1 : kStep s1 false = 2 * s1 := rfl
-        have e2 : kStep s2 false = 2 * s2 := rfl
-        omega
+    · cases b <;> dsimp only [kStep, cond] <;> omega
 
 private theorem kBit_cons_true (a : List Bool) : kVal (true :: a) % 2 = kVal a % 2 := by
   change (a.foldl kStep 3) % 2 = (a.foldl kStep 1) % 2
@@ -504,27 +312,8 @@ private theorem kBit_cons_true (a : List Bool) : kVal (true :: a) % 2 = kVal a %
 
 private theorem kBit_cons_false_of_ne {a : List Bool} (ha : a ≠ []) :
     kVal (false :: a) % 2 = kVal a % 2 := by
-  have hrev : a.reverse ≠ [] := by simpa using ha
-  obtain ⟨c, l', hcl⟩ := List.exists_cons_of_ne_nil hrev
-  have ha_eq : a = l'.reverse ++ [c] := by
-    have hcc := congrArg List.reverse hcl
-    rwa [List.reverse_reverse, List.reverse_cons] at hcc
-  subst ha_eq
-  cases c with
-  | true =>
-    have h1 := kFold_append_true l'.reverse 1 le_rfl
-    have h2 := kFold_append_true l'.reverse 2 (by norm_num)
-    have e1 : kVal (l'.reverse ++ [true]) = (l'.reverse ++ [true]).foldl kStep 1 := rfl
-    have e2 : kVal (false :: (l'.reverse ++ [true]))
-        = (l'.reverse ++ [true]).foldl kStep 2 := rfl
-    omega
-  | false =>
-    have h1 := kFold_append_false l'.reverse 1
-    have h2 := kFold_append_false l'.reverse 2
-    have e1 : kVal (l'.reverse ++ [false]) = (l'.reverse ++ [false]).foldl kStep 1 := rfl
-    have e2 : kVal (false :: (l'.reverse ++ [false]))
-        = (l'.reverse ++ [false]).foldl kStep 2 := rfl
-    omega
+  rw [← List.dropLast_append_getLast ha]
+  exact (kFold_append_mod_two _ _ one_le_two).trans (kFold_append_mod_two _ _ le_rfl).symm
 
 private def kParLev (m : ℕ) : List Bool := (kCodes m).map fun w => decide (kVal w % 2 = 1)
 
@@ -562,36 +351,16 @@ private theorem kMorph_conj : ∀ (s : List Bool),
     fibMorph s ++ [false] = [false] ++ (fibMorph s.reverse).reverse
   | [] => by rfl
   | b :: t => by
-    have ih := kMorph_conj t
-    cases b with
-    | true =>
-      have h1 : fibMorph (true :: t) = [false] ++ fibMorph t := rfl
-      have eK : fibMorph [true] = [false] := rfl
-      have eR : ([false] : List Bool).reverse = [false] := rfl
-      rw [h1, List.reverse_cons, fibMorph_append, List.reverse_append, eK, eR]
-      exact congrArg ([false] ++ ·) ih
-    | false =>
-      have h1 : fibMorph (false :: t) = [false, true] ++ fibMorph t := rfl
-      have eK : fibMorph [false] = [false, true] := rfl
-      have eR : ([false, true] : List Bool).reverse = [true, false] := rfl
-      rw [h1, List.reverse_cons, fibMorph_append, List.reverse_append, eK, eR]
-      exact congrArg ([false, true] ++ ·) ih
+    have hb : fibSubst b ++ [false] = [false] ++ (fibSubst b).reverse := by cases b <;> rfl
+    have eK : fibMorph [b] = fibSubst b := List.append_nil _
+    change fibSubst b ++ fibMorph t ++ [false] = _
+    rw [List.reverse_cons, fibMorph_append, List.reverse_append, eK, List.append_assoc,
+      kMorph_conj t, ← List.append_assoc, hb, List.append_assoc]
 
 private def kTail : ℕ → List Bool
   | 0 => [false, true]
   | 1 => [true, false]
   | (n + 2) => kTail n
-
-private theorem kTail_rev : ∀ n, kTail (n + 1) = (kTail n).reverse := by
-  intro n
-  exact Nat.twoStepInduction (motive := fun n => kTail (n + 1) = (kTail n).reverse)
-    (by rfl) (by rfl)
-    (fun n ih1 ih2 => by
-      change kTail (n + 3) = (kTail (n + 2)).reverse
-      have e1 : kTail (n + 3) = kTail (n + 1) := rfl
-      have e2 : kTail (n + 2) = kTail n := rfl
-      rw [e1, e2]
-      exact ih1) n
 
 private theorem kMorph_tail : ∀ n, fibMorph (kTail n) = [false] ++ kTail (n + 1) := by
   intro n
@@ -679,22 +448,14 @@ private theorem kParLev_eq : ∀ n, kParLev (n + 1) = (fibWord n).reverse := by
       have eF : fibWord (n + 2) = fibWord (n + 1) ++ fibWord n := fibWord_add_two n
       rw [e, ih1, ih2', ← List.reverse_append, eF]) n
 
-private theorem kL_succ (N : ℕ) : kL (N + 1) = kL N ++ kCodes N := by
-  change (List.range (N + 1)).flatMap kCodes = kL N ++ kCodes N
-  have e : List.flatMap kCodes [N] = kCodes N := by
-    rw [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-  rw [List.range_succ, List.flatMap_append, e]
-  rfl
-
 private theorem kLPar_eq : ∀ N, ((kL N).map fun w => decide (kVal w % 2 = 1))
     = (List.range N).flatMap kParLev
   | 0 => by simp [kL]
   | N + 1 => by
     have ih := kLPar_eq N
     have eP : ((kCodes N).map fun w => decide (kVal w % 2 = 1)) = kParLev N := rfl
-    have eS : List.flatMap kParLev [N] = kParLev N := by
-      rw [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    rw [kL_succ, List.range_succ, List.map_append, List.flatMap_append, ih, eP, eS]
+    rw [kL_succ, List.range_succ, List.map_append, List.flatMap_append, ih, eP,
+      List.flatMap_singleton]
 
 private theorem kRangePar_eq : ∀ k,
     (List.range (k + 2)).flatMap kParLev = [true] ++ kConcat (k + 1)
@@ -705,9 +466,7 @@ private theorem kRangePar_eq : ∀ k,
     have hr : List.range (k + 3) = List.range (k + 2) ++ [k + 2] := List.range_succ
     have eC : kConcat (k + 2) = kConcat (k + 1) ++ (fibWord (k + 1)).reverse := rfl
     have eR : kParLev (k + 2) = (fibWord (k + 1)).reverse := kParLev_eq (k + 1)
-    have eS : List.flatMap kParLev [k + 2] = kParLev (k + 2) := by
-      rw [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    rw [hr, List.flatMap_append, ih, eS, eR, eC, List.append_assoc]
+    rw [hr, List.flatMap_append, ih, List.flatMap_singleton, eR, eC, List.append_assoc]
 
 private theorem kPrefix_of_kConcat (k : ℕ) : fibWord k <+: kConcat (k + 1) := by
   obtain ⟨r1, hr1⟩ := fibWord_nested_succ k
@@ -794,10 +553,7 @@ theorem kimberling_set_mod_two_fibonacci_word
   have hSval : ∀ (i : ℕ) (hi : i < (((kL (k + 2)).map kVal).length)),
       S i = (((kL (k + 2)).map kVal)[i]'hi) :=
     kFirst_eq _ S K hS.1 hS.2 (kL_pairwise (k + 2)) hSmem hSbelow
-  have hCPlen : (fibWord k).length ≤ (kConcat (k + 1)).length := by
-    have eC : kConcat (k + 1) = kConcat k ++ (fibWord k).reverse := rfl
-    rw [eC, List.length_append, List.length_reverse]
-    omega
+  have hCPlen : (fibWord k).length ≤ (kConcat (k + 1)).length := hprefix.length_le
   have hLlen : (((kL (k + 2)).map kVal).length)
       = ((((kL (k + 2)).map fun w => decide (kVal w % 2 = 1))).length) := by
     simp

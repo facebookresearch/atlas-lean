@@ -137,6 +137,37 @@ private theorem zero_three_four : f 81 = f 9 ^ 2 := by
     hf.map_mul_of_coprime (by decide : Nat.Coprime 9 8)] at e93
   linear_combination (f 9 * e31 - e93) / 2
 
+include hf hpar in
+/-- The parallelogram identity at 22 small pairs `(m, n)`, from `(2, 1)` to `(10, 6)`, for a
+multiplicative `f` satisfying that identity at all `m > n > 0`, with coprime factors split off. -/
+private theorem small_parallelogram_equations :
+    f 5 + f 3 = 2 * f 4 + 2 * 1 ∧
+    f 2 * f 5 + f 8 = 2 * f 9 + 2 * 1 ∧
+    f 13 + f 5 = 2 * f 9 + 2 * f 4 ∧
+    f 17 + f 3 * f 5 = 2 * f 16 + 2 * 1 ∧
+    f 4 * f 5 + f 4 * f 3 = 2 * f 16 + 2 * f 4 ∧
+    f 25 + f 7 = 2 * f 16 + 2 * f 9 ∧
+    f 2 * f 13 + f 8 * f 3 = 2 * f 25 + 2 * 1 ∧
+    f 2 * f 17 + f 16 = 2 * f 25 + 2 * f 9 ∧
+    f 41 + f 9 = 2 * f 25 + 2 * f 16 ∧
+    f 37 + f 5 * f 7 = 2 * (f 4 * f 9) + 2 * 1 ∧
+    f 8 * f 5 + f 32 = 2 * (f 4 * f 9) + 2 * f 4 ∧
+    f 2 * f 25 + f 16 * f 3 = 2 * f 49 + 2 * 1 ∧
+    f 5 * f 13 + f 3 * f 11 = 2 * f 49 + 2 * f 16 ∧
+    f 2 * f 37 + f 8 * f 3 = 2 * f 49 + 2 * f 25 ∧
+    f 5 * f 17 + f 13 = 2 * f 49 + 2 * (f 4 * f 9) ∧
+    f 5 * f 13 + f 9 * f 7 = 2 * f 64 + 2 * 1 ∧
+    f 16 * f 5 + f 16 * f 3 = 2 * f 64 + 2 * f 16 ∧
+    f 2 * f 41 + f 16 * f 5 = 2 * f 81 + 2 * 1 ∧
+    f 5 * f 17 + f 7 * f 11 = 2 * f 81 + 2 * f 4 ∧
+    f 2 * f 5 * f 13 + f 32 = 2 * f 81 + 2 * f 49 ∧
+    f 8 * f 13 + f 32 * f 3 = 2 * (f 4 * f 25) + 2 * f 4 ∧
+    f 8 * f 17 + f 64 = 2 * (f 4 * f 25) + 2 * (f 4 * f 9) := by
+  have e (m n : ℕ) (hn : 0 < n := by decide) (hm : n < m := by decide) := hpar m n hn hm
+  simp (disch := decide) only [← hf.map_one, ← hf.map_mul_of_coprime]
+  exact ⟨e 2 1, e 3 1, e 3 2, e 4 1, e 4 2, e 4 3, e 5 1, e 5 3, e 5 4, e 6 1, e 6 2, e 7 1,
+    e 7 4, e 7 5, e 7 6, e 8 1, e 8 4, e 9 1, e 9 2, e 9 7, e 10 2, e 10 6⟩
+
 end
 
 /-- **Parallelogram induction: odd prime powers.**
@@ -236,101 +267,15 @@ public theorem parallelogram_multiplicative_prime_pow (f : ArithmeticFunction �
 
 set_option maxHeartbeats 1200000 in
 -- The exact Table 1 certificates normalize products of polynomials of degree up to six.
-private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
+/-- For a multiplicative `f` satisfying the parallelogram identity at all `m > n > 0`, `f 2 = 4`;
+if also `f 4 ≠ 0`, then `f` takes the square values at `3`, `4`, `7`, `8` and `11`. -/
+private theorem small_values {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
     (hpar : ∀ m n : ℕ, 0 < n → n < m →
-      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
-    (h4 : f 4 ≠ 0) :
-    f 2 = 4 ∧ f 3 = 9 ∧ f 4 = 16 ∧ f 7 = 49 ∧ f 8 = 64 ∧ f 11 = 121 := by
-  -- Specialize the parallelogram law at small pairs and split off coprime factors.
-  have h10 : f 10 = f 2 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 5)
-  have h12 : f 12 = f 4 * f 3 := hf.map_mul_of_coprime (by decide : Nat.Coprime 4 3)
-  have h15 : f 15 = f 3 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 3 5)
-  have h20 : f 20 = f 4 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 4 5)
-  have h24 : f 24 = f 8 * f 3 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 3)
-  have h26 : f 26 = f 2 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 13)
-  have h33 : f 33 = f 3 * f 11 := hf.map_mul_of_coprime (by decide : Nat.Coprime 3 11)
-  have h34 : f 34 = f 2 * f 17 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 17)
-  have h35 : f 35 = f 5 * f 7 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 7)
-  have h36 : f 36 = f 4 * f 9 := hf.map_mul_of_coprime (by decide : Nat.Coprime 4 9)
-  have h40 : f 40 = f 8 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 5)
-  have h48 : f 48 = f 16 * f 3 := hf.map_mul_of_coprime (by decide : Nat.Coprime 16 3)
-  have h50 : f 50 = f 2 * f 25 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 25)
-  have h63 : f 63 = f 9 * f 7 := hf.map_mul_of_coprime (by decide : Nat.Coprime 9 7)
-  have h65 : f 65 = f 5 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 13)
-  have h74 : f 74 = f 2 * f 37 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 37)
-  have h77 : f 77 = f 7 * f 11 := hf.map_mul_of_coprime (by decide : Nat.Coprime 7 11)
-  have h80 : f 80 = f 16 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 16 5)
-  have h82 : f 82 = f 2 * f 41 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 41)
-  have h85 : f 85 = f 5 * f 17 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 17)
-  have h96 : f 96 = f 32 * f 3 := hf.map_mul_of_coprime (by decide : Nat.Coprime 32 3)
-  have h100 : f 100 = f 4 * f 25 := hf.map_mul_of_coprime (by decide : Nat.Coprime 4 25)
-  have h104 : f 104 = f 8 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 13)
-  have h130 : f 130 = f 2 * f 5 * f 13 := by
-    calc
-      f 130 = f 10 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 10 13)
-      _ = f 2 * f 5 * f 13 := by rw [show f 10 = f 2 * f 5 from
-        hf.map_mul_of_coprime (by decide : Nat.Coprime 2 5)]
-  have h136 : f 136 = f 8 * f 17 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 17)
-  have e21 : f 5 + f 3 = 2 * f 4 + 2 * 1 := by
-    have e : f 5 + f 3 = 2 * f 4 + 2 * f 1 := hpar 2 1 (by decide) (by decide)
-    simpa only [hf.map_one] using e
-  have e31 : f 2 * f 5 + f 8 = 2 * f 9 + 2 * 1 := by
-    have e : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
-    simpa only [h10, hf.map_one] using e
-  have e32 : f 13 + f 5 = 2 * f 9 + 2 * f 4 := hpar 3 2 (by decide) (by decide)
-  have e41 : f 17 + f 3 * f 5 = 2 * f 16 + 2 * 1 := by
-    have e : f 17 + f 15 = 2 * f 16 + 2 * f 1 := hpar 4 1 (by decide) (by decide)
-    simpa only [h15, hf.map_one] using e
-  have e42 : f 4 * f 5 + f 4 * f 3 = 2 * f 16 + 2 * f 4 := by
-    have e : f 20 + f 12 = 2 * f 16 + 2 * f 4 := hpar 4 2 (by decide) (by decide)
-    simpa only [h20, h12] using e
-  have e43 : f 25 + f 7 = 2 * f 16 + 2 * f 9 := hpar 4 3 (by decide) (by decide)
-  have e51 : f 2 * f 13 + f 8 * f 3 = 2 * f 25 + 2 * 1 := by
-    have e : f 26 + f 24 = 2 * f 25 + 2 * f 1 := hpar 5 1 (by decide) (by decide)
-    simpa only [h26, h24, hf.map_one] using e
-  have e53 : f 2 * f 17 + f 16 = 2 * f 25 + 2 * f 9 := by
-    have e : f 34 + f 16 = 2 * f 25 + 2 * f 9 := hpar 5 3 (by decide) (by decide)
-    simpa only [h34] using e
-  have e54 : f 41 + f 9 = 2 * f 25 + 2 * f 16 := hpar 5 4 (by decide) (by decide)
-  have e61 : f 37 + f 5 * f 7 = 2 * (f 4 * f 9) + 2 * 1 := by
-    have e : f 37 + f 35 = 2 * f 36 + 2 * f 1 := hpar 6 1 (by decide) (by decide)
-    simpa only [h35, h36, hf.map_one] using e
-  have e62 : f 8 * f 5 + f 32 = 2 * (f 4 * f 9) + 2 * f 4 := by
-    have e : f 40 + f 32 = 2 * f 36 + 2 * f 4 := hpar 6 2 (by decide) (by decide)
-    simpa only [h40, h36] using e
-  have e71 : f 2 * f 25 + f 16 * f 3 = 2 * f 49 + 2 * 1 := by
-    have e : f 50 + f 48 = 2 * f 49 + 2 * f 1 := hpar 7 1 (by decide) (by decide)
-    simpa only [h50, h48, hf.map_one] using e
-  have e74 : f 5 * f 13 + f 3 * f 11 = 2 * f 49 + 2 * f 16 := by
-    have e : f 65 + f 33 = 2 * f 49 + 2 * f 16 := hpar 7 4 (by decide) (by decide)
-    simpa only [h65, h33] using e
-  have e75 : f 2 * f 37 + f 8 * f 3 = 2 * f 49 + 2 * f 25 := by
-    have e : f 74 + f 24 = 2 * f 49 + 2 * f 25 := hpar 7 5 (by decide) (by decide)
-    simpa only [h74, h24] using e
-  have e76 : f 5 * f 17 + f 13 = 2 * f 49 + 2 * (f 4 * f 9) := by
-    have e : f 85 + f 13 = 2 * f 49 + 2 * f 36 := hpar 7 6 (by decide) (by decide)
-    simpa only [h85, h36] using e
-  have e81 : f 5 * f 13 + f 9 * f 7 = 2 * f 64 + 2 * 1 := by
-    have e : f 65 + f 63 = 2 * f 64 + 2 * f 1 := hpar 8 1 (by decide) (by decide)
-    simpa only [h65, h63, hf.map_one] using e
-  have e84 : f 16 * f 5 + f 16 * f 3 = 2 * f 64 + 2 * f 16 := by
-    have e : f 80 + f 48 = 2 * f 64 + 2 * f 16 := hpar 8 4 (by decide) (by decide)
-    simpa only [h80, h48] using e
-  have e91 : f 2 * f 41 + f 16 * f 5 = 2 * f 81 + 2 * 1 := by
-    have e : f 82 + f 80 = 2 * f 81 + 2 * f 1 := hpar 9 1 (by decide) (by decide)
-    simpa only [h82, h80, hf.map_one] using e
-  have e92 : f 5 * f 17 + f 7 * f 11 = 2 * f 81 + 2 * f 4 := by
-    have e : f 85 + f 77 = 2 * f 81 + 2 * f 4 := hpar 9 2 (by decide) (by decide)
-    simpa only [h85, h77] using e
-  have e97 : f 2 * f 5 * f 13 + f 32 = 2 * f 81 + 2 * f 49 := by
-    have e : f 130 + f 32 = 2 * f 81 + 2 * f 49 := hpar 9 7 (by decide) (by decide)
-    simpa only [h130] using e
-  have e10_2 : f 8 * f 13 + f 32 * f 3 = 2 * (f 4 * f 25) + 2 * f 4 := by
-    have e : f 104 + f 96 = 2 * f 100 + 2 * f 4 := hpar 10 2 (by decide) (by decide)
-    simpa only [h104, h96, h100] using e
-  have e10_6 : f 8 * f 17 + f 64 = 2 * (f 4 * f 25) + 2 * (f 4 * f 9) := by
-    have e : f 136 + f 64 = 2 * f 100 + 2 * f 36 := hpar 10 6 (by decide) (by decide)
-    simpa only [h136, h100, h36] using e
+      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2)) :
+    f 2 = 4 ∧
+      (f 4 ≠ 0 → f 3 = 9 ∧ f 4 = 16 ∧ f 7 = 49 ∧ f 8 = 64 ∧ f 11 = 121) := by
+  obtain ⟨e21, e31, e32, e41, e42, e43, e51, e53, e54, e61, e62, e71, e74, e75, e76, e81, e84,
+    e91, e92, e97, e10_2, e10_6⟩ := small_parallelogram_equations hf hpar
   -- Eliminate values that occur linearly, leaving only the five values at 2, 4, 5, 9 and 11.
   have v3 : f 3 = 2 * f 4 - f 5 + 2 := by
     linear_combination e21
@@ -595,6 +540,7 @@ private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : 
     exact (mul_eq_zero.mp certificate).resolve_left (by norm_num)
   have hf2 : f 2 = 4 := sub_eq_zero.mp ha
   simp only [hf2] at e51 e71 e74 e75 e76 e81 e91 e92 e10_2 e10_6
+  refine ⟨hf2, fun h4 => ?_⟩
   -- Now the remaining branches are separated by f(4) * (f(4) - 16) = 0.
   have hc : f 4 * (f 4 - 16) = 0 := by
     -- Clear the denominators in the exact linear combination.
@@ -638,7 +584,7 @@ private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : 
   have hf11 : f 11 = 121 := by
     rw [hf5, hf9] at e92
     linear_combination e92 / 49
-  exact ⟨hf2, hf3, hf4, hf7, hf8, hf11⟩
+  exact ⟨hf3, hf4, hf7, hf8, hf11⟩
 
 /-- **Parallelogram uniqueness of squares for multiplicative functions.** Let $f$ be a
 complex-valued multiplicative arithmetic function
@@ -653,7 +599,8 @@ public theorem multiplicative_parallelogram_squares_eq_sq (f : ArithmeticFunctio
       f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
     (h4 : f 4 ≠ 0) :
     ∀ n : ℕ, f n = (n : ℂ) ^ 2 := by
-  obtain ⟨hf2, hf3, hf4, hf7, hf8, hf11⟩ := small_values_of_four_ne_zero hf hpar h4
+  obtain ⟨hf2, hsmall⟩ := small_values hf hpar
+  obtain ⟨hf3, hf4, hf7, hf8, hf11⟩ := hsmall h4
   have hprime (p : ℕ) : p.Prime → ∀ r : ℕ, 1 ≤ r → f (p ^ r) = (p : ℂ) ^ (2 * r) := by
     induction p using Nat.strong_induction_on with
     | ind p ih =>
@@ -686,69 +633,38 @@ public theorem multiplicative_parallelogram_squares_eq_sq (f : ArithmeticFunctio
   intro q _ hqd
   exact Nat.lt_succ_of_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hqd)
 
-private theorem eight_eq_zero_of_four_eq_zero {f : ArithmeticFunction ℂ}
-    (hf : f.IsMultiplicative)
+/-- For a multiplicative `f` satisfying the parallelogram identity at all `m > n > 0` and `f 4 = 0`,
+the small parallelogram equations give `f 2 = 4`, `f 8 = 0` and `f 3 ∈ {1, -3}`. -/
+private theorem zero_small_values {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
     (hpar : ∀ m n : ℕ, 0 < n → n < m →
       f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
-    (h4 : f 4 = 0) : f 8 = 0 := by
-  have h4odd {a : ℕ} (ha : Odd a) : f (4 * a) = 0 := by
-    change f (2 ^ 2 * a) = 0
-    rw [hf.map_mul_of_coprime ((Nat.coprime_two_left.mpr ha).pow_left 2), h4, zero_mul]
-  have h16 : f 16 = 0 := by
-    have e : f 20 + f 12 = 2 * f 16 + 2 * f 4 := hpar 4 2 (by decide) (by decide)
-    rw [show f 20 = 0 from h4odd (by decide : Odd 5),
-      show f 12 = 0 from h4odd (by decide : Odd 3), h4] at e
-    linear_combination -e / 2
-  have h64 : f 64 = 0 := by
-    have e : f 68 + f 60 = 2 * f 64 + 2 * f 4 := hpar 8 2 (by decide) (by decide)
-    rw [show f 68 = 0 from h4odd (by decide : Odd 17),
-      show f 60 = 0 from h4odd (by decide : Odd 15), h4] at e
-    linear_combination -e / 2
-  by_contra h8
-  -- The doubled pairs force f(17) and f(25) to vanish if f(8) is nonzero.
-  have h17 : f 17 = 0 := by
-    have e : f 136 + f 64 = 2 * f 100 + 2 * f 36 := hpar 10 6 (by decide) (by decide)
-    rw [show f 136 = f 8 * f 17 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 17),
-      h64, show f 100 = 0 from h4odd (by decide : Odd 25),
-      show f 36 = 0 from h4odd (by decide : Odd 9)] at e
-    have hz : f 8 * f 17 = 0 := by linear_combination e
-    exact (mul_eq_zero.mp hz).resolve_left h8
-  have h25 : f 25 = 0 := by
-    have e : f 200 + f 192 = 2 * f 196 + 2 * f 4 := hpar 14 2 (by decide) (by decide)
-    rw [show f 200 = f 8 * f 25 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 25),
-      show f 192 = f 64 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 64 3),
-      h64, show f 196 = 0 from h4odd (by decide : Odd 49), h4] at e
-    have hz : f 8 * f 25 = 0 := by linear_combination e
-    exact (mul_eq_zero.mp hz).resolve_left h8
-  have h9 : f 9 = 0 := by
-    have e : f 34 + f 16 = 2 * f 25 + 2 * f 9 := hpar 5 3 (by decide) (by decide)
-    rw [show f 34 = f 2 * f 17 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 17),
-      h17, h16, h25] at e
-    linear_combination -e / 2
-  have e62 : f 40 + f 32 = 2 * f 36 + 2 * f 4 := hpar 6 2 (by decide) (by decide)
-  rw [show f 40 = f 8 * f 5 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 5),
-    show f 36 = 0 from h4odd (by decide : Odd 9), h4] at e62
-  have e102 : f 104 + f 96 = 2 * f 100 + 2 * f 4 := hpar 10 2 (by decide) (by decide)
-  rw [show f 104 = f 8 * f 13 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 13),
-    show f 96 = f 32 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 32 3),
-    show f 100 = 0 from h4odd (by decide : Odd 25), h4] at e102
-  have h13 : f 13 = f 5 * f 3 := by
-    have hz : f 8 * (f 13 - f 5 * f 3) = 0 := by linear_combination e102 - f 3 * e62
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left h8)
-  have e31 : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
-  rw [show f 10 = f 2 * f 5 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 5),
-    h9, hf.map_one] at e31
-  have e51 : f 26 + f 24 = 2 * f 25 + 2 * f 1 := hpar 5 1 (by decide) (by decide)
-  rw [show f 26 = f 2 * f 13 from hf.map_mul_of_coprime (by decide : Nat.Coprime 2 13),
-    show f 24 = f 8 * f 3 from hf.map_mul_of_coprime (by decide : Nat.Coprime 8 3),
-    h13, h25, hf.map_one] at e51
-  have h3 : f 3 = 1 := by linear_combination (e51 - f 3 * e31) / 2
-  have e21 : f 5 + f 3 = 2 * f 4 + 2 * f 1 := hpar 2 1 (by decide) (by decide)
-  rw [h4, hf.map_one] at e21
-  have h5 : f 5 = 1 := by linear_combination e21 - h3
-  have e32 : f 13 + f 5 = 2 * f 9 + 2 * f 4 := hpar 3 2 (by decide) (by decide)
-  rw [h13, h5, h3, h9, h4] at e32
-  norm_num at e32
+    (h4 : f 4 = 0) : f 2 = 4 ∧ f 8 = 0 ∧ (f 3 = 1 ∨ f 3 = -3) := by
+  obtain ⟨e21, e31, e32, e41, e42, -, e51, e53, -, -, e62, -, -, -, -, -, e84, -, -, -,
+    e10_2, e10_6⟩ := small_parallelogram_equations hf hpar
+  have h2 := (small_values hf hpar).1
+  rw [h4] at e21 e32 e42 e62 e10_2 e10_6
+  rw [h2] at e31 e51 e53
+  have h16 : f 16 = 0 := by linear_combination -e42 / 2
+  have h64 : f 64 = 0 := by linear_combination -e84 / 2 + ((f 5 + f 3) / 2 - 1) * h16
+  have h8 : f 8 = 0 := by
+    by_contra h8
+    -- If f(8) is nonzero, then f(17) = 0 and f(13) = f(5) f(3), which overdetermines f(5).
+    have h17 : f 17 = 0 :=
+      (mul_eq_zero.mp (by linear_combination e10_6 - h64 : f 8 * f 17 = 0)).resolve_left h8
+    have h13 : f 13 - f 5 * f 3 = 0 := (mul_eq_zero.mp
+      (by linear_combination e10_2 - f 3 * e62 : f 8 * (f 13 - f 5 * f 3) = 0)).resolve_left h8
+    have hq : f 5 ^ 2 - 2 * f 5 + 2 = 0 := by linear_combination f 5 * e21 - e41 + h17 - 2 * h16
+    have h13' : f 13 = 2 := by linear_combination h13 + e41 - h17 + 2 * h16
+    have h9 : f 9 = 1 + f 5 / 2 := by linear_combination (h13' - e32) / 2
+    have h25 : f 25 = -1 - f 5 / 2 := by linear_combination 2 * h17 + h16 / 2 - e53 / 2 - h9
+    rw [h13', h25, show f 8 = 4 - 3 * f 5 by linear_combination e31 + 2 * h9,
+      show f 3 = 2 - f 5 by linear_combination e21] at e51
+    have h5 : f 5 = 10 / 3 := by linear_combination hq - e51 / 3
+    norm_num [h5] at hq
+  have h3 : (f 3 - 1) * (f 3 + 3) = 0 := by
+    linear_combination e53 / 4 - e41 - e51 / 4 + e32 - 5 / 4 * e31 + (f 3 + 4) * e21 -
+      9 / 4 * h16 + (f 3 + 5) / 4 * h8
+  exact ⟨h2, h8, (mul_eq_zero.mp h3).imp sub_eq_zero.mp eq_neg_of_add_eq_zero_left⟩
 
 /-- **Values of a parallelogram-equation multiplicative function at powers of two.** Let $f$ be
 a complex-valued multiplicative arithmetic function such that
@@ -766,7 +682,7 @@ public theorem parallelogram_multiplicative_two_pow (f : ArithmeticFunction ℂ)
       (f 4 ≠ 0 → ∀ r : ℕ, 1 ≤ r → f (2 ^ r) = (2 : ℂ) ^ (2 * r)) := by
   constructor
   · intro h4
-    have h8 := eight_eq_zero_of_four_eq_zero hf hpar h4
+    have h8 := (zero_small_values hf hpar h4).2.1
     have hpairs (k : ℕ) : f (2 ^ (2 * k + 2)) = 0 ∧ f (2 ^ (2 * k + 3)) = 0 := by
       induction k with
       | zero => exact ⟨h4, h8⟩
@@ -793,140 +709,6 @@ section
 variable {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
 variable (hpar : ∀ m n : ℕ, 0 < n → n < m →
   f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
-
--- Derive the needed entries from Park's small-value table before eliminating f(2) and f(3).
-include hf hpar in
-private theorem zero_table (h4 : f 4 = 0) : f 2 = 4 ∧ (f 3 = 1 ∨ f 3 = -3) := by
-  let a := f 2
-  let x := f 3
-  let b5 : ℂ := 2 - x
-  let y9 : ℂ := a * b5 / 2 - 1
-  let c13 : ℂ := 2 * y9 - b5
-  let d25 : ℂ := a * c13 / 2 - 1
-  let e7 : ℂ := 2 * y9 - d25
-  let j17 : ℂ := 2 - x * b5
-  let k41 : ℂ := 2 * d25 - y9
-  let l37 : ℂ := 2 - b5 * e7
-  let m29 : ℂ := 2 * d25 - x * e7
-  let p49 : ℂ := a * d25 / 2 - 1
-  have hp := (parallelogram_multiplicative_two_pow f hf hpar).1 h4
-  have h8 : f 8 = 0 := hp 3 (by decide)
-  have h16 : f 16 = 0 := hp 4 (by decide)
-  have h32 : f 32 = 0 := hp 5 (by decide)
-  have mul10 : f 10 = f 2 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 5)
-  have mul15 : f 15 = f 3 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 3 5)
-  have mul21 : f 21 = f 3 * f 7 := hf.map_mul_of_coprime (by decide : Nat.Coprime 3 7)
-  have mul26 : f 26 = f 2 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 13)
-  have mul34 : f 34 = f 2 * f 17 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 17)
-  have mul35 : f 35 = f 5 * f 7 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 7)
-  have mul50 : f 50 = f 2 * f 25 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 25)
-  have mul58 : f 58 = f 2 * f 29 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 29)
-  have mul74 : f 74 = f 2 * f 37 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 37)
-  have mul82 : f 82 = f 2 * f 41 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 41)
-  have mul130 : f 130 = f 2 * f 5 * f 13 := by
-    exact (hf.map_mul_of_coprime (by decide : Nat.Coprime 10 13)).trans
-      (congrArg (· * f 13) mul10)
-  have h24 : f 24 = 0 := by
-    rw [show 24 = 8 * 3 by decide, hf.map_mul_of_coprime (by decide : Nat.Coprime 8 3),
-      h8, zero_mul]
-  have h36 : f 36 = 0 := by
-    rw [show 36 = 4 * 9 by decide, hf.map_mul_of_coprime (by decide : Nat.Coprime 4 9),
-      h4, zero_mul]
-  have h40 : f 40 = 0 := by
-    rw [show 40 = 8 * 5 by decide, hf.map_mul_of_coprime (by decide : Nat.Coprime 8 5),
-      h8, zero_mul]
-  have h80 : f 80 = 0 := by
-    rw [show 80 = 16 * 5 by decide, hf.map_mul_of_coprime (by decide : Nat.Coprime 16 5),
-      h16, zero_mul]
-  have h81 : f 81 = f 9 ^ 2 := zero_three_four hf hpar
-  have h5 : f 5 = b5 := by
-    have e : f 5 + f 3 = 2 * f 4 + 2 * f 1 := hpar 2 1 (by decide) (by decide)
-    rw [h4, hf.map_one] at e
-    dsimp only [b5, x]
-    linear_combination e
-  have h9 : f 9 = y9 := by
-    have e : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
-    rw [mul10, h8, hf.map_one, h5] at e
-    change a * b5 + 0 = 2 * f 9 + 2 * 1 at e
-    dsimp only [y9]
-    linear_combination -e / 2
-  have h13 : f 13 = c13 := by
-    have e : f 13 + f 5 = 2 * f 9 + 2 * f 4 := hpar 3 2 (by decide) (by decide)
-    rw [h5, h9, h4] at e
-    dsimp only [c13]
-    linear_combination e
-  have h25 : f 25 = d25 := by
-    have e : f 26 + f 24 = 2 * f 25 + 2 * f 1 := hpar 5 1 (by decide) (by decide)
-    rw [mul26, h24, hf.map_one, h13] at e
-    change a * c13 + 0 = 2 * f 25 + 2 * 1 at e
-    dsimp only [d25]
-    linear_combination -e / 2
-  have h7 : f 7 = e7 := by
-    have e : f 25 + f 7 = 2 * f 16 + 2 * f 9 := hpar 4 3 (by decide) (by decide)
-    rw [h25, h16, h9] at e
-    dsimp only [e7]
-    linear_combination e
-  have h17 : f 17 = j17 := by
-    have e : f 17 + f 15 = 2 * f 16 + 2 * f 1 := hpar 4 1 (by decide) (by decide)
-    rw [mul15, h5, h16, hf.map_one] at e
-    change f 17 + x * b5 = 2 * 0 + 2 * 1 at e
-    dsimp only [j17]
-    linear_combination e
-  have h41 : f 41 = k41 := by
-    have e : f 41 + f 9 = 2 * f 25 + 2 * f 16 := hpar 5 4 (by decide) (by decide)
-    rw [h9, h25, h16] at e
-    dsimp only [k41]
-    linear_combination e
-  have h37 : f 37 = l37 := by
-    have e : f 37 + f 35 = 2 * f 36 + 2 * f 1 := hpar 6 1 (by decide) (by decide)
-    rw [mul35, h5, h7, h36, hf.map_one] at e
-    dsimp only [l37]
-    linear_combination e
-  have h29 : f 29 = m29 := by
-    have e : f 29 + f 21 = 2 * f 25 + 2 * f 4 := hpar 5 2 (by decide) (by decide)
-    rw [mul21, h7, h25, h4] at e
-    change f 29 + x * e7 = 2 * d25 + 2 * 0 at e
-    dsimp only [m29]
-    linear_combination e
-  have h49 : f 49 = p49 := by
-    have e : f 50 + f 48 = 2 * f 49 + 2 * f 1 := hpar 7 1 (by decide) (by decide)
-    have h48 : f 48 = 0 := by
-      rw [show 48 = 16 * 3 by decide, hf.map_mul_of_coprime (by decide : Nat.Coprime 16 3),
-        h16, zero_mul]
-    rw [mul50, h48, hf.map_one, h25] at e
-    change a * d25 + 0 = 2 * f 49 + 2 * 1 at e
-    dsimp only [p49]
-    linear_combination -e / 2
-  have e1 : a * j17 = 2 * (d25 + y9) := by
-    have e : f 34 + f 16 = 2 * f 25 + 2 * f 9 := hpar 5 3 (by decide) (by decide)
-    rw [mul34, h17, h16, h25, h9] at e
-    linear_combination e
-  have e2 : a * k41 = 2 * (y9 ^ 2 + 1) := by
-    have e : f 82 + f 80 = 2 * f 81 + 2 * f 1 := hpar 9 1 (by decide) (by decide)
-    rw [mul82, h41, h80, h81, h9, hf.map_one] at e
-    linear_combination e
-  have e3 : a * l37 = 2 * (p49 + d25) := by
-    have e : f 74 + f 24 = 2 * f 49 + 2 * f 25 := hpar 7 5 (by decide) (by decide)
-    rw [mul74, h37, h24, h49, h25] at e
-    linear_combination e
-  have e4 : a * (b5 * c13) = 2 * (y9 ^ 2 + p49) := by
-    have e : f 130 + f 32 = 2 * f 81 + 2 * f 49 := hpar 9 7 (by decide) (by decide)
-    rw [mul130, h5, h13, h32, h81, h9, h49] at e
-    linear_combination e
-  have e5 : a * m29 = 2 * (p49 + y9) := by
-    have e : f 58 + f 40 = 2 * f 49 + 2 * f 9 := hpar 7 3 (by decide) (by decide)
-    rw [mul58, h29, h40, h49, h9] at e
-    linear_combination e
-  have h2 : a = 4 := by
-    dsimp only [b5, y9, c13, d25, e7, j17, k41, l37, m29, p49] at e1 e2 e3 e4 e5
-    linear_combination e1 + e2 - e3 / 2 + e4 - e5 / 2
-  have h3 : (x - 1) * (x + 3) = 0 := by
-    dsimp only [b5, y9, c13, d25, j17] at e1
-    rw [h2] at e1
-    linear_combination e1 / 4
-  refine ⟨h2, (mul_eq_zero.mp h3).imp sub_eq_zero.mp ?_⟩
-  intro h
-  linear_combination h
 
 include hf hpar in
 private theorem zero_four_dvd (h4 : f 4 = 0) (n : ℕ) (hn : 4 ∣ n) : f n = 0 := by
@@ -958,24 +740,13 @@ private theorem zero_odd_pair (hz : ∀ n, 4 ∣ n → f n = 0) (h2 : f 2 = 4)
     rw [Nat.add_sub_cancel_left]
     ring
   have hdiff_eq : (m + n) ^ 2 - (m - n) ^ 2 = 4 * (m * n) := by
-    apply Nat.sub_eq_of_eq_add
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt hm)
-    rw [Nat.add_sub_cancel_left]
-    ring
-  have hd : m ^ 2 - n ^ 2 = (m + n) * (m - n) := by
-    apply Nat.sub_eq_of_eq_add
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt hm)
-    rw [Nat.add_sub_cancel_left]
+    rw [Nat.sq_sub_sq, show m + n + (m - n) = 2 * m by omega,
+      show m + n - (m - n) = 2 * n by omega]
     ring
   have hsum : Odd (m ^ 2 + n ^ 2) := by
-    have half (a : ℕ) : a ^ 2 % 2 = a % 2 := by
-      rw [Nat.pow_mod]
-      have ha := Nat.mod_lt a (by decide : 0 < 2)
-      interval_cases a % 2 <;> decide
-    rw [Nat.odd_iff, Nat.add_mod] at ho
-    rwa [Nat.odd_iff, Nat.add_mod, half m, half n]
+    rwa [Nat.odd_add, Nat.odd_pow_iff two_ne_zero, Nat.even_pow' two_ne_zero, ← Nat.odd_add]
   have e := hpar m n hn hm
-  rw [hd] at e
+  rw [Nat.sq_sub_sq] at e
   have g := hpar (m + n) (m - n) (by omega) (by omega)
   rw [hsum_eq, hdiff_eq, hf.map_mul_of_coprime (Nat.coprime_two_left.mpr hsum), h2,
     hz _ (dvd_mul_right 4 (m * n))] at g
@@ -1008,21 +779,11 @@ private theorem zero_all_odd_one (h4 : f 4 = 0) (h2 : f 2 = 4) (h3 : f 3 = 1) :
     have hon : n % 2 = 1 := Nat.odd_iff.mp ho
     obtain ⟨k, hk⟩ := odd_iff_exists_bit1.mp ho
     have hn : 5 ≤ n := by omega
-    have hsq (a : ℕ) (ha : a < n) :
-        f (a ^ 2) = if a % 2 = 1 then 1 else 0 := by
-      by_cases ha' : Odd a
-      · rw [ite_eq_left (Nat.odd_iff.mp ha')]
-        exact (ih a ha ha').2
-      · rw [ite_eq_right (fun h => ha' (Nat.odd_iff.mpr h))]
-        exact zero_even_sq hz (Nat.not_odd_iff_even.mp ha')
     have sum_sq (j : ℕ) (hj : j + 1 < n) :
         f ((j + 1) ^ 2) + f (j ^ 2) = 1 := by
-      rw [hsq (j + 1) hj, hsq j (by omega)]
-      by_cases hp : j % 2 = 1
-      · have hnext : (j + 1) % 2 ≠ 1 := by omega
-        simp [hp, hnext]
-      · have hnext : (j + 1) % 2 = 1 := by omega
-        simp [hp, hnext]
+      rcases Nat.even_or_odd j with he | ho'
+      · rw [zero_even_sq hz he, (ih (j + 1) hj he.add_one).2, add_zero]
+      · rw [zero_even_sq hz ho'.add_one, (ih j (by omega) ho').2, zero_add]
     have hs : 2 * f (n + 2) + f ((n + 2) ^ 2) + 1 = 4 := by
       simpa only [show 2 * (k + 1) + 1 = n + 2 by omega, sum_sq (k + 1) (by omega),
         mul_one] using zero_halves hf hpar hz h2 (k + 1) (by omega)
@@ -1059,15 +820,8 @@ private theorem zero_all_odd_signed (h4 : f 4 = 0) (h2 : f 2 = 4) (h3 : f 3 = -3
     have hon : n % 2 = 1 := Nat.odd_iff.mp ho
     obtain ⟨k, hk⟩ := odd_iff_exists_bit1.mp ho
     have hn : 5 ≤ n := by omega
-    have hs (a : ℕ) (ha : a < n) :
-        f (a ^ 2) = if a % 2 = 1 then (a : ℂ) ^ 2 else 0 := by
-      by_cases ha' : Odd a
-      · rw [ite_eq_left (Nat.odd_iff.mp ha')]
-        exact (ih a ha ha').2
-      · rw [ite_eq_right (fun h => ha' (Nat.odd_iff.mpr h))]
-        exact zero_even_sq hz (Nat.not_odd_iff_even.mp ha')
     have hp := zero_halves hf hpar hz h2 k (by omega)
-    rw [← hk, hs (k + 1) (by omega), hs k (by omega)] at hp
+    rw [← hk] at hp
     have hn' : Odd (n - 2) := Nat.odd_iff.mpr (by omega)
     have hc : n.Coprime (n - 2) := by
       have h : (2 + (n - 2)).Coprime (n - 2) :=
@@ -1084,13 +838,12 @@ private theorem zero_all_odd_signed (h4 : f 4 = 0) (h2 : f 2 = 4) (h3 : f 3 = -3
       exact_mod_cast (show n - 2 + 2 = n by omega)
     have hpn := (ih (n - 2) (by omega) hn').1
     by_cases hmod : n % 4 = 1
-    · have hk0 : k % 2 ≠ 1 := by omega
-      have hk1 : (k + 1) % 2 = 1 := by omega
-      rw [ite_eq_left hk1, ite_eq_right hk0, add_zero, Nat.cast_add, Nat.cast_one] at hp
+    · have hk0 : Even k := Nat.even_iff.mpr (by omega)
+      rw [zero_even_sq hz hk0, (ih (k + 1) (by omega) hk0.add_one).2] at hp
       have hc' : 2 * ((k + 1 : ℕ) : ℂ) = (n : ℂ) + 1 := by
         exact_mod_cast (show 2 * (k + 1) = n + 1 by omega)
       have q : 2 * f n + f (n ^ 2) + 1 = ((n : ℂ) + 1) ^ 2 := by
-        rw [← hc', Nat.cast_add, Nat.cast_one]
+        rw [← hc']
         linear_combination hp
       rw [ite_eq_right (show (n - 2) % 4 ≠ 1 by omega)] at hpn
       rw [hpn, hcast] at et
@@ -1102,9 +855,8 @@ private theorem zero_all_odd_signed (h4 : f 4 = 0) (h2 : f 2 = 4) (h3 : f 3 = -3
       refine ⟨hf', ?_⟩
       rw [hf'] at q
       linear_combination q
-    · have hk0 : k % 2 = 1 := by omega
-      have hk1 : (k + 1) % 2 ≠ 1 := by omega
-      rw [ite_eq_right hk1, ite_eq_left hk0, zero_add] at hp
+    · have hk0 : Odd k := Nat.odd_iff.mpr (by omega)
+      rw [zero_even_sq hz hk0.add_one, (ih k (by omega) hk0).2] at hp
       have hc' : ((n : ℂ) - 1) = 2 * (k : ℂ) := by
         apply sub_eq_of_eq_add
         exact_mod_cast (show n = 2 * k + 1 by omega)
@@ -1145,7 +897,7 @@ public theorem multiplicative_parallelogram_squares_of_f_four_eq_zero
       (f 2 = 4 ∧ (∀ r : ℕ, 2 ≤ r → f (2 ^ r) = 0) ∧
         ∀ p r : ℕ, p.Prime → p ≠ 2 → 1 ≤ r →
           f (p ^ r) = ((jacobiSym (-1) p : ℤ) : ℂ) ^ r * (p : ℂ) ^ r) := by
-  obtain ⟨h2, h3⟩ := zero_table hf hpar h4
+  obtain ⟨h2, -, h3⟩ := zero_small_values hf hpar h4
   rcases h3 with h3 | h3
   · left
     have one := zero_all_odd_one hf hpar h4 h2 h3

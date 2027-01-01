@@ -17,6 +17,7 @@ A core dependent type theory with Π-types with η, natural numbers with a large
 - [Syntactic equality of type heads for λΠUN](syntactic-equality-of-weak-head-forms.md)
 - [Substitution in declarative judgements for λΠUN](substitution-for-declarative-judgements.md)
 - [Neutral type equality for λΠUN](neutral-type-equality.md)
+- [Universe membership for λΠUN](universe-membership-for-lambda-pi-u-n.md)
 - [Context conversion for typing in λΠUN](context-conversion-for-typing.md)
 - [Context conversion for reduction and algorithmic equality in λΠUN](context-conversion-for-reduction-and-comparison.md)
 - [Change of comparison type in algorithmic conversion for λΠUN](changing-the-comparison-type.md)

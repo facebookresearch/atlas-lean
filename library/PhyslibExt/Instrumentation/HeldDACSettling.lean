@@ -120,16 +120,15 @@ lemma settlingOutput_at_start (u yStart tk tau : ℝ) :
 continuous on the closed interval and obeying
 `tau * y' = u - y` at every interior time equals the settling
 output with its own initial value, at every time of the closed
-interval including the right endpoint, for `tau > 0` and
-`tk < tk1`. -/
+interval including the right endpoint, for `tau > 0` and any
+`tk, tk1 : ℝ`. -/
 theorem heldOutput_eq_settlingOutput (tau u tk tk1 : ℝ) (htau : 0 < tau)
-    (htk : tk < tk1) (y : ℝ → ℝ)
+    (y : ℝ → ℝ)
     (hcont : ContinuousOn y (Set.Icc tk tk1))
     (hdiff : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → DifferentiableAt ℝ y s)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → tau * deriv y s = u - y s)
     (t : ℝ) (ht : t ∈ Set.Icc tk tk1) :
     y t = settlingOutput u (y tk) tk tau t := by
-  have _htk_used : tk < tk1 := htk
   have htau_ne : tau ≠ 0 := ne_of_gt htau
   have hcont_sub : ContinuousOn (fun s => y s - u) (Set.Icc tk tk1) :=
     hcont.sub continuousOn_const
@@ -209,38 +208,37 @@ lemma heldOutput_endpoint_recurrence (tau u tk tk1 : ℝ) (htau : 0 < tau)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → tau * deriv y s = u - y s) :
     y tk1 = u + (y tk - u) * Real.exp (-(tk1 - tk) / tau) := by
   have hmem : tk1 ∈ Set.Icc tk tk1 := ⟨le_of_lt htk, le_rfl⟩
-  have h := heldOutput_eq_settlingOutput tau u tk tk1 htau htk y hcont hdiff hode tk1 hmem
+  have h := heldOutput_eq_settlingOutput tau u tk tk1 htau y hcont hdiff hode tk1 hmem
   simpa [settlingOutput] using h
 
-/-- Settling error on one holding interval: for `tau > 0`, `tk < tk1` and an output continuous on
-`[tk, tk1]` and differentiable with `tau * y' = u - y` on `(tk, tk1)`, the absolute deviation from
-the held level is the initial absolute deviation times the exponential factor, at every time of the
-closed interval. -/
+/-- Settling error on one holding interval: for `tau > 0`, any `tk, tk1 : ℝ`, and an output
+continuous on `[tk, tk1]` and differentiable with `tau * y' = u - y` on `(tk, tk1)`, the absolute
+deviation from the held level is the initial absolute deviation times the exponential factor, at
+every time of the closed interval. -/
 theorem settlingError_eq (tau u tk tk1 : ℝ) (htau : 0 < tau)
-    (htk : tk < tk1) (y : ℝ → ℝ)
+    (y : ℝ → ℝ)
     (hcont : ContinuousOn y (Set.Icc tk tk1))
     (hdiff : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → DifferentiableAt ℝ y s)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → tau * deriv y s = u - y s)
     (t : ℝ) (ht : t ∈ Set.Icc tk tk1) :
     |y t - u| = |y tk - u| * Real.exp (-(t - tk) / tau) := by
-  have h := heldOutput_eq_settlingOutput tau u tk tk1 htau htk y hcont hdiff hode t ht
+  have h := heldOutput_eq_settlingOutput tau u tk tk1 htau y hcont hdiff hode t ht
   have hsub : y t - u = (y tk - u) * Real.exp (-(t - tk) / tau) := by
     rw [h]
     unfold settlingOutput
     ring
   rw [hsub, abs_mul, abs_of_pos (Real.exp_pos _)]
 
-/-- For `tau > 0`, `tk < tk1` and an output continuous on `[tk, tk1]` and differentiable with
+/-- For `tau > 0` and an output continuous on `[tk, tk1]` and differentiable with
 `tau * y' = u - y` on `(tk, tk1)`, the settling error never exceeds the initial mismatch on the
 interval, because the exponential factor is at most one for nonnegative elapsed time. -/
-lemma settlingError_le_initial (tau u tk tk1 : ℝ) (htau : 0 < tau)
-    (htk : tk < tk1) (y : ℝ → ℝ)
+lemma settlingError_le_initial (tau u tk tk1 : ℝ) (htau : 0 < tau) (y : ℝ → ℝ)
     (hcont : ContinuousOn y (Set.Icc tk tk1))
     (hdiff : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → DifferentiableAt ℝ y s)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → tau * deriv y s = u - y s)
     (t : ℝ) (ht : t ∈ Set.Icc tk tk1) :
     |y t - u| ≤ |y tk - u| := by
-  have herr := settlingError_eq tau u tk tk1 htau htk y hcont hdiff hode t ht
+  have herr := settlingError_eq tau u tk tk1 htau y hcont hdiff hode t ht
   have hexp_arg : -(t - tk) / tau ≤ 0 := by
     apply div_nonpos_of_nonpos_of_nonneg
     · have hle : 0 ≤ t - tk := sub_nonneg.mpr ht.1
@@ -274,16 +272,16 @@ lemma heldOutput_twoIntervals (tau u1 u2 tk tk1 tk2 : ℝ) (htau : 0 < tau)
   have hcont2 : ContinuousOn y (Set.Icc tk1 tk2) :=
     hcont.mono (Set.Icc_subset_Icc (le_of_lt htk) le_rfl)
   have h_end := heldOutput_endpoint_recurrence tau u1 tk tk1 htau htk y hcont1 hdiff1 hode1
-  have h_main := heldOutput_eq_settlingOutput tau u2 tk1 tk2 htau htk2 y hcont2 hdiff2 hode2 t ht
+  have h_main := heldOutput_eq_settlingOutput tau u2 tk1 tk2 htau y hcont2 hdiff2 hode2 t ht
   rw [h_end] at h_main
   exact h_main
 
 /-- Code-held settling: when the held level is the actual level `dacLevel Δ e k` of an integer code
 from the converter level model, the settling error on the interval is measured against that actual
-level, for `tau > 0`, `tk < tk1` and an output continuous on `[tk, tk1]` and differentiable with
-`tau * y' = dacLevel Δ e k - y` on `(tk, tk1)`. -/
+level, for `tau > 0`, any `tk, tk1 : ℝ`, and an output continuous on `[tk, tk1]` and
+differentiable with `tau * y' = dacLevel Δ e k - y` on `(tk, tk1)`. -/
 lemma codeHeld_settlingError_eq (tau Δ : ℝ) (htau : 0 < tau) (e : ℤ → ℝ)
-    (k : ℤ) (tk tk1 : ℝ) (htk : tk < tk1) (y : ℝ → ℝ)
+    (k : ℤ) (tk tk1 : ℝ) (y : ℝ → ℝ)
     (hcont : ContinuousOn y (Set.Icc tk tk1))
     (hdiff : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 → DifferentiableAt ℝ y s)
     (hode : ∀ s : ℝ, s ∈ Set.Ioo tk tk1 →
@@ -291,7 +289,7 @@ lemma codeHeld_settlingError_eq (tau Δ : ℝ) (htau : 0 < tau) (e : ℤ → ℝ
     (t : ℝ) (ht : t ∈ Set.Icc tk tk1) :
     |y t - dacLevel Δ e k| =
       |y tk - dacLevel Δ e k| * Real.exp (-(t - tk) / tau) := by
-  exact settlingError_eq tau (dacLevel Δ e k) tk tk1 htau htk y hcont hdiff hode t ht
+  exact settlingError_eq tau (dacLevel Δ e k) tk tk1 htau y hcont hdiff hode t ht
 
 /-- On one holding interval with `tau > 0` and
 `tk < tk1`, a continuous output obeying `tau * y' = u - y` at
@@ -308,8 +306,8 @@ theorem settling_correct (tau u tk tk1 : ℝ) (htau : 0 < tau)
     y tk1 = u + (y tk - u) * Real.exp (-(tk1 - tk) / tau) ∧
     (∀ t : ℝ, t ∈ Set.Icc tk tk1 →
       |y t - u| = |y tk - u| * Real.exp (-(t - tk) / tau)) := by
-  exact ⟨fun t ht => heldOutput_eq_settlingOutput tau u tk tk1 htau htk y hcont hdiff hode t ht,
+  exact ⟨fun t ht => heldOutput_eq_settlingOutput tau u tk tk1 htau y hcont hdiff hode t ht,
     heldOutput_endpoint_recurrence tau u tk tk1 htau htk y hcont hdiff hode,
-    fun t ht => settlingError_eq tau u tk tk1 htau htk y hcont hdiff hode t ht⟩
+    fun t ht => settlingError_eq tau u tk tk1 htau y hcont hdiff hode t ht⟩
 
 end PhyslibExt.Instrumentation.HeldDACSettling

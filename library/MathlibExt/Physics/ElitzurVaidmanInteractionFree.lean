@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Algebra.Order.Ring.Pow
 
 /-!
 # Elitzur–Vaidman interaction-free measurement
@@ -36,38 +36,6 @@ the steps and the projections of the observed outcomes, in order, to the initial
 open Filter Topology Matrix
 
 namespace MathlibExt.Physics
-
-/-- The Zeno survival probability `cos (π / (2N)) ^ (2N)` tends to `1`. -/
-private theorem tendsto_cos_pi_div_two_mul_pow :
-    Tendsto (fun N : ℕ => Real.cos (Real.pi / (2 * N)) ^ (2 * N)) atTop (𝓝 1) := by
-  have hlow : Tendsto (fun N : ℕ => 1 - Real.pi ^ 2 / 4 / (N : ℝ)) atTop (𝓝 1) := by
-    have h := (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1)).sub
-      (tendsto_const_div_atTop_nhds_zero_nat (Real.pi ^ 2 / 4))
-    simpa using h
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-  · filter_upwards [eventually_ge_atTop 2] with N hN
-    have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-    have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    set x := Real.pi / (2 * (N : ℝ)) with hx
-    have hx0 : 0 ≤ x := by positivity
-    have hx1 : x ≤ 1 := by
-      rw [hx, div_le_one (by positivity)]
-      linarith [Real.pi_le_four]
-    have h1 : 0 ≤ 1 - x ^ 2 / 2 := by nlinarith
-    have hbern : 1 + ((2 * N : ℕ) : ℝ) * (-(x ^ 2 / 2)) ≤ (1 + -(x ^ 2 / 2)) ^ (2 * N) :=
-      one_add_mul_le_pow (by nlinarith) (2 * N)
-    have heq : 1 + ((2 * N : ℕ) : ℝ) * (-(x ^ 2 / 2)) = 1 - Real.pi ^ 2 / 4 / N := by
-      rw [hx]
-      push_cast
-      field_simp
-      ring
-    calc 1 - Real.pi ^ 2 / 4 / N = 1 + ((2 * N : ℕ) : ℝ) * (-(x ^ 2 / 2)) := heq.symm
-      _ ≤ (1 + -(x ^ 2 / 2)) ^ (2 * N) := hbern
-      _ = (1 - x ^ 2 / 2) ^ (2 * N) := by ring
-      _ ≤ Real.cos x ^ (2 * N) := pow_le_pow_left₀ h1 (Real.one_sub_sq_div_two_le_cos) _
-  · filter_upwards with N
-    rw [pow_mul]
-    exact pow_le_one₀ (sq_nonneg _) (Real.cos_sq_le_one _)
 
 /-- **Elitzur–Vaidman interaction-free measurement.** A photon state is a vector of `ℂ²`, with
 `e₁ = |1⟩` and `e₂ = |2⟩` the two paths, or the two polarizations in the Zeno version, and `P₁`,
@@ -120,52 +88,40 @@ public theorem elitzur_vaidman_interaction_free_measurement :
         1 - Real.cos θ ^ (2 * N)) ∧
     Tendsto (fun N : ℕ => Real.cos (Real.pi / (2 * N)) ^ (2 * N)) atTop (𝓝 1) := by
   intro e₁ e₂ P₁ P₂ prob B R
-  -- the scalar of the beam splitter
-  have hB : B = ((Real.sqrt 2 : ℂ))⁻¹ • !![1, Complex.I; Complex.I, 1] := rfl
-  generalize hc : ((Real.sqrt 2 : ℂ))⁻¹ = c at hB
-  have hc2 : c * c = 1 / 2 := by
-    rw [← hc, ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  have hn : Complex.normSq c = 1 / 2 := by
-    rw [← hc, Complex.normSq_inv, Complex.normSq_ofReal, Real.mul_self_sqrt (by norm_num)]
+  -- the square of the beam splitter's scalar
+  have hc : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
+    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
     norm_num
   have hsmul : ∀ (a : ℂ) (v : Fin 2 → ℂ), prob (a • v) = Complex.normSq a * prob v := by
     intro a v
     simp only [prob, Pi.smul_apply, smul_eq_mul, Complex.normSq_mul]
     ring
   -- the single stage
-  have hv1 : B *ᵥ e₁ = ![c, c * Complex.I] := by
-    rw [hB]
+  have hBB : B *ᵥ (B *ᵥ e₁) = Complex.I • e₂ := by
+    simp only [B, Matrix.smul_mulVec, Matrix.mulVec_smul, smul_smul, hc]
     ext i
-    fin_cases i <;> simp [e₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have hv2 : B *ᵥ (B *ᵥ e₁) = ![0, Complex.I] := by
-    rw [hv1, hB]
-    ext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    · linear_combination c ^ 2 * Complex.I_sq
-    · linear_combination 2 * Complex.I * hc2
-  have hv3 : B *ᵥ (P₁ *ᵥ (B *ᵥ e₁)) = ![1 / 2, Complex.I / 2] := by
-    rw [hv1, hB]
-    ext i
-    fin_cases i <;> simp [P₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    · linear_combination hc2
-    · linear_combination Complex.I * hc2
-  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, tendsto_cos_pi_div_two_mul_pow⟩
-  · rw [hv2]
-    ext i
-    fin_cases i <;> simp [e₂]
-  · rw [hv2]
-    simp [prob, P₂]
-  · rw [hv2]
-    simp [prob, P₁]
-  · rw [hv1]
-    simp [prob, P₂, Complex.normSq_mul, hn]
-  · rw [hv3]
-    simp [prob, P₂]
-    norm_num
-  · rw [hv3]
-    simp [prob, P₁]
-    norm_num
+    fin_cases i <;> simp [e₁, e₂, dotProduct, Fin.sum_univ_two]
+    ring
+  -- the limit, along `k = 2 * N`, of `(1 + (cos (π / k) - 1)) ^ k`
+  have hlim : Tendsto (fun N : ℕ => Real.cos (Real.pi / (2 * N)) ^ (2 * N)) atTop (𝓝 1) := by
+    have hx : Tendsto (fun k : ℕ => Real.pi / k) atTop (𝓝[≠] 0) :=
+      tendsto_nhdsWithin_iff.2 ⟨tendsto_const_div_atTop_nhds_zero_nat _,
+        (eventually_ne_atTop 0).mono fun k hk => by simp [hk, Real.pi_ne_zero]⟩
+    have hg : Tendsto (fun k : ℕ => k * (Real.cos (Real.pi / k) - 1)) atTop (𝓝 0) := by
+      have h := (Real.tendsto_one_sub_cos_div_nhdsNE_zero.comp hx).const_mul (-Real.pi)
+      rw [mul_zero] at h
+      refine h.congr' ((eventually_ne_atTop 0).mono fun k hk => ?_)
+      rw [Function.comp_apply]
+      field_simp
+      ring
+    simpa [Function.comp_def] using
+      (Real.tendsto_one_add_pow_exp_of_tendsto hg).comp (tendsto_id.const_mul_atTop' two_pos)
+  refine ⟨⟨hBB, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, hlim⟩
+  · simp [hBB, prob, P₂, e₂]
+  · simp [hBB, prob, P₁, e₂]
+  iterate 3
+    · simp only [B, Matrix.smul_mulVec, Matrix.mulVec_smul, hsmul]
+      norm_num [prob, P₁, P₂, e₁, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   -- the Zeno version
   intro N hN θ
   have hRmul : ∀ a b : ℝ, R a * R b = R (a + b) := by

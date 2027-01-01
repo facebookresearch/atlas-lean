@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.DeterminantalTangent
 
+import MathlibExt.LinearAlgebra.Matrix.RankManifold
 import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Basis.Prod
@@ -45,7 +46,7 @@ private def dual {k : Type*} (a b : k) : TrivSqZeroExt k k := (a, b)
 private def dualMatrix {k M N : Type*} (A B : Matrix M N k) :
     Matrix M N (TrivSqZeroExt k k) := fun i j ↦ dual (A i j) (B i j)
 
-private theorem dualMatrix_mul {k M N L : Type*} [Field k] [Fintype N]
+private theorem dualMatrix_mul {k M N L : Type*} [CommRing k] [Fintype N]
     (A B : Matrix M N k) (C D : Matrix N L k) :
     dualMatrix A B * dualMatrix C D = dualMatrix (A * C) (A * D + B * C) := by
   apply Matrix.ext
@@ -64,7 +65,7 @@ private theorem dualMatrix_mul {k M N L : Type*} [Field k] [Fintype N]
     intro t _
     rfl
 
-private theorem dualMatrix_transform {k M N L P : Type*} [Field k] [Fintype M] [Fintype N]
+private theorem dualMatrix_transform {k M N L P : Type*} [CommRing k] [Fintype M] [Fintype N]
     (U : Matrix L M k) (V : Matrix N P k) (A B : Matrix M N k) :
     dualMatrix U 0 * dualMatrix A B * dualMatrix V 0 =
       dualMatrix (U * A * V) (U * B * V) := by
@@ -80,10 +81,10 @@ private theorem dualMatrix_fromBlocks {k M₁ M₂ N₁ N₂ : Type*}
   intro i j
   cases i <;> cases j <;> rfl
 
-private theorem dualMatrix_zero {k M N : Type*} [Field k] :
+private theorem dualMatrix_zero {k M N : Type*} [CommRing k] :
     dualMatrix (0 : Matrix M N k) 0 = 0 := rfl
 
-private theorem dualMatrix_one {k N : Type*} [Field k] [DecidableEq N] :
+private theorem dualMatrix_one {k N : Type*} [CommRing k] [DecidableEq N] :
     dualMatrix (1 : Matrix N N k) 0 = 1 := by
   apply Matrix.ext
   intro i j
@@ -177,7 +178,7 @@ private theorem minorsZero_mul_right {R L M N : Type*} [CommRing R] [Fintype N]
     (minorsZero_mul_left r U.transpose A.transpose (minorsZero_transpose r A hA))
   simpa only [Matrix.transpose_mul, Matrix.transpose_transpose] using h
 
-private theorem inverse_transform {k M N L P : Type*} [Field k]
+private theorem inverse_transform {k M N L P : Type*} [CommRing k]
     [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
     (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
     (hU : Ui * U = 1) (hV : V * Vi = 1) (B : Matrix M N k) :
@@ -186,7 +187,7 @@ private theorem inverse_transform {k M N L P : Type*} [Field k]
     _ = (Ui * U) * B * (V * Vi) := by simp only [Matrix.mul_assoc]
     _ = B := by rw [hU, hV, Matrix.one_mul, Matrix.mul_one]
 
-private theorem minorsZero_transform {k M N L P : Type*} [Field k]
+private theorem minorsZero_transform {k M N L P : Type*} [CommRing k]
     [Fintype M] [Fintype N] [Fintype L] [Fintype P] [DecidableEq M] [DecidableEq N]
     (r : ℕ) (U : Matrix L M k) (Ui : Matrix M L k) (V : Matrix N P k) (Vi : Matrix P N k)
     (hU : Ui * U = 1) (hV : V * Vi = 1) (A B : Matrix M N k) :
@@ -216,7 +217,7 @@ private theorem minorsZero_det {R M N T : Type*} [CommRing R] [Fintype T] [Decid
   rw [← Matrix.det_submatrix_equiv_self e.symm (A.submatrix rows cols)]
   exact hA (rows ∘ e.symm) (cols ∘ e.symm)
 
-private theorem minorsZero_normal {k : Type*} [Field k] (r a b : ℕ)
+private theorem minorsZero_normal {k : Type*} [CommRing k] (r a b : ℕ)
     (B : Matrix (Fin r ⊕ Fin a) (Fin r ⊕ Fin b) k) :
     minorsZero r (dualMatrix (Matrix.fromBlocks 1 0 0 0) B) ↔ B.toBlocks₂₂ = 0 := by
   constructor
@@ -318,68 +319,11 @@ private theorem rank_normal_form {k : Type*} [Field k] {m n : ℕ}
       (Vi : Matrix (Fin A.rank ⊕ Fin b) (Fin n) k),
       U * Ui = 1 ∧ Ui * U = 1 ∧ V * Vi = 1 ∧ Vi * V = 1 ∧
       U * A * V = Matrix.fromBlocks 1 0 0 0 ∧ A.rank + a = m ∧ A.rank + b = n := by
-  let f := A.mulVecLin
-  let I := LinearMap.range f
-  let K := LinearMap.ker f
-  obtain ⟨P, hP⟩ := Submodule.exists_isCompl K
-  obtain ⟨Q, hQ⟩ := Submodule.exists_isCompl I
-  let eP : P ≃ₗ[k] I := (K.quotientEquivOfIsCompl P hP).symm ≪≫ₗ f.quotKerEquivRange
-  have heP (x : P) : (eP x : Fin m → k) = f x := by
-    simp only [eP, LinearEquiv.trans_apply, Submodule.quotientEquivOfIsCompl_symm_apply]
-    exact f.quotKerEquivRange_apply_mk x
-  let bI := Module.finBasis k I
-  let bK := Module.finBasis k K
-  let bQ := Module.finBasis k Q
-  let bV := ((bI.map eP.symm).prod bK).map (P.prodEquivOfIsCompl K hP.symm)
-  let bW := (bI.prod bQ).map (I.prodEquivOfIsCompl Q hQ)
-  let U := bW.toMatrix (Pi.basisFun k (Fin m))
-  let Ui := (Pi.basisFun k (Fin m)).toMatrix bW
-  let V := (Pi.basisFun k (Fin n)).toMatrix bV
-  let Vi := bV.toMatrix (Pi.basisFun k (Fin n))
-  have hinl (j : Fin (Module.finrank k I)) : f (bV (Sum.inl j)) = bW (Sum.inl j) := by
-    simp only [bV, bW, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inl,
-      Function.comp_apply, LinearMap.inl_apply, Submodule.coe_prodEquivOfIsCompl',
-      Submodule.coe_zero, add_zero]
-    simpa only [LinearEquiv.apply_symm_apply] using (heP (eP.symm (bI j))).symm
-  have hinr (j : Fin (Module.finrank k K)) : f (bV (Sum.inr j)) = 0 := by
-    simp only [bV, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inr,
-      Function.comp_apply, LinearMap.inr_apply, Submodule.coe_prodEquivOfIsCompl',
-      Submodule.coe_zero, zero_add]
-    exact (bK j).property
-  have hn : LinearMap.toMatrix bV bW f = Matrix.fromBlocks 1 0 0 0 := by
-    apply Matrix.ext
-    intro i j
-    cases j with
-    | inl j =>
-      rw [LinearMap.toMatrix_apply, hinl]
-      cases i <;> simp [Matrix.fromBlocks, Matrix.one_apply, Finsupp.single_apply, eq_comm]
-    | inr j =>
-      rw [LinearMap.toMatrix_apply, hinr, map_zero]
-      cases i <;> rfl
-  refine ⟨Module.finrank k Q, Module.finrank k K, U, Ui, V, Vi,
-    Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _,
-    Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _,
-    ?_, ?_, ?_⟩
-  · change bW.toMatrix (Pi.basisFun k (Fin m)) * A *
-      (Pi.basisFun k (Fin n)).toMatrix bV = _
-    have hstd : LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) f = A := by
-      change LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) A.mulVecLin = A
-      rw [← Matrix.toLin'_apply', ← Matrix.toLin_eq_toLin']
-      exact LinearMap.toMatrix_toLin _ _ A
-    calc
-      _ = bW.toMatrix (Pi.basisFun k (Fin m)) *
-          LinearMap.toMatrix (Pi.basisFun k (Fin n)) (Pi.basisFun k (Fin m)) f *
-          (Pi.basisFun k (Fin n)).toMatrix bV :=
-        congrArg (fun M ↦ bW.toMatrix (Pi.basisFun k (Fin m)) * M *
-          (Pi.basisFun k (Fin n)).toMatrix bV) hstd.symm
-      _ = LinearMap.toMatrix bV bW f :=
-        basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix _ _ _ _ _
-      _ = _ := hn
-  · have hd := (I.prodEquivOfIsCompl Q hQ).finrank_eq
-    simpa only [Module.finrank_prod, Module.finrank_pi, Fintype.card_fin, I, f, Matrix.rank]
-      using hd
-  · simpa only [Module.finrank_pi, Fintype.card_fin, K, f, Matrix.rank] using
-      f.finrank_range_add_finrank_ker
+  have hnf := Matrix.RankManifold.exists_normalForm A rfl
+  rw [Fintype.card_fin m, Fintype.card_fin n] at hnf
+  obtain ⟨U, Ui, V, Vi, hU, hUi, hV, hVi, hn⟩ := hnf
+  exact ⟨m - A.rank, n - A.rank, U, Ui, V, Vi, hU, hUi, hV, hVi, hn,
+    Nat.add_sub_of_le A.rank_le_height, Nat.add_sub_of_le A.rank_le_width⟩
 
 private def normalMap {k : Type*} [Field k] {m n r a b : ℕ}
     (U : Matrix (Fin r ⊕ Fin a) (Fin m) k)
@@ -410,10 +354,14 @@ private theorem normalMap_surjective {k : Type*} [Field k] {m n r a b : ℕ}
   rw [inverse_transform Ui U Vi V hU hV]
   exact Matrix.toBlocks_fromBlocks₂₂ _ _ _ _
 
-/-- The rank-exactly-`r` stratum has the expected tangent dimension. -/
+/-- The rank-exactly-`r` stratum has the expected tangent dimension.
+
+No bound `r < m`, `r < n` is needed: in the boundary cases `r = m` or `r = n` (full row or
+column rank) the formula reads `r * (m + n - r) = m * n`. The statement of Harris, Example 14.16,
+for `r < min m n` is the special case. -/
 theorem finrank_tangent {k : Type*} [Field k] {m n r : ℕ}
     (A : Matrix (Fin m) (Fin n) k)
-    (hA : Matrix.rank A = r) (hrm : r < m) (hrn : r < n) :
+    (hA : Matrix.rank A = r) :
     Module.finrank k (tangent r A) = r * (m + n - r) := by
   subst r
   obtain ⟨a, b, U, Ui, V, Vi, hU, hUi, hV, hVi, hn, ha, hb⟩ := rank_normal_form A

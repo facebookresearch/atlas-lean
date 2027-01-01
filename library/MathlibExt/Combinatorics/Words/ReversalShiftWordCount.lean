@@ -594,125 +594,58 @@ lemma XWord.toXInsert {w : Word} (hw : XWord w) : XInsert w := by
         simpa [r] using expandStar_with_context (expandStar_map_r ihv) u []
       exact h₁.trans h₂
 
+/-- If a concatenation `x ++ y` equals `p ++ z :: s`, then the displayed letter `z` lies in `y`,
+after a prefix `q` with `p = x ++ q`, or in `x`, before a suffix `q` with `s = q ++ y`. -/
+private lemma append_eq_append_cons_cases {α : Type*} {x y p s : List α} {z : α}
+    (h : x ++ y = p ++ z :: s) :
+    (∃ q, p = x ++ q ∧ y = q ++ z :: s) ∨ ∃ q, x = p ++ z :: q ∧ s = q ++ y := by
+  rcases List.append_eq_append_iff.mp h with h | ⟨_ | ⟨b, q⟩, hx, hs⟩
+  · exact Or.inl h
+  · exact Or.inl ⟨[], by simpa using hx.symm, by simpa using hs.symm⟩
+  · obtain ⟨rfl, rfl⟩ := List.cons.inj hs
+    exact Or.inr ⟨q, hx, rfl⟩
+
+/-- If `w` arises from `x ++ y` by one insertion, then it arises by one insertion into `x`,
+keeping `y`, or by one insertion into `y`, keeping `x`. -/
+private lemma Expand.append_cases {x y w : Word} (h : Expand (x ++ y) w) :
+    (∃ x', Expand x x' ∧ w = x' ++ y) ∨ ∃ y', Expand y y' ∧ w = x ++ y' := by
+  generalize hu : x ++ y = u at h
+  cases h with
+  | left p s z =>
+      rcases append_eq_append_cons_cases hu with ⟨q, rfl, rfl⟩ | ⟨q, rfl, rfl⟩
+      · exact Or.inr ⟨_, Expand.left q s z, by simp⟩
+      · exact Or.inl ⟨_, Expand.left p q z, by simp⟩
+  | right p s z =>
+      rcases append_eq_append_cons_cases hu with ⟨q, rfl, rfl⟩ | ⟨q, rfl, rfl⟩
+      · exact Or.inr ⟨_, Expand.right q s z, by simp⟩
+      · exact Or.inl ⟨_, Expand.right p q z, by simp⟩
+
+lemma XWord.expand {u v : Word} (hu : XWord u) (h : Expand u v) : XWord v := by
+  induction hu generalizing v with
+  | base =>
+      have hv : v = [-1, 0] ∨ v = [0, 1] := by
+        generalize hu : ([0] : Word) = u at h
+        cases h <;> simp_all [eq_comm, List.append_eq_singleton_iff]
+      rcases hv with rfl | rfl
+      · simpa [l] using XWord.step_left XWord.base XWord.base
+      · simpa [r] using XWord.step_right XWord.base XWord.base
+  | step_left hx hy ihx ihy =>
+      rcases h.append_cases with ⟨x', h', rfl⟩ | ⟨y', h', rfl⟩
+      · simpa using XWord.step_left (ihx (v := r x') (by simpa using h'.map_r)) hy
+      · exact XWord.step_left hx (ihy h')
+  | step_right hx hy ihx ihy =>
+      rcases h.append_cases with ⟨x', h', rfl⟩ | ⟨y', h', rfl⟩
+      · exact XWord.step_right (ihx h') hy
+      · simpa using XWord.step_right hx (ihy (v := l y') (by simpa using h'.map_l))
+
 lemma XWord.expand_pair {w : Word} (hw : XWord w) :
     (∀ (p s : Word) (z : ℤ), w = p ++ z :: s →
       XWord (p ++ leftChild z :: z :: s)) ∧
     (∀ (p s : Word) (z : ℤ), w = p ++ z :: s →
       XWord (p ++ z :: rightChild z :: s)) := by
-  induction hw with
-  | base =>
-      constructor <;> intro p s z heq
-      all_goals
-        have hlen := congrArg List.length heq
-        simp only [List.length_cons, List.length_nil, List.length_append] at hlen
-        have hp : p = [] := List.length_eq_zero_iff.mp (by omega)
-        have hs : s = [] := List.length_eq_zero_iff.mp (by omega)
-        subst p; subst s
-        simp only [List.nil_append, List.cons.injEq, and_true] at heq
-        subst z
-      · simpa [l] using XWord.step_left XWord.base XWord.base
-      · simpa [r] using XWord.step_right XWord.base XWord.base
-  | @step_left u v hu hv ihu ihv =>
-      constructor
-      · intro p s z heq
-        rcases List.append_eq_append_iff.mp heq with ⟨q, hp, hvq⟩ | ⟨q, hlu, hsq⟩
-        · have hnew := XWord.step_left hu (ihv.1 q s z hvq)
-          simpa [hp, List.append_assoc] using hnew
-        · cases q with
-          | nil =>
-              simp only [List.append_nil] at hlu
-              subst p
-              have hnew := XWord.step_left hu (ihv.1 [] s z hsq.symm)
-              simpa using hnew
-          | cons b q =>
-              simp only [List.cons_append, List.cons.injEq] at hsq
-              obtain ⟨rfl, rfl⟩ := hsq
-              have heqU : u = r q ++ (z + 1) :: r p := by
-                have hrr := congrArg r hlu
-                rw [r_l] at hrr
-                simpa [r, List.reverse_append, List.map_append, List.append_assoc] using hrr
-              have hnew := XWord.step_left (ihu.2 (r q) (r p) (z + 1) heqU) hv
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
-                List.append_assoc, rightChild_succ] using hnew
-      · intro p s z heq
-        rcases List.append_eq_append_iff.mp heq with ⟨q, hp, hvq⟩ | ⟨q, hlu, hsq⟩
-        · have hnew := XWord.step_left hu (ihv.2 q s z hvq)
-          simpa [hp, List.append_assoc] using hnew
-        · cases q with
-          | nil =>
-              simp only [List.append_nil] at hlu
-              subst p
-              have hnew := XWord.step_left hu (ihv.2 [] s z hsq.symm)
-              simpa using hnew
-          | cons b q =>
-              simp only [List.cons_append, List.cons.injEq] at hsq
-              obtain ⟨rfl, rfl⟩ := hsq
-              have heqU : u = r q ++ (z + 1) :: r p := by
-                have hrr := congrArg r hlu
-                rw [r_l] at hrr
-                simpa [r, List.reverse_append, List.map_append, List.append_assoc] using hrr
-              have hnew := XWord.step_left (ihu.1 (r q) (r p) (z + 1) heqU) hv
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
-                List.append_assoc, leftChild_succ] using hnew
-  | @step_right u v hu hv ihu ihv =>
-      constructor
-      · intro p s z heq
-        rcases List.append_eq_append_iff.mp heq with ⟨q, hp, hrv⟩ | ⟨q, huq, hsq⟩
-        · have heqV : v = l s ++ (z - 1) :: l q := by
-            have hll := congrArg l hrv
-            rw [l_r] at hll
-            simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
-          have hnew := XWord.step_right hu (ihv.2 (l s) (l q) (z - 1) heqV)
-          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append,
-            List.append_assoc, rightChild_pred] using hnew
-        · cases q with
-          | nil =>
-              simp only [List.append_nil] at huq
-              subst p
-              have heqV : v = l s ++ [z - 1] := by
-                have hsq' : z :: s = r v := by simpa using hsq
-                have hll := congrArg l hsq'.symm
-                rw [l_r] at hll
-                simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
-              have hnew := XWord.step_right hu (ihv.2 (l s) [] (z - 1) heqV)
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
-                List.append_assoc, rightChild_pred] using hnew
-          | cons b q =>
-              simp only [List.cons_append, List.cons.injEq] at hsq
-              obtain ⟨rfl, rfl⟩ := hsq
-              have hnew := XWord.step_right (ihu.1 p q z huq) hv
-              simpa [List.append_assoc] using hnew
-      · intro p s z heq
-        rcases List.append_eq_append_iff.mp heq with ⟨q, hp, hrv⟩ | ⟨q, huq, hsq⟩
-        · have heqV : v = l s ++ (z - 1) :: l q := by
-            have hll := congrArg l hrv
-            rw [l_r] at hll
-            simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
-          have hnew := XWord.step_right hu (ihv.1 (l s) (l q) (z - 1) heqV)
-          simpa [hp, l, r, Function.comp_def, List.reverse_append, List.map_append,
-            List.append_assoc, leftChild_pred] using hnew
-        · cases q with
-          | nil =>
-              simp only [List.append_nil] at huq
-              subst p
-              have heqV : v = l s ++ [z - 1] := by
-                have hsq' : z :: s = r v := by simpa using hsq
-                have hll := congrArg l hsq'.symm
-                rw [l_r] at hll
-                simpa [l, List.reverse_append, List.map_append, List.append_assoc] using hll
-              have hnew := XWord.step_right hu (ihv.1 (l s) [] (z - 1) heqV)
-              simpa [l, r, Function.comp_def, List.reverse_append, List.map_append,
-                List.append_assoc, leftChild_pred] using hnew
-          | cons b q =>
-              simp only [List.cons_append, List.cons.injEq] at hsq
-              obtain ⟨rfl, rfl⟩ := hsq
-              have hnew := XWord.step_right (ihu.2 p q z huq) hv
-              simpa [List.append_assoc] using hnew
-
-lemma XWord.expand {u v : Word} (hu : XWord u) (h : Expand u v) : XWord v := by
-  cases h with
-  | left p s z => exact hu.expand_pair.1 p s z rfl
-  | right p s z => exact hu.expand_pair.2 p s z rfl
+  constructor <;> rintro p s z rfl
+  · exact hw.expand (Expand.left p s z)
+  · exact hw.expand (Expand.right p s z)
 
 lemma XInsert.toXWord {w : Word} (hw : XInsert w) : XWord w := by
   induction hw with
@@ -1193,42 +1126,56 @@ lemma subsetBits_injective (N : ℕ) : Function.Injective (subsetBits N) := by
   have hi := congrFun hf i
   simpa using hi
 
-lemma image_subsetBits_powersetCard (m : ℕ) :
-    subsetBits (2 * m + 1) ''
-        (↑((Finset.univ : Finset (Fin (2 * m + 1))).powersetCard m) :
-          Set (Finset (Fin (2 * m + 1)))) = ForestBits m := by
+def WeightBits (N K : ℕ) : Set (List Bool) :=
+  {b | b.length = N ∧ b.count true = K}
+
+lemma image_subsetBits_powersetCard_general (N K : ℕ) :
+    subsetBits N ''
+        (↑((Finset.univ : Finset (Fin N)).powersetCard K) :
+          Set (Finset (Fin N))) = WeightBits N K := by
   ext b
   constructor
-  · rintro ⟨s, hs, rfl⟩
-    rw [ForestBits, Set.mem_ofPred_eq]
-    rw [Finset.mem_coe, Finset.mem_powersetCard] at hs
-    exact ⟨length_subsetBits _ _, by rw [count_subsetBits, hs.2]⟩
+  · rintro ⟨u, hu, rfl⟩
+    rw [WeightBits, Set.mem_ofPred_eq]
+    rw [Finset.mem_coe, Finset.mem_powersetCard] at hu
+    exact ⟨length_subsetBits _ _, by rw [count_subsetBits, hu.2]⟩
   · intro hb
-    rw [ForestBits, Set.mem_ofPred_eq] at hb
-    let v : List.Vector Bool (2 * m + 1) := ⟨b, hb.1⟩
-    let s : Finset (Fin (2 * m + 1)) := {i | v.get i = true}
-    have hscard : s.card = m := by
+    rw [WeightBits, Set.mem_ofPred_eq] at hb
+    let v : List.Vector Bool N := ⟨b, hb.1⟩
+    let u : Finset (Fin N) := {i | v.get i = true}
+    have hucard : u.card = K := by
       rw [← List.Vector.count_toList true v]
       exact hb.2
-    refine ⟨s, ?_, ?_⟩
+    refine ⟨u, ?_, ?_⟩
     · rw [Finset.mem_coe, Finset.mem_powersetCard]
-      exact ⟨Finset.subset_univ _, hscard⟩
-    · have hf : (fun i : Fin (2 * m + 1) => decide (i ∈ s)) =
+      exact ⟨Finset.subset_univ _, hucard⟩
+    · have hf : (fun i : Fin N => decide (i ∈ u)) =
           fun i => v.get i := by
         funext i
-        simp [s]
+        simp [u]
       rw [subsetBits, hf]
       calc
-        List.ofFn (fun i => v.get i) = (List.Vector.ofFn (fun i => v.get i)).toList :=
+        List.ofFn (fun i => v.get i) =
+            (List.Vector.ofFn (fun i => v.get i)).toList :=
           (List.Vector.toList_ofFn _).symm
         _ = v.toList := congrArg List.Vector.toList (List.Vector.ofFn_get v)
         _ = b := rfl
 
-lemma ncard_forestBits (m : ℕ) :
-    (ForestBits m).ncard = (2 * m + 1).choose m := by
-  rw [← image_subsetBits_powersetCard]
+lemma ncard_weightBits (N K : ℕ) :
+    (WeightBits N K).ncard = N.choose K := by
+  rw [← image_subsetBits_powersetCard_general]
   rw [Set.ncard_image_of_injective _ (subsetBits_injective _)]
   simp [Set.ncard_coe_finset, Finset.card_powersetCard]
+
+lemma image_subsetBits_powersetCard (m : ℕ) :
+    subsetBits (2 * m + 1) ''
+        (↑((Finset.univ : Finset (Fin (2 * m + 1))).powersetCard m) :
+          Set (Finset (Fin (2 * m + 1)))) = ForestBits m :=
+  image_subsetBits_powersetCard_general (2 * m + 1) m
+
+lemma ncard_forestBits (m : ℕ) :
+    (ForestBits m).ncard = (2 * m + 1).choose m :=
+  ncard_weightBits (2 * m + 1) m
 
 
 def coordForestXN (m : ℕ) : Set (List EdgeCoord) :=
@@ -1346,65 +1293,28 @@ lemma CoordForest.append {root : EdgeCoord} {u v : List EdgeCoord}
       simpa [List.append_assoc] using CoordForest.cons hx (ih hv)
 
 
+/-- If `w` arises from `x ++ y` by one insertion of a coordinate, then it arises by one insertion
+into `x`, keeping `y`, or by one insertion into `y`, keeping `x`. -/
+private lemma CoordExpand.append_cases {x y w : List EdgeCoord} (h : CoordExpand (x ++ y) w) :
+    (∃ x', CoordExpand x x' ∧ w = x' ++ y) ∨ ∃ y', CoordExpand y y' ∧ w = x ++ y' := by
+  have hinj : Function.Injective (List.map edgeValue) :=
+    List.map_injective_iff.mpr edgeEquiv.injective
+  have h' := h.toExpand
+  rw [List.map_append] at h'
+  rcases h'.append_cases with ⟨x', hx, hw⟩ | ⟨y', hy, hw⟩
+  · exact Or.inl ⟨coordWord x', by simpa using hx.toCoord, hinj (by simp [hw])⟩
+  · exact Or.inr ⟨coordWord y', by simpa using hy.toCoord, hinj (by simp [hw])⟩
+
 lemma CoordForest.expand {root : EdgeCoord} {u v : List EdgeCoord}
     (hu : CoordForest root u) (h : CoordExpand u v) : CoordForest root v := by
-  have left_aux : ∀ (z : List EdgeCoord), CoordForest root z →
-      ∀ (p s : List EdgeCoord) (q : EdgeCoord), z = p ++ q :: s →
-        CoordForest root (p ++ coordLeft q :: q :: s) := by
-    intro z hz
-    induction hz with
-    | nil =>
-        intro p s q heq
-        simp at heq
-    | @cons x y hx hy ih =>
-        intro p s q heq
-        rcases List.append_eq_append_iff.mp heq with ⟨t, hp, hy'⟩ | ⟨t, hx', hs⟩
-        · subst p
-          have htail := ih t s q hy'
-          simpa [List.append_assoc] using CoordForest.cons hx htail
-        · cases t with
-          | nil =>
-              simp only [List.append_nil] at hx' hs
-              subst x
-              have htail := ih [] s q (by simpa using hs.symm)
-              simpa using CoordForest.cons hx htail
-          | cons z t =>
-              simp only [List.cons_append, List.cons.injEq] at hs
-              obtain ⟨rfl, rfl⟩ := hs
-              have hstep : CoordExpand x (p ++ coordLeft q :: q :: t) := by
-                simpa [hx'] using CoordExpand.left p t q
-              simpa [List.append_assoc] using
-                CoordForest.cons (hx.tail hstep) hy
-  have right_aux : ∀ (z : List EdgeCoord), CoordForest root z →
-      ∀ (p s : List EdgeCoord) (q : EdgeCoord), z = p ++ q :: s →
-        CoordForest root (p ++ q :: coordRight q :: s) := by
-    intro z hz
-    induction hz with
-    | nil =>
-        intro p s q heq
-        simp at heq
-    | @cons x y hx hy ih =>
-        intro p s q heq
-        rcases List.append_eq_append_iff.mp heq with ⟨t, hp, hy'⟩ | ⟨t, hx', hs⟩
-        · subst p
-          have htail := ih t s q hy'
-          simpa [List.append_assoc] using CoordForest.cons hx htail
-        · cases t with
-          | nil =>
-              simp only [List.append_nil] at hx' hs
-              subst x
-              have htail := ih [] s q (by simpa using hs.symm)
-              simpa using CoordForest.cons hx htail
-          | cons z t =>
-              simp only [List.cons_append, List.cons.injEq] at hs
-              obtain ⟨rfl, rfl⟩ := hs
-              have hstep : CoordExpand x (p ++ q :: coordRight q :: t) := by
-                simpa [hx'] using CoordExpand.right p t q
-              simpa [List.append_assoc] using
-                CoordForest.cons (hx.tail hstep) hy
-  cases h with
-  | left p s q => exact left_aux _ hu p s q rfl
-  | right p s q => exact right_aux _ hu p s q rfl
+  induction hu generalizing v with
+  | nil =>
+      generalize hu : ([] : List EdgeCoord) = u at h
+      cases h <;> simp at hu
+  | cons hx hy ih =>
+      rcases h.append_cases with ⟨x', h', rfl⟩ | ⟨y', h', rfl⟩
+      · exact CoordForest.cons (hx.tail h') hy
+      · exact CoordForest.cons hx (ih h')
 
 
 def CoordRootDecomp (root : EdgeCoord) (w : List EdgeCoord) : Prop :=
@@ -1417,69 +1327,18 @@ lemma coordRootDecomp_base (root : EdgeCoord) : CoordRootDecomp root [root] := b
 lemma CoordRootDecomp.expand {root : EdgeCoord} {u v : List EdgeCoord}
     (hu : CoordRootDecomp root u) (h : CoordExpand u v) :
     CoordRootDecomp root v := by
-  cases h with
-  | left p s q =>
-      rcases hu with ⟨L, R, hL, hR, heq⟩
-      have hs := heq.symm
-      rcases List.append_eq_append_iff.mp hs with ⟨t, hp, htail⟩ | ⟨t, hL', hsuf⟩
-      · cases t with
-        | nil =>
-            simp only [List.append_nil, List.nil_append, List.cons.injEq] at hp htail
-            obtain ⟨rfl, rfl⟩ := htail
-            refine ⟨L ++ [coordLeft root], R, hL.append (CoordForest.singleton _), hR, ?_⟩
-            simp [hp, List.append_assoc]
-        | cons z t =>
-            simp only [List.cons_append, List.cons.injEq] at htail
-            obtain ⟨rfl, hR'⟩ := htail
-            have hstep : CoordExpand R (t ++ coordLeft q :: q :: s) := by
-              simpa [hR'] using CoordExpand.left t s q
-            refine ⟨L, t ++ coordLeft q :: q :: s, hL, hR.expand hstep, ?_⟩
-            simp [hp, List.append_assoc]
-      · cases t with
-        | nil =>
-            simp only [List.append_nil, List.nil_append, List.cons.injEq] at hL' hsuf
-            obtain ⟨rfl, rfl⟩ := hsuf
-            refine ⟨L ++ [coordLeft q], s, hL.append (CoordForest.singleton _), hR, ?_⟩
-            simp [hL', List.append_assoc]
-        | cons z t =>
-            simp only [List.cons_append, List.cons.injEq] at hsuf
-            obtain ⟨rfl, rfl⟩ := hsuf
-            have hstep : CoordExpand L (p ++ coordLeft q :: q :: t) := by
-              simpa [hL'] using CoordExpand.left p t q
-            refine ⟨p ++ coordLeft q :: q :: t, R, hL.expand hstep, hR, ?_⟩
-            simp [List.append_assoc]
-  | right p s q =>
-      rcases hu with ⟨L, R, hL, hR, heq⟩
-      have hs := heq.symm
-      rcases List.append_eq_append_iff.mp hs with ⟨t, hp, htail⟩ | ⟨t, hL', hsuf⟩
-      · cases t with
-        | nil =>
-            simp only [List.append_nil, List.nil_append, List.cons.injEq] at hp htail
-            obtain ⟨rfl, rfl⟩ := htail
-            refine ⟨L, [coordRight root] ++ R, hL,
-              (CoordForest.singleton _).append hR, ?_⟩
-            simp [hp, List.append_assoc]
-        | cons z t =>
-            simp only [List.cons_append, List.cons.injEq] at htail
-            obtain ⟨rfl, hR'⟩ := htail
-            have hstep : CoordExpand R (t ++ q :: coordRight q :: s) := by
-              simpa [hR'] using CoordExpand.right t s q
-            refine ⟨L, t ++ q :: coordRight q :: s, hL, hR.expand hstep, ?_⟩
-            simp [hp, List.append_assoc]
-      · cases t with
-        | nil =>
-            simp only [List.append_nil, List.nil_append, List.cons.injEq] at hL' hsuf
-            obtain ⟨rfl, rfl⟩ := hsuf
-            refine ⟨L, [coordRight q] ++ s, hL,
-              (CoordForest.singleton _).append hR, ?_⟩
-            simp [hL', List.append_assoc]
-        | cons z t =>
-            simp only [List.cons_append, List.cons.injEq] at hsuf
-            obtain ⟨rfl, rfl⟩ := hsuf
-            have hstep : CoordExpand L (p ++ q :: coordRight q :: t) := by
-              simpa [hL'] using CoordExpand.right p t q
-            refine ⟨p ++ q :: coordRight q :: t, R, hL.expand hstep, hR, ?_⟩
-            simp [List.append_assoc]
+  rcases hu with ⟨L, R, hL, hR, rfl⟩
+  rcases h.append_cases with ⟨L', hL', rfl⟩ | ⟨w, hw, rfl⟩
+  · exact ⟨L', R, hL.expand hL', hR, rfl⟩
+  rcases CoordExpand.append_cases (x := [root]) hw with ⟨t, ht, rfl⟩ | ⟨R', hR', rfl⟩
+  · have hroot : t = [coordLeft root, root] ∨ t = [root, coordRight root] := by
+      clear hw
+      generalize hu : [root] = u at ht
+      cases ht <;> simp_all [eq_comm, List.append_eq_singleton_iff]
+    rcases hroot with rfl | rfl
+    · exact ⟨L ++ [coordLeft root], R, hL.append (CoordForest.singleton _), hR, by simp⟩
+    · exact ⟨L, [coordRight root] ++ R, hL, (CoordForest.singleton _).append hR, by simp⟩
+  · exact ⟨L, R', hL, hR.expand hR', rfl⟩
 
 lemma CoordTree.rootDecomp {root : EdgeCoord} {w : List EdgeCoord}
     (hw : CoordTree root w) : CoordRootDecomp root w := by
@@ -1799,22 +1658,6 @@ lemma crossingFree_of_shortest {E p s : List Bool}
     omega
   omega
 
-lemma exists_crossingFree_split {E : List Bool}
-    (h : ∃ p s, E = p ++ [false, false, false] ++ s ∧ BitBalanced p) :
-    ∃ p s, E = p ++ [false, false, false] ++ s ∧ BitBalanced p ∧ CrossingFree p := by
-  classical
-  let P : ℕ → Prop := fun n => ∃ p s, p.length = n ∧
-    E = p ++ [false, false, false] ++ s ∧ BitBalanced p
-  have hP : ∃ n, P n := by
-    rcases h with ⟨p, s, he, hp⟩
-    exact ⟨p.length, p, s, rfl, he, hp⟩
-  rcases Nat.find_spec hP with ⟨p, s, hlen, he, hp⟩
-  refine ⟨p, s, he, hp, crossingFree_of_shortest he ?_⟩
-  intro q t hqt hq
-  have hPQ : P q.length := ⟨q, t, rfl, hqt, hq⟩
-  have hleast := Nat.find_min' hP hPQ
-  omega
-
 def FirstCrossingPrefix (E p : List Bool) : Prop :=
   BitBalanced p ∧ (∃ s, E = p ++ [false, false, false] ++ s) ∧
     ∀ q t, E = q ++ [false, false, false] ++ t →
@@ -1835,6 +1678,12 @@ lemma exists_firstCrossingPrefix {E : List Bool}
   have hPQ : P q.length := ⟨q, t, rfl, hqt, hq⟩
   have hleast := Nat.find_min' hP hPQ
   omega
+
+lemma exists_crossingFree_split {E : List Bool}
+    (h : ∃ p s, E = p ++ [false, false, false] ++ s ∧ BitBalanced p) :
+    ∃ p s, E = p ++ [false, false, false] ++ s ∧ BitBalanced p ∧ CrossingFree p := by
+  obtain ⟨p, hp, ⟨s, he⟩, hmin⟩ := exists_firstCrossingPrefix h
+  exact ⟨p, s, he, hp, crossingFree_of_shortest he hmin⟩
 
 lemma firstCrossingPrefix_unique {E p q : List Bool}
     (hp : FirstCrossingPrefix E p) (hq : FirstCrossingPrefix E q) : p = q := by
@@ -2115,47 +1964,6 @@ lemma canonicalPair_iff_crossingFree {m : ℕ} {p s : List Bool} :
       FirstCrossingPrefix (p ++ [false, false, false] ++ s) p) ↔ _
   rw [firstCrossingPrefix_iff_crossingFree]
   aesop
-
-def WeightBits (N K : ℕ) : Set (List Bool) :=
-  {b | b.length = N ∧ b.count true = K}
-
-lemma image_subsetBits_powersetCard_general (N K : ℕ) :
-    subsetBits N ''
-        (↑((Finset.univ : Finset (Fin N)).powersetCard K) :
-          Set (Finset (Fin N))) = WeightBits N K := by
-  ext b
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    rw [WeightBits, Set.mem_ofPred_eq]
-    rw [Finset.mem_coe, Finset.mem_powersetCard] at hu
-    exact ⟨length_subsetBits _ _, by rw [count_subsetBits, hu.2]⟩
-  · intro hb
-    rw [WeightBits, Set.mem_ofPred_eq] at hb
-    let v : List.Vector Bool N := ⟨b, hb.1⟩
-    let u : Finset (Fin N) := {i | v.get i = true}
-    have hucard : u.card = K := by
-      rw [← List.Vector.count_toList true v]
-      exact hb.2
-    refine ⟨u, ?_, ?_⟩
-    · rw [Finset.mem_coe, Finset.mem_powersetCard]
-      exact ⟨Finset.subset_univ _, hucard⟩
-    · have hf : (fun i : Fin N => decide (i ∈ u)) =
-          fun i => v.get i := by
-        funext i
-        simp [u]
-      rw [subsetBits, hf]
-      calc
-        List.ofFn (fun i => v.get i) =
-            (List.Vector.ofFn (fun i => v.get i)).toList :=
-          (List.Vector.toList_ofFn _).symm
-        _ = v.toList := congrArg List.Vector.toList (List.Vector.ofFn_get v)
-        _ = b := rfl
-
-lemma ncard_weightBits (N K : ℕ) :
-    (WeightBits N K).ncard = N.choose K := by
-  rw [← image_subsetBits_powersetCard_general]
-  rw [Set.ncard_image_of_injective _ (subsetBits_injective _)]
-  simp [Set.ncard_coe_finset, Finset.card_powersetCard]
 
 def PrefixBits (j : ℕ) : Set (List Bool) :=
   {p | p.length = 2 * j ∧ BitBalanced p ∧
@@ -3226,13 +3034,6 @@ lemma ncard_centeredTreeBits_eq_a (m : ℕ) :
   rw [coeff_suffix_mul_step_geometric]
   exact coeff_suffix_mul_fibPartial_eq_a m
 
-
-lemma coeff_step_geometric_eq_fibTreePartial_diag (m : ℕ) :
-    PowerSeries.coeff m
-        (∑ i ∈ Finset.range (m + 1), treeStepSeries ^ i) =
-      PowerSeries.coeff m (fibTreePartialSeries m) :=
-  coeff_step_geometric_eq_fibTreePartial_le m m le_rfl
-
 @[simp] lemma coordLeft_ne (q : EdgeCoord) : coordLeft q ≠ q := by
   rcases q with ⟨k, e⟩
   cases e <;> simp [coordLeft]
@@ -3634,17 +3435,27 @@ lemma CoordForestForm.exists_tree_prefix {root : EdgeCoord} {w : List EdgeCoord}
       omega
 
 lemma CoordForest.of_forestForm {root : EdgeCoord} {w : List EdgeCoord}
-    (hw : CoordForestForm root w) : CoordForest root w := by
-  generalize hn : w.length = n
-  induction n using Nat.strong_induction_on generalizing w with
-  | ind n ih =>
-    by_cases hne : w = []
-    · subst w
-      exact CoordForest.nil
-    · rcases hw.exists_tree_prefix hne with ⟨u, v, hu, hv, heq, hlen⟩
-      have hvn : v.length < n := by omega
-      rw [heq]
-      exact CoordForest.cons hu (ih v.length hvn hv rfl)
+    (hw : CoordForestForm root w) : CoordForest root w :=
+  coordForest_of_form_aux hw
+
+/-- If twice the number of `true` letters of the bit word `b` is one more than the length of `b`,
+then for every integer `k` some nonempty `w` in `CoordForest (k, true)` has `coordsToBits w = b`. -/
+private lemma exists_coordForest_coordsToBits_eq (k : ℤ) {b : List Bool}
+    (hb : 2 * b.count true = b.length + 1) :
+    ∃ w, CoordForest (k, true) w ∧ w ≠ [] ∧ coordsToBits w = b := by
+  obtain ⟨d, hd⟩ : ∃ d, b.count true = d + 1 := Nat.exists_eq_succ_of_ne_zero (by omega)
+  have hlen : b.length = 2 * d + 1 := by omega
+  refine ⟨bitsToCoords k b, CoordForest.of_forestForm (Or.inr ⟨path_bitsToCoords k b, ?_, ?_⟩), ?_,
+    coordsToBits_bitsToCoords k d b hlen⟩
+  · cases b with
+    | nil => simp at hlen
+    | cons y t => simp
+  · rw [rightIndex_last_bitsToCoords k d b hlen, hd]
+    simp [rightIndex]
+    omega
+  · intro hnil
+    have := congrArg List.length hnil
+    simp [length_bitsToCoords, hlen] at this
 
 lemma balancedPrefix_realize_forest {p : List Bool}
     (hp : BitBalanced p) (hstart : p = [] ∨ p.head? = some false) :
@@ -3655,39 +3466,10 @@ lemma balancedPrefix_realize_forest {p : List Bool}
   · cases p with
     | nil => simp at hstart
     | cons e b =>
-      have he : e = false := by simpa using hstart
-      subst e
-      let n := b.count true
-      have hbal : 2 * n = b.length + 1 := by
-        simpa [BitBalanced, n] using hp
-      have hn : 0 < n := by
-        by_contra hn
-        have : n = 0 := by omega
-        rw [this] at hbal
-        omega
-      let d := n - 1
-      have hlen : b.length = 2 * d + 1 := by dsimp [d]; omega
-      let L := bitsToCoords 0 b
-      have hform : CoordForestForm (0, true) L := by
-        right
-        refine ⟨path_bitsToCoords 0 b, ?_, ?_⟩
-        · cases b with
-          | nil => simp at hlen
-          | cons y t => simp [L, bitsToCoords]
-        · rw [show L.getLast?.map rightIndex =
-              some (0 + (d : ℤ) - (b.count true : ℤ)) by
-            exact rightIndex_last_bitsToCoords 0 d b hlen]
-          dsimp [d, n]
-          simp [rightIndex]
-          omega
-      have hdecode : coordsToBits L = b := by
-        dsimp [L]
-        exact coordsToBits_bitsToCoords 0 d b hlen
-      refine ⟨L, CoordForest.of_forestForm hform, Or.inr ⟨?_, ?_⟩⟩
-      · intro hnil
-        have := congrArg List.length hnil
-        simp [L, length_bitsToCoords, hlen] at this
-      · rw [hdecode]
+      obtain rfl : e = false := by simpa using hstart
+      obtain ⟨L, hL, hne, rfl⟩ :=
+        exists_coordForest_coordsToBits_eq 0 (b := b) (by simpa [BitBalanced] using hp)
+      exact ⟨L, hL, Or.inr ⟨hne, rfl⟩⟩
 
 lemma balancedSuffix_realize_forest {s : List Bool}
     (hs : BitBalanced s) (hend : s = [] ∨ s.getLast? = some false) :
@@ -3697,39 +3479,10 @@ lemma balancedSuffix_realize_forest {s : List Bool}
   · exact ⟨[], CoordForest.nil, Or.inl ⟨rfl, rfl⟩⟩
   · rcases List.eq_nil_or_concat s with rfl | ⟨b, e, rfl⟩
     · simp at hend
-    · have he : e = false := by simpa [List.concat_eq_append] using hend
-      subst e
-      let n := b.count true
-      have hbal : 2 * n = b.length + 1 := by
-        simpa [BitBalanced, n, List.concat_eq_append] using hs
-      have hn : 0 < n := by
-        by_contra hn
-        have : n = 0 := by omega
-        rw [this] at hbal
-        omega
-      let d := n - 1
-      have hlen : b.length = 2 * d + 1 := by dsimp [d]; omega
-      let R := bitsToCoords 1 b
-      have hform : CoordForestForm (1, true) R := by
-        right
-        refine ⟨path_bitsToCoords 1 b, ?_, ?_⟩
-        · cases b with
-          | nil => simp at hlen
-          | cons y t => simp [R, bitsToCoords]
-        · rw [show R.getLast?.map rightIndex =
-              some (1 + (d : ℤ) - (b.count true : ℤ)) by
-            exact rightIndex_last_bitsToCoords 1 d b hlen]
-          dsimp [d, n]
-          simp [rightIndex]
-          omega
-      have hdecode : coordsToBits R = b := by
-        dsimp [R]
-        exact coordsToBits_bitsToCoords 1 d b hlen
-      refine ⟨R, CoordForest.of_forestForm hform, Or.inr ⟨?_, ?_⟩⟩
-      · intro hnil
-        have := congrArg List.length hnil
-        simp [R, length_bitsToCoords, hlen] at this
-      · simp [List.concat_eq_append, hdecode]
+    · obtain rfl : e = false := by simpa [List.concat_eq_append] using hend
+      obtain ⟨R, hR, hne, rfl⟩ := exists_coordForest_coordsToBits_eq 1 (b := b)
+        (by simpa [BitBalanced, List.concat_eq_append] using hs)
+      exact ⟨R, hR, Or.inr ⟨hne, List.concat_eq_append⟩⟩
 
 lemma CenteredTreeBits_subset_TreeBits (m : ℕ) :
     CenteredTreeBits m ⊆ TreeBits m := by

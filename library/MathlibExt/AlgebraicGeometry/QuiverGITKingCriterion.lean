@@ -118,11 +118,9 @@ private lemma nonneg_of_polynomial_weight [Infinite k] (p : k[X]) (z : ℤ) (c :
   | ofNat n => exact Int.natCast_nonneg _
   | negSucc n =>
     have eqn : Polynomial.X ^ (n + 1) * p = Polynomial.C c := by
-      apply Polynomial.eq_of_infinite_eval_eq
-      have hinf : Set.Infinite ({0}ᶜ : Set k) := Set.infinite_of_finite_compl (by simp)
-      apply hinf.mono
-      intro x hx
-      have hx' : x ≠ 0 := hx
+      refine Polynomial.eq_of_infinite_eval_eq _ _
+        ((Set.finite_singleton 0).infinite_compl.mono fun x hx' ↦ ?_)
+      change x ≠ 0 at hx'
       have h := heval (Units.mk0 x hx')
       simp only [Units.val_mk0, zpow_negSucc, Units.val_inv_eq_inv_val,
         Units.val_pow_eq_pow_val] at h
@@ -137,15 +135,8 @@ private lemma scaling_character (W U : (v : Q.Vertex) → Submodule k (Fin (d v)
     determinantCharacter Q d k θ (fun v ↦ vertexScaling (h v) t) =
       t ^ subrepresentationWeight Q d k θ W := by
   change (∏ v, Matrix.GeneralLinearGroup.det (vertexScaling (h v) t) ^ θ v) = _
-  suffices H : ∀ s : Finset Q.Vertex, ∏ v ∈ s, (t ^ Module.finrank k (W v)) ^ θ v =
-      t ^ (∑ v ∈ s, θ v * (Module.finrank k (W v) : ℤ)) by
-    simpa only [vertexScaling_det, subrepresentationWeight] using H Finset.univ
-  intro s
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert v s hvs ih =>
-    rw [Finset.prod_insert hvs, Finset.sum_insert hvs, _root_.zpow_add, ih,
-      ← zpow_natCast, ← _root_.zpow_mul, mul_comm (θ v)]
+  simp only [vertexScaling_det, ← zpow_natCast, ← _root_.zpow_mul, mul_comm _ (θ _)]
+  exact (map_prod (zpowersHom kˣ t) (fun v ↦ .ofAdd (θ v * (Module.finrank k (W v) : ℤ))) _).symm
 
 private lemma line_polynomial (M B : Representation Q d k) (f : CoordinateRing Q d k) :
     ∃ p : k[X], ∀ t : k, p.eval t = evaluate Q d k (fun a ↦ M a + (t - 1) • B a) f := by
@@ -213,9 +204,7 @@ private lemma cross_minor {K I : Type} [Field K] [Fintype I] (A : Matrix I I K)
   obtain ⟨C, D, h⟩ := Matrix.exists_eq_mul_of_rank A
   have H (i j : Fin A.rank → I) : (A.submatrix i j).det =
       (C.submatrix i id).det * (D.submatrix id j).det := by
-    calc
-      _ = (((C * D).submatrix i j)).det := congrArg (fun G ↦ (G.submatrix i j).det) h
-      _ = _ := by rw [Matrix.submatrix_mul _ _ _ id _ Function.bijective_id, Matrix.det_mul]
+    rw [← Matrix.det_mul, ← Matrix.submatrix_mul _ _ _ id _ Function.bijective_id, ← h]
   rw [H, H, H, H]
   ring
 
@@ -228,15 +217,11 @@ private lemma exists_max_minor_degree {S I : Type} [CommRing S] [IsDomain S] [Fi
   obtain ⟨i, j, hij⟩ := Matrix.exists_isUnit_det_submatrix_of_rank_eq (A.map φ) hr
   have hn : (A.submatrix i j).det ≠ 0 := fun h ↦ hij.ne_zero (by
     rw [← φ.map_det_submatrix, h, map_zero])
-  let candidates := Finset.univ.filter (fun p : (Fin r → I) × (Fin r → I) ↦
-    (A.submatrix p.1 p.2).det ≠ 0)
-  have hne : candidates.Nonempty := ⟨(i, j), by simpa [candidates]⟩
-  obtain ⟨⟨u, v⟩, huv, hmax⟩ := Finset.exists_max_image candidates
-    (fun p ↦ (A.submatrix p.1 p.2).det.natDegree) hne
-  refine ⟨u, v, (Finset.mem_filter.mp huv).2, fun s t ↦ ?_⟩
-  by_cases st : (A.submatrix s t).det = 0
-  · simp [st]
-  · exact hmax (s, t) (by simpa [candidates])
+  have : Nonempty ((Fin r → I) × (Fin r → I)) := ⟨(i, j)⟩
+  obtain ⟨⟨u, v⟩, hmax⟩ := Finite.exists_max fun p : (Fin r → I) × (Fin r → I) ↦
+    (A.submatrix p.1 p.2).det.degree
+  refine ⟨u, v, fun h ↦ hn ?_, fun s t ↦ natDegree_le_natDegree (hmax (s, t))⟩
+  exact degree_eq_bot.mp (le_bot_iff.mp ((hmax (i, j)).trans_eq (degree_eq_bot.mpr h)))
 
 -- At maximal rank the minors factor into row and column factors. Simultaneous cyclic shift
 -- preserves degree, so shifting just the rows of a maximal-degree minor preserves degree too.
@@ -258,10 +243,7 @@ private lemma divides_graded_rank {S I : Type} [CommRing S] [IsDomain S] [Fintyp
     rw [RingHom.map_det_submatrix]
     exact congrArg Matrix.det (Matrix.ext fun i j ↦ hcov _ _)
   change D u v ≠ 0 at huv
-  have hst0 : D s t ≠ 0 := by
-    rw [hst]
-    exact fun hh ↦ huv (Polynomial.map_injective τ.toRingHom τ.injective
-      (hh.trans (Polynomial.map_zero _).symm))
+  have hst0 : D s t ≠ 0 := hst ▸ (Polynomial.map_ne_zero_iff τ.injective).mpr huv
   have hstd : (D s t).natDegree = (D u v).natDegree := by
     rw [hst, Polynomial.natDegree_map_eq_of_injective τ.injective]
   have cross : D u v * D s t = D s v * D u t := by
@@ -421,14 +403,15 @@ private lemma wong_escape {D : Type} [Fintype D] [Nonempty D] (hn : Nonshrinking
 private def Attains (r : ℕ) : Prop := ∃ (D : Type) (_ : Fintype D) (_ : Nonempty D),
   ∃ A : Matrix (I × D) (I × D) k, A ∈ Matrix.kroneckerBlowup B D ∧ A.rank = r * Fintype.card D
 
-private def CanRound : Prop := ∀ (D : Type) [Fintype D] [Nonempty D] (X : Matrix (I × D) (I × D) k),
-  X ∈ Matrix.kroneckerBlowup B D → ∃ r A, A ∈ Matrix.kroneckerBlowup B D ∧
-    X.rank ≤ A.rank ∧ A.rank = r * Fintype.card D
-
--- Maximize normalized integral rank over all positive blow-up sizes.
-private lemma full_from_rounding [CharZero k] (hn : Nonshrinking B) (hr : CanRound B) :
+/-- Let $k$ be a field of characteristic zero, $I$ a finite set and $B$ a space of $I \times I$
+matrices over $k$ with $\dim S \le \dim B(S)$ for every subspace $S$ of $k^I$, where $B(S)$ is
+spanned by all $Ax$ with $A \in B$ and $x \in S$. Then for some nonempty finite set $D$ the blow-up
+of $B$ by $D$ contains a matrix of rank $|I| |D|$. The proof maximizes the normalized integral rank
+over all positive blow-up sizes. -/
+private lemma exists_full_rank [CharZero k] (hn : Nonshrinking B) :
     Attains B (Fintype.card I) := by
   classical
+  have : Infinite k := Infinite.of_injective Nat.cast Nat.cast_injective
   let R : Set ℕ := {r | Attains B r}
   have hzero : 0 ∈ R := ⟨Unit, inferInstance, inferInstance, 0, Submodule.zero_mem _, by simp⟩
   have bound : ∀ r ∈ R, r ≤ Fintype.card I := by
@@ -451,7 +434,7 @@ private lemma full_from_rounding [CharZero k] (hn : Nonshrinking B) (hr : CanRou
   have hS : size < S.card := by simp [S]
   obtain ⟨_, _, _, _, X, hX, hinc, _⟩ := Matrix.exists_wongShift_rank_increment A B r (r + 1)
     hA he (wong_escape B hn A hltA) (Nat.lt_succ_self _) S hS
-  obtain ⟨r', A', hA', hh, he'⟩ := hr _ X hX
+  obtain ⟨r', A', hA', hh, he'⟩ := round_rank B X hX
   have hmem' : r' ∈ R := ⟨_, inferInstance, inferInstance, A', hA', he'⟩
   have hmax : r' ≤ r := le_csSup hb hmem'
   have H := (hinc.trans_le hh).trans_le (he'.le.trans (Nat.mul_le_mul_right _ hmax))
@@ -466,25 +449,26 @@ section
 private lemma det_blocks {k I : Type} [Field k] [Fintype I] [DecidableEq I]
     {n : I → ℕ} (A : (i : I) → Matrix (Fin (n i)) (Fin (n i)) k) :
     (Matrix.blockDiagonal' A).det = ∏ i, (A i).det := by
-  let orderI : LinearOrder I :=
-    LinearOrder.lift' (Fintype.equivFin I) (Fintype.equivFin I).injective
-  have htri : (Matrix.blockDiagonal' A).BlockTriangular Sigma.fst := by
-    intro x y h
-    exact Matrix.blockDiagonal'_apply_ne _ _ _ (ne_of_gt h)
-  rw [htri.det_fintype]
-  apply Finset.prod_congr rfl
-  intro i _
-  let emb (a : Fin (n i)) : {x : Σ j, Fin (n j) // x.1 = i} := ⟨⟨i, a⟩, rfl⟩
-  let e := Equiv.ofBijective emb (show Function.Bijective emb from ⟨fun _ _ h ↦ by
-    simpa [emb] using h, by rintro ⟨⟨j, a⟩, rfl⟩; exact ⟨a, rfl⟩⟩)
-  rw [← Matrix.det_submatrix_equiv_self e]
-  congr 1
-  ext a b
-  exact Matrix.blockDiagonal'_apply_eq A i a b
+  let _ : LinearOrder I := LinearOrder.lift' (Fintype.equivFin I) (Fintype.equivFin I).injective
+  rw [(Matrix.blockTriangular_blockDiagonal' A).det_fintype]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [← Matrix.det_submatrix_equiv_self (Equiv.sigmaSubtype i).symm]
+  exact congrArg Matrix.det (Matrix.ext fun a b ↦ Matrix.blockDiagonal'_apply_eq A i a b)
 
 variable {Q : FiniteQuiver} {d : Q.Vertex → ℕ} {k : Type} [Field k]
 
 private abbrev Copies (w : Q.Vertex → ℕ) := Σ v, Fin (w v)
+
+/-- For every natural-valued function $w$ on the vertices of a finite quiver and every function $f$
+from the vertices to a commutative monoid, the product over the $w_v$ copies of each vertex $v$ of
+$f(v)$ is $\prod_v f(v)^{w_v}$. -/
+@[to_additive /-- For every natural-valued function $w$ on the vertices of a finite quiver and every
+function $f$ from the vertices to an additive commutative monoid, the sum over the $w_v$ copies of
+each vertex $v$ of $f(v)$ is $\sum_v w_v f(v)$. -/]
+private lemma prod_copies {R : Type} [CommMonoid R] (w : Q.Vertex → ℕ) (f : Q.Vertex → R) :
+    ∏ a : Copies w, f a.1 = ∏ v, f v ^ w v := by
+  rw [Fintype.prod_sigma]
+  exact Finset.prod_congr rfl fun v _ ↦ by change ∏ _ : Fin (w v), f v = _; simp
 
 private abbrev Slots (d w : Q.Vertex → ℕ) := Σ a : Copies w, Fin (d a.1)
 
@@ -493,12 +477,7 @@ private def transport (w : Q.Vertex → ℕ) (g : BaseChangeGroup Q d k) :
 
 private lemma transport_det (w : Q.Vertex → ℕ) (g : BaseChangeGroup Q d k) :
     (transport w g).det = ((∏ v, Matrix.GeneralLinearGroup.det (g v) ^ w v : kˣ) : k) := by
-  rw [transport, det_blocks, Fintype.prod_sigma]
-  simp only [Units.coe_prod, Units.val_pow_eq_pow_val, GeneralLinearGroup.val_det_apply]
-  apply Finset.prod_congr rfl
-  intro v _
-  change (∏ _ : Fin (w v), (g v).val.det) = _
-  simp
+  simp [transport, det_blocks, prod_copies w fun v ↦ (g v).val.det]
 
 private lemma balance_det {θ : Q.Vertex → ℤ} {p n : Q.Vertex → ℕ} {m : ℕ}
     (h : ∀ v, (p v : ℤ) = θ v * m + n v) (g : BaseChangeGroup Q d k) :
@@ -572,11 +551,7 @@ private lemma finrank_copies (w : Q.Vertex → ℕ) (W : (v : Q.Vertex) → Subm
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  rw [e.finrank_eq, Module.finrank_pi_fintype, Fintype.sum_sigma]
-  apply Finset.sum_congr rfl
-  intro v _
-  change (∑ _ : Fin (w v), Module.finrank k (W v)) = _
-  simp
+  simp [e.finrank_eq, Module.finrank_pi_fintype, sum_copies w fun v ↦ Module.finrank k (W v)]
 
 private lemma noShrunk_of_numerical {p n : Q.Vertex → ℕ} {θ : Q.Vertex → ℤ}
     (hw : ∀ v, θ v = (p v : ℤ) - n v) {M : Representation Q d k}
@@ -609,29 +584,27 @@ private lemma asMatrix_apply {I R : Type} [CommSemiring R] [DecidableEq I] [Fint
 private def genericArrows : Representation Q d (CoordinateRing Q d k) :=
   fun a i j ↦ MvPolynomial.X ⟨a, i, j⟩
 
+private abbrev ev (M : Representation Q d k) :=
+  MvPolynomial.eval (fun x : Coordinate Q d ↦ M x.1 x.2.1 x.2.2)
+
 private lemma eval_walk (M : Representation Q d k) {u v : Q.Vertex} (w : Walk Q u v)
     (x : Fin (d u) → CoordinateRing Q d k) :
-    (fun i ↦ evaluate Q d k M (walkMap genericArrows w x i)) =
-      walkMap M w (fun j ↦ evaluate Q d k M (x j)) := by
-  let φ := MvPolynomial.eval (fun x : Coordinate Q d ↦ M x.1 x.2.1 x.2.2)
+    (fun i ↦ ev M (walkMap genericArrows w x i)) = walkMap M w (fun j ↦ ev M (x j)) := by
   induction w with
   | nil => rfl
   | snoc a w ih =>
     funext i
-    change φ ((_ *ᵥ _) i) = (M a *ᵥ _) i
-    rw [RingHom.map_mulVec]
-    have he : (genericArrows (k := k) a).map φ = M a := by ext; simp [genericArrows, φ]
-    rw [he]
+    change ev M ((_ *ᵥ _) i) = (M a *ᵥ _) i
+    rw [RingHom.map_mulVec, show (genericArrows a).map (ev M) = M a by ext; simp [genericArrows]]
     exact congrArg (fun y ↦ (M a *ᵥ y) i) ih
 
 private lemma eval_block {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Vertex → ℕ}
     (ep : I ≃ Slots d p) (en : I ≃ Slots d n) (a : Copies n) (b : Copies p) (w : Walk Q a.1 b.1)
     (M : Representation Q d k) :
-    (asMatrix ep en (blockPath genericArrows a b w)).map (evaluate Q d k M) =
+    (asMatrix ep en (blockPath genericArrows a b w)).map (ev M) =
       asMatrix ep en (blockPath M a b w) := by
   ext i j
-  change evaluate Q d k M ((Pi.single b (walkMap genericArrows w _) :
-    Vectors d p (CoordinateRing Q d k))
+  change ev M ((Pi.single b (walkMap genericArrows w _) : Vectors d p (CoordinateRing Q d k))
     (ep i).1 (ep i).2) = (Pi.single b (walkMap M w _) : Vectors d p k) (ep i).1 (ep i).2
   generalize ep i = q
   obtain ⟨c, l⟩ := q
@@ -641,10 +614,10 @@ private lemma eval_block {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Vertex 
     rw [congrFun (eval_walk M w _) l]
     apply congrArg (fun x ↦ walkMap M w x l)
     funext q
-    change evaluate Q d k M ((Pi.single j 1 : I → CoordinateRing Q d k) (en.symm ⟨a, q⟩)) =
+    change ev M ((Pi.single j 1 : I → CoordinateRing Q d k) (en.symm ⟨a, q⟩)) =
       (Pi.single j 1 : I → k) (en.symm ⟨a, q⟩)
-    by_cases hq : en.symm ⟨a, q⟩ = j <;> simp [hq, evaluate]
-  · simp [Pi.single_eq_of_ne h, evaluate]
+    by_cases hq : en.symm ⟨a, q⟩ = j <;> simp [hq]
+  · simp [Pi.single_eq_of_ne h]
 
 private def coordAction {I : Type} {n : Q.Vertex → ℕ} (e : I ≃ Slots d n)
     (g : BaseChangeGroup Q d k) :=
@@ -657,16 +630,9 @@ private lemma action_apply {I : Type} [Fintype I] {n : Q.Vertex → ℕ} (e : I 
   change ((transport n g).submatrix e e *ᵥ x) (e.symm ⟨a, l⟩) = _
   rw [Matrix.submatrix_mulVec_equiv, Function.comp_apply, Equiv.apply_symm_apply]
   simp only [transport, Matrix.mulVec, dotProduct]
-  rw [Fintype.sum_sigma, Finset.sum_eq_single a]
-  · apply Finset.sum_congr rfl
-    intro j _
-    rw [Matrix.blockDiagonal'_apply_eq]
-    rfl
-  · intro b _ hba
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [Matrix.blockDiagonal'_apply_ne _ _ _ hba.symm, zero_mul]
-  · simp
+  rw [Fintype.sum_sigma, Fintype.sum_eq_single a fun b hb ↦ Finset.sum_eq_zero fun j _ ↦ by
+    rw [Matrix.blockDiagonal'_apply_ne _ _ _ hb.symm, zero_mul]]
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [Matrix.blockDiagonal'_apply_eq]; rfl
 
 private lemma walk_covariant (M : Representation Q d k) (g : BaseChangeGroup Q d k)
     {u v : Q.Vertex} (w : Walk Q u v) (x : Fin (d u) → k) :
@@ -696,12 +662,17 @@ private lemma block_covariant {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Ve
       LinearMap.proj_apply, action_apply] using walk_covariant M g w ((coords k en x) a)
   · simp [blockPath, hc]
 
-private abbrev ev {Q : FiniteQuiver} {d : Q.Vertex → ℕ} {k : Type} [Field k]
-    (M : Representation Q d k) := MvPolynomial.eval (fun x : Coordinate Q d ↦ M x.1 x.2.1 x.2.2)
-
 private def matrixSpace {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Vertex → ℕ}
     (ep : I ≃ Slots d p) (en : I ≃ Slots d n) (M : Representation Q d k) :=
   (pathSpace p n M).map (asMatrix ep en).toLinearMap
+
+/-- Entrywise evaluation at a representation $N$ over a field $k$, as a $k$-linear map from matrices
+over the coordinate ring to matrices over $k$. -/
+private def evalMatrix {I : Type} (N : Representation Q d k) :
+    Matrix I I (CoordinateRing Q d k) →ₗ[k] Matrix I I k where
+  toFun P := P.map (ev N)
+  map_add' _ _ := by ext; simp
+  map_smul' _ _ := by ext; simp [MvPolynomial.smul_eq_C_mul]
 
 private lemma lift_polynomial {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Vertex → ℕ}
     (ep : I ≃ Slots d p) (en : I ≃ Slots d n) (M : Representation Q d k)
@@ -709,29 +680,20 @@ private lemma lift_polynomial {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Ve
     ∃ P : Matrix I I (CoordinateRing Q d k), P.map (ev M) = A ∧
       ∀ g N, coordAction ep g * P.map (ev N) =
         P.map (ev (baseChange Q d k g N)) * coordAction en g := by
-  obtain ⟨f, hf, rfl⟩ := hA
-  change ∃ P : Matrix I I (CoordinateRing Q d k), P.map (ev M) = asMatrix ep en f ∧ _
-  induction hf using Submodule.span_induction with
-  | mem f h =>
-    obtain ⟨a, b, w, rfl⟩ := h
-    exact ⟨asMatrix ep en (blockPath genericArrows a b w), eval_block ep en a b w M,
-      fun g N ↦ by
-        change coordAction ep g * Matrix.map _ (evaluate Q d k N) =
-          Matrix.map _ (evaluate Q d k (baseChange Q d k g N)) * coordAction en g
-        simpa only [eval_block] using block_covariant ep en a b w N g⟩
-  | zero => exact ⟨0, by simp, by simp⟩
-  | add f f' _ _ h h' =>
-    obtain ⟨P, hP, h⟩ := h
-    obtain ⟨T, hT, h'⟩ := h'
-    exact ⟨P+T, by simp [Matrix.map_add, hP, hT], fun g N ↦ by
-      simp [Matrix.map_add, mul_add, add_mul, h, h']⟩
-  | smul c f _ h =>
-    obtain ⟨P, hP, h⟩ := h
-    have hs (N : Representation Q d k) : (c • P).map (ev N) = c • P.map (ev N) := by
-      ext i j
-      simp [Matrix.map_apply, Matrix.smul_apply, MvPolynomial.smul_eq_C_mul, smul_eq_mul, ev]
-    exact ⟨c • P, by rw [hs, hP, map_smul], fun g N ↦ by
-      rw [hs, hs, Matrix.mul_smul, Matrix.smul_mul, h]⟩
+  let L (g : BaseChangeGroup Q d k) (N : Representation Q d k) := LinearMap.eqLocus
+    (LinearMap.mulLeft k (coordAction ep g) ∘ₗ evalMatrix (I := I) N)
+    (LinearMap.mulRight k (coordAction en g) ∘ₗ evalMatrix (baseChange Q d k g N))
+  suffices H : matrixSpace ep en M ≤ (⨅ g, ⨅ N, L g N).map (evalMatrix M) by
+    obtain ⟨P, hP, h⟩ := H hA
+    exact ⟨P, h, fun g N ↦ (Submodule.mem_iInf _).mp ((Submodule.mem_iInf _).mp hP g) N⟩
+  rw [matrixSpace, pathSpace, Submodule.map_span_le]
+  rintro _ ⟨a, b, w, rfl⟩
+  refine ⟨asMatrix ep en (blockPath genericArrows a b w), ?_, eval_block ep en a b w M⟩
+  simp only [SetLike.mem_coe, Submodule.mem_iInf]
+  intro g N
+  change coordAction ep g * Matrix.map _ (ev N) =
+    Matrix.map _ (ev (baseChange Q d k g N)) * coordAction en g
+  simpa only [eval_block] using block_covariant ep en a b w N g
 
 private lemma matrixSpace_nonshrinking {I : Type} [Fintype I] [DecidableEq I] {p n : Q.Vertex → ℕ}
     (ep : I ≃ Slots d p) (en : I ≃ Slots d n) {M : Representation Q d k} {θ : Q.Vertex → ℤ}
@@ -793,11 +755,7 @@ private lemma character_of_full_blowup {I D : Type} [Fintype I] [DecidableEq I] 
     rwa [he]
 
 private lemma slots_card (w : Q.Vertex → ℕ) : Fintype.card (Slots d w) = ∑ v, w v * d v := by
-  rw [Fintype.card_sigma, Fintype.sum_sigma]
-  apply Finset.sum_congr rfl
-  intro v _
-  change (∑ _ : Fin (w v), Fintype.card (Fin (d v))) = _
-  simp
+  simp [Fintype.card_sigma, Fintype.sum_sigma]
 
 private lemma slots_equiv {p n : Q.Vertex → ℕ} {θ : Q.Vertex → ℤ}
     (hw : ∀ v, θ v = (p v : ℤ) - n v) (h : dimensionWeight Q d θ = 0) :
@@ -828,8 +786,8 @@ public theorem king_numerical_criterion (Q : FiniteQuiver)
   obtain ⟨ep⟩ := slots_equiv hw hθ
   let en := Equiv.refl (Slots d n)
   let B := matrixSpace ep en M
-  obtain ⟨D, instF, instN, A, hA, hr⟩ := full_from_rounding B
-    (matrixSpace_nonshrinking ep en hw hM) (fun _ _ _ X hX ↦ round_rank B X hX)
+  obtain ⟨D, instF, instN, A, hA, hr⟩ := exists_full_rank B
+    (matrixSpace_nonshrinking ep en hw hM)
   exact character_of_full_blowup ep en hw A hA hr
 
 end WantedExt.AlgebraicGeometry.QuiverGITWanted

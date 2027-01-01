@@ -14,10 +14,9 @@ public import Mathlib.LinearAlgebra.Determinant
 /-!
 # Active contraction tensor of smooth muscle
 
-If the fibre basis `b` indexed by `Fin 3` has its first two vectors parallel to the
-two collagen families and its third outside their plane, `F = Fe.comp Fa`, `Fa` maps
-each basis vector `b i` to `stretch i • b i` with `stretch 0 = stretch 1 = lambdaA`
-and `0 < lambdaA`, and `det F = det Fe = 1`, then `Fa` is the sum of the three
+For any fibre basis `b` indexed by `Fin 3`, if `F = Fe.comp Fa`, `Fa` maps each basis
+vector `b i` to `stretch i • b i` with `stretch 0 = stretch 1 = lambdaA` (for any real
+`lambdaA`), and `det F = det Fe = 1`, then `Fa` is the sum of the three
 rank-one fibre operators through the dual basis, `LinearMap.det Fa = 1`, and
 `stretch 2 = lambdaA ^ (-2 : ℤ)`.
 
@@ -30,7 +29,9 @@ Source: J. Stålhand, A. Klarbring and G. A. Holzapfel,
 Journal of Theoretical Biology 268 (2011), 120–130,
 https://doi.org/10.1016/j.jtbi.2010.10.008. Numbering follows the accepted
 manuscript, HAL hal-00642436, Section 2.2, pp. 9–11, decomposition (3)
-and equations (4)–(9). Positivity of `lambdaA` is the page's condition.
+and equations (4)–(9). Stålhand, Klarbring and Holzapfel assume collagen alignment, transversality,
+and `lambdaA > 0`;
+the general statement for any basis `b` and real `lambdaA` is derived here.
 -/
 
 @[expose] public section
@@ -91,12 +92,13 @@ private theorem third_stretch (stretch : Fin 3 → ℝ) (lambdaA : ℝ)
 /-- In the smooth-muscle model of Stålhand, Klarbring and Holzapfel, let
 `F = Fe.comp Fa` be the multiplicative elastic–active decomposition. The reference
 fibre basis `b` is indexed by `Fin 3`: indices `0`, `1`, `2` correspond to
-Π₁, Π₂, Π₃. Its first two vectors are parallel to the two collagen families,
-and its third lies outside their plane. The basis assumption makes explicit the
-linear independence needed for the source's dual basis; no orthogonality is assumed.
+Π₁, Π₂, Π₃. The basis assumption makes explicit the linear independence needed for the source's
+dual basis;
+no orthogonality or separate collagen-alignment/transversality assumption is needed.
 
 If `Fa` preserves these fibre directions with stretches `stretch`, with
-`stretch 0 = stretch 1 = lambdaA > 0`, then it is the sum of the three rank-one fibre operators.
+`stretch 0 = stretch 1 = lambdaA` (for any real `lambdaA`), then it is the sum of the three
+rank-one fibre operators.
 Incompressibility `det F = det Fe = 1` implies `det Fa = 1` and
 `stretch 2 = lambdaA ^ (-2 : ℤ)`, giving the refined active contraction tensor.
 Here `b.dualBasis i` is the covector Πⁱ, its evaluation is the source's
@@ -108,16 +110,16 @@ Source: J. Stålhand, A. Klarbring and G. A. Holzapfel,
 Journal of Theoretical Biology 268 (2011), 120–130,
 https://doi.org/10.1016/j.jtbi.2010.10.008. Numbering follows the accepted
 manuscript, HAL hal-00642436, Section 2.2, pp. 9–11, decomposition (3)
-and equations (4)–(9). Positivity of `lambdaA` is the page's condition. -/
+and equations (4)–(9). Stålhand, Klarbring and Holzapfel assume collagen alignment, transversality,
+and `lambdaA > 0`;
+the general statement for any basis `b` and real `lambdaA` is derived here. -/
 public theorem active_contraction_tensor
     (V : Type*) [AddCommGroup V] [Module ℝ V]
-    (b : Module.Basis (Fin 3) ℝ V) (collagen : Fin 2 → V)
-    (h_collagen : ∀ i : Fin 2, ∃ t : ℝ, t ≠ 0 ∧ b i.castSucc = t • collagen i)
-    (h_transverse : b 2 ∉ Submodule.span ℝ ({b 0, b 1} : Set V))
+    (b : Module.Basis (Fin 3) ℝ V)
     (F Fe Fa : V →ₗ[ℝ] V) (stretch : Fin 3 → ℝ) (lambdaA : ℝ)
     (h_decomposition : F = Fe.comp Fa)
     (h_directions : ∀ i : Fin 3, Fa (b i) = stretch i • b i)
-    (h_stretch₁ : stretch 0 = lambdaA) (h_stretch₂ : stretch 1 = lambdaA) (h_positive : 0 < lambdaA)
+    (h_stretch₁ : stretch 0 = lambdaA) (h_stretch₂ : stretch 1 = lambdaA)
     (h_incompressible : LinearMap.det F = 1)
     (h_elastic_incompressible : LinearMap.det Fe = 1) :
     (∀ i j : Fin 3, b.dualBasis i (b j) = if i = j then 1 else 0) ∧
@@ -129,9 +131,6 @@ public theorem active_contraction_tensor
     Fa = lambdaA • (b.dualBasis 0).smulRight (b 0) +
       lambdaA • (b.dualBasis 1).smulRight (b 1) +
       (lambdaA ^ (-2 : ℤ)) • (b.dualBasis 2).smulRight (b 2) := by
-  have _ := h_collagen
-  have _ := h_transverse
-  have _ := h_positive
   have hdual : ∀ i j : Fin 3, b.dualBasis i (b j) = if i = j then 1 else 0 :=
     fun i j => by simpa [eq_comm] using b.dualBasis_apply_self i j
   have hFa : Fa = stretch 0 • (b.dualBasis 0).smulRight (b 0) +

@@ -14,7 +14,8 @@ Necessity: if the variety admits type 1 or 2, a module over a finite ring, hence
 
 - [Barto–Kozik Absorption Theorem for linked subdirect products of Taylor algebras](barto-kozik-absorption-theorem.md)
 - [Maróti–McKenzie: finite Taylor algebras have weak near-unanimity terms](../finite-domain-csp-dichotomy/maroti-mckenzie-taylor-implies-wnu.md)
-- [Cycle-consistent, linked and irreducible CSP instances](cycle-consistent-linked-irreducible-instances.md)
+- [Cycle Consistent](cycle-consistent.md)
+- [Linked](linked.md)
 
 ## Sources
 

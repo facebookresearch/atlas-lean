@@ -10,7 +10,6 @@ module
 public import MathlibExt.Geometry.FalconerDistanceSet
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Integral.Layercake
@@ -63,40 +62,20 @@ private abbrev Digit (d : ℕ) := Fin d → Fin 2
 
 /-- One fixed positive mesh already has positive Hausdorff covering cost. -/
 private theorem exists_content {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
-    {E : Set X} {s : ℝ≥0} (hs : 0 < s) (hE : (s : ℝ≥0∞) < dimH E) :
+    {E : Set X} {s : ℝ≥0} (hE : (s : ℝ≥0∞) < dimH E) :
     ∃ r : ℝ≥0∞, 0 < r ∧ ∃ θ : OuterMeasure X, 0 < θ E ∧
       ∀ A : Set X, Metric.ediam A ≤ r → θ A ≤ Metric.ediam A ^ (s : ℝ) := by
-  classical
-  have hpos : 0 < Measure.hausdorffMeasure (s : ℝ) E := by
-    rw [hausdorffMeasure_of_lt_dimH hE]
-    exact ENNReal.zero_lt_top
-  rw [Measure.hausdorffMeasure_apply] at hpos
-  obtain ⟨r, hr⟩ := lt_iSup_iff.mp hpos
-  obtain ⟨hr, hcost⟩ := lt_iSup_iff.mp hr
-  let m (A : Set X) := if Metric.ediam A ≤ r then Metric.ediam A ^ (s : ℝ) else ⊤
-  have hm : m ∅ = 0 := by simp [m, ENNReal.zero_rpow_of_pos (show 0 < (s : ℝ) from hs)]
-  refine ⟨r, hr, OuterMeasure.ofFunction m hm, hcost.trans_le ?_, fun A hA ↦ ?_⟩
-  · rw [OuterMeasure.ofFunction_apply]
-    refine le_iInf fun T ↦ le_iInf fun hT ↦ ?_
-    by_cases hsmall : ∀ n, Metric.ediam (T n) ≤ r
-    · refine iInf_le_of_le T ?_
-      refine iInf_le_of_le hT ?_
-      refine iInf_le_of_le hsmall ?_
-      gcongr with n
-      exact iSup_le fun _ ↦ le_of_eq (by simp [m, hsmall n])
-    · push Not at hsmall
-      obtain ⟨n, hn⟩ := hsmall
-      refine le_trans le_top ((le_of_eq ?_).trans (le_tsum (fun i ↦ m (T i)) n))
-      simp [m, hn.not_ge]
-  · exact (OuterMeasure.ofFunction_le A).trans_eq (ite_eq_left hA)
+  have hpos : 0 < Measure.hausdorffMeasure (s : ℝ) E :=
+    (hausdorffMeasure_of_lt_dimH hE).symm ▸ ENNReal.zero_lt_top
+  rw [Measure.hausdorffMeasure, ← OuterMeasure.coe_mkMetric] at hpos
+  simp only [OuterMeasure.mkMetric, OuterMeasure.mkMetric', OuterMeasure.iSup_apply,
+    lt_iSup_iff] at hpos
+  obtain ⟨r, hr, hcost⟩ := hpos
+  exact ⟨r, hr, _, hcost, fun A hA ↦ OuterMeasure.mkMetric'.pre_le hA⟩
 
-private def box {d : ℕ} (a : ℝ) (q : Index d) : Set (Space d) :=
-  {x | ∀ i, (q i : ℝ) * a ≤ x i ∧ x i < ((q i : ℝ) + 1) * a}
-
-private theorem mem_box_floor {d : ℕ} {a : ℝ} (ha : 0 < a) (x : Space d) :
-    x ∈ box a (fun i ↦ ⌊x i / a⌋) := by
-  intro i
-  exact ⟨(le_div_iff₀ ha).mp (Int.floor_le _), (div_lt_iff₀ ha).mp (Int.lt_floor_add_one _)⟩
+/-- The points whose coordinates, divided by the real number `a`, have integer floors `q`.
+For `0 < a` this is a half-open grid box of side `a`. -/
+private def box {d : ℕ} (a : ℝ) (q : Index d) : Set (Space d) := {x | ∀ i, ⌊x i / a⌋ = q i}
 
 private theorem ediam_box {d : ℕ} {a : ℝ} (ha : 0 < a) (q : Index d) :
     Metric.ediam (box a q) ≤ ENNReal.ofReal ((d : ℝ) * a) := by
@@ -107,8 +86,9 @@ private theorem ediam_box {d : ℕ} {a : ℝ} (ha : 0 < a) (q : Index d) :
   apply (sq_le_sq₀ dist_nonneg (by positivity)).mp
   rw [PiLp.dist_sq_eq_of_L2]
   have hcoord (i : Fin d) : dist (x i) (y i) ≤ a := by
-    rw [Real.dist_eq, abs_le]
-    constructor <;> linarith [(hx i).1, (hx i).2, (hy i).1, (hy i).2]
+    have h := Int.abs_sub_lt_one_of_floor_eq_floor ((hx i).trans (hy i).symm)
+    rw [← sub_div, abs_div, abs_of_pos ha, div_lt_one ha] at h
+    exact h.le
   calc
     _ ≤ ∑ _i : Fin d, a ^ 2 := Finset.sum_le_sum fun i _ ↦
       (sq_le_sq₀ dist_nonneg ha.le).mpr (hcoord i)
@@ -118,71 +98,65 @@ private theorem ediam_box {d : ℕ} {a : ℝ} (ha : 0 < a) (q : Index d) :
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Nat.le_self_pow (by decide : 2 ≠ 0) d))
         (sq_nonneg a)
 
+private noncomputable def mesh (a : ℝ) (k : ℕ) : ℝ := a / 2 ^ k
+
+/-- For `0 < a` and every natural number `k`, the side `a / 2 ^ k` is positive. -/
+private theorem mesh_pos {a : ℝ} (ha : 0 < a) (k : ℕ) : 0 < mesh a k := by unfold mesh; positivity
+
+/-- For every real `a`, all natural numbers `k` and `j` and every integer index `u`, the set
+`box (a / 2 ^ (k + j)) u` lies in the set `box (a / 2 ^ k)` whose index is the coordinatewise
+integer quotient (rounded down) of `u` by `2 ^ j`. -/
+private theorem box_subset_ancestor {d : ℕ} (a : ℝ) (k j : ℕ) (u : Index d) :
+    box (mesh a (k + j)) u ⊆ box (mesh a k) (fun i ↦ u i / 2 ^ j) := by
+  intro x hx i
+  have h := Int.floor_div_natCast (x i / mesh a (k + j)) (2 ^ j)
+  rw [hx i, mesh, pow_add, ← div_div, div_div_eq_mul_div, div_right_comm, Nat.cast_pow,
+    Nat.cast_ofNat, mul_div_cancel_right₀ _ (by positivity)] at h
+  push_cast at h
+  exact h
+
 private def child {d : ℕ} (q : Index d) (b : Digit d) : Index d :=
   fun i ↦ 2 * q i + (b i).val
 
-private theorem box_children {d : ℕ} (q : Index d) {a : ℝ} (ha : 0 < a) :
-    box a q = ⋃ b : Digit d, box (a / 2) (child q b) := by
-  classical
+private theorem box_children {d : ℕ} (q : Index d) (a : ℝ) (k : ℕ) :
+    box (mesh a k) q = ⋃ b : Digit d, box (mesh a (k + 1)) (child q b) := by
   ext x
-  constructor
-  · intro hx
-    let b (i : Fin d) : Fin 2 := if x i < ((q i : ℝ) + 1 / 2) * a then 0 else 1
-    refine mem_iUnion.mpr ⟨b, fun i ↦ ?_⟩
-    have hl := (hx i).1
-    have hu := (hx i).2
-    by_cases hm : x i < ((q i : ℝ) + 1 / 2) * a
-    · have he : b i = 0 := ite_eq_left hm
-      simp [child, he]
-      constructor <;> linarith
-    · have he : b i = 1 := ite_eq_right hm
-      simp [child, he]
-      constructor <;> linarith
-  · intro hx
-    obtain ⟨b, hb⟩ := mem_iUnion.mp hx
-    intro i
-    have hl := (hb i).1
-    have hu := (hb i).2
-    have hb' : (b i).val = 0 ∨ (b i).val = 1 := by have := (b i).isLt; omega
-    rcases hb' with he | he <;> simp [child, he] at hl hu <;> constructor <;> linarith
+  refine ⟨fun hx ↦ ?_, fun hx i ↦ ?_⟩
+  · let w (i : Fin d) := ⌊x i / mesh a (k + 1)⌋
+    refine mem_iUnion.mpr ⟨fun i ↦ ⟨(w i % 2).toNat, by omega⟩, fun i ↦ ?_⟩
+    have h : w i / 2 = q i := (box_subset_ancestor a k 1 w (fun _ ↦ rfl) i).symm.trans (hx i)
+    change w i = 2 * q i + ((w i % 2).toNat : ℤ)
+    omega
+  · obtain ⟨b, hb⟩ := mem_iUnion.mp hx
+    rw [box_subset_ancestor a k 1 _ hb i]
+    simp only [child]
+    omega
 
 private def address {d : ℕ} (q : Index d) : List (Digit d) → Index d
   | [] => q
   | b :: p => child (address q p) b
 
-private noncomputable def width {ι : Type*} (a : ℝ) : List ι → ℝ
-  | [] => a
-  | _ :: p => width a p / 2
-
-private theorem width_bounds {ι : Type*} {a : ℝ} (ha : 0 < a) (p : List ι) :
-    0 < width a p ∧ width a p ≤ a := by
-  induction p with
-  | nil => exact ⟨ha, le_rfl⟩
-  | cons i p ih =>
-    change 0 < width a p / 2 ∧ width a p / 2 ≤ a
-    constructor <;> linarith [ih.1, ih.2]
-
 private noncomputable def cell {d : ℕ} (E : Set (Space d)) (a : ℝ) (q : Index d)
-    (p : List (Digit d)) := E ∩ box (width a p) (address q p)
+    (p : List (Digit d)) := E ∩ box (mesh a p.length) (address q p)
 
-private theorem cell_children {d : ℕ} (E : Set (Space d)) {a : ℝ} (ha : 0 < a) (q : Index d)
+private theorem cell_children {d : ℕ} (E : Set (Space d)) (a : ℝ) (q : Index d)
     (p : List (Digit d)) : cell E a q p = ⋃ i, cell E a q (i :: p) := by
   unfold cell
-  rw [box_children (address q p) (width_bounds ha p).1, inter_iUnion]
+  rw [box_children (address q p) a, inter_iUnion]
   rfl
 
 private theorem cell_bound {d : ℕ} (E : Set (Space d)) {a : ℝ} (ha : 0 < a) (q : Index d)
-    (p : List (Digit d)) : Metric.ediam (cell E a q p) ≤ ENNReal.ofReal (d * width a p) :=
-  (Metric.ediam_mono inter_subset_right).trans (ediam_box (width_bounds ha p).1 _)
+    (p : List (Digit d)) : Metric.ediam (cell E a q p) ≤ ENNReal.ofReal (d * mesh a p.length) :=
+  (Metric.ediam_mono inter_subset_right).trans (ediam_box (mesh_pos ha _) _)
 
-private theorem positive_grid {d : ℕ} {E : Set (Space d)} {s : ℝ≥0} (hs : 0 < s)
+private theorem positive_grid {d : ℕ} {E : Set (Space d)} {s : ℝ≥0}
     (hE : (s : ℝ≥0∞) < dimH E) : ∃ (a : ℝ) (q : Index d) (m : List (Digit d) → ℝ≥0),
     0 < a ∧ 0 < m [] ∧ (∀ p, ∑ i, m (i :: p) = m p) ∧
       ∀ p, (m p : ℝ≥0∞) ≤ Metric.ediam (cell E a q p) ^ (s : ℝ) := by
   classical
   let : MeasurableSpace (Space d) := borel _
   let : BorelSpace (Space d) := ⟨rfl⟩
-  obtain ⟨r, hr, θ, hθ, hbound⟩ := exists_content hs hE
+  obtain ⟨r, hr, θ, hθ, hbound⟩ := exists_content hE
   obtain ⟨b, hb₀, hbr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hr
   let a : ℝ := b / ((d : ℝ) + 1)
   have ha : 0 < a := div_pos (by exact_mod_cast hb₀) (by positivity)
@@ -192,65 +166,34 @@ private theorem positive_grid {d : ℕ} {E : Set (Space d)} {s : ℝ≥0} (hs : 
     dsimp [a]
     rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
     nlinarith [b.coe_nonneg]
-  have hcov : E ⊆ ⋃ q : Index d, E ∩ box a q := by
-    intro x hx
-    exact mem_iUnion.mpr ⟨_, hx, mem_box_floor ha x⟩
+  have hcov : E ⊆ ⋃ q : Index d, E ∩ box (mesh a 0) q :=
+    fun x hx ↦ mem_iUnion.mpr ⟨_, hx, fun _ ↦ rfl⟩
   have hmass := (measure_mono hcov (μ := θ)).trans (measure_iUnion_le _)
-  obtain ⟨q, hq⟩ : ∃ q : Index d, 0 < θ (E ∩ box a q) := by
+  obtain ⟨q, hq⟩ : ∃ q : Index d, 0 < θ (E ∩ box (mesh a 0) q) := by
     by_contra! h
-    have hz (q : Index d) : θ (E ∩ box a q) = 0 := nonpos_iff_eq_zero.mp (h q)
+    have hz (q : Index d) : θ (E ∩ box (mesh a 0) q) = 0 := nonpos_iff_eq_zero.mp (h q)
     simp only [hz, tsum_zero] at hmass
     exact hθ.not_ge hmass
   let A := cell E a q
-  have hdia (p : List (Digit d)) : Metric.ediam (A p) ≤ ENNReal.ofReal ((d : ℝ) * width a p) :=
-    cell_bound E ha q p
   have hθA (p : List (Digit d)) : θ (A p) ≤ Metric.ediam (A p) ^ (s : ℝ) :=
-    hbound _ ((hdia p).trans ((ENNReal.ofReal_le_ofReal
-      (mul_le_mul_of_nonneg_left (width_bounds ha p).2 (Nat.cast_nonneg d))).trans hda))
+    hbound _ ((cell_bound E ha q p).trans ((ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+      (div_le_self ha.le (one_le_pow₀ one_le_two)) (Nat.cast_nonneg d))).trans hda))
   have hfin (p : List (Digit d)) : θ (A p) ≠ ⊤ := by
     apply ne_top_of_le_ne_top _ (hθA p)
     exact ENNReal.rpow_ne_top_of_nonneg s.coe_nonneg
-      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hdia p))
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cell_bound E ha q p))
   let c (p : List (Digit d)) := (θ (A p)).toNNReal
   have hc (p : List (Digit d)) : (c p : ℝ≥0∞) = θ (A p) := ENNReal.coe_toNNReal (hfin p)
   have hsub (p : List (Digit d)) : c p ≤ ∑ i, c (i :: p) := by
     apply ENNReal.coe_le_coe.mp
     push_cast
     simp only [hc]
-    rw [show A p = ⋃ i, A (i :: p) from cell_children E ha q p]
+    rw [show A p = ⋃ i, A (i :: p) from cell_children E a q p]
     exact measure_iUnion_fintype_le θ _
   refine ⟨a, q, treeMass c, ha, ?_, treeMass_children c hsub, fun p ↦ ?_⟩
   · change 0 < c []
     exact ENNReal.coe_pos.mp ((hc []).symm ▸ hq)
   · exact (ENNReal.coe_le_coe.mpr (treeMass_le c hsub p)).trans ((hc p).trans_le (hθA p))
-
-private noncomputable def mesh (a : ℝ) (k : ℕ) : ℝ := a / 2 ^ k
-
-private theorem mesh_succ (a : ℝ) (k : ℕ) : mesh a (k + 1) = mesh (a / 2) k := by
-  simp only [mesh, pow_succ, div_div, mul_comm (2 : ℝ)]
-
-private theorem box_unique {d : ℕ} {a : ℝ} (ha : 0 < a) {x : Space d} {q u : Index d}
-    (hx : x ∈ box a q) (hy : x ∈ box a u) : q = u := by
-  have h {v : Index d} (hv : x ∈ box a v) (i : Fin d) : ⌊x i / a⌋ = v i :=
-    Int.floor_eq_iff.mpr ⟨(le_div_iff₀ ha).mpr (hv i).1, (div_lt_iff₀ ha).mpr (hv i).2⟩
-  exact funext fun i ↦ (h hx i).symm.trans (h hy i)
-
-private theorem exists_ancestor {d : ℕ} {a : ℝ} (ha : 0 < a) (k : ℕ) (u : Index d) :
-    ∃ v, box (mesh a k) u ⊆ box a v := by
-  induction k generalizing a u with
-  | zero => exact ⟨u, by simp [mesh]⟩
-  | succ k ih =>
-    rw [mesh_succ]
-    obtain ⟨v, hv⟩ := ih (half_pos ha) u
-    refine ⟨fun i ↦ v i / 2, hv.trans ?_⟩
-    intro x hx i
-    have hl : 2 * (v i / 2 : ℤ) ≤ v i := by omega
-    have hu : v i + 1 ≤ 2 * (v i / 2 + 1 : ℤ) := by omega
-    have hl' : 2 * ((v i / 2 : ℤ) : ℝ) ≤ (v i : ℝ) := by exact_mod_cast hl
-    have hu' : (v i : ℝ) + 1 ≤ 2 * (((v i / 2 : ℤ) : ℝ) + 1) := by exact_mod_cast hu
-    constructor
-    · linarith [mul_le_mul_of_nonneg_right hl' ha.le, (hx i).1]
-    · linarith [mul_le_mul_of_nonneg_right hu' ha.le, (hx i).2]
 
 private theorem child_inj {d : ℕ} (q : Index d) : Function.Injective (child q) := by
   intro b c h
@@ -269,12 +212,12 @@ private theorem finite_approx {d : ℕ} {E : Set (Space d)} {a : ℝ} (ha : 0 < 
     (hm : ∀ p, (m p : ℝ≥0∞) ≤ Metric.ediam (cell E a q p) ^ (s : ℝ))
     (N : ℕ) (p : List (Digit d)) : ∃ μ : Measure (Space d), μ univ = m p ∧
       μ (cell E a q p)ᶜ = 0 ∧ ∀ j ≤ N, ∀ u : Index d,
-        μ (box (mesh (width a p) j) u) ≤ ENNReal.ofReal (d * mesh (width a p) j) ^ (s : ℝ) := by
+        μ (box (mesh a (p.length + j)) u) ≤
+          ENNReal.ofReal (d * mesh a (p.length + j)) ^ (s : ℝ) := by
   classical
   have baseBound (p : List (Digit d)) (μ : Measure (Space d)) (hμ : μ univ = m p) (u : Index d) :
-      μ (box (mesh (width a p) 0) u) ≤ ENNReal.ofReal (d * mesh (width a p) 0) ^ (s : ℝ) := by
-    simp only [mesh, pow_zero, div_one]
-    exact (measure_mono (subset_univ _)).trans (hμ.trans_le ((hm p).trans
+      μ (box (mesh a p.length) u) ≤ ENNReal.ofReal (d * mesh a p.length) ^ (s : ℝ) :=
+    (measure_mono (subset_univ _)).trans (hμ.trans_le ((hm p).trans
       (ENNReal.rpow_le_rpow (cell_bound E ha q p) s.coe_nonneg)))
   induction N generalizing p with
   | zero =>
@@ -305,19 +248,18 @@ private theorem finite_approx {d : ℕ} {E : Set (Space d)} {a : ℝ} (ha : 0 < 
       intro i _
       apply measure_mono_null _ (supported i)
       apply compl_subset_compl.mpr
-      rw [cell_children E ha q p]
+      rw [cell_children E a q p]
       exact subset_iUnion (fun j : Digit d ↦ cell E a q (j :: p)) i
     · cases j with
       | zero => exact baseBound p ν hν u
       | succ j =>
-        have hw := half_pos (width_bounds ha p).1
-        rw [mesh_succ]
-        let B := box (mesh (width a p / 2) j) u
-        obtain ⟨v, hv⟩ := exists_ancestor hw j u
+        rw [show p.length + (j + 1) = p.length + 1 + j by omega]
+        let B := box (mesh a (p.length + 1 + j)) u
+        let v (i : Fin d) := u i / 2 ^ j
         have hz (i : Digit d) (hne : child (address q p) i ≠ v) : μ i B = 0 := by
           apply measure_mono_null _ (supported i)
           intro x hx hcell
-          exact hne (box_unique hw hcell.2 (hv hx))
+          exact hne (funext fun l ↦ (hcell.2 l).symm.trans (box_subset_ancestor a _ j u hx l))
         rw [sum_apply]
         by_cases he : ∃ i, child (address q p) i = v
         · obtain ⟨i, hi⟩ := he
@@ -354,7 +296,7 @@ private theorem ball_bound {d : ℕ} (μ : Measure (Space d)) {a : ℝ} (ha : 0 
       change center i + ((v i - center i + 1).toNat : ℤ) - 1 = v i
       obtain ⟨_, _⟩ := hu i
       omega
-    exact mem_iUnion.mpr ⟨j, he ▸ mem_box_floor ha y⟩
+    exact mem_iUnion.mpr ⟨j, he ▸ fun _ ↦ rfl⟩
   calc
     μ (Metric.ball x a) ≤ ∑ j, μ (box a (near j)) :=
       (measure_mono cover).trans (measure_iUnion_fintype_le μ _)
@@ -367,7 +309,7 @@ private theorem frostman {d : ℕ} {E : Set (Space d)} (hK : IsCompact E) {s : �
     (ν : Measure _) Eᶜ = 0 ∧ ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ (x : Space d) (r : ℝ), 0 < r →
       (ν : Measure _) (Metric.ball x r) ≤ K * ENNReal.ofReal r ^ (s : ℝ) := by
   classical
-  obtain ⟨a, q, m, ha, hm₀, hadd, hbound⟩ := positive_grid hs hE
+  obtain ⟨a, q, m, ha, hm₀, hadd, hbound⟩ := positive_grid hE
   choose μ hμ hsupp hbox using fun n ↦ finite_approx ha hs hadd hbound n []
   let M : ℝ≥0∞ := m []
   have hM₀ : M ≠ 0 := (ENNReal.coe_pos.mpr hm₀).ne'
@@ -396,8 +338,8 @@ private theorem frostman {d : ℕ} {E : Set (Space d)} (hK : IsCompact E) {s : �
     apply pass _ Metric.isOpen_ball
     filter_upwards [eventually_ge_atTop j] with n hn
     rw [applyP]
-    have hw : 0 < mesh a j := div_pos ha (pow_pos (by norm_num) _)
-    exact mul_le_mul_of_nonneg_left (ball_bound (μ n) hw (hbox n j hn) x) zero_le
+    exact mul_le_mul_of_nonneg_left (ball_bound (μ n) (mesh_pos ha j)
+      (by simpa using hbox n j hn) x) zero_le
   let A := M⁻¹ * (3 : ℝ≥0∞) ^ d * ENNReal.ofReal (2 * d : ℝ) ^ (s : ℝ)
   let B := (ENNReal.ofReal a ^ (s : ℝ))⁻¹
   have ha' : 0 < ENNReal.ofReal a ^ (s : ℝ) :=
@@ -522,24 +464,18 @@ private theorem gaussian_domination {d : ℕ} (μ : Measure (Space d)) [IsFinite
     abs_of_nonneg (integral_nonneg hR)]
 
 open Filter Topology in
-private theorem no_atoms_of_growth {d : ℕ} (μ : Measure (Space d)) [IsProbabilityMeasure μ]
+private theorem no_atoms_of_growth {d : ℕ} (μ : Measure (Space d))
     {K : ℝ≥0∞} (hK : K ≠ ⊤) {s : ℝ} (hs : 0 < s)
     (h : ∀ (x : Space d) (r : ℝ), 0 < r →
       μ (Metric.ball x r) ≤ K * ENNReal.ofReal r ^ s) (x : Space d) :
     μ {x} = 0 := by
-  have bound {r : ℝ} (hr : 0 < r) : (μ {x}).toReal ≤ K.toReal * r ^ s := by
-    have hle := (measure_mono (singleton_subset_iff.mpr (Metric.mem_ball_self hr))).trans (h x r hr)
-    have hreal := ENNReal.toReal_mono (by finiteness) hle
-    rw [ENNReal.toReal_mul, ENNReal.ofReal_rpow_of_nonneg hr.le hs.le,
-      ENNReal.toReal_ofReal (Real.rpow_nonneg hr.le s)] at hreal
-    exact hreal
-  have hc : Continuous (fun r : ℝ ↦ K.toReal * r ^ s) := by fun_prop (disch := positivity)
-  have hl : Tendsto (fun r : ℝ ↦ K.toReal * r ^ s) (𝓝[>] 0) (𝓝 0) := by
-    simpa only [Real.zero_rpow hs.ne', mul_zero] using
-      (hc.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0))
-  have ev : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r := self_mem_nhdsWithin
-  have heq := le_antisymm (ge_of_tendsto hl (ev.mono fun _ hr ↦ bound hr)) ENNReal.toReal_nonneg
-  exact ((ENNReal.toReal_eq_zero_iff _).mp heq).resolve_right (measure_ne_top _ _)
+  have hl : Tendsto (fun r : ℝ ↦ K * ENNReal.ofReal r ^ s) (𝓝[>] 0) (𝓝 0) := by
+    have h := (ENNReal.continuous_const_mul hK).comp
+      ((ENNReal.continuous_rpow_const (y := s)).comp ENNReal.continuous_ofReal)
+    simpa [hs, Function.comp_def] using (h.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+  refine nonpos_iff_eq_zero.mp (ge_of_tendsto hl ?_)
+  filter_upwards [self_mem_nhdsWithin] with r hr
+  exact (measure_mono (singleton_subset_iff.mpr (Metric.mem_ball_self hr))).trans (h x r hr)
 
 /-- A ball growth bound of exponent `s` gives finite pair energy at every `0 < t < s`.
 For this real negative-power kernel the diagonal value is immaterial by atomlessness. -/
@@ -551,33 +487,19 @@ private theorem finite_energy {d : ℕ} (μ : Measure (Space d)) [IsProbabilityM
   have htail : IntegrableOn (fun u : ℝ ↦ u ^ (-s / t)) (Ioi 1) :=
     (integrableOn_Ioi_rpow_iff one_pos).mpr ((div_lt_iff₀ ht).mpr (by linarith))
   let T := ∫⁻ u : ℝ in Ioi 1, ENNReal.ofReal (u ^ (-s / t))
-  have hT : T ≠ ⊤ := by
-    dsimp [T]
-    rw [← ofReal_integral_eq_lintegral_ofReal htail]
-    · exact ENNReal.ofReal_ne_top
-    · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with u hu
-      exact Real.rpow_nonneg (zero_le_one.trans (mem_Ioi.mp hu).le) _
+  have hT : T ≠ ⊤ := htail.lintegral_lt_top.ne
   have bound (x : Space d) : (∫⁻ y, ENNReal.ofReal (dist y x ^ (-t)) ∂μ) ≤
       1 + K * T := by
     let S (u : ℝ) := {y : Space d | u < dist y x ^ (-t)}
-    have small {u : ℝ} (hu : 0 < u) : S u ⊆ Metric.ball x (u ^ (-1 / t)) := by
+    have small {u : ℝ} (hu : 0 < u) : S u ⊆ Metric.ball x (u ^ (-t)⁻¹) := by
       intro y hy
-      change u < dist y x ^ (-t) at hy
-      by_cases hz : dist y x = 0
-      · simpa [Metric.mem_ball, hz] using Real.rpow_pos_of_pos hu (-1 / t)
-      have hlt := Real.rpow_lt_rpow_of_neg hu hy (div_neg_of_neg_of_pos (by norm_num) ht :
-        -1 / t < 0)
-      rw [← Real.rpow_mul dist_nonneg, show -t * (-1 / t) = 1 by field_simp [ht.ne'],
-        Real.rpow_one] at hlt
-      exact Metric.mem_ball.mpr hlt
+      obtain hz | hz := (dist_nonneg (x := y) (y := x)).eq_or_lt
+      · simpa [Metric.mem_ball, ← hz] using Real.rpow_pos_of_pos hu (-t)⁻¹
+      · exact Metric.mem_ball.mpr ((Real.lt_rpow_inv_iff_of_neg hz hu (neg_neg_of_pos ht)).mpr hy)
     rw [lintegral_eq_lintegral_meas_lt (f := fun y : Space d ↦ dist y x ^ (-t)) μ
       (Filter.Eventually.of_forall fun _ ↦ Real.rpow_nonneg dist_nonneg _) (by fun_prop)]
     change (∫⁻ u in Ioi 0, μ (S u)) ≤ _
-    have heq : Ioi (0 : ℝ) = Ioc 0 1 ∪ Ioi 1 := by
-      ext u
-      simp only [mem_Ioi, mem_union, mem_Ioc]
-      grind
-    rw [heq]
+    rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one (α := ℝ))]
     apply (lintegral_union_le _ _ _).trans
     apply add_le_add
     · calc
@@ -589,7 +511,7 @@ private theorem finite_energy {d : ℕ} (μ : Measure (Space d)) [IsProbabilityM
       have hu₀ : 0 < u := zero_lt_one.trans hu
       refine ((measure_mono (small hu₀)).trans (h _ _ (Real.rpow_pos_of_pos hu₀ _))).trans_eq ?_
       rw [ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hu₀.le _) (ht.trans hts).le,
-        ← Real.rpow_mul hu₀.le, show -1 / t * s = -s / t by ring]
+        ← Real.rpow_mul hu₀.le, show (-t)⁻¹ * s = -s / t by ring]
   refine (lintegral_mono bound).trans_lt ?_
   simpa using (show 1 + K * T < ⊤ by finiteness)
 
@@ -614,19 +536,16 @@ private theorem gaussian_decay {d : ℕ} (μ : Measure (Space d)) [IsProbability
     filter_upwards with x
     have hsing := no_atoms_of_growth μ hK (hτ.trans hτs) hg x
     simpa [D, dist_pos, ae_iff] using hsing
-  obtain ⟨B, hB⟩ : ∃ B : ℝ, ∀ u : ℝ, 0 ≤ u → u ^ (τ / 2) * Real.exp (-u) ≤ B := by
-    let f (u : ℝ) := u ^ (τ / 2) * Real.exp (-u)
-    have hlim : Filter.Tendsto f Filter.atTop (nhds 0) := by
-      simpa [f] using tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (τ / 2) 1 one_pos
-    obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp (hlim.eventually_lt_const one_pos)
-    have hc : Continuous f := by dsimp [f]; fun_prop (disch := positivity)
-    obtain ⟨B, hB⟩ := (isCompact_Icc (α := ℝ) (a := 0) (b := R)).bddAbove_image hc.continuousOn
-    refine ⟨max B 1, fun u hu ↦ ?_⟩
-    by_cases h : u ≤ R
-    · exact (hB (mem_image_of_mem f ⟨hu, h⟩)).trans (le_max_left _ _)
-    · exact (hR u (le_of_not_ge h)).le.trans (le_max_right _ _)
-  have hB₀ : 0 ≤ B := by simpa [Real.zero_rpow (half_pos hτ).ne'] using hB 0 le_rfl
-  refine ⟨B * ∫ p, D p ^ (-τ) ∂m, mul_nonneg hB₀ (integral_nonneg fun _ ↦
+  let B := (τ / 2) ^ (τ / 2)
+  have hB {r : ℝ} (hr : 0 < r) : Real.exp (-r ^ 2) ≤ B * r ^ (-τ) := by
+    have h := Real.rpow_le_rpow (by positivity) ((le_add_of_nonneg_right zero_le_one).trans
+      (Real.add_one_le_exp (r ^ 2 / (τ / 2)))) (half_pos hτ).le
+    rw [← Real.exp_mul, div_mul_cancel₀ _ (half_pos hτ).ne', Real.div_rpow (by positivity)
+      (by positivity), div_le_iff₀ (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul hr.le,
+      show ((2 : ℕ) : ℝ) * (τ / 2) = τ by push_cast; ring, Real.rpow_natCast, mul_comm] at h
+    rwa [Real.exp_neg, Real.rpow_neg hr.le, ← div_eq_mul_inv, inv_le_comm₀ (Real.exp_pos _)
+      (by positivity), inv_div, div_le_iff₀' (by positivity)]
+  refine ⟨B * ∫ p, D p ^ (-τ) ∂m, mul_nonneg (by positivity) (integral_nonneg fun _ ↦
     Real.rpow_nonneg dist_nonneg _), fun a ha ↦ ?_⟩
   have hz (p : Space d × Space d) :
       ‖Complex.exp (-(‖p.1 - p.2‖ : ℂ) ^ 2 / (((a ^ 2 : ℝ)⁻¹ : ℝ) : ℂ))‖ =
@@ -647,16 +566,7 @@ private theorem gaussian_decay {d : ℕ} (μ : Measure (Space d)) [IsProbability
     _ ≤ ∫ p, (B * a ^ (-τ)) * D p ^ (-τ) ∂m := by
       apply integral_mono_ae hi (hDI.const_mul _)
       filter_upwards [hne] with p hp
-      have hscale : ((a * D p) ^ 2) ^ (τ / 2) = a ^ τ * D p ^ τ := by
-        rw [← Real.rpow_natCast (a * D p) 2, ← Real.rpow_mul (mul_pos ha hp).le,
-          show (↑(2 : ℕ) : ℝ) * (τ / 2) = τ by push_cast; ring, Real.mul_rpow ha.le hp.le]
-      have h := hB ((a * D p) ^ 2) (sq_nonneg _)
-      rw [hscale] at h
-      rw [Real.rpow_neg ha.le, Real.rpow_neg hp.le]
-      have h' := (le_div_iff₀ (mul_pos (Real.rpow_pos_of_pos ha _) (Real.rpow_pos_of_pos hp _))).mpr
-        (show Real.exp (-(a * D p) ^ 2) * (a ^ τ * D p ^ τ) ≤ B by
-          simpa only [mul_comm (Real.exp _) _] using h)
-      simpa [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm] using h'
+      simpa only [Real.mul_rpow ha.le hp.le, mul_assoc] using hB (mul_pos ha hp)
     _ = _ := by rw [integral_const_mul]; ring
 
 private noncomputable def tilt (t : ℝ) : ℂ := 1 - (t : ℂ) * Complex.I

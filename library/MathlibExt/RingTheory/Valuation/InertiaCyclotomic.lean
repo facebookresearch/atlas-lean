@@ -54,6 +54,7 @@ import Mathlib.RingTheory.Invariant.Profinite
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 import Mathlib.RingTheory.Valuation.LocalSubring
+import MathlibExt.RingTheory.Valuation.IntegralRepresentation
 
 @[expose] public section
 
@@ -358,46 +359,14 @@ private theorem natCast_mem_center (hA : A.LiesOverPrime p) :
   rw [mem_center_iff, ← mem_nonunits_iff]
   simpa using (show ((p : ℕ) : AlgebraicClosure ℚ) ∈ A.nonunits from hA)
 
-private theorem valuation_eq_one_of_notMem_center {s : integralClosure ℤ (AlgebraicClosure ℚ)}
-    (hs : s ∉ center A) : A.valuation s = 1 :=
-  le_antisymm ((A.valuation_le_one_iff _).mpr (coe_integralClosure_mem A s))
-    (not_lt.mp fun h => hs ((mem_center_iff A).mpr h))
-
-
-private theorem mem_primeBelow_iff_mem_center (L : IntermediateField ℚ (AlgebraicClosure ℚ))
-    (x : 𝓞 L) :
-    x ∈ primeBelow A L ↔
-      (⟨algebraMap L (AlgebraicClosure ℚ) (x : L), map_isIntegral_int _
-        (NumberField.RingOfIntegers.isIntegral_coe x)⟩ :
-          integralClosure ℤ (AlgebraicClosure ℚ)) ∈ center A := by
-  rw [mem_primeBelow_iff, mem_center_iff]
-
-private theorem exists_integralClosure_mul_eq_of_mem (hp : p.Prime) (hA : A.LiesOverPrime p)
-    (a : AlgebraicClosure ℚ) (ha : a ∈ A) :
-    ∃ x s : integralClosure ℤ (AlgebraicClosure ℚ), s ∉ center A ∧
-      a * s = x := by
-  let F : IntermediateField ℚ (AlgebraicClosure ℚ) := IntermediateField.adjoin ℚ {a}
-  haveI : FiniteDimensional ℚ F :=
-    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral a)
-  let a' : F := ⟨a, IntermediateField.mem_adjoin_simple_self ℚ a⟩
-  have ha' : algebraMap F (AlgebraicClosure ℚ) a' = a := rfl
-  obtain ⟨x, s, hs, hxs⟩ := exists_mul_eq_of_mem A F hp hA a' (ha'.symm ▸ ha)
-  refine ⟨⟨algebraMap F (AlgebraicClosure ℚ) (x : F), map_isIntegral_int _
-      (NumberField.RingOfIntegers.isIntegral_coe x)⟩,
-    ⟨algebraMap F (AlgebraicClosure ℚ) (s : F), map_isIntegral_int _
-      (NumberField.RingOfIntegers.isIntegral_coe s)⟩, ?_, ?_⟩
-  · rwa [← mem_primeBelow_iff_mem_center]
-  · change a * algebraMap F (AlgebraicClosure ℚ) (s : F) = algebraMap F (AlgebraicClosure ℚ) (x : F)
-    rw [← ha', ← map_mul, hxs]
-
-
 private theorem apply_mem_and_valuation_sub_lt_one (hp : p.Prime) (hA : A.LiesOverPrime p)
     (ρ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
     (hρ : ∀ b : integralClosure ℤ (AlgebraicClosure ℚ),
       A.valuation (ρ b - b) < 1)
     (a : AlgebraicClosure ℚ) (ha : a ∈ A) : ρ a ∈ A ∧ A.valuation (ρ a - a) < 1 := by
-  obtain ⟨x, s, hs, hax⟩ := exists_integralClosure_mul_eq_of_mem A hp hA a ha
-  have hvs : A.valuation (s : AlgebraicClosure ℚ) = 1 := valuation_eq_one_of_notMem_center A hs
+  obtain ⟨x, s, hs, hax⟩ := A.exists_integral_mul_eq_of_liesOverPrime hp hA a ha
+  have hvs : A.valuation (s : AlgebraicClosure ℚ) = 1 :=
+    le_antisymm ((A.valuation_le_one_iff _).mpr (coe_integralClosure_mem A s)) (not_lt.mp hs)
   have hvx : A.valuation (x : AlgebraicClosure ℚ) ≤ 1 :=
     (A.valuation_le_one_iff _).mpr (coe_integralClosure_mem A x)
   set c : AlgebraicClosure ℚ := ρ x - x with hc

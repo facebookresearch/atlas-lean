@@ -6,6 +6,11 @@
 - [First-jump decomposition of a hitting time](ctmc-hitting-time-eq-add.md)
 - [Hitting time from inside the target set is zero](ctmc-hitting-time-eq-zero.md)
 
+## Entrance into a set
+
+- [First-step equation for the entrance location](first-step-equation-for-the-entrance-location.md)
+- [Almost sure entrance into a set and reachability](almost-sure-entrance-and-reachability.md)
+
 ## Mean hitting times for a rate matrix
 
 - [Mean hitting time, first-step equation](lintegral-ctmc-hitting-time.md)

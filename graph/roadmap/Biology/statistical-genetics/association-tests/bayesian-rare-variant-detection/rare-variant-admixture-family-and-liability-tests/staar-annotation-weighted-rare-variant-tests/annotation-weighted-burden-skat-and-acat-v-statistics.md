@@ -4,13 +4,13 @@ For $n$ subjects with trait $Y_i$ (mean $\mu_i$), covariates $X_i$ and genotypes
 
 $$\hat\pi_{jk} = \frac{\operatorname{rank}(A_{jk})}{M}, \qquad \hat\pi_{j0} = 1,$$
 
-so that a binary annotation gives $\hat\pi_{jk} \in \{0, 1\}$. The annotation-$k$ statistics are
+for a quantitative annotation, while a qualitative annotation coded $A_{jk} = 1$ for variants in the functional group and $A_{jk} = 0$ otherwise has $\hat\pi_{jk} = A_{jk}$. The annotation-$k$ statistics are
 
 $$Q_{\mathrm{Burden},k} = \Big(\sum_{j=1}^{p} \hat\pi_{jk} w_j S_j\Big)^2, \qquad Q_{\mathrm{SKAT},k} = \sum_{j=1}^{p} \hat\pi_{jk} w_j^2 S_j^2,$$
 
 $$Q_{\mathrm{ACAT\text{-}V},k} = \overline{\hat\pi_{\cdot k} w^2 \mathrm{MAF}(1-\mathrm{MAF})}\, \tan\big((0.5 - p_{0,k})\pi\big) + \sum_{j=1}^{p'} \hat\pi_{jk} w_j^2 \mathrm{MAF}_j(1-\mathrm{MAF}_j) \tan\big((0.5 - p_j)\pi\big),$$
 
-where the sum runs over the $p'$ variants with minor allele count above $10$, $p_j$ is the single-variant p-value of $S_j$, $p_{0,k}$ is the annotation-weighted burden p-value of the variants with minor allele count at most $10$, and the bar denotes the average of $\hat\pi_{jk} w_j^2 \mathrm{MAF}_j(1-\mathrm{MAF}_j)$ over those variants. Under $H_0$, $Q_{\mathrm{Burden},k}$ is asymptotically a scaled $\chi^2_1$, $Q_{\mathrm{SKAT},k}$ a mixture of $\chi^2_1$ variables, and $Q_{\mathrm{ACAT\text{-}V},k}$ approximately Cauchy, each accounting for linkage disequilibrium among the variants.
+where the sum runs over the $p'$ variants with minor allele count above $10$, $p_j$ is the single-variant p-value of $S_j$, $p_{0,k}$ is the annotation-weighted burden p-value of the variants with minor allele count at most $10$, and the bar denotes the average of $\hat\pi_{jk} w_j^2 \mathrm{MAF}_j(1-\mathrm{MAF}_j)$ over those variants, so the variant set must contain at least one variant with minor allele count at most $10$. Under $H_0$, $Q_{\mathrm{Burden},k}$ is asymptotically a scaled $\chi^2_1$, $Q_{\mathrm{SKAT},k}$ a mixture of $\chi^2_1$ variables, and $Q_{\mathrm{ACAT\text{-}V},k}$ approximately Cauchy, each accounting for linkage disequilibrium among the variants.
 
 ## Depends on
 

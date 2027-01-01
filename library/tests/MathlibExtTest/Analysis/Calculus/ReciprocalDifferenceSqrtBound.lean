@@ -15,4 +15,4 @@ open MathlibExt.Analysis.Calculus.ReciprocalDifferenceSqrtBoundWanted
 example {a : ℝ} (ha : 1 < a) :
     1 / 2 - 1 / (1 + a) ≤ (Real.sqrt a - 1) / (Real.sqrt a + 1) := by
   simpa only [one_add_one_eq_two, mul_one] using
-    one_div_one_add_sub_one_div_one_add_mul_le ha (le_refl (1 : ℝ))
+    one_div_one_add_sub_one_div_one_add_mul_le ha.le zero_le_one

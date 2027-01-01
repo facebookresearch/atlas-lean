@@ -22,3 +22,4 @@
 - [Isometry restricted to the residual subspace preserves inner products](inner-restrict-residual.md)
 - [Unitary part of an isometry on its residual subspace](wold-residual-equiv.md)
 - [Action of the residual unitary of an isometry](wold-residual-equiv-apply-coe.md)
+- [Roots and continuous embeddings of an isometry](roots-and-continuous-embeddings-of-an-isometry.md)

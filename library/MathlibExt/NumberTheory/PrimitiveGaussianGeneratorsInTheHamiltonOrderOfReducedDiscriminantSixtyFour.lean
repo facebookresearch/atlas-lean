@@ -353,16 +353,6 @@ private theorem cert (n : ℕ) (hn : n ≤ 63) : counted n := by
 private theorem measure (i : Fin 64) : tally (i.val + 1) = vals[i.val]! :=
   cert i.val (by omega)
 
-private theorem weightC (n : ℕ) : ({x : ℤ | x.natAbs = n}.ncard) = w n := by
-  have eq : {x : ℤ | x.natAbs = n} = {(n : ℤ), -(n : ℤ)} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff,
-      Int.natAbs_eq_iff]
-  rw [eq]; by_cases h : n = 0
-  · subst n; simp [w]
-  · have ne : (n : ℤ) ≠ -(n : ℤ) := by omega
-    simp [Set.ncard_pair ne, w, h]
-
 private def emb (x y z : ℤ) : ℍ[ℚ] := ⟨0, 2 * x, 2 * y, 4 * z⟩
 
 private def ordQ : Set ℍ[ℚ] := {q | ∃ a x y z : ℤ, q = ⟨a, 2 * x, 2 * y, 4 * z⟩}

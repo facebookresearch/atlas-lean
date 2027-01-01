@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/initialized-rectangular-automata.md"}], "id": "af_38621d36346ce23705ea7d51", "object": [{"location": {"declaration": "ControlTheory.Hybrid.RectangularAutomaton.IsInitialized"}}]}

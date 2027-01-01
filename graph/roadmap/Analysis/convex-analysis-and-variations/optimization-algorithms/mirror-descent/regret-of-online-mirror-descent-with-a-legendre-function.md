@@ -15,18 +15,19 @@ $$
 $$
 
 where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*$ (see the
-[gradient of the conjugate](gradient-of-the-conjugate-of-a-legendre-function.md)).
+[gradient of the conjugate](inverse-gradient-and-bregman-duality.md)).
 
 ## Depends on
 
 - [Legendre function](legendre-function.md)
-- [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
+- [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
+- [Bregman divergence (prox-function) of a distance-generating function](bregman.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
 
 ## Proof depends on
 
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
-- [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
+- [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
 - [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)

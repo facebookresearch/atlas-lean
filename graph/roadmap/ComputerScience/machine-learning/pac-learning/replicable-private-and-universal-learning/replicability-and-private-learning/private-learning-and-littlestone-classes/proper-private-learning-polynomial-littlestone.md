@@ -8,7 +8,9 @@ A class $G$ is **irreducible** if for every point $x$ some label $b$ keeps the L
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
+- [Is Proper](is-proper.md)
+- [Private Sample Complexity](private-sample-complexity.md)
 - [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on

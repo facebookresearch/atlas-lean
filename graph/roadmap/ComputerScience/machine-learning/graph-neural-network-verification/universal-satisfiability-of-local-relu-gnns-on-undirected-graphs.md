@@ -33,12 +33,11 @@ The fields are $n$, the layer count $L$, the dimensions from layer $0$ to $L$, $
 - [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md)
 - [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-Supply the CM2 halting prerequisite for Dudenhefner's instruction set, not the zero jump of ICALP Definition 42. An increment advances one position. A conditional decrement advances unchanged at zero and otherwise decrements and jumps to its target. A missing instruction halts. Reduce the given initial configuration to a designated entry with both counters zero.
-
-Give effective local two-hop clauses for both branches, distinguishing successor from predecessor by phases modulo three on configurations and their counter vertices. Force a start in every nonempty model, with no predecessor there and a unique predecessor at each other configuration. Prove that the path from a start in a finite symmetric witness reaches a halt without cycling, and construct a symmetric witness from a halting run. Compose with the translation on finite network descriptions.
+- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
+- [Boundedness of deterministic two-counter machines is Σ⁰₁-complete, item 4](../../../TheoryOfComputation/equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md)
+- [CM2 halting reduces to universal satisfiability of flat two-hop formulas on undirected graphs](cm2-halting-to-flat-two-hop-formulas-on-undirected-graphs.md)
+- [Recursive functions are Turing-computable](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md)
 
 ## Sources
 

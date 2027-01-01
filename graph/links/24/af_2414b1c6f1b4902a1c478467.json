@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/abs-psi-sub-floor-le-mul-self.md"}], "id": "af_2414b1c6f1b4902a1c478467", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.abs_psi_sub_floor_le_mul_self"}}]}

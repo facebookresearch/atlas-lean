@@ -1,18 +1,24 @@
 # Average wired density collapse at $q = 2$
 
-For $d, N \in \mathbb{N}$, the collapse condition holds when, for every edge $e$ of the box $\Lambda_N = \{-N, \dots, N\}^d \subseteq \mathbb{Z}^d$ (a pair of nearest neighbours in $\Lambda_N$), viewed as a pair of sites of $\mathbb{Z}^d$, and every $t \in \mathbb{R}$,
+Let $d,N \in \mathbb{N}$. For $n \in \mathbb{N}$ write $\Lambda_n = \{-n,\dots,n\}^d$ for the
+[box of radius $n$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
+in $\mathbb{Z}^d$. The collapse condition at $q = 2$ is that for every edge $e$ of the
+[nearest-neighbour graph](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-graph.md)
+on $\Lambda_N$, [viewed as a pair of lattice sites](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md),
+and every $t \in \mathbb{R}$,
 
-$$\rho^w_{\Lambda_n}(t) \to \theta^1_e(\sigma(t)) \quad (n \to \infty),$$
+$$\rho^w_{\Lambda_n}(t) \to \theta^1_e(\sigma(t)) \quad (n \to \infty).$$
 
-where $\rho^w_{\Lambda_n}$ is the [average wired edge density](wpd-avg-wired-density.md) at $q = 2$ of the nearest-neighbour graph on $\Lambda_n$ with boundary set its [vertex boundary](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-boundary.md) (the sites of $\Lambda_n$ not in $\Lambda_{n-1}$), $\sigma(s) = e^s/(1 + e^s)$ is the [logistic function](fsc-logistic.md), and $\theta^1_e$ is the [wired edge density](../per-box-agreement-of-free-and-wired-random-clust/wired-edge-density.md) of $e$ at $q = 2$: for $p \in (0, 1)$, $\theta^1_e(p)$ is the probability that $e$ is open under the [wired infinite-volume random-cluster measure](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/wired-infinite-volume.md) $\phi^1_{p,2}$ on $\mathbb{Z}^d$ (a chosen subsequential weak limit of the wired box measures), and $\theta^1_e(p) = 0$ for other $p$.
+Here $\sigma(t) = \exp(t)/(1+\exp(t))$ is the [logistic function](fsc-logistic.md).
+At $p = \sigma(t)$, $\rho^w_{\Lambda_n}(t)$ is the [average wired edge density](wpd-avg-wired-density.md)
+on the nearest-neighbour graph of $\Lambda_n$, with its
+[vertex boundary](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-boundary.md)
+$\Lambda_n \setminus \Lambda_{n-1}$ wired together. The subtraction in $n-1$ stops at zero,
+and the average is zero if there are no edges.
 
-## Depends on
-
-- [Logistic function $e^t/(1+e^t)$](fsc-logistic.md)
-- [Average wired edge density](wpd-avg-wired-density.md)
-- [Vertex boundary of a box](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-boundary.md)
-- [Nearest-neighbour graph on a box](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-graph.md)
-- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
-- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)
-- [Wired infinite-volume random-cluster measure](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/wired-infinite-volume.md)
-- [Wired infinite-volume edge density](../per-box-agreement-of-free-and-wired-random-clust/wired-edge-density.md)
+For $0 < p < 1$, the [wired edge density](../per-box-agreement-of-free-and-wired-random-clust/wired-edge-density.md)
+$\theta^1_e(p)$ is the probability that $e$ is open under the
+[wired infinite-volume random-cluster measure](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/wired-infinite-volume.md)
+$\phi^1_{p,2}$, a chosen subsequential weak limit of the wired box measures on $\mathbb{Z}^d$.
+For other $p$ the density is zero. If $d=0$ or $N=0$, the fixed box has no edges and the
+condition is vacuous.

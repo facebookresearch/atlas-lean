@@ -28,7 +28,7 @@ open DomainsTest.Biology.Demography.LifetimeReproductiveOutput (P q μ isRewardP
 
 -- The recursion's mean over one transition is the reward `2`,
 example : finiteHorizonMoments μ 1 1 (Sum.inl 0) = 2 := by
-  have h := finite_horizon_moment_recursions 1 1 one_pos one_pos 0 1 colStochastic
+  have h := finite_horizon_moment_recursions 1 1 0 1 colStochastic
     spectralRadius_lt q μ isRewardProcess
   dsimp only at h
   have h1 := congrFun (h.2.2.2.1 0) (Sum.inl 0)
@@ -38,7 +38,7 @@ example : finiteHorizonMoments μ 1 1 (Sum.inl 0) = 2 := by
 
 -- and the second moments converge to the lifetime second moment `4`.
 example : Tendsto (fun t => finiteHorizonMoments μ 2 t (Sum.inl 0)) atTop (𝓝 4) := by
-  have h := finite_horizon_moment_recursions 1 1 one_pos one_pos 0 1 colStochastic
+  have h := finite_horizon_moment_recursions 1 1 0 1 colStochastic
     spectralRadius_lt q μ isRewardProcess
   dsimp only at h
   have hlim := (continuous_apply (Sum.inl 0)).continuousAt.tendsto.comp (h.2.2.2.2.2.2.1 2)

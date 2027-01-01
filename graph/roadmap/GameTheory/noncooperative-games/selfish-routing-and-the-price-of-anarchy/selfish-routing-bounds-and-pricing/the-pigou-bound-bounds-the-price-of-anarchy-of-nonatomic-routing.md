@@ -1,26 +1,25 @@
 # The Pigou bound bounds the price of anarchy of nonatomic routing
 
-Let $\mathcal C$ be a class of latency functions. For every nonatomic congestion game whose latencies lie in $\mathcal{C}$, every Wardrop equilibrium $f$ and every feasible flow $f^*$ satisfy $C(f) \le \alpha(\mathcal C)\, C(f^*)$. For the class of polynomials of degree at most $d$ with nonnegative coefficients,
+Let $\mathcal C$ be a class of continuous nondecreasing functions from $[0,\infty)$ to $[0,\infty)$.
+Its [Pigou bound](pigou-bound-of-a-class-of-latency-functions.md) $\alpha(\mathcal C)$ is the supremum in $[0,\infty]$ of
 
 $$
-\alpha = \Bigl(1 - d\,(d+1)^{-(d+1)/d}\Bigr)^{-1},
+\frac{r\,c(r)}{x\,c(x)+(r-x)\,c(r)}
 $$
 
-which is $4/3$ for $d = 1$ and grows as $\Theta(d / \ln d)$.
+over $c\in\mathcal C$ and all real $r,x\ge 0$, including $x>r$. A zero denominator gives ratio $1$, and the empty class has bound $0$.
 
-## Proof sketch
+Consider a [nonatomic routing instance](../routing-instance.md) with finite sets of edges, paths and commodities and decidable equality on edges and commodities. Each path serves one commodity and uses a set of edges. For each edge $e$, its latency $\ell_e:\mathbb R\to\mathbb R$ agrees on $[0,\infty)$ with some member of $\mathcal C$.
 
-The variational inequality of Wardrop equilibria gives $\sum_e f_e \ell_e(f_e) \le \sum_e f^*_e \ell_e(f_e)$; applying the definition of $\alpha$ edge by edge with $r = f_e$, $x = f^*_e$ yields $f^*_e \ell_e(f_e) \le f^*_e \ell_e(f^*_e) + (1 - 1/\alpha) f_e \ell_e(f_e)$, and rearranging gives the bound. For polynomials, the supremum is computed by calculus on monomials. If the Pigou bound is infinite, only the case $C(f^*)=0$ needs an argument. Every path used by $f^*$ then has zero latency. Since latencies are nonnegative, $f^*$ is a Wardrop equilibrium, so $C(f)=C(f^*)=0$.
+Let $f$ and $f^*$ be [feasible flows](../is-feasible.md) for the same demand: both assign nonnegative real amounts to paths and route the prescribed total for each commodity. For either flow $h$, write $h_e$ for the sum of the amounts on paths using $e$ and $C(h)=\sum_e \ell_e(h_e)\,h_e$ for its cost. A path's latency is the sum of its edge latencies at these loads.
 
-## Depends on
+If $f$ is a [Wardrop equilibrium](../is-wardrop.md), meaning that each path carrying positive flow has minimum latency among the paths of its commodity, then
 
-- [Pigou bound of a class of latency functions](pigou-bound-of-a-class-of-latency-functions.md)
-- [Wardrop equilibrium](../is-wardrop.md)
+$$
+C(f) \le \alpha(\mathcal C)\, C(f^*).
+$$
 
-## Proof depends on
-
-- [Variational inequality for Wardrop equilibria](../cost-le-sum-latency-mul-edge-flow.md)
-- [All Wardrop equilibria have the same cost](../cost-eq.md)
+The comparison is in $[0,\infty]$, with $\infty\cdot 0=0$.
 
 ## Sources
 

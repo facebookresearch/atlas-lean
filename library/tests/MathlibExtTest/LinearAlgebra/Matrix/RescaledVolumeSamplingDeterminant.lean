@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.Matrix.RescaledVolumeSamplingDeterminant
+import all MathlibExt.LinearAlgebra.Matrix.RescaledVolumeSamplingDeterminant
 import Mathlib.LinearAlgebra.Matrix.Determinant.Misc
+import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
@@ -26,6 +27,11 @@ open Matrix
 open scoped BigOperators
 
 namespace RescaledSampling.Examples
+
+-- A three-cycle distinguishes applying the permutation from applying its inverse.
+example {n : ℕ} (f : Fin 3 ↪o Fin n) :
+    enumerateRows (Set.powersetCard.ofFinEmbEquiv f, finRotate 3) 0 = f 1 := by
+  simp [enumerateRows]
 
 private noncomputable abbrev gram {n d k : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (q : Fin n → ℝ) (π : Fin k → Fin n) : Matrix (Fin d) (Fin d) ℝ :=

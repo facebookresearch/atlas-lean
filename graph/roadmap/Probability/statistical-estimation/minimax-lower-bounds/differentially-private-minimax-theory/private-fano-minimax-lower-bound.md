@@ -18,12 +18,15 @@ with all logarithms in nats and $\log |\mathcal{V}| \ge \log 2 > 0$.
 
 ## Depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Non-interactive channels](non-interactive-channel.md)
+- [Non-interactive locally private minimax risk](non-interactive-locally-private-minimax-risk.md)
 - [Locally private mutual-information and χ² contraction for mixture families](private-chi-square-contraction-for-mixtures.md)
 - [Fano minimax lower bound for estimation over a separated packing](../fano-and-two-point-minimax-rates/fano-minimax-risk-lower-bound.md)
 
 ## Proof depends on
 
+- [Law of the private transcript](private-transcript-law.md)
 - [Locally private mutual-information and χ² contraction for mixture families](private-chi-square-contraction-for-mixtures.md)
 - [Fano minimax lower bound for estimation over a separated packing](../fano-and-two-point-minimax-rates/fano-minimax-risk-lower-bound.md)
 

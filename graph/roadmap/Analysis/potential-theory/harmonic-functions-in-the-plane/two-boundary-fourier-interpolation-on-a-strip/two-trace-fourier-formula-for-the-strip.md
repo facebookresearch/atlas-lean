@@ -12,7 +12,8 @@ The displayed formula applies only for $\xi\ne0$: at zero frequency its denomina
 
 ## Proof depends on
 
-- [Matching exponential modes at the two strip boundaries](matching-exponential-modes-at-the-two-strip-boundaries.md)
+- [Exponential modes of the strip height equation](exponential-modes-of-the-strip-height-equation.md)
+- [Strip amplitudes from the two Dirichlet traces](strip-amplitudes-from-the-two-dirichlet-traces.md)
 
 ## Sources
 

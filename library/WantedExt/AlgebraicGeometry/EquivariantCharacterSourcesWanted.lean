@@ -15,7 +15,7 @@ public import MathlibExt.AlgebraicGeometry.EquivariantCharacterLineModels
 # Source adapters for actual algebraic characters and quotient modules
 
 For the action of the complex multiplicative group, the constructions concern equivariant
-modules, their represented section lines, torus weight summands and quotient maps.
+modules, their represented section lines and torus weight summands.
 -/
 
 set_option autoImplicit false
@@ -33,21 +33,10 @@ open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
 alias actual_integer_character :=
   MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
-/-- Realize that same prescribed module as its actual represented section line. -/
-def_wanted actual_character_line {X : Over base} [ModObj Gm X]
-    (Q : EquivariantSource X) (chi : Character Gm) (M : CharacterModule Q chi) :
-    {L : CharacterLine Q chi // L.sections = M}
-
 /-- Torus weight summands over a connected noetherian fixed scheme have constant ranks. -/
 def_wanted actual_torus_weight_decomposition {X F : Over base} [ModObj Gm X]
     [IsNoetherian F.left] [ConnectedSpace F.left] (E : X.left.Modules) (r : ℕ)
     (hE : IsBundle E r) (L : Linearization Gm X E) (i : F ⟶ X)
     (hi : FixedPoint Gm X i) : WeightDecomposition L i hi
-
-/-- The native quotient map is normalized on every torsor and every reindexing. -/
-def_wanted actual_equivariant_quotient_map {X Y : Over base} [ModObj Gm X] [ModObj Gm Y]
-    (Q : EquivariantSource X) (R : EquivariantSource Y) (f : X ⟶ Y)
-    (hf : γ[Gm,X] ≫ f = (Gm ◁ f) ≫ γ[Gm,Y]) :
-    EquivariantMap Q R f hf
 
 end WantedExt.AlgebraicGeometry.EquivariantCharacterSources

@@ -16,15 +16,16 @@ public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 
 /-!
-# Exact products and finite biproducts of module short complexes
+# Exact products and biproducts of module short complexes
 
 Let R be a ring in u and I an index type in v, with coefficient carriers W=max(u,v). The product
 short complex has terms ∏_i A_i, ∏_i B_i, ∏_i C_i and maps acting coordinatewise. If every
 component is exact at B_i, the product is exact at ∏_i B_i.
 
-For finite I, the canonical finite biproduct-to-product isomorphisms commute with the component
-maps. They give an isomorphism of the biproduct short complex with the product short complex, so
-exactness also passes to the finite biproduct. The empty family is included.
+Whenever the families have biproducts, the canonical biproduct-to-product isomorphisms commute
+with the component maps. They give an isomorphism of the biproduct short complex with the product
+short complex, so exactness also passes to the biproduct. Finite I, where every family has a
+biproduct, is the special case; the empty family is included.
 -/
 
 @[expose] public section
@@ -69,27 +70,28 @@ theorem moduleProduct_exact (hS : ∀ i, (S i).Exact) : (moduleProduct S).Exact 
   funext i
   exact hy i
 
-section Finite
+section Biproduct
 
-variable [Finite I]
-
-/-- Let R be a ring in u, I finite in v, W=max(u,v), and X_i∈ModuleCat_W(R). There is an isomorphism
-e:⊕_i X_i≅∏_i X_i of R-module objects. The coordinate of e(x) at i is the i-th biproduct
-projection of x, and the inverse sums the finitely many injections. -/
-def moduleBiproductIsoPi (X : I → ModuleCat.{max u v} R) :
+/-- Let R be a ring in u, I a type in v, W=max(u,v), and X_i∈ModuleCat_W(R) a family with a
+biproduct ⊕_i X_i (for example, I finite). There is an isomorphism e:⊕_i X_i≅∏_i X_i of R-module
+objects. The coordinate of e(x) at i is the i-th biproduct projection of x. -/
+def moduleBiproductIsoPi (X : I → ModuleCat.{max u v} R) [HasBiproduct X] :
     (⨁ X) ≅ ModuleCat.of R (∀ i, X i) :=
   IsLimit.conePointUniqueUpToIso (biproduct.isLimit X)
     (ModuleCat.HasLimit.productLimitCone X).isLimit
 
-theorem moduleBiproductIsoPi_inv_comp_π (X : I → ModuleCat.{max u v} R) (i : I) :
+theorem moduleBiproductIsoPi_inv_comp_π (X : I → ModuleCat.{max u v} R) [HasBiproduct X]
+    (i : I) :
     (moduleBiproductIsoPi X).inv ≫ biproduct.π X i =
       ModuleCat.ofHom (LinearMap.proj i : (∀ j, X j) →ₗ[R] X i) :=
   IsLimit.conePointUniqueUpToIso_inv_comp _ _ (Discrete.mk i)
 
 /-- Let R be a ring in u, I a type in v, W=max(u,v), and S_i=(A_i --f_i→ B_i --g_i→ C_i) short
-complexes of R-modules in W. Assume I is finite. The short complex has terms ⊕_i A_i→⊕_i B_i→⊕_i
-C_i and maps ⊕_i f_i, ⊕_i g_i. The component zero-composite equations give its zero composite. -/
-def moduleBiproduct : ShortComplex (ModuleCat.{max u v} R) :=
+complexes of R-modules in W. Assume the families A, B, C have biproducts (for example, I finite).
+The short complex has terms ⊕_i A_i→⊕_i B_i→⊕_i C_i and maps ⊕_i f_i, ⊕_i g_i. The component
+zero-composite equations give its zero composite. -/
+def moduleBiproduct [HasBiproduct (fun i => (S i).X₁)] [HasBiproduct (fun i => (S i).X₂)]
+    [HasBiproduct (fun i => (S i).X₃)] : ShortComplex (ModuleCat.{max u v} R) :=
   ShortComplex.mk (biproduct.map (fun i : I => (S i).f)) (biproduct.map (fun i : I => (S i).g)) (by
     apply biproduct.hom_ext
     intro i
@@ -97,6 +99,7 @@ def moduleBiproduct : ShortComplex (ModuleCat.{max u v} R) :=
     rw [← Category.assoc, biproduct.map_π, Category.assoc, (S i).zero, comp_zero])
 
 theorem moduleBiproductIsoPi_map {X Y : I → ModuleCat.{max u v} R}
+    [HasBiproduct X] [HasBiproduct Y]
     (f : ∀ i, X i ⟶ Y i) :
     (moduleBiproductIsoPi X).hom ≫
       ModuleCat.ofHom (LinearMap.pi (fun i => (f i).hom.comp (LinearMap.proj i))) =
@@ -116,10 +119,12 @@ theorem moduleBiproductIsoPi_map {X Y : I → ModuleCat.{max u v} R}
   exact (ConcreteCategory.congr_hom hf x).symm
 
 /-- Let R be a ring in u, I a type in v, W=max(u,v), and S_i=(A_i --f_i→ B_i --g_i→ C_i) short
-complexes of R-modules in W. For finite I, the three canonical isomorphisms ⊕_i A_i≅∏_i A_i, and
-similarly for B_i,C_i, give an isomorphism from the biproduct short complex to the product short
-complex. They intertwine both f and g. -/
-def moduleBiproductIsoProduct : moduleBiproduct S ≅ moduleProduct S :=
+complexes of R-modules in W, with biproducts of the families A, B, C (for example, I finite). The
+three canonical isomorphisms ⊕_i A_i≅∏_i A_i, and similarly for B_i,C_i, give an isomorphism from
+the biproduct short complex to the product short complex. They intertwine both f and g. -/
+def moduleBiproductIsoProduct [HasBiproduct (fun i => (S i).X₁)]
+    [HasBiproduct (fun i => (S i).X₂)] [HasBiproduct (fun i => (S i).X₃)] :
+    moduleBiproduct S ≅ moduleProduct S :=
   ShortComplex.isoMk (moduleBiproductIsoPi (fun i : I => (S i).X₁))
     (moduleBiproductIsoPi (fun i : I => (S i).X₂))
     (moduleBiproductIsoPi (fun i : I => (S i).X₃))
@@ -127,12 +132,14 @@ def moduleBiproductIsoProduct : moduleBiproduct S ≅ moduleProduct S :=
     (moduleBiproductIsoPi_map (fun i : I => (S i).g))
 
 /-- Let R be a ring in u, I a type in v, W=max(u,v), and S_i=(A_i --f_i→ B_i --g_i→ C_i) short
-complexes of R-modules in W. For finite I, if every S_i is exact, then the biproduct short
-complex is exact at ⊕_i B_i. The biproduct/product comparison transports exactness from the
-coordinatewise product. -/
-theorem moduleBiproduct_exact (hS : ∀ i, (S i).Exact) : (moduleBiproduct S).Exact :=
+complexes of R-modules in W, with biproducts of the families A, B, C. If every S_i is exact, then
+the biproduct short complex is exact at ⊕_i B_i; finite I is the special case. The
+biproduct/product comparison transports exactness from the coordinatewise product. -/
+theorem moduleBiproduct_exact [HasBiproduct (fun i => (S i).X₁)]
+    [HasBiproduct (fun i => (S i).X₂)] [HasBiproduct (fun i => (S i).X₃)]
+    (hS : ∀ i, (S i).Exact) : (moduleBiproduct S).Exact :=
   ShortComplex.exact_of_iso (moduleBiproductIsoProduct S).symm (moduleProduct_exact S hS)
 
-end Finite
+end Biproduct
 
 end CategoryTheory.ShortComplex

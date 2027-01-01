@@ -15,6 +15,7 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import MathlibExt.Probability.BrownianQuadraticVariation
 import MathlibExt.Probability.MonteCarloRate
 
 
@@ -29,7 +30,7 @@ Statistical Association 44 (1949), 335–341, doi:10.1080/01621459.1949.10483310
 -/
 
 open MeasureTheory ProbabilityTheory Filter
-open scoped Topology NNReal
+open scoped Topology
 open Cslib.MachineLearning.Sampling
 
 namespace CSLibExt.Physics
@@ -76,42 +77,6 @@ private theorem finite_sample
   rw [hmean, hvar, div_div] at h
   exact h
 
-private theorem gaussian_fourth (v : ℝ≥0) :
-    (∫ x, x ^ 4 ∂gaussianReal 0 v) = 3 * (v : ℝ) ^ 2 := by
-  change (∫ x, ((fun x : ℝ => x) ^ 4) x ∂gaussianReal 0 v) = _
-  rw [← iteratedDeriv_mgf_zero (X := fun x : ℝ => x) (by simp) 4,
-    mgf_fun_id_gaussianReal]
-  simp only [zero_mul, zero_add]
-  have he t : HasDerivAt (fun t : ℝ => Real.exp (v * t ^ 2 / 2))
-      (v * t * Real.exp (v * t ^ 2 / 2)) t := by
-    have h := ((((hasDerivAt_id t).pow 2).const_mul (v : ℝ)).div_const 2).exp
-    simp only [Pi.pow_apply, id_eq] at h
-    convert h using 1
-    ring
-  have d1 : deriv (fun t : ℝ => Real.exp (v * t ^ 2 / 2)) =
-      fun t => v * t * Real.exp (v * t ^ 2 / 2) := funext fun t => (he t).deriv
-  have d2 : deriv (fun t : ℝ => v * t * Real.exp (v * t ^ 2 / 2)) =
-      fun t => ((v : ℝ) + v ^ 2 * t ^ 2) * Real.exp (v * t ^ 2 / 2) := by
-    ext t
-    have h := (((hasDerivAt_id t).const_mul (v : ℝ)).mul (he t)).deriv
-    simp only [id_eq] at h
-    convert h using 1
-    ring
-  have d3 : deriv (fun t : ℝ => ((v : ℝ) + v ^ 2 * t ^ 2) *
-      Real.exp (v * t ^ 2 / 2)) =
-      fun t => (3 * (v : ℝ) ^ 2 * t + v ^ 3 * t ^ 3) * Real.exp (v * t ^ 2 / 2) := by
-    ext t
-    have h := (((hasDerivAt_const t (v : ℝ)).add
-      (((hasDerivAt_id t).pow 2).const_mul ((v : ℝ) ^ 2))).mul (he t)).deriv
-    simp only [Pi.add_apply, Pi.pow_apply, id_eq] at h
-    convert h using 1
-    ring
-  rw [iteratedDeriv_succ', d1, iteratedDeriv_succ', d2,
-    iteratedDeriv_succ', d3, iteratedDeriv_one]
-  have hd := ((((hasDerivAt_id (0 : ℝ)).const_mul (3 * (v : ℝ) ^ 2)).add
-    (((hasDerivAt_id (0 : ℝ)).pow 3).const_mul ((v : ℝ) ^ 3))).mul (he 0)).deriv
-  simpa [Pi.mul_def, Pi.add_def] using hd
-
 private theorem oscillator (κ T k_B : ℝ) (hκ : 0 < κ) (hT : 0 < T) (hk : 0 < k_B) :
     let ν : Measure ℝ := gaussianReal 0 (k_B * T / κ).toNNReal
     let U : ℝ → ℝ := fun x => κ * x ^ 2 / 2
@@ -138,7 +103,7 @@ private theorem oscillator (κ T k_B : ℝ) (hκ : 0 < κ) (hT : 0 < T) (hk : 0 
     have h := variance_fun_id_gaussianReal (μ := 0) (v := v)
     rw [variance_eq_integral (X := fun x : ℝ => x) measurable_id.aemeasurable] at h
     simpa only [integral_id_gaussianReal, sub_zero] using h
-  have hm4 : (∫ x, x ^ 4 ∂ν) = 3 * (v : ℝ) ^ 2 := gaussian_fourth v
+  have hm4 : (∫ x, x ^ 4 ∂ν) = 3 * (v : ℝ) ^ 2 := integral_pow_four_gaussianReal v
   have hU : MemLp U 2 ν := by
     simpa only [U, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using
       hx.const_mul (κ / 2)

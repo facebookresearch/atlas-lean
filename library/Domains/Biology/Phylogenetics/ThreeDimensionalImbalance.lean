@@ -1096,124 +1096,60 @@ private lemma edgeImbalance_nonneg (hT : T.HasPositiveEdges) {v : V} (hv : v ≠
     (i : NodeStatistic) : 0 ≤ T.edgeImbalance i v :=
   intervalIntegral.integral_nonneg zero_le_one fun x _ => T.edgePointStatistic_nonneg hT hv i x
 
--- An edge's imbalance vanishes exactly when the statistic vanishes at its lower endpoint.
-private lemma edgeImbalance_eq_zero_iff (hT : T.HasPositiveEdges) {v : V} (hv : v ≠ T.root)
-    (i : NodeStatistic) : T.edgeImbalance i v = 0 ↔ T.nodeStatistic i v = 0 := by
-  obtain ⟨hw, hpv⟩ := hT v hv
-  have hd0 : T.pos v - T.pos (T.parent v) ≠ 0 := sub_ne_zero.2 hpv.symm
-  have hW0 : 0 ≤ T.subtreeWeight v := T.subtreeWeight_nonneg (fun u hu => (hT u hu).1) v
-  have hint := T.intervalIntegrable_edgePointStatistic hT hv i
-  -- if the statistic vanishes on `(0, 1]`, the integral vanishes
-  have hzero : (∀ x : ℝ, 0 < x → T.edgePointStatistic i v x = 0) → T.edgeImbalance i v = 0 := by
-    intro h
-    rw [edgeImbalance, intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-      (Filter.Eventually.of_forall fun x hx => h x (by
-        rw [Set.uIoc_of_le zero_le_one] at hx; exact hx.1)), intervalIntegral.integral_zero]
-  rcases hW0.eq_or_lt with hW0 | hWpos
-  · -- a leaf edge: everything vanishes
-    have hnode : T.nodeStatistic i v = 0 := by
-      rw [nodeStatistic, T.subtreeCentroid_of_eq_zero hW0.symm]
-      cases i <;> simp [eval]
-    refine ⟨fun _ => hnode, fun _ => hzero fun x hx => ?_⟩
-    rw [T.edgePointStatistic_eq_statVec hT hv i hx, ← hW0, zero_smul, zero_add, zero_mul,
-      zero_add, ← zero_add ((T.weight v * x ^ 2 / 2) • (T.pos v - T.pos (T.parent v)))]
-    exact statVec_add_smul_eq_zero i hd0 (by cases i <;> simp [statVec])
-      (by have := sq_nonneg x; positivity)
-  · -- below `s_x` the offset is a positive multiple of `u + a(x) d` with `a(x) ≥ 0`
-    have hform : ∀ x : ℝ, 0 < x → T.edgePointStatistic i v x =
-        statVec i (T.pos v - T.pos (T.parent v)) ((T.subtreeCentroid v - T.pos v) +
-          (x + T.weight v * x ^ 2 / (2 * T.subtreeWeight v)) •
-            (T.pos v - T.pos (T.parent v))) := by
-      intro x hx
-      rw [T.edgePointStatistic_eq_statVec hT hv i hx]
-      rw [show T.subtreeWeight v • (T.subtreeCentroid v - T.pos v) +
-          (T.subtreeWeight v * x + T.weight v * x ^ 2 / 2) • (T.pos v - T.pos (T.parent v)) =
-          T.subtreeWeight v • ((T.subtreeCentroid v - T.pos v) +
-            (x + T.weight v * x ^ 2 / (2 * T.subtreeWeight v)) •
-              (T.pos v - T.pos (T.parent v))) by
-        rw [smul_add, smul_smul]
-        congr 2
-        field_simp]
-      exact statVec_smul_left i _ _ hWpos
-    have hnode : T.nodeStatistic i v =
-        statVec i (T.pos v - T.pos (T.parent v)) (T.subtreeCentroid v - T.pos v) := by
-      rw [nodeStatistic, eval_eq_statVec i _ hpv (right_mem_affineSpan_pair _ _ _)]
-    rw [hnode]
-    constructor
-    · intro h
-      by_contra hne
-      have hpos : 0 < statVec i (T.pos v - T.pos (T.parent v)) (T.subtreeCentroid v - T.pos v) :=
-        lt_of_le_of_ne (statVec_nonneg _ _ _) (Ne.symm hne)
-      obtain ⟨τ, hτ, hτpos⟩ := exists_pos_statVec_add_smul i hd0 hpos
-      -- choose `δ ∈ (0, 1]` with `a(x) < τ` on `(0, δ)`
-      have hK1 : 1 ≤ 1 + T.weight v / (2 * T.subtreeWeight v) := by
-        have : 0 ≤ T.weight v / (2 * T.subtreeWeight v) := by positivity
-        linarith
-      have hδpos : 0 < min 1 (τ / (1 + T.weight v / (2 * T.subtreeWeight v))) :=
-        lt_min one_pos (div_pos hτ (by linarith))
-      have hδ1 : min 1 (τ / (1 + T.weight v / (2 * T.subtreeWeight v))) ≤ 1 := min_le_left _ _
-      have hfpos : ∀ x ∈ Set.Ioo (0 : ℝ) (min 1 (τ / (1 + T.weight v / (2 * T.subtreeWeight v)))),
-          0 < T.edgePointStatistic i v x := by
-        intro x hx
-        rw [hform x hx.1]
-        have ha0 : 0 ≤ x + T.weight v * x ^ 2 / (2 * T.subtreeWeight v) := by
-          have := hx.1.le; positivity
-        refine hτpos _ ha0 ?_
-        have hxK : x * (1 + T.weight v / (2 * T.subtreeWeight v)) < τ := by
-          have : x < τ / (1 + T.weight v / (2 * T.subtreeWeight v)) :=
-            hx.2.trans_le (min_le_right _ _)
-          rwa [lt_div_iff₀ (by linarith)] at this
-        have hx1 : x ≤ 1 := hx.2.le.trans hδ1
-        have : T.weight v * x ^ 2 / (2 * T.subtreeWeight v) ≤
-            x * (T.weight v / (2 * T.subtreeWeight v)) := by
-          rw [mul_div_assoc', div_le_div_iff_of_pos_right (by positivity)]
-          nlinarith [mul_le_mul_of_nonneg_left hx1 (mul_nonneg hw.le hx.1.le)]
-        nlinarith
-      have hsub1 : Set.uIcc (0 : ℝ) (min 1 (τ / (1 + T.weight v / (2 * T.subtreeWeight v)))) ⊆
-          Set.uIcc 0 1 := by
-        rw [Set.uIcc_of_le hδpos.le, Set.uIcc_of_le zero_le_one]
-        exact Set.Icc_subset_Icc le_rfl hδ1
-      have hsub2 : Set.uIcc (min 1 (τ / (1 + T.weight v / (2 * T.subtreeWeight v)))) 1 ⊆
-          Set.uIcc 0 1 := by
-        rw [Set.uIcc_of_le hδ1, Set.uIcc_of_le zero_le_one]
-        exact Set.Icc_subset_Icc hδpos.le le_rfl
-      have h1 := intervalIntegral.intervalIntegral_pos_of_pos_on (hint.mono_set hsub1) hfpos hδpos
-      have h2 := intervalIntegral.integral_nonneg (μ := MeasureTheory.volume) hδ1 fun x _ =>
-        T.edgePointStatistic_nonneg hT hv i x
-      have hsplit := intervalIntegral.integral_add_adjacent_intervals (hint.mono_set hsub1)
-        (hint.mono_set hsub2)
-      rw [edgeImbalance] at h
-      linarith
-    · intro h
-      refine hzero fun x hx => ?_
-      rw [hform x hx]
-      exact statVec_add_smul_eq_zero i hd0 h (by positivity)
+-- Keep the same weighted offset as along the edge, even when the subtree has weight zero.
+private lemma nodeStatistic_eq_weighted_statVec (hT : T.HasPositiveEdges) {v : V} (hv : v ≠ T.root)
+    (i : NodeStatistic) : T.nodeStatistic i v = statVec i (T.pos v - T.pos (T.parent v))
+      (T.subtreeWeight v • (T.subtreeCentroid v - T.pos v)) := by
+  rw [nodeStatistic, eval_eq_statVec i _ (hT v hv).2 (right_mem_affineSpan_pair _ _ _)]
+  rcases (T.subtreeWeight_nonneg (fun u hu => (hT u hu).1) v).eq_or_lt with h | h
+  · rw [T.subtreeCentroid_of_eq_zero h.symm, sub_self, smul_zero]
+  · exact (statVec_smul_left i _ _ h).symm
+
+private lemma edgeDisplacement_nonneg (hT : T.HasPositiveEdges) {v : V} (hv : v ≠ T.root)
+    {x : ℝ} (hx : 0 ≤ x) : 0 ≤ T.subtreeWeight v * x + T.weight v * x ^ 2 / 2 :=
+  add_nonneg (mul_nonneg (T.subtreeWeight_nonneg (fun u hu => (hT u hu).1) v) hx)
+    (div_nonneg (mul_nonneg (hT v hv).1.le (sq_nonneg x)) two_pos.le)
 
 -- If the statistic vanishes at the lower endpoint of an edge, it vanishes along the edge.
 private lemma edgePointStatistic_eq_zero_of_nodeStatistic (hT : T.HasPositiveEdges) {v : V}
     (hv : v ≠ T.root) {i : NodeStatistic} (h : T.nodeStatistic i v = 0) {x : ℝ} (hx : 0 < x) :
     T.edgePointStatistic i v x = 0 := by
-  have h' : T.edgeImbalance i v = 0 := (T.edgeImbalance_eq_zero_iff hT hv i).2 h
-  obtain ⟨hw, hpv⟩ := hT v hv
-  have hd0 : T.pos v - T.pos (T.parent v) ≠ 0 := sub_ne_zero.2 hpv.symm
-  have hW0 : 0 ≤ T.subtreeWeight v := T.subtreeWeight_nonneg (fun u hu => (hT u hu).1) v
+  rw [T.nodeStatistic_eq_weighted_statVec hT hv i] at h
   rw [T.edgePointStatistic_eq_statVec hT hv i hx]
-  rcases hW0.eq_or_lt with hW0 | hWpos
-  · rw [← hW0, zero_smul, zero_add, zero_mul, zero_add,
-      ← zero_add ((T.weight v * x ^ 2 / 2) • (T.pos v - T.pos (T.parent v)))]
-    exact statVec_add_smul_eq_zero i hd0 (by cases i <;> simp [statVec])
-      (by have := sq_nonneg x; positivity)
-  · have hnode : statVec i (T.pos v - T.pos (T.parent v)) (T.subtreeCentroid v - T.pos v) = 0 := by
-      rwa [nodeStatistic, eval_eq_statVec i _ hpv (right_mem_affineSpan_pair _ _ _)] at h
-    rw [show T.subtreeWeight v • (T.subtreeCentroid v - T.pos v) +
-        (T.subtreeWeight v * x + T.weight v * x ^ 2 / 2) • (T.pos v - T.pos (T.parent v)) =
-        T.subtreeWeight v • ((T.subtreeCentroid v - T.pos v) +
-          (x + T.weight v * x ^ 2 / (2 * T.subtreeWeight v)) •
-            (T.pos v - T.pos (T.parent v))) by
-      rw [smul_add, smul_smul]
-      congr 2
-      field_simp, statVec_smul_left i _ _ hWpos]
-    exact statVec_add_smul_eq_zero i hd0 hnode (by positivity)
+  exact statVec_add_smul_eq_zero i (sub_ne_zero.2 (hT v hv).2.symm) h
+    (T.edgeDisplacement_nonneg hT hv hx.le)
+
+-- An edge's imbalance vanishes exactly when the statistic vanishes at its lower endpoint.
+private lemma edgeImbalance_eq_zero_iff (hT : T.HasPositiveEdges) {v : V} (hv : v ≠ T.root)
+    (i : NodeStatistic) : T.edgeImbalance i v = 0 ↔ T.nodeStatistic i v = 0 := by
+  constructor
+  · intro h
+    rw [T.nodeStatistic_eq_weighted_statVec hT hv i]
+    by_contra hne
+    obtain ⟨τ, hτ, hpos⟩ := exists_pos_statVec_add_smul i (sub_ne_zero.2 (hT v hv).2.symm)
+      (lt_of_le_of_ne (statVec_nonneg _ _ _) (Ne.symm hne))
+    -- The displacement is continuous and starts at zero, so the support contains an interval.
+    have hc : Continuous fun x : ℝ => T.subtreeWeight v * x + T.weight v * x ^ 2 / 2 := by
+      fun_prop
+    have hs : Function.support (T.edgePointStatistic i v) ∩ Set.Ioc 0 1 ∈
+        nhdsWithin 0 (Set.Ioi 0) := by
+      filter_upwards [Ioc_mem_nhdsGT zero_lt_one,
+        (hc.continuousWithinAt.eventually (gt_mem_nhds (by simpa using hτ)))] with x hx hlt
+      refine ⟨Function.mem_support.mpr ?_, hx⟩
+      rw [T.edgePointStatistic_eq_statVec hT hv i hx.1]
+      exact (hpos _ (T.edgeDisplacement_nonneg hT hv hx.1.le) hlt).ne'
+    obtain ⟨δ, hδ, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hs
+    refine (ne_of_gt ?_) h
+    refine (intervalIntegral.integral_pos_iff_support_of_nonneg_ae
+      (Filter.Eventually.of_forall (T.edgePointStatistic_nonneg hT hv i))
+      (T.intervalIntegrable_edgePointStatistic hT hv i)).2 ⟨zero_lt_one, ?_⟩
+    exact ((MeasureTheory.Measure.measure_Ioo_pos _).mpr hδ).trans_le
+      (MeasureTheory.measure_mono hsub)
+  · intro h
+    rw [edgeImbalance, intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
+      (Filter.Eventually.of_forall fun x hx => ?_), intervalIntegral.integral_zero]
+    rw [Set.uIoc_of_le zero_le_one] at hx
+    exact T.edgePointStatistic_eq_zero_of_nodeStatistic hT hv h hx.1
 
 private lemma nodeStatistic_nonneg (hT : T.HasPositiveEdges) {v : V} (hv : v ≠ T.root)
     (i : NodeStatistic) : 0 ≤ T.nodeStatistic i v := by
@@ -1815,7 +1751,6 @@ private lemma tendsto_edgeImbalance_elongate (hT : T.HasPositiveEdges) {v : V} (
   have hw' : ∀ u, u ≠ T.root → 0 < T.weight u := fun u hu => (hT u hu).1
   set d := T.pos v - T.pos (T.parent v) with hd
   have hd0 : d ≠ 0 := sub_ne_zero.2 hpv.symm
-  have hW0 : 0 ≤ T.subtreeWeight v := T.subtreeWeight_nonneg hw' v
   -- the integrand of the elongated tree on `(0, 1]`
   have hF : ∀ t : ℝ, 0 ≤ t → ∀ y : ℝ, 0 < y → (T.elongate v t).edgePointStatistic i v y =
       statVec i d (T.subtreeWeight v • (T.subtreeCentroid v - T.pos v) +
@@ -1832,57 +1767,38 @@ private lemma tendsto_edgeImbalance_elongate (hT : T.HasPositiveEdges) {v : V} (
     congr 2
     · rw [add_sub_add_right_eq_sub]
     · rw [mul_comm]
-  rcases hW0.eq_or_lt with hW0 | hWpos
-  · -- a leaf edge: the integrand vanishes
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [Filter.eventually_ge_atTop 0] with t ht
-    rw [edgeImbalance, intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-      (Filter.Eventually.of_forall fun y hy => ?_), intervalIntegral.integral_zero]
-    rw [Set.uIoc_of_le zero_le_one] at hy
-    rw [hF t ht y hy.1, ← hW0, zero_smul, zero_add, ← zero_add (_ • d)]
-    have h1t : 0 ≤ 1 + t := by linarith
-    have hnn : 0 ≤ (1 + t) * (0 * y + (1 + t) * T.weight v * y ^ 2 / 2) := by
-      rw [zero_mul, zero_add]
-      exact mul_nonneg h1t (div_nonneg (mul_nonneg (mul_nonneg h1t hw.le) (sq_nonneg y))
-        two_pos.le)
-    exact statVec_add_smul_eq_zero i hd0 (by cases i <;> simp [statVec]) hnn
-  · have hint : ∀ t : ℝ, 0 ≤ t → IntervalIntegrable ((T.elongate v t).edgePointStatistic i v)
-        MeasureTheory.volume 0 1 := fun t ht =>
-      (T.elongate v t).intervalIntegrable_edgePointStatistic
-        (T.elongate_hasPositiveEdges hT hv ht) (by rwa [elongate_root]) i
-    have h := intervalIntegral.tendsto_integral_filter_of_dominated_convergence
-      (μ := MeasureTheory.volume) (a := 0) (b := 1) (l := Filter.atTop) (f := fun _ => (0 : ℝ))
-      (F := fun t y => (T.elongate v t).edgePointStatistic i v y) (fun _ => bound i)
-      (by
-        filter_upwards [Filter.eventually_ge_atTop 0] with t ht
-        rw [Set.uIoc_of_le zero_le_one]
-        exact (hint t ht).1.aestronglyMeasurable)
-      (Filter.Eventually.of_forall fun t => Filter.Eventually.of_forall fun y _ => by
-        have := eval_mem_Icc i ((T.elongate v t).subdivisionCentroid v y)
-          ((T.elongate v t).subdivisionPoint_mem_line v y)
-        rw [← edgePointStatistic] at this
-        rw [Real.norm_eq_abs, abs_of_nonneg this.1]
-        exact this.2)
-      intervalIntegrable_const
-      (Filter.Eventually.of_forall fun y hy => by
-        rw [Set.uIoc_of_le zero_le_one] at hy
-        have hτ : Filter.Tendsto (fun t : ℝ => (1 + t) * (T.subtreeWeight v * y +
-            (1 + t) * T.weight v * y ^ 2 / 2) / T.subtreeWeight v) Filter.atTop Filter.atTop := by
-          refine Filter.tendsto_atTop_mono' Filter.atTop ?_
-            ((Filter.tendsto_atTop_add_const_left Filter.atTop 1 Filter.tendsto_id).atTop_mul_const
-              hy.1)
-          filter_upwards [Filter.eventually_ge_atTop 0] with t ht
-          rw [le_div_iff₀ hWpos]
-          have : 0 ≤ (1 + t) * ((1 + t) * T.weight v * y ^ 2 / 2) := by
-            have := sq_nonneg y; positivity
-          simp only [id]
-          nlinarith
-        refine ((tendsto_statVec_add_smul_atTop i hd0 (T.subtreeCentroid v - T.pos v)).comp
-          hτ).congr' ?_
-        filter_upwards [Filter.eventually_ge_atTop 0] with t ht
-        rw [Function.comp_apply, hF t ht y hy.1, ← statVec_smul_left i d _ hWpos, smul_add,
-          smul_smul, mul_div_cancel₀ _ hWpos.ne'])
-    simpa [edgeImbalance] using h
+  have hint : ∀ t : ℝ, 0 ≤ t → IntervalIntegrable ((T.elongate v t).edgePointStatistic i v)
+      MeasureTheory.volume 0 1 := fun t ht =>
+    (T.elongate v t).intervalIntegrable_edgePointStatistic
+      (T.elongate_hasPositiveEdges hT hv ht) (by rwa [elongate_root]) i
+  have h := intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+    (μ := MeasureTheory.volume) (a := 0) (b := 1) (l := Filter.atTop) (f := fun _ => (0 : ℝ))
+    (F := fun t y => (T.elongate v t).edgePointStatistic i v y) (fun _ => bound i)
+    (by
+      filter_upwards [Filter.eventually_ge_atTop 0] with t ht
+      rw [Set.uIoc_of_le zero_le_one]
+      exact (hint t ht).1.aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun t => Filter.Eventually.of_forall fun y _ => by
+      have := eval_mem_Icc i ((T.elongate v t).subdivisionCentroid v y)
+        ((T.elongate v t).subdivisionPoint_mem_line v y)
+      rw [← edgePointStatistic] at this
+      rw [Real.norm_eq_abs, abs_of_nonneg this.1]
+      exact this.2)
+    intervalIntegrable_const
+    (Filter.Eventually.of_forall fun y hy => by
+      rw [Set.uIoc_of_le zero_le_one] at hy
+      -- The displacement of the weighted offset grows even at a leaf.
+      have ht : Filter.Tendsto (fun t : ℝ => 1 + t) Filter.atTop Filter.atTop :=
+        Filter.tendsto_atTop_add_const_left _ _ Filter.tendsto_id
+      have hτ : Filter.Tendsto (fun t : ℝ => (1 + t) * (T.subtreeWeight v * y +
+          (1 + t) * T.weight v * y ^ 2 / 2)) Filter.atTop Filter.atTop :=
+        ht.atTop_mul_atTop₀ (Filter.tendsto_atTop_add_const_left _ _
+          (((ht.atTop_mul_const hw).atTop_mul_const (pow_pos hy.1 2)).atTop_div_const two_pos))
+      refine ((tendsto_statVec_add_smul_atTop i hd0
+        (T.subtreeWeight v • (T.subtreeCentroid v - T.pos v))).comp hτ).congr' ?_
+      filter_upwards [Filter.eventually_ge_atTop 0] with t ht
+      exact (hF t ht y hy.1).symm)
+  simpa [edgeImbalance] using h
 
 /-- **Sensitivity to linearity.** For a rooted 3D tree whose edges have positive weights and
 positive lengths, a vertex $v \ne \rho$, a weighting $\varpi \in \{w, \ell\}$ and a statistic

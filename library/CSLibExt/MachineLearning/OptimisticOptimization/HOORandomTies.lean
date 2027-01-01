@@ -210,7 +210,7 @@ Source: S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, J
 Learning Research 12 (2011), 1655–1695, Section 4.1, Assumptions A1 and A2 (pp. 1665–1666),
 Section 3, Algorithm 1 (p. 1662), and Appendix A.1, Lemma 17 and its proof (pp. 1678–1682). -/
 theorem integral_count_coinRun_le [Nonempty X] {T : TreeOfCoverings X} {ℓ : Dissimilarity X}
-    {ν₁ ρ ν₂ : ℝ} (_hν₁ : 0 < ν₁) (_hρ : ρ ∈ Set.Ioo 0 1) (_hν₂ : 0 < ν₂)
+    {ν₁ ρ ν₂ : ℝ}
     (hT : T.ShrinksGeometrically ℓ ν₁ ρ ν₂) {ν : NoisyEvaluations X}
     (hf : IsWeaklyLipschitz ν ℓ) (κ : PointKernels T) {a : Node 2}
     (ha : ν₁ * ρ ^ (a.1 : ℝ) < bestMeanPayoff ν - ⨆ x : T.region a.1 a.2, meanPayoff ν x)

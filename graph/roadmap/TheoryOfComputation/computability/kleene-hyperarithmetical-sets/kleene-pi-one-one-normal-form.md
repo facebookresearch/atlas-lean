@@ -15,14 +15,6 @@ algorithm on $x$ and an effective code of the finite sequence, with no oracle
 or additional set parameter. The universal quantifier is over **all** total
 functions, not just computable ones.
 
-## Depends on
-
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-
-## Proof depends on
-
-- [A set is decidable iff its characteristic function is partial recursive](../../degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
-
 ## Sources
 
 - W. Dean and A. Naibo, *Recursive Functions*, Stanford Encyclopedia of Philosophy, [Spring 2025 archive, §3.6.2](https://plato.stanford.edu/archives/spr2025/entries/recursive-functions/#AnalHier), Proposition 3.11.

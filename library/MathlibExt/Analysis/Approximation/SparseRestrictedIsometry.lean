@@ -211,21 +211,23 @@ section NullSpace
 variable [DecidableEq ι]
 
 /-- The vector equal to `h` on `W` and zero elsewhere (Candès's `h_W`). -/
-private def restr (h : ι → ℝ) (W : Finset ι) : ι → ℝ := fun j => if j ∈ W then h j else 0
+def restr (h : ι → ℝ) (W : Finset ι) : ι → ℝ := fun j => if j ∈ W then h j else 0
 
 omit [Fintype ι] in
-private lemma restr_of_notMem {h : ι → ℝ} {W : Finset ι} {j : ι} (hj : j ∉ W) :
+/-- The vector `restr h W` vanishes off `W`. -/
+theorem restr_of_notMem {h : ι → ℝ} {W : Finset ι} {j : ι} (hj : j ∉ W) :
     restr h W j = 0 := by
   simp [restr, hj]
 
-private lemma sum_restr_sq (h : ι → ℝ) (W : Finset ι) :
+/-- The squared `ℓ₂` norm of `restr h W` is the sum of `h j ^ 2` over `j ∈ W`. -/
+theorem sum_restr_sq (h : ι → ℝ) (W : Finset ι) :
     ∑ j, restr h W j ^ 2 = ∑ j ∈ W, h j ^ 2 := by
   simp [restr, ite_pow, sum_ite_mem]
 
 omit [Fintype ι] in
 /-- Among the indices of `R`, a set `T` of `min s #R` indices carrying the largest entries of
 `|h|`. -/
-private lemma exists_top (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
+theorem exists_subset_card_eq_min_abs_le (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
     ∃ T ⊆ R, #T = min s #R ∧ ∀ j ∈ T, ∀ k ∈ R \ T, |h k| ≤ |h j| := by
   obtain ⟨T, hT, hmax⟩ := (R.powersetCard (min s #R)).exists_max_image
     (fun T => ∑ j ∈ T, |h j|) (powersetCard_nonempty.mpr (min_le_right _ _))
@@ -247,10 +249,15 @@ private lemma exists_top (h : ι → ℝ) (R : Finset ι) (s : ℕ) :
     ring
   linarith
 
-/-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`. -/
-private lemma sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ} (hs : 1 ≤ s)
+/-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`.
+For `s = 0` both sides vanish (`W = ∅`, and `M / √0 = 0`). -/
+private lemma sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ}
     (hW : #W ≤ s) {t M : ℝ} (ht : 0 ≤ t) (hbound : ∀ j ∈ W, |h j| ≤ t) (hM : s * t ≤ M) :
     √(∑ j, restr h W j ^ 2) ≤ M / √s := by
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · have hW0 : W = ∅ := card_eq_zero.mp (Nat.le_zero.mp hW)
+    subst hW0
+    simp [sum_restr_sq]
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   rw [sum_restr_sq]
@@ -287,17 +294,34 @@ private lemma restr_union_of_disjoint (h : ι → ℝ) {A B : Finset ι} (hAB : 
   funext j
   simpa [restr, Set.indicator_apply] using congrFun h' j
 
-/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1: for `u` supported on `U` with
-`#U ≤ s` and `W` disjoint from `U`, if `|h| ≤ t` on `W` and `s t ≤ M`, then
-`|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
-`h` on `W` (Candès's blocks `T₂, T₃, …`). -/
-private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
-    (hΦ : HasRIP Φ (s + s) δ) (hδ : 0 ≤ δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
+/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1. Let `Φ` have the restricted
+isometry property of order `2s` with constant `δ` (`HasRIP Φ (s + s) δ`). For `u` supported on `U`
+with `#U ≤ s`, a set `W` disjoint from `U`, and `0 ≤ t` with `|h| ≤ t` on `W` and `s t ≤ M`, we
+have `|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. The bound is stated for every `W` with `#W ≤ n`,
+by induction on `n`; the proof peels off the `s` largest entries of `h` on `W` (Candès's blocks
+`T₂, T₃, …`). No assumption `s ≥ 1` or `δ ≥ 0` is needed: if `u = 0` both sides vanish, and
+otherwise `U` is nonempty, so `s ≥ 1` and `δ ≥ 0` by `HasRIP.nonneg`. -/
+theorem abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ}
+    (hΦ : HasRIP Φ (s + s) δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
     (hu : ∀ j ∉ U, u j = 0) :
     ∀ (n : ℕ) (W : Finset ι), #W ≤ n → Disjoint U W → ∀ t M : ℝ, 0 ≤ t →
       (∀ j ∈ W, |h j| ≤ t) → s * t ≤ M →
       |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤
         δ * √(∑ j, u j ^ 2) * ((M + ∑ j ∈ W, |h j|) / √s) := by
+  by_cases hu0 : u = 0
+  · subst hu0
+    intro n W _ _ t M _ _ _
+    simp
+  obtain ⟨j, hj⟩ : ∃ j, u j ≠ 0 := by
+    by_contra hc
+    push Not at hc
+    exact hu0 (funext hc)
+  have hjU : j ∈ U := by
+    by_contra hjU
+    exact hj (hu j hjU)
+  have hs : 1 ≤ s := (card_pos.mpr ⟨j, hjU⟩).trans_le hU
+  have : Nonempty ι := ⟨j⟩
+  have hδ : 0 ≤ δ := hΦ.nonneg (by omega)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hδu : 0 ≤ δ * √(∑ j, u j ^ 2) := mul_nonneg hδ (Real.sqrt_nonneg _)
@@ -308,7 +332,7 @@ private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ
       |(Φ *ᵥ u) ⬝ᵥ (Φ *ᵥ restr h W)| ≤ δ * √(∑ j, u j ^ 2) * (M / √s) := by
     intro W hW hUW t M ht hbound hM
     refine (abs_dotProduct_mulVec_le hΦ hU hW hUW hu fun j hj => restr_of_notMem hj).trans ?_
-    exact mul_le_mul_of_nonneg_left (sqrt_sum_restr_sq_le hs hW ht hbound hM) hδu
+    exact mul_le_mul_of_nonneg_left (sqrt_sum_restr_sq_le hW ht hbound hM) hδu
   intro n
   induction n with
   | zero =>
@@ -323,7 +347,7 @@ private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ
       gcongr
       exact le_add_of_nonneg_right (hW1 W)
     rw [not_le] at hWs
-    obtain ⟨T, hTW, hTcard, htop⟩ := exists_top h W s
+    obtain ⟨T, hTW, hTcard, htop⟩ := exists_subset_card_eq_min_abs_le h W s
     have hsplit : restr h W = restr h T + restr h (W \ T) := by
       rw [← restr_union_of_disjoint h disjoint_sdiff, union_sdiff_of_subset hTW]
     have hT := base T (hTcard.trans_le (min_le_left _ _)) (disjoint_of_subset_right hTW hUW)
@@ -343,17 +367,23 @@ private lemma abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ
       _ = δ * √(∑ j, u j ^ 2) * ((M + ∑ j ∈ W, |h j|) / √s) := by
           rw [hsum]; ring
 
-/-- **The null-space property under restricted isometry**, assuming `0 ≤ δ`. -/
+/-- **The null-space property under restricted isometry**, assuming `0 ≤ δ`. No assumption
+`s ≥ 1` is needed here: for `s = 0`, `T₀ = ∅` and the right side is nonnegative. -/
 private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ}
-    (hs : 1 ≤ s)
     (hΦ : HasRIP Φ (2 * s) δ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) {h : ι → ℝ} (hh : Φ *ᵥ h = 0)
     {T₀ : Finset ι} (hT₀ : #T₀ ≤ s) :
     ∑ j ∈ T₀, |h j| ≤ √2 * δ / (1 - δ) * ∑ j ∈ T₀ᶜ, |h j| := by
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · have : T₀ = ∅ := card_eq_zero.mp (Nat.le_zero.mp hT₀)
+    subst this
+    simp only [sum_empty]
+    have : 0 < 1 - δ := by linarith
+    positivity
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : 0 < √(s : ℝ) := Real.sqrt_pos.mpr hs0
   have hΦ' : HasRIP Φ (s + s) δ := by rwa [← two_mul]
   -- `T₁`: the `s` largest entries of `|h|` off `T₀`; `W`: the remaining indices.
-  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_top h T₀ᶜ s
+  obtain ⟨T₁, hT₁R, hT₁card, htop⟩ := exists_subset_card_eq_min_abs_le h T₀ᶜ s
   set W := T₀ᶜ \ T₁ with hWdef
   set M := ∑ j ∈ T₁, |h j| with hMdef
   have hT₁s : #T₁ ≤ s := hT₁card.trans_le (min_le_left _ _)
@@ -368,10 +398,10 @@ private lemma sum_abs_le_of_mulVec_eq_zero_aux {Φ : Matrix (Fin m) ι ℝ} {s :
   have hKL : M + ∑ j ∈ W, |h j| = ∑ j ∈ T₀ᶜ, |h j| := by
     rw [add_comm, hMdef, hWdef, sum_sdiff hT₁R]
   have hK0 : 0 ≤ K := div_nonneg (by rw [hKL]; exact sum_nonneg fun j _ => abs_nonneg _) hsq.le
-  have hb0 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₀) hT₀
+  have hb0 := abs_dotProduct_restr_le hΦ' h (restr h T₀) hT₀
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj0W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
-  have hb1 := abs_dotProduct_restr_le hs hΦ' hδ0 h (restr h T₁) hT₁s
+  have hb1 := abs_dotProduct_restr_le hΦ' h (restr h T₁) hT₁s
     (fun j hj => restr_of_notMem hj) _ W le_rfl hdisj1W (M / s) M
     (div_nonneg hM0 hs0.le) hbound (by rw [mul_div_cancel₀ _ hs0.ne'])
   rw [← hK] at hb0 hb1
@@ -465,24 +495,36 @@ theorem sum_abs_le_of_mulVec_eq_zero {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ 
   cases isEmpty_or_nonempty ι with
   | inl hι => simp [Finset.univ_eq_empty, Finset.eq_empty_of_isEmpty T₀]
   | inr hι =>
-    exact sum_abs_le_of_mulVec_eq_zero_aux hs hΦ (hΦ.nonneg (by omega)) hδ1 hh hT₀
+    exact sum_abs_le_of_mulVec_eq_zero_aux hΦ (hΦ.nonneg (by omega)) hδ1 hh hT₀
 
 /-- **Restricted isometry implies the restricted nullspace property** (E. J. Candès, *The
 restricted isometry property and its implications for compressed sensing*, C. R. Acad. Sci. Paris,
-Ser. I 346 (2008) 589–592, Lemma 2.2 with `ρ < 1`): let `s ≥ 1` and let `Φ` have the restricted
-isometry property of order `2 s` with a constant `δ < √2 - 1` (that is, `δ_{2s} < √2 - 1`). Then
-`Φ` has the restricted nullspace property `BasisPursuit.RestrictedNullspace Φ S` over every set `S`
-of at most `s` indices. Indeed `δ < √2 - 1` is equivalent to `ρ = √2 δ / (1 - δ) < 1`. -/
-theorem restrictedNullspace_of_hasRIP {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
+Ser. I 346 (2008) 589–592, Lemma 2.2 with `ρ < 1`): let `Φ` have the restricted isometry property
+of order `2 s` with a constant `δ < √2 - 1` (that is, `δ_{2s} < √2 - 1`). Then `Φ` has the
+restricted nullspace property `BasisPursuit.RestrictedNullspace Φ S` over every set `S` of at most
+`s` indices. Indeed `δ < √2 - 1` is equivalent to `ρ = √2 δ / (1 - δ) < 1`.
+
+Candès's setting `s ≥ 1` is the special case; for `s = 0` the set `S` is empty and the cone
+`‖Δ‖₁ ≤ 0` is `{0}`, so the property holds trivially. -/
+theorem restrictedNullspace_of_hasRIP {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ}
     (hΦ : HasRIP Φ (2 * s) δ) (hδ : δ < √2 - 1) {S : Finset ι} (hS : #S ≤ s) :
     RestrictedNullspace Φ S := by
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · have hS0 : S = ∅ := card_eq_zero.mp (Nat.le_zero.mp hS)
+    subst hS0
+    intro Δ _ hcone
+    simp only [cone, Set.mem_ofPred_eq, compl_empty, sum_empty, mul_zero] at hcone
+    funext j
+    have := (sum_eq_zero_iff_of_nonneg (fun j _ => abs_nonneg (Δ j))).mp
+      (le_antisymm hcone (sum_nonneg fun j _ => abs_nonneg _)) j (mem_univ j)
+    simpa using this
   intro Δ hΔ hcone
   have h2 : √2 < 2 := by
     rw [show (2 : ℝ) = √(2 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   have h2sq : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
   have hδ1 : δ < 1 := by linarith
-  have hlem := sum_abs_le_of_mulVec_eq_zero hs hΦ hδ1 hΔ hS
+  have hlem := sum_abs_le_of_mulVec_eq_zero (by omega) hΦ hδ1 hΔ hS
   have hρ : √2 * δ / (1 - δ) < 1 := by
     rw [div_lt_one (by linarith)]
     nlinarith [mul_pos (sub_pos.mpr hδ) (show (0 : ℝ) < √2 + 1 by positivity)]
@@ -509,15 +551,18 @@ end NullSpace
 /-- **Exact recovery of sparse vectors by `ℓ₁` minimization** (E. J. Candès, *The restricted
 isometry property and its implications for compressed sensing*, C. R. Acad. Sci. Paris, Ser. I 346
 (2008) 589–592, Theorem 1.2, last sentence: "if `x` is `s`-sparse, the recovery is exact"): let
-`s ≥ 1` and let `Φ` have the restricted isometry property of order `2 s` with a constant
-`δ < √2 - 1`. If `x` is `s`-sparse, then every `xhat` with `Φ xhat = Φ x` and
-`‖xhat‖₁ ≤ ‖x‖₁` equals `x`; so `x` is the unique solution of `min {‖x̃‖₁ | Φ x̃ = Φ x}`. -/
-theorem eq_of_sum_abs_le_of_hasRIP {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
+`Φ` have the restricted isometry property of order `2 s` with a constant `δ < √2 - 1`. If `x` is
+`s`-sparse, then every `xhat` with `Φ xhat = Φ x` and `‖xhat‖₁ ≤ ‖x‖₁` equals `x`; so `x` is the
+unique solution of `min {‖x̃‖₁ | Φ x̃ = Φ x}`.
+
+Candès's setting `s ≥ 1` is the special case; for `s = 0` the vector `x` is `0` and
+`‖xhat‖₁ ≤ 0` forces `xhat = 0`. -/
+theorem eq_of_sum_abs_le_of_hasRIP {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ}
     (hΦ : HasRIP Φ (2 * s) δ) (hδ : δ < √2 - 1) {x : ι → ℝ} (hx : hammingNorm x ≤ s)
     {xhat : ι → ℝ} (hfeas : Φ *ᵥ xhat = Φ *ᵥ x) (hle : ∑ j, |xhat j| ≤ ∑ j, |x j|) :
     xhat = x := by
   classical
-  have hRN := restrictedNullspace_of_hasRIP hs hΦ hδ (S := {j | x j ≠ 0}) hx
+  have hRN := restrictedNullspace_of_hasRIP hΦ hδ (S := {j | x j ≠ 0}) hx
   exact (basisPursuit_unique_iff_restrictedNullspace Φ _).mpr hRN x
     (fun j hj => by simpa using hj) xhat hfeas hle
 

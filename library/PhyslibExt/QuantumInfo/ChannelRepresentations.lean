@@ -81,28 +81,9 @@ lemma kraus_sum_eq_one_of_isTracePreserving {dIn dOut : Type*}
     {κ : Type*} [Fintype κ] (K : κ → Matrix dOut dIn ℂ)
     (hTP : (MatrixMap.of_kraus K K).IsTracePreserving) :
     ∑ k, (K k).conjTranspose * (K k) = 1 := by
-  have hkey : ∀ X : Matrix dIn dIn ℂ,
-      (∑ k, K k * X * (K k).conjTranspose).trace =
-        (((∑ k, (K k).conjTranspose * (K k))) * X).trace := by
-    intro X
-    rw [Finset.sum_mul]
-    rw [Matrix.trace_sum _ _, Matrix.trace_sum _ _]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact Matrix.trace_mul_cycle _ _ _
-  have hPhi : ∀ X : Matrix dIn dIn ℂ,
-      (MatrixMap.of_kraus K K) X = ∑ k, K k * X * (K k).conjTranspose := by
-    intro X
-    simp [MatrixMap.of_kraus, Matrix.sum_apply, Matrix.mul_apply]
-  have h : ∀ X : Matrix dIn dIn ℂ,
-      (((∑ k, (K k).conjTranspose * (K k))) * X).trace = (1 * X).trace := by
-    intro X
-    have h1 : (∑ k, K k * X * (K k).conjTranspose).trace = X.trace := by
-      have ht := hTP X
-      rw [hPhi X] at ht
-      exact ht
-    rw [← hkey X, h1, Matrix.one_mul]
-  exact Matrix.ext_iff_trace_mul_right.mpr h
+  refine Matrix.ext_iff_trace_mul_right.mpr fun X ↦ ?_
+  rw [Matrix.one_mul, ← hTP X]
+  simp [MatrixMap.of_kraus, Finset.sum_mul, Matrix.trace_sum, Matrix.trace_mul_cycle (K _) X]
 
 /-- **Kraus operators of a channel.** Every `CPTPMap` is the Kraus map of a
 family of operators satisfying the completeness relation. -/
@@ -110,12 +91,8 @@ lemma exists_kraus_of_cptpMap {dIn dOut : Type*} [Fintype dIn] [Fintype dOut]
     [DecidableEq dIn] (Λ : CPTPMap dIn dOut) :
     ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ,
       Λ.map = MatrixMap.of_kraus K K ∧ ∑ k, (K k).conjTranspose * (K k) = 1 := by
-  obtain ⟨K, hKeq⟩ := MatrixMap.IsCompletelyPositive.exists_kraus Λ.map Λ.cp
-  have hTP' : (MatrixMap.of_kraus K K).IsTracePreserving := by
-    rw [← hKeq]
-    exact Λ.TP
-  have hKsum := kraus_sum_eq_one_of_isTracePreserving K hTP'
-  exact ⟨K, hKeq, hKsum⟩
+  obtain ⟨K, hK⟩ := Λ.cp.exists_kraus
+  exact ⟨K, hK, kraus_sum_eq_one_of_isTracePreserving K (hK ▸ Λ.TP)⟩
 
 /-- **The channel of a Kraus family** satisfying the completeness relation. -/
 def ofKraus {dIn dOut : Type*} [Fintype dIn] [Fintype dOut] [DecidableEq dIn]
@@ -142,13 +119,10 @@ lemma exists_cptpMap_iff_kraus {dIn dOut : Type*} [Fintype dIn]
       ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ,
         Φ = MatrixMap.of_kraus K K ∧ ∑ k, (K k).conjTranspose * (K k) = 1 := by
   constructor
-  · intro ⟨Λ, hΛ⟩
-    obtain ⟨K, hKeq, hKsum⟩ := exists_kraus_of_cptpMap Λ
-    exact ⟨K, hΛ.symm.trans hKeq, hKsum⟩
-  · intro ⟨K, hKeq, hKsum⟩
-    refine ⟨ofKraus K hKsum, ?_⟩
-    rw [ofKraus_map]
-    exact hKeq.symm
+  · rintro ⟨Λ, rfl⟩
+    exact exists_kraus_of_cptpMap Λ
+  · rintro ⟨K, rfl, hK⟩
+    exact ⟨ofKraus K hK, ofKraus_map K hK⟩
 
 /-- **Choi characterization of channels** (Watrous, Corollary 2.27): a linear
 map underlies a `CPTPMap` exactly when its Choi matrix is positive
@@ -159,20 +133,10 @@ lemma exists_cptpMap_iff_choi {dIn dOut : Type*} [Fintype dIn]
     (∃ Λ : CPTPMap dIn dOut, Λ.map = Φ) ↔
       Φ.choi_matrix.PosSemidef ∧ Φ.choi_matrix.traceLeft = 1 := by
   constructor
-  · intro ⟨Λ, hΛ⟩
-    have hPSD : Λ.map.choi_matrix.PosSemidef := CPTPMap.choi_PSD_of_CPTP Λ
-    have hTr : Λ.map.choi_matrix.traceLeft = 1 :=
-      (MatrixMap.IsTracePreserving_iff_trace_choi Λ.map).mp Λ.TP
-    have hPSD' : Φ.choi_matrix.PosSemidef := by
-      rw [← hΛ]
-      exact hPSD
-    have hTr' : Φ.choi_matrix.traceLeft = 1 := by
-      rw [← hΛ]
-      exact hTr
-    exact ⟨hPSD', hTr'⟩
-  · intro ⟨hPSD, hTr⟩
-    refine ⟨CPTPMap.CPTP_of_choi_PSD_Tr hPSD hTr, ?_⟩
-    exact MatrixMap.choi_map_inv Φ
+  · rintro ⟨Λ, rfl⟩
+    exact ⟨Λ.choi_PSD_of_CPTP, Λ.map.IsTracePreserving_iff_trace_choi.mp Λ.TP⟩
+  · rintro ⟨hPSD, hTr⟩
+    exact ⟨CPTPMap.CPTP_of_choi_PSD_Tr hPSD hTr, MatrixMap.choi_map_inv Φ⟩
 
 /-- **The transpose map** on square matrices, as a matrix map. -/
 def transposeMap (d : Type*) [Fintype d] : MatrixMap d d ℂ where
@@ -187,47 +151,15 @@ lemma transposeMap_isPositive {d : Type*} [Fintype d] :
   intro M hM
   simpa [transposeMap] using hM.transpose
 
-/-- Test vector for the transpose example: `1` at `(0, 1)` and `-1` at
-`(1, 0)`. -/
-private def transposeTestVec : Fin 2 × Fin 2 → ℂ :=
-  fun p => if p = (0, 1) then 1 else if p = (1, 0) then -1 else 0
-
-/-- The swap operator, in the form of the Choi matrix of transposition. -/
-private def transposeSwap : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  Matrix.of fun i j => if i.1 = j.2 ∧ i.2 = j.1 then (1 : ℂ) else 0
-
 /-- Transposition on a two-dimensional space is not completely positive:
 its Choi matrix is the swap operator, which has eigenvalue `-1`. -/
 lemma transposeMap_not_isCompletelyPositive :
     ¬ (transposeMap (Fin 2)).IsCompletelyPositive := by
   intro hCP
-  have hPSD : (transposeMap (Fin 2)).choi_matrix.PosSemidef :=
-    (MatrixMap.choi_PSD_iff_CP_map (transposeMap (Fin 2))).mp hCP
-  have hchoi_eq : (transposeMap (Fin 2)).choi_matrix = transposeSwap := by
-    ext p q
-    obtain ⟨a1, b1⟩ := p
-    obtain ⟨a2, b2⟩ := q
-    fin_cases a1 <;> fin_cases b1 <;> fin_cases a2 <;> fin_cases b2 <;> rfl
-  have hquad_S : star transposeTestVec ⬝ᵥ (transposeSwap *ᵥ transposeTestVec) = -2 := by
-    simp only [dotProduct, Matrix.mulVec, transposeSwap, transposeTestVec, Matrix.of_apply]
-    rw [Fintype.sum_prod_type]
-    simp only [Fin.sum_univ_two]
-    simp only [Fintype.sum_prod_type, Fin.sum_univ_two]
-    simp
-    have hv1 : transposeTestVec (0, 1) = 1 := rfl
-    have hv2 : transposeTestVec (1, 0) = -1 := rfl
-    rw [hv1, hv2]
-    simp
-    ring
-  have hquad : star transposeTestVec ⬝ᵥ
-      (((transposeMap (Fin 2)).choi_matrix) *ᵥ transposeTestVec) = -2 := by
-    rw [hchoi_eq]
-    exact hquad_S
-  have hnonneg := hPSD.dotProduct_mulVec_nonneg transposeTestVec
-  rw [hquad] at hnonneg
-  have hcontra : ¬ (0 : ℂ) ≤ (-2 : ℂ) := by
-    rw [Complex.nonneg_iff]
-    simp
-  exact hcontra hnonneg
+  -- Test vector: `1` at `(0, 1)` and `-1` at `(1, 0)`; the Choi quadratic form there is `-2`.
+  have h := ((MatrixMap.choi_PSD_iff_CP_map _).mp hCP).dotProduct_mulVec_nonneg
+    fun p ↦ if p = (0, 1) then 1 else if p = (1, 0) then -1 else 0
+  norm_num [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, MatrixMap.choi_matrix, transposeMap,
+    Matrix.single, Complex.nonneg_iff] at h
 
 end PhyslibExt.QuantumInfo.Channels

@@ -17,14 +17,19 @@ For every seed $(y,C)$ obtained by a finite sequence of mutations, including the
 
 ## Proof depends on
 
+
 - [Units of a cluster algebra with partially inverted coefficients](units-from-inverted-coefficients.md), to exclude a mutable variable from the unit group.
 - Fomin–Zelevinsky’s Laurent phenomenon, as recalled in Geiß–Leclerc–Schröer, Theorem 1.1 (v4, p. 4): in every seed, $A$ lies in the Laurent ring in the mutable variables over $L$.
 - Geiß–Leclerc–Schröer, Lemma 2.1 (v4, p. 7), describes the units in that partially Laurent polynomial ring; only inverted variables can occur with nonzero exponents in a unit monomial.
 - In Theorem 3.1 (v4, pp. 8–9), a factorization of a mutable variable is studied first in the Laurent ring of its seed. The proof uses mutation at another mutable position if a factor has a nonzero exponent there.
+- [Units of the seed Laurent ring](seed-laurent-ring-units.md)
+- [Laurent monomial forms of factors of a mutable variable](laurent-monomial-factors.md)
+- [Mutation at another mutable position eliminates that position's exponent](mutation-eliminates-other-exponents.md)
+- [A one-variable monomial factor is a unit in the original ring](one-variable-factor-is-a-unit.md)
 
 ## Expansion
 
-Use the factorization argument of Theorem 3.1 in the cluster algebra itself, not in a Laurent ring in which the variable is already a unit.
+The remaining unlinked prerequisite is the geometric Laurent inclusion with partially inverted frozen coefficients (Theorem 1.1, v4, p. 4). For a factorization $y_k=ab$ in $A$, this inclusion places both factors in the Laurent ring of the given seed and in the Laurent ring of every seed obtained by mutating at a position $s\ne k$ with $1\le s\le n$. The linked seed Laurent ring unit classification (Lemma 2.1, v4, p. 7, stated without proof there) supplies the monomial-factor step, and the mutation lemma eliminates every mutable exponent other than those at $k$. The exponents at $k$ sum to $1$, so one is nonpositive. The inverse of that factor is a nonnegative power of $y_k$ times a unit of the coefficient ring, and therefore belongs to $A$ itself. The existing cluster-algebra unit result excludes $y_k$ from the units of $A$.
 
 ## Related results
 

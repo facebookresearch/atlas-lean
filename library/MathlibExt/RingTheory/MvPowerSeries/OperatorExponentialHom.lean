@@ -42,32 +42,6 @@ private noncomputable def coefficientOperatorDerivation
   Derivation.mk' (coefficientOperator fun i => (D i).toLinearMap) fun f g => by
     simpa only [smul_eq_mul, mul_comm] using coefficientOperator_mul D f g
 
-omit [Algebra ℚ A] in
-private theorem coeff_mul_congr_degree {f f' g g' : MvPowerSeries σ A}
-    {d : σ →₀ ℕ}
-    (hf : ∀ e : σ →₀ ℕ, e.degree ≤ d.degree → coeff e f = coeff e f')
-    (hg : ∀ e : σ →₀ ℕ, e.degree ≤ d.degree → coeff e g = coeff e g') :
-    coeff d (f * g) = coeff d (f' * g') := by
-  classical
-  rw [coeff_mul, coeff_mul]
-  refine sum_congr rfl fun p hp => ?_
-  have hdegree := congrArg Finsupp.degree (mem_antidiagonal.1 hp)
-  rw [map_add] at hdegree
-  rw [hf p.1 (by omega), hg p.2 (by omega)]
-
-private theorem coeff_iterate_mul_iterate_eq_zero (O : σ → A →ₗ[ℚ] A)
-    (f g : MvPowerSeries σ A) {d : σ →₀ ℕ} {i j : ℕ}
-    (hd : d.degree < i + j) :
-    coeff d ((coefficientOperator O)^[i] f * (coefficientOperator O)^[j] g) = 0 := by
-  classical
-  rw [coeff_mul]
-  refine sum_eq_zero fun p hp => ?_
-  have hdegree := congrArg Finsupp.degree (mem_antidiagonal.1 hp)
-  rw [map_add] at hdegree
-  by_cases hi : p.1.degree < i
-  · rw [coeff_iterate_coefficientOperator_eq_zero O f hi, zero_mul]
-  · rw [coeff_iterate_coefficientOperator_eq_zero O g (by omega), mul_zero]
-
 /-- The formal exponential of a family of coefficient derivations preserves products.
 No pairwise commutation or finiteness hypothesis on the family is needed. -/
 theorem expOperator_mul (D : σ → Derivation ℚ A A) (f g : MvPowerSeries σ A) :
@@ -80,12 +54,17 @@ theorem expOperator_mul (D : σ → Derivation ℚ A A) (f g : MvPowerSeries σ 
   ext d
   change coeff d (expOperator O (f * g)) =
     coeff d (expOperator O f * expOperator O g)
-  rw [coeff_mul_congr_degree
-    (f' := expOperatorPartial O (d.degree + 1) f)
-    (g' := expOperatorPartial O (d.degree + 1) g)
-    (fun e he => coeff_expOperator O f (by omega))
-    (fun e he => coeff_expOperator O g (by omega)),
-    coeff_expOperator_def, expOperatorPartial_apply, expOperatorPartial_apply,
+  refine Eq.trans (b := coeff d
+    (expOperatorPartial O (d.degree + 1) f * expOperatorPartial O (d.degree + 1) g)) ?_ ?trunc
+  case trunc =>
+    symm
+    rw [coeff_mul, coeff_mul]
+    exact sum_congr rfl fun _ hp => congrArg₂ (· * ·)
+      (coeff_expOperator O f
+        (Nat.lt_succ_of_le (Finsupp.degree_mono (HasAntidiagonal.antidiagonal.fst_le hp))))
+      (coeff_expOperator O g
+        (Nat.lt_succ_of_le (Finsupp.degree_mono (HasAntidiagonal.antidiagonal.snd_le hp))))
+  rw [coeff_expOperator_def, expOperatorPartial_apply, expOperatorPartial_apply,
     expOperatorPartial_apply]
   rw [sum_mul_sum, map_sum, map_sum]
   have hiterate (n : ℕ) :
@@ -101,7 +80,12 @@ theorem expOperator_mul (D : σ → Derivation ℚ A A) (f g : MvPowerSeries σ 
     (fun i j => coeff d (((i.factorial : ℚ)⁻¹ * (j.factorial : ℚ)⁻¹) •
       ((coefficientOperator O)^[i] f * (coefficientOperator O)^[j] g))) ?_
   intro i j hij
-  rw [map_rat_smul, coeff_iterate_mul_iterate_eq_zero O f g (by omega), smul_zero]
+  have hd : (d.degree : ℕ∞) < (i : ℕ∞) + j := by exact_mod_cast Nat.lt_of_succ_le hij
+  have horder (u : MvPowerSeries σ A) (n : ℕ) :
+      (n : ℕ∞) ≤ ((coefficientOperator O)^[n] u).order :=
+    nat_le_order fun _ h => coeff_iterate_coefficientOperator_eq_zero O u h
+  have hmul := (add_le_add (horder f i) (horder g j)).trans le_order_mul
+  rw [map_rat_smul, coeff_of_lt_order (hd.trans_le hmul), smul_zero]
 
 /-- The formal exponential of a family of coefficient derivations preserves one. -/
 @[simp] theorem expOperator_one (D : σ → Derivation ℚ A A) :

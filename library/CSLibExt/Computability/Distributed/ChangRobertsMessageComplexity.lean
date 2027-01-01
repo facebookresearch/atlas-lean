@@ -19,6 +19,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -86,24 +87,11 @@ theorem pred_val (k : Fin (n + 1)) : (pred k).val = if k.val = 0 then n else k.v
 
 -- The successor and the predecessor are inverse to each other.
 theorem succ_pred (k : Fin (n + 1)) : succ (pred k) = k := by
-  have := k.isLt
-  apply Fin.ext
-  rw [succ_val, pred_val]
-  by_cases h : k.val = 0
-  · simp only [h, ↓reduceIte, Nat.lt_irrefl]
-  · simp only [h, ↓reduceIte, show k.val - 1 + 1 < n + 1 by omega]
-    omega
+  grind [succ_val, pred_val]
 
 -- The predecessor undoes the successor.
 theorem pred_succ (k : Fin (n + 1)) : pred (succ k) = k := by
-  have := k.isLt
-  apply Fin.ext
-  rw [pred_val, succ_val]
-  by_cases h : k.val + 1 < n + 1
-  · simp only [h, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false]
-    omega
-  · simp only [h, ↓reduceIte]
-    omega
+  grind [pred_val, succ_val]
 
 -- The successor as a permutation of the ring.
 private def succEquiv : Fin (n + 1) ≃ Fin (n + 1) := ⟨succ, pred, pred_succ, succ_pred⟩
@@ -124,40 +112,20 @@ theorem travelled_of_ne {j k : Fin (n + 1)} (hk : k ≠ j) : travelled j k = gap
 
 -- No message has travelled more than the whole ring.
 theorem travelled_le (j k : Fin (n + 1)) : travelled j k ≤ n + 1 := by
-  unfold travelled
-  split
-  · exact le_rfl
-  · exact (gap_le j k).trans (Nat.le_succ n)
+  grind [travelled, gap]
 
 -- Every message waiting in a channel has travelled at least one link.
 theorem travelled_pos (j k : Fin (n + 1)) : 0 < travelled j k := by
-  by_cases hk : k = j
-  · subst hk; simp [travelled_self]
-  · rw [travelled_of_ne hk]; exact gap_pos hk
+  grind [travelled_self, travelled_of_ne, gap_pos]
 
 -- Distances do not change when both processes move one place forward.
 theorem gap_succ_succ (j k : Fin (n + 1)) : gap (succ j) (succ k) = gap j k := by
-  have := j.isLt; have := k.isLt
-  unfold gap
-  rw [succ_val, succ_val]
-  split_ifs <;> omega
+  grind [gap, succ]
 
 -- Nor do the distances travelled.
 theorem travelled_succ_succ (j k : Fin (n + 1)) :
     travelled (succ j) (succ k) = travelled j k := by
-  by_cases hk : k = j
-  · subst hk; simp [travelled_self]
-  · have : succ k ≠ succ j := fun h => hk (by simpa [pred_succ] using congrArg pred h)
-    rw [travelled_of_ne hk, travelled_of_ne this, gap_succ_succ]
-
--- A process that is its own successor is the only process of the ring.
-private theorem eq_of_succ_eq_self {k : Fin (n + 1)} (h : succ k = k) (m : Fin (n + 1)) :
-    m = k := by
-  have hk := k.isLt; have hm := m.isLt
-  have hv := congrArg Fin.val h
-  rw [succ_val] at hv
-  have hn : n = 0 := by split_ifs at hv <;> omega
-  apply Fin.ext; omega
+  grind [travelled_self, pred_succ, travelled_of_ne, gap_succ_succ]
 
 -- `gap j` takes every value `0, …, n` exactly once.
 private theorem gap_bijective (j : Fin (n + 1)) :
@@ -169,23 +137,8 @@ private theorem gap_bijective (j : Fin (n + 1)) :
 private theorem card_gap_lt (j : Fin (n + 1)) {h : ℕ} (hh : h ≤ n + 1) :
     #(univ.filter fun m : Fin (n + 1) => gap j m < h) = h := by
   let e := Equiv.ofBijective _ (gap_bijective j)
-  have hc : #(univ.filter fun m : Fin (n + 1) => gap j m < h) =
-      #(univ.filter fun x : Fin (n + 1) => x.val < h) := by
-    refine Finset.card_bij (fun m _ => e m) (fun m hm => ?_) (fun m _ m' _ h => e.injective h)
-      (fun x hx => ⟨e.symm x, ?_, by simp⟩)
-    · simpa [e] using hm
-    · simp only [mem_filter, mem_univ, true_and] at hx ⊢
-      have : (e (e.symm x)).val = gap j (e.symm x) := rfl
-      rw [Equiv.apply_symm_apply] at this
-      omega
-  rw [hc, ← card_map Fin.valEmbedding]
-  have : (univ.filter fun x : Fin (n + 1) => x.val < h).map Fin.valEmbedding = range h := by
-    ext x
-    simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-    constructor
-    · rintro ⟨y, hy, rfl⟩; exact hy
-    · intro hx; exact ⟨⟨x, by omega⟩, hx, rfl⟩
-  rw [this, card_range]
+  rw [card_equiv e (t := univ.filter fun x : Fin (n + 1) => x.val < h) (by simp [e]),
+    Fin.card_filter_val_lt, min_eq_right hh]
 
 /-! ### Hops of a message -/
 
@@ -234,14 +187,8 @@ theorem lt_of_gap_lt_hops {id : Fin (n + 1) → ℕ} {j m : Fin (n + 1)} (hm : m
 theorem travelled_le_hops {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id s)
     {j k : Fin (n + 1)} (hj : j ∈ s.chan k) : travelled j k ≤ hops id j := by
   obtain ⟨k', hk', heq⟩ := exists_hops_eq id j
-  by_contra hlt
-  replace hlt := Nat.lt_of_not_le hlt
-  by_cases hk'j : k' = j
-  · rw [hk'j, travelled_self] at heq
-    have := travelled_le j k
-    omega
-  · rw [travelled_of_ne hk'j] at heq
-    exact hk' (hs.msg k j hj k' hk'j (heq ▸ hlt))
+  have := hs.msg k j hj k'
+  grind [travelled_le, travelled_self, travelled_of_ne]
 
 /-! ### Weighted channel sums -/
 
@@ -294,12 +241,26 @@ def sent (id : Fin (n + 1) → ℕ) : State n → List (Fin (n + 1)) → ℕ
 -- A delivery at `k` is possible exactly when the channel into `k` is nonempty.
 theorem deliver_eq_none_iff {id : Fin (n + 1) → ℕ} {s : State n} {k : Fin (n + 1)} :
     deliver id s k = none ↔ s.chan k = [] := by
-  unfold deliver
-  split
-  · simp_all
-  · rename_i j rest h
-    simp only [h, reduceCtorEq, iff_false]
-    split_ifs <;> simp
+  grind [deliver]
+
+-- Removing the oldest message subtracts its weight at the receiving process.
+private theorem chanSum_pop (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    {c : Fin (n + 1) → List (Fin (n + 1))} {k j : Fin (n + 1)} {rest : List (Fin (n + 1))}
+    (hc : c k = j :: rest) : chanSum w (Function.update c k rest) + w k j = chanSum w c := by
+  grind [chanSum_update]
+
+-- Appending a message adds its weight at the new channel.
+private theorem chanSum_append (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    (c : Fin (n + 1) → List (Fin (n + 1))) (k j : Fin (n + 1)) :
+    chanSum w (Function.update c k (c k ++ [j])) = chanSum w c + w k j := by
+  grind [chanSum_update]
+
+-- A delivery replaces the head's weight by its weight at the successor only if forwarded.
+private theorem chanSum_deliver (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    {id : Fin (n + 1) → ℕ} {s t : State n} {k j : Fin (n + 1)} {rest : List (Fin (n + 1))}
+    (hc : s.chan k = j :: rest) (h : deliver id s k = some t) :
+    chanSum w t.chan + w k j = chanSum w s.chan + (if id k < id j then w (succ k) j else 0) := by
+  grind [deliver, chanSum_append, chanSum_pop]
 
 -- One delivery: how the potential, the messages in flight and the forwards change.
 private theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)} (hs : Inv id s)
@@ -307,88 +268,13 @@ private theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin 
     potential id t + 1 = potential id s ∧
       ∃ j rest, s.chan k = j :: rest ∧
         inFlight t + 1 = inFlight s + (if id k < id j then 1 else 0) := by
-  unfold deliver at h
-  split at h
-  · simp at h
-  · rename_i j rest hchan
-    have hjk : j ∈ s.chan k := by rw [hchan]; simp
-    have htrav := travelled_le_hops hs hjk
-    refine (fun hp hf => ⟨hp, j, rest, hchan, hf⟩) ?_ ?_ <;>
-    · split_ifs at h with hlt heq
-      · -- forward
-        have ht := (Option.some.inj h).symm
-        have hjne : k ≠ j := fun he => by rw [he] at hlt; exact lt_irrefl _ hlt
-        have hsk : succ k ≠ k := fun hs' => hjne (eq_of_succ_eq_self hs' j).symm
-        have hts : travelled j (succ k) = travelled j k + 1 := by
-          rw [travelled_succ hjne, travelled_of_ne hjne]
-        have hck : Function.update s.chan k rest (succ k) = s.chan (succ k) :=
-          Function.update_of_ne hsk _ _
-        have htc : t.chan = Function.update (Function.update s.chan k rest) (succ k)
-            (s.chan (succ k) ++ [j]) := by rw [ht]; simp only [hck]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           have h2 := chanSum_update (weight id) (Function.update s.chan k rest) (succ k)
-             (s.chan (succ k) ++ [j])
-           rw [hchan] at h1
-           rw [hck] at h2
-           simp only [List.map_cons, List.sum_cons, List.map_append, List.map_nil,
-             List.sum_append, List.sum_nil] at h1 h2
-           have hw : weight id (succ k) j + 1 = weight id k j := by
-             unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           have h2 := chanSum_update (fun _ _ => 1) (Function.update s.chan k rest) (succ k)
-             (s.chan (succ k) ++ [j])
-           rw [hchan] at h1
-           rw [hck] at h2
-           simp only [List.map_cons, List.sum_cons, List.map_append, List.map_nil,
-             List.sum_append, List.sum_nil] at h1 h2
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
-      · -- leader
-        have ht := (Option.some.inj h).symm
-        have heqh : travelled j k = hops id j := by
-          rw [heq] at htrav ⊢
-          exact le_antisymm htrav (hops_le_travelled (heq ▸ hlt))
-        have htc : t.chan = Function.update s.chan k rest := by rw [ht]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           have hw : weight id k j = 1 := by unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
-      · -- discard
-        have ht := (Option.some.inj h).symm
-        have heqh : travelled j k = hops id j := le_antisymm htrav (hops_le_travelled hlt)
-        have htc : t.chan = Function.update s.chan k rest := by rw [ht]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           have hw : weight id k j = 1 := by unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
+  have hne : s.chan k ≠ [] := fun hc => by simp [deliver, hc] at h
+  obtain ⟨j, rest, hc⟩ := List.exists_cons_of_ne_nil hne
+  refine ⟨?_, j, rest, hc, chanSum_deliver (fun _ _ => 1) hc h⟩
+  have htrav := travelled_le_hops hs (show j ∈ s.chan k by simp [hc])
+  have hf := @travelled_succ n j k
+  have hd := @hops_le_travelled n id j k
+  grind [potential, chanSum_deliver, weight, travelled_of_ne]
 
 -- Initially the potential is the total of the hops.
 private theorem potential_initial (id : Fin (n + 1) → ℕ) :
@@ -411,33 +297,15 @@ private theorem counts_mtr {id : Fin (n + 1) → ℕ} {s t : State n} {ks : List
   induction hm with
   | refl => simp [sent]
   | @stepL s k s' ks t htr _ ih =>
-      obtain ⟨ih1, ih2⟩ := ih (inv_step hs htr)
-      obtain ⟨hp, j, rest, hchan, hf⟩ := step_counts hs htr
-      have hsent : sent id s (k :: ks) = (if id k < id j then 1 else 0) + sent id s' ks := by
-        have htr' : deliver id s k = some s' := htr
-        simp only [sent, hchan, htr']
-      refine ⟨by simp only [List.length_cons]; omega, ?_⟩
-      rw [hsent, List.length_cons]
-      omega
+      grind [sent, lts, step_counts, inv_step]
 
 -- In a reachable state the potential vanishes exactly when every channel is empty.
 private theorem potential_eq_zero_iff {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id s) :
     potential id s = 0 ↔ ∀ k, s.chan k = [] := by
-  constructor
-  · intro h k
-    by_contra hk
-    obtain ⟨j, rest, hjr⟩ := List.exists_cons_of_ne_nil hk
-    have hpos : 1 ≤ weight id k j := by
-      have := travelled_le_hops hs (by rw [hjr]; simp : j ∈ s.chan k)
-      unfold weight; omega
-    have hle : weight id k j ≤ ((s.chan k).map (weight id k)).sum := by
-      rw [hjr]; simp
-    have hle2 : ((s.chan k).map (weight id k)).sum ≤ potential id s :=
-      Finset.single_le_sum (f := fun k => ((s.chan k).map (weight id k)).sum)
-        (fun _ _ => Nat.zero_le _) (mem_univ k)
-    omega
-  · intro h
-    simp [potential, chanSum, h]
+  rw [potential, chanSum, sum_eq_zero_iff]
+  refine ⟨fun h k => List.eq_nil_iff_forall_not_mem.mpr fun j hj => ?_, fun h k _ => by simp [h]⟩
+  have hw := List.sum_eq_zero_iff.mp (h k (mem_univ k)) _ (List.mem_map_of_mem hj)
+  grind [weight, travelled_le_hops hs hj]
 
 -- With every channel empty, no message is in flight.
 private theorem inFlight_eq_zero {s : State n} (h : ∀ k, s.chan k = []) : inFlight s = 0 := by
@@ -452,10 +320,7 @@ theorem exists_mtr_empty {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id s
       · exact ⟨[], s, .refl, hall⟩
       · simp only [not_forall] at hall
         obtain ⟨k, hk⟩ := hall
-        obtain ⟨t, ht⟩ : ∃ t, deliver id s k = some t := by
-          cases h : deliver id s k with
-          | none => exact absurd (deliver_eq_none_iff.mp h) hk
-          | some t => exact ⟨t, rfl⟩
+        obtain ⟨t, ht⟩ := Option.ne_none_iff_exists'.mp (mt deliver_eq_none_iff.mp hk)
         have hpt := (step_counts hs ht).1
         obtain ⟨ks, u, hm, hu⟩ := ih (potential id t) (by omega) (inv_step hs ht) rfl
         exact ⟨k :: ks, u, .stepL ht hm, hu⟩
@@ -480,53 +345,12 @@ theorem max_alive {id : Fin (n + 1) → ℕ} {i : Fin (n + 1)} (hi : ∀ m, m �
       split at htr'
       · simp at htr'
       · rename_i j rest hchan
-        split_ifs at htr' with hlt heq
-        · obtain rfl := Option.some.inj htr'
-          dsimp only
-          rcases hs with hl | ⟨k₀, hk₀⟩
-          · exact Or.inl hl
-          · right
-            by_cases hk : k₀ = k
-            · subst hk
-              rw [hchan] at hk₀
-              rcases List.mem_cons.mp hk₀ with rfl | hr
-              · exact ⟨succ k₀, by simp⟩
-              · by_cases hsk : succ k₀ = k₀
-                · exact absurd (eq_of_succ_eq_self hsk j) (fun he => by
-                    rw [he] at hlt; exact lt_irrefl _ hlt)
-                · exact ⟨k₀, by rw [Function.update_of_ne (Ne.symm hsk)]; simpa using hr⟩
-            · by_cases hks : k₀ = succ k
-              · subst hks
-                exact ⟨succ k, by
-                  simp only [Function.update_self, List.mem_append]
-                  left; rw [Function.update_of_ne hk]; exact hk₀⟩
-              · exact ⟨k₀, by
-                  rw [Function.update_of_ne hks, Function.update_of_ne hk]; exact hk₀⟩
-        · obtain rfl := Option.some.inj htr'
-          dsimp only
-          rcases hs with hl | ⟨k₀, hk₀⟩
-          · left
-            by_cases hik : i = k
-            · subst hik; simp
-            · rw [Function.update_of_ne hik]; exact hl
-          · by_cases hk : k₀ = k
-            · subst hk
-              rw [hchan] at hk₀
-              rcases List.mem_cons.mp hk₀ with rfl | hr
-              · left; subst heq; simp
-              · right; exact ⟨k₀, by simpa using hr⟩
-            · right; exact ⟨k₀, by rw [Function.update_of_ne hk]; exact hk₀⟩
-        · obtain rfl := Option.some.inj htr'
-          dsimp only
-          rcases hs with hl | ⟨k₀, hk₀⟩
-          · exact Or.inl hl
-          · by_cases hk : k₀ = k
-            · subst hk
-              rw [hchan] at hk₀
-              rcases List.mem_cons.mp hk₀ with rfl | hr
-              · exact absurd (hi k₀ (Ne.symm heq)) hlt
-              · right; exact ⟨k₀, by simpa using hr⟩
-            · right; exact ⟨k₀, by rw [Function.update_of_ne hk]; exact hk₀⟩
+        rcases hs with hl | ⟨k₀, hk₀⟩
+        · left
+          split_ifs at htr' <;> obtain rfl := Option.some.inj htr' <;> grind
+        · have : s'.leader i = true ∨ i ∈ s'.chan k₀ ∨ i ∈ s'.chan (succ k) := by
+            split_ifs at htr' <;> obtain rfl := Option.some.inj htr' <;> grind
+          grind
 
 /-! ### The worst case -/
 
@@ -536,11 +360,7 @@ theorem hops_le_one_add_card (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
   have hcard := card_gap_lt j (hops_le id j)
   have hsub : (univ.filter fun m => gap j m < hops id j) ⊆
       insert j (univ.filter fun m => id m < id j) := by
-    intro m hm
-    simp only [mem_filter, mem_univ, true_and, mem_insert] at hm ⊢
-    by_cases hmj : m = j
-    · exact Or.inl hmj
-    · exact Or.inr (lt_of_gap_lt_hops hmj hm)
+    grind [lt_of_gap_lt_hops]
   have h1 := card_le_card hsub
   have h2 := card_insert_le j (univ.filter fun m => id m < id j)
   omega
@@ -552,27 +372,13 @@ private theorem two_mul_sum_card_lt_le (id : Fin (n + 1) → ℕ) :
   have hP : ∑ j, #(univ.filter fun m => id m < id j) = #P := by
     simp only [P, card_filter]
     rw [← Finset.univ_product_univ, Finset.sum_product]
-  let Q := P.map (Equiv.prodComm _ _).toEmbedding
-  have hQ : #Q = #P := card_map _
-  have hdisj : Disjoint P Q := by
-    rw [Finset.disjoint_left]
-    rintro ⟨a, b⟩ ha hb
-    simp only [P, Q, mem_filter, mem_univ, true_and, mem_map, Equiv.coe_toEmbedding,
-      Equiv.prodComm_apply, Prod.exists, Prod.swap_prod_mk, Prod.mk.injEq] at ha hb
-    obtain ⟨x, y, hxy, rfl, rfl⟩ := hb
-    exact lt_asymm ha hxy
-  have hsub : P ∪ Q ⊆ (univ : Finset (Fin (n + 1))).offDiag := by
-    rintro ⟨a, b⟩ h
-    simp only [P, Q, mem_union, mem_filter, mem_univ, true_and, mem_map, Equiv.coe_toEmbedding,
-      Equiv.prodComm_apply, Prod.exists, Prod.swap_prod_mk, Prod.mk.injEq, mem_offDiag] at h ⊢
-    rcases h with h | ⟨x, y, hxy, rfl, rfl⟩
-    · exact fun he => by rw [he] at h; exact lt_irrefl _ h
-    · exact fun he => by rw [he] at hxy; exact lt_irrefl _ hxy
+  let Q : Finset (Fin (n + 1) × Fin (n + 1)) := univ.filter fun p => id p.1 < id p.2
+  have hQ : #Q = #P := card_equiv (Equiv.prodComm _ _) (by simp [P, Q])
+  have hdisj : Disjoint P Q := by grind [Finset.disjoint_left]
+  have hsub : P ∪ Q ⊆ (univ : Finset (Fin (n + 1))).offDiag := by grind
   have hc := card_le_card hsub
   rw [card_union_of_disjoint hdisj, offDiag_card, card_univ, Fintype.card_fin] at hc
-  have : (n + 1) * (n + 1) - (n + 1) = (n + 1) * n := by
-    rw [Nat.mul_succ]; omega
-  omega
+  grind
 
 -- The worst case: at most `(n + 1)(n + 2)/2` hops in all.
 theorem sum_hops_le (id : Fin (n + 1) → ℕ) : ∑ j, hops id j ≤ (n + 1) * (n + 2) / 2 := by
@@ -586,28 +392,12 @@ theorem sum_hops_le (id : Fin (n + 1) → ℕ) : ∑ j, hops id j ≤ (n + 1) * 
 -- With decreasing identifiers, the message of `j` makes `n + 1 - j` hops.
 theorem hops_decreasing (j : Fin (n + 1)) :
     hops (fun k : Fin (n + 1) => n - k.val) j = n + 1 - j.val := by
-  have hj := j.isLt
   apply le_antisymm
   · have h0 : ¬ (n - (0 : Fin (n + 1)).val < n - j.val) := by simp
     refine (hops_le_travelled h0).trans_eq ?_
-    by_cases hj0 : j = 0
-    · subst hj0; simp [travelled_self]
-    · rw [travelled_of_ne (Ne.symm hj0)]
-      have : j.val ≠ 0 := fun h => hj0 (Fin.ext h)
-      have h0v : (0 : Fin (n + 1)).val = 0 := rfl
-      unfold gap
-      rw [h0v]
-      simp only [Nat.le_zero, this, ↓reduceIte]
-      omega
+    grind [travelled, gap]
   · obtain ⟨k, hk, heq⟩ := exists_hops_eq (fun k : Fin (n + 1) => n - k.val) j
-    rw [← heq]
-    by_cases hkj : k = j
-    · rw [hkj, travelled_self]; omega
-    · rw [travelled_of_ne hkj]
-      have hk' := k.isLt
-      have hne : k.val ≠ j.val := fun h => hkj (Fin.ext h)
-      unfold gap
-      split_ifs <;> omega
+    grind [travelled, gap]
 
 -- With decreasing identifiers, the hops add up to `(n + 1)(n + 2)/2`.
 theorem sum_hops_decreasing :
@@ -619,10 +409,7 @@ theorem sum_hops_decreasing :
     sum_congr rfl fun j hj => by rw [mem_range] at hj; omega
   rw [hc, sum_add_distrib, sum_const, card_range, smul_eq_mul, mul_one] at hr
   have hg := Finset.sum_range_id_mul_two (n + 1)
-  rw [hr]
-  have : (∑ i ∈ range (n + 1), i + (n + 1)) * 2 = (n + 1) * (n + 2) := by
-    rw [add_mul, hg, Nat.add_sub_cancel]; ring
-  omega
+  grind
 
 /-! ### The average over arrangements -/
 
@@ -630,28 +417,16 @@ theorem sum_hops_decreasing :
 -- `j` all have smaller identifiers.
 theorem lt_hops_iff {ι : Fin (n + 1) → ℕ} {j : Fin (n + 1)} {d : ℕ} (hd : d ≤ n) :
     d < hops ι j ↔ ∀ m, m ≠ j → gap j m ≤ d → ι m < ι j := by
-  constructor
-  · intro h m hm hg
-    exact lt_of_gap_lt_hops hm (by omega)
-  · intro h
-    obtain ⟨k, hk, heq⟩ := exists_hops_eq ι j
-    by_contra hle
-    replace hle := Nat.le_of_not_lt hle
-    by_cases hkj : k = j
-    · rw [hkj, travelled_self] at heq; omega
-    · rw [travelled_of_ne hkj] at heq
-      exact hk (h k hkj (by omega))
+  refine ⟨fun h m hm hg => lt_of_gap_lt_hops hm (by omega), fun h => ?_⟩
+  obtain ⟨k, hk, heq⟩ := exists_hops_eq ι j
+  grind [travelled_self, travelled_of_ne]
 
 -- The hops, as a count of the distances `d < n + 1` below them.
 private theorem hops_eq_card (ι : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     hops ι j = ∑ d ∈ range (n + 1), if d < hops ι j then 1 else 0 := by
   rw [← card_filter]
   have : (range (n + 1)).filter (· < hops ι j) = range (hops ι j) := by
-    ext d; simp only [mem_filter, mem_range]
-    have := hops_le ι j
-    constructor
-    · exact fun h => h.2
-    · exact fun h => ⟨by omega, h⟩
+    grind [hops_le]
   rw [this, card_range]
 
 -- One arrangement in `d + 1` gives `j` the largest identifier within `d` links after `j`.
@@ -667,52 +442,33 @@ private theorem card_perm_max_window {id : Fin (n + 1) → ℕ} (hid : Function.
   have hjW : j ∈ W := by simp [W, gap_self]
   let A : Fin (n + 1) → Finset (Equiv.Perm (Fin (n + 1))) := fun c =>
     univ.filter fun σ => ∀ m ∈ W, m ≠ c → id (σ m) < id (σ c)
-  have hswapW : ∀ c ∈ W, ∀ m ∈ W, Equiv.swap j c m ∈ W := by
-    intro c hc m hm
-    rw [Equiv.swap_apply_def]
-    split_ifs <;> assumption
-  have hA : ∀ c ∈ W, #(A c) = #(A j) := by
-    intro c hc
-    refine Finset.card_nbij' (fun σ => σ * Equiv.swap j c) (fun σ => σ * Equiv.swap j c)
-      ?_ ?_ ?_ ?_
-    · intro σ hσ
-      simp only [A, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hσ ⊢
-      intro m hm hmj
-      simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_left]
-      refine hσ _ (hswapW c hc m hm) ?_
-      intro he
-      exact hmj ((Equiv.swap j c).injective (he.trans (Equiv.swap_apply_left j c).symm))
-    · intro σ hσ
-      simp only [A, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hσ ⊢
-      intro m hm hmc
-      simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_right]
-      refine hσ _ (hswapW c hc m hm) ?_
-      intro he
-      exact hmc ((Equiv.swap j c).injective (he.trans (Equiv.swap_apply_right j c).symm))
-    · intro σ _; simp [mul_assoc]
-    · intro σ _; simp [mul_assoc]
+  have hle : ∀ a ∈ W, ∀ b ∈ W, #(A a) ≤ #(A b) := by
+    intro a ha b hb
+    refine card_le_card_of_injOn (· * Equiv.swap a b) (fun σ hσ => ?_) (mul_left_injective _).injOn
+    simp only [A, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hσ ⊢
+    intro m hm hmb
+    simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_right]
+    exact hσ _ (by rw [Equiv.swap_apply_def]; split_ifs <;> assumption) fun he =>
+      hmb ((Equiv.swap a b).injective (he.trans (Equiv.swap_apply_right a b).symm))
+  have hA : ∀ c ∈ W, #(A c) = #(A j) := fun c hc => (hle c hc j hjW).antisymm (hle j hjW c hc)
   have hcover : (univ : Finset (Equiv.Perm (Fin (n + 1)))) = W.biUnion A := by
     ext σ
     simp only [mem_univ, mem_biUnion, true_iff]
     obtain ⟨c, hc, hmax⟩ := Finset.exists_max_image W (fun m => id (σ m)) ⟨j, hjW⟩
     refine ⟨c, hc, ?_⟩
     simp only [A, mem_filter, mem_univ, true_and]
-    intro m hm hmc
-    exact lt_of_le_of_ne (hmax m hm) fun he => hmc (σ.injective (hid he))
+    grind [σ.injective, hid.eq_iff]
   have hdisj : ∀ c ∈ W, ∀ c' ∈ W, c ≠ c' → Disjoint (A c) (A c') := by
     intro c hc c' hc' hne
     rw [Finset.disjoint_left]
-    intro σ h1 h2
-    simp only [A, mem_filter, mem_univ, true_and] at h1 h2
-    exact lt_asymm (h1 c' hc' (Ne.symm hne)) (h2 c hc hne)
+    grind
   have htot : (n + 1).factorial = ∑ c ∈ W, #(A c) := by
     rw [← card_biUnion hdisj, ← hcover, card_univ, Fintype.card_perm, Fintype.card_fin]
   rw [sum_congr rfl hA, sum_const, hW, smul_eq_mul] at htot
   have hAj : A j = univ.filter fun σ : Equiv.Perm (Fin (n + 1)) =>
       ∀ m, m ≠ j → gap j m ≤ d → id (σ m) < id (σ j) := by
     ext σ
-    simp only [A, W, mem_filter, mem_univ, true_and]
-    exact ⟨fun h m hm hg => h m hg hm, fun h m hg hm => h m hm hg⟩
+    simp [A, W, imp.swap]
   rw [← hAj, htot, mul_comm]
 
 -- With distinct identifiers, over all arrangements the hops of `j` add up to `(n + 1)! H_{n + 1}`.
@@ -733,18 +489,13 @@ theorem sum_perm_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) (
   have hfilter : (univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => d < hops (id ∘ σ) j) =
       univ.filter fun σ : Equiv.Perm (Fin (n + 1)) =>
         ∀ m, m ≠ j → gap j m ≤ d → id (σ m) < id (σ j) := by
-    ext σ
-    simp only [mem_filter, mem_univ, true_and]
-    exact lt_hops_iff (ι := id ∘ σ) (by omega)
+    grind [lt_hops_iff]
   have hc := card_perm_max_window hid j (d := d) (by omega)
   rw [hfilter]
   have hc' : ((#(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) =>
       ∀ m, m ≠ j → gap j m ≤ d → id (σ m) < id (σ j)) : ℕ) : ℚ) * (d + 1) =
       (n + 1).factorial := by exact_mod_cast hc
-  have hd1 : ((d : ℚ) + 1) ≠ 0 := by positivity
-  push_cast
-  field_simp
-  linarith [hc']
+  grind
 
 -- With distinct identifiers, the average over all arrangements is `(n + 1) H_{n + 1}`.
 theorem average_sum_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
@@ -752,7 +503,6 @@ theorem average_sum_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id
       (n + 1) * harmonic (n + 1) := by
   rw [sum_comm]
   simp only [sum_perm_hops hid, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have : ((n + 1).factorial : ℚ) ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -794,29 +544,14 @@ theorem existsUnique_rotation (σ : Equiv.Perm (Fin (n + 1))) :
     ∃! r : Fin (n + 1), σ (succ^[r] 0) = 0 := by
   have key : ∀ r : Fin (n + 1), succ^[r] (0 : Fin (n + 1)) = r :=
     fun r => Fin.ext (succ_iterate_zero_val r.isLt)
-  refine ⟨σ.symm 0, ?_, fun r hr => ?_⟩
-  · change σ (succ^[(σ.symm 0 : ℕ)] 0) = 0
-    rw [key, Equiv.apply_symm_apply]
-  · have hr' : σ (succ^[(r : ℕ)] 0) = 0 := hr
-    rw [key] at hr'
-    exact σ.eq_symm_apply.mpr hr'
+  exact ⟨σ.symm 0, by grind, by grind⟩
 
 -- Rotating one place maps the arrangements with `σ (succ c) = 0` onto those with `σ c = 0`.
 private theorem sum_fiber_succ (f : Equiv.Perm (Fin (n + 1)) → ℚ)
     (hf : ∀ σ, f (σ * succEquiv) = f σ) (c : Fin (n + 1)) :
     ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ (succ c) = 0), f σ =
-      ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ c = 0), f σ := by
-  refine Finset.sum_nbij' (fun σ => σ * succEquiv) (fun σ => σ * succEquiv.symm) ?_ ?_ ?_ ?_ ?_
-  · intro σ hσ
-    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
-    exact hσ
-  · intro σ hσ
-    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
-    change σ (pred (succ c)) = 0
-    rw [pred_succ]; exact hσ
-  · intro σ _; ext x; simp
-  · intro σ _; ext x; simp
-  · intro σ _; exact (hf σ).symm
+      ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ c = 0), f σ :=
+  sum_equiv (Equiv.mulRight succEquiv) (by simp [succEquiv]) fun σ _ => (hf σ).symm
 
 -- So a rotation-invariant sum is the same over every such fiber.
 private theorem sum_fiber_eq_zero (f : Equiv.Perm (Fin (n + 1)) → ℚ)
@@ -827,8 +562,7 @@ private theorem sum_fiber_eq_zero (f : Equiv.Perm (Fin (n + 1)) → ℚ)
   induction k with
   | zero => rfl
   | succ k ih =>
-      have hs : (⟨k + 1, hk⟩ : Fin (n + 1)) = succ ⟨k, by omega⟩ := by
-        apply Fin.ext; rw [succ_val]; simp [hk]
+      have hs : (⟨k + 1, hk⟩ : Fin (n + 1)) = succ ⟨k, by omega⟩ := by simp [succ, hk]
       rw [hs, sum_fiber_succ f hf, ih]
 
 -- And the sum over all arrangements is `n + 1` times the sum over those with `σ 0 = 0`.
@@ -843,11 +577,7 @@ private theorem sum_eq_card_mul_sum_fiber (f : Equiv.Perm (Fin (n + 1)) → ℚ)
     intro c
     rw [← sum_fiber_eq_zero f hf c]
     congr 1
-    ext σ
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · intro h; rw [← h, Equiv.apply_symm_apply]
-    · intro h; rw [← h, Equiv.symm_apply_apply]
+    grind
   rw [sum_congr rfl fun c _ => this c, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast; ring
 
@@ -861,8 +591,6 @@ theorem average_sum_hops_cyclic {id : Fin (n + 1) → ℕ} (hid : Function.Injec
         ∑ j, (hops (id ∘ σ) j : ℚ) := by
     intro σ
     have h := sum_hops_comp_succ (id ∘ σ)
-    have he : id ∘ ⇑(σ * (succEquiv : Equiv.Perm (Fin (n + 1)))) = (id ∘ σ) ∘ succ := rfl
-    rw [he]
     exact_mod_cast h
   have htot := sum_eq_card_mul_sum_fiber (fun σ => ∑ j, (hops (id ∘ σ) j : ℚ)) hf
   have havg := average_sum_hops hid
@@ -871,9 +599,7 @@ theorem average_sum_hops_cyclic {id : Fin (n + 1) → ℕ} (hid : Function.Injec
     rw [Nat.factorial_succ]; push_cast; ring
   rw [h1] at havg
   have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
-  have hfac : (n.factorial : ℚ) ≠ 0 := by positivity
-  field_simp at havg ⊢
-  linarith [havg]
+  grind
 
 /-! ### Main result -/
 
@@ -941,37 +667,18 @@ theorem changRoberts_message_complexity (id : Fin (n + 1) → ℕ) :
   have hcount : #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) = n.factorial := by
     have hs : (univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) =
         permsOfFinset (univ.erase 0) := by
-      ext σ
-      simp only [mem_filter, mem_univ, true_and, mem_perms_of_finset_iff, mem_erase, ne_eq,
-        and_true]
-      constructor
-      · intro h x hx hx0
-        subst hx0
-        exact hx h
-      · intro h
-        by_contra h0
-        exact h h0 rfl
+      grind [mem_perms_of_finset_iff]
     rw [hs, card_perms_of_finset, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin,
       Nat.add_sub_cancel]
-  refine ⟨fun s => ⟨fun h k => deliver_eq_none_iff.mp (h k),
-      fun h k => deliver_eq_none_iff.mpr (h k)⟩,
+  refine ⟨fun s => forall_congr' fun k => deliver_eq_none_iff,
     fun ks t hm => ?_, fun s hs => exists_mtr_empty (inv_reachable hs),
     fun ks t hm => ?_, fun hid ks t hm he => ?_, sum_hops_le id, sum_hops_decreasing,
     fun hid => average_sum_hops hid, sum_hops_comp_succ id, existsUnique_rotation,
     hcount, fun hid => average_sum_hops_cyclic hid⟩
-  · have := (counts_mtr hm (inv_initial id)).1
-    rw [potential_initial] at this
-    omega
-  · obtain ⟨h1, h2⟩ := counts_mtr hm (inv_initial id)
-    rw [potential_initial] at h1
-    rw [inFlight_initial] at h2
-    have hinv : Inv id t := inv_mtr hm (inv_initial id)
-    refine ⟨⟨fun he => ?_, fun hl => (potential_eq_zero_iff hinv).mp (by omega)⟩, fun he => ?_⟩
-    · rw [(potential_eq_zero_iff hinv).mpr he] at h1
-      omega
-    · rw [inFlight_eq_zero he] at h2
-      have := (potential_eq_zero_iff hinv).mpr he
-      omega
+  · grind [counts_mtr hm (inv_initial id), potential_initial]
+  · have hinv : Inv id t := inv_mtr hm (inv_initial id)
+    grind [counts_mtr hm (inv_initial id), potential_initial, inFlight_initial,
+      potential_eq_zero_iff, inFlight_eq_zero]
   · obtain ⟨i, -, hmax⟩ := Finset.exists_max_image univ id ⟨0, mem_univ _⟩
     have hi : ∀ m, m ≠ i → id m < id i := fun m hm =>
       lt_of_le_of_ne (hmax m (mem_univ _)) fun h => hm (hid h)
@@ -980,7 +687,6 @@ theorem changRoberts_message_complexity (id : Fin (n + 1) → ℕ) :
     · refine ⟨i, hi, hl, fun i' hi' => ?_⟩
       by_contra hne
       exact lt_asymm (hi i' hne) (leader_max hr hi' (Ne.symm hne))
-    · rw [he k] at hk
-      simp at hk
+    · simp [he k] at hk
 
 end Cslib.Distributed.ChangRoberts

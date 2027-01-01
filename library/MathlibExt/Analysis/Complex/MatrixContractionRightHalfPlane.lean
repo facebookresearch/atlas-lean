@@ -10,19 +10,22 @@ module
 
 public import Mathlib.Analysis.Complex.PhragmenLindelof
 public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
-# Bounded holomorphic matrix functions with unitary boundary values
+# Bounded holomorphic matrix functions with contractive boundary values
 
-Let `T` be a bounded matrix-valued function, holomorphic on the open right half-plane and
-continuous up to the imaginary axis. If `T (y * I)` is unitary for every real `y`, then `T z` is a
-contraction on the closed right half-plane: `T z * (T z)ᴴ ≤ 1`.
+Let `T` be a matrix-valued function, bounded and holomorphic on the open right half-plane and
+continuous up to the imaginary axis. If `T (y * I)` is a contraction for every real `y`
+(`T (y * I) * (T (y * I))ᴴ ≤ 1`), then `T z` is a contraction on the closed right half-plane:
+`T z * (T z)ᴴ ≤ 1`. Unitary boundary values `T (y * I) * (T (y * I))ᴴ = 1` are a special case.
 
-The `L²` operator norm of `T` is at most `1` on the imaginary axis and bounded on the closed right
-half-plane, hence on the nonnegative real ray, so the Phragmén–Lindelöf principle for the right
-half-plane gives `‖T z‖ ≤ 1` for `z` in the closed right half-plane, which is equivalent to
-`T z * (T z)ᴴ ≤ 1` in the Loewner order. The growth estimate is the boundedness on the closed
-right half-plane used in the proof.
+By continuity, `T` is also bounded on the closed right half-plane. The `L²` operator norm of `T`
+is at most `1` on the imaginary axis and bounded on the closed right half-plane, hence on the
+nonnegative real ray, so the Phragmén–Lindelöf principle for the right half-plane gives
+`‖T z‖ ≤ 1` for `z` in the closed right half-plane, which is equivalent to `T z * (T z)ᴴ ≤ 1` in
+the Loewner order. The growth estimate is the boundedness on the closed right half-plane used in
+the proof. For an empty index type the statement is trivial, since all such matrices are equal.
 
 ## Main results
 
@@ -36,17 +39,24 @@ open scoped ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace Matrix
 
-/-- A matrix function for a nonempty finite square matrix, bounded on the closed right
-half-plane, holomorphic on `{0 < re z}` and continuous on its closure, with unitary values
-`T (y * I) * (T (y * I))ᴴ = 1` on the imaginary axis, satisfies `T z * (T z)ᴴ ≤ 1` for every
-`z` with `0 ≤ re z`. -/
+/-- A finite square matrix function, bounded on the open right half-plane, holomorphic on
+`{0 < re z}` and continuous on its closure, with contractive values
+`T (y * I) * (T (y * I))ᴴ ≤ 1` on the imaginary axis, satisfies `T z * (T z)ᴴ ≤ 1` for every
+`z` with `0 ≤ re z`. Unitary boundary values `T (y * I) * (T (y * I))ᴴ = 1` and boundedness on
+the closed right half-plane are a special case. -/
 theorem mul_conjTranspose_le_one_of_unitary_imaginary_axis {n : Type} [Fintype n]
-    [DecidableEq n] [Nonempty n] (T : ℂ → Matrix n n ℂ)
+    [DecidableEq n] (T : ℂ → Matrix n n ℂ)
     (hT : DiffContOnCl ℂ T {z : ℂ | 0 < z.re})
-    (hbounded : Bornology.IsBounded (T '' {z : ℂ | 0 ≤ z.re}))
-    (hunitary : ∀ y : ℝ, T (y * I) * (T (y * I)).conjTranspose = 1) :
+    (hbounded : Bornology.IsBounded (T '' {z : ℂ | 0 < z.re}))
+    (hunitary : ∀ y : ℝ, T (y * I) * (T (y * I)).conjTranspose ≤ 1) :
     ∀ z : ℂ, 0 ≤ z.re → T z * (T z).conjTranspose ≤ 1 := by
   intro z hz
+  rcases isEmpty_or_nonempty n with hn | hn
+  · exact le_of_eq (Subsingleton.elim _ _)
+  replace hbounded : Bornology.IsBounded (T '' {z : ℂ | 0 ≤ z.re}) := by
+    have hcl : closure {z : ℂ | 0 < z.re} = {z : ℂ | 0 ≤ z.re} := by simp
+    rw [← hcl]
+    exact hbounded.closure.subset (hT.continuousOn.image_closure)
   have hnorm_bounded : ∃ C : ℝ, ∀ w : ℂ, 0 ≤ w.re → ‖T w‖ ≤ C := by
     rcases (isBounded_iff_forall_norm_le.mp hbounded) with ⟨C, hC⟩
     exact ⟨C, fun w hw => hC (T w) ⟨w, hw, rfl⟩⟩
@@ -62,13 +72,13 @@ theorem mul_conjTranspose_le_one_of_unitary_imaginary_axis {n : Type} [Fintype n
     simpa using (hC w hw.le).trans (le_max_left C 0)
   have him : ∀ y : ℝ, ‖T (y * I)‖ ≤ (1 : ℝ) := by
     intro y
-    have hsquare : ‖T (y * I)‖ * ‖T (y * I)‖ = 1 := by
-      rw [← CStarRing.norm_self_mul_star, Matrix.star_eq_conjTranspose, hunitary, norm_one]
-    rcases (mul_self_eq_one_iff.mp hsquare) with h | h
-    · exact h.le
-    · have hnonneg : 0 ≤ ‖T (y * I)‖ := norm_nonneg _
-      rw [h] at hnonneg
-      norm_num at hnonneg
+    have hnn : 0 ≤ T (y * I) * star (T (y * I)) := mul_star_self_nonneg _
+    have hle : T (y * I) * star (T (y * I)) ≤ 1 := by
+      simpa [Matrix.star_eq_conjTranspose] using hunitary y
+    have h1 : ‖T (y * I) * star (T (y * I))‖ ≤ 1 :=
+      (CStarAlgebra.norm_le_one_iff_of_nonneg _ hnn).2 hle
+    rw [CStarRing.norm_self_mul_star] at h1
+    nlinarith [norm_nonneg (T (y * I))]
   have hreal : Filter.IsBoundedUnder (fun a b : ℝ => a ≤ b) Filter.atTop
       (fun x : ℝ => ‖T (x : ℂ)‖) := by
     rcases hnorm_bounded with ⟨C, hC⟩

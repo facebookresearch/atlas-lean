@@ -1,42 +1,35 @@
 # Single-policy concentrability coefficient
 
-The single-policy concentrability coefficient $C^\pi$ of a batch data distribution $\mu$ is the largest ratio $d^\pi(s,a)/\mu(s,a)$ between one policy's normalized discounted occupancy and the data distribution; for an optimal policy it measures how well the data cover the optimal policy's state-action pairs only.
+The single-policy concentrability coefficient $C^\pi$ of a batch data distribution $\mu$ is the largest ratio $d^\pi(s,a)/\mu(s,a)$ between one policy's normalized discounted occupancy and the data distribution.
 
-**Setting.** An infinite-horizon discounted MDP $M=(S,A,P,R,\rho,\gamma)$ has a finite state set $S$, a finite action set $A$, transitions $P:S\times A\to\Delta(S)$, reward distributions $R(\cdot\mid s,a)$ on $[0,1]$ with mean $r(s,a)$, initial distribution $\rho\in\Delta(S)$ and discount $\gamma\in[0,1)$. For a stationary deterministic policy $\pi:S\to A$, the normalized discounted occupancy is
-
-$$
-d^\pi(s,a)=(1-\gamma)\sum_{t=0}^{\infty}\gamma^{t}\,\Pr_t\big(s_t=s,\ a_t=a;\pi\big),
-$$
-
-the probability being over trajectories that start at $s_0\sim\rho$ and follow $\pi$. The batch data are tuples $(s,a,r,s')$ with $(s,a)$ drawn independently from a data distribution $\mu$ on $S\times A$, $r\sim R(\cdot\mid s,a)$ and $s'\sim P(\cdot\mid s,a)$.
-
-**Definition (Rashidinejad, Zhu, Ma, Jiao and Russell, Definition 1).** For a policy $\pi$, $C^\pi$ is the smallest constant such that
+**Setting.** A [stochastic](../../../heuristic-search-and-planning/value-iteration/stochastic.md) Markov decision process has a finite state set $S$, a finite action set $A$, real rewards and transition probabilities $P(s,a,s')$; the discount is $\gamma \in [0, 1)$. Fix an initial distribution $\rho$ on $S$, a data distribution $\mu$ on $S \times A$ and a stationary deterministic policy $\pi : S \to A$. Let $d^\pi(s,a)$ be the [normalized discounted state-action occupancy](../stochastic-policies-and-discounted-occupancy/occupancy.md) of $\pi$, viewed as a row-stochastic policy, from $\rho$:
 
 $$
-\frac{d^\pi(s,a)}{\mu(s,a)}\le C^\pi\quad\text{for all }s\in S,\ a\in A .
+d^\pi(s,a)=(1-\gamma)\sum_{t=0}^{\infty}\gamma^{t}\,\Pr\big(s_t=s,\ a_t=a\big)
 $$
 
-The source does not discuss pairs with $\mu(s,a)=0$; read the ratio there as $0$ when $d^\pi(s,a)=0$ and as $+\infty$ otherwise, so that no finite constant exists when $\mu$ misses a pair that $\pi$ visits. For a stationary deterministic optimal policy $\pi^\star$ write $C^\star=C^{\pi^\star}$.
+for the chain started from $s_0 \sim \rho$ and following $\pi$.
 
-When $C^\star=1$ the data distribution equals $d^{\pi^\star}$, the imitation-learning case of expert data. The uniform coefficient $C=\max_\pi C^\pi$, maximized over all policies, requires the data to cover the pairs visited by every policy; $C^\star$ requires coverage only of the pairs the optimal policy visits and is often much smaller. Compare the [concentrability coefficient over admissible distributions](concentrability-over-admissible-distributions.md), which also takes the worst case over time steps, and the [Bellman-consistent distribution-shift coefficient](bellman-consistent-distribution-shift.md), which replaces the density ratio by a ratio of Bellman errors over a function class and is at most $\|\nu/\mu\|_\infty$.
+**Definition.** The single-policy concentrability coefficient is
+
+$$
+C^\pi=\max_{(s,a)\in S\times A}\frac{d^\pi(s,a)}{\mu(s,a)}\in[0,+\infty],
+$$
+
+where a ratio with $\mu(s,a)=0$ is $0$ when $d^\pi(s,a)=0$ and $+\infty$ otherwise; the source leaves pairs with $\mu(s,a)=0$ open, so these conventions are this definition's. Equivalently, $C^\pi$ is the smallest $C \in [0, +\infty]$ with $d^\pi(s,a)/\mu(s,a)\le C$ for all $s \in S$ and $a \in A$.
 
 ## Remarks
 
-At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
+The source's claims beyond the statement above.
 
-## Depends on
+- A finite $C$ bounds the coefficient exactly when $C$ times the data law dominates the specified policy’s occupancy pointwise. Covering an optimal policy need not cover every policy (Definition 1 and §2.3) (not read; unverified).
+- Coefficient one means that the two laws coincide (§1) (not read; unverified). For every stationary deterministic $\pi$, [$C^\pi = 1$ exactly when $\mu = d^\pi$](single-policy-concentrability-eq-one-iff.md); [a finite $C$ bounds $C^\pi$ exactly when $d^\pi \le C\mu$ pointwise](single-policy-concentrability-le-iff.md); and [$C^\pi$ is finite exactly when every pair with $\mu(s,a)=0$ has $d^\pi(s,a)=0$](single-policy-concentrability-lt-top-iff.md).
+- At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
 
-- [Discounted state-action occupancy of a row-stochastic policy](../stochastic-policies-and-discounted-occupancy/occupancy.md)
-- [Stochastic Markov decision process](../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Optimal value of a discounted Markov decision process](../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+## Related topics
 
-## Proof depends on
-
-None. This page is a definition.
-
-## Expansion
-
-The occupancy here is the existing state-action occupancy with the deterministic policy viewed as a row-stochastic matrix and the initial weighting $\rho$. Rashidinejad et al. call $C^\star$ the "best" concentrability definition in the sense that it is the smallest of the usual coverage coefficients, and use it to interpolate between imitation learning ($C^\star=1$) and offline learning from broadly covering data (large $C^\star$).
+- [Concentrability coefficient over admissible distributions](concentrability-over-admissible-distributions.md)
+- [Bellman-consistent distribution-shift coefficient](bellman-consistent-distribution-shift.md)
 
 ## Sources
 

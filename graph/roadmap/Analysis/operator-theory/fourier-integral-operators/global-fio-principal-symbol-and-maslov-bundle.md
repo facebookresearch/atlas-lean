@@ -19,19 +19,21 @@ $$
 A good expansion contains:
 
 1. **Half-density bundles and functoriality:** intrinsic definition of $\Omega^{1/2}_M$, canonical pairing on compactly supported half-densities, and pullbacks along immersions.
-2. **Keller–Maslov index and line bundle $L_\Lambda$:** Hörmander's equivalence theorem for nondegenerate phase functions, the Čech 1-cocycle of Hessian signature differences, and invariance of the Maslov transition factors.
+2. **Principal symbol:** the density on the critical set of a nondegenerate phase function, Hörmander's equivalence theorem for nondegenerate phase functions, and the invariance of the leading part of the amplitude, as a half-density on $\Lambda$ with values in $L_\Lambda$. The line bundle $L_\Lambda$ is defined on a page of its own.
 3. **Clean-intersection composition with excess $e$:** Bott's clean intersection hypothesis, fiber-excess stationary phase asymptotics, and the symbol product formula under clean composition.
 
 ## Depends on
 
 - [Lagrangian distributions $I^m(X, \Lambda)$](lagrangian-distributions.md)
 - [Transverse composition calculus for Fourier integral operators](transverse-composition-of-fourier-integral-operators.md)
+- [The Keller–Maslov line bundle of a conic Lagrangian submanifold](keller-maslov-line-bundle.md)
 
 ## Proof depends on
 
 - [Lagrangian distributions $I^m(X, \Lambda)$](lagrangian-distributions.md)
 - [Transverse composition calculus for Fourier integral operators](transverse-composition-of-fourier-integral-operators.md)
 - [Nondegenerate phase functions and local parametrization of conic Lagrangians](nondegenerate-phase-functions-and-parametrization.md)
+- [The Keller–Maslov line bundle of a conic Lagrangian submanifold](keller-maslov-line-bundle.md)
 
 ## Sources
 

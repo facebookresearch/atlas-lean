@@ -21,7 +21,7 @@ See also: [The largest upper break of a finite abelian `p`-extension](../../../u
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md), for (1.63), which allows replacing $\Gamma$ by $\Gamma_{n_0}$, and for (1.64)
 - [Lower bound for the lower ramification break of a small abelian p-extension](lower-bound-for-small-abelian-p-extensions.md), applied to $A = \Gamma_{n-1}/\Gamma_{n+r-1}$ with $m = r - 1$, which shows that these quotients are not all small for $r = d + 3 = 4$
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for clause 2 (a quotient that is not small has $v_A = v_{A/A[p]} + e_A$), which starts the induction $w_{n+1} = w_n + e$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for the bound $u_n/e_n \le 1/(p-1)$ on the largest lower break that the proof uses without proof; it follows from the injections $\theta_i \colon G_i/G_{i+1} \hookrightarrow U_L^i/U_L^{i+1}$ and the $p$-th power map on principal units
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../../../../../../../../RingTheory/ramification/galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md), for the bound $u_n/e_n \le 1/(p-1)$ on the largest lower break that the proof uses without proof; it follows from the injections $\theta_i \colon G_i/G_{i+1} \hookrightarrow U_L^i/U_L^{i+1}$ and the $p$-th power map on principal units
 
 ## Sources
 

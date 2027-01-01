@@ -1,3 +1,17 @@
 # Steady states of chemotaxis–consumption systems
 
+- [Divergence](divergence.md)
+- [Normal Deriv Within](normal-deriv-within.md)
+- [Second FDeriv Within](second-fderiv-within.md)
+- [Outward Unit Normal](outward-unit-normal.md)
+- [Is C2 Holder On](is-c2-holder-on.md)
+- [Has C2 Holder Boundary](has-c2-holder-boundary.md)
+- [Solves Stationary System](solves-stationary-system.md)
+- [Has Mass Constraint](has-mass-constraint.md)
+- [Is Positive On](is-positive-on.md)
+- [Is Positive Classical Solution](is-positive-classical-solution.md)
+- [Is Nonconstant On](is-nonconstant-on.md)
+- [Has Boltzmann Form](has-boltzmann-form.md)
+- [Solves Nonlocal Problem](solves-nonlocal-problem.md)
+- [Is Radial Increasing Convex](is-radial-increasing-convex.md)
 - [Nonconstant steady states of chemotaxis–consumption with nutrient boundary inflow](nonconstant-steady-states-of-chemotaxis-consumption-with-nutrient-boundary-inflow.md)

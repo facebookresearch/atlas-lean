@@ -22,16 +22,16 @@ cyclotomic factor at the same index.
 
 namespace MetaMathlibExt
 
--- Retain the source hypotheses on `a` and `b`; the product argument does not need them.
-set_option linter.unusedVariables false in
-/-- **Zsigmondy primes divide the homogenized cyclotomic value.** Let $a$ and $b$ be distinct
-coprime positive integers and let $n \ge 2$. If $p$ is a primitive prime divisor of the term
-$a^n - b^n$ of the integer sequence $(a^m - b^m)_{m \ge 0}$ (a Zsigmondy prime for $(a, b, n)$),
-then $p$ divides the homogenized cyclotomic value $\Phi_n(a, b)$.
+/-- **Zsigmondy primes divide the homogenized cyclotomic value.** Let $a, b \in \mathbb{N}$ and
+let $n \ge 2$. If $p$ is a primitive prime divisor of the term $a^n - b^n$ of the integer
+sequence $(a^m - b^m)_{m \ge 0}$ (a Zsigmondy prime for $(a, b, n)$), then $p$ divides the
+homogenized cyclotomic value $\Phi_n(a, b)$.
 
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 5. -/
+Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 5.
+The source assumes $a$ and $b$ are distinct coprime positive integers; the general natural-number
+case is derived here. -/
 public theorem dvd_homogenizedCyclotomic_of_isPrimitivePrimeDivisor {a b n p : ℕ}
-    (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (hcop : a.Coprime b) (hn : 2 ≤ n)
+    (hn : 2 ≤ n)
     (hp : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n p) :
     (p : ℤ) ∣ homogenizedCyclotomic n a b := by
   have hn' : 0 < n := Nat.zero_lt_two.trans_le hn

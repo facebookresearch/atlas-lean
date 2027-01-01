@@ -60,4 +60,12 @@ example {X : Type*} [TopologicalSpace X] {x y : X} (p : Path x y) (n : ℕ) (a :
     changeBasepoint (n + 1) p.symm (changeBasepoint (n + 1) p a) = a :=
   (changeBasepointMulEquiv n p).left_inv a
 
+-- Along a constant path the boundary stays at the basepoint throughout the homotopy, and that
+-- homotopy alone gives back the changed class by tracking the boundary.
+example {X : Type*} [TopologicalSpace X] {x : X} (q : GenLoop (Fin 2) X x) :
+    ∃ p : GenLoop (Fin 2) X x, changeBasepoint 2 (Path.refl x) ⟦q⟧ = ⟦p⟧ ∧
+      ∃ H : p.val.Homotopy q.val, ∀ t u, u ∈ Cube.boundary _ → H (t, u) = x := by
+  obtain ⟨p, -, H, hH⟩ := exists_trace_changeBasepoint (Path.refl x) q
+  exact ⟨p, changeBasepoint_eq_of_trace _ p q H hH, H, fun t u hu ↦ by simpa using hH t u hu⟩
+
 end MathlibExtTest.BasepointChange

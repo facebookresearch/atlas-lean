@@ -19,7 +19,6 @@
 - [Almost all max-min polynomials are indecomposable](max-min-indecomposable-density.md)
 - [Asymptotic count of lunar primes](lunar-prime-count-is-equivalent.md)
 - [Monotone digit maps are lunar homomorphisms](digit-map-lunar-hom.md)
-- [Counting Boolean factor pairs with a small sumset](boolean-close-factor-pairs-card-le.md)
 - [Indecomposable prime candidates are lunar primes](is-lunar-prime-of-indecomposable-candida.md)
 - [Level counts of a lunar number](lunar-level-count.md)
 - [Level counts of $1 \oplus 2x^2$ in base $3$](lunar-level-count-example.md)

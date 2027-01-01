@@ -8,18 +8,15 @@ Since $B$ is bounded, no restriction of $f$ to a core of $B$ is needed. For a fi
 
 ## Depends on
 
+- [Bounded-rate jump Markov process on a compact space by uniformization](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/bounded-rate-jump-markov-process-on-a-compact-sp.md)
 - [Moran particle system with Feller mutation on a compact type space](moran-particle-system-with-feller-mutation-on-a.md)
+- [Fleming–Viot martingale-problem solutions satisfy the moment hierarchy](fleming-viot-martingale-problem-solutions-satisf.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 
 ## Proof depends on
 
+- [Falling factorial count for embeddings](../../../../Combinatorics/elementary-enumeration/counting-injections-between-finite-types/falling-factorial-count-for-embeddings.md)
 - [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
-
-## Expansion
-
-A full proof page must still establish:
-
-- the computation of $A_N \Phi_f$ for the Moran system, with its sampling-without-replacement corrections of order $1/N$, uniformly in $\mu$;
-- the finite-type case.
 
 ## Sources
 

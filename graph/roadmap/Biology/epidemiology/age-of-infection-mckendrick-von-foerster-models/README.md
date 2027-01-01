@@ -59,7 +59,6 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Threshold-delay COVID-19 model: control reproduction number](control-reproduction-number.md)
 - [Threshold-delay COVID-19 model: Lyapunov stability](is-stable.md)
 - [Threshold-delay COVID-19 model: local asymptotic stability](is-locally-asymptotically-stable.md)
-- [Well-posedness of the nonlocal age-structured SIR model with age- or time-targeted vaccination](well-posed.md)
 - [Positivity, boundedness and characteristic roots of the logistic delay epidemic equation](positivity-boundedness-and-characteristi.md)
 - [Stability of the equilibria of the threshold-delay COVID-19 model](equilibrium-stability.md)
 - [Rates of the age-structured SEQIR model](rates-2.md)

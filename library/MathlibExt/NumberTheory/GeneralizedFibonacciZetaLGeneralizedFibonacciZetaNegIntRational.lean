@@ -12,11 +12,11 @@ public import MathlibExt.NumberTheory.GeneralizedFibonacciZeta
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.FieldTheory.Galois.Basic
@@ -94,6 +94,13 @@ private theorem characteristic_mul_two_sub {ℓ : ℕ} {z : ℂ}
   rw [← characteristic_eqn hz] at h
   linear_combination -h
 
+private theorem ofReal_isRoot {ℓ : ℕ} {α : ℝ}
+    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
+    (lGeneralizedFibonacciCharacteristic ℓ).IsRoot (α : ℂ) := by
+  simp only [IsRoot.def, lGeneralizedFibonacciCharacteristic, eval_sub, eval_pow, eval_X,
+    eval_finsetSum, sub_eq_zero]
+  exact_mod_cast hαroot
+
 -- The recurrence and the identity `z ^ ℓ * (2 - z) = 1` bound the modulus from both sides.
 private theorem norm_root_lt_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
     (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) {z : ℂ}
@@ -138,9 +145,7 @@ private theorem norm_root_lt_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα 
     · exact Or.inl h.symm
     · exact Or.inr (hrα.eq_or_lt.resolve_right (hrstrict h))
   have hαeq : α ^ ℓ * (2 - α) = 1 := by
-    have h := geom_sum_mul α ℓ
-    rw [← hαroot] at h
-    linear_combination -h
+    exact_mod_cast characteristic_mul_two_sub (ofReal_isRoot hαroot)
   have hreq : r ^ ℓ * (2 - r) = 1 := by
     rcases hendpoint with h | h
     · norm_num [h]
@@ -187,13 +192,6 @@ private theorem characteristicInt_natDegree (ℓ : ℕ) : (characteristicInt ℓ
   have h : (∑ i ∈ Finset.range ℓ, (X : ℤ[X]) ^ i).degree < ((X : ℤ[X]) ^ ℓ).degree := by
     simpa only [degree_X_pow] using characteristicInt_degreeSum ℓ
   rw [characteristicInt, degree_sub_eq_left_of_degree_lt h, degree_X_pow]
-
-private theorem ofReal_isRoot {ℓ : ℕ} {α : ℝ}
-    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
-    (lGeneralizedFibonacciCharacteristic ℓ).IsRoot (α : ℂ) := by
-  simp only [IsRoot.def, lGeneralizedFibonacciCharacteristic, eval_sub, eval_pow, eval_X,
-    eval_finsetSum, sub_eq_zero]
-  exact_mod_cast hαroot
 
 private theorem norm_prod_lt_one {s : Multiset ℂ} (hs : s ≠ 0)
     (h : ∀ z ∈ s, ‖z‖ < 1) : ‖s.prod‖ < 1 := by
@@ -297,15 +295,6 @@ private theorem characteristicInt_irreducible {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α
       exact factor_natDegree_eq_zero hℓ hα hαroot hq (mul_comm q p ▸ hpq) hn
     · exact Or.inl (factor_natDegree_eq_zero hℓ hα hαroot hp hpq hαp)
 
-private theorem characteristic_separable {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
-    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
-    (lGeneralizedFibonacciCharacteristic ℓ).Separable := by
-  have hQ := (characteristicInt_monic ℓ).irreducible_iff_irreducible_map_fraction_map
-    (K := ℚ) |>.mp (characteristicInt_irreducible hℓ hα hαroot)
-  rw [← characteristicInt_map]
-  have h := hQ.separable.map (f := algebraMap ℚ ℂ)
-  simpa only [Polynomial.map_map, ← IsScalarTower.algebraMap_eq ℤ ℚ ℂ] using h
-
 private noncomputable def rootWeight (R : Finset ℂ) (z : ℂ) : ℂ :=
   z ^ (R.card - 1) / ∏ w ∈ R.erase z, (z - w)
 
@@ -385,38 +374,12 @@ private theorem choose_eq_eval (s : ℂ) (k : ℕ) :
   congr 1
   exact (Polynomial.eval₂_smulOneHom_eq_smeval ℤ (descPochhammer ℤ k) s).symm
 
-private theorem iteratedDeriv_one_add_cpow (s : ℂ) (k : ℕ) {u : ℂ} (hu : ‖u‖ < 1) :
-    iteratedDeriv k (fun x : ℂ => (1 + x) ^ s) u =
-      (descPochhammer ℂ k).eval s * (1 + u) ^ (s - k) := by
-  induction k generalizing u with
-  | zero => simp
-  | succ k ih =>
-    rw [iteratedDeriv_succ, descPochhammer_succ_eval]
-    have hu' : ∀ᶠ x : ℂ in 𝓝 u, ‖x‖ < 1 :=
-      (isOpen_lt continuous_norm continuous_const).mem_nhds hu
-    have heq : iteratedDeriv k (fun x : ℂ => (1 + x) ^ s) =ᶠ[𝓝 u]
-        fun x : ℂ => (descPochhammer ℂ k).eval s * (1 + x) ^ (s - k) :=
-      hu'.mono fun x hx => ih hx
-    rw [heq.deriv_eq]
-    have h := (((hasDerivAt_id u).const_add 1).cpow_const
-      (c := s - k) (one_add_mem_slitPlane hu)).const_mul ((descPochhammer ℂ k).eval s)
-    have he := h.deriv
-    simp only [id_eq, mul_one] at he
-    rw [he, Nat.cast_succ, ← sub_sub, mul_assoc]
-
 private theorem hasSum_one_add_cpow (s : ℂ) {u : ℂ} (hu : ‖u‖ < 1) :
     HasSum (fun j : ℕ => Ring.choose s j * u ^ j) ((1 + u) ^ s) := by
-  have hd : DifferentiableOn ℂ (fun x : ℂ => (1 + x) ^ s) (Metric.ball 0 1) := by
-    intro x hx
-    apply DifferentiableAt.differentiableWithinAt
-    exact ((differentiableAt_id (𝕜 := ℂ) (x := x)).const_add _).cpow_const
-      (one_add_mem_slitPlane (by simpa [Metric.mem_ball, dist_zero_right] using hx))
-  have h := Complex.hasSum_taylorSeries_on_ball hd
-    (z := u) (by simpa [Metric.mem_ball, dist_zero_right] using hu)
-  refine h.congr_fun fun j => ?_
-  simp only [iteratedDeriv_one_add_cpow s j (by simp : ‖(0 : ℂ)‖ < 1), choose_eq_eval,
-    smul_eq_mul, div_eq_inv_mul, sub_zero, add_zero, Complex.one_cpow, mul_one]
-  ring
+  have hu' : u ∈ Metric.eball (0 : ℂ) 1 := by
+    rwa [← ENNReal.ofReal_one, Metric.eball_ofReal, mem_ball_zero_iff]
+  simpa [binomialSeries, FormalMultilinearSeries.ofScalars_apply_eq, mul_comm] using
+    (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := s)).hasSum hu'
 
 private theorem norm_choose_le_pow {s : ℂ} {B : ℝ} (hB : 1 ≤ B) (hs : ‖s‖ ≤ B) (k : ℕ) :
     ‖Ring.choose s k‖ ≤ B ^ k := by
@@ -548,42 +511,15 @@ private theorem re_pole_le {ℓ : ℕ} {α : ℝ} (hα : 1 < α)
 
 private theorem isPathConnected_ball_sdiff_countable {S : Set ℂ} (hS : S.Countable)
     (c : ℂ) {r : ℝ} (hr : 0 < r) : IsPathConnected (Metric.ball c r \ S) := by
-  let e : ℂ ≃ₜ ↑(Metric.ball (0 : ℂ) 1) := Homeomorph.unitBall
-  let g : ℂ → ℂ := fun x => c + (r : ℂ) * (e x : ℂ)
-  have hg : Continuous g := continuous_const.add (continuous_const.mul
-    (continuous_subtype_val.comp e.continuous))
-  have hgi : Function.Injective g := by
-    intro x y hxy
-    have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
-    apply e.injective
-    exact Subtype.ext (mul_left_cancel₀ hr' (add_left_cancel hxy))
-  have hg_range : Set.range g = Metric.ball c r := by
-    ext z
-    constructor
-    · rintro ⟨x, rfl⟩
-      rw [Metric.mem_ball, dist_eq_norm]
-      have hx : ‖(e x : ℂ)‖ < 1 := by
-        simpa only [Metric.mem_ball, dist_zero_right] using (e x).property
-      simpa [g, add_comm c, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
-        using mul_lt_mul_of_pos_left hx hr
-    · intro hz
-      have hz' : (z - c) / (r : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
-        rw [Metric.mem_ball, dist_eq_norm] at hz ⊢
-        simpa [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr, div_lt_iff₀ hr]
-          using hz
-      obtain ⟨x, hx⟩ := e.surjective ⟨(z - c) / (r : ℂ), hz'⟩
-      refine ⟨x, ?_⟩
-      have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
-      simp [g, hx, mul_div_cancel₀ _ hr']
-  have hconn := (hS.preimage hgi).isPathConnected_compl_of_one_lt_rank
-    (by rw [Complex.rank_real_complex]; norm_num : 1 < Module.rank ℝ ℂ)
-  have heq : g '' (g ⁻¹' S)ᶜ = Metric.ball c r \ S := by
-    rw [← hg_range]
-    ext z
-    simp only [Set.mem_image, Set.mem_compl_iff, Set.mem_preimage, Set.mem_sdiff, Set.mem_range]
-    aesop
-  rw [← heq]
-  exact hconn.image hg
+  let e := OpenPartialHomeomorph.univBall c r
+  have hsource : e.source = Set.univ := OpenPartialHomeomorph.univBall_source c r
+  have hrange : Set.range e = Metric.ball c r := by
+    rw [← Set.image_univ, ← hsource, e.image_source_eq_target]
+    exact OpenPartialHomeomorph.univBall_target c hr
+  have hinj : Set.InjOn e (e ⁻¹' S) := e.injOn.mono (hsource ▸ Set.subset_univ _)
+  rw [← hrange, ← Set.image_compl_preimage]
+  exact ((hS.preimage_of_injOn hinj).isPathConnected_compl_of_one_lt_rank
+    (by simp)).image (OpenPartialHomeomorph.continuous_univBall c r)
 
 private theorem differentiableAt_neg_cpow {a : ℂ} (ha : a ≠ 0) (s : ℂ) :
     DifferentiableAt ℂ (fun z : ℂ => a ^ (-z)) s :=
@@ -641,6 +577,11 @@ private theorem mem_poleSet_iff_mem_truncatedPoles {ℓ M : ℕ} {α : ℝ} (hα
   · rintro ⟨_, _, κ, _, hκ⟩
     exact ⟨κ, (geometricBase_eq_one_iff hα hR₀ κ s).mp hκ⟩
 
+private theorem norm_div_ofReal_le_inv {α : ℝ} (hα : 0 < α) {β : ℂ} (hβ : ‖β‖ ≤ 1) :
+    ‖β / (α : ℂ)‖ ≤ α⁻¹ := by
+  rw [norm_div, Complex.norm_of_nonneg hα.le, div_eq_mul_inv]
+  exact mul_le_of_le_one_left (inv_nonneg.mpr hα.le) hβ
+
 private theorem norm_geometricBase_le {α : ℝ} (hα : 1 < α) {R : Finset ℂ}
     (hR : ∀ β ∈ R, ‖β‖ ≤ 1) {κ : ℂ → ℕ} {k : ℕ} (hκ : ∑ β ∈ R, κ β = k) (s : ℂ) :
     ‖geometricBase α R κ s‖ ≤ α ^ (-s.re) * (α⁻¹) ^ k := by
@@ -651,10 +592,8 @@ private theorem norm_geometricBase_le {α : ℝ} (hα : 1 < α) {R : Finset ℂ}
   apply Finset.prod_le_prod₀
   · exact fun _ _ => norm_nonneg _
   · intro β hβ
-    rw [norm_pow, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hαpos]
-    apply pow_le_pow_left₀ (by positivity)
-    rw [div_eq_mul_inv]
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right (hR β hβ) (by positivity)
+    rw [norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) (norm_div_ofReal_le_inv hαpos (hR β hβ)) _
 
 private theorem recurrence_nonnegative_pos {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {F : ℤ → ℤ}
     (hF : IsLGeneralizedFibonacci ℓ F) (n : ℤ) (hn : 2 - (ℓ : ℤ) ≤ n) :
@@ -687,19 +626,10 @@ private theorem norm_relativeError_le {α : ℝ} (hα : 1 < α) (d : ℝ) {R : F
   intro β hβ
   simp only [norm_mul, norm_pow]
   gcongr
-  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hαpos]
-  rw [div_eq_mul_inv]
-  simpa only [one_mul] using mul_le_mul_of_nonneg_right (hR β hβ) (by positivity)
-
-private theorem cpow_scaled {a : ℝ} (ha : 0 < a) {u : ℂ} (hu : u ≠ 0) (s : ℂ) :
-    ((a : ℂ) * u) ^ s = (a : ℂ) ^ s * u ^ s := by
-  have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  rw [Complex.cpow_def_of_ne_zero (mul_ne_zero ha' hu), Complex.log_ofReal_mul ha hu,
-    add_mul, Complex.exp_add, Complex.cpow_def_of_ne_zero ha',
-    Complex.cpow_def_of_ne_zero hu, ← Complex.ofReal_log ha.le]
+  exact norm_div_ofReal_le_inv hαpos (hR β hβ)
 
 private theorem tail_cpow_eq {α d : ℝ} (hα : 1 < α) (hd : 0 < d) (R : Finset ℂ)
-    (w : ℂ → ℂ) {A : ℂ} (ha : A ≠ 0) {j : ℕ}
+    (w : ℂ → ℂ) {A : ℂ} {j : ℕ}
     (hA : A = (d : ℂ) * (α : ℂ) ^ j + ∑ β ∈ R, w β * β ^ j) (s : ℂ) :
     A ^ (-s) = (d : ℂ) ^ (-s) * ((α : ℂ) ^ (-s)) ^ j *
       (1 + relativeError α d R w j) ^ (-s) := by
@@ -715,16 +645,13 @@ private theorem tail_cpow_eq {α d : ℝ} (hα : 1 < α) (hd : 0 < d) (R : Finse
     have hd' : (d : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd.ne'
     rw [div_pow]
     field_simp
-  have hu : 1 + relativeError α d R w j ≠ 0 := by
-    intro h
-    exact ha (by rw [he, h, mul_zero])
-  rw [he, cpow_scaled (by positivity) hu, Complex.ofReal_mul,
+  have harg := Complex.arg_ofReal_of_nonneg hαpos.le
+  rw [he, Complex.mul_cpow (by
+      rw [Complex.arg_ofReal_of_nonneg (by positivity), zero_add]
+      exact Complex.arg_mem_Ioc _), Complex.ofReal_mul,
     Complex.mul_cpow_ofReal_nonneg hd.le (by positivity), Complex.ofReal_pow,
-    ← Complex.cpow_nat_mul' (by
-      rw [Complex.arg_ofReal_of_nonneg hαpos.le, mul_zero]
-      exact neg_lt_zero.mpr Real.pi_pos) (by
-      rw [Complex.arg_ofReal_of_nonneg hαpos.le, mul_zero]
-      exact Real.pi_pos.le), Complex.cpow_nat_mul]
+    ← Complex.cpow_nat_mul' (by simp [harg, Real.pi_pos]) (by simp [harg, Real.pi_pos.le]),
+    Complex.cpow_nat_mul]
 
 private theorem differentiableAt_choose_neg (k : ℕ) (s : ℂ) :
     DifferentiableAt ℂ (fun z : ℂ => Ring.choose (-z) k) s := by
@@ -788,12 +715,7 @@ private theorem exists_summableResidual {α : ℝ} (hα : 1 < α) {u : ℕ → �
         exact hu _
       _ = _ := by
         have heq : α ^ (m + 1) * (α⁻¹) ^ (m + 2) = α⁻¹ := by
-          calc
-            α ^ (m + 1) * (α⁻¹) ^ (m + 2) =
-                α ^ (m + 1) * ((α ^ (m + 1))⁻¹ * α⁻¹) := by
-              rw [show m + 2 = (m + 1) + 1 by omega, pow_succ (α⁻¹), inv_pow]
-            _ = _ := by
-              rw [← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hαpos.ne'), one_mul]
+          rw [inv_pow, pow_succ _ (m + 1), mul_inv, mul_inv_cancel_left₀ (by positivity)]
         rw [mul_pow, pow_right_comm (α⁻¹) (j + N)]
         rw [show ∀ a b c : ℝ, a * (2 * (b * c)) = 2 * b * (a * c) by intros; ring,
           ← mul_pow, heq]
@@ -955,7 +877,7 @@ private theorem exists_continuation_formula {ℓ : ℕ} {α d : ℝ} (hα : 1 < 
       w (m + 2) N s hsre
     have hsum := ((hNsum s hs).hasSum.add hsumGeom).mul_left ((d : ℂ) ^ (-s))
     have hsum' := hsum.congr_fun (g := fun j : ℕ => A (j + N) ^ (-s)) (fun j => by
-      rw [tail_cpow_eq hα hd R w (hA₀ (j + N)) (hA (j + N)), mul_assoc,
+      rw [tail_cpow_eq hα hd R w (hA (j + N)), mul_assoc,
         residual_add_finite_expansion α d R w (m + 2) (j + N) s])
     rw [← (hseries s hsre).tsum_eq, ← (hseries s hsre).summable.sum_add_tsum_nat_add N,
       hsum'.tsum_eq]
@@ -1002,6 +924,15 @@ private theorem characteristicRat_irreducible {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α
   ((characteristicInt_monic ℓ).irreducible_iff_irreducible_map_fraction_map (K := ℚ)).mp
     (characteristicInt_irreducible hℓ hα hαroot)
 
+private theorem characteristic_separable {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
+    (lGeneralizedFibonacciCharacteristic ℓ).Separable :=
+  characteristicRat_map ℓ ▸ (characteristicRat_irreducible hℓ hα hαroot).separable.map
+
+private theorem aeval_characteristicRat {ℓ : ℕ} {z : ℂ} :
+    aeval z (characteristicRat ℓ) = 0 ↔ (lGeneralizedFibonacciCharacteristic ℓ).IsRoot z := by
+  rw [← eval_map_algebraMap, characteristicRat_map, IsRoot.def]
+
 private noncomputable def rootField (ℓ : ℕ) : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ ((characteristicRat ℓ).rootSet ℂ)
 
@@ -1013,29 +944,46 @@ private theorem mem_rootField_of_root {ℓ : ℕ} {z : ℂ}
     (hz : (lGeneralizedFibonacciCharacteristic ℓ).IsRoot z) : z ∈ rootField ℓ := by
   apply IntermediateField.subset_adjoin
   refine mem_rootSet.mpr ⟨(characteristicRat_monic ℓ).ne_zero, ?_⟩
-  simpa only [IsRoot.def, ← eval_map_algebraMap, characteristicRat_map] using hz
+  exact aeval_characteristicRat.mpr hz
 
 private theorem characteristic_monic (ℓ : ℕ) :
     (lGeneralizedFibonacciCharacteristic ℓ).Monic :=
   characteristicInt_map ℓ ▸ (characteristicInt_monic ℓ).map (algebraMap ℤ ℂ)
 
+private theorem characteristic_natDegree (ℓ : ℕ) :
+    (lGeneralizedFibonacciCharacteristic ℓ).natDegree = ℓ := by
+  rw [← characteristicInt_map, (characteristicInt_monic ℓ).natDegree_map,
+    characteristicInt_natDegree]
+
+private theorem mem_characteristic_roots {ℓ : ℕ} {z : ℂ} :
+    z ∈ (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset ↔
+      (lGeneralizedFibonacciCharacteristic ℓ).IsRoot z :=
+  Multiset.mem_toFinset.trans (mem_roots (characteristic_monic ℓ).ne_zero)
+
+private theorem card_characteristic_roots {ℓ : ℕ}
+    (hsep : (lGeneralizedFibonacciCharacteristic ℓ).Separable) :
+    (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset.card = ℓ := by
+  rw [Multiset.toFinset_card_of_nodup (nodup_roots hsep),
+    splits_iff_card_roots.mp (IsAlgClosed.splits _), characteristic_natDegree]
+
+private theorem norm_otherRoot_lt_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) {β : ℂ}
+    (hβ : β ∈ lGeneralizedFibonacciOtherRoots ℓ α) : ‖β‖ < 1 :=
+  norm_root_lt_one hℓ hα hαroot (mem_characteristic_roots.mp (Finset.mem_of_mem_erase hβ))
+    (Finset.ne_of_mem_erase hβ)
+
 private theorem root_product {ℓ : ℕ} (hℓ : 0 < ℓ)
     (hsep : (lGeneralizedFibonacciCharacteristic ℓ).Separable) :
     (∏ z ∈ (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset, z) = (-1 : ℂ) ^ (ℓ + 1) := by
   let P := lGeneralizedFibonacciCharacteristic ℓ
-  have hdeg : P.natDegree = ℓ := by
-    rw [show P = _ from (characteristicInt_map ℓ).symm,
-      (characteristicInt_monic ℓ).natDegree_map, characteristicInt_natDegree]
   have hcoeff : P.coeff 0 = -1 := by
     simp [P, lGeneralizedFibonacciCharacteristic, coeff_X_pow, hℓ, Ne.symm hℓ.ne']
   have hp := (IsAlgClosed.splits P).coeff_zero_eq_prod_roots_of_monic (characteristic_monic ℓ)
-  rw [hcoeff, hdeg] at hp
+  rw [hcoeff, characteristic_natDegree] at hp
   have hprod :
       (∏ z ∈ P.roots.toFinset, z) = P.roots.prod := by
-    rw [Finset.prod_multiset_count]
-    refine Finset.prod_congr rfl fun z hz => ?_
-    have hz' := Multiset.mem_toFinset.mp hz
-    rw [Multiset.count_eq_one_of_mem (nodup_roots hsep) hz', pow_one]
+    rw [Finset.prod_eq_multiset_prod, Multiset.toFinset_val,
+      Multiset.dedup_eq_self.mpr (nodup_roots hsep), Multiset.map_id']
   rw [hprod]
   calc
     P.roots.prod = ((-1 : ℂ) ^ ℓ * (-1) ^ ℓ) * P.roots.prod := by
@@ -1052,9 +1000,8 @@ private theorem rootWeight_eq_derivative {ℓ : ℕ}
   let P := lGeneralizedFibonacciCharacteristic ℓ
   have hP : P = Lagrange.nodal P.roots.toFinset id := by
     calc
-      P = (P.roots.map (fun z => X - C z)).prod := by
-        conv_lhs => rw [(IsAlgClosed.splits P).eq_prod_roots,
-          (characteristic_monic ℓ).leadingCoeff, C_1, one_mul]
+      P = (P.roots.map (fun z => X - C z)).prod :=
+        (IsAlgClosed.splits P).eq_prod_roots_of_monic (characteristic_monic ℓ)
       _ = Lagrange.nodal P.roots.toFinset id := by
         rw [Lagrange.nodal_eq]
         change _ = (P.roots.toFinset.val.map fun z => X - C z).prod
@@ -1070,8 +1017,7 @@ private theorem rootWeight_mem_rootField {ℓ : ℕ} {z : ℂ}
     rootWeight (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset z ∈ rootField ℓ := by
   let T := (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset
   have hK (w : ℂ) (hw : w ∈ T) : w ∈ rootField ℓ :=
-    mem_rootField_of_root ((mem_roots (characteristic_monic ℓ).ne_zero).mp
-      (Multiset.mem_toFinset.mp hw))
+    mem_rootField_of_root (mem_characteristic_roots.mp hw)
   rw [rootWeight]
   apply (rootField ℓ).div_mem (pow_mem (hK z hz) _)
   exact (rootField ℓ).prod_mem fun w hw =>
@@ -1090,11 +1036,9 @@ private theorem exponents_constant_of_prod_eq_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ)
   let : IsSplittingField ℚ K Q := rootField_splitting ℓ
   have hQirr : Irreducible Q := characteristicRat_irreducible hℓ hα hαroot
   let : IsGalois ℚ K := IsGalois.of_separable_splitting_field hQirr.separable
-  have hmem (z : ℂ) : z ∈ R ↔ (lGeneralizedFibonacciCharacteristic ℓ).IsRoot z :=
-    Multiset.mem_toFinset.trans (mem_roots (characteristic_monic ℓ).ne_zero)
-  have ha : (α : ℂ) ∈ R := (hmem _).mpr (ofReal_isRoot hαroot)
+  have ha : (α : ℂ) ∈ R := mem_characteristic_roots.mpr (ofReal_isRoot hαroot)
   obtain ⟨b, hb, hmin⟩ := Finset.exists_min_image R e ⟨_, ha⟩
-  let v : R → K := fun z => ⟨z, mem_rootField_of_root ((hmem z).mp z.property)⟩
+  let v : R → K := fun z => ⟨z, mem_rootField_of_root (mem_characteristic_roots.mp z.property)⟩
   let a : K := v ⟨(α : ℂ), ha⟩
   let bK : K := v ⟨b, hb⟩
   have hv_inj : Function.Injective v := fun _ _ h => Subtype.ext (congrArg (fun x : K => (x : ℂ)) h)
@@ -1102,9 +1046,7 @@ private theorem exponents_constant_of_prod_eq_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ)
     apply K.val.injective
     change K.val (aeval (v z) Q) = K.val 0
     rw [map_zero, ← aeval_algHom_apply K.val]
-    change aeval (z : ℂ) (characteristicRat ℓ) = 0
-    rw [← eval_map_algebraMap, characteristicRat_map]
-    exact (hmem z).mp z.property
+    exact aeval_characteristicRat.mpr (mem_characteristic_roots.mp z.property)
   have hminpoly : minpoly ℚ a = Q := by
     have h := minpoly.eq_of_irreducible hQirr (hvroot ⟨_, ha⟩)
     have hlead : Q.leadingCoeff = 1 := (characteristicRat_monic ℓ).leadingCoeff
@@ -1117,8 +1059,7 @@ private theorem exponents_constant_of_prod_eq_one {ℓ : ℕ} (hℓ : 2 ≤ ℓ)
       rw [aeval_algHom_apply σ, hvroot, map_zero]
     have he' := congrArg K.val he
     rw [← aeval_algHom_apply, map_zero] at he'
-    change aeval (u z) (characteristicRat ℓ) = 0 at he'
-    simpa only [IsRoot.def, ← eval_map_algebraMap, characteristicRat_map] using he'
+    exact aeval_characteristicRat.mp he'
   have hu0 (z : R) : 0 < ‖u z‖ := norm_pos_iff.mpr (characteristic_ne_zero hℓ (hu_root z))
   have hu_lt (z : R) (hz : (z : ℂ) ≠ b) : ‖u z‖ < 1 := by
     apply norm_root_lt_one hℓ hα hαroot (hu_root z)
@@ -1187,29 +1128,19 @@ private theorem resonance_uniform {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα
     k ≤ m ∧ ∃ q : ℕ, ℓ * q = m ∧ ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β = q := by
   classical
   let R := lGeneralizedFibonacciOtherRoots ℓ α
-  let P := lGeneralizedFibonacciCharacteristic ℓ
-  let T := P.roots.toFinset
+  let T := (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset
   have hR : T.erase (α : ℂ) = R := rfl
-  have hαT : (α : ℂ) ∈ T :=
-    Multiset.mem_toFinset.mpr ((mem_roots (characteristic_monic ℓ).ne_zero).mpr
-      (ofReal_isRoot hαroot))
+  have hαT : (α : ℂ) ∈ T := mem_characteristic_roots.mpr (ofReal_isRoot hαroot)
   have hκsum : ∑ β ∈ R, κ β = k := (Finset.mem_piAntidiag.mp hκ).1
   have hαp : 0 < α := by linarith
   have hα₀ : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hαp.ne'
-  have hnorm (β : ℂ) (hβ : β ∈ R) : ‖β‖ < 1 := by
-    have hb := Finset.mem_erase.mp (show β ∈ T.erase (α : ℂ) from hβ)
-    exact norm_root_lt_one hℓ hα hαroot
-      ((mem_roots (characteristic_monic ℓ).ne_zero).mp (Multiset.mem_toFinset.mp hb.2)) hb.1
   have hkm : k ≤ m := by
     by_contra! hmk
-    have hn := norm_geometricBase_le hα (fun β hβ => (hnorm β hβ).le) hκsum (-(m : ℂ))
+    have hn := norm_geometricBase_le hα
+      (fun β hβ => (norm_otherRoot_lt_one hℓ hα hαroot hβ).le) hκsum (-(m : ℂ))
     rw [hres, norm_one, Complex.neg_re, neg_neg, Complex.natCast_re, Real.rpow_natCast] at hn
     have heq : α ^ m * (α⁻¹) ^ k = (α⁻¹) ^ (k - m) := by
-      calc
-        _ = α ^ m * ((α⁻¹) ^ m * (α⁻¹) ^ (k - m)) := by
-          rw [← pow_add, Nat.add_sub_cancel' hmk.le]
-        _ = _ := by
-          rw [← mul_assoc, inv_pow (n := m), mul_inv_cancel₀ (pow_ne_zero _ hαp.ne'), one_mul]
+      rw [inv_pow_sub₀ hαp.ne' hmk.le, inv_pow, mul_comm]
     rw [heq] at hn
     exact (not_lt_of_ge hn) (pow_lt_one₀ (inv_nonneg.mpr hαp.le)
       (inv_lt_one_of_one_lt₀ hα) (by omega))
@@ -1233,12 +1164,8 @@ private theorem resonance_uniform {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα
     rw [hA', Finset.prod_congr rfl (fun β hβ => by rw [heR β hβ]), hR]
     exact hA
   obtain ⟨q, hq⟩ := exponents_constant_of_prod_eq_one hℓ hα hαroot e hep
-  have hTcard : T.card = ℓ := by
-    have hnd := nodup_roots (characteristic_separable hℓ hα hαroot)
-    rw [show T = P.roots.toFinset from rfl, Multiset.toFinset_card_of_nodup hnd,
-      splits_iff_card_roots.mp (IsAlgClosed.splits P),
-      show P = _ from (characteristicInt_map ℓ).symm, (characteristicInt_monic ℓ).natDegree_map,
-      characteristicInt_natDegree]
+  have hTcard : T.card = ℓ :=
+    card_characteristic_roots (characteristic_separable hℓ hα hαroot)
   have hsum : ∑ β ∈ T, e β = m := by
     rw [← Finset.add_sum_erase T e hαT]
     have hA' : e (α : ℂ) = m - k := ite_eq_left rfl
@@ -1274,20 +1201,8 @@ private theorem resonance_unique {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα 
   exact Sigma.ext hk (heq_of_eq hκ)
 
 private theorem eq_of_eqOn_closure {v : Set ℂ} {s : ℂ} {f g : ℂ → ℂ} (hs : s ∈ closure v)
-    (hf : ContinuousAt f s) (hg : ContinuousAt g s) (he : Set.EqOn f g v) : f s = g s := by
-  let := mem_closure_iff_nhdsWithin_neBot.mp hs
-  exact tendsto_nhds_unique_of_eventuallyEq hf.continuousWithinAt hg.continuousWithinAt
-    he.eventuallyEq_nhdsWithin
-
-private theorem continuousAt_sum {ι : Type*} (I : Finset ι) {s : ℂ} {f : ι → ℂ → ℂ}
-    (hf : ∀ i ∈ I, ContinuousAt (f i) s) :
-    ContinuousAt (fun z => ∑ i ∈ I, f i z) s := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simpa only [Finset.sum_empty] using continuousAt_const (y := (0 : ℂ))
-  | insert i I hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self ..)).add (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+    (hf : ContinuousAt f s) (hg : ContinuousAt g s) (he : Set.EqOn f g v) : f s = g s :=
+  tendsto_nhds_unique_of_frequently_eq hf hg ((mem_closure_iff_frequently.mp hs).mono he)
 
 private theorem finite_sum_regular {ι : Type*} {I : Finset ι} {s₀ : ℂ} {v : Set ℂ}
     (hs₀ : s₀ ∈ closure v) {f g : ℂ → ℂ} (hf : ContinuousAt f s₀) (hg : ContinuousAt g s₀)
@@ -1304,7 +1219,7 @@ private theorem finite_sum_regular {ι : Type*} {I : Finset ι} {s₀ : ℂ} {v 
     (hc i hi).div (continuousAt_const.sub (hb i hi)) (sub_ne_zero.mpr (Ne.symm hne))
   have hnone (i : ι) (hi : i ∈ I) (hbi : b i s₀ = 1) : False := by
     let rest : ℂ → ℂ := fun s => ∑ j ∈ I.erase i, c j s / (1 - b j s)
-    have hr : ContinuousAt rest s₀ := continuousAt_sum _ fun j hj =>
+    have hr : ContinuousAt rest s₀ := tendsto_finsetSum _ fun j hj =>
       hdiv j (Finset.mem_of_mem_erase hj) (fun hb' =>
         (Finset.ne_of_mem_erase hj) (hunique j (Finset.mem_of_mem_erase hj) i hi hb' hbi))
     have hfactor : ContinuousAt (fun s => 1 - b i s) s₀ :=
@@ -1324,7 +1239,7 @@ private theorem finite_sum_regular {ι : Type*} {I : Finset ι} {s₀ : ℂ} {v 
     simp only [hbi, sub_self, zero_mul, add_zero] at hlim
     exact hnz i hi hbi hlim.symm
   exact ⟨hnone, eq_of_eqOn_closure hs₀ hf
-    (hg.add (continuousAt_sum _ fun i hi => hdiv i hi (hnone i hi))) he⟩
+    (hg.add (tendsto_finsetSum _ fun i hi => hdiv i hi (hnone i hi))) he⟩
 
 -- Each automorphism preserves the moments. Interpolate `(1 - z)⁻¹` on the two finite sets of
 -- bases to conclude that it also preserves the geometric sum.
@@ -1395,8 +1310,7 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
     ∃ q : ℚ, f (-(m : ℂ)) = (q : ℂ)
     := by
   classical
-  let P := lGeneralizedFibonacciCharacteristic ℓ
-  let T := P.roots.toFinset
+  let T := (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset
   let R := lGeneralizedFibonacciOtherRoots ℓ α
   let w := rootWeight T
   let A : ℕ → ℂ := fun j => (F ((j : ℤ) + 1) : ℂ)
@@ -1404,17 +1318,12 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
   let K := rootField ℓ
   let V := continuationBall m \ lGeneralizedFibonacciZetaPoleSet ℓ α
   have hsep := characteristic_separable hℓ hα hαroot
-  have hTroot (β : ℂ) : β ∈ T ↔ P.IsRoot β :=
-    Multiset.mem_toFinset.trans (mem_roots (characteristic_monic ℓ).ne_zero)
-  have hαT : (α : ℂ) ∈ T := (hTroot _).mpr (ofReal_isRoot hαroot)
+  have hαT : (α : ℂ) ∈ T := mem_characteristic_roots.mpr (ofReal_isRoot hαroot)
   have hR : T.erase (α : ℂ) = R := rfl
-  have hRT (β : ℂ) (hβ : β ∈ R) : β ∈ T :=
-    Finset.mem_of_mem_erase (show β ∈ T.erase (α : ℂ) from hβ)
-  have hTcard : T.card = ℓ := by
-    rw [show T = P.roots.toFinset from rfl, Multiset.toFinset_card_of_nodup (nodup_roots hsep),
-      splits_iff_card_roots.mp (IsAlgClosed.splits P),
-      show P = _ from (characteristicInt_map ℓ).symm, (characteristicInt_monic ℓ).natDegree_map,
-      characteristicInt_natDegree]
+  have hRT (β : ℂ) (hβ : β ∈ R) : β ∈ T := Finset.mem_of_mem_erase hβ
+  have hRroot (β : ℂ) (hβ : β ∈ R) : (lGeneralizedFibonacciCharacteristic ℓ).IsRoot β :=
+    mem_characteristic_roots.mp (hRT β hβ)
+  have hTcard : T.card = ℓ := card_characteristic_roots hsep
   obtain ⟨D, hD, hDeq⟩ := dominant_derivative_positive hℓ hα hαroot
   let d : ℝ := α ^ (ℓ - 1) / D
   have hd : 0 < d := by dsimp [d]; positivity
@@ -1426,18 +1335,15 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
     dsimp [d]
     push_cast
     rfl
-  have hRsmall (β : ℂ) (hβ : β ∈ R) : ‖β‖ < 1 :=
-    norm_root_lt_one hℓ hα hαroot ((hTroot β).mp (hRT β hβ))
-      (Finset.ne_of_mem_erase (show β ∈ T.erase (α : ℂ) from hβ))
-  have hR₀ (β : ℂ) (hβ : β ∈ R) : β ≠ 0 :=
-    characteristic_ne_zero hℓ ((hTroot β).mp (hRT β hβ))
+  have hRsmall (β : ℂ) (hβ : β ∈ R) : ‖β‖ < 1 := norm_otherRoot_lt_one hℓ hα hαroot hβ
+  have hR₀ (β : ℂ) (hβ : β ∈ R) : β ≠ 0 := characteristic_ne_zero hℓ (hRroot β hβ)
   have hA₀ (j : ℕ) : A j ≠ 0 := by
     have hp := (recurrence_nonnegative_pos hℓ hF ((j : ℤ) + 1) (by omega)).2 (by omega)
     change (F ((j : ℤ) + 1) : ℂ) ≠ 0
     exact_mod_cast hp.ne'
   have hA (j : ℕ) : A j = (d : ℂ) * (α : ℂ) ^ j + ∑ β ∈ R, w β * β ^ j := by
     change (F ((j : ℤ) + 1) : ℂ) = _
-    rw [recurrence_eq_sum_roots hℓ hF hTcard (fun β hβ => (hTroot β).mp hβ),
+    rw [recurrence_eq_sum_roots hℓ hF hTcard (fun β hβ => mem_characteristic_roots.mp hβ),
       ← Finset.add_sum_erase T (fun β => w β * β ^ j) hαT, hwα, hR]
   have hsums (s : ℂ) (hs : 0 < s.re) : HasSum (fun j => A j ^ (-s)) (f s) := by
     rw [hseries s hs]
@@ -1474,7 +1380,7 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
     · exact_mod_cast (Nat.choose_pos hik).ne'
     · exact_mod_cast (Nat.multinomial_pos R i.2).ne'
     · exact pow_ne_zero _ (div_ne_zero
-        (rootWeight_ne_zero hℓ ((hTroot β).mp (hRT β hβ))) (Complex.ofReal_ne_zero.mpr hd.ne'))
+        (rootWeight_ne_zero hℓ (hRroot β hβ)) (Complex.ofReal_ne_zero.mpr hd.ne'))
   obtain ⟨_, hfvalue⟩ := finite_sum_regular hVclosure hmregular.continuousAt hg
     (fun i _ => ((hc i).mul ((hb i).pow N)).continuousAt)
     (fun i _ => (hb i).continuousAt) hbase
@@ -1482,8 +1388,7 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
     hcoeff hceq
   have hαK : (α : ℂ) ∈ K := mem_rootField_of_root (ofReal_isRoot hαroot)
   have hdK : (d : ℂ) ∈ K := hwα ▸ rootWeight_mem_rootField hαT
-  have hβK (β : ℂ) (hβ : β ∈ R) : β ∈ K :=
-    mem_rootField_of_root ((hTroot β).mp (hRT β hβ))
+  have hβK (β : ℂ) (hβ : β ∈ R) : β ∈ K := mem_rootField_of_root (hRroot β hβ)
   have hbK (i : Σ _ : ℕ, ℂ → ℕ) : b i s₀ ∈ K := by
     simp only [b, geometricBase, s₀, neg_neg, Complex.cpow_natCast]
     exact K.mul_mem (pow_mem hαK m) (K.prod_mem fun β hβ =>
@@ -1502,7 +1407,7 @@ public theorem lGeneralizedFibonacciZeta_negInt_rational
     IsGalois.of_separable_splitting_field (characteristicRat_irreducible hℓ hα hαroot).separable
   have hmoments (n : ℕ) : ∃ q : ℚ, (∑ i ∈ I, cK i * bK i ^ n) = algebraMap ℚ K q := by
     refine ⟨(F (((n + N : ℕ) : ℤ) + 1) : ℚ) ^ m, K.val.injective ?_⟩
-    have hA' := tail_cpow_eq hα hd R w (hA₀ (n + N)) (hA (n + N)) s₀
+    have hA' := tail_cpow_eq hα hd R w (hA (n + N)) s₀
     rw [mul_assoc, residual_add_finite_expansion α d R w (m + 2) (n + N) s₀] at hA'
     simp only [residualTerm, s₀, neg_neg, powerRemainder_natCast_succ, mul_zero, zero_add,
       Complex.cpow_natCast] at hA'

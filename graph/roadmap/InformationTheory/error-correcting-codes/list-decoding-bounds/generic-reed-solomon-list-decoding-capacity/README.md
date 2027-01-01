@@ -2,7 +2,6 @@
 
 - [Generalized Singleton bound for list decoding (Shangguan-Tamo)](generalized-singleton-bound-for-list-decoding.md)
 - [Generic and randomly punctured Reed-Solomon codes](generic-reed-solomon-codes.md)
-- [Higher order MDS codes MDS(l)](higher-order-mds-codes.md)
 - [Zero patterns and the GM-MDS condition](gm-mds-zero-patterns.md)
 - [Codes attaining the generalized Singleton bound (LD-MDS codes)](codes-attaining-the-generalized-singleton-bound.md)
 - [Agreement hypergraphs and reduced intersection matrices](agreement-hypergraphs-and-intersection-matrices.md)
@@ -26,3 +25,8 @@
 - [Is MDSGenerator](is-mdsgenerator.md)
 - [MDS generators satisfy the GM-MDS condition](admissible-of-mds-generator.md)
 - [Maximal minors of the generic matrix of a GM-MDS pattern](det-generic-submatrix-ne-zero.md)
+
+## Sources
+
+- Joshua Brakensiek, Sivakanth Gopi, Visu Makam, "Lower bounds for maximally recoverable tensor codes and higher order MDS codes", IEEE Transactions on Information Theory 68(11) (2022); arXiv:2107.10822.
+- Joshua Brakensiek, Sivakanth Gopi, Visu Makam, "Generic Reed-Solomon codes achieve list-decoding capacity", STOC (2023), SIAM Journal on Computing (2024); arXiv:2206.05256.

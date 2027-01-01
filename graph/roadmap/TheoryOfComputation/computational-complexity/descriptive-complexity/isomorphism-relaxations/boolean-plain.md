@@ -15,12 +15,6 @@ graphs may differ.
 ## Proof depends on
 
 - [Plain equivalence and Boolean bi-stable partitions](plain-partitions.md)
-- The Boolean matrix partition and stability arguments for a solution with no zero row or column.
-
-## Expansion
-
-Separate construction of a matrix from matched classes from recovery of those classes.
-For the latter, obtain stability simultaneously for adjacency and for complement adjacency.
 
 ## Sources
 

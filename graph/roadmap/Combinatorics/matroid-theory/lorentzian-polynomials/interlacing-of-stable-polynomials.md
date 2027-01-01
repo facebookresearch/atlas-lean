@@ -4,10 +4,6 @@ Let $n$ be a natural number and let $f, g \in \mathbb{R}[w_1, \dots, w_n]$ be st
 Write $f \prec g$ if the polynomial $g + w_{n+1} f$ in $\mathbb{R}[w_1, \dots, w_n, w_{n+1}]$ is
 stable.
 
-## Depends on
-
-- [Stable polynomials](is-stable.md)
-
 ## Sources
 
 - P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, Section 2 (p. 11),

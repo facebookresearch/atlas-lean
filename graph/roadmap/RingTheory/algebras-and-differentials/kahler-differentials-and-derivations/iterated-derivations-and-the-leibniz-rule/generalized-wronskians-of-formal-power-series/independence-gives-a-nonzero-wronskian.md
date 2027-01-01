@@ -13,14 +13,8 @@ The nonvanishing is an assertion about the formal series itself. The choice of r
 
 ## Proof depends on
 
-- [Monomial order](../../../../ideals-and-constructions/gr-bner-bases/monomial-order.md), for lexicographically least monomials of the series.
-- [Determinant of a linear map](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), for the invertible change of columns over $K$.
-- [Factorial-weighted coefficient of an iterated partial derivative](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/factorial-smul-coeff-iterated-pderiv.md), for the coefficients produced by mixed derivatives of monomials.
-- Bostan–Dumas reduce to distinct leading exponent vectors on p. 4 and use the Vandermonde determinant on generic linear forms in those vectors on p. 5 (arXiv v1).
-
-## Expansion
-
-Formalize the leading-monomial reduction and the determinant argument of Theorem 3 (arXiv v1, pp. 4–5), retaining the separate order bound for each row.
+- [Reduction to distinct leading monomials](reduction-to-distinct-leading-monomials.md), for the change of columns over $K$ and the transfer of nonvanishing with the row operators unchanged.
+- [A nonzero generalized Wronskian for monomials with distinct exponents](nonzero-wronskian-of-distinct-monomials.md), for the choice of mixed partials of order at most $s$ in each row $s$.
 
 ## Related results
 

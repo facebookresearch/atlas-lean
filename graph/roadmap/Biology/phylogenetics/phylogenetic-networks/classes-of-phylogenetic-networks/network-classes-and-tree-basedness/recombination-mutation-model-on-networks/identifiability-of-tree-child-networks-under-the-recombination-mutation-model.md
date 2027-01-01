@@ -8,7 +8,7 @@
 
 **Theorem (embedded trees of tree-child networks).** If $N$ is tree-child, then $|S(N)| = 2^{r(N)}$, and for tree-child networks $N, N'$ on $X$, $S(N) = S(N')$ if and only if $N$ and $N'$ are isomorphic. Every element of $S(N)$ is an $X$-tree if and only if no arc joins the root to a reticulation.
 
-**Theorem (identifiability).** Let $N, N'$ be networks on $X$, both with $\omega$ reticulations, such that all trees in $S(N)$ and $S(N')$ are $X$-trees and $|S(N)| = |S(N')| = 2^\omega$, and let $\mu \in (0, 1/|\Sigma|)$. For each $T \in S(N)$ there are $L = L(T) \ge 1$ and $p = p(T) \in (0,1)$ such that equality of the alignment distributions $D(\Sigma^{XL} \mid N, RM(\mu,p)) = D(\Sigma^{XL} \mid N', RM(\mu,p))$ implies $T \in S(N')$. Consequently there exist $L$ and $p$ for which equal distributions force $S(N) = S(N')$, and the class of tree-child networks on $X$ with a fixed number of reticulations and no arc from the root to a reticulation is identifiable under $RM(\mu,p)$.
+**Theorem (identifiability).** Let $N, N'$ be networks on $X$, both with $\omega$ reticulations, such that all trees in $S(N)$ and $S(N')$ are $X$-trees and $|S(N)| = |S(N')| = 2^\omega$, let the alphabet have at least two letters, $|\Sigma| \ge 2$, and let $\mu \in (0, 1/|\Sigma|)$. For each $T \in S(N)$ there are $L = L(T) \ge 1$ and $p = p(T) \in (0,1)$ such that equality of the alignment distributions $D(\Sigma^{XL} \mid N, RM(\mu,p)) = D(\Sigma^{XL} \mid N', RM(\mu,p))$ implies $T \in S(N')$. Consequently there exist $L$ and $p$ for which equal distributions force $S(N) = S(N')$, and the class of tree-child networks on $X$ with a fixed number of reticulations and no arc from the root to a reticulation is identifiable under $RM(\mu,p)$.
 
 ## Expansion
 

@@ -1,1 +1,1 @@
-{"module": "Mathlib/MeasureTheory/Measure/HasOuterApproxClosed", "title": "Determination of measures by continuous test functions", "to": "MeasureTheory/measures"}
+{"module": "Mathlib/MeasureTheory/Measure/HasOuterApproxClosed", "title": "Separating test algebras determine finite measures", "to": "MeasureTheory/measures/regular-measures"}

@@ -12,11 +12,17 @@ Construct the evaluation e : st(B) → B and singleton f : B → st(B) pseudofun
 - [Adjoint equivalence in a bicategory](bicategorical-prerequisites/adjoint-equivalences.md)
 - [Strong transformation between pseudofunctors](bicategorical-prerequisites/transformations/strong-between-pseudo.md)
 - [Modifications of strong transformations between pseudofunctors](bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
+- [String bicategory](../free-bicategories-strictification-and-coherence/the-strict-bicategory-of-strings/string-bicategory.md) — finite strings with empty strings as identities, concatenation as composition and all two-cells between evaluations.
+
+## Proof depends on
+
+- [Strictness of the string bicategory](../free-bicategories-strictification-and-coherence/the-strict-bicategory-of-strings/string-strict.md) — the unit and associativity equalities for concatenation and the unitors and associator they induce.
+- [Evaluation pseudofunctor](../free-bicategories-strictification-and-coherence/evaluation-of-the-strict-string-bicategory/evaluation-pseudofunctor.md) — evaluation with an initial identity, sending the empty string at $a$ to $1_a$ and a singleton $(g)$ with source $a$ to $g \circ 1_a$.
 
 ## Expansion
 
 1. Biequivalence recognition and coherent inverse data.
-2. The string two-category, evaluation and singleton maps, including empty strings.
+2. The singleton pseudofunctor and an evaluation pseudofunctor that sends each singleton $(g)$ to $g$ itself.
 3. Local equivalences, ef = id and the comparison fe ≅ id.
 4. Strictification on pseudofunctors and icons, retaining every original two-cell between evaluated strings; the unit, counit and two triangle equations of its two-adjunction.
 5. Both complete biadjoint-biequivalence pasting identities for the chosen evaluation and singleton quasi-inverse, with the unit/counit transformations and their adjunction caps. The upgrade chooses coherent comparison data; it does not assert that arbitrary preassigned unit and counit data already satisfy these pastings. Object and cell universes may be chosen independently, with finite strings and hom collections formed in the corresponding universes.

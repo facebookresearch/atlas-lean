@@ -1,6 +1,6 @@
 # Conformal diagram of Minkowski space
 
-**Theorem.** With $p = \arctan(t + r)$ and $q = \arctan(t - r)$, the Minkowski metric equals the Einstein static metric divided by $4 \cos^2 p \cos^2 q$, so Minkowski space is conformal to the region $|T| + R < \pi$ of the Einstein static universe, whose boundary consists of null and timelike infinity and spatial infinity.
+**Theorem.** With $p = \arctan(t + r)$ and $q = \arctan(t - r)$, the Minkowski metric equals the Einstein static metric divided by $4 \cos^2 p \cos^2 q$, so Minkowski space is conformal to the region $|T| + R < \pi$ of the Einstein static universe. Null, timelike and spatial infinity form the zero set of $\cos T + \cos R$ in the closure of that region.
 
 Setting. Use signature $(-, +, +, +)$ and polar coordinates, $\eta = -dt^2 + dr^2 + r^2 d\Omega^2$ on $t \in \mathbb{R}$, $r > 0$, where $d\Omega^2$ is the round metric of $S^2$. Put $T = p + q$, $R = p - q$ and
 
@@ -10,15 +10,7 @@ $$
 
 1. $(t, r) \mapsto (T, R)$ is a diffeomorphism from $\{t \in \mathbb{R},\ r > 0\}$ onto $\{(T, R) : 0 < R < \pi,\ |T| + R < \pi\}$.
 2. $\eta = \Omega^{-2} \hat g$ there, with $\Omega > 0$.
-3. $\Omega$ extends continuously to the closure of the region and vanishes exactly on $|T| + R = \pi$. This boundary consists of future null infinity $\mathscr{I}^{+} = \{T + R = \pi,\ 0 < R < \pi\}$, past null infinity $\mathscr{I}^{-} = \{R - T = \pi,\ 0 < R < \pi\}$, the points $i^{\pm} = (\pm\pi, 0)$ and the point $i^0 = (0, \pi)$; on $\mathscr{I}^{\pm}$ the differential $d\Omega$ is nonzero.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+3. $\Omega$ extends continuously to the closure of the region as $\cos T + \cos R$, and vanishes exactly on $|T| + R = \pi$. This zero set is not the whole boundary of the region in the $(T, R)$-plane: the edge $R = 0$, $|T| < \pi$ represents the axis $r = 0$, where $\Omega = 1 + \cos T > 0$. The zero set consists of future null infinity $\mathscr{I}^{+} = \{T + R = \pi,\ 0 < R < \pi\}$, past null infinity $\mathscr{I}^{-} = \{R - T = \pi,\ 0 < R < \pi\}$, the points $i^{\pm} = (\pm\pi, 0)$ and the point $i^0 = (0, \pi)$; on $\mathscr{I}^{\pm}$ the differential $d\Omega$ is nonzero.
 
 ## Expansion
 

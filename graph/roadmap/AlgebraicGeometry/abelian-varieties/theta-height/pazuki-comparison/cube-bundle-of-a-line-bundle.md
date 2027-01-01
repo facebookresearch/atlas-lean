@@ -8,14 +8,6 @@ $$
 
 on $A^3$. A tensor exponent of $-1$ denotes the dual line bundle.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - L. Moret-Bailly, Pinceaux de variétés abéliennes, Astérisque 129 (1985), https://www.numdam.org/item/AST_1985__129__1_0/: Chapter I, §2.1, (2.1.1), p. 14.

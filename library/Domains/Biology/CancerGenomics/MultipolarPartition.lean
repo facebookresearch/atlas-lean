@@ -242,13 +242,6 @@ theorem atLeastOne_probability {p : ℕ} (hp : 2 ≤ p) (k M : ℕ) (d : Fin p) 
   rw [hc, measureReal_compl (Set.to_countable _).measurableSet, probReal_univ]
   simpa [affectedCount] using congrArg (fun t : ℝ => 1 - t) hz
 
-/-- With `p ≥ 2` poles, `k` independent homologs per type and uniform unordered sister-pair
-placements on distinct poles, the single-type parameter for zero hits at a fixed daughter `d`
-is `((p - 2)/p)^k`. This is the parameter for the type count and the at-least-one probability. -/
-theorem typeChance_nullisomy {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
-    (typeChance hp k d {0} : ℝ) = ((p - 2) / p : ℝ) ^ k :=
-  nullisomy_probability hp k d
-
 /-- For a fixed daughter among `p ≥ 2` poles, with each of `k` homologs independently assigned
 a uniform unordered pair of distinct poles, the one-type parameter for exactly one hit is
 `2k(p - 2)^(k - 1)/p^k`. Here `k - 1` is the natural predecessor. The parameter is zero for

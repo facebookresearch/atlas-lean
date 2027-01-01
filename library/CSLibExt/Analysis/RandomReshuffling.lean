@@ -104,48 +104,21 @@ private theorem map_uniform_apply {α β : Type*} [Fintype α] [DecidableEq β]
   congr 1
   rw [Fintype.card_subtype]
 
-/-- The order histories whose past equals `history` are
-`(Fintype.card (Equiv.Perm (Fin n))) ^ (T - t.val)` in number. -/
-private theorem card_fiber_past (n T : ℕ) (t : Fin T)
+/-- Each fixed prefix of length $t \le T$ has $(n!)^{T-t}$ completions to a history of
+$T$ orders of $n$ labels. -/
+private theorem card_fiber_prefix (n T : ℕ) (t : Fin (T + 1))
     (history : Fin t.val → Equiv.Perm (Fin n)) :
-    Fintype.card {ω : Fin T → Equiv.Perm (Fin n) // history = orderPrefix n T ω t.castSucc}
+    Fintype.card {ω : Fin T → Equiv.Perm (Fin n) // history = orderPrefix n T ω t}
       = (Fintype.card (Equiv.Perm (Fin n))) ^ (T - t.val) := by
-  let E : {ω : Fin T → Equiv.Perm (Fin n) // history = orderPrefix n T ω t.castSucc} ≃
-      (Fin (T - t.val) → Equiv.Perm (Fin n)) :=
-    { toFun := fun ω j => ω.1 ⟨t.val + j.val, by have ht := t.isLt; have hj := j.isLt; omega⟩,
-      invFun := fun q =>
-        ⟨fun i => if h : i.val < t.val then history ⟨i.val, h⟩
-            else q ⟨i.val - t.val, by have hi := i.isLt; omega⟩,
-          by
-            funext j
-            simp only [orderPrefix]
-            have hj : j.val < t.val := j.isLt
-            rw [dite_eq_left hj]⟩,
-      left_inv := by
-        rintro ⟨ω, hω⟩
-        apply Subtype.ext
-        funext i
-        dsimp only
-        by_cases hi : i.val < t.val
-        · rw [dite_eq_left hi, hω]
-          simp only [orderPrefix]
-        · rw [dite_eq_right hi]
-          congr 1
-          refine Fin.ext ?_
-          change t.val + (i.val - t.val) = i.val
-          omega,
-      right_inv := by
-        intro q
-        funext j
-        dsimp only
-        have hneg : ¬ t.val + j.val < t.val := by omega
-        rw [dite_eq_right hneg]
-        congr 1
-        refine Fin.ext ?_
-        change t.val + j.val - t.val = j.val
-        omega }
-  refine (Fintype.card_congr E).trans ?_
-  rw [Fintype.card_pi_const]
+  have hT : T = t.val + (T - t.val) := (Nat.add_sub_of_le (Nat.lt_succ_iff.mp t.isLt)).symm
+  -- Splitting at the boundary makes the prefix constraint a condition on the first factor.
+  let split := ((finCongr hT).arrowCongr (Equiv.refl (Equiv.Perm (Fin n)))).trans
+    (Fin.appendEquiv t.val (T - t.val)).symm
+  calc
+    _ = Fintype.card ({p // history = p} × (Fin (T - t.val) → Equiv.Perm (Fin n))) :=
+      Fintype.card_congr ((split.subtypeEquiv (q := fun p => history = p.1)
+        (fun _ => Iff.rfl)).trans Equiv.prodSubtypeFstEquivSubtypeProd)
+    _ = _ := by rw [Fintype.card_prod, Fintype.card_subtype_eq', one_mul, Fintype.card_pi_const]
 
 /-- The order histories with past `history` and `t`-th order `σ` are
 `(Fintype.card (Equiv.Perm (Fin n))) ^ (T - t.val - 1)` in number. -/
@@ -154,60 +127,13 @@ private theorem card_fiber_joint (n T : ℕ) (t : Fin T)
     Fintype.card {ω : Fin T → Equiv.Perm (Fin n) //
         (history, σ) = (orderPrefix n T ω t.castSucc, ω t)}
       = (Fintype.card (Equiv.Perm (Fin n))) ^ (T - t.val - 1) := by
-  let E : {ω : Fin T → Equiv.Perm (Fin n) //
-        (history, σ) = (orderPrefix n T ω t.castSucc, ω t)} ≃
-      (Fin (T - t.val - 1) → Equiv.Perm (Fin n)) :=
-    { toFun := fun ω j => ω.1 ⟨t.val + 1 + j.val, by omega⟩,
-      invFun := fun q =>
-        ⟨fun i => if h₁ : i.val < t.val then history ⟨i.val, h₁⟩
-            else if h₂ : i.val = t.val then σ
-            else q ⟨i.val - (t.val + 1), by omega⟩,
-          by
-            rw [Prod.mk.injEq]
-            constructor
-            · funext j
-              simp only [orderPrefix]
-              have hj : j.val < t.val := j.isLt
-              rw [dite_eq_left hj]
-            · dsimp only
-              rw [dite_eq_right (lt_irrefl _), dite_eq_left rfl]⟩,
-      left_inv := by
-        rintro ⟨ω, hω⟩
-        have h12 : history = orderPrefix n T ω t.castSucc ∧ σ = ω t := by
-          rw [← Prod.mk.injEq]
-          exact hω
-        have h1 : history = orderPrefix n T ω t.castSucc := h12.1
-        have h2 : σ = ω t := h12.2
-        apply Subtype.ext
-        funext i
-        dsimp only
-        by_cases hi : i.val < t.val
-        · rw [dite_eq_left hi, h1]
-          simp only [orderPrefix]
-        · rw [dite_eq_right hi]
-          by_cases hi2 : i.val = t.val
-          · rw [dite_eq_left hi2]
-            have hit : i = t := Fin.ext hi2
-            rw [hit, h2]
-          · rw [dite_eq_right hi2]
-            congr 1
-            refine Fin.ext ?_
-            change t.val + 1 + (i.val - (t.val + 1)) = i.val
-            omega,
-      right_inv := by
-        intro q
-        funext j
-        dsimp only
-        have hneg1 : ¬ t.val + 1 + j.val < t.val := by omega
-        rw [dite_eq_right hneg1]
-        have hneg2 : ¬ t.val + 1 + j.val = t.val := by omega
-        rw [dite_eq_right hneg2]
-        congr 1
-        refine Fin.ext ?_
-        change t.val + 1 + j.val - (t.val + 1) = j.val
-        omega }
-  refine (Fintype.card_congr E).trans ?_
-  rw [Fintype.card_pi_const]
+  -- The past and the current order form the prefix ending just after epoch `t`.
+  let splitLast := Fin.succFunEquiv (Equiv.Perm (Fin n)) t.val
+  rw [Nat.sub_sub]
+  refine Eq.trans ?_ (card_fiber_prefix n T t.succ (splitLast.symm (history, σ)))
+  refine Fintype.card_congr (Equiv.subtypeEquivRight fun ω => ?_)
+  change (history, σ) = splitLast (orderPrefix n T ω t.succ) ↔ _
+  exact splitLast.symm_apply_eq.symm
 
 /-- The ratio of the joint mass to the past mass is `(p : ℝ≥0∞)⁻¹` when the fiber sizes are
 successive powers of `p` and the past has positive mass. -/
@@ -294,7 +220,7 @@ private theorem epoch_iteration_aux (n d T : ℕ) [NeZero n] (f : Fin n → (Fin
     (fun ω : Fin T → Equiv.Perm (Fin n) => (orderPrefix n T ω t.castSucc, ω t))
     (uniformOfFintype (Fin T → Equiv.Perm (Fin n)))
     (Fintype.card (Fin T → Equiv.Perm (Fin n))) hU (history, σ)
-  have hN1 := card_fiber_past n T t history
+  have hN1 := card_fiber_prefix n T t.castSucc history
   have hN2 := card_fiber_joint n T t history σ
   have hp_eq : Fintype.card (Equiv.Perm (Fin n)) = Nat.factorial n := by
     rw [Fintype.card_perm, Fintype.card_fin]

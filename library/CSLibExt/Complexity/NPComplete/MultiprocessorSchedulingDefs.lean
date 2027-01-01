@@ -15,11 +15,10 @@ public import Mathlib.Data.Fintype.Defs
 /-!
 # MULTIPROCESSOR SCHEDULING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorSchedulingWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `MultiprocessorSchedulingSpeedFactorsDefs`,
-`MultiprocessorSchedulingTwoProcessorsDefs` and `ParallelFixedMachinesReleaseDatesMakespanDefs`
-build on them.
+These are the definitions of MULTIPROCESSOR SCHEDULING. `MultiprocessorScheduling` proves that it
+belongs to NP, and `MultiprocessorSchedulingHardness` reduces PARTITION to it.
+`MultiprocessorSchedulingSpeedFactorsDefs`, `MultiprocessorSchedulingTwoProcessorsDefs` and
+`ParallelFixedMachinesReleaseDatesMakespanDefs` build on them.
 
 INSTANCE: a set `T` of tasks, a number `m ∈ ℤ⁺` of processors, a length `l(t) ∈ ℤ⁺` for each
 `t ∈ T`, and a deadline `D ∈ ℤ⁺`. QUESTION: is there an `m`-processor schedule for `T` that

@@ -13,23 +13,22 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CrossVFKG
 /-!
 # The tail conditional law for monotonic measures
 
-For a monotonic measure and a monotone bounded `f`, the cross-term identity `Cross41` holds at every
-step, hence the tail conditional law.
+For any positive normalized weight `μ` on `{0, 1}^E` and bounded `f` with `|f| ≤ 1`, the cross-term
+identity `cmn_cross_pred_eq` holds at every step, giving `acp_TailCondLaw μ σ f` without assuming
+monotonicity of `μ` or `f`.
 
 ## i. Overview
 
-`cmn_cross_pred_eq` rewrites the cross term; with `CrossVFKG` this gives
-`cmn_tailCondLaw`, unconditional under positivity, normalization and monotonicity of `μ`. This file
-is one step of the OSSS chain for monotonic measures: `AdaptMConditional` (OSSS from
-`AdaptStepCovBound`) ← `AdaptDisintegration` (`AdaptCondBBB` ⇒ `AdaptStepCovBound`) ←
-`AdaptCondReduction` (`acp_TailCondLaw` ⇒ `AdaptCondBBB`) ← `TailCondLawConstant` / `CrossMonotone`
-(`acp_TailCondLaw` for monotonic measures), assembled unconditionally in
-`MonotoneOSSSAssembly.osss_monotone_sharp`.
+`cmn_cross_pred_eq` rewrites the cross term; with `CrossVFKG` this gives `cmn_tailCondLaw`,
+unconditional under positivity and normalization of `μ` and `|f| ≤ 1`. This file feeds into the
+OSSS chain (whose later assembly `MonotoneOSSSAssembly.osss_monotone_sharp` still uses
+monotonicity): `AdaptMConditional` (OSSS from `AdaptStepCovBound`) ← `AdaptDisintegration`
+(`AdaptCondBBB` ⇒ `AdaptStepCovBound`) ← `AdaptCondReduction` (`acp_TailCondLaw` ⇒ `AdaptCondBBB`)
+← `TailCondLawConstant` / `CrossMonotone`.
 
 ## ii. Key results
 
-- `cmn_tailCondLaw`: `acp_TailCondLaw μ σ f` for positive, normalised, monotonic `μ` and monotone
-  `f` with `|f| ≤ 1`.
+- `cmn_tailCondLaw`: `acp_TailCondLaw μ σ f` for positive, normalized `μ` and `f` with `|f| ≤ 1`.
 
 ## iii. Table of contents
 
@@ -188,8 +187,8 @@ lemma cmn_M1_reassemble (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E
 /-! ## A. Cross terms and the tail law -/
 
 lemma cmn_cross_pred_eq (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
-    (_hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
-    (_hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
+    {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
+    (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     (∫ B, fiberCross μ σ f ((σ : Fin n → E) ⟨t, htn⟩) (t+1) t (acp_join t A B) ∂(ubfTail n t))
       = Lindeberg.mean μ f * Lindeberg.mean μ (Lindeberg.coord ((σ : Fin n → E) ⟨t, htn⟩)) := by
@@ -249,16 +248,21 @@ lemma cmn_cross_pred_eq (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) 
     rw [integral_const, show (ubfTail n (t+1)).real Set.univ = 1 from probReal_univ, one_smul]
   rw [hcrossdef, hI, integral_const_mul, ← hM₂disint, hM₂mean]
 
-/-- For a finite set `E`, a positive weight `μ` on `{0, 1}^E` with total mass `1` that is monotonic
-  (`IsMonotonicMeasure`), an enumeration `σ` of `E` and a nondecreasing `f` with `|f| ≤ 1`, the tail
-  conditional law `acp_TailCondLaw μ σ f` holds: at every step, the conditional law of the tail
-  coordinates seen by the truncated function does not depend on the copy. -/
+/-- For a finite set `E` with `n = |E|`, a positive probability mass `μ` on `{0, 1}^E`
+  (`∑ ω, μ ω = 1`), a bijection `σ : Fin n ≃ E`, and `f : {0, 1}^E → ℝ` with `|f| ≤ 1`, the
+  predicate `acp_TailCondLaw μ σ f` holds: for every step `t < n` (with `e = σ t`) and every real
+  prefix `A` on indices `< t`, taking `B` over independent uniform `[0, 1]` labels on indices
+  `t, …, n - 1` (even for `s = t + 1`) and evaluating at the join `acp_join t A B`, the two
+  diagonal fibre integrals of `fiberDiag μ σ f e t` and `fiberDiag μ σ f e (t + 1)` both equal
+  the `μ`-expectation `E_μ[f ω · ω_e]` (where `ω_e` is the open-coordinate indicator of `e`), and
+  the two cross fibre integrals of `fiberCross μ σ f e t (t + 1)` and
+  `fiberCross μ σ f e (t + 1) t` are both at least `E_μ[f] · E_μ[ω_e]`. -/
 lemma cmn_tailCondLaw {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
-    (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
-    (hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) :
+    {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
+    (hfC : ∀ ω, |f ω| ≤ 1) :
     acp_TailCondLaw μ σ f :=
   cvf_tailCondLaw_of_cross41 hpos hμ1 σ hfC
-    (fun t htn A => le_of_eq (cmn_cross_pred_eq μ hpos hμ1 hmono σ hf hfC t htn A).symm)
+    (fun t htn A => le_of_eq (cmn_cross_pred_eq μ hpos hμ1 σ hfC t htn A).symm)
 
 end AdaptDisintegration
 

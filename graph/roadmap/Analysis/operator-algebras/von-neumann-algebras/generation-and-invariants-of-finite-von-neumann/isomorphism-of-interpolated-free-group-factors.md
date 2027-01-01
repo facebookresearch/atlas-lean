@@ -5,8 +5,16 @@ For parameters $r,s\in(1,\infty]$, the following interpolated algebras are isomo
 ## Depends on
 The commutant of a set of operators consists of the operators commuting with each member; take it twice for the double commutant. Use the specified ultraweak topology, stabilized semifinite trace, and corner selection. The bicommutant theorem and a family of abstract isomorphic factors are not part of these definitions.
 
+- [Ultraweak topology by vector series](ultraweak-topology-by-vector-series.md)
+- [Stabilized right-translation commutant](stabilized-right-translation-commutant.md)
+- [Projection trace](stabilized-projection-trace.md)
+
 ## Proof depends on
 Existence of projections of all needed traces and normal trace-preserving identifications across rank, amplification and infinite parameter.
+
+- [Projections of the traces required for interpolation](projections-for-interpolation.md)
+- [Normalized trace on a finite corner](normalized-stabilized-corner-trace.md)
+- [Finite matrix corners for finite interpolation parameters](concrete-interpolated-free-group-factors.md)
 
 ## Expansion
 Establish the standard trace and projection existence before interpreting the chosen corner; connect the three separate model cases and prove normality for both directions of each isomorphism. No separate fundamental-group calculation is included.
@@ -14,3 +22,4 @@ Establish the standard trace and projection existence before interpreting the ch
 ## Sources
 
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InterpolatedFactors.lean#L216-L220) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/287.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

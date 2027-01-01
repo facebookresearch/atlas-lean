@@ -25,10 +25,16 @@ In particular $u_d<0<u_g$ and $\rho_d u_d+\rho_g u_g=0$. The assertion is for th
 ## Depends on
 
 - [Planar incompressible shearing sheet](planar-shearing-sheet.md)
+- [Dust and gas with linear drag in the Keplerian sheet](dust-and-gas-with-linear-drag.md), for the model
+- [The linear balance of uniform drifts of dust and gas](uniform-drifts-of-dust-and-gas.md), for the equations of the constant offsets
 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+The equations of the model and the reduction to the linear balance have pages of their own, listed above. It remains to compare the solution with the published ones: §2.1 of the article by Youdin and Goodman cited below, and Y. Nakagawa, M. Sekiya and C. Hayashi, *Settling and growth of dust particles in a laminar phase of a low-mass solar nebula*, Icarus 67 (1986), 375–390.
 
 ## Sources
 

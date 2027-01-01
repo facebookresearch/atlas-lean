@@ -90,17 +90,17 @@ local notation "toI" => projIcc (0 : ℝ) 1 zero_le_one
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
   {X : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0}
 
-/-- **Strong Markov property at a dyadic approximation.** The integrated identity holds with
-`τ` replaced by `⌈2ⁿ τ⌉ / 2ⁿ`. -/
-private theorem setIntegral_dyadic [IsFiniteMeasure μ]
+-- The operator formulation and the common convergence argument come from SelectionMonotoneClass.
+/-- The integrated identity at a dyadic approximation of `τ`, for an arbitrary family of
+operators `P` on continuous functions for which `X` is Markov. -/
+private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, ℝ) → C(I, ℝ)}
     (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
     (hmarkov : ∀ s t : ℝ≥0, s ≤ t → ∀ g : C(I, ℝ),
-      μ[fun ω => g (projIcc (0 : ℝ) 1 zero_le_one (X t ω)) | ℱ s] =ᵐ[μ]
-        fun ω => wfSemigroup ((t : ℝ) - s) g (projIcc (0 : ℝ) 1 zero_le_one (X s ω)))
+      μ[fun ω => g (toI (X t ω)) | ℱ s] =ᵐ[μ] fun ω => P (t - s) g (toI (X s ω)))
     (hτ : IsStoppingTime ℱ τ) {A : Set Ω} (hA : MeasurableSet[hτ.measurableSpace] A)
     (t : ℝ≥0) (g : C(I, ℝ)) (n : ℕ) :
     ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ =
-      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, wfSemigroup t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
+      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
   have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hρ : Measurable fun ω => dyadicUp n (τ ω).untopA :=
     (measurable_dyadicUp n).comp hτ.measurable'.untopA
@@ -115,12 +115,10 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ]
     rintro ω ⟨-, -, hi⟩ ⟨-, -, hj⟩
     exact hij (hi.symm.trans hj)
   rw [hU, integral_iUnion hS hD (integrable_comp_projIcc_time hX (hρ.add_const t) g).integrableOn,
-    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (wfSemigroup t g)).integrableOn]
+    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (P t g)).integrableOn]
   refine tsum_congr fun k => ?_
   have hm := hmarkov (grid n k) (grid n k + t) le_self_add g
-  have hgap : ((grid n k + t : ℝ≥0) : ℝ) - grid n k = t := by
-    push_cast
-    ring
+  have hgap : grid n k + t - grid n k = t := add_tsub_cancel_left _ _
   calc ∫ ω in A ∩ dyadicSet τ n k, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ
       = ∫ ω in A ∩ dyadicSet τ n k, g (toI (X (grid n k + t) ω)) ∂μ :=
         setIntegral_congr_fun (hS k) fun ω hω => by
@@ -130,14 +128,57 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ]
         (setIntegral_condExp (ℱ.le _)
           (integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g)
           (measurableSet_inter_dyadicSet hτ hA n k)).symm
-    _ = ∫ ω in A ∩ dyadicSet τ n k, wfSemigroup t g (toI (X (grid n k) ω)) ∂μ :=
+    _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (grid n k) ω)) ∂μ :=
         setIntegral_congr_ae (hS k) (hm.mono fun ω hω _ => by rw [hω, hgap])
-    _ = ∫ ω in A ∩ dyadicSet τ n k,
-          wfSemigroup t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ :=
+    _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ :=
         (setIntegral_congr_fun (hS k) fun ω hω => by
           simp only [dyadicUp_of_mem_dyadicSet hω.2]).symm
 
+/-- Convergence of the shifted dyadic integrals, also used with zero shift. -/
+private theorem tendsto_setIntegral_dyadicUp [hμ : IsFiniteMeasure μ]
+    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
+    (hτ : IsStoppingTime ℱ τ) (B : Set Ω) (c : ℝ≥0) (h : C(I, ℝ)) :
+    Tendsto (fun n => ∫ ω in B, h (toI (X (dyadicUp n (τ ω).untopA + c) ω)) ∂μ) atTop
+      (𝓝 (∫ ω in B, h (toI (X ((τ ω).untopA + c) ω)) ∂μ)) :=
+  tendsto_integral_of_dominated_convergence (fun _ => ‖h‖)
+    (fun n => (measurable_comp_projIcc_time
+      (measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt)
+      (((measurable_dyadicUp n).comp hτ.measurable'.untopA).add_const c) h).aestronglyMeasurable)
+    (integrable_const _) (fun _ => Eventually.of_forall fun _ => h.norm_coe_le_norm _)
+    (Eventually.of_forall fun ω => ((h.continuous.comp continuous_projIcc).tendsto _).comp
+      (((hcont ω).tendsto _).comp ((tendsto_dyadicUp _).add_const c)))
+
 /-! ### The strong Markov property -/
+
+/-- **Integrated strong Markov identity.** On a finite measure space $(\Omega,\mu)$ with
+filtration $(\mathcal F_s)_{s\ge 0}$, let $X$ be a strongly adapted real process with continuous
+paths. Write $I=[0,1]$ and $Z_s=\min(1,\max(0,X_s))$. Let $P_r:C(I,\mathbb R)\to C(I,\mathbb R)$
+for $r\ge 0$. Suppose that for $0\le s\le u$ and every $f\in C(I,\mathbb R)$,
+$\mathbb E_\mu[f(Z_u)\mid\mathcal F_s]=(P_{u-s}f)(Z_s)$ almost everywhere.
+For any stopping time $\tau:\Omega\to[0,\infty]$, event $A\in\mathcal F_\tau$, $t\ge 0$ and
+$g\in C(I,\mathbb R)$, put $B=A\cap\{\tau<\infty\}$. Then
+$\int_B g(Z_{\tau+t})\,d\mu=\int_B (P_tg)(Z_\tau)\,d\mu$. -/
+theorem setIntegral_stoppedValue_add_eq_op [hμ : IsFiniteMeasure μ]
+    {P : ℝ≥0 → C(I, ℝ) → C(I, ℝ)}
+    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
+    (hmarkov : ∀ s t : ℝ≥0, s ≤ t → ∀ g : C(I, ℝ),
+      μ[fun ω => g (toI (X t ω)) | ℱ s] =ᵐ[μ] fun ω => P (t - s) g (toI (X s ω)))
+    (hτ : IsStoppingTime ℱ τ) (t : ℝ≥0) (g : C(I, ℝ)) {A : Set Ω}
+    (hA : MeasurableSet[hτ.measurableSpace] A) :
+    ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
+      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (stoppedValue X τ ω)) ∂μ := by
+  have hB : MeasurableSet (A ∩ {ω | τ ω ≠ ⊤}) :=
+    (hτ.measurableSpace_le _ hA).inter hτ.measurableSet_eq_top.compl
+  have hcongr : ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
+      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ :=
+    setIntegral_congr_fun hB fun ω hω => by simp only [stoppedValue_add_of_ne_top hω.2]
+  rw [hcongr]
+  simp only [stoppedValue]
+  have hL := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) t g
+  have hR := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) 0 (P t g)
+  simp only [add_zero] at hR
+  exact tendsto_nhds_unique
+    (hL.congr fun n => setIntegral_dyadic hcont hadapt hmarkov hτ hA t g n) hR
 
 /-- **Strong Markov property, integrated form.** Let `μ` be a finite measure and `X` a real process
 with continuous paths, adapted to `ℱ`, whose states are read in `[0, 1]` through the clamp
@@ -160,37 +201,10 @@ theorem setIntegral_stoppedValue_add_eq [IsFiniteMeasure μ]
         g (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
         wfSemigroup t g (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue X τ ω)) ∂μ := by
-  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
-  have hτm : Measurable fun ω => (τ ω).untopA := hτ.measurable'.untopA
-  have hB : MeasurableSet (A ∩ {ω | τ ω ≠ ⊤}) :=
-    (hτ.measurableSpace_le _ hA).inter hτ.measurableSet_eq_top.compl
-  have hcongr : ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
-      ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ :=
-    setIntegral_congr_fun hB fun ω hω => by simp only [stoppedValue_add_of_ne_top hω.2]
-  rw [hcongr]
-  simp only [stoppedValue]
-  have hL : Tendsto (fun n => ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
-      g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ) atTop
-      (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ)) :=
-    tendsto_integral_of_dominated_convergence (fun _ => ‖g‖)
-      (fun n => (measurable_comp_projIcc_time hX
-        (((measurable_dyadicUp n).comp hτm).add_const t) g).aestronglyMeasurable)
-      (integrable_const _) (fun _ => Eventually.of_forall fun _ => g.norm_coe_le_norm _)
-      (Eventually.of_forall fun ω => ((g.continuous.comp continuous_projIcc).tendsto _).comp
-        (((hcont ω).tendsto _).comp ((tendsto_dyadicUp _).add_const t)))
-  have hR : Tendsto (fun n => ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
-      wfSemigroup t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ) atTop
-      (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, wfSemigroup t g (toI (X (τ ω).untopA ω)) ∂μ)) :=
-    tendsto_integral_of_dominated_convergence (fun _ => ‖wfSemigroup t g‖)
-      (fun n => (measurable_comp_projIcc_time hX ((measurable_dyadicUp n).comp hτm)
-        (wfSemigroup t g)).aestronglyMeasurable)
-      (integrable_const _)
-      (fun _ => Eventually.of_forall fun _ => (wfSemigroup t g).norm_coe_le_norm _)
-      (Eventually.of_forall fun ω =>
-        (((wfSemigroup t g).continuous.comp continuous_projIcc).tendsto _).comp
-          (((hcont ω).tendsto _).comp (tendsto_dyadicUp _)))
-  exact tendsto_nhds_unique
-    (hL.congr fun n => setIntegral_dyadic hcont hadapt hmarkov hτ hA t g n) hR
+  refine setIntegral_stoppedValue_add_eq_op (P := fun r f => wfSemigroup (r : ℝ) f)
+    hcont hadapt ?_ hτ t g hA
+  intro s u hsu f
+  simpa only [NNReal.coe_sub hsu] using hmarkov s u hsu f
 
 /-- **Strong Markov property of the neutral Wright–Fisher diffusion.** Let `μ` be a finite measure
 and `X` a real process with continuous paths, adapted to `ℱ`, whose states are read in `[0, 1]`
@@ -289,8 +303,10 @@ theorem condExp_modifiedProcess_stoppedValue_add (x : I)
       projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) ρ ω) =
         stoppedValue (modifiedState x) ρ ω :=
     fun ρ ω => projIcc_of_mem _ (modifiedProcess_mem_Icc x _ ω)
+  have hadapt : StronglyAdapted (naturalFiltration x) (modifiedProcess x) :=
+    Filtration.stronglyAdapted_natural _
   simpa only [hproj] using condExp_stoppedValue_add_ae_eq (continuous_modifiedProcess x)
-    (stronglyAdapted_naturalFiltration x) hmarkov hτ t g
+    hadapt hmarkov hτ t g
 
 /-- **Strong Markov property of the neutral Wright–Fisher realization, unconditional.**
 `condExp_modifiedProcess_stoppedValue_add` with its Markov hypothesis discharged by

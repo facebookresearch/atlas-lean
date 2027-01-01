@@ -1,6 +1,6 @@
 # Delay-induced shift and uniqueness of the interior stationary state
 
-Work in the [replicator model](replicator-dynamics-with-strategy-dependent-time-delays.md) with nonnegative delays $\tau_C,\tau_D$ and $\tau_C\ne\tau_D$, payoff matrix $\begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with positive entries, stationary-state function $F$ and growth rate $\lambda(\bar x)=\frac{1}{\tau_C-\tau_D}\ln\frac{a\bar x+b(1-\bar x)}{c\bar x+d(1-\bar x)}$. Assume a Snowdrift-type game, $a<c$ and $d<b$, so that the undelayed mixed equilibrium is $x^*=(b-d)/(b-d+c-a)\in(0,1)$.
+Work in the [replicator model](../is-solution.md) with nonnegative delays $\tau_C,\tau_D$ and $\tau_C\ne\tau_D$, payoff matrix $\begin{pmatrix} a & b \\ c & d\end{pmatrix}$ with positive entries, stationary-state function $F$ and growth rate $\lambda(\bar x)=\frac{1}{\tau_C-\tau_D}\ln\frac{a\bar x+b(1-\bar x)}{c\bar x+d(1-\bar x)}$. Assume a Snowdrift-type game, $a<c$ and $d<b$, so that the undelayed mixed equilibrium is $x^*=(b-d)/(b-d+c-a)\in(0,1)$.
 
 1. **Shift away from the slower strategy.** Let $\bar x\in(0,1)$ be a stationary frequency with $\lambda(\bar x)>0$. If $\tau_C>\tau_D$ then $\bar x<x^*$; if $\tau_C<\tau_D$ then $\bar x>x^*$. A strategy whose offspring arrive later is less frequent at a growing interior equilibrium than without delays.
 

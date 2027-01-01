@@ -1,17 +1,14 @@
 # Material-exchange eigenvalue of equal droplets with first-order reactions
 
-Zwicker, Hyman and Jülicher's effective model of an emulsion with first-order reactions treats a binary $A/B$
-fluid, with $\phi^A=1-\phi^B$ and volume fraction $\psi=1$ of $B$ inside droplets, in a system of volume $V_s>0$.
+Zwicker, Hyman and Jülicher's [effective droplet model with first-order reactions](effective-droplet-model-with-first-order-reactions.md)
+treats a binary $A/B$ fluid, with $\phi^A=1-\phi^B$ and volume fraction $\psi=1$ of $B$ inside droplets, in a system of volume $V_s>0$.
 Its state is the radii $R_1,\dots,R_N>0$ of $N\ge1$ droplets rich in $B$ and the volume fraction $\phi_0^B$ of $B$
 in the background fluid. Reactions convert $A$ to $B$ with rate constant $k_f>0$ and $B$ to $A$ with rate constant
 $k_b>0$; $D_B>0$ is the diffusivity of $B$, and $\gamma\beta>0$ combines the surface tension $\gamma$ with the
 coefficient $\beta=2/b$ of the source's free energy, so that the volume fraction of $B$ just outside a droplet of
-radius $R$ is taken to be $\phi_+^B(R)=\gamma\beta/R$. The model is the system of ordinary differential equations
+radius $R$ is taken to be $\phi_+^B(R)=\gamma\beta/R$.
 
-$$\frac{dR_i}{dt}=D_B\left(\frac{\phi_0^B}{R_i}-\frac{\gamma\beta}{R_i^2}\right)-\frac{k_bR_i}{3}\quad(i=1,\dots,N),\qquad
-\frac{d\phi_0^B}{dt}=k_f\bigl(1-\phi_0^B\bigr)-k_b\phi_0^B+\frac{1}{V_s}\sum_{i=1}^N J_i,$$
-
-with flux $J_i=4\pi R_iD_B\bigl(\phi_+^B(R_i)-\phi_0^B\bigr)$ of $B$ out of droplet $i$. The source derives these
+We consider the model's $N+1$ ordinary differential equations. The source derives these
 equations from a phase-field description for droplets small compared with the length $[D_B/(k_f+k_b)]^{1/2}$ and
 for a total droplet volume small compared with $V_s$; this page takes them as the model and states nothing about
 the phase-field system.
@@ -34,17 +31,11 @@ vanishing of the radius equation at the stationary point.
 
 ## Depends on
 
-None.
+- [Effective droplet model with first-order reactions](effective-droplet-model-with-first-order-reactions.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-A full expansion states the model above as a definition page and this theorem as a result about it. The source's
-proof linearizes the model at the stationary point, computes its Jacobian (its Eqs. (D1)–(D3)) and lists the
-eigenvalue $\tilde e=J_{ii}$ on the exchange perturbations (its Eq. (D4b)), then rewrites it with the stationary radius equation.
 
 ## Sources
 

@@ -20,9 +20,9 @@ public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
 
 The objective: number of late jobs; in three-field notation, `PMPM2|chains; pᵢ = 1|ΣUᵢ`.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsLateJobsWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the two halves of the problem's NP-completeness use: membership in NP
+(`multipurposeParallelTwoMachinesUnitChainsLateJobs_mem_NP`) and the reduction from SAT
+(`satDec_polyManyOneRed_multipurposeParallelTwoMachinesUnitChainsLateJobs`).
 
 INSTANCE: `m = 2` identical parallel machines; jobs `1, …, n`, each with processing time `pᵢ = 1`, a
 nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines and a due date `dᵢ`; precedence constraints that

@@ -1167,9 +1167,6 @@ private theorem eventually_mul_rpow_sub_le {E κ c ε : ℝ} (hκ : 0 < κ) (hε
 private lemma rpow_div_self_eq {Y : ℝ} (hY : 0 < Y) (a b : ℝ) : Y ^ a / Y ^ b = Y ^ (a - b) :=
   (rpow_sub hY a b).symm
 
-private lemma rpow_pow_eq {Y : ℝ} (hY : 0 < Y) (a b : ℝ) : (Y ^ a) ^ b = Y ^ (a * b) :=
-  (rpow_mul hY.le a b).symm
-
 private lemma sq_eq_rpow (Y : ℝ) : Y ^ 2 = Y ^ (2 : ℝ) := (rpow_two Y).symm
 
 /-- **Choice of parameters for the first criterion.** -/

@@ -26,13 +26,16 @@ $$
 - [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
 - [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/fixed-architecture-relu-bound-for-sobolev-functions.md)
 - [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
+- [Shallow-network approximation rate on the smoothness unit ball](shallow-network-smoothness-rate.md) for $q=2$ at each internal node
+- [Lipschitz continuity of smooth bivariate constituents](bivariate-constituent-lipschitz.md)
+- [Uniform error at one binary composition](binary-composition-error.md)
 
 ## Expansion
 
-1. **Bivariate smooth-network approximation.** Prove the Mhaskar rate: for each $h\in W_m^2$ and $0<\delta<1$, a single-hidden-layer network with the fixed smooth nonpolynomial activation achieves uniform error at most $\delta$ on $[-1,1]^2$ using $O(\delta^{-2/m})$ units.
-2. **Lipschitz error propagation.** Bound the uniform error at the root in terms of the common local error tolerance $\delta$ and the Lipschitz constants of the constituent maps. Justify that the inputs at which local error bounds are applied lie in their domains of validity.
-3. **Accuracy and total unit count.** Choose $\delta$ proportional to $\varepsilon$ using the propagation factor for the fixed tree. Use the resulting per-node width bound to choose a common width $M$, then apply the exact count $N=(n-1)M$ to obtain the claimed total complexity.
+1. **Domain and propagation through the tree.** The shallow rate controls error on $[-1,1]^2$ but does not stipulate that a network's output stays in $[-1,1]$. Justify the range condition at every non-root node without losing the width bound, or establish local bounds on a domain containing all inputs reached. Extend the one-step estimate to a root error bound in terms of the common local tolerance $\delta$ and the tree's Lipschitz factors.
+2. **Accuracy and total unit count.** Choose $\delta$ proportional to $\varepsilon$ using the propagation factor for the fixed tree. Use the resulting per-node width bound to choose a common width $M$, then apply the exact count $N=(n-1)M$ to obtain the claimed total complexity.
 
 ## Sources
 
 - T. Poggio, H. Mhaskar, L. Rosasco, B. Miranda, and Q. Liao, *Why and when can deep-but not shallow-networks avoid the curse of dimensionality: a review*, International Journal of Automation and Computing 14(5) (2017), 503–519, Theorems 1 and 2. <https://doi.org/10.1007/s11633-017-1054-2>
+- T. Poggio, H. Mhaskar, L. Rosasco, B. Miranda, and Q. Liao, *Why and when can deep-but not shallow-networks avoid the curse of dimensionality: a review*, International Journal of Automation and Computing 14(5) (2017), 503–519, read as [arXiv:1611.00740v5](https://arxiv.org/abs/1611.00740v5), §3.2, cube and network classes, §3.3, Theorem 1, (5), and §3.4, proof of Theorem 2, application with two inputs and the estimate for a single composition (PDF pp. 5–6).

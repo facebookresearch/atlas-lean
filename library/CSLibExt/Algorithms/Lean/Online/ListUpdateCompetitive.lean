@@ -322,20 +322,6 @@ private theorem getD_min_le_of_mem (f : ℕ → ℕ) (n j : ℕ)
     ((List.range (n + 1)).map f).min?.getD 0 ≤ f j :=
   List.min?_getD_le_of_mem (List.mem_map.mpr ⟨j, hj, rfl⟩)
 
-private theorem findIdx_go_le_length {α : Type*} (p : α → Bool) (l : List α)
-    (n : ℕ) : List.findIdx.go p l n ≤ n + l.length := by
-  induction l generalizing n with
-  | nil => exact le_rfl
-  | cons x xs ih =>
-      simp only [List.findIdx.go]
-      cases hb : p x with
-      | true =>
-          simp
-      | false =>
-          simp
-          have h := ih (n + 1)
-          omega
-
 private theorem freeMove_eq_self_of_le_length {α : Type*} [DecidableEq α]
     (L : List α) (x : α) (j : ℕ) (hj : L.length ≤ j) :
     freeMove L x j = L := by

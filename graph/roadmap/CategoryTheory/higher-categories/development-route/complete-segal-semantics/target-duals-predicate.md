@@ -6,17 +6,21 @@ At height zero, tensor-invertibility remains a separate Picard condition when co
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
+- [Existence of a left adjoint of a one-cell](../bicategorical-prerequisites/existence-of-a-left-adjoint-of-a-one-cell.md)
+- [Existence of a right adjoint of a one-cell](../bicategorical-prerequisites/existence-of-a-right-adjoint-of-a-one-cell.md)
 
 ## Expansion
 
-1. Actual cells, dependent parallel boundaries and concrete object-duality/adjoint predicates.
-2. Height-zero, one, two and three reductions, with top-height cells excluded.
-3. Witness, cleavage and composition-choice invariance.
-4. The concrete bicategory-to-relational comparison.
-5. The comparison with recursive full dualizability of individual objects, keeping the target and object predicates distinct.
+1. The parallel-cell families, their dependent boundaries and their level bicategories.
+2. The object-duality predicate and the two adjoint-existence predicates at each height $1\le k<n$.
+3. The reductions at heights zero through three and the separate height-zero Picard condition.
+4. Invariance under changes of witnesses, cleavages and composition choices.
+5. Comparison of bicategorical adjunctions with the relational walking-adjunction formulation.
+6. Comparison of duals for the whole target with recursive full dualizability of an individual object.
 
 ## References
 

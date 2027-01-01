@@ -5,14 +5,7 @@ nonnegativity, its symmetry and its bound by $1$ are separate results and are no
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Metric.** The trace distance is a metric on density operators (triangle inequality and definiteness).
-2. **Operational form.** $T(\rho, \sigma) = \max_P \mathrm{Tr}(P(\rho - \sigma))$ over projections $P$, equivalently over operators
-   $0 \le P \le I$; with equal priors this is the largest bias $2p_{\mathrm{succ}} - 1$ with which a measurement distinguishes
-   the two states, the case $\lambda = 1/2$ of the Holevo–Helstrom theorem.
-3. **Contractivity.** $T(\Phi(\rho), \Phi(\sigma)) \le T(\rho, \sigma)$ for every channel $\Phi$, and more generally for every
-   positive trace-preserving map.
+The remaining metric clause requires the triangle inequality $T(\rho,\tau)\le T(\rho,\sigma)+T(\sigma,\tau)$ and definiteness $T(\rho,\sigma)=0$ if and only if $\rho=\sigma$, for density operators on a common finite-dimensional complex Hilbert space.
 
 ## Depends on
 
@@ -21,8 +14,11 @@ A sound expansion has separate pages for:
 
 ## Proof depends on
 
+
 - [Holevo–Helstrom theorem](../quantum-operations/holevohelstrom-theorem.md): the equal-prior operational form
 - [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md): the trace norm is a norm
+- [Trace distance as optimal equal-prior discrimination bias](trace-distance-operational-form.md)
+- [Trace distance contracts under positive trace-preserving maps](trace-distance-positive-map-contractivity.md)
 
 ## Sources
 

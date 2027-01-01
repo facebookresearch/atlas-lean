@@ -120,24 +120,20 @@ theorem planeReflection_involutive {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
   simp only [planeReflection, inner_add_right, inner_smul_right, unit_inner_self ha]
   module
 
-private lemma planeReflection_sub (a : E) (t : ℝ) (x y : E) :
-    planeReflection a t x - planeReflection a t y =
-      (x - y) - (2 * ⟪a, x - y⟫_ℝ) • a := by
-  simp only [planeReflection, inner_sub_right]
+/-- For a unit normal `a` (`‖a‖ = 1`), the hyperplane reflection is the linear reflection in
+`(ℝ ∙ a)ᗮ` followed by the translation by `(2 t) • a`. -/
+private lemma planeReflection_eq_add {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
+    planeReflection a t = fun x => (ℝ ∙ a)ᗮ.reflection x + (2 * t) • a := by
+  funext x
+  rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
+  simp only [ha, planeReflection]
   module
 
 /-- For a unit normal `a` (`‖a‖ = 1`), reflection in a hyperplane preserves distances. -/
 theorem planeReflection_isometry {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     Isometry (planeReflection a t) := by
-  apply Isometry.of_dist_eq
-  intro x y
-  rw [dist_eq_norm, dist_eq_norm, planeReflection_sub]
-  have hsq : ‖(x - y) - (2 * ⟪a, x - y⟫_ℝ) • a‖ ^ 2 = ‖x - y‖ ^ 2 := by
-    rw [norm_sub_sq_real]
-    simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
-      inner_smul_right, real_inner_comm (x - y) a, ha]
-    ring
-  nlinarith [norm_nonneg ((x - y) - (2 * ⟪a, x - y⟫_ℝ) • a), norm_nonneg (x - y)]
+  rw [planeReflection_eq_add ha]
+  exact (IsometryEquiv.addRight _).isometry.comp (ℝ ∙ a)ᗮ.reflection.isometry
 
 /-- For a unit normal `a` (`‖a‖ = 1`), the midpoint of a point and its reflection lies on the
 hyperplane. -/
@@ -174,37 +170,15 @@ theorem inversion_eq_self_iff {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
 reflection `planeReflection a 0`. -/
 theorem reflection_orthogonal_apply_eq_planeReflection {a : E} (ha : ‖a‖ = 1) (x : E) :
     ((ℝ ∙ a)ᗮ.reflection : E → E) x = planeReflection a 0 x := by
-  rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
-  simp only [ha, planeReflection]
-  module
+  simp [planeReflection_eq_add ha]
 
 /-- For a unit normal `a` (`‖a‖ = 1`), the derivative of the hyperplane reflection
 `planeReflection a t` is the linear reflection in `(ℝ ∙ a)ᗮ`. -/
 theorem planeReflection_hasFDerivAt {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
     HasFDerivAt (planeReflection a t)
       ((ℝ ∙ a)ᗮ.reflection : E →L[ℝ] E) x := by
-  have heq : planeReflection a t =
-      fun y => ((ℝ ∙ a)ᗮ.reflection : E → E) y + (2 * t) • a := by
-    funext y
-    rw [reflection_orthogonal_apply_eq_planeReflection ha]
-    simp only [planeReflection]
-    module
-  rw [heq]
+  rw [planeReflection_eq_add ha]
   exact ((ℝ ∙ a)ᗮ.reflection.toContinuousLinearEquiv.hasFDerivAt).add_const _
-
-private noncomputable def planeReflectionHomeomorph {a : E} (ha : ‖a‖ = 1) (t : ℝ) : E ≃ₜ E where
-  toFun := planeReflection a t
-  invFun := planeReflection a t
-  left_inv := planeReflection_involutive ha t
-  right_inv := planeReflection_involutive ha t
-  continuous_toFun := (planeReflection_isometry ha t).continuous
-  continuous_invFun := (planeReflection_isometry ha t).continuous
-
-/-- Reflection in a hyperplane, as a homeomorphism of the one-point compactification fixing the
-point at infinity. -/
-private noncomputable def extendedPlaneHomeomorph {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
-    OnePoint E ≃ₜ OnePoint E :=
-  (planeReflectionHomeomorph ha t).onePointCongr
 
 /-- On `OnePoint E`, this map exchanges `a` with the point at infinity and sends each other finite
 point `x` to `EuclideanGeometry.inversion a r x` (which is `a` when `r = 0`). For a nonzero real
@@ -241,44 +215,26 @@ theorem extendedInversion_coe_of_ne {a x : E} (r : ℝ) (hx : x ≠ a) :
     extendedInversion a r (x : OnePoint E) = ↑(EuclideanGeometry.inversion a r x) := by
   simp [extendedInversion, hx]
 
-private theorem inversion_tendsto_infinity [FiniteDimensional ℝ E] (a : E) (r : ℝ) :
-    Tendsto (EuclideanGeometry.inversion a r) (coclosedCompact E) (𝓝 a) := by
-  rw [tendsto_iff_dist_tendsto_zero]
-  have hdist : Tendsto (fun x : E => dist x a) (coclosedCompact E) atTop := by
-    rw [coclosedCompact_eq_cocompact]
-    exact tendsto_dist_right_cocompact_atTop a
-  have h := hdist.inv_tendsto_atTop.const_mul (r ^ 2)
-  simpa only [EuclideanGeometry.dist_inversion_center,
-    div_eq_mul_inv, mul_zero, Pi.inv_apply] using h
-
 private theorem extendedInversion_tendsto_center [FiniteDimensional ℝ E] (a : E)
     {r : ℝ} (hr : 0 < r) :
     Tendsto (fun x : E => extendedInversion a r ↑x) (𝓝[≠] a) (𝓝 ∞) := by
-  classical
   have hinv : Tendsto (EuclideanGeometry.inversion a r) (𝓝[≠] a) (coclosedCompact E) := by
-    rw [coclosedCompact_eq_cocompact,
-      ← Metric.cobounded_eq_cocompact]
+    rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact]
     exact EuclideanGeometry.tendsto_inversion_nhdsNE_center_cobounded hr.ne'
-  have hlim := OnePoint.tendsto_coe_infty.comp hinv
-  apply hlim.congr'
+  apply (OnePoint.tendsto_coe_infty.comp hinv).congr'
   filter_upwards [self_mem_nhdsWithin] with x hx
-  have hxa : x ≠ a := hx
-  simp [extendedInversion, hxa]
+  exact (extendedInversion_coe_of_ne r hx).symm
 
 private theorem extendedInversion_tendsto_infinity [FiniteDimensional ℝ E] (a : E) (r : ℝ) :
     Tendsto (fun x : E => extendedInversion a r ↑x) (coclosedCompact E) (𝓝 (↑a)) := by
-  classical
-  have hdist : Tendsto (fun x : E => dist x a) (coclosedCompact E) atTop := by
-    rw [coclosedCompact_eq_cocompact]
-    exact tendsto_dist_right_cocompact_atTop a
-  have hne : ∀ᶠ x : E in coclosedCompact E, x ≠ a := by
-    filter_upwards [hdist.eventually (eventually_gt_atTop (0 : ℝ))] with x hx
-    exact dist_pos.mp hx
-  have hlim := OnePoint.continuous_coe.continuousAt.tendsto.comp
-    (inversion_tendsto_infinity a r)
-  apply hlim.congr'
-  filter_upwards [hne] with x hx
-  simp [extendedInversion, hx]
+  have hinv : Tendsto (EuclideanGeometry.inversion a r) (coclosedCompact E) (𝓝 a) := by
+    rw [tendsto_iff_dist_tendsto_zero, coclosedCompact_eq_cocompact]
+    simpa only [EuclideanGeometry.dist_inversion_center, div_eq_mul_inv, mul_zero, Pi.inv_apply]
+      using (tendsto_dist_right_cocompact_atTop a).inv_tendsto_atTop.const_mul (r ^ 2)
+  apply ((OnePoint.continuous_coe.tendsto a).comp hinv).congr'
+  filter_upwards [isCompact_singleton.compl_mem_coclosedCompact_of_isClosed isClosed_singleton]
+    with x hx
+  exact (extendedInversion_coe_of_ne r hx).symm
 
 /-- For `E` finite-dimensional and `0 < r`, the extended inversion is continuous, including at the
 centre and at infinity. (In infinite dimension it is not continuous at `∞`.) -/
@@ -408,7 +364,8 @@ theorem IsMobius.continuous [FiniteDimensional ℝ E] {f : OnePoint E → OnePoi
   induction hf with
   | identity => exact continuous_id
   | plane a t ha =>
-    exact extendedPlaneHomeomorph ha t |>.continuous
+    exact (IsometryEquiv.mk (planeReflection_involutive ha t).toPerm
+      (planeReflection_isometry ha t)).toHomeomorph.onePointCongr.continuous
   | sphere a r hr =>
     exact extendedInversion_continuous a hr
   | comp hf hg ihf ihg => exact ihf.comp ihg
@@ -484,15 +441,8 @@ theorem coefficientSphere_euclideanSphere (a : E) (r : ℝ) (hr : 0 < r) :
     simp only [coefficientSphere, OnePoint.elim_some, Set.mem_ofPred_eq,
       OnePoint.coe_injective.mem_set_image, sphereEquation, one_mul, Metric.mem_sphere,
       dist_eq_norm]
-    have hnorm := norm_sub_sq_real x a
-    rw [real_inner_comm a x] at hnorm
-    constructor
-    · intro hx
-      have hsq : ‖x - a‖ ^ 2 = r ^ 2 := by linarith
-      nlinarith [norm_nonneg (x - a)]
-    · intro hx
-      rw [hx] at hnorm
-      linarith
+    rw [← sq_eq_sq₀ (norm_nonneg _) hr.le, norm_sub_sq_real, real_inner_comm a x]
+    constructor <;> intro h <;> linarith
 
 /-- A finite point `x` lies in the coefficient sphere with coefficients `(0, a, 2 t)` exactly when
 it lies on the level set `{x | ⟪a, x⟫ = t}`; the coefficient sphere also contains `∞`. -/
@@ -573,36 +523,17 @@ private theorem coefficientSphere_nonzero_leading (leading : ℝ) (normal : E) (
     coefficientSphere leading normal constant =
       OnePoint.some '' Metric.sphere ((1 / leading) • normal)
         (Real.sqrt (‖normal‖ ^ 2 - leading * constant) / |leading|) := by
-  classical
-  let radius := Real.sqrt (‖normal‖ ^ 2 - leading * constant) / |leading|
-  have hradius : 0 < radius := div_pos (Real.sqrt_pos.mpr hdisc) (abs_pos.mpr hlead)
-  have hsquare : radius ^ 2 = (‖normal‖ ^ 2 - leading * constant) / leading ^ 2 := by
-    simp only [radius, div_pow, Real.sq_sqrt hdisc.le, sq_abs]
+  rw [← coefficientSphere_euclideanSphere _ _
+    (div_pos (Real.sqrt_pos.mpr hdisc) (abs_pos.mpr hlead)), div_pow, Real.sq_sqrt hdisc.le, sq_abs]
   ext z
   induction z using OnePoint.rec with
   | infty => simp [coefficientSphere, hlead]
   | coe x =>
-    simp only [coefficientSphere, OnePoint.elim_some, Set.mem_ofPred_eq,
-      OnePoint.coe_injective.mem_set_image, sphereEquation, Metric.mem_sphere, dist_eq_norm]
-    change leading * ‖x‖ ^ 2 - 2 * ⟪normal, x⟫_ℝ + constant = 0 ↔
-      ‖x - (1 / leading) • normal‖ = radius
-    have hid : leading ^ 2 * (‖x - (1 / leading) • normal‖ ^ 2 - radius ^ 2) =
-        leading * (leading * ‖x‖ ^ 2 - 2 * ⟪normal, x⟫_ℝ + constant) := by
-      rw [hsquare, norm_sub_sq_real]
-      simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, inner_smul_right]
-      rw [real_inner_comm normal x]
-      field_simp [hlead]
-      ring
-    constructor
-    · intro heq
-      rw [heq, mul_zero] at hid
-      have hq : ‖x - (1 / leading) • normal‖ ^ 2 = radius ^ 2 := by
-        have := (mul_eq_zero.mp hid).resolve_left (pow_ne_zero 2 hlead)
-        exact sub_eq_zero.mp this
-      nlinarith [norm_nonneg (x - (1 / leading) • normal)]
-    · intro heq
-      rw [heq, sub_self, mul_zero] at hid
-      exact (mul_eq_zero.mp hid.symm).resolve_left hlead
+    simp only [coefficientSphere, OnePoint.elim_some, Set.mem_ofPred_eq, sphereEquation,
+      real_inner_smul_left, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+    field_simp
+    rw [← mul_right_inj' hlead]
+    constructor <;> intro h <;> linarith
 
 private theorem coefficientSphere_zero_leading_normalized (normal : E) (constant : ℝ)
     (hnormal : normal ≠ 0) (x : E) :
@@ -737,10 +668,7 @@ theorem extendedPlaneReflection_similarity {a : E} (ha : ‖a‖ = 1) (t : ℝ) 
   | coe x =>
     change (↑(planeReflection a t x) : OnePoint E) =
       ↑((2 * t) • a + (1 : ℝ) • ((ℝ ∙ a)ᗮ.reflection x))
-    rw [reflection_orthogonal_apply_eq_planeReflection ha]
-    congr 1
-    simp only [planeReflection, one_smul]
-    module
+    rw [planeReflection_eq_add ha, one_smul, add_comm]
 
 /-- **Möbius maps preserve generalised spheres.** The image of a coefficient sphere under a Möbius
 transformation is a coefficient sphere. -/

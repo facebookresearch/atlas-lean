@@ -28,3 +28,4 @@ Keep the strict first threshold comparison and the weak second one. Track one ev
 - [Accompanying manuscript: Nonuniqueness of percolation on nonamenable quasi-transitive graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-of-percolation-on-nonamenable-quasi-transitive-graphs-September-24-2026/paper.pdf), an unrefereed preprint cited alongside the named proof above.
 - [Background: Benjamini and Schramm, Percolation beyond Z^d, many questions and a few answers](https://doi.org/10.1214/ecp.v1-978).
 - [Related background: Hutchcroft, Nonuniqueness and mean-field criticality for percolation on nonunimodular transitive graphs](https://doi.org/10.1090/jams/953).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revisions 3344da59 and fd4aeeb2), which we have not read, so we have not checked the statement against it.

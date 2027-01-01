@@ -10,14 +10,6 @@ $$
 
 on $(\mathbb{C}^d)^{\otimes L}$, not normalized. The name is used here for the operator of Equation (1) for arbitrary $A_i$, as Problem 2 needs; the source keeps the name "MPDO" for families with $\rho_A^L \ge 0$ for every $L$ (Theorem 1). It is positive semidefinite exactly when every $\operatorname{tr}(A_{i_1} \cdots A_{i_L})$ is a nonnegative real number. Decision problems take the entries of $A_1, \dots, A_d$ as input, so they restrict them to integers (Problem 2 of the source) or rational numbers.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The trace closes the chain periodically, and the same matrices sit at every site. A family in purification form, $\sigma_B^L = \operatorname{tr}_{\mathrm{env}} \lvert\Psi\rangle\langle\Psi\rvert$ for a translation-invariant matrix product state $\lvert\Psi\rangle = \sum \operatorname{tr}(B_{i_1, e_1} \cdots B_{i_L, e_L}) \lvert i_1 e_1 \cdots i_L e_L \rangle$ with an environment index $e_j$ at each site, is positive semidefinite for every $L$ by construction. This purification statement is not part of the linked Lean result.

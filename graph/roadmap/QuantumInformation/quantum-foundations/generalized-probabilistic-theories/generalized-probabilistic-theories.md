@@ -14,14 +14,6 @@ $$
 
 The set $\mathcal{T}_0$ alone is *consistent* if there exist a normalized state space $\mathcal{S}_0$ of affine dimension $d$ and a full-dimensional physical effect space $\mathcal{E}_0$ such that $(\mathcal{S}_0, \mathcal{E}_0, \mathcal{T}_0)$ is consistent.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Serge Massar, "Undecidability of consistency of generalized probabilistic theories", *Physical Review A* 114(4):042201, 2026, doi:[10.1103/42zl-6wmw](https://doi.org/10.1103/42zl-6wmw). Numbering of the version read, arXiv:2603.07002v4: Section II.A (single systems), Section II.B (transformations) and Section IV.A (definitions and consistency conditions).

@@ -1,6 +1,6 @@
 # The three-letter obstruction to alternation
 
-Let $d\ge3$ and let a strict moduli-order word of length $d$ contain both $P$ and $N$. It is alternating if and only if it contains none of the following as **three consecutive letters**:
+Let $d\ge3$ and let a strict moduli-order word of length $d$ contain both $P$ (a positive root) and $N$ (a negative root). It is **alternating**, meaning that no two consecutive letters are equal, if and only if it contains none of the following as **three consecutive letters**:
 
 $$PPN,\qquad NNP,\qquad NPP,\qquad PNN.$$
 
@@ -9,14 +9,11 @@ Thus a nonalternating mixed word has a pair of equal neighbors next to a letter 
 ## Depends on
 
 - [Reading coefficient signs and root signs in their respective orders](two-words.md)
+- [Chains of adjacent list entries](../../../../SetTheory/lists-and-multisets/chains-of-adjacent-list-entries/chains-of-adjacent-list-entries.md), for the condition that every two adjacent letters differ.
 
 ## Proof depends on
 
 Only the word definitions and adjacency of consecutive letters are needed.
-
-## Expansion
-
-Locate the consecutive triple at a boundary of a run of equal letters as in Kostov, Notation 1(1), p. 2.
 
 ## Sources
 

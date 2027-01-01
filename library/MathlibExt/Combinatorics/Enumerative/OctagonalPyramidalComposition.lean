@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.OctagonalPyramidalNumber
 import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.Pi
@@ -97,142 +98,50 @@ private lemma supp_card_bounds (k : ℕ) (c : Fin k → ℕ) (hc : c ∈ octagon
   rw [hc0] at hsum
   simp at hsum
 
-/-- Singleton supports contribute exactly one composition each. -/
-private lemma fiber_card_one (k : ℕ) (hk : 0 < k) (S : Finset (Fin k)) (hcard : S.card = 1) :
+/-- For `k > 0` and `m + 4 * r = 14`, each support of size `r` contributes
+`C(r + m - 1, m)` compositions: subtracting `5` from its parts leaves `m` units to distribute. -/
+private lemma fiber_card (k : ℕ) (hk : 0 < k) (S : Finset (Fin k)) {r m : ℕ}
+    (hcard : S.card = r) (hm : m + 4 * r = 14) :
     ((octagonalPyramidalCompositions k).filter
-      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = S)).card = 1 := by
-  obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hcard
-  rw [Finset.card_eq_one]
-  refine ⟨fun i => if i = a then 15 else 1, ?_⟩
-  ext c
-  rw [Finset.mem_filter, mem_fiber_iff, Finset.mem_singleton]
-  constructor
-  · rintro ⟨hbig, hcompl, hub, hsum⟩
-    rw [Finset.sum_singleton, Finset.card_singleton] at hsum
+      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = S)).card = (r + m - 1).choose m := by
+  subst r
+  rw [← Finset.card_finsuppAntidiag_nat_eq_choose, Finset.finsuppAntidiag, Finset.card_map,
+    Finset.card_attach]
+  refine Finset.card_bij' (fun c _ i => c i - 5)
+    (fun f _ i => if i ∈ S then f i + 5 else 1) ?_ ?_ ?_ ?_
+  · intro c hc
+    rw [Finset.mem_filter, mem_fiber_iff] at hc
+    obtain ⟨hbig, hcompl, _, hsum⟩ := hc
+    refine Finset.mem_piAntidiag.mpr ⟨?_, ?_⟩
+    · rw [Finset.sum_tsub_distrib S hbig, hsum, Finset.sum_const, smul_eq_mul]
+      omega
+    · intro i hi
+      by_contra h
+      simp [hcompl i h] at hi
+  · intro f hf
+    have hsum := (Finset.mem_piAntidiag.mp hf).1
+    rw [Finset.mem_filter, mem_fiber_iff]
+    refine ⟨fun i hi => by simp [hi], fun i hi => by simp [hi], ?_, ?_⟩
+    · intro i hi
+      rw [ite_eq_left hi]
+      have hpos := Finset.card_pos.mpr ⟨i, hi⟩
+      have hle : f i ≤ m := (Finset.single_le_sum_of_canonicallyOrdered hi).trans_eq hsum
+      omega
+    · rw [Finset.sum_ite_of_true (fun i hi => hi), Finset.sum_add_distrib, hsum,
+        Finset.sum_const, smul_eq_mul]
+      omega
+  · intro c hc
+    rw [Finset.mem_filter, mem_fiber_iff] at hc
     funext i
-    by_cases hi : i = a
-    · subst hi; rw [hsum]; simp
-    · rw [hcompl i (by simp [hi])]; simp [hi]
-  · rintro rfl
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro i hi; rw [Finset.mem_singleton] at hi; subst hi; simp
-    · intro i hi; rw [Finset.mem_singleton] at hi; simp [hi]
-    · intro i hi; rw [Finset.mem_singleton] at hi; subst hi; simp; omega
-    · rw [Finset.sum_singleton, Finset.card_singleton]; simp
-
-/-- Two-element supports contribute exactly seven compositions each. -/
-private lemma fiber_card_two (k : ℕ) (S : Finset (Fin k)) (hcard : S.card = 2) :
-    ((octagonalPyramidalCompositions k).filter
-      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = S)).card = 7 := by
-  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hcard
-  have hcard2 : ({a, b} : Finset (Fin k)).card = 2 := by rw [Finset.card_pair hab]
-  have hba : b ≠ a := Ne.symm hab
-  have key : ((octagonalPyramidalCompositions k).filter
-      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = {a, b})).card = (Finset.Icc 5 11).card := by
-    refine Finset.card_bij' (fun c _ => c a)
-      (fun x _ => fun i => if i = a then x else if i = b then 16 - x else 1) ?hi ?hj ?linv ?rinv
-    case hi =>
-      intro c hc
-      rw [Finset.mem_filter, mem_fiber_iff] at hc
-      obtain ⟨hbig, hcompl, hub, hsum⟩ := hc
-      rw [Finset.sum_pair hab, hcard2] at hsum
-      have h5a : 5 ≤ c a := hbig a (by simp)
-      have h5b : 5 ≤ c b := hbig b (by simp)
-      rw [Finset.mem_Icc]; omega
-    case hj =>
-      intro x hx
-      rw [Finset.mem_Icc] at hx
-      rw [Finset.mem_filter, mem_fiber_iff, Finset.sum_pair hab, hcard2]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro i hi
-        rw [Finset.mem_insert, Finset.mem_singleton] at hi
-        rcases hi with rfl | rfl <;> simp [hba] <;> omega
-      · intro i hi
-        rw [Finset.mem_insert, Finset.mem_singleton] at hi
-        simp only [not_or] at hi
-        simp [hi.1, hi.2]
-      · intro i hi
-        rw [Finset.mem_insert, Finset.mem_singleton] at hi
-        rcases hi with rfl | rfl <;> simp [hba] <;> omega
-      · simp [hba]; omega
-    case linv =>
-      intro c hc
-      rw [Finset.mem_filter, mem_fiber_iff] at hc
-      obtain ⟨hbig, hcompl, hub, hsum⟩ := hc
-      rw [Finset.sum_pair hab, hcard2] at hsum
-      funext i
-      by_cases hia : i = a
-      · subst hia; simp
-      · by_cases hib : i = b
-        · subst hib; simp [hba]; omega
-        · rw [hcompl i (by simp [hia, hib])]; simp [hia, hib]
-    case rinv =>
-      intro x hx
-      simp
-  rw [key]; decide
-
-/-- Three-element supports contribute exactly six compositions each. -/
-private lemma fiber_card_three (k : ℕ) (S : Finset (Fin k)) (hcard : S.card = 3) :
-    ((octagonalPyramidalCompositions k).filter
-      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = S)).card = 6 := by
-  obtain ⟨a, b, d, hab, had, hbd, rfl⟩ := Finset.card_eq_three.mp hcard
-  have hba : b ≠ a := Ne.symm hab
-  have hda : d ≠ a := Ne.symm had
-  have hdb : d ≠ b := Ne.symm hbd
-  have hcard3 : ({a, b, d} : Finset (Fin k)).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hab, had]), Finset.card_pair hbd]
-  have hsumpair : ∀ f : Fin k → ℕ, ∑ i ∈ ({a, b, d} : Finset (Fin k)), f i = f a + f b + f d := by
-    intro f
-    rw [Finset.sum_insert (by simp [hab, had]), Finset.sum_pair hbd]; ring
-  set T3 := (Finset.Icc 5 12 ×ˢ Finset.Icc 5 12).filter (fun p : ℕ × ℕ => p.1 + p.2 ≤ 12) with hT3
-  have key : ((octagonalPyramidalCompositions k).filter
-      (fun c => (Finset.univ.filter fun i => c i ≠ 1) = {a, b, d})).card = T3.card := by
-    refine Finset.card_bij' (fun c _ => (c a, c b))
-      (fun p _ => fun i => if i = a then p.1 else if i = b then p.2
-        else if i = d then 17 - p.1 - p.2 else 1) ?hi ?hj ?linv ?rinv
-    case hi =>
-      intro c hc
-      rw [Finset.mem_filter, mem_fiber_iff] at hc
-      obtain ⟨hbig, hcompl, hub, hsum⟩ := hc
-      rw [hsumpair, hcard3] at hsum
-      have h5a : 5 ≤ c a := hbig a (by simp)
-      have h5b : 5 ≤ c b := hbig b (by simp)
-      have h5d : 5 ≤ c d := hbig d (by simp)
-      rw [hT3, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc]
-      refine ⟨⟨⟨h5a, ?_⟩, ⟨h5b, ?_⟩⟩, ?_⟩ <;> omega
-    case hj =>
-      intro p hp
-      rw [hT3, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at hp
-      rw [Finset.mem_filter, mem_fiber_iff, hsumpair, hcard3]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro i hi
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-        rcases hi with rfl | rfl | rfl <;> simp [hba, hda, hdb] <;> omega
-      · intro i hi
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-        simp only [not_or] at hi
-        simp [hi.1, hi.2.1, hi.2.2]
-      · intro i hi
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-        rcases hi with rfl | rfl | rfl <;> simp [hba, hda, hdb] <;> omega
-      · simp [hba, hda, hdb]; omega
-    case linv =>
-      intro c hc
-      rw [Finset.mem_filter, mem_fiber_iff] at hc
-      obtain ⟨hbig, hcompl, hub, hsum⟩ := hc
-      rw [hsumpair, hcard3] at hsum
-      funext i
-      by_cases hia : i = a
-      · subst hia; simp
-      · by_cases hib : i = b
-        · subst hib; simp [hba]
-        · by_cases hid : i = d
-          · subst hid; simp [hda, hdb]; omega
-          · rw [hcompl i (by simp [hia, hib, hid])]; simp [hia, hib, hid]
-    case rinv =>
-      intro p hp
-      simp [hba]
-  rw [key, hT3]; decide
+    by_cases hi : i ∈ S
+    · rw [ite_eq_left hi, Nat.sub_add_cancel (hc.1 i hi)]
+    · rw [ite_eq_right hi, hc.2.1 i hi]
+  · intro f hf
+    funext i
+    by_cases hi : i ∈ S
+    · simp [hi]
+    · have hzero := not_imp_comm.mp ((Finset.mem_piAntidiag.mp hf).2 i) hi
+      simp [hi, hzero]
 
 /-- The counting identity `k + 7·C(k,2) + 6·C(k,3) = k(k+1)(2k-1)/2`. -/
 private lemma octag_arith (k : ℕ) :
@@ -298,30 +207,18 @@ theorem octagonalPyramidalNumber_eq_composition_card (k : ℕ) (hk : 0 < k) :
     rw [Finset.mem_powersetCard] at hx3
     rcases hx12 with h | h <;> · rw [Finset.mem_powersetCard] at h; omega
   rw [Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_union hd123, Finset.sum_union hd12]
-  have e1 : ∑ b ∈ Finset.univ.powersetCard 1,
-      ({a ∈ octagonalPyramidalCompositions k
-        | (Finset.univ.filter fun i => a i ≠ 1) = b}).card = k := by
-    rw [Finset.sum_congr rfl fun b hb =>
-      fiber_card_one k hk b (Finset.mem_powersetCard.mp hb).2]
-    rw [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_powersetCard, Finset.card_univ,
-      Fintype.card_fin, Nat.choose_one_right]
-  have e2 : ∑ b ∈ Finset.univ.powersetCard 2,
-      ({a ∈ octagonalPyramidalCompositions k
-        | (Finset.univ.filter fun i => a i ≠ 1) = b}).card = 7 * k.choose 2 := by
-    rw [Finset.sum_congr rfl fun b hb =>
-      fiber_card_two k b (Finset.mem_powersetCard.mp hb).2]
-    rw [Finset.sum_const, smul_eq_mul, Finset.card_powersetCard, Finset.card_univ,
+  have sum_fibers (r m : ℕ) (hm : m + 4 * r = 14) :
+      ∑ b ∈ Finset.univ.powersetCard r,
+        ({a ∈ octagonalPyramidalCompositions k
+          | (Finset.univ.filter fun i => a i ≠ 1) = b}).card =
+        (r + m - 1).choose m * k.choose r := by
+    rw [Finset.sum_congr rfl fun b hb => fiber_card k hk b (Finset.mem_powersetCard.mp hb).2 hm,
+      Finset.sum_const, smul_eq_mul, Finset.card_powersetCard, Finset.card_univ,
       Fintype.card_fin, Nat.mul_comm]
-  have e3 : ∑ b ∈ Finset.univ.powersetCard 3,
-      ({a ∈ octagonalPyramidalCompositions k
-        | (Finset.univ.filter fun i => a i ≠ 1) = b}).card = 6 * k.choose 3 := by
-    rw [Finset.sum_congr rfl fun b hb =>
-      fiber_card_three k b (Finset.mem_powersetCard.mp hb).2]
-    rw [Finset.sum_const, smul_eq_mul, Finset.card_powersetCard, Finset.card_univ,
-      Fintype.card_fin, Nat.mul_comm]
-  rw [e1, e2, e3, octagonalPyramidalNumber]
-  have := octag_arith k
-  omega
+  rw [sum_fibers 1 10 rfl, sum_fibers 2 6 rfl, sum_fibers 3 2 rfl, Nat.choose_one_right,
+    octagonalPyramidalNumber]
+  change 1 * k + 7 * k.choose 2 + 6 * k.choose 3 = _
+  rw [one_mul, octag_arith]
 
 end
 

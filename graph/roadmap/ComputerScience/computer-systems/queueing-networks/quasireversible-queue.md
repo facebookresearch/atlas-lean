@@ -9,14 +9,6 @@ Following Kelly (Section 3.2), the queue $X$ is *quasireversible* if for every $
 1. the arrival processes of all classes $c \in C$ after time $t_0$; and
 2. the departure processes of all classes $c \in C$ prior to time $t_0$.
 
-## Depends on
-
-- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley, 1979 (reprinted Cambridge University Press, 2011, ISBN 978-1-107-40115-0), [http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html](http://www.statslab.cam.ac.uk/~frank/BOOKS/kelly_book.html), Section 3.2, Definition of Quasireversibility.

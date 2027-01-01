@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # ADDITION CHAIN FOR A SEQUENCE: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.AdditionChainSequenceWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
+Membership in NP is proved in `CSLibExt.Complexity.NPComplete.AdditionChainSequenceMemNP`.
+The polynomial-time reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.AdditionChainSequenceHardness`.
 
 INSTANCE: a sequence `n₁, …, nₘ` (`m ≥ 1`) of positive integers and a positive integer `K`.
 QUESTION: is there an addition chain `1 = a₀ < a₁ < ⋯ < a_r` with `r ≤ K` that contains every

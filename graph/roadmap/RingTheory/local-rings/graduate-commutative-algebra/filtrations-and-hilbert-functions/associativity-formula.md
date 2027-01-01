@@ -28,10 +28,14 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 - [Hilbert–Samuel multiplicity](hilbert-samuel-multiplicity.md)
 - [Length of a module](module-length.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization at a prime ideal](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-at-a-prime-ideal/localization-at-a-prime-ideal.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
 - [Prime filtration of a finitely generated module over a Noetherian commutative ring](../../../noetherian-and-artinian-rings/associated-primes-of-modules/prime-filtration-existence.md)
+- [Module length from a composition series](../../length-of-modules/module-length-from-a-composition-series.md)
 
 ## Sources
 

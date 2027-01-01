@@ -171,7 +171,7 @@ forward amplitude `2`, backward amplitude `1` and load `3`, it returns
 `3 + 1 ≠ 0` without being given it. -/
 example : ((3 : ℂ) + ((1 : ℝ) : ℂ)) ≠ 0 :=
   (((((lineWaveTerminationRelations 2 1 3 1 1 1 1 (phaseConstant 1 1 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl
+    (by norm_num) (by norm_num) (by norm_num) rfl
     (by simp [characteristicImpedance])).2.2.2.2) 3 1 (by norm_num)
     (by norm_num) (by norm_num)).2) (by norm_num)).1
 

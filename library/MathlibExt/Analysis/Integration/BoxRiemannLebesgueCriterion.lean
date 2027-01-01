@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.BoxIntegral.Basic
+public import Mathlib.Analysis.BoxIntegral.Integrability
 public import Mathlib.Analysis.Oscillation
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -92,8 +92,11 @@ private lemma volume_Icc_diff_Ioo (J : Box ι) : volume (Box.Icc J \ Box.Ioo J) 
       (by rw [hIoo, Box.Icc_def, Real.volume_Icc_pi]; exact ENNReal.prod_ne_top fun _ _ ↦
         ENNReal.ofReal_ne_top), hIoo, tsub_self]
 
-/-- A prepartition with prescribed tags. -/
-private noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → ℝ)
+/-- **A prepartition with prescribed tags.** Let `π` be a prepartition of a box `I` and let `t`
+assign a point to each box, with `t J ∈ Box.Icc J` for every box `J` of `π`. The tagged
+prepartition `withTags π t ht` has the same boxes as `π`. It tags each box `J` of `π` with `t J`,
+and every other box with the upper corner `I.upper` of `I`. -/
+@[expose] noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → ℝ)
     (ht : ∀ J ∈ π, t J ∈ Box.Icc J) : TaggedPrepartition I where
   toPrepartition := π
   tag J := by classical exact if J ∈ π then t J else I.upper
@@ -104,7 +107,7 @@ private noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → 
     · exact I.upper_mem_Icc
 
 omit [Fintype ι] in
-private lemma withTags_tag {π : Prepartition I} {t : Box ι → ι → ℝ}
+lemma withTags_tag {π : Prepartition I} {t : Box ι → ι → ℝ}
     {ht : ∀ J ∈ π, t J ∈ Box.Icc J} {J : Box ι} (hJ : J ∈ π) : (withTags π t ht).tag J = t J := by
   classical
   simp [withTags, hJ]
@@ -538,5 +541,36 @@ theorem exists_integrable_riemann_indicator_iff_volume_frontier_eq_zero {S : Set
     · refine measure_mono_null (fun x hx ↦ ?_) h
       by_contra hfr
       exact hx.2 (ContinuousOn.continuousAt_indicator continuousOn_const hfr).continuousWithinAt
+
+/-- **Tagged Riemann integrability on a box implies Lebesgue integrability with the same value.**
+For a box in a finite real coordinate space, if a real function is Riemann integrable with
+Lebesgue volume weights and tags in the closed cells, it is Lebesgue integrable on the box
+and the two integrals agree. The Lebesgue integral uses the half-open box; no regularity is
+assumed outside the closed box.
+
+Source: proved here. -/
+theorem integrableOn_and_integral_eq_of_integrable_riemann {R : Box ι}
+    (hf : Integrable R IntegrationParams.Riemann f BoxAdditiveMap.volume) :
+    IntegrableOn f (R : Set (ι → ℝ)) volume ∧
+      integral R IntegrationParams.Riemann f BoxAdditiveMap.volume = ∫ x in R, f x := by
+  let C := {x | ContinuousAt f x}
+  have hC : (R : Set _) ≤ᵐ[volume] C := by
+    have ho : Box.Ioo R =ᵐ[volume] Box.Icc R := R.Ioo_ae_eq_Icc
+    have hn := volume_setOf_not_continuousWithinAt_eq_zero_of_integrable_riemann hf
+    have hae : ∀ᵐ x ∂volume, x ∈ Box.Icc R → ContinuousWithinAt f (Box.Icc R) x := by
+      simpa only [ae_iff, Classical.not_imp] using hn
+    filter_upwards [ho, hae] with x hx hcont hR
+    have hcc := Box.coe_subset_Icc hR
+    have hin : x ∈ Box.Ioo R := hx.mpr hcc
+    have hopen : IsOpen (Box.Ioo R) := isOpen_set_pi finite_univ (fun _ _ => isOpen_Ioo)
+    exact (hcont hcc).continuousAt (mem_of_superset (hopen.mem_nhds hin) R.Ioo_subset_Icc)
+  obtain ⟨B, hb⟩ := exists_forall_abs_le_of_integrable_riemann hf
+  have hc : ContinuousOn f C := fun _ h => h.continuousWithinAt
+  have hmeas := (hc.aestronglyMeasurable (measurableSet_of_continuousAt f) (μ := volume))
+    |>.mono_measure (Measure.restrict_mono_ae hC)
+  have hi : IntegrableOn f R := (integrableOn_const (C := B) (R.measure_coe_lt_top volume).ne).mono'
+    hmeas ((ae_restrict_mem R.measurableSet_coe).mono fun x hx =>
+      (Real.norm_eq_abs _).trans_le (hb x (Box.coe_subset_Icc hx)))
+  exact ⟨hi, (hf.hasIntegral.mono bot_le).unique (hi.hasBoxIntegral ⊥ rfl)⟩
 
 end BoxIntegral

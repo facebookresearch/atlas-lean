@@ -23,8 +23,9 @@ sampling set.
 
 ## References
 
-* Vadim Lyubashevsky, Gregor Seiler, "Short, Invertible Elements in Partially Splitting
-  Cyclotomic Rings and Applications to Lattice-Based Zero-Knowledge Proofs", EUROCRYPT (2018).
+* [Vadim Lyubashevsky, Gregor Seiler, "Short, Invertible Elements in Partially Splitting
+  Cyclotomic Rings and Applications to Lattice-Based Zero-Knowledge Proofs", EUROCRYPT (2018),
+  version of February 16, 2018][lyubashevsky2018short]
 -/
 
 public section
@@ -52,12 +53,14 @@ $[-(q-1)/2, (q-1)/2]$ as $q$ is odd. Then:
 Here $q^{1/\kappa}$ is the real power, $\sqrt{\kappa}$ the real square root, and $d/\kappa$ is
 exact since $\kappa$ divides $d$.
 
-Source: Vadim Lyubashevsky, Gregor Seiler, "Short, Invertible Elements in Partially Splitting
+Source: [Vadim Lyubashevsky, Gregor Seiler, "Short, Invertible Elements in Partially Splitting
 Cyclotomic Rings and Applications to Lattice-Based Zero-Knowledge Proofs", EUROCRYPT (2018),
-version of February 16, 2018: Corollary 1.2 (Section 1.2, proved in Section 3.2) states the first
-two clauses, with the norm of Section 2.4. The source does not state the third clause; it
-applies the second to the differences of challenges (Section 1.2, after Corollary 1.2, and
-Section 3.3). -/
+version of February 16, 2018][lyubashevsky2018short]: Corollary 1.2 (Section 1.2, p. 5, proved at
+the end of Section 3.2, p. 14) states the first two clauses, with the norm of Section 2.4
+(p. 10). The source does not state the third clause; it applies the second directly to a
+difference of challenges in Section 1.2, right after Corollary 1.2 (p. 5). Section 3.3
+(pp. 14–15), on challenge sets built case by case so that their nonzero differences are
+invertible, is related context. -/
 public theorem_wanted partialSplitting_and_isUnit_of_short {j k : ℕ} (hkj : 2 ^ k ≤ 2 ^ j)
     (hk : 1 < 2 ^ k) {q : ℕ} [Fact q.Prime] (hq : q ≡ 2 * 2 ^ k + 1 [MOD 4 * 2 ^ k]) :
     ((normalizedFactors (X ^ (2 ^ j) + 1 : (ZMod q)[X])).card = 2 ^ k ∧

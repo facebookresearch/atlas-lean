@@ -111,8 +111,17 @@ weight for every real `β` is original to this formalization. -/
 noncomputable def infectionWeight (N L : ℕ) (β : ℝ) (r : ℕ) : ℝ :=
   StatMech.prob β {ω : StatMech.ConfigSpace (Fin N) | infections L ω = r}
 
--- Cherednik's term `P(r, N, β) = C(N - L r, r) β^r (1 - β)^(N - L r - r)` for integers `r` and
--- `N`, set to `0` when `r < 0` or `N < (L + 1) r` (arXiv:2202.09176, Section 2).
+/-- **Term of the reinfection-count distribution.** For a nonnegative integer $L$, a real number
+$\beta$ and integers $r$ and $N$, $P(r, N, \beta) = 0$ if $r < 0$ or $N < (L + 1) r$, and otherwise
+$P(r, N, \beta) = \binom{N - L r}{r} \beta^{r} (1 - \beta)^{N - L r - r}$.
+
+Source: as defined on the repository page
+`distribution-of-reinfection-counts-under-a-fixed-immunity-interval.md` in the folder
+`reinfection-counts-under-immunity-intervals/` of
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks/epidemics-on-random-graphs/`
+`stochastic-and-network-epidemics/`, which credits [I. Cherednik, *Discrete Poisson hardcore 1D
+model and applications*][cherednik2025discrete] (Section 2 (formula for $\pi_r$, Theorem 2.1) and
+Section 3 (Theorem 3.1)) (not read; unverified). -/
 noncomputable def hardcoreTerm (L : ℕ) (β : ℝ) (r N : ℤ) : ℝ :=
   if r < 0 ∨ N < (L + 1) * r then 0
   else ((N - L * r).toNat.choose r.toNat : ℝ) * β ^ r.toNat * (1 - β) ^ (N - L * r - r).toNat

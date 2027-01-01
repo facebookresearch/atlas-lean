@@ -12,4 +12,6 @@
 - [Well-formed GENERALIZED FREECELL instances](well-formed.md)
 - [Feasible GENERALIZED FREECELL instances](free-cell-feasible.md)
 - [GENERALIZED FREECELL as a decision problem](free-cell-dec.md)
+- [MONOTONE 3-SAT reduces to GENERALIZED FREECELL](monotone-three-sat-poly-many-one-red-fre.md)
+- [GENERALIZED FREECELL belongs to NP](free-cell-mem-np.md)
 - [GENERALIZED FREECELL is NP-complete](free-cell-np-complete.md)

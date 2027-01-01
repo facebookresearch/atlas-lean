@@ -25,6 +25,8 @@ and lists its tree arcs as that search lists its `(child, parent)` pairs.
 
 * [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell University TR 73-165,
   April 1973 (§3, pp. 10–12)][hopcroft1973planarity]
+* [R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+  (1972), 146–160 (§2, proof of Theorem 1, p. 148) (not read; unverified)][tarjan1972depth]
 -/
 
 set_option autoImplicit false
@@ -58,7 +60,10 @@ numbers the vertices from $1$ in the order in which the search reaches them (p. 
 its Lemma 3 that the procedure carries out a depth-first search, referring the proof to Tarjan's
 article on depth-first search, its reference [6] (p. 12). The source does not prove the form
 stated here, which compares the procedure with the left-first depth-first search of the adjacency
-structure and with the (child, parent) pairs that this search records. -/
+structure and with the (child, parent) pairs that this search records. Tarjan's article gives the
+procedure DFS and its numbering of the vertices in the order in which the search reaches them
+in [R. Tarjan, *Depth-First Search and Linear Graph Algorithms*, SIAM Journal on Computing 1(2)
+(1972), 146–160 (§2, proof of Theorem 1, p. 148) (not read; unverified)][tarjan1972depth]. -/
 public theorem_wanted exists_isSearchResult_and_eq_dfs {V : Type u} [DecidableEq V] [Hashable V]
     (G : SimpleGraph V) (hG : G.Connected) (adj : DirectedAdjacency V)
     (hadj : IsAdjacencyStructure G adj) (s : V) :

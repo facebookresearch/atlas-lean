@@ -4,6 +4,7 @@ The category of schemes and open subschemes, affine schemes, the spectrum and gl
 
 - [Schemes and their affine charts](schemes-and-their-affine-charts/README.md)
 - [Morphisms between affine schemes](morphisms-between-affine-schemes/README.md)
+- [Principal opens of an affine scheme](principal-opens-of-an-affine-scheme/README.md)
 - [Affine space over a scheme](affine-space-over-a-scheme/README.md)
 - [Quasi-affine schemes via global functions](quasi-affine-schemes-via-global-functions/README.md)
 - [The residue field of a scheme at a point](the-residue-field-of-a-scheme-at-a-point/README.md)

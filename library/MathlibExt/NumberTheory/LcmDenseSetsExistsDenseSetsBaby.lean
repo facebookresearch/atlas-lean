@@ -141,39 +141,18 @@ private noncomputable def primeRecip (N : ℕ) : ℝ :=
 private lemma primeRecip_nonneg (N : ℕ) : 0 ≤ primeRecip N :=
   Finset.sum_nonneg fun _ _ => by positivity
 
-private lemma primesLE_mono {m n : ℕ} (h : m ≤ n) : Nat.primesLE m ⊆ Nat.primesLE n := by
-  intro p hp
-  rw [Nat.mem_primesLE] at hp ⊢
-  exact ⟨hp.1.trans h, hp.2⟩
-
 private lemma primeRecip_sub {m n : ℕ} (h : m ≤ n) :
     primeRecip n - primeRecip m =
       ∑ p ∈ Nat.primesLE n \ Nat.primesLE m, (1 : ℝ) / p := by
-  rw [primeRecip, primeRecip, ← Finset.sum_sdiff (primesLE_mono h)]
-  ring
+  rw [Finset.sum_sdiff_eq_sub (Nat.primesLE_mono h), primeRecip, primeRecip]
 
 private lemma primeRecip_succ_le (n : ℕ) : primeRecip (n + 1) ≤ primeRecip n + 1 / 2 := by
-  have hsub : Nat.primesLE (n + 1) \ Nat.primesLE n ⊆ {n + 1} := by
-    intro p hp
-    simp only [Finset.mem_sdiff, Nat.mem_primesLE, not_and] at hp
-    rw [Finset.mem_singleton]
-    by_contra hne
-    exact hp.2 (by omega) hp.1.2
-  have key : ∑ p ∈ Nat.primesLE (n + 1) \ Nat.primesLE n, (1 : ℝ) / p ≤ 1 / 2 := by
-    calc ∑ p ∈ Nat.primesLE (n + 1) \ Nat.primesLE n, (1 : ℝ) / p
-        ≤ ∑ _p ∈ Nat.primesLE (n + 1) \ Nat.primesLE n, (1 : ℝ) / 2 := by
-          apply Finset.sum_le_sum
-          intro p hp
-          have h2 : (2 : ℝ) ≤ p := by
-            exact_mod_cast (Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp hp).1).two_le
-          exact one_div_le_one_div_of_le (by norm_num) h2
-      _ = ((Nat.primesLE (n + 1) \ Nat.primesLE n).card : ℝ) * (1 / 2) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ 1 * (1 / 2) := by
-          gcongr
-          exact_mod_cast (Finset.card_le_card hsub).trans (Finset.card_singleton _).le
-      _ = 1 / 2 := by ring
-  linarith [primeRecip_sub (Nat.le_succ n)]
+  unfold primeRecip
+  rw [Nat.primesLE_succ]
+  split_ifs with hp
+  · rw [Finset.sum_insert (Nat.notMem_primesLE n), add_comm]
+    exact add_le_add_right (one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hp.two_le)) _
+  · exact le_add_of_nonneg_right (by norm_num)
 
 private lemma two_pow_ge (j : ℕ) (hj : 8 ≤ j) : 25 * (j + 1) ≤ 2 ^ j := by
   induction j, hj using Nat.le_induction with
@@ -238,8 +217,7 @@ private lemma block_ge (j : ℕ) (hj : 8 ≤ j) :
   have hsumlog : ∑ p ∈ D, Real.log p =
       Chebyshev.theta ((4 ^ (j + 1) : ℕ) : ℝ) - Chebyshev.theta ((4 ^ j : ℕ) : ℝ) := by
     rw [Chebyshev.theta_eq_sum_primesLE_log, Chebyshev.theta_eq_sum_primesLE_log, hD,
-      ← Finset.sum_sdiff (primesLE_mono hle)]
-    ring
+      Finset.sum_sdiff_eq_sub (Nat.primesLE_mono hle)]
   have hθ1 := Chebyshev.theta_ge (4 ^ (j + 1))
   have hθ2 := Chebyshev.theta_le_log4_mul_x (x := ((4 ^ j : ℕ) : ℝ)) (by positivity)
   rw [h4j1] at hθ1
@@ -463,16 +441,11 @@ private lemma prodSet_gcd (B : ℕ → Finset ℕ) (b : ℕ → ℕ) (hb : Monot
     (hB : ∀ i p, p ∈ B i → p.Prime ∧ b i < p ∧ p ≤ b (i + 1)) {i a a' p p' : ℕ}
     (ha : a ∈ prodSet B i) (ha' : a' ∈ prodSet B i) (hp : p ∈ B i) (hp' : p' ∈ B i) :
     (a * p).gcd (a' * p') = a.gcd a' * p.gcd p' := by
-  have hpp := (hB i p hp).1
-  have hpp' := (hB i p' hp').1
-  have c1 : Nat.Coprime p a' :=
-    (Nat.Prime.coprime_iff_not_dvd hpp).mpr (prodSet_not_dvd B b hb hB ha' hp)
-  have c2 : Nat.Coprime a p' :=
-    ((Nat.Prime.coprime_iff_not_dvd hpp').mpr (prodSet_not_dvd B b hb hB ha hp')).symm
-  have c3 : Nat.Coprime a' p' :=
-    ((Nat.Prime.coprime_iff_not_dvd hpp').mpr (prodSet_not_dvd B b hb hB ha' hp')).symm
-  rw [Nat.Coprime.gcd_mul _ c3, Nat.Coprime.gcd_mul_right_cancel a c1,
-    Nat.Coprime.gcd_mul_left_cancel p c2]
+  have block_coprime {q n : ℕ} (hq : q ∈ B i) (hn : n ∈ prodSet B i) : q.Coprime n :=
+    (hB i q hq).1.coprime_iff_not_dvd.mpr (prodSet_not_dvd B b hb hB hn hq)
+  rw [Nat.Coprime.gcd_mul _ (block_coprime hp' ha').symm,
+    Nat.Coprime.gcd_mul_right_cancel a (block_coprime hp ha'),
+    Nat.Coprime.gcd_mul_left_cancel p (block_coprime hp' ha).symm]
 
 private lemma prodSet_moment (B : ℕ → Finset ℕ) (b : ℕ → ℕ) (hb : Monotone b)
     (hB : ∀ i p, p ∈ B i → p.Prime ∧ b i < p ∧ p ≤ b (i + 1)) (i : ℕ) :
@@ -561,6 +534,11 @@ private lemma prodSet_bounds (B : ℕ → Finset ℕ) (b : ℕ → ℕ) (hb : Mo
 
 /-! ### The analytic estimates -/
 
+/-- If the truncated logarithm exceeds one, it equals the ordinary logarithm. -/
+private lemma log_eq_truncLog {x : ℝ} (h : 1 < truncLog x) : Real.log x = truncLog x := by
+  unfold truncLog at h ⊢
+  exact (max_eq_left ((lt_max_iff.mp h).resolve_right (lt_irrefl _)).le).symm
+
 private lemma truncLog_facts {x s : ℝ} (hs_def : truncLog2 x ^ (1 / 2 : ℝ) = s) (hs : 2 ≤ s) :
     truncLog2 x = s ^ 2 ∧ truncLog3 x = 2 * Real.log s ∧
     Real.log x = Real.exp (truncLog2 x) := by
@@ -575,23 +553,12 @@ private lemma truncLog_facts {x s : ℝ} (hs_def : truncLog2 x ^ (1 / 2 : ℝ) =
       push_cast
       ring
     rw [truncLog3, truncLog, hlogL, max_eq_left (by linarith)]
-  · have hL4 : 4 ≤ truncLog2 x := by rw [hsq]; nlinarith
-    have h1 : Real.log (truncLog x) = truncLog2 x := by
-      have e : truncLog2 x = max (Real.log (truncLog x)) 1 := rfl
-      rcases le_total (Real.log (truncLog x)) 1 with h | h
-      · rw [max_eq_right h] at e
-        linarith
-      · rw [max_eq_left h] at e
-        exact e.symm
+  · have hL : 1 < truncLog2 x := by rw [hsq]; nlinarith
+    have h1 : Real.log (truncLog x) = truncLog2 x := log_eq_truncLog hL
     have h2 : truncLog x = Real.exp (truncLog2 x) := by
-      rw [← h1, Real.exp_log (lt_of_lt_of_le one_pos (one_le_truncLog x))]
-    have e : truncLog x = max (Real.log x) 1 := rfl
-    rcases le_total (Real.log x) 1 with h | h
-    · rw [max_eq_right h] at e
-      have := Real.add_one_le_exp (truncLog2 x)
-      linarith
-    · rw [max_eq_left h] at e
-      rw [← e, h2]
+      rw [← h1, Real.exp_log (one_pos.trans_le (one_le_truncLog x))]
+    have hx : 1 < truncLog x := by rw [h2]; exact Real.one_lt_exp_iff.mpr (zero_lt_one.trans hL)
+    exact (log_eq_truncLog hx).trans h2
 
 private lemma log_ratio_bound {C₀ ε δ k s R K₁ K₃ : ℝ} (hC₀ : 0 < C₀) (hε : 0 < ε)
     (hδ : δ ≤ ε / C₀ / 4) (hδ' : δ ≤ 1 / 10) (hδ0 : 0 ≤ δ) (hk : 0 < k)
@@ -696,6 +663,17 @@ private lemma pow_le_of_window {C₀ s L x : ℝ} {k N : ℕ} (hC₀ : 0 < C₀)
         rw [hsq, hkT]
         linarith
 
+/-- For positive `k`, `a`, `b` and natural `n`, if `R` lies between `(k*a)^n` and
+`(k*b)^n`, then `log R` lies between the corresponding sums of logarithms scaled by `n`. -/
+private lemma log_bounds_of_scaled_powers {k a b R : ℝ} {n : ℕ}
+    (hk : 0 < k) (ha : 0 < a) (hb : 0 < b) (hl : (k * a) ^ n ≤ R) (hu : R ≤ (k * b) ^ n) :
+    n * (Real.log k + Real.log a) ≤ Real.log R ∧
+      Real.log R ≤ n * (Real.log k + Real.log b) := by
+  have hpos := pow_pos (mul_pos hk ha) n
+  rw [← Real.log_mul hk.ne' ha.ne', ← Real.log_mul hk.ne' hb.ne',
+    ← Real.log_pow, ← Real.log_pow]
+  exact ⟨Real.log_le_log hpos hl, Real.log_le_log (hpos.trans_le hl) hu⟩
+
 private lemma log_R_bounds {C₀ T R k : ℝ} (hC₀ : 0 < C₀) (hk : 0 < k)
     (hT : T = k / (7 * C₀ ^ 2)) (hT14 : 14 ≤ T) {n : ℕ} (hn : (n : ℝ) = k)
     (hR1 : (T - 1 / 2) ^ n ≤ R) (hR2 : R ≤ (T + 1 / 2) ^ n) :
@@ -703,64 +681,33 @@ private lemma log_R_bounds {C₀ T R k : ℝ} (hC₀ : 0 < C₀) (hk : 0 < k)
       Real.log R ∧
     Real.log R ≤
       k * (Real.log k + (|Real.log (1 / (14 * C₀ ^ 2))| + |Real.log (2 / (7 * C₀ ^ 2))|)) := by
-  have hRpos : 0 < R := lt_of_lt_of_le (pow_pos (by linarith) n) hR1
+  have hl : k * (1 / (14 * C₀ ^ 2)) ≤ T - 1 / 2 := by
+    calc k * (1 / (14 * C₀ ^ 2)) = T / 2 := by rw [hT]; field_simp; ring
+      _ ≤ T - 1 / 2 := by linarith
+  have hu : T + 1 / 2 ≤ k * (2 / (7 * C₀ ^ 2)) := by
+    calc T + 1 / 2 ≤ 2 * T := by linarith
+      _ = k * (2 / (7 * C₀ ^ 2)) := by rw [hT]; field_simp
+  obtain ⟨h₁, h₂⟩ := log_bounds_of_scaled_powers hk (by positivity) (by positivity)
+    ((pow_le_pow_left₀ (by positivity) hl n).trans hR1)
+    (hR2.trans (pow_le_pow_left₀ (by linarith) hu n))
+  rw [hn] at h₁ h₂
   constructor
-  · have h1 : Real.log ((T - 1 / 2) ^ n) ≤ Real.log R :=
-      Real.log_le_log (pow_pos (by linarith) n) hR1
-    rw [Real.log_pow, hn] at h1
-    have h2 : Real.log (T / 2) ≤ Real.log (T - 1 / 2) :=
-      Real.log_le_log (by linarith) (by linarith)
-    have h3 : Real.log (T / 2) = Real.log k + Real.log (1 / (14 * C₀ ^ 2)) := by
-      rw [← Real.log_mul hk.ne' (by positivity), hT]
-      congr 1
-      field_simp
-      ring
-    have h4 : -(|Real.log (1 / (14 * C₀ ^ 2))| + |Real.log (2 / (7 * C₀ ^ 2))|) ≤
-        Real.log (1 / (14 * C₀ ^ 2)) := by
-      have := neg_abs_le (Real.log (1 / (14 * C₀ ^ 2)))
-      have := abs_nonneg (Real.log (2 / (7 * C₀ ^ 2)))
-      linarith
-    have h5 := mul_le_mul_of_nonneg_left (show Real.log k -
-        (|Real.log (1 / (14 * C₀ ^ 2))| + |Real.log (2 / (7 * C₀ ^ 2))|) ≤
-        Real.log (T - 1 / 2) by linarith) hk.le
-    linarith
-  · have h1 : Real.log R ≤ Real.log ((T + 1 / 2) ^ n) := Real.log_le_log hRpos hR2
-    rw [Real.log_pow, hn] at h1
-    have h2 : Real.log (T + 1 / 2) ≤ Real.log (2 * T) :=
-      Real.log_le_log (by linarith) (by linarith)
-    have h3 : Real.log (2 * T) = Real.log k + Real.log (2 / (7 * C₀ ^ 2)) := by
-      rw [← Real.log_mul hk.ne' (by positivity), hT]
-      congr 1
-      field_simp
-    have h4 : Real.log (2 / (7 * C₀ ^ 2)) ≤
-        |Real.log (1 / (14 * C₀ ^ 2))| + |Real.log (2 / (7 * C₀ ^ 2))| := by
-      have := le_abs_self (Real.log (2 / (7 * C₀ ^ 2)))
-      have := abs_nonneg (Real.log (1 / (14 * C₀ ^ 2)))
-      linarith
-    have h5 := mul_le_mul_of_nonneg_left (show Real.log (T + 1 / 2) ≤ Real.log k +
-        (|Real.log (1 / (14 * C₀ ^ 2))| + |Real.log (2 / (7 * C₀ ^ 2))|) by linarith) hk.le
-    linarith
+  · refine le_trans (mul_le_mul_of_nonneg_left ?_ hk.le) h₁
+    linarith [neg_abs_le (Real.log (1 / (14 * C₀ ^ 2))), abs_nonneg (Real.log (2 / (7 * C₀ ^ 2)))]
+  · refine h₂.trans (mul_le_mul_of_nonneg_left ?_ hk.le)
+    linarith [le_abs_self (Real.log (2 / (7 * C₀ ^ 2))), abs_nonneg (Real.log (1 / (14 * C₀ ^ 2)))]
 
 private lemma log_s_bounds {C₀ s δ k : ℝ} (hC₀ : 0 < C₀) (hk : 0 < k) (hs : 0 < s)
     (hw1 : k * (1 - δ) ≤ C₀ * s) (hw2 : C₀ * s ≤ k * (1 + δ)) (hδ : δ ≤ 1 / 10) :
     Real.log k - (Real.log 2 + |Real.log C₀|) ≤ Real.log s ∧
     Real.log s ≤ Real.log k + (Real.log 2 + |Real.log C₀|) := by
+  have hl : (k * (1 / 2)) ^ 1 ≤ C₀ * s := by rw [pow_one]; nlinarith
+  have hu : C₀ * s ≤ (k * 2) ^ 1 := by rw [pow_one]; nlinarith
+  have h := log_bounds_of_scaled_powers hk (by norm_num) (by norm_num) hl hu
+  rw [Nat.cast_one, one_mul, one_mul, one_div, Real.log_inv, Real.log_mul hC₀.ne' hs.ne'] at h
   constructor
-  · have h1 : k * (1 / (2 * C₀)) ≤ s := by
-      rw [← mul_div_assoc, mul_one, div_le_iff₀ (by positivity)]
-      nlinarith
-    have h2 := Real.log_le_log (by positivity) h1
-    rw [Real.log_mul hk.ne' (by positivity), one_div, Real.log_inv,
-      Real.log_mul (by norm_num) hC₀.ne'] at h2
-    have := le_abs_self (Real.log C₀)
-    linarith
-  · have h1 : s ≤ k * (2 / C₀) := by
-      rw [← mul_div_assoc, le_div_iff₀ hC₀]
-      nlinarith
-    have h2 := Real.log_le_log hs h1
-    rw [Real.log_mul hk.ne' (by positivity), Real.log_div (by norm_num) hC₀.ne'] at h2
-    have := neg_abs_le (Real.log C₀)
-    linarith
+  · linarith [h.1, le_abs_self (Real.log C₀)]
+  · linarith [h.2, neg_abs_le (Real.log C₀)]
 
 private lemma moment_factor_le {C₀ T ε : ℝ} {k : ℕ} (hC₀ : 0 < C₀) (hε : 0 < ε)
     (hk : 100 * C₀ ^ 2 + 3 * C₀ + 2 ≤ (k : ℝ)) (hT : T = k / (7 * C₀ ^ 2))

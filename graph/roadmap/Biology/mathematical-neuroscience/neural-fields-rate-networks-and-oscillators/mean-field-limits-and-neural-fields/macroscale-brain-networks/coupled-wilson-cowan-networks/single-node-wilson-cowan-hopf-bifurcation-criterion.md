@@ -8,7 +8,7 @@ $$
 \tau_E \dot{E} = -E + S_E(c_{EE} E - c_{EI} I + P), \qquad \tau_I \dot{I} = -I + S_I(c_{IE} E - c_{II} I + Q),
 $$
 
-at an equilibrium $(E^*, I^*)$ where $S_E, S_I$ are $C^1$ with positive slopes $s_E = S_E'(c_{EE} E^* - c_{EI} I^* + P) > 0$ and $s_I = S_I'(c_{IE} E^* - c_{II} I^* + Q) > 0$. The $2 \times 2$ Jacobian is
+at an equilibrium $(E^*, I^*)$ where $S_E, S_I$ are $C^1$ with positive slopes $s_E = S_E'(c_{EE} E^* - c_{EI} I^* + P) > 0$ and $s_I = S_I'(c_{IE} E^* - c_{II} I^* + Q) > 0$. If $S_E$ and $S_I$ are also smooth, strictly increasing and $[0, 1]$-valued, this node is the [coupled Wilson–Cowan connectome model](coupled-wilson-cowan-connectome-model.md) with one region, coupling strength $0$ and refractory constants $0$. The $2 \times 2$ Jacobian is
 
 $$
 J_0 = \begin{pmatrix} (c_{EE} s_E - 1)/\tau_E & -c_{EI} s_E / \tau_E \\ c_{IE} s_I / \tau_I & -(c_{II} s_I + 1)/\tau_I \end{pmatrix}.
@@ -27,14 +27,6 @@ $$
 $$
 
 **Derivation.** A real $2 \times 2$ matrix $J_0$ has eigenvalues $\pm i\omega_0$ ($\omega_0 > 0$) if and only if $\operatorname{tr} J_0 = 0$ and $\det J_0 = \omega_0^2 > 0$. Setting $\operatorname{tr} J_0 = 0$ (where $\operatorname{tr} J_0 = a + d$) gives the first equality, forcing $a = -d = (c_{II} s_I + 1)/\tau_I$. Substituting into $\det J_0 = ad - bc = -d^2 + c_{EI} c_{IE} s_E s_I / (\tau_E\tau_I)$ gives the exact positivity inequality and frequency $\omega_0$.
-
-## Depends on
-
-- [Coupled macroscale Wilson–Cowan connectome network model](coupled-wilson-cowan-connectome-model.md)
-
-## Proof depends on
-
-- [Coupled macroscale Wilson–Cowan connectome network model](coupled-wilson-cowan-connectome-model.md)
 
 ## Sources
 

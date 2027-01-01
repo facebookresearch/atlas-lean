@@ -9,14 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.GraphMinorTestingDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.Graph.MinorBranchSets
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Logic.Equiv.Fintype
@@ -39,11 +35,11 @@ checks are bounded quantifiers over lists and comparisons of binary numbers, imp
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphMinorTesting
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.Karp (edgeGraph)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw polyDecode polyEncode)
+open Cslib.Complexity
 
 private abbrev Pairs := List (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × ℕ × ℕ
@@ -247,131 +243,16 @@ private theorem table_complete {n k : ℕ} {E F : Pairs} (hw : WellFormed (n, E,
       simpa using Fintype.card_le_of_injective (fun z : B i => z.val) Subtype.val_injective
     exact lt_of_eq_of_lt hd.symm (hp.length_lt.trans_le hc)
 
-/-! ### Polynomial checks on decoded data
+/-! ### Polynomial checks on decoded data -/
 
-`Extract f` supplies a raw map which reads `f` on any successful decode. `Test P` supplies a
-Boolean check with the same guarantee. In each list loop, pair the original raw input with a
-single row and apply the check for the body. Malformed inputs are rejected separately.
--/
-
-section Checks
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Extract (f : α → β) : Prop :=
-  ∃ g : List Bool → List Bool, IsPolyTime g ∧
-    ∀ x a, bitDecode x = some a → bitDecode (g x) = some (f a)
-
-private def Test (P : α → Prop) : Prop :=
-  ∃ g : List Bool → Bool, IsPolyTime g ∧
-    ∀ x a, bitDecode x = some a → (g x = true ↔ P a)
-
-private theorem decodePack {x y : List Bool} {a : α} {b : β}
-    (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (delimit x ++ y) = some (a, b) := by
-  simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hx, hy]
-
-private theorem Extract.self : Extract (fun a : α => a) :=
-  ⟨fun x => x, polyDecode polyEncode, fun _ _ h => h⟩
-
-private theorem Extract.left {f : α → β × γ} (h : Extract f) : Extract fun a => (f a).1 := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun x a ha => (decode_pair_fields (he x a ha)).1⟩
-
-private theorem Extract.right {f : α → β × γ} (h : Extract f) : Extract fun a => (f a).2 := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun x a ha => (decode_pair_fields (he x a ha)).2⟩
-
-private theorem Test.both {P Q : α → Prop} (hp : Test P) (hq : Test Q) :
-    Test fun a => P a ∧ Q a := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, combine Bool.and hp hq, fun x a ha => by simp [ep x a ha, eq x a ha]⟩
-
-private theorem Test.either {P Q : α → Prop} (hp : Test P) (hq : Test Q) :
-    Test fun a => P a ∨ Q a := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, combine Bool.or hp hq, fun x a ha => by simp [ep x a ha, eq x a ha]⟩
-
-private theorem Test.neg {P : α → Prop} (hp : Test P) : Test fun a => ¬ P a := by
-  obtain ⟨p, hp, ep⟩ := hp
-  exact ⟨_, polyNotB hp, fun x a ha => by simp [← ep x a ha]⟩
-
-private theorem Test.imp {P Q : α → Prop} (hp : Test P) (hq : Test Q) :
-    Test fun a => P a → Q a := by
-  simpa only [imp_iff_not_or] using hp.neg.either hq
-
-private theorem Test.lt {f g : α → ℕ} (hf : Extract f) (hg : Extract g) :
-    Test fun a => f a < g a := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatLt hp hq, fun x a ha => by
-    simp only [decide_eq_true_eq, Option.some.inj (ep x a ha), Option.some.inj (eq x a ha)]⟩
-
-private theorem Test.le {f g : α → ℕ} (hf : Extract f) (hg : Extract g) :
-    Test fun a => f a ≤ g a := by
-  simpa only [not_lt] using (Test.lt hg hf).neg
-
-private theorem Test.eq {f g : α → ℕ} (hf : Extract f) (hg : Extract g) :
-    Test fun a => f a = g a := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatEq hp hq, fun x a ha => by
-    simp only [decide_eq_true_eq, Option.some.inj (ep x a ha), Option.some.inj (eq x a ha)]⟩
-
-private theorem Test.each {f : α → List β} {P : α → β → Prop}
-    (hf : Extract f) (hp : Test fun z : α × β => P z.1 z.2) :
-    Test fun a => ∀ b ∈ f a, P a b := by
-  classical
-  obtain ⟨g, hg, eg⟩ := hf
-  obtain ⟨p, hp, ep⟩ := hp
-  let step := fun x y => p (delimit x ++ y)
-  have hs : IsPolyTime fun s => step (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hp
-  refine ⟨_, polyAllF (P := step) hs (c := fun x => x) (polyDecode polyEncode) hg,
-    fun x a ha => ?_⟩
-  rw [allF_decode (Q := fun b => decide (P a b)) (eg x a ha) ?_]
-  · simp
-  · intro y b hb
-    exact Bool.eq_iff_iff.mpr ((ep _ _ (decodePack ha hb)).trans decide_eq_true_iff.symm)
-
-private theorem Test.someRow {f : α → List β} {P : α → β → Prop}
-    (hf : Extract f) (hp : Test fun z : α × β => P z.1 z.2) :
-    Test fun a => ∃ b ∈ f a, P a b := by
-  classical
-  simpa using (Test.each (P := fun a b => ¬ P a b) hf hp.neg).neg
-
-private theorem Test.colors {n : α → ℕ} {E C : α → Pairs}
-    (hn : Extract n) (hE : Extract E) (hC : Extract C) :
-    Test fun a => GraphColoring.Verification.ok (n a) (n a) (E a) (C a) = true := by
-  obtain ⟨p, hp, ep⟩ := hn
-  obtain ⟨q, hq, eq⟩ := hE
-  obtain ⟨r, hr, er⟩ := hC
-  refine ⟨_, (StreamScan.polyPair (polyPack hp (polyPack hq hp)) hr).comp
-    GraphColoring.Verification.isPolyTime_gcCheck, fun x a ha => ?_⟩
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck,
-    decodePack (ep x a ha) (decodePack (eq x a ha) (ep x a ha)), er x a ha]
-
-end Checks
-
-private theorem test_accept : Test (fun z : GraphMinorTestingInstance × Witness =>
+private theorem test_accept : Checks (fun z : GraphMinorTestingInstance × Witness =>
     Accept z.1 z.2) := by
-  unfold Accept Table Linked
+  simp only [Accept, Table, Linked, ← not_lt]
   repeat' first
-    | apply Test.both
-    | apply Test.colors
-    | apply Test.either
-    | apply Test.each
-    | apply Test.someRow
-    | apply Test.neg
-    | apply Test.imp
-    | apply Test.eq
-    | apply Test.lt
-    | apply Test.le
-    | exact Extract.self
-    | apply Extract.left
-    | apply Extract.right
+    | apply Checks.and | apply Checks.colour | apply Checks.or
+    | apply Checks.all | apply Checks.any | apply Checks.not | apply Checks.imp
+    | apply Checks.eq | apply Checks.lt
+    | exact Reads.self | apply Reads.fst | apply Reads.snd
 
 /-! ### Bounding the witness -/
 
@@ -402,8 +283,9 @@ private theorem short_witness {x : List Bool} {i : GraphMinorTestingInstance}
     have := length_frames (afterFrame x)
     omega
   have hsize : n.size ≤ x.length + 1 := by
-    have := MaximumWeightConnectedSubgraph.size_decodeNat_le (firstFrame x)
-    rw [Option.some.inj hn] at this
+    have h := FramedCNF.length_normalizeNat_le (firstFrame x)
+    rw [FramedCNF.normalizeNat_eq_encode_decode, Option.some.inj hn,
+      BinaryNatEncoding.length_encodeNat] at h
     have := length_frames x
     omega
   have hrow (r : Row) (h : r ∈ C) : (bitEncode r).length ≤ 7 * x.length + 10 := by
@@ -413,29 +295,25 @@ private theorem short_witness {x : List Bool} {i : GraphMinorTestingInstance}
     have := small _ ht
     have := small _ hi
     have := small _ hd
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++
-      (delimit (bitEncode r.2.2.1) ++ bitEncode r.2.2.2))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    simp only [PolyTimeKit.length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have lC := MaximumWeightConnectedSubgraph.length_encode_list_le _ C hrow
+  have lC := PolyTimeKit.length_bitEncode_list_le hrow
   have lc' := lc.trans (Nat.mul_le_mul hE (Nat.add_le_add_right (Nat.mul_le_mul_left 12 hE) 3))
   have lb' := lb.trans (Nat.mul_le_mul hF (Nat.add_le_add_right (Nat.mul_le_mul_left 12 hF) 3))
   have lC' := lC.trans (Nat.mul_le_mul_right _ (hl.trans (Nat.mul_le_mul_left 2 hE)))
-  change (delimit (bitEncode c) ++ (delimit (bitEncode b) ++ bitEncode C)).length ≤ _
-  simp only [List.length_append, length_delimit]
+  simp only [PolyTimeKit.length_bitEncode_prod]
   nlinarith
 
-/-! ### The verifier on arbitrary strings -/
-
+-- Keep the concrete decoding guard used by the malformed-input regression test.
+-- The membership proof below gets its verifier from `mem_NP_of_checks`.
 private def verify (g : List Bool → Bool) (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := GraphMinorTestingInstance) q.1).isSome &&
     (bitDecode (α := Witness) q.2).isSome && g (delimit q.1 ++ q.2)
 
-private theorem poly_verify {g : List Bool → Bool} (hg : IsPolyTime g) :
-    IsPolyTime (verify g) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
+/-- **GRAPH MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem graphMinorTesting_mem_NP :
+    graphMinorTestingDec ∈ Cslib.Complexity.NP := by
   have hn := polyDecodable_nat
   have hp := polyDecodable_prod hn hn
   have hl := polyDecodable_list hp
@@ -443,34 +321,14 @@ private theorem poly_verify {g : List Bool → Bool} (hg : IsPolyTime g) :
     polyDecodable_prod hn (polyDecodable_prod hl (polyDecodable_prod hn hl))
   have hc : PolyDecodable Witness := polyDecodable_prod hl (polyDecodable_prod hl
     (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hp))))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) ((polyPack hx hw).comp hg)
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-/-- **GRAPH MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem graphMinorTesting_mem_NP :
-    graphMinorTestingDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨g, hg, eg⟩ := test_accept
-  refine ⟨Polynomial.C 80 * (Polynomial.X + 1) ^ 2, verify g, poly_verify hg, fun x => ?_⟩
-  cases hx : bitDecode (α := GraphMinorTestingInstance) x with
-  | none => simp [graphMinorTestingDec, verify, hx]
-  | some i =>
-    simp only [graphMinorTestingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, ha, hl⟩ := short_witness hx hw hf
-      refine ⟨bitEncode w, by simpa using hl, ?_⟩
-      have h := (eg _ _ (decodePack hx (bitDecode_bitEncode w))).mpr ha
-      simp [verify, hx, h]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp hv.1.2
-      obtain ⟨hE, hF, ht⟩ := (eg _ _ (decodePack hx hc)).mp hv.2
-      exact ⟨⟨(GraphColoring.Verification.sound hE).1,
-        (GraphColoring.Verification.sound hF).1⟩, table_sound ht⟩
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GraphMinorTestingFeasible i)
+    hi hc (Polynomial.C 80 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
+    test_accept (fun i c h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := GraphMinorTestingInstance) x <;> simp [graphMinorTestingDec, hx]
+  · obtain ⟨hE, hF, ht⟩ := h
+    exact ⟨⟨(GraphColoring.Verification.sound hE).1,
+      (GraphColoring.Verification.sound hF).1⟩, table_sound ht⟩
+  · obtain ⟨w, ha, hl⟩ := short_witness hx hg.1 hg.2
+    exact ⟨w, ha, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMinorTesting

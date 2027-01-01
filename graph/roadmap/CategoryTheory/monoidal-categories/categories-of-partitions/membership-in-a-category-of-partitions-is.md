@@ -19,12 +19,16 @@ Without the requirement of recursive enumerability, undecidable membership is im
 
 ## Proof depends on
 
-
 - [Laws of a group](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/law-subgroup.md)
 - [Varieties of groups](../../../GroupTheory/varieties-and-equations/axiomatizable-classes-of-groups/is-variety.md)
+- [Consequences of finitely many group laws](../../../GroupTheory/varieties-and-equations/varieties-of-groups/decidability-of-consequences-of-laws/is-law-consequence.md)
+- [A finitely based variety with undecidable laws](../../../GroupTheory/varieties-and-equations/varieties-of-groups/decidability-of-consequences-of-laws/law-consequence-decidable-refuted.md)
 - [One-row partition encoded by a label sequence](partition-from-label-sequence.md)
 - [A category of partitions from a letter-invariant normal subgroup](partition-category-from-invariant-subgroup.md)
 - [Fully invariant subgroups of the even-word subgroup are normal and letter-invariant](even-word-subgroup-invariance.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Enumerable languages are recognizable](../../../TheoryOfComputation/computability/enumerators/tm2-recognizable-of-enumerates.md)
 - [Computable counts decide membership in an enumerable category of partitions](partition-counts-decide-membership.md)
 
 ## Expansion
@@ -36,7 +40,9 @@ The remaining steps are:
 - Kleiman's theorem that a finitely based variety of groups can have an undecidable identity problem (Proposition 4.2); the bijection sending a variety to its fully invariant subgroup of identities in the countably generated free group $F_\infty$ (Proposition 4.3); and the substitution-closure description and recursive enumeration of its identities when the basis is finite (Remark 4.4).
 - The isomorphism from $F_\infty$ onto the even-word subgroup $E$ of the countable free product of cyclic groups of order two, given by $x_n\mapsto a_1a_{n+1}$ for every positive integer $n$.
 - The full Raum–Weber bijection, beyond the construction direction, between letter-invariant normal subgroups and group-theoretical categories of partitions (Faroß–Volz Proposition 4.5; Raum–Weber Theorems 4.4 and 4.6). The distinguished partition has blocks $\{1,2,2',3'\}$ and $\{3,1'\}$, with unprimed points in the upper row and primed points in the lower row. Faroß and Volz call categories containing it hyperoctahedral; Raum and Weber instead use that term for categories containing the four-point block and excluding the partition of two points into singleton blocks.
-- The effective reduction of Lemma 4.8 and Theorem 4.9: substitute into a word $w$ and apply the label-sequence encoding to obtain $p(w)$; prove that $w$ is an identity of the variety exactly when $p(w)$ belongs to the associated category; show that the category is recursively enumerable by interleaving enumerations of representatives of identity words and rotating the resulting one-row partitions; then transfer Kleiman's undecidability to partition membership.
+- The effective reduction of Lemma 4.8 and Theorem 4.9, for a fixed finite basis of a variety with undecidable laws:
+    - A computable map $w\mapsto p(w)$ from group words to one-row partitions such that $p(w)\in\mathcal C$ if and only if $w=1$ is a consequence of the basis.
+    - A computable enumeration of the same category $\mathcal C$, not just its one-row partitions.
 
 ## Sources
 

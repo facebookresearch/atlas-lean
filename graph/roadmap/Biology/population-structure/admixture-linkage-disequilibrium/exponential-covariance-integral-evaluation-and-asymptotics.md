@@ -12,7 +12,9 @@ None.
 
 ## Proof depends on
 
-None.
+- [Double integral of the exponential kernel over a square](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-integral-exp-neg-mul-abs-sub.md)
+- [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md)
+- [Quotients by functions tending to infinity](../../../Order/filters/filters-at-infinity-and-ordered-limits/quotients-by-functions-tending-to-infinity/quotients-by-functions-tending-to-infinity.md)
 
 ## Sources
 

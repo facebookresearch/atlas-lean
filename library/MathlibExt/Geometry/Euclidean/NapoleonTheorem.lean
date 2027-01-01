@@ -18,14 +18,11 @@ namespace MetaMathlibExt
 
 private lemma dist_sq_coord (P Q : EuclideanSpace ℝ (Fin 2)) :
     dist P Q ^ 2 = (P.ofLp 0 - Q.ofLp 0) ^ 2 + (P.ofLp 1 - Q.ofLp 1) ^ 2 := by
-  have h : ∀ i, ‖(P - Q).ofLp i‖ ^ 2 = (P.ofLp i - Q.ofLp i) ^ 2 := fun i => by
-    rw [WithLp.ofLp_sub 2 P Q, Pi.sub_apply, Real.norm_eq_abs, sq_abs]
-  rw [dist_eq_norm, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, h 0, h 1]
+  simp [EuclideanSpace.dist_sq_eq, Real.dist_eq, sq_abs]
 
 private lemma centroid_coord (B C D : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     (((1 / 3 : ℝ) • (B + C + D)).ofLp i) = ((B.ofLp i + C.ofLp i + D.ofLp i) / 3) := by
-  rw [WithLp.ofLp_smul 2, WithLp.ofLp_add 2, WithLp.ofLp_add 2]
-  simp [Pi.smul_apply, Pi.add_apply]
+  simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
   ring
 
 private lemma apex_formula (bx byy cx cyy ax ay : ℝ)
@@ -37,70 +34,28 @@ private lemma apex_formula (bx byy cx cyy ax ay : ℝ)
       ay = (byy + cyy) / 2 + s * (Real.sqrt 3 / 2) * (cx - bx) := by
   have orth : (ax - (bx + cx) / 2) * (cx - bx) + (ay - (byy + cyy) / 2) * (cyy - byy) = 0 := by
     linear_combination (h1 - h2) / 2
-  have normu : (ax - (bx + cx) / 2) ^ 2 + (ay - (byy + cyy) / 2) ^ 2
-      = 3 * ((cx - bx) ^ 2 + (cyy - byy) ^ 2) / 4 := by
-    linear_combination h1 - orth
-  set S := (cx - bx) ^ 2 + (cyy - byy) ^ 2 with hSdef
-  set N := (ax - (bx + cx) / 2) * (-(cyy - byy)) + (ay - (byy + cyy) / 2) * (cx - bx) with hNdef
-  set t := N / S with htdef
-  have htS : t * S = N := by rw [htdef]; exact div_mul_cancel₀ N hS
-  have hNx : N * (-(cyy - byy)) - (ax - (bx + cx) / 2) * S
-      = -(cx - bx) *
-        ((ax - (bx + cx) / 2) * (cx - bx) + (ay - (byy + cyy) / 2) * (cyy - byy)) := by ring
-  have htx : t * (-(cyy - byy)) = ax - (bx + cx) / 2 := by
-    have h0 : (t * (-(cyy - byy)) - (ax - (bx + cx) / 2)) * S = 0 := by
-      linear_combination (-(cyy - byy)) * htS - (cx - bx) * orth
-    have hz := (mul_eq_zero.mp h0).resolve_right hS
-    linear_combination hz
-  have hNy : N * (cx - bx) - (ay - (byy + cyy) / 2) * S
-      = -(cyy - byy) *
-        ((ax - (bx + cx) / 2) * (cx - bx) + (ay - (byy + cyy) / 2) * (cyy - byy)) := by ring
-  have huy : t * (cx - bx) = ay - (byy + cyy) / 2 := by
-    have h0 : (t * (cx - bx) - (ay - (byy + cyy) / 2)) * S = 0 := by
-      linear_combination (cx - bx) * htS - (cyy - byy) * orth
-    have hz := (mul_eq_zero.mp h0).resolve_right hS
-    linear_combination hz
-  have hsub : (t * (-(cyy - byy))) ^ 2 + (t * (cx - bx)) ^ 2 = 3 * S / 4 := by
-    rw [htx, huy]; exact normu
-  have ht2 : t ^ 2 * S = 3 * S / 4 := by linear_combination hsub
-  have ht2' : t ^ 2 = 3 / 4 := by
-    have h0 : S * (t ^ 2 - 3 / 4) = 0 := by linear_combination ht2
-    have hz := (mul_eq_zero.mp h0).resolve_left hS
-    linear_combination hz
-  set r := Real.sqrt 3 with hrdef
-  have hr2 : r ^ 2 = 3 := by rw [hrdef]; exact Real.sq_sqrt (by norm_num)
-  have hr0 : r ≠ 0 := by rw [hrdef]; exact (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have e : (t * 2 / r) ^ 2 * r ^ 2 = 4 * t ^ 2 := by
-    rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero 2 hr0)]; ring
-  have hs2 : (t * 2 / r) ^ 2 = 1 := by
-    have h1 : (t * 2 / r) ^ 2 * r ^ 2 = 1 * r ^ 2 := by
-      linear_combination e + 4 * ht2' - hr2
-    exact mul_right_cancel₀ (pow_ne_zero 2 hr0) h1
-  have hts : (t * 2 / r) * (r / 2) = t := by field_simp
-  refine ⟨t * 2 / r, hs2, ?_, ?_⟩
-  · have hax : ax - (bx + cx) / 2 = -((t * 2 / r) * (r / 2) * (cyy - byy)) := by
-      linear_combination htx.symm + (cyy - byy) * hts
-    linear_combination hax
-  · have huy' : ay - (byy + cyy) / 2 = t * (cx - bx) := huy.symm
-    have hay : ay - (byy + cyy) / 2 = (t * 2 / r) * (r / 2) * (cx - bx) := by
-      linear_combination huy' - (cx - bx) * hts
-    linear_combination hay
+  set S := (cx - bx) ^ 2 + (cyy - byy) ^ 2
+  set N := (ax - (bx + cx) / 2) * (-(cyy - byy)) + (ay - (byy + cyy) / 2) * (cx - bx)
+  have hr2 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hr0 : Real.sqrt 3 ≠ 0 := by positivity
+  have hs : 2 * N / (Real.sqrt 3 * S) * (Real.sqrt 3 / 2) = N / S := by field_simp
+  refine ⟨2 * N / (Real.sqrt 3 * S), ?_, ?_, ?_⟩
+  · rw [div_pow, div_eq_one_iff_eq (pow_ne_zero 2 (mul_ne_zero hr0 hS)), mul_pow, mul_pow, hr2]
+    linear_combination 4 * S * (h1 - orth) -
+      4 * ((ax - (bx + cx) / 2) * (cx - bx) + (ay - (byy + cyy) / 2) * (cyy - byy)) * orth
+  · rw [hs]
+    refine mul_right_cancel₀ hS ?_
+    linear_combination (cx - bx) * orth + (cyy - byy) * div_mul_cancel₀ N hS
+  · rw [hs]
+    refine mul_right_cancel₀ hS ?_
+    linear_combination (cyy - byy) * orth - (cx - bx) * div_mul_cancel₀ N hS
 
 private lemma signs_equal (s1 s2 W : ℝ) (hs1 : s1 ^ 2 = 1) (hs2 : s2 ^ 2 = 1)
     (h1 : s1 * W < 0) (h2 : s2 * W < 0) : s1 = s2 := by
-  have hWW : (s1 * W) * (s2 * W) > 0 := mul_pos_of_neg_of_neg h1 h2
-  have e : (s1 * W) * (s2 * W) = W ^ 2 * (s1 * s2) := by ring
-  rw [e] at hWW
-  have hprod : s1 * s2 > 0 := pos_of_mul_pos_right hWW (sq_nonneg W)
-  have hsq : (s1 * s2 - 1) * (s1 * s2 + 1) = 0 := by
-    linear_combination s2 ^ 2 * hs1 + hs2
-  have hne : s1 * s2 + 1 ≠ 0 := by
-    have hgt : s1 * s2 + 1 > 0 := by linarith
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hs1.trans hs2.symm) with h | h
+  · exact h
+  · rw [h] at h1
     linarith
-  have hz := (mul_eq_zero.mp hsq).resolve_right hne
-  have hz1 : s1 * s2 = 1 := by linear_combination hz
-  calc s1 = s1 * (s1 * s2) := by rw [hz1, mul_one]
-    _ = s2 := by linear_combination s2 * hs1
 
 private lemma napoleon_final
     (ax ay bx byy cx cyy a2x a2y b2x b2y c2x c2y g1x g1y g2x g2y g3x g3y s r : ℝ)
@@ -283,21 +238,8 @@ theorem napoleon_theorem_general (A B C A2 B2 C2 G1 G2 G3 : EuclideanSpace ℝ (
   have eG12 : dist G1 G2 ^ 2 = (G1x - G2x) ^ 2 + (G1y - G2y) ^ 2 := dist_sq_coord G1 G2
   have eG23 : dist G2 G3 ^ 2 = (G2x - G3x) ^ 2 + (G2y - G3y) ^ 2 := dist_sq_coord G2 G3
   have eG31 : dist G3 G1 ^ 2 = (G3x - G1x) ^ 2 + (G3y - G1y) ^ 2 := dist_sq_coord G3 G1
-  have q12 : dist G1 G2 ^ 2 = dist G2 G3 ^ 2 := by
-    rw [eG12, eG23]; exact hD12
-  have q23 : dist G2 G3 ^ 2 = dist G3 G1 ^ 2 := by
-    rw [eG23, eG31]; exact hD23
-  refine ⟨?_, ?_, ?_⟩
-  · rcases sq_eq_sq_iff_eq_or_eq_neg.mp q12 with h | h'
-    · exact h
-    · have n1 : 0 ≤ dist G1 G2 := dist_nonneg
-      have n2 : 0 ≤ dist G2 G3 := dist_nonneg
-      linarith
-  · rcases sq_eq_sq_iff_eq_or_eq_neg.mp q23 with h | h'
-    · exact h
-    · have n2 : 0 ≤ dist G2 G3 := dist_nonneg
-      have n3 : 0 ≤ dist G3 G1 := dist_nonneg
-      linarith
+  refine ⟨(sq_eq_sq₀ dist_nonneg dist_nonneg).mp (by rw [eG12, eG23]; exact hD12),
+    (sq_eq_sq₀ dist_nonneg dist_nonneg).mp (by rw [eG23, eG31]; exact hD23), ?_⟩
   · have hside := napoleon_side_sq Ax Ay Bx Byy Cx Cyy A2x A2y B2x B2y G1x G1y G2x G2y s1
       (Real.sqrt 3) hs1 (Real.sq_sqrt (by norm_num)) ha2x ha2y hB2x hB2y hg1x hg1y hg2x hg2y
     rw [← hWdef] at hside

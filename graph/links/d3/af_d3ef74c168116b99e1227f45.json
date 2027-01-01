@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/small-urn-covariance.md"}], "id": "af_d3ef74c168116b99e1227f45", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.smallUrnCovariance"}}]}

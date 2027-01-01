@@ -52,7 +52,7 @@ Source: concept `jis_sem_e1c9a353312d2a1564410d6e`; source statements
 `jis_597f2ddde7f055cc80cc8489`, `jis_cddd7a6b10023809e13a6c78`,
 `jis_fe4f24c64ecfdad23577e877`; clause `euler_recurrence`. The hypotheses `_hk` and `_hn`
 record the source domain `k ≥ 2`, `n ≥ 1` and are unused by the proof. -/
-public theorem josephus_succ (k n : Nat) (_hk : 2 ≤ k) (_hn : 1 ≤ n) :
+public theorem josephus_succ (k n : Nat) :
     josephus k (n + 1) = ((josephus k n + k - 1) % (n + 1)) + 1 := by
   simp only [josephus]
 
@@ -64,7 +64,7 @@ Source: concept `jis_sem_e1c9a353312d2a1564410d6e`; source statements
 `jis_597f2ddde7f055cc80cc8489`, `jis_cddd7a6b10023809e13a6c78`,
 `jis_fe4f24c64ecfdad23577e877`; clause `range`. The hypothesis `_hk` records the source domain
 `k ≥ 2` and is unused by the proof. -/
-public theorem josephus_range (k n : Nat) (_hk : 2 ≤ k) (hn : 1 ≤ n) :
+public theorem josephus_range (k n : Nat) (hn : 1 ≤ n) :
     1 ≤ josephus k n ∧ josephus k n ≤ n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have h : josephus k (m + 1) = ((josephus k m + k - 1) % (m + 1)) + 1 := by

@@ -19,3 +19,4 @@ Prove faithful expansion and finiteness on nonzero regular elements. Show contin
 ## Sources
 
 - OpenAI, [comparator statement and chart assumptions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CartierChartCompactnessSupport.lean#L15-L31), [chart expansion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/AlgebraicGeometry/CartierSections/ChartRetraction.lean#L44-L56), and [comparison on the fraction field](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/AlgebraicGeometry/CartierSections/FieldRetraction.lean#L20-L40).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

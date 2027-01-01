@@ -176,7 +176,6 @@ lemma bc26_privateFarOrder_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d))) (n :
 
 lemma bc26_privateFarOrder_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (b : Site d → Site d)
-    (hx0y0 : x₀ ≠ y₀)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
     (hdata_x : bkfl_ArmData ω n b x₀) (hdata_y : bkfl_ArmData ω n b y₀)
     (hpf_xy : bkfl_PrivateFar ω b x₀ y₀) (hpf_yx : bkfl_PrivateFar ω b y₀ x₀) :

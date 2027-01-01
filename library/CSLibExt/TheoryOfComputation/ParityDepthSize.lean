@@ -336,9 +336,6 @@ private def andOrLine {n m : ℕ} (all : Bool) {k : ℕ} (w : Fin k → Wire n m
     Line acSignature n m :=
   if all then ⟨.and k, w⟩ else ⟨.or k, w⟩
 
-private lemma arity_andOrLine {n m : ℕ} (all : Bool) {k : ℕ} (w : Fin k → Wire n m) :
-    acSignature.Arity (andOrLine all w).op = k := by cases all <;> rfl
-
 private lemma andOrLine_depth {n m : ℕ} (all : Bool) {k : ℕ} (w : Fin k → Wire n m)
     (depth : Wire n m → ℕ) {d : ℕ} (hw : ∀ i, depth (w i) ≤ d) :
     (andOrLine all w).depth depth ≤ d + 1 := by

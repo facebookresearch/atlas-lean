@@ -22,7 +22,7 @@ example (T : Finset (OnePoint ℚ)) :
 
 -- `q₁` for `m = n = 1` is `4 z (1 - z)`: it sends `1 / 2` to `1`.
 example : belyiPolynomialMap 1 1 ((1 / 2 : ℚ) : OnePoint ℚ) = ((1 : ℚ) : OnePoint ℚ) := by
-  have h := Polynomial.belyiPolynomial_eval_div 1 1 one_pos one_pos
+  have h := Polynomial.belyiPolynomial_eval_div 1 1
   norm_num at h
   rw [belyiPolynomialMap, map_some, h]
 

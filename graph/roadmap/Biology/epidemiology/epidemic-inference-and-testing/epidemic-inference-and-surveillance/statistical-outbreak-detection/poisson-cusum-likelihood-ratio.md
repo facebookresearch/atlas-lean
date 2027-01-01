@@ -1,7 +1,7 @@
 # Poisson Cusum likelihood Ratio
 
 For Poisson counts with positive means `μ₀ < μ₁`, write `a = log (μ₁ / μ₀)` and
-`k = (μ₁ - μ₀) / (log μ₁ - log μ₀)`, and let `h > 0` and `0 < γ ≤ 1`. Then `0 < a`,
+`k = (μ₁ - μ₀) / (log μ₁ - log μ₀)`, and let `h, γ : ℝ`. Then `0 < a`,
 `μ₀ < k < μ₁`, and for every count `m` the log-ratio of the Poisson point masses at `m` is
 `m * a - (μ₁ - μ₀)`. The Poisson laws are mutually absolutely continuous, `llr` of the `μ₁` law
 against the `μ₀` law at `m` equals that log-ratio, Page's likelihood-ratio CUSUM `pageCusum` is

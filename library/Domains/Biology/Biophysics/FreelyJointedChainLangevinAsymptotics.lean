@@ -35,7 +35,7 @@ open Asymptotics Filter Topology
 -- The dimensionless function is the same one that describes dipole orientation.
 private lemma langevin_weak : (fun x => langevin x - x / 3) =O[𝓝 0] (fun x => x ^ 3) := by
   obtain ⟨_, ⟨_, _, _, _, h⟩, _⟩ := MathlibExt.Physics.langevin_orientation_polarization
-    zero_lt_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one
+    (N := 1) (p₀ := 1) zero_lt_one zero_lt_one zero_lt_one
   exact h
 
 -- For positive x the error is exp (-x) / sinh x, and sinh x is at least x.

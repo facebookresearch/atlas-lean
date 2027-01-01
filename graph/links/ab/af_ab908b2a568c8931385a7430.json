@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/school-choice-with-strict-priorities/blocking-pairs.md"}], "id": "af_ab908b2a568c8931385a7430", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CapacityExpansion.SchoolChoice.blocks_iff"}}]}

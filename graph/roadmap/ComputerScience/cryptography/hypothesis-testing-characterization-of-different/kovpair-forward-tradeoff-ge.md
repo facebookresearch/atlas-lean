@@ -1,6 +1,6 @@
 # The tradeoff condition bounds the tradeoff function from below
 
-If probability mass functions $P, Q$ on a finite type satisfy the [Kairouz–Oh–Viswanath condition](kovpair.md) with parameters $(\varepsilon, \delta)$, then for every $\alpha$ with $0 \le \alpha \le 1$,
+If probability mass functions $P, Q$ on a finite type satisfy the [Kairouz–Oh–Viswanath condition](kovpair.md) with parameters $(\varepsilon, \delta)$, then for every $\alpha \ge 0$ (dropping $\alpha \le 1$ is derived here),
 
 $$
 f_{\varepsilon, \delta}(\alpha) \le T(P, Q)(\alpha),

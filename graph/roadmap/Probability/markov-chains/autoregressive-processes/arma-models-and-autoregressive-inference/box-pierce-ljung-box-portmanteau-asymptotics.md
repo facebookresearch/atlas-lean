@@ -12,7 +12,9 @@ $\Sigma_m$ has eigenvalue $1$ with multiplicity $m - p - q$ and $p + q$ further 
 
 ## Expansion
 
-The node needs: joint asymptotic normality, with identity covariance, of the first $m$ autocorrelations of the true i.i.d. innovations (Bartlett's formula for white noise); the first-order expansion $\hat Z_t = Z_t - u_t^\top(\hat\beta - \beta) + o_P(n^{-1/2})$ uniformly, which gives $\hat r(k) = r(k) - x_k^\top(\hat\beta - \beta) + o_P(n^{-1/2})$ (the cross term $\mathbb{E}[u_{t-k}Z_t] = 0$ since $Z_t$ is independent of the past); the joint martingale central limit theorem for the linearized statistics $n^{-1/2}\sum_t (\sigma^{-2}Z_tZ_{t-1}, \dots, \sigma^{-2}Z_tZ_{t-m}, \sigma^{-2}Z_tu_t^\top)$, whose summands are martingale differences with respect to the past, which gives a joint Gaussian limit whose cross-covariance block between $\sqrt n\, r(k)$ and $\sqrt n(\hat\beta - \beta)$ is $\sigma^{-2}\mathbb{E}[Z_{t-k}u_t^\top]I(\beta)^{-1} = x_k^\top I(\beta)^{-1}$ (a property of the limit law, transferred in distribution through the $o_P(1)$ remainders; no convergence of raw covariances is claimed), so that the covariance of the Gaussian limit of $\sqrt n\,\hat r$ is $I_m - 2X_mI(\beta)^{-1}X_m^\top + X_mI(\beta)^{-1}X_m^\top = \Sigma_m$; and linear algebra: $X_m$ has full column rank for $m \ge p + q$ under minimality, directions orthogonal to its column space have eigenvalue $1$, and on the column space $I - X_m I(\beta)^{-1}X_m^\top$ has eigenvalues in $[0, 1)$ that vanish as $X_m^\top X_m \uparrow I(\beta)$.
+- Check the mixing martingale difference theorem's hypotheses for $\sigma^{-2}Z_t(Z_{t-1},\ldots,Z_{t-m},u_t^\top)^\top$ and compute the covariance blocks. For $r(k)$ defined as $\hat r(k)$ with the true innovations, handle the omitted initial terms and random denominator. Establish the $N_m(0,I_m)$ limit for $\sqrt n\,(r(1),\ldots,r(m))^\top$ without assuming fourth moments.
+- Control the first-order expansion of the fitted residuals, including initialization, to obtain $\hat r(k) = r(k) - x_k^\top(\hat\beta - \beta) + o_P(n^{-1/2})$. Identify the cross-covariance $X_m I(\beta)^{-1}$ in the joint limit of $\sqrt n\,r$ and $\sqrt n(\hat\beta - \beta)$, and the covariance $\Sigma_m$ in the limit for $\sqrt n\,\hat r$.
+- Prove full column rank of $X_m$ under minimality, establish the limit of $X_m^\top X_m$, and determine the multiplicities and limits of the eigenvalues of $\Sigma_m$. Deduce the weighted chi-square law for both statistics.
 
 ## Depends on
 
@@ -23,6 +25,12 @@ The node needs: joint asymptotic normality, with identity covariance, of the fir
 
 - [Pearson's chi-square theorem](../../../hypothesis-testing/score-wald-and-likelihood-ratio-tests/pearson-s-chi-square-goodness-of-fit-test/tendsto-in-distribution-pearson-statisti.md)
 - [Bartlett's formula for sample autocorrelations](bartlett-formula-for-sample-autocorrelations.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md)
+- [Invertibility criterion for a stationary ARMA solution](invertibility-criterion-for-arma.md)
+- [Separated times and Bernoulli blocks](../../../../Dynamics/ergodic-theory/mixing/correlation-transfer/separated-times-and-bernoulli-blocks.md)
+- [Central limit theorem for mixing vector martingale differences](mixing-martingale-difference-clt.md)
+- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Slutsky's theorem (scalar-multiple form)](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/smul-of-tendsto-in-measure-const.md)
 
 ## Sources
 

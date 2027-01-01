@@ -46,7 +46,9 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (R : Type u) [CommRing R]
+section PresentationsOverRing
+
+variable (R : Type u) [Ring R]
 
 /-- The native inclusion into the actual derived category. -/
 def inclusion : PerfectTwoTerm R ⥤ DerivedCategory (ModuleCat.{u} R) :=
@@ -56,7 +58,9 @@ def inclusion : PerfectTwoTerm R ⥤ DerivedCategory (ModuleCat.{u} R) :=
 def selectedPresentation (K : PerfectTwoTerm R) : Presentation K.obj :=
   Classical.choice K.property
 
-variable {R} (S : TransportSystem R)
+end PresentationsOverRing
+
+variable {R : Type u} [CommRing R] (S : TransportSystem R)
 
 /-- The source-normalized map, with its actual bundled module endpoints. -/
 def presentationMap {K L : DerivedCategory (ModuleCat.{u} R)}

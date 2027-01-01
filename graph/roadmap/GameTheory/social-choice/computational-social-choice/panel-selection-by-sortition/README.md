@@ -8,7 +8,13 @@ Quotas can rule out equal chances: if $n_f$ pool members have feature $f$ and $k
 
 ## Statements
 
-- [Panel selection instances and probability allocations](panel-selection-instance.md)
+- [Panel selection instance](panel-instance.md)
+- [Panel](is-panel.md)
+- [Selection algorithm](selection-algorithm.md)
+- [Probability allocation](is-probability-allocation.md)
+- [Fairness measure](fairness-measure.md)
+- [Optimal selection algorithm](is-optimal.md)
+- [Leximin-optimal allocation](is-leximin-optimal.md)
 
 ## Sources
 

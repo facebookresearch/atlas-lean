@@ -22,7 +22,7 @@ A Schwartz function `f : ℝ → ℂ` whose Fourier transform vanishes outside t
 `[-1/2, 1/2]` (Mathlib's convention `𝓕 f ξ = ∫ f(x) e^{-2πixξ} dx`) is recovered from its integer
 samples by the Whittaker–Shannon cardinal series `f(t) = ∑_n f(n) sinc(π(n - t))`.
 
-Proof: Poisson's summation formula for the Schwartz function `𝓕 f` shows that on `(-1/2, 1/2)` the
+Proof: Poisson's summation formula for the Schwartz function `𝓕 f` shows that on `[-1/2, 1/2]` the
 spectrum is the Fourier series of the samples, `𝓕 f ξ = ∑_n f(n) e^{-2πinξ}` (`fourier_eq_tsum`).
 Fourier inversion writes `f(t)` as the integral of `𝓕 f ξ e^{2πitξ}` over `[-1/2, 1/2]`; the
 series converges uniformly because the samples are summable, and each term integrates to
@@ -76,12 +76,17 @@ theorem summable_norm_int (f : 𝓢(ℝ, ℂ)) : Summable (fun n : ℤ => ‖f n
     (((f.isBigO_cocompact_rpow (-2)).norm_left).comp_tendsto Int.tendsto_coe_cofinite)
 
 /-- **A band-limited spectrum is the Fourier series of the samples.** If the Fourier transform of
-a Schwartz function `f` vanishes outside `[-1/2, 1/2]`, then for `ξ ∈ (-1/2, 1/2)`,
-`𝓕 f ξ = ∑_n f(n) e^{-2πinξ}` (Poisson's summation formula applied to `𝓕 f`, whose periodization
-reduces to one term on `(-1/2, 1/2)`). -/
+a Schwartz function `f` vanishes outside `[-1/2, 1/2]`, then for `ξ ∈ [-1/2, 1/2]`,
+`𝓕 f ξ = ∑_n f(n) e^{-2πinξ}` (Poisson's summation formula applied to `𝓕 f`; being continuous,
+`𝓕 f` also vanishes at `±1/2`, so its periodization reduces to one term on the closed band). -/
 theorem fourier_eq_tsum (f : 𝓢(ℝ, ℂ)) (hf : ∀ ξ : ℝ, ξ ∉ Icc (-(1 / 2 : ℝ)) (1 / 2) → 𝓕 f ξ = 0)
-    {ξ : ℝ} (hξ : ξ ∈ Ioo (-(1 / 2 : ℝ)) (1 / 2)) :
+    {ξ : ℝ} (hξ : ξ ∈ Icc (-(1 / 2 : ℝ)) (1 / 2)) :
     𝓕 f ξ = ∑' n : ℤ, f n * Complex.exp (2 * π * ((-n : ℤ) : ℝ) * ξ * I) := by
+  have hf' : ∀ ζ : ℝ, ζ ∉ Ioo (-(1 / 2 : ℝ)) (1 / 2) → 𝓕 f ζ = 0 := by
+    have hcl : closure (Icc (-(1 / 2 : ℝ)) (1 / 2))ᶜ ⊆ {ζ | 𝓕 f ζ = 0} :=
+      closure_minimal (fun ζ hζ => hf ζ hζ) (isClosed_eq (𝓕 f).continuous continuous_const)
+    rw [closure_compl, interior_Icc] at hcl
+    exact fun ζ hζ => hcl hζ
   have hP := SchwartzMap.tsum_eq_tsum_fourier (𝓕 f) ξ
   rw [tsum_eq_single 0 (fun m hm => ?_)] at hP
   · simp only [Int.cast_zero, add_zero] at hP
@@ -95,7 +100,7 @@ theorem fourier_eq_tsum (f : 𝓢(ℝ, ℂ)) (hf : ∀ ξ : ℝ, ξ ∉ Icc (-(1
     congr 1
     rw [div_one]
     ring
-  · apply hf
+  · apply hf'
     intro h
     rcases lt_or_gt_of_ne hm with hm' | hm'
     · have : (m : ℝ) ≤ -1 := by exact_mod_cast (show m ≤ -1 by omega)
@@ -167,7 +172,7 @@ theorem nyquist_shannon_sampling (f : 𝓢(ℝ, ℂ))
   rw [intervalIntegral.integral_congr_Ioo_of_le (by norm_num) (g := fun ξ => ∑' n : ℤ, g n ξ)
     (fun ξ hξ => by
       simp only [g, ContinuousMap.coe_mk]
-      rw [fourier_eq_tsum f hf hξ, ← tsum_mul_left])]
+      rw [fourier_eq_tsum f hf (Ioo_subset_Icc_self hξ), ← tsum_mul_left])]
   rw [← intervalIntegral.tsum_intervalIntegral_eq_of_summable_norm hg_sum]
   refine tsum_congr fun n => ?_
   simp only [g, ContinuousMap.coe_mk]

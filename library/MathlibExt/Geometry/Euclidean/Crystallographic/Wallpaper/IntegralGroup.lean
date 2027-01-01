@@ -62,12 +62,8 @@ affine maps of $\mathbb{R}^d$ and $\Gamma$ a group of invertible affine maps of 
 $g \in \varphi \Gamma \varphi^{-1}$ if and only if $\varphi^{-1} g \varphi \in \Gamma$, where
 $\varphi \Gamma \varphi^{-1} = \{\varphi h \varphi^{-1} : h \in \Gamma\}$. -/
 theorem mem_conjBy {φ : AffineGroup d} {Γ : Subgroup (AffineGroup d)} {g : AffineGroup d} :
-    g ∈ conjBy φ Γ ↔ φ⁻¹ * g * φ ∈ Γ := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro hg
-    exact ⟨φ⁻¹ * g * φ, hg, by simp [mul_assoc]⟩
+    g ∈ conjBy φ Γ ↔ φ⁻¹ * g * φ ∈ Γ :=
+  Subgroup.mem_map_equiv
 
 open scoped Pointwise in
 /-- **A conjugate group is an image under an inner automorphism.** Let $d$ be a natural number,
@@ -199,27 +195,20 @@ def intLattice : AddSubgroup (E 2) where
     obtain ⟨m, hm⟩ := hv i
     exact ⟨-m, by simp [hm]⟩
 
-/-- Membership in `ℤ²`, coordinatewise. -/
-private theorem mem_intLattice {v : E 2} : v ∈ intLattice ↔ ∀ i, ∃ n : ℤ, v i = n :=
-  Iff.rfl
-
 /-- **Points with integer coordinates.** If the coordinates of a point $v$ of $\mathbb{R}^2$ are
 integers $m$ and $n$, then $v \in \mathbb{Z}^2$.
 
 Here $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$ with integer coordinates. -/
 theorem mem_intLattice_of_eq {v : E 2} {m n : ℤ} (h0 : v 0 = m) (h1 : v 1 = n) :
-    v ∈ intLattice := by
-  intro i
-  fin_cases i
-  · exact ⟨m, h0⟩
-  · exact ⟨n, h1⟩
+    v ∈ intLattice :=
+  Fin.forall_fin_two.2 ⟨⟨m, h0⟩, ⟨n, h1⟩⟩
 
 /-- **The standard basis vectors are integer points.** Each of the standard basis vectors $(1, 0)$
 and $(0, 1)$ of $\mathbb{R}^2$ lies in $\mathbb{Z}^2$.
 
 Here $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$ with integer coordinates. -/
 theorem single_mem_intLattice (i : Fin 2) : EuclideanSpace.single i (1 : ℝ) ∈ intLattice := by
-  refine mem_intLattice.2 fun j ↦ ?_
+  intro j
   by_cases h : j = i
   · exact ⟨1, by simp [h]⟩
   · exact ⟨0, by simp [h]⟩
@@ -364,13 +353,6 @@ theorem intLinear_mem_intLattice (A : GL (Fin 2) ℤ) {v : E 2} (hv : v ∈ intL
   refine ⟨(A : Matrix (Fin 2) (Fin 2) ℤ) i 0 * m + (A : Matrix (Fin 2) (Fin 2) ℤ) i 1 * n, ?_⟩
   simp [Fin.sum_univ_two, hm, hn]
 
-/-- An integer matrix in `GL₂(ℤ)` maps `ℤ²` onto itself. -/
-private theorem intLinear_mem_intLattice_iff (A : GL (Fin 2) ℤ) {v : E 2} :
-    intLinear A v ∈ intLattice ↔ v ∈ intLattice := by
-  refine ⟨fun h ↦ ?_, intLinear_mem_intLattice A⟩
-  have := intLinear_mem_intLattice A⁻¹ h
-  rwa [← intLinear_mul, inv_mul_cancel, intLinear_one] at this
-
 /-! ### Integral affine maps -/
 
 /-- **Integral affine maps.** For $A \in \mathrm{GL}_2(\mathbb{Z})$ and $t \in \mathbb{R}^2$, the
@@ -471,15 +453,6 @@ private theorem conj_affOfInt (M A : GL (Fin 2) ℤ) (w u : E 2) :
   rw [affOfInt_inv, affOfInt_mul, affOfInt_mul]
   congr 1
   rw [map_neg, ← intLinear_mul]
-  abel
-
-/-- Conjugation of integral affine maps, with the inverse on the left. -/
-private theorem conj_affOfInt' (M A : GL (Fin 2) ℤ) (w u : E 2) :
-    (affOfInt M w)⁻¹ * affOfInt A u * affOfInt M w =
-      affOfInt (M⁻¹ * A * M) (intLinear M⁻¹ (u + intLinear A w - w)) := by
-  rw [affOfInt_inv, affOfInt_mul, affOfInt_mul]
-  congr 1
-  rw [map_sub, map_add, ← intLinear_mul]
   abel
 
 /-! ### Integral groups -/
@@ -648,16 +621,10 @@ $x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points o
 with integer coordinates. -/
 theorem pointGroup_cocycleGroup (ht : IsCocycle P t) : pointGroup (cocycleGroup P t ht) = P := by
   ext A
-  rw [mem_pointGroup]
-  constructor
-  · rintro ⟨g, hg, hgA⟩
-    obtain ⟨B, hB, n, hn, rfl⟩ := mem_cocycleGroup.1 hg
-    rw [linear_affOfInt] at hgA
-    have hBA : B = A := intLinearHom_injective (show intLinearHom B = intLinearHom A from hgA)
-    rwa [← hBA]
-  · intro hA
-    exact ⟨affOfInt A (t A + 0), mem_cocycleGroup.2 ⟨A, hA, 0, zero_mem _, rfl⟩,
-      linear_affOfInt _ _⟩
+  refine ⟨fun ⟨g, hg, hgA⟩ ↦ ?_,
+    fun hA ↦ ⟨_, mem_cocycleGroup.2 ⟨A, hA, 0, zero_mem _, rfl⟩, linear_affOfInt _ _⟩⟩
+  rw [eq_affOfInt_of_linear_eq hgA] at hg
+  exact (affOfInt_mem_cocycleGroup.1 hg).1
 
 /-- **The group of a cocycle on a finite group is integral.** Let $P$ be a subgroup of
 $\mathrm{GL}_2(\mathbb{Z})$ and let $t \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ be a
@@ -702,20 +669,13 @@ $x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points o
 with integer coordinates. -/
 theorem cocycleGroup_congr (ht : IsCocycle P t) (ht' : IsCocycle P t')
     (h : ∀ A ∈ P, t A - t' A ∈ intLattice) : cocycleGroup P t ht = cocycleGroup P t' ht' := by
-  ext g
-  constructor
-  · intro hg
-    obtain ⟨A, hA, n, hn, rfl⟩ := mem_cocycleGroup.1 hg
+  have hle : ∀ {u u'} (hu : IsCocycle P u) (hu' : IsCocycle P u'),
+      (∀ A ∈ P, u A - u' A ∈ intLattice) → cocycleGroup P u hu ≤ cocycleGroup P u' hu' := by
+    rintro u u' hu hu' hsub _ ⟨A, hA, n, hn, rfl⟩
     refine affOfInt_mem_cocycleGroup.2 ⟨hA, ?_⟩
-    have hk : t A + n - t' A = n + (t A - t' A) := by abel
-    rw [hk]
-    exact add_mem hn (h A hA)
-  · intro hg
-    obtain ⟨A, hA, n, hn, rfl⟩ := mem_cocycleGroup.1 hg
-    refine affOfInt_mem_cocycleGroup.2 ⟨hA, ?_⟩
-    have hk : t' A + n - t A = n - (t A - t' A) := by abel
-    rw [hk]
-    exact sub_mem hn (h A hA)
+    rw [add_sub_right_comm]
+    exact add_mem (hsub A hA) hn
+  exact le_antisymm (hle ht ht' h) (hle ht' ht fun A hA ↦ sub_mem_comm_iff.1 (h A hA))
 
 /-- Two elements of an integral group with the same linear part differ by an integer
 translation. -/
@@ -787,13 +747,9 @@ with integer coordinates. -/
 theorem IsCocycle.translate (ht : IsCocycle P t) (s : E 2) :
     IsCocycle P fun A ↦ t A + s - intLinear A s := by
   intro A hA B hB
-  have h : t A + s - intLinear A s + intLinear A (t B + s - intLinear B s) -
-      (t (A * B) + s - intLinear (A * B) s) = t A + intLinear A (t B) - t (A * B) := by
-    rw [intLinear_mul, map_sub, map_add]
-    abel
-  dsimp only
-  rw [h]
-  exact ht A hA B hB
+  convert ht A hA B hB using 1
+  simp only [intLinear_mul, map_sub, map_add]
+  abel
 
 /-- **Conjugating the group of a cocycle by a translation.** Let $P$ be a subgroup of
 $\mathrm{GL}_2(\mathbb{Z})$ and let $t \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ be a
@@ -810,25 +766,15 @@ with integer coordinates. -/
 theorem conjBy_constVAdd_cocycleGroup (ht : IsCocycle P t) (s : E 2) :
     conjBy (AffineEquiv.constVAdd ℝ (E 2) s) (cocycleGroup P t ht) =
       cocycleGroup P (fun A ↦ t A + s - intLinear A s) (ht.translate s) := by
+  have key : ∀ A n, affOfInt 1 s * affOfInt A (t A + n) * (affOfInt 1 s)⁻¹ =
+      affOfInt A (t A + s - intLinear A s + n) := fun A n ↦ by
+    simp only [conj_affOfInt, inv_one, mul_one, one_mul, intLinear_one]
+    congr 1
+    abel
   rw [constVAdd_eq_affOfInt]
   ext g
-  constructor
-  · intro hg
-    obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hg
-    obtain ⟨A, hA, n, hn, rfl⟩ := mem_cocycleGroup.1 hh
-    change affOfInt 1 s * affOfInt A (t A + n) * (affOfInt 1 s)⁻¹ ∈ _
-    rw [conj_affOfInt]
-    simp only [inv_one, mul_one, one_mul, intLinear_one]
-    refine affOfInt_mem_cocycleGroup.2 ⟨hA, ?_⟩
-    convert hn using 1
-    abel
-  · intro hg
-    obtain ⟨A, hA, n, hn, rfl⟩ := mem_cocycleGroup.1 hg
-    rw [mem_conjBy, conj_affOfInt']
-    simp only [inv_one, mul_one, one_mul, intLinear_one]
-    refine affOfInt_mem_cocycleGroup.2 ⟨hA, ?_⟩
-    convert hn using 1
-    abel
+  exact ⟨fun ⟨_, ⟨A, hA, n, hn, rfl⟩, h⟩ ↦ ⟨A, hA, n, hn, h.symm.trans (key A n)⟩,
+    fun ⟨A, hA, n, hn, h⟩ ↦ ⟨_, ⟨A, hA, n, hn, rfl⟩, (key A n).trans h.symm⟩⟩
 
 /-- **Conjugating a cocycle by an integer matrix.** Let $P$ be a subgroup of
 $\mathrm{GL}_2(\mathbb{Z})$ and let $t \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ be a
@@ -867,23 +813,17 @@ theorem conjBy_affOfInt_cocycleGroup (ht : IsCocycle P t) (M : GL (Fin 2) ℤ) :
     conjBy (affOfInt M 0) (cocycleGroup P t ht) =
       cocycleGroup (P.map (MulAut.conj M).toMonoidHom) (fun A ↦ intLinear M (t (M⁻¹ * A * M)))
         (ht.conj M) := by
-  have hc : ∀ C : GL (Fin 2) ℤ, M⁻¹ * (M * C * M⁻¹) * M = C := fun C ↦ by group
+  have key : ∀ A n, affOfInt M 0 * affOfInt A (t A + n) * (affOfInt M 0)⁻¹ =
+      affOfInt (M * A * M⁻¹) (intLinear M (t (M⁻¹ * (M * A * M⁻¹) * M)) + intLinear M n) :=
+    fun A n ↦ by rw [conj_affOfInt]; simp [mul_assoc]
   ext g
   constructor
-  · intro hg
-    obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hg
-    obtain ⟨A, hA, n, hn, rfl⟩ := mem_cocycleGroup.1 hh
-    change affOfInt M 0 * affOfInt A (t A + n) * (affOfInt M 0)⁻¹ ∈ _
-    rw [conj_affOfInt, affOfInt_mem_cocycleGroup]
-    refine ⟨Subgroup.mem_map.2 ⟨A, hA, rfl⟩, ?_⟩
-    simp only [hc, map_zero, zero_add, sub_zero, map_add, add_sub_cancel_left]
-    exact intLinear_mem_intLattice M hn
-  · intro hg
-    obtain ⟨_, ⟨A, hA, rfl⟩, n, hn, rfl⟩ := mem_cocycleGroup.1 hg
-    rw [mem_conjBy, conj_affOfInt', affOfInt_mem_cocycleGroup]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hc, map_zero, add_zero, sub_zero,
-      map_add, ← intLinear_mul, inv_mul_cancel, intLinear_one, add_sub_cancel_left]
-    exact ⟨hA, intLinear_mem_intLattice _ hn⟩
+  · rintro ⟨_, ⟨A, hA, n, hn, rfl⟩, h⟩
+    exact ⟨_, ⟨A, hA, rfl⟩, _, intLinear_mem_intLattice M hn, h.symm.trans (key A n)⟩
+  · rintro ⟨_, ⟨A, hA, rfl⟩, n, hn, h⟩
+    refine ⟨_, ⟨A, hA, _, intLinear_mem_intLattice M⁻¹ hn, rfl⟩, (key A _).trans ?_⟩
+    rw [h, ← intLinear_mul, mul_inv_cancel, intLinear_one]
+    rfl
 
 /-- **The zero cocycle.** For every subgroup $P$ of $\mathrm{GL}_2(\mathbb{Z})$, the zero map
 $\mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ is a cocycle on $P$ modulo $\mathbb{Z}^2$, that is, a

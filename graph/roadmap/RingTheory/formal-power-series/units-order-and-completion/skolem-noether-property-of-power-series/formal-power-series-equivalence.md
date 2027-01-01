@@ -18,12 +18,17 @@ Thus one unit conjugates the standard copy of $R$ to the prescribed map, not a d
 
 ## Proof depends on
 
+
 - If $S$ has the property, identify $R\otimes_F S[[\xi]]$ with $(R\otimes_F S)[[\xi]]$ using a finite basis of $R$ and conjugate the constant term of $\varphi$ to the standard inclusion; Lemma 4.1 and the constant-term comparison in (9.2)–(9.3) then give an intertwining series $c$ with $\varphi(x)c=c(x\otimes1)$ for the normalized map and with nonzero scalar constant term, so [Units of the power series ring](../unit-criterion.md) makes $c$ invertible (pp. 18–19).
 - Conversely, include the target of a map $R\to R\otimes_F S$ as constant series and apply the property for $S[[\xi]]$; evaluation at $\xi=0$ sends the resulting conjugating unit and its inverse to inverse elements of $R\otimes_F S$ and recovers the original map (p. 19).
+- [Tensoring the test algebra with a power series algebra](tensor-product-series-comparison.md)
+- [Basis intertwiners for a tensor product homomorphism](basis-intertwiners.md)
+- [Conjugation of a normalized power series homomorphism](normalized-series-conjugation.md)
+- [Conjugation descends to the constant coefficient](constant-coefficient-conjugation.md)
 
 ## Expansion
 
-Formalize the conjugation identity for the normalized series map and its specialization at the constant coefficient, retaining the same test algebra $R$ in each direction.
+For the normalized series conjugation, discharge the spanning hypothesis for the original finite-dimensional central simple test algebra $R$: every $F$-linear endomorphism of $R$ is a finite sum of operators $x\mapsto uxv$ with $u,v\in R$. This is Brešar, *Introduction to Noncommutative Algebra*, Lemma 1.25, cited in Section 2 and in the proof of Lemma 4.1 of *Skolem–Noether algebras*. The constant-coefficient specialization requires no spanning hypothesis and retains the same test algebra $R$.
 
 ## Related results
 

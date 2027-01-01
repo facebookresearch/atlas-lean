@@ -33,19 +33,23 @@ universe u
 
 variable {k : Type u} [CommRing k]
 
-private theorem cycle_zero (S : ShortComplex (ModuleCat.{u} k)) (z : S.cycles) :
+/-- A cycle represents zero in homology exactly when it is a boundary. -/
+public theorem cycle_zero {S : ShortComplex (ModuleCat.{u} k)} {z : S.cycles} :
     S.homologyπ z = 0 ↔ ∃ u : S.X₁, S.f u = S.iCycles z := by
   rw [← (ModuleCat.mono_iff_injective S.homologyι).mp inferInstance |>.eq_iff,
     map_zero, ← ConcreteCategory.comp_apply, S.homology_π_ι, ConcreteCategory.comp_apply,
     S.moduleCat_pOpcycles_eq_zero_iff]
   rfl
 
-private theorem cycle_closed (S : ShortComplex (ModuleCat.{u} k)) (z : S.cycles) :
+/-- The second map of the short complex kills the image of every cycle. -/
+public theorem cycle_closed (S : ShortComplex (ModuleCat.{u} k)) (z : S.cycles) :
     S.g (S.iCycles z) = 0 := by
   rw [← ConcreteCategory.comp_apply, S.iCycles_g]
   rfl
 
-private theorem quasiIso_of_lifts {S T : ShortComplex (ModuleCat.{u} k)} (f : S ⟶ T)
+/-- A morphism is a quasi-isomorphism if every target cycle lifts to a source cycle and every
+source cycle whose image is a boundary is a boundary. -/
+public theorem quasiIso_of_lifts {S T : ShortComplex (ModuleCat.{u} k)} (f : S ⟶ T)
     (inj : ∀ (v : S.X₂), S.g v = 0 → ∀ w : T.X₁, T.f w = f.τ₂ v → ∃ u, S.f u = v)
     (surj : ∀ (v : T.X₂), T.g v = 0 → ∃ u, S.g u = 0 ∧ f.τ₂ u = v) :
     ShortComplex.QuasiIso f := by
@@ -61,7 +65,7 @@ private theorem quasiIso_of_lifts {S T : ShortComplex (ModuleCat.{u} k)} (f : S 
     intro x hx
     obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective S.homologyπ).mp inferInstance x
     rw [hπ, cycle_zero, hi] at hx
-    exact (cycle_zero _ _).mpr (inj _ (cycle_closed _ z) _ hx.choose_spec)
+    exact cycle_zero.mpr (inj _ (cycle_closed _ z) _ hx.choose_spec)
   · intro y
     obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective T.homologyπ).mp inferInstance y
     obtain ⟨u, hu, he⟩ := surj _ (cycle_closed _ z)
@@ -197,17 +201,20 @@ private def pathAction (x y : Cᵒᵖ) (p : ℤ) : DGHom k p x y →ₗ[k]
     dsimp [actionAt]
     rw [smul, smul_comm]
 
-private theorem act_d (a : DGHom k p x y) (h : i + p = j) (v : Fiber M x i) :
+/-- The differential of a homogeneous morphism acts by the graded commutator of the module
+differential with its action. -/
+public theorem act_d (a : DGHom k p x y) (h : i + p = j) (v : Fiber M x i) :
     act M (dgDifferential k p a) (show i + (p + 1) = j + 1 by omega) v =
-      (V (M := M) y).d j (j + 1) (act M a h v) +
+      (M.toEnrichedFunctor.obj y).d j (j + 1) (act M a h v) +
       (p + 1).negOnePow • act M a (show i + 1 + p = j + 1 by omega)
-        ((V (M := M) x).d i (i + 1) v) := by
+        ((M.toEnrichedFunctor.obj x).d i (i + 1) v) := by
   unfold act
   rw [EnrichedFunctor.dgMap_dgDifferential, dgDifferential_linearHomComplex,
     δ_v _ _ rfl _ i (j + 1) _ j (i + 1) (by omega) rfl]
   rfl
 
-private theorem act_comp (a : DGHom k p x y) (b : DGHom k q y z) (e : p + q = n)
+/-- A homogeneous composite acts by the two successive actions with the Koszul sign. -/
+public theorem act_comp (a : DGHom k p x y) (b : DGHom k q y z) (e : p + q = n)
     (h : i + p = j) (g : j + q = l) (v : Fiber M x i) :
     act M (dgComp k a b e) (show i + n = l by omega) v =
       (p * q).negOnePow • act M b g (act M a h v) := by

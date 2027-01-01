@@ -21,10 +21,8 @@ public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMinusculePolynomialAIsRealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMultiplierSequenceIff
 
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import MathlibExt.Combinatorics.Enumerative.SchurCompositionRealRoots
 import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Data.List.GetD
 import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
@@ -60,177 +58,6 @@ open Polynomial Filter Topology
 
 section Helpers
 
-private theorem roots_nonpos_of_nonnegative_coefficients (p : ℝ[X])
-    (hp : ∀ k, 0 ≤ p.coeff k) : ∀ x ∈ p.roots, x ≤ 0 := by
-  classical
-  intro x hx
-  by_contra h
-  have hxpos : 0 < x := lt_of_not_ge h
-  have hsum : (∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * x ^ k) = 0 := by
-    rw [← eval_eq_sum_range]
-    exact (mem_roots (ne_zero_of_mem_roots hx)).mp hx
-  have hterms := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun k (_ : k ∈ Finset.range (p.natDegree + 1)) =>
-      mul_nonneg (hp k) (pow_nonneg hxpos.le k))).mp hsum
-  apply ne_zero_of_mem_roots hx
-  ext k
-  by_cases hk : k < p.natDegree + 1
-  · exact (mul_eq_zero.mp (hterms k (Finset.mem_range.mpr hk))).resolve_right
-      (pow_ne_zero k hxpos.ne')
-  · exact coeff_eq_zero_of_natDegree_lt (by omega)
-
-private theorem multiset_prod_le_exp (s : Multiset ℝ) (hs : ∀ z ∈ s, 0 ≤ z)
-    (a : ℝ) (ha : 0 < a) :
-    s.prod ≤ a ^ s.card * Real.exp (s.sum / a - s.card) := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons z s ih =>
-    have hz := hs z (Multiset.mem_cons_self _ _)
-    have hsn : ∀ y ∈ s, 0 ≤ y := fun y hy => hs y (Multiset.mem_cons_of_mem hy)
-    have hzle : z ≤ a * Real.exp (z / a - 1) := by
-      have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (z / a - 1)) ha.le
-      have heq : a * (z / a - 1 + 1) = z := by field_simp; ring
-      rwa [heq] at h
-    calc
-      (z ::ₘ s).prod = z * s.prod := Multiset.prod_cons _ _
-      _ ≤ (a * Real.exp (z / a - 1)) *
-          (a ^ s.card * Real.exp (s.sum / a - s.card)) :=
-        mul_le_mul hzle (ih hsn) (Multiset.prod_nonneg hsn)
-          (mul_nonneg ha.le (Real.exp_nonneg _))
-      _ = a ^ (z ::ₘ s).card * Real.exp ((z ::ₘ s).sum / a - (z ::ₘ s).card) := by
-        rw [Multiset.card_cons, Multiset.sum_cons, pow_succ, Nat.cast_add, Nat.cast_one]
-        rw [show (z + s.sum) / a - (s.card + 1) =
-          (z / a - 1) + (s.sum / a - s.card) by ring, Real.exp_add]
-        ring
-
-private noncomputable def jensenPolynomial (t : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
-  ∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k
-
-private theorem jensenPolynomial_coeff (t : ℕ → ℝ) (n k : ℕ) :
-    (jensenPolynomial t n).coeff k = (n.choose k : ℝ) * t k := by
-  classical
-  simp only [jensenPolynomial, finsetSum_coeff, coeff_C_mul_X_pow,
-    Finset.sum_ite_eq, Finset.mem_range]
-  split_ifs with hk
-  · rfl
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul]
-
-private theorem multiplier_growth_bound (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
-    (ht0 : t 0 ≠ 0)
-    (h : ∀ p : ℝ[X], p.Splits →
-      (∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k * t k) * X ^ k).Splits)
-    (n : ℕ) : t n ≤ t 0 * (t 1 / t 0) ^ n := by
-  classical
-  have ht0pos : 0 < t 0 := lt_of_le_of_ne (ht 0) (Ne.symm ht0)
-  by_cases hn : n = 0
-  · subst n
-    simp
-  by_cases htn : t n = 0
-  · rw [htn]
-    exact mul_nonneg (ht 0) (pow_nonneg (div_nonneg (ht 1) (ht 0)) n)
-  let p := jensenPolynomial t n
-  have hp : p.Splits := ((multiplier_sequence_iff t ht).mp h n (by omega)).1
-  have hpc : ∀ k, p.coeff k = (n.choose k : ℝ) * t k := jensenPolynomial_coeff t n
-  have hp0 : p.eval 0 = t 0 := by simp [← coeff_zero_eq_eval_zero, hpc]
-  have hp1 : p.derivative.eval 0 = n * t 1 := by
-    simp [← coeff_zero_eq_eval_zero, coeff_derivative, hpc]
-  have hpne : p ≠ 0 := by intro hz; simp [hz] at hp0; exact ht0 hp0.symm
-  have hdeg : p.natDegree = n := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · apply natDegree_le_iff_coeff_eq_zero.mpr
-      intro k hk
-      rw [hpc, Nat.choose_eq_zero_of_lt hk, Nat.cast_zero, zero_mul]
-    · simpa [hpc] using htn
-  have hlead : p.leadingCoeff = t n := by simp [leadingCoeff, hdeg, hpc]
-  have hroot : ∀ r ∈ p.roots, r < 0 := by
-    intro r hr
-    have hle := roots_nonpos_of_nonnegative_coefficients p
-      (fun k => by rw [hpc]; exact mul_nonneg (Nat.cast_nonneg _) (ht k)) r hr
-    apply lt_of_le_of_ne hle
-    intro heq
-    subst r
-    exact ht0 (hp0.symm.trans ((mem_roots hpne).mp hr))
-  let s := p.roots.map (fun r => (0 - r)⁻¹)
-  have hspos : ∀ z ∈ s, 0 < z := by
-    intro z hz
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hz
-    exact inv_pos.mpr (sub_pos.mpr (hroot r hr))
-  have hscard : s.card = n := by
-    simp only [s, Multiset.card_map, ← hp.natDegree_eq_card_roots, hdeg]
-  have hssum : s.sum = n * t 1 / t 0 := by
-    have hl := hp.eval_derivative_div_eval_of_ne_zero (hp0 ▸ ht0)
-    rw [hp1, hp0] at hl
-    simpa only [s, one_div] using hl.symm
-  have hssumpos : 0 < s.sum := by
-    obtain ⟨z, hz⟩ := Multiset.exists_mem_of_ne_zero
-      (show s ≠ 0 by intro hz; simp [hz] at hscard; exact hn hscard.symm)
-    exact lt_of_lt_of_le (hspos z hz)
-      (Multiset.single_le_sum (fun y hy => (hspos y hy).le) z hz)
-  have hapos : 0 < t 1 / t 0 := by
-    have : 0 < (n : ℝ) * (t 1 / t 0) := by
-      simpa [hssum, mul_div_assoc] using hssumpos
-    exact ((mul_pos_iff.mp this).resolve_right
-      (by intro hh; exact (Nat.cast_nonneg n).not_gt hh.1)).2
-  have hprod : t n = t 0 * s.prod := by
-    have he := hp.eval_eq_prod_roots (0 : ℝ)
-    rw [hp0, hlead] at he
-    have hd : (p.roots.map (fun r => 0 - r)).prod ≠ 0 := by
-      exact (mul_ne_zero_iff.mp (he ▸ ht0)).2
-    rw [show s.prod = (p.roots.map (fun r => 0 - r)).prod⁻¹ by
-      simp only [s, Multiset.prod_map_inv]]
-    rw [he, mul_assoc, mul_inv_cancel₀ hd, mul_one]
-  have hb := multiset_prod_le_exp s (fun z hz => (hspos z hz).le) (t 1 / t 0) hapos
-  have he : s.sum / (t 1 / t 0) - (s.card : ℝ) = 0 := by
-    rw [hssum, hscard, mul_div_assoc, mul_div_cancel_right₀ _ hapos.ne', sub_self]
-  rw [he, Real.exp_zero, mul_one, hscard] at hb
-  rw [hprod]
-  exact mul_le_mul_of_nonneg_left hb (ht 0)
-
-private theorem multiplier_egf_summable (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
-    (ht0 : t 0 ≠ 0)
-    (h : ∀ p : ℝ[X], p.Splits →
-      (∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k * t k) * X ^ k).Splits)
-    (x : ℝ) : Summable (fun n => t n / n.factorial * x ^ n) := by
-  have hs : Summable (fun n : ℕ => t 0 * ((t 1 / t 0 * |x|) ^ n / n.factorial)) :=
-    (NormedSpace.expSeries_div_summable (t 1 / t 0 * |x|)).mul_left (t 0)
-  apply Summable.of_norm_bounded hs
-  intro n
-  rw [norm_mul, norm_div, Real.norm_of_nonneg (ht n),
-    Real.norm_of_nonneg (Nat.cast_nonneg _), norm_pow, Real.norm_eq_abs]
-  calc
-    t n / n.factorial * |x| ^ n ≤
-        (t 0 * (t 1 / t 0) ^ n) / n.factorial * |x| ^ n :=
-      mul_le_mul_of_nonneg_right
-        (div_le_div_of_nonneg_right (multiplier_growth_bound t ht ht0 h n) (Nat.cast_nonneg _))
-        (pow_nonneg (abs_nonneg x) n)
-    _ = t 0 * ((t 1 / t 0 * |x|) ^ n / n.factorial) := by rw [mul_pow]; ring
-
-private theorem factorial_coeff_multiplier (g : ℝ[X]) (hg : g.Splits)
-    (hroot : ∀ x ∈ g.roots, x ≤ 0) (p : ℝ[X]) (hp : p.Splits) :
-    (∑ k ∈ Finset.range (p.natDegree + 1),
-      C (p.coeff k * ((k.factorial : ℝ) * g.coeff k)) * X ^ k).Splits := by
-  classical
-  have hs := schur_factorial_hadamard_real_roots hp hg (Or.inl hroot)
-  have heq : (∑ k ∈ Finset.range (p.natDegree + 1),
-      C (p.coeff k * ((k.factorial : ℝ) * g.coeff k)) * X ^ k) =
-      ∑ k ∈ Finset.range (min p.natDegree g.natDegree + 1),
-        C ((k.factorial : ℝ) * p.coeff k * g.coeff k) * X ^ k := by
-    trans ∑ k ∈ Finset.range (p.natDegree + 1),
-      C ((k.factorial : ℝ) * p.coeff k * g.coeff k) * X ^ k
-    · apply Finset.sum_congr rfl
-      intro k _
-      congr 2
-      ring
-    · symm
-      apply Finset.sum_subset (Finset.range_mono (by omega))
-      intro k hk hk'
-      have hkg : g.natDegree < k := by
-        simp only [Finset.mem_range] at hk hk'
-        omega
-      rw [coeff_eq_zero_of_natDegree_lt hkg, mul_zero, C_0, zero_mul]
-  rw [heq]
-  exact hs
-
 private theorem factor_of_splits (p : ℝ[X]) (hp : p.Splits) (hc : ∀ k, 0 ≤ p.coeff k)
     (h0 : p.coeff 0 ≠ 0) :
     ∃ s : Multiset ℝ, (∀ a ∈ s, 0 < a) ∧ s.card ≤ p.natDegree ∧
@@ -246,7 +73,7 @@ private theorem factor_of_splits (p : ℝ[X]) (hp : p.Splits) (hc : ∀ k, 0 ≤
     simp at h0
   have hroot : ∀ r ∈ p.roots, r < 0 := by
     intro r hr
-    have hle := roots_nonpos_of_nonnegative_coefficients p hc r hr
+    have hle := roots_nonpos_of_coeff_nonneg p hc r hr
     apply lt_of_le_of_ne hle
     intro heq
     subst r
@@ -297,8 +124,8 @@ private theorem normalized_jensen_factors (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t
         C (t 0) * (s.map (fun a => 1 + C a * X)).prod := by
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   set p := (jensenPolynomial t n).comp (C (n : ℝ)⁻¹ * X) with hpdef
-  have hp : p.Splits := ((multiplier_sequence_iff t ht).mp h n hn).1.comp_of_natDegree_le_one
-    ((natDegree_C_mul_le _ _).trans natDegree_X_le)
+  obtain ⟨hp, hc⟩ := normalized_jensen_splits_and_coeff_nonneg t ht n
+    ((multiplier_sequence_iff t ht).mp h n hn).1
   have hpc : ∀ k, p.coeff k = (n.choose k : ℝ) * t k * (n : ℝ)⁻¹ ^ k := by
     intro k
     rw [hpdef, comp_C_mul_X_coeff, jensenPolynomial_coeff]
@@ -306,77 +133,13 @@ private theorem normalized_jensen_factors (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t
   have hp1 : p.coeff 1 = t 1 := by
     rw [hpc, Nat.choose_one_right, pow_one]
     field_simp
-  obtain ⟨s, hs, hcard, hsum, heq⟩ := factor_of_splits p hp
-    (fun k => by
-      rw [hpc]
-      exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (ht k))
-        (pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) k))
-    (by rw [hp0]; exact ht0)
+  obtain ⟨s, hs, hcard, hsum, heq⟩ := factor_of_splits p hp hc (by rw [hp0]; exact ht0)
   refine ⟨s, hs, hcard.trans ?_, by rw [hsum, hp0, hp1], by rw [hp0] at heq; exact heq⟩
   apply natDegree_le_iff_coeff_eq_zero.mpr
   intro k hk
   rw [hpc, Nat.choose_eq_zero_of_lt hk, Nat.cast_zero, zero_mul, zero_mul]
 
-private theorem normalized_jensen_eval_tendsto (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
-    (ht0 : t 0 ≠ 0)
-    (h : ∀ p : ℝ[X], p.Splits →
-      (∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k * t k) * X ^ k).Splits)
-    (x : ℝ) :
-    Tendsto (fun n : ℕ => ((jensenPolynomial t n).comp (C (n : ℝ)⁻¹ * X)).eval x)
-      atTop (𝓝 (∑' k, t k / k.factorial * x ^ k)) := by
-  classical
-  let f (n k : ℕ) : ℝ := t k * ((n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k) * x ^ k
-  have heval : ∀ n, ((jensenPolynomial t n).comp (C (n : ℝ)⁻¹ * X)).eval x = ∑' k, f n k := by
-    intro n
-    rw [tsum_eq_sum (s := Finset.range (n + 1))]
-    · simp only [jensenPolynomial, eval_comp, eval_finsetSum, eval_mul, eval_C, eval_pow,
-        eval_X, mul_pow]
-      apply Finset.sum_congr rfl
-      intro k _
-      dsimp only [f]
-      ring
-    · intro k hk
-      have hkn : n < k := by simp only [Finset.mem_range] at hk; omega
-      simp only [f, Nat.choose_eq_zero_of_lt hkn, Nat.cast_zero, zero_mul, mul_zero]
-  simp_rw [heval]
-  apply tendsto_tsum_of_dominated_convergence
-    ((NormedSpace.expSeries_div_summable (t 1 / t 0 * |x|)).mul_left (t 0))
-  · intro k
-    have hr : Tendsto (fun n : ℕ => (n : ℝ) * (n : ℝ)⁻¹) atTop (𝓝 1) := by
-      apply tendsto_const_nhds.congr'
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      symm
-      exact mul_inv_cancel₀ (by exact_mod_cast (by omega : n ≠ 0))
-    have hl := ((ProbabilityTheory.tendsto_choose_mul_pow_atTop k hr).const_mul (t k)).mul_const
-      (x ^ k)
-    simpa only [f, one_pow, mul_one_div] using hl
-  · filter_upwards [eventually_ge_atTop 1] with n hn
-    intro k
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    have hc : (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k ≤ 1 / k.factorial := by
-      calc
-        (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k ≤
-            ((n : ℝ) ^ k / k.factorial) * (n : ℝ)⁻¹ ^ k :=
-          mul_le_mul_of_nonneg_right (Nat.choose_le_pow_div k n)
-            (pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) k)
-        _ = 1 / k.factorial := by
-          rw [div_mul_eq_mul_div, ← mul_pow, mul_inv_cancel₀ hn0, one_pow]
-    dsimp only [f]
-    rw [norm_mul, norm_mul, Real.norm_of_nonneg (ht k),
-      Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg _)
-        (pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) _)), norm_pow, Real.norm_eq_abs]
-    calc
-      t k * ((n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k) * |x| ^ k ≤
-          (t k / k.factorial) * |x| ^ k := by
-        rw [← mul_one_div]
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (ht k))
-          (pow_nonneg (abs_nonneg x) k)
-      _ ≤ (t 0 * (t 1 / t 0) ^ k) / k.factorial * |x| ^ k :=
-        mul_le_mul_of_nonneg_right
-          (div_le_div_of_nonneg_right (multiplier_growth_bound t ht ht0 h k) (Nat.cast_nonneg _))
-          (pow_nonneg (abs_nonneg x) k)
-      _ = t 0 * ((t 1 / t 0 * |x|) ^ k / k.factorial) := by rw [mul_pow]; ring
-
+@[to_additive]
 private theorem list_prod_eq_prod_range_getD {M : Type} [CommMonoid M] (f : ℝ → M)
     (hf : f 0 = 1) (l : List ℝ) (n : ℕ) (hn : l.length ≤ n) :
     (l.map f).prod = ∏ i ∈ Finset.range n, f (l.getD i 0) := by
@@ -387,21 +150,6 @@ private theorem list_prod_eq_prod_range_getD {M : Type} [CommMonoid M] (f : ℝ 
     rw [Finset.prod_range_succ', List.map_cons, List.prod_cons,
       ih n (by simp at hn; omega)]
     simp [mul_comm]
-
-private theorem list_sum_eq_sum_range_getD (l : List ℝ) (n : ℕ) (hn : l.length ≤ n) :
-    l.sum = ∑ i ∈ Finset.range n, l.getD i 0 := by
-  induction l generalizing n with
-  | nil => simp
-  | cons a l ih =>
-    obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp at hn; omega⟩
-    rw [Finset.sum_range_succ', List.sum_cons, ih n (by simp at hn; omega)]
-    simp [add_comm]
-
-private theorem getD_of_lt {l : List ℝ} {i : ℕ} (hi : i < l.length) : l.getD i 0 = l[i] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-
-private theorem getD_of_ge {l : List ℝ} {i : ℕ} (hi : l.length ≤ i) : l.getD i 0 = 0 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none hi]
 
 private theorem exists_antitone_seq (s : Multiset ℝ) (hs : ∀ a ∈ s, 0 ≤ a) :
     ∃ a : ℕ → ℝ, Antitone a ∧ (∀ i, 0 ≤ a i) ∧ (∀ i, a i ≤ s.sum) ∧
@@ -418,10 +166,10 @@ private theorem exists_antitone_seq (s : Multiset ℝ) (hs : ∀ a ∈ s, 0 ≤ 
     intro i
     by_cases hi : i < l.length
     · right
-      rw [getD_of_lt hi]
+      rw [List.getD_eq_getElem _ _ hi]
       exact List.getElem_mem hi
     · left
-      exact getD_of_ge (by omega)
+      exact List.getD_eq_default _ _ (by omega)
   have hnn : ∀ i, 0 ≤ l.getD i 0 := by
     intro i
     rcases hget i with h | h
@@ -433,10 +181,10 @@ private theorem exists_antitone_seq (s : Multiset ℝ) (hs : ∀ a ∈ s, 0 ≤ 
     · rcases eq_or_lt_of_le hij with h | h
       · rw [h]
       · dsimp only
-        rw [getD_of_lt hj, getD_of_lt (by omega)]
+        rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ (by omega)]
         exact List.pairwise_iff_getElem.mp hpair i j (by omega) hj h
     · dsimp only
-      rw [getD_of_ge (by omega)]
+      rw [List.getD_eq_default _ _ (by omega)]
       exact hnn i
   · intro i
     rcases hget i with h | h
@@ -447,7 +195,7 @@ private theorem exists_antitone_seq (s : Multiset ℝ) (hs : ∀ a ∈ s, 0 ≤ 
       exact List.single_le_sum (fun a ha => hmem a ha) _ h
   · intro n hn
     rw [← hls, Multiset.sum_coe]
-    exact list_sum_eq_sum_range_getD l n (by omega)
+    simpa using list_sum_eq_sum_range_getD id rfl l n (by omega)
   · intro M _ f hf n hn
     rw [← hls, Multiset.map_coe, Multiset.prod_coe]
     exact list_prod_eq_prod_range_getD f hf l n (by omega)
@@ -571,11 +319,9 @@ private theorem tail_estimate (b : ℕ → ℝ) (hb : Antitone b) (hb0 : ∀ i, 
   rw [hsplit, ← mul_sub, abs_mul]
   exact mul_le_mul hH hT (abs_nonneg _) (Real.exp_pos _).le
 
-private theorem natDegree_linear_le (a : ℝ) : (1 + C a * X).natDegree ≤ 1 :=
-  (natDegree_add_le _ _).trans (max_le (by simp) ((natDegree_C_mul_le _ _).trans natDegree_X_le))
-
-private theorem linear_splits (a : ℝ) : (1 + C a * X).Splits :=
-  Splits.of_natDegree_le_one (natDegree_linear_le a)
+private theorem linear_splits (a : ℝ) : (1 + C a * X).Splits := by
+  rw [add_comm, ← C_1]
+  exact Splits.of_natDegree_le_one natDegree_linear_le
 
 private theorem coeff_nonneg_linear {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 ≤ (1 + C a * X).coeff k := by
   rcases k with _ | _ | k <;> simp [ha, coeff_one, coeff_X]
@@ -597,6 +343,33 @@ private theorem coeff_mul_pow_le_eval {p : ℝ[X]} (hp : ∀ k, 0 ≤ p.coeff k)
       (fun i _ => mul_nonneg (hp i) (pow_nonneg hr i)) (Finset.mem_range.mpr (by omega))
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul, eval_eq_sum_range]
     exact Finset.sum_nonneg (fun i _ => mul_nonneg (hp i) (pow_nonneg hr i))
+
+/-- Let `q j` be real polynomials with nonnegative coefficients (`hq`), let `B r` bound
+`(q j).eval r` for all `j` and all `r ≥ 0` (`hB`), and let the coefficient of `X ^ k` in `q j` tend
+to `c k` as `j → ∞` for every `k` (`hc`). Then, for every real `x`, the series `∑ c k * x ^ k`
+converges and `(q j).eval x` tends to its sum. -/
+private theorem summable_and_tendsto_eval {q : ℕ → ℝ[X]} {B : ℝ → ℝ} {c : ℕ → ℝ}
+    (hq : ∀ j k, 0 ≤ (q j).coeff k) (hB : ∀ j r, 0 ≤ r → (q j).eval r ≤ B r)
+    (hc : ∀ k, Tendsto (fun j => (q j).coeff k) atTop (𝓝 (c k))) (x : ℝ) :
+    Summable (fun k => c k * x ^ k) ∧
+      Tendsto (fun j => (q j).eval x) atTop (𝓝 (∑' k, c k * x ^ k)) := by
+  have hr : 0 < |x| + 1 := by positivity
+  have hbs : Summable fun k : ℕ => B (|x| + 1) * (|x| / (|x| + 1)) ^ k :=
+    (summable_geometric_of_lt_one (by positivity)
+      ((div_lt_one hr).mpr (lt_add_one _))).mul_left _
+  have hdom : ∀ j k, ‖(q j).coeff k * x ^ k‖ ≤ B (|x| + 1) * (|x| / (|x| + 1)) ^ k := by
+    intro j k
+    rw [norm_mul, Real.norm_of_nonneg (hq j k), norm_pow, Real.norm_eq_abs, div_pow,
+      ← mul_div_assoc, le_div_iff₀ (pow_pos hr k), mul_right_comm]
+    exact mul_le_mul_of_nonneg_right
+      ((coeff_mul_pow_le_eval (hq j) hr.le k).trans (hB j _ hr.le)) (by positivity)
+  have hlim : ∀ k, Tendsto (fun j => (q j).coeff k * x ^ k) atTop (𝓝 (c k * x ^ k)) :=
+    fun k => (hc k).mul_const _
+  refine ⟨.of_norm_bounded hbs fun k => le_of_tendsto' (hlim k).norm fun j => hdom j k,
+    (tendsto_tsum_of_dominated_convergence hbs hlim (.of_forall hdom)).congr fun j => ?_⟩
+  rw [eval_eq_sum_range, tsum_eq_sum]
+  intro k hk
+  rw [coeff_eq_zero_of_natDegree_lt (by simpa using hk), zero_mul]
 
 private noncomputable def approxPoly (c γ : ℝ) (α : ℕ → ℝ) (N : ℕ) : ℝ[X] :=
   C c * ((1 + C (γ / N) * X) ^ N * ∏ i ∈ Finset.range N, (1 + C (α i) * X))
@@ -639,27 +412,13 @@ private theorem approxPoly_eval_le {c γ : ℝ} {α : ℕ → ℝ} (hc : 0 ≤ c
   apply mul_le_mul_of_nonneg_left _ hc
   apply mul_le_mul _ _ (Finset.prod_nonneg (fun i _ => add_nonneg zero_le_one
     (mul_nonneg (hα i) hr))) (Real.exp_pos _).le
-  · have hN : (N : ℝ) * (γ / N * r) ≤ r * γ := by
-      rcases eq_or_ne N 0 with h | h
-      · subst h
-        simp only [Nat.cast_zero, zero_mul]
-        exact mul_nonneg hr hγ
-      · have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h
-        apply le_of_eq
-        field_simp
-    calc (1 + γ / N * r) ^ N ≤ Real.exp (γ / N * r) ^ N :=
-          pow_le_pow_left₀
-            (add_nonneg zero_le_one (mul_nonneg (div_nonneg hγ (Nat.cast_nonneg N)) hr))
-            (by linarith [Real.add_one_le_exp (γ / N * r)]) N
-      _ = Real.exp (N * (γ / N * r)) := by rw [← Real.exp_nat_mul]
-      _ ≤ Real.exp (r * γ) := Real.exp_le_exp.mpr hN
-  · calc ∏ i ∈ Finset.range N, (1 + α i * r) ≤ ∏ i ∈ Finset.range N, Real.exp (α i * r) :=
-          Finset.prod_le_prod₀ (fun i _ => add_nonneg zero_le_one (mul_nonneg (hα i) hr))
-            (fun i _ => by linarith [Real.add_one_le_exp (α i * r)])
-      _ = Real.exp (∑ i ∈ Finset.range N, α i * r) := (Real.exp_sum _ _).symm
-      _ ≤ Real.exp (r * ∑' i, α i) := Real.exp_le_exp.mpr (by
-          rw [← Finset.sum_mul, mul_comm]
-          exact mul_le_mul_of_nonneg_left (hsα.sum_le_tsum _ (fun i _ => hα i)) hr)
+  · rw [div_mul_eq_mul_div, mul_comm r]
+    exact Real.one_add_div_pow_le_exp
+      ((neg_nonpos.mpr (Nat.cast_nonneg N)).trans (mul_nonneg hγ hr))
+  · refine (Real.prod_one_add_le_exp_sum _ fun i => mul_nonneg (hα i) hr).trans
+      (Real.exp_le_exp.mpr ?_)
+    rw [← Finset.sum_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_left (hsα.sum_le_tsum _ (fun i _ => hα i)) hr
 
 private theorem approxPoly_tendsto (c γ : ℝ) (α : ℕ → ℝ) (hsα : Summable α) (x : ℝ) :
     Tendsto (fun N => (approxPoly c γ α N).eval x) atTop
@@ -675,19 +434,15 @@ private theorem approxPoly_tendsto (c γ : ℝ) (α : ℕ → ℝ) (hsα : Summa
 private theorem coeff_unique (a b : ℕ → ℝ) (f : ℝ → ℝ)
     (ha : ∀ x, HasSum (fun n => a n * x ^ n) (f x))
     (hb : ∀ x, HasSum (fun n => b n * x ^ n) (f x)) : a = b := by
-  have h1 : HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℝ a) 0 := by
+  have h : ∀ c : ℕ → ℝ, (∀ x, HasSum (fun n => c n * x ^ n) (f x)) →
+      HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℝ c) 0 := by
+    intro c hc
     rw [hasFPowerSeriesAt_iff]
     exact Eventually.of_forall (fun z => by
       simpa only [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul, zero_add,
-        mul_comm] using ha z)
-  have h2 : HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℝ b) 0 := by
-    rw [hasFPowerSeriesAt_iff]
-    exact Eventually.of_forall (fun z => by
-      simpa only [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul, zero_add,
-        mul_comm] using hb z)
-  have h := h1.eq_formalMultilinearSeries h2
+        mul_comm] using hc z)
   funext n
-  have hn := congrArg (fun p => p.coeff n) h
+  have hn := congrArg (fun p => p.coeff n) ((h a ha).eq_formalMultilinearSeries (h b hb))
   simpa only [FormalMultilinearSeries.coeff_ofScalars] using hn
 
 private theorem splits_of_tendsto_coeff (p : ℝ[X]) (q : ℕ → ℝ[X]) (n : ℕ) (c0 : ℝ)
@@ -760,8 +515,6 @@ public theorem multiplier_sequence_iff_hasSum_exp_mul_tprod (t : ℕ → ℝ)
     := by
   constructor
   · intro h
-    have hsum := multiplier_egf_summable t ht ht0 h
-    have hlimit := normalized_jensen_eval_tendsto t ht ht0 h
     set σ := t 1 / t 0 with hσdef
     have hseq : ∀ n : ℕ, ∃ a : ℕ → ℝ, Antitone a ∧ (∀ i, 0 ≤ a i) ∧ (∀ i, a i ≤ σ) ∧
         ∑ i ∈ Finset.range (n + 1), a i = σ ∧ ∀ x : ℝ,
@@ -778,6 +531,26 @@ public theorem multiplier_sequence_iff_hasSum_exp_mul_tprod (t : ℕ → ℝ)
       rw [hsp, eval_mul, eval_C, eval_multiset_prod, Multiset.map_map, ← hp]
       simp only [Function.comp_def, eval_add, eval_one, eval_mul, eval_C, eval_X]
     choose A hAanti hA0 hAσ hAsum hAeval using hseq
+    have hlimit : ∀ x : ℝ, Summable (fun k => t k / k.factorial * x ^ k) ∧
+        Tendsto (fun n => t 0 * ∏ i ∈ Finset.range (n + 1), (1 + A n i * x)) atTop
+          (𝓝 (∑' k, t k / k.factorial * x ^ k)) := by
+      intro x
+      simp only [← hAeval]
+      refine summable_and_tendsto_eval (B := fun r => t 0 * Real.exp (σ * r))
+        (fun n => (normalized_jensen_splits_and_coeff_nonneg t ht (n + 1)
+          ((multiplier_sequence_iff t ht).mp h (n + 1) (by omega)).1).2)
+        (fun n r hr => ?_) (fun k => ?_) x
+      · rw [hAeval, ← hAsum n, Finset.sum_mul]
+        exact mul_le_mul_of_nonneg_left
+          (Real.prod_one_add_le_exp_sum _ fun i => mul_nonneg (hA0 n i) hr) (ht 0)
+      · have hr : Tendsto (fun n : ℕ => (n : ℝ) * (n : ℝ)⁻¹) atTop (𝓝 1) := by
+          simpa only [add_zero, div_eq_mul_inv] using tendsto_natCast_div_add_atTop (0 : ℝ)
+        have hk := ((ProbabilityTheory.tendsto_choose_mul_pow_atTop k hr).const_mul (t k)).comp
+          (tendsto_add_atTop_nat 1)
+        rw [one_pow, mul_one_div] at hk
+        refine hk.congr fun n => ?_
+        rw [comp_C_mul_X_coeff, jensenPolynomial_coeff, Function.comp_apply]
+        ring
     obtain ⟨α, φ, hφ, hαlim⟩ :=
       exists_subseq_tendsto A (fun _ => σ) (fun n i => ⟨hA0 n i, hAσ n i⟩)
     have hφk : ∀ k, k ≤ φ k := hφ.id_le
@@ -794,11 +567,7 @@ public theorem multiplier_sequence_iff_hasSum_exp_mul_tprod (t : ℕ → ℝ)
     refine ⟨σ - ∑' i, α i, α, by linarith, hα0, hsα, fun x => ?_⟩
     set F := ∑' k, t k / k.factorial * x ^ k with hF
     have hlimφ : Tendsto (fun k => t 0 * ∏ i ∈ Finset.range (φ k + 1), (1 + A (φ k) i * x))
-        atTop (𝓝 F) := by
-      have := (hlimit x).comp ((tendsto_add_atTop_nat 1).comp hφ.tendsto_atTop)
-      refine this.congr (fun k => ?_)
-      simp only [Function.comp_apply]
-      exact hAeval (φ k) x
+        atTop (𝓝 F) := (hlimit x).2.comp hφ.tendsto_atTop
     let G : ℕ → ℝ := fun m => t 0 * ((∏ i ∈ Finset.range m, (1 + α i * x)) *
       Real.exp (x * (σ - ∑ i ∈ Finset.range m, α i)))
     have hGlim : Tendsto G atTop
@@ -867,99 +636,49 @@ public theorem multiplier_sequence_iff_hasSum_exp_mul_tprod (t : ℕ → ℝ)
       have := (tendsto_const_nhds (x := F)).sub hFG
       simpa only [sub_sub_cancel, sub_zero] using this
     rw [← tendsto_nhds_unique hGF hGlim]
-    exact (hsum x).hasSum
+    exact (hlimit x).1.hasSum
   · rintro ⟨γ, α, hγ, hα, hsα, hf⟩
     have ht0pos : 0 < t 0 := lt_of_le_of_ne (ht 0) (Ne.symm ht0)
-    set S := γ + ∑' i, α i with hS
     let g := approxPoly (t 0) γ α
     have hgc : ∀ N k, 0 ≤ (g N).coeff k := approxPoly_coeff_nonneg (ht 0) hγ hα
-    have hgcoeff_le : ∀ N k r, 0 < r → (g N).coeff k ≤ t 0 * Real.exp (r * S) / r ^ k := by
-      intro N k r hr
-      rw [le_div_iff₀ (pow_pos hr k)]
-      exact (coeff_mul_pow_le_eval (hgc N) hr.le k).trans
-        (approxPoly_eval_le (ht 0) hγ hα hsα N hr.le)
     obtain ⟨v, φ, hφ, hv⟩ := exists_subseq_tendsto (fun N k => (g N).coeff k)
-      (fun _ => t 0 * Real.exp S)
-      (fun N k => ⟨hgc N k, by simpa using hgcoeff_le N k 1 one_pos⟩)
+      (fun _ => t 0 * Real.exp (1 * (γ + ∑' i, α i)))
+      (fun N k => ⟨hgc N k, le_trans (by simpa using coeff_mul_pow_le_eval (hgc N) zero_le_one k)
+        (approxPoly_eval_le (ht 0) hγ hα hsα N zero_le_one)⟩)
     have hvt : v = fun k => t k / k.factorial := by
       refine coeff_unique v (fun k => t k / k.factorial)
         (fun x => t 0 * Real.exp (γ * x) * ∏' i, (1 + α i * x)) (fun x => ?_) hf
-      set r := |x| + 1 with hrdef
-      have hr : 0 < r := by positivity
-      have hq : |x| / r < 1 := by rw [div_lt_one hr]; linarith
-      let bound : ℕ → ℝ := fun k => t 0 * Real.exp (r * S) * (|x| / r) ^ k
-      have hbs : Summable bound :=
-        (summable_geometric_of_lt_one (div_nonneg (abs_nonneg x) hr.le) hq).mul_left _
-      have hdom : ∀ N k, ‖(g N).coeff k * x ^ k‖ ≤ bound k := by
-        intro N k
-        rw [norm_mul, Real.norm_of_nonneg (hgc N k), norm_pow, Real.norm_eq_abs]
-        calc (g N).coeff k * |x| ^ k ≤ t 0 * Real.exp (r * S) / r ^ k * |x| ^ k :=
-              mul_le_mul_of_nonneg_right (hgcoeff_le N k r hr) (pow_nonneg (abs_nonneg x) k)
-          _ = bound k := by
-              simp only [bound, div_pow]
-              field_simp
-      have hT : Tendsto (fun j => ∑' k, (g (φ j)).coeff k * x ^ k) atTop
-          (𝓝 (∑' k, v k * x ^ k)) :=
-        tendsto_tsum_of_dominated_convergence hbs (fun k => (hv k).mul_const (x ^ k))
-          (Eventually.of_forall (fun j k => hdom (φ j) k))
-      have heval : ∀ N, (g N).eval x = ∑' k, (g N).coeff k * x ^ k := by
-        intro N
-        rw [eval_eq_sum_range, tsum_eq_sum (s := Finset.range ((g N).natDegree + 1))]
-        intro k hk
-        rw [coeff_eq_zero_of_natDegree_lt (by simp only [Finset.mem_range] at hk; omega),
-          zero_mul]
-      have hE : Tendsto (fun j => (g (φ j)).eval x) atTop
-          (𝓝 (t 0 * Real.exp (γ * x) * ∏' i, (1 + α i * x))) :=
-        (approxPoly_tendsto (t 0) γ α hsα x).comp hφ.tendsto_atTop
-      have heq := tendsto_nhds_unique (hT.congr (fun j => (heval _).symm)) hE
-      have hsv : Summable (fun k => v k * x ^ k) :=
-        Summable.of_norm_bounded hbs (fun k => le_of_tendsto ((hv k).mul_const (x ^ k)).norm
-          (Eventually.of_forall (fun j => hdom (φ j) k)))
-      rw [← heq]
-      exact hsv.hasSum
+      obtain ⟨hs, hlim⟩ := summable_and_tendsto_eval (fun j => hgc (φ j))
+        (fun j _ => approxPoly_eval_le (ht 0) hγ hα hsα (φ j)) hv x
+      exact hs.hasSum_iff.mpr (tendsto_nhds_unique hlim
+        ((approxPoly_tendsto (t 0) γ α hsα x).comp hφ.tendsto_atTop))
     apply (multiplier_sequence_iff t ht).mpr
-    intro n _
-    let q : ℕ → ℝ[X] := fun j => ∑ k ∈ Finset.range (n + 1),
-      C ((n.choose k : ℝ) * ((k.factorial : ℝ) * (g (φ j)).coeff k)) * X ^ k
-    have hqcoeff : ∀ j k, (q j).coeff k =
-        (n.choose k : ℝ) * ((k.factorial : ℝ) * (g (φ j)).coeff k) := by
-      intro j k
-      simp only [q, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
-      split_ifs with hk
-      · rfl
-      · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul]
+    intro n hn
+    let w (j k : ℕ) := (k.factorial : ℝ) * (g (φ j)).coeff k
+    have hw : ∀ j k, 0 ≤ w j k := fun j k => mul_nonneg (Nat.cast_nonneg _) (hgc (φ j) k)
+    let q (j : ℕ) := jensenPolynomial (w j) n
     have hJ : (jensenPolynomial t n).Splits := by
       apply splits_of_tendsto_coeff (jensenPolynomial t n) q n (t 0) ht0pos
       · intro j
-        have hs := factorial_coeff_multiplier (g (φ j)) (approxPoly_splits _ _ _ _)
-          (roots_nonpos_of_nonnegative_coefficients _ (hgc _)) ((X + 1) ^ n)
-          (by simpa only [← C_1] using (Splits.X_add_C 1).pow n)
-        have hd : ((X + 1 : ℝ[X]) ^ n).natDegree = n := by
-          simpa only [C_1] using (natDegree_pow_X_add_C n (1 : ℝ))
-        rw [hd] at hs
-        simpa only [coeff_X_add_one_pow] using hs
-      · intro j k
-        rw [hqcoeff]
-        exact mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (hgc _ _))
+        have hs := splits_factorial_coeff_mul_of_roots_nonpos (g (φ j))
+          (approxPoly_splits _ _ _ _) (roots_nonpos_of_coeff_nonneg _ (hgc _))
+        exact ((multiplier_sequence_iff (w j) (hw j)).mp hs n hn).1
+      · exact fun j => jensenPolynomial_coeff_nonneg (w j) (hw j) n
       · intro j
-        rw [hqcoeff]
-        simp [g, approxPoly_coeff_zero]
+        simp [q, jensenPolynomial_coeff, w, g, approxPoly_coeff_zero]
       · intro j
         apply natDegree_le_iff_coeff_eq_zero.mpr
         intro k hk
-        rw [hqcoeff, Nat.choose_eq_zero_of_lt hk, Nat.cast_zero, zero_mul]
+        simp only [q, jensenPolynomial_coeff, Nat.choose_eq_zero_of_lt hk, Nat.cast_zero, zero_mul]
       · intro k
         have hlim := ((hv k).const_mul (k.factorial : ℝ)).const_mul (n.choose k : ℝ)
         have hk : (n.choose k : ℝ) * ((k.factorial : ℝ) * v k) = (n.choose k : ℝ) * t k := by
           rw [hvt]
           field_simp
-        simp only [hqcoeff, jensenPolynomial_coeff]
+        simp only [q, jensenPolynomial_coeff, w]
         rw [← hk]
         exact hlim
-    refine ⟨hJ, Or.inr (roots_nonpos_of_nonnegative_coefficients _ (fun k => ?_))⟩
-    rw [show (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k) =
-      jensenPolynomial t n from rfl, jensenPolynomial_coeff]
-    exact mul_nonneg (Nat.cast_nonneg _) (ht k)
+    exact ⟨hJ, Or.inr (roots_nonpos_of_coeff_nonneg _ (jensenPolynomial_coeff_nonneg t ht n))⟩
 
 end
 

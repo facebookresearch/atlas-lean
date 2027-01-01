@@ -33,7 +33,7 @@ See R. A. Johnson, *Modern Geometry*, §342.
 
 public section
 
-open scoped ComplexConjugate RealInnerProductSpace
+open scoped ComplexConjugate
 
 namespace Complex
 
@@ -96,22 +96,6 @@ private lemma cross_barycentric (A B C : ℂ) (r s : ℝ) :
     Complex.smul_re, Complex.smul_im, smul_eq_mul]
   refine ⟨?_, ?_, ?_⟩ <;> ring
 
-private lemma reflection_swap {u v : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
-    (hn : u + v ≠ 0) : (Submodule.reflection (ℝ ∙ (u + v))) u = v := by
-  have hsq := norm_add_sq_real u v
-  have hp : 2 * ⟪u + v, u⟫ = ‖u + v‖ ^ 2 := by
-    rw [inner_add_left, real_inner_self_eq_norm_sq, hu]
-    rw [hu, hv, real_inner_comm] at hsq
-    linarith
-  have hden : ‖u + v‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hn)
-  have hhalf : ⟪u + v, u⟫ / ‖u + v‖ ^ 2 = (1 / 2 : ℝ) := by
-    apply (div_eq_iff hden).2
-    linarith
-  rw [Submodule.reflection_singleton_apply]
-  change (2 : ℕ) • ((⟪u + v, u⟫ / ‖u + v‖ ^ 2) • (u + v)) - u = v
-  rw [hhalf, two_smul, ← add_smul]
-  norm_num
-
 private lemma reflection_radial_sum {u v : ℂ} (h : cross u v ≠ 0) :
     let R := Submodule.reflection (ℝ ∙ (NormedSpace.normalize u + NormedSpace.normalize v))
     R (u + v) = (‖v‖ / ‖u‖) • u + (‖u‖ / ‖v‖) • v := by
@@ -127,18 +111,10 @@ private lemma reflection_radial_sum {u v : ℂ} (h : cross u v ≠ 0) :
   have hb₁ : ‖b‖ = 1 := NormedSpace.norm_normalize hv
   have ha : ‖u‖ • a = u := NormedSpace.norm_smul_normalize u
   have hb : ‖v‖ • b = v := NormedSpace.norm_smul_normalize v
-  have hab : a + b ≠ 0 := by
-    intro he
-    have hb' : b = -a := eq_neg_of_add_eq_zero_right he
-    apply h
-    calc
-      cross u v = cross (‖u‖ • a) (‖v‖ • (-a)) := by rw [← hb', ha, hb]
-      _ = 0 := by
-        simp only [cross, mul_im, conj_re, conj_im, Complex.smul_re, Complex.smul_im,
-          smul_eq_mul, neg_re, neg_im]
-        ring
   let R := Submodule.reflection (ℝ ∙ (a + b))
-  have hRa : R a = b := reflection_swap ha₁ hb₁ hab
+  have hRa : R a = b := by
+    simpa [R, Submodule.reflection_orthogonal_apply] using
+      Submodule.reflection_sub (v := a) (w := -b) (by rw [norm_neg, ha₁, hb₁])
   have hRb : R b = a := by
     rw [← hRa]
     exact Submodule.reflection_reflection _ _

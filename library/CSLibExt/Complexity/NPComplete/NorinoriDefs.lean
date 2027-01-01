@@ -17,10 +17,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # NORINORI: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.NorinoriWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.NorinoriWanted` states the problem and the encoding conventions
-that these definitions follow.
+Each entry of the rectangular board identifies a region. The language requires all regions
+to be connected and asks for two black squares per region, each with one black neighbour.
+A pair of neighbours need not lie in the same region.
 
 Source:
 M. Biro and C. Schmidt, "Computational complexity and bounds for Norinori and LITS", Proc. 33rd

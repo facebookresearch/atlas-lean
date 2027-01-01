@@ -19,15 +19,17 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # RAINBOW CONNECTION NUMBER AT MOST 2: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.RainbowConnectionTwoWanted`
-use, moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.RainbowConnectionTwoWanted` states the problem and the encoding
-conventions that these definitions follow.
+An instance encodes the number of vertices in binary and lists the edges of a nonempty,
+connected simple graph. Undecodable strings and malformed instances are rejected. An edge
+labeling with two available colors must connect each vertex pair by a simple path whose edge
+labels are distinct. Complete graphs are allowed.
 
-Source:
-S. Chakraborty, E. Fischer, A. Matsliah, and R. Yuster, "Hardness and algorithms for rainbow
-connection", Journal of Combinatorial Optimization 21(3) (2011), 330-347,
-doi:10.1007/s10878-009-9250-9.
+## References
+
+For the problem of deciding equality to two:
+[S. Chakraborty, E. Fischer, A. Matsliah and R. Yuster, *Hardness and algorithms for rainbow
+connection*, Journal of Combinatorial Optimization 21(3) (2011) (pp. 330-347)
+(not read; unverified)][chakraborty2011rainbow].
 -/
 
 @[expose] public section

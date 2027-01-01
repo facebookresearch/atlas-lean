@@ -17,12 +17,18 @@ In particular, $S^1_2$ is RSUV-isomorphic to $V^1$, $T^1_2$ is RSUV-isomorphic t
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
 - [Cook–Nguyen two-sorted theory V^1](two-sorted-theory-v1.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
 - [Equivalence of PIND and LIND over BASIC](equivalence-of-pind-and-lind.md)
 - [Witnessing theorem for V^1 and characterization of FP](v1-characterizes-fp.md)
 

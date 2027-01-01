@@ -98,9 +98,52 @@ public def furthestInFuture {α : Type u} [DecidableEq α]
 
 @[expose] public section
 
-private theorem transition_valid {α : Type u} [DecidableEq α] {capacity : Nat}
-    {before after : List α} {event : CacheEvent α}
-    (hstep : (cacheLTS capacity).Tr before event after)
+/-! ## Event API
+
+Shared vocabulary for cache traces, used by online policies (`Online/Paging.lean`). -/
+
+namespace CacheEvent
+
+/-- **Page served by a cache event.** The page served by a cache event is the page it requests,
+whether the event is a hit or a miss. -/
+def request {α : Type u} : CacheEvent α → α
+  | .hit r => r
+  | .miss r _ => r
+
+/-- **Miss indicator.** The miss indicator of a cache event is true if the event is a miss and
+false if it is a hit. -/
+def isMiss {α : Type u} : CacheEvent α → Bool
+  | .hit _ => false
+  | .miss _ _ => true
+
+@[simp] theorem request_hit {α : Type u} (r : α) : (CacheEvent.hit r).request = r := rfl
+
+@[simp] theorem request_miss {α : Type u} (r : α) (v : Option α) :
+    (CacheEvent.miss r v).request = r := rfl
+
+@[simp] theorem isMiss_hit {α : Type u} (r : α) : (CacheEvent.hit r).isMiss = false := rfl
+
+@[simp] theorem isMiss_miss {α : Type u} (r : α) (v : Option α) :
+    (CacheEvent.miss r v).isMiss = true := rfl
+
+end CacheEvent
+
+/-- **Number of misses in a trace.** The number of misses of a finite list of cache events is the
+number of events in the list that are misses. -/
+def misses {α : Type u} (events : List (CacheEvent α)) : Nat := events.countP CacheEvent.isMiss
+
+private theorem misses_cons {α : Type u} (event : CacheEvent α) (events : List (CacheEvent α)) :
+    misses (event :: events) = misses events + if event.isMiss then 1 else 0 :=
+  List.countP_cons
+
+/-! ## Legal traces and optimality -/
+
+/-- **Legal cache transitions preserve valid caches.** Let the blocks have decidable equality, let
+$k$ be a capacity and let $C \to C'$ be a legal cache transition for capacity $k$, labelled by any
+cache event. If $C$ has no duplicate entries and length at most $k$, then $C'$ has no duplicate
+entries and length at most $k$. -/
+theorem cacheLTS_valid {α : Type u} [DecidableEq α] {capacity : Nat} {before after : List α}
+    {event : CacheEvent α} (hstep : (cacheLTS capacity).Tr before event after)
     (hnodup : before.Nodup) (hcapacity : before.length ≤ capacity) :
     after.Nodup ∧ after.length ≤ capacity := by
   cases event with
@@ -123,6 +166,18 @@ private theorem transition_valid {α : Type u} [DecidableEq α] {capacity : Nat}
           refine ⟨hnew.perm hperm.symm, ?_⟩
           rw [hperm.length_eq, List.length_cons, List.length_erase_of_mem hvictim]
           omega
+
+/-- **Legal cache traces preserve valid caches.** Let $k$ be a capacity and suppose a finite
+sequence of cache events leads from the cache $C$ to the cache $C'$ by legal cache transitions
+for capacity $k$. If $C$ has no duplicate entries and length at most $k$, then $C'$ has no
+duplicate entries and length at most $k$. -/
+theorem cacheLTS_mtr_valid {α : Type u} [DecidableEq α] {capacity : Nat} {before after : List α}
+    {events : List (CacheEvent α)} (h : (cacheLTS capacity).MTr before events after)
+    (hnodup : before.Nodup) (hcapacity : before.length ≤ capacity) :
+    after.Nodup ∧ after.length ≤ capacity :=
+  Cslib.LTS.mtrInv_of_trInv (p := fun cache : List α => cache.Nodup ∧ cache.length ≤ capacity)
+    (fun _ _ _ hstep hbefore => cacheLTS_valid hstep hbefore.1 hbefore.2)
+    _ _ _ h ⟨hnodup, hcapacity⟩
 
 private theorem step_legal {α : Type u} [DecidableEq α]
     (capacity : Nat) (request : α) (future cache : List α)
@@ -150,87 +205,41 @@ private theorem step_legal {α : Type u} [DecidableEq α]
 
 private theorem step_request {α : Type u} [DecidableEq α]
     (capacity : Nat) (request : α) (future cache : List α) :
-    (match (step capacity request future cache).1 with
-      | .hit r => r | .miss r _ => r) = request := by
-  by_cases hhit : request ∈ cache
-  · simp only [step, ite_eq_left hhit]
-  by_cases hzero : capacity = 0
-  · simp only [step, ite_eq_right hhit, ite_eq_left hzero]
-  by_cases hspare : cache.length < capacity
-  · simp only [step, ite_eq_right hhit, ite_eq_right hzero, ite_eq_left hspare]
-  cases hvictim : List.argmax (β := WithTop Nat)
-      (fun block => future.idxOf? block) cache <;>
-    simp only [step, ite_eq_right hhit, ite_eq_right hzero, ite_eq_right hspare, hvictim]
-
-private theorem run_legal {α : Type u} [DecidableEq α]
-    (capacity : Nat) (requests cache : List α)
-    (hnodup : cache.Nodup) (hcapacity : cache.length ≤ capacity) :
-    (cacheLTS capacity).MTr cache (run capacity requests cache).1
-      (run capacity requests cache).2 ∧
-      (run capacity requests cache).1.map (fun event => match event with
-        | .hit r => r | .miss r _ => r) = requests := by
-  induction requests generalizing cache with
-  | nil => exact ⟨.refl, rfl⟩
-  | cons request future ih =>
-      have hstep := step_legal capacity request future cache hcapacity
-      have hvalid := transition_valid hstep hnodup hcapacity
-      have hsuffix := ih (step capacity request future cache).2 hvalid.1 hvalid.2
-      refine ⟨.stepL hstep hsuffix.1, ?_⟩
-      simp only [run, List.map_cons, step_request, hsuffix.2]
-
-private theorem run_zero {α : Type u} [DecidableEq α] (requests : List α) :
-    run 0 requests [] = (requests.map (fun request => CacheEvent.miss request none), []) := by
-  induction requests with
-  | nil => rfl
-  | cons request future ih => simp [run, step, ih]
-
-private theorem run_nil {α : Type u} [DecidableEq α]
-    (capacity : Nat) (initialCache : List α) :
-    furthestInFuture capacity [] initialCache = ([], initialCache) := rfl
-
-private theorem transition_perm {α : Type u} [DecidableEq α] {capacity : Nat}
-    {before before' after after' : List α} {event : CacheEvent α}
-    (hbefore : before'.Perm before) (hafter : after'.Perm after)
-    (hstep : (cacheLTS capacity).Tr before event after) :
-    (cacheLTS capacity).Tr before' event after' := by
-  cases event with
-  | hit request =>
-      rcases hstep with ⟨hrequest, hperm⟩
-      exact ⟨hbefore.mem_iff.mpr hrequest, hafter.trans (hperm.trans hbefore.symm)⟩
-  | miss request victim =>
-      cases victim with
-      | none =>
-          rcases hstep with ⟨hmiss, hzero | hspare⟩
-          · rcases hzero with ⟨hcapacity, hbeforeNil, hafterNil⟩
-            refine ⟨fun h => hmiss (hbefore.mem_iff.mp h), Or.inl ⟨hcapacity, ?_, ?_⟩⟩
-            · exact List.length_eq_zero_iff.mp (by simpa [hbeforeNil] using hbefore.length_eq)
-            · exact List.length_eq_zero_iff.mp (by simpa [hafterNil] using hafter.length_eq)
-          · rcases hspare with ⟨hspace, hperm⟩
-            refine ⟨fun h => hmiss (hbefore.mem_iff.mp h), Or.inr ⟨?_, ?_⟩⟩
-            · rw [hbefore.length_eq]
-              exact hspace
-            · exact hafter.trans (hperm.trans (hbefore.symm.cons request))
-      | some victim =>
-          rcases hstep with ⟨hpositive, hmiss, hfull, hvictim, hperm⟩
-          refine ⟨hpositive, fun h => hmiss (hbefore.mem_iff.mp h),
-            hbefore.length_eq.trans hfull, hbefore.mem_iff.mpr hvictim, ?_⟩
-          exact hafter.trans (hperm.trans ((hbefore.symm.erase victim).cons request))
+    (step capacity request future cache).1.request = request := by
+  unfold step
+  split_ifs
+  · rfl
+  · rfl
+  · rfl
+  · split <;> rfl
 
 private theorem trace_perm {α : Type u} [DecidableEq α] {capacity : Nat}
     {before before' after : List α} {events : List (CacheEvent α)}
     (hbefore : before'.Perm before) (htrace : (cacheLTS capacity).MTr before events after) :
-    ∃ after', (cacheLTS capacity).MTr before' events after' ∧ after'.Perm after := by
+    ∃ after', (cacheLTS capacity).MTr before' events after' := by
   cases htrace with
-  | refl => exact ⟨before', .refl, hbefore⟩
-  | stepL hstep hsuffix =>
-      exact ⟨_, .stepL (transition_perm hbefore (List.Perm.refl _) hstep) hsuffix,
-        List.Perm.refl _⟩
+  | refl => exact ⟨before', .refl⟩
+  | @stepL _ event _ _ _ hstep hsuffix =>
+      refine ⟨_, .stepL ?_ hsuffix⟩
+      cases event with
+      | hit request => exact ⟨hbefore.mem_iff.mpr hstep.1, hstep.2.trans hbefore.symm⟩
+      | miss request victim =>
+          cases victim with
+          | none =>
+              rcases hstep with ⟨hmiss, ⟨hcapacity, rfl, rfl⟩ | ⟨hspace, hperm⟩⟩
+              · exact ⟨fun h => hmiss (hbefore.mem_iff.mp h), .inl ⟨hcapacity, hbefore.eq_nil, rfl⟩⟩
+              · exact ⟨fun h => hmiss (hbefore.mem_iff.mp h), .inr
+                  ⟨hbefore.length_eq ▸ hspace, hperm.trans (hbefore.symm.cons request)⟩⟩
+          | some victim =>
+              rcases hstep with ⟨hpositive, hmiss, hfull, hvictim, hperm⟩
+              exact ⟨hpositive, fun h => hmiss (hbefore.mem_iff.mp h),
+                hbefore.length_eq.trans hfull, hbefore.mem_iff.mpr hvictim,
+                hperm.trans ((hbefore.symm.erase victim).cons request)⟩
 
 @[no_expose] private def debt {α : Type u} [DecidableEq α]
     (requests : List α) (z y : α) : Nat :=
   @ite Nat (LT.lt (α := WithTop Nat) (requests.idxOf? z) (requests.idxOf? y))
     (LinearOrder.toDecidableLT (α := WithTop Nat) (requests.idxOf? z) (requests.idxOf? y)) 1 0
-
 
 private theorem debt_le_one {α : Type u} [DecidableEq α]
     (requests : List α) (z y : α) : debt requests z y ≤ 1 := by
@@ -311,16 +320,8 @@ private theorem exchange_trace {α : Type u} [DecidableEq α]
     (htrace : (cacheLTS capacity).MTr (z :: common) events final) :
     ∃ alternateEvents alternateFinal,
       (cacheLTS capacity).MTr (y :: common) alternateEvents alternateFinal ∧
-      alternateEvents.map (fun event => match event with
-        | .hit request => request | .miss request _ => request) =
-        events.map (fun event => match event with
-          | .hit request => request | .miss request _ => request) ∧
-      alternateEvents.countP (fun event => match event with
-        | .hit _ => false | .miss _ _ => true) ≤
-        events.countP (fun event => match event with
-          | .hit _ => false | .miss _ _ => true) +
-          debt (events.map (fun event => match event with
-            | .hit request => request | .miss request _ => request)) z y := by
+      alternateEvents.map CacheEvent.request = events.map CacheEvent.request ∧
+      misses alternateEvents ≤ misses events + debt (events.map CacheEvent.request) z y := by
   induction events generalizing z y common final with
   | nil => exact ⟨[], y :: common, .refl, rfl, Nat.zero_le _⟩
   | cons event events ih =>
@@ -336,25 +337,18 @@ private theorem exchange_trace {α : Type u} [DecidableEq α]
               ⟨hpositive, by simp [hne, hz], hfull, by simp,
                 by simpa only [List.erase_cons_head] using hperm⟩
             refine ⟨.miss z (some y) :: events, final, .stepL halt hsuffix, rfl, ?_⟩
-            have hdebt := debt_request_protected
-              (events.map (fun event => match event with
-                | .hit r => r | .miss r _ => r)) z y hne
-            simp [hdebt]
+            simp [misses_cons, debt_request_protected _ z y hne]
           · have hrequestCommon : request ∈ common :=
               (List.mem_cons.mp hrequest).resolve_left hrequestz
             have hrequesty : request ≠ y := fun h => hy (h ▸ hrequestCommon)
-            obtain ⟨normalizedFinal, hremaining, _⟩ := trace_perm hperm.symm hsuffix
+            obtain ⟨normalizedFinal, hremaining⟩ := trace_perm hperm.symm hsuffix
             obtain ⟨alternateEvents, alternateFinal, halt, hmap, hcount⟩ :=
               ih z y common normalizedFinal hnodup hz hy hne hfull hremaining
             have hfirst : (cacheLTS capacity).Tr (y :: common) (.hit request) (y :: common) :=
               ⟨List.mem_cons_of_mem y hrequestCommon, List.Perm.refl _⟩
             refine ⟨.hit request :: alternateEvents, alternateFinal,
-              .stepL hfirst halt, ?_, ?_⟩
-            · simpa only [List.map_cons] using congrArg (List.cons request) hmap
-            · have hdebt := debt_request_other
-                (events.map (fun event => match event with
-                  | .hit r => r | .miss r _ => r)) request z y hrequestz hrequesty
-              simpa [List.countP_cons, hdebt] using hcount
+              .stepL hfirst halt, by simp [hmap], ?_⟩
+            simpa [misses_cons, debt_request_other _ request z y hrequestz hrequesty] using hcount
       | miss request victim =>
           cases victim with
           | none =>
@@ -369,21 +363,19 @@ private theorem exchange_trace {α : Type u} [DecidableEq α]
                 fun h => hmiss (List.mem_cons_of_mem z h)
               by_cases hvictimz : victim = z
               · subst victim
+                rw [List.erase_cons_head] at hperm
                 by_cases hrequesty : request = y
                 · subst request
-                  have halt : (cacheLTS capacity).Tr (y :: common) (.hit y) after :=
-                    ⟨by simp, by simpa only [List.erase_cons_head] using hperm⟩
-                  refine ⟨.hit y :: events, final, .stepL halt hsuffix, rfl, ?_⟩
-                  simp only [List.countP_cons, List.map_cons, Bool.false_eq_true, ↓reduceIte]
+                  refine ⟨.hit y :: events, final, .stepL ⟨by simp, hperm⟩ hsuffix, rfl, ?_⟩
+                  simp only [misses_cons, CacheEvent.isMiss_hit, CacheEvent.isMiss_miss,
+                    Bool.false_eq_true, ↓reduceIte]
                   omega
                 · have halt : (cacheLTS capacity).Tr (y :: common)
                       (.miss request (some y)) after :=
                     ⟨hpositive, by simp [hrequesty, hrequestCommon], hfull, by simp,
                       by simpa only [List.erase_cons_head] using hperm⟩
-                  refine ⟨.miss request (some y) :: events, final,
-                    .stepL halt hsuffix, rfl, ?_⟩
-                  simp only [List.countP_cons, List.map_cons, ↓reduceIte]
-                  omega
+                  exact ⟨.miss request (some y) :: events, final,
+                    .stepL halt hsuffix, rfl, Nat.le_add_right _ _⟩
               · have hvictimCommon : victim ∈ common :=
                   (List.mem_cons.mp hvictim).resolve_left hvictimz
                 have hupdate := common_update common request victim
@@ -395,7 +387,7 @@ private theorem exchange_trace {α : Type u} [DecidableEq α]
                   simpa only [List.length_cons, hupdate.2.1] using hfull
                 have hnormalize : (z :: request :: common.erase victim).Perm after :=
                   (replace_common_perm common z request victim (Ne.symm hvictimz)).trans hperm.symm
-                obtain ⟨normalizedFinal, hremaining, _⟩ := trace_perm hnormalize hsuffix
+                obtain ⟨normalizedFinal, hremaining⟩ := trace_perm hnormalize hsuffix
                 by_cases hrequesty : request = y
                 · subst request
                   obtain ⟨alternateEvents, alternateFinal, halt, hmap, hcount⟩ :=
@@ -406,35 +398,28 @@ private theorem exchange_trace {α : Type u} [DecidableEq α]
                     ⟨by simp, (List.Perm.swap y victim _).trans
                       ((List.perm_cons_erase hvictimCommon).symm.cons y)⟩
                   refine ⟨.hit y :: alternateEvents, alternateFinal,
-                    .stepL hfirst halt, ?_, ?_⟩
-                  · simpa only [List.map_cons] using congrArg (List.cons y) hmap
-                  · have hbound := debt_le_one
-                      (events.map (fun event => match event with
-                        | .hit r => r | .miss r _ => r)) z victim
-                    simp only [List.countP_cons, List.map_cons, Bool.false_eq_true, ↓reduceIte]
-                    omega
+                    .stepL hfirst halt, by simp [hmap], ?_⟩
+                  have hbound := debt_le_one (events.map CacheEvent.request) z victim
+                  simp only [misses_cons, CacheEvent.isMiss_hit, CacheEvent.isMiss_miss,
+                    Bool.false_eq_true, ↓reduceIte]
+                  omega
                 · have hynew : y ∉ request :: common.erase victim := by
                     simp only [List.mem_cons, not_or]
                     exact ⟨Ne.symm hrequesty, fun h => hy (List.mem_of_mem_erase h)⟩
                   obtain ⟨alternateEvents, alternateFinal, halt, hmap, hcount⟩ :=
                     ih z y (request :: common.erase victim) normalizedFinal
                       hupdate.1 hznew hynew hne hnewfull hremaining
-                  have hyvictim : y ≠ victim :=
-                    fun h => hy (h.symm ▸ hvictimCommon)
                   have hfirst : (cacheLTS capacity).Tr (y :: common)
                       (.miss request (some victim)) (y :: request :: common.erase victim) :=
                     ⟨hpositive, by simp [hrequesty, hrequestCommon], hfull,
                       List.mem_cons_of_mem y hvictimCommon,
-                      replace_common_perm common y request victim hyvictim⟩
+                      replace_common_perm common y request victim
+                        fun h => hy (h.symm ▸ hvictimCommon)⟩
                   refine ⟨.miss request (some victim) :: alternateEvents, alternateFinal,
-                    .stepL hfirst halt, ?_, ?_⟩
-                  · simpa only [List.map_cons] using congrArg (List.cons request) hmap
-                  · have hdebt := debt_request_other
-                      (events.map (fun event => match event with
-                        | .hit r => r | .miss r _ => r)) request z y hrequestz hrequesty
-                    simp only [List.countP_cons, List.map_cons, ↓reduceIte]
-                    rw [hdebt]
-                    omega
+                    .stepL hfirst halt, by simp [hmap], ?_⟩
+                  simp only [misses_cons, CacheEvent.isMiss_miss, List.map_cons,
+                    CacheEvent.request_miss, debt_request_other _ request z y hrequestz hrequesty]
+                  omega
 
 private theorem post_eviction {α : Type u} [DecidableEq α]
     (capacity : Nat) (cache : List α) (request z x : α)
@@ -462,180 +447,71 @@ private theorem post_eviction {α : Type u} [DecidableEq α]
   · rw [List.erase_comm x z]
     exact (List.perm_cons_erase hxErase).cons request |>.trans (List.Perm.swap x request _)
 
-private theorem replacement_exchange {α : Type u} [DecidableEq α]
-    (capacity : Nat) (requests cache : List α) (request z x : α)
-    (hnodup : cache.Nodup) (hfull : cache.length = capacity)
-    (hrequest : request ∉ cache) (hx : x ∈ cache)
-    (hselected : List.argmax (β := WithTop Nat) (fun block => requests.idxOf? block) cache =
-      some z)
-    (events : List (CacheEvent α)) (final : List α)
-    (htrace : (cacheLTS capacity).MTr (request :: cache.erase x) events final)
-    (hrequests : events.map (fun event => match event with
-      | .hit r => r | .miss r _ => r) = requests) :
+private theorem step_exchange {α : Type u} [DecidableEq α] {capacity : Nat}
+    {future cache after final : List α} {event : CacheEvent α} {events : List (CacheEvent α)}
+    (hnodup : cache.Nodup) (hstep : (cacheLTS capacity).Tr cache event after)
+    (hsuffix : (cacheLTS capacity).MTr after events final)
+    (hrequests : events.map CacheEvent.request = future) :
     ∃ alternateEvents alternateFinal,
-      (cacheLTS capacity).MTr (request :: cache.erase z) alternateEvents alternateFinal ∧
-      alternateEvents.map (fun event => match event with
-        | .hit r => r | .miss r _ => r) = requests ∧
-      alternateEvents.countP (fun event => match event with
-        | .hit _ => false | .miss _ _ => true) ≤
-        events.countP (fun event => match event with
-          | .hit _ => false | .miss _ _ => true) := by
-  by_cases heq : z = x
-  · subst x
-    exact ⟨events, final, htrace, hrequests, le_rfl⟩
-  have hz : z ∈ cache := List.argmax_mem (β := WithTop Nat)
-    (f := fun block => requests.idxOf? block) (by rw [hselected]; simp)
-  obtain ⟨hcommon, hzcommon, hxcommon, hcommonfull, hcompetitor, halternate⟩ :=
-    post_eviction capacity cache request z x hnodup hfull hrequest hz hx heq
-  obtain ⟨normalizedFinal, hnormalized, _⟩ := trace_perm hcompetitor.symm htrace
-  obtain ⟨alternateEvents, alternateFinal, hexchanged, hmap, hcount⟩ :=
-    exchange_trace capacity events z x (request :: (cache.erase x).erase z) normalizedFinal
-      hcommon hzcommon hxcommon heq hcommonfull hnormalized
-  obtain ⟨savedFinal, hsaved, _⟩ := trace_perm halternate hexchanged
-  have hmax := List.le_of_mem_argmax (β := WithTop Nat) (m := z)
-    (f := fun block => requests.idxOf? block) hx (by rw [hselected]; simp)
-  have hzero := debt_of_maximal requests z x hmax
-  exact ⟨alternateEvents, savedFinal, hsaved, hmap.trans hrequests,
-    by simpa only [hrequests, hzero, Nat.add_zero] using hcount⟩
-
-private theorem run_cons {α : Type u} [DecidableEq α]
-    (capacity : Nat) (request : α) (future cache : List α)
-    (_hnodup : cache.Nodup) (_hcapacity : cache.length ≤ capacity) :
-    (request ∈ cache →
-      furthestInFuture capacity (request :: future) cache =
-        (.hit request :: (furthestInFuture capacity future cache).1,
-          (furthestInFuture capacity future cache).2)) ∧
-    (capacity = 0 →
-      furthestInFuture capacity (request :: future) cache =
-        (.miss request none :: (furthestInFuture capacity future []).1,
-          (furthestInFuture capacity future []).2)) ∧
-    (request ∉ cache → cache.length < capacity →
-      furthestInFuture capacity (request :: future) cache =
-        (.miss request none :: (furthestInFuture capacity future (request :: cache)).1,
-          (furthestInFuture capacity future (request :: cache)).2)) ∧
-    (request ∉ cache → 0 < capacity → cache.length = capacity →
-      ∀ victim, List.argmax (β := WithTop Nat) (fun block => future.idxOf? block) cache =
-          some victim →
-        furthestInFuture capacity (request :: future) cache =
-          (.miss request (some victim) ::
-            (furthestInFuture capacity future (request :: cache.erase victim)).1,
-            (furthestInFuture capacity future (request :: cache.erase victim)).2)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro hhit
-    simp only [furthestInFuture, run, step, ite_eq_left hhit]
-  · intro hzero
-    have hempty : cache = [] := List.length_eq_zero_iff.mp (by omega)
-    simp [furthestInFuture, run, step, hzero, hempty]
-  · intro hmiss hspare
-    have hpositive : capacity ≠ 0 := by omega
-    simp only [furthestInFuture, run, step, ite_eq_right hmiss,
-      ite_eq_right hpositive, ite_eq_left hspare]
-  · intro hmiss hpositive hfull victim hvictim
-    have hnonzero : capacity ≠ 0 := by omega
-    have hspare : ¬cache.length < capacity := by omega
-    simp only [furthestInFuture, run, step, ite_eq_right hmiss,
-      ite_eq_right hnonzero, ite_eq_right hspare, hvictim]
-
-private theorem manager_legal {α : Type u} [DecidableEq α]
-    (capacity : Nat) (requests initialCache : List α)
-    (hnodup : initialCache.Nodup) (hcapacity : initialCache.length ≤ capacity) :
-    let output := furthestInFuture capacity requests initialCache
-    (cacheLTS capacity).MTr initialCache output.1 output.2 ∧
-      output.1.map (fun event => match event with
-        | .hit request => request | .miss request _ => request) = requests ∧
-      output.2.Nodup ∧ output.2.length ≤ capacity := by
-  have htrace := run_legal capacity requests initialCache hnodup hcapacity
-  have hvalid := Cslib.LTS.mtrInv_of_trInv
-    (p := fun cache : List α => cache.Nodup ∧ cache.length ≤ capacity)
-    (fun _ _ _ hstep hbefore => transition_valid hstep hbefore.1 hbefore.2)
-    _ _ _ htrace.1 ⟨hnodup, hcapacity⟩
-  exact ⟨htrace.1, htrace.2, hvalid⟩
-
-private theorem manager_zero {α : Type u} [DecidableEq α] (requests : List α) :
-    furthestInFuture 0 requests [] =
-      (requests.map (fun request => CacheEvent.miss request none), []) :=
-  run_zero requests
-
-private theorem manager_min {α : Type u} [DecidableEq α]
-    (capacity : Nat) (requests cache : List α) (events : List (CacheEvent α)) (final : List α)
-    (hnodup : cache.Nodup) (hcapacity : cache.length ≤ capacity)
-    (htrace : (cacheLTS capacity).MTr cache events final)
-    (hrequests : events.map (fun event => match event with
-      | .hit request => request | .miss request _ => request) = requests) :
-    (furthestInFuture capacity requests cache).1.countP (fun event => match event with
-      | .hit _ => false | .miss _ _ => true) ≤
-      events.countP (fun event => match event with
-        | .hit _ => false | .miss _ _ => true) := by
-  induction requests generalizing cache events final with
-  | nil => simp [furthestInFuture, run]
-  | cons request future ih =>
-      cases events with
-      | nil => simp at hrequests
-      | cons event events =>
-          obtain ⟨after, hstep, hsuffix⟩ := Cslib.LTS.MTr.cons_iff.mp htrace
-          cases event with
-          | hit requested =>
-              simp only [List.map_cons] at hrequests
-              obtain ⟨rfl, htail⟩ := List.cons.inj hrequests
-              rcases hstep with ⟨hrequest, hperm⟩
-              obtain ⟨normalizedFinal, hnormalized, _⟩ := trace_perm hperm.symm hsuffix
-              have hbound := ih cache events normalizedFinal hnodup hcapacity hnormalized htail
-              rw [(run_cons capacity requested future cache hnodup hcapacity).1 hrequest]
-              simpa [List.countP_cons] using hbound
-          | miss requested victim =>
-              simp only [List.map_cons] at hrequests
-              obtain ⟨rfl, htail⟩ := List.cons.inj hrequests
-              cases victim with
-              | none =>
-                  rcases hstep with ⟨hmiss, hzero | hspare⟩
-                  · rcases hzero with ⟨rfl, rfl, rfl⟩
-                    have hbound := ih [] events final (by simp) (by simp) hsuffix htail
-                    rw [(run_cons 0 requested future [] (by simp) (by simp)).2.1 rfl]
-                    simpa [List.countP_cons] using Nat.add_le_add_right hbound 1
-                  · rcases hspare with ⟨hspare, hperm⟩
-                    obtain ⟨normalizedFinal, hnormalized, _⟩ := trace_perm hperm.symm hsuffix
-                    have hvalid : (requested :: cache).Nodup := List.nodup_cons.mpr ⟨hmiss, hnodup⟩
-                    have hsize : (requested :: cache).length ≤ capacity := by
-                      simp only [List.length_cons]
-                      omega
-                    have hbound := ih (requested :: cache) events normalizedFinal
-                      hvalid hsize hnormalized htail
-                    rw [(run_cons capacity requested future cache hnodup hcapacity).2.2.1
-                      hmiss hspare]
-                    simpa [List.countP_cons] using Nat.add_le_add_right hbound 1
-              | some victim =>
-                  rcases hstep with ⟨hpositive, hmiss, hfull, hvictim, hperm⟩
-                  cases hselected : List.argmax (β := WithTop Nat)
-                      (fun block => future.idxOf? block) cache with
-                  | none =>
-                      have hempty : cache = [] := List.argmax_eq_none.mp hselected
-                      simp [hempty] at hfull
-                      omega
-                  | some selected =>
-                      obtain ⟨normalizedFinal, hnormalized, _⟩ := trace_perm hperm.symm hsuffix
-                      obtain ⟨alternateEvents, alternateFinal, halt, hmap, hcount⟩ :=
-                        replacement_exchange capacity future cache requested selected victim
-                          hnodup hfull hmiss hvictim hselected events normalizedFinal
-                          hnormalized htail
-                      have hresident : selected ∈ cache := List.argmax_mem (β := WithTop Nat)
-                        (f := fun block => future.idxOf? block) (by rw [hselected]; simp)
-                      have hfirst : (cacheLTS capacity).Tr cache (.miss requested (some selected))
-                          (requested :: cache.erase selected) :=
-                        ⟨hpositive, hmiss, hfull, hresident, List.Perm.refl _⟩
-                      have hvalid := transition_valid hfirst hnodup hcapacity
-                      have hbound := ih (requested :: cache.erase selected) alternateEvents
-                        alternateFinal hvalid.1 hvalid.2 halt hmap
-                      rw [(run_cons capacity requested future cache hnodup hcapacity).2.2.2
-                        hmiss hpositive hfull selected hselected]
-                      simpa [List.countP_cons] using Nat.add_le_add_right (hbound.trans hcount) 1
+      (cacheLTS capacity).MTr (step capacity event.request future cache).2
+        alternateEvents alternateFinal ∧
+      alternateEvents.map CacheEvent.request = future ∧
+      misses ((step capacity event.request future cache).1 :: alternateEvents) ≤
+        misses (event :: events) := by
+  cases event with
+  | hit request =>
+      obtain ⟨normalizedFinal, hnormalized⟩ := trace_perm hstep.2.symm hsuffix
+      exact ⟨events, normalizedFinal, by simpa [step, hstep.1] using hnormalized, hrequests,
+        by simp [step, hstep.1]⟩
+  | miss request victim =>
+      cases victim with
+      | none =>
+          rcases hstep with ⟨hmiss, ⟨rfl, rfl, rfl⟩ | ⟨hspace, hperm⟩⟩
+          · exact ⟨events, final, by simpa [step] using hsuffix, hrequests, by simp [step]⟩
+          · obtain ⟨normalizedFinal, hnormalized⟩ := trace_perm hperm.symm hsuffix
+            have hpositive : capacity ≠ 0 := Nat.ne_zero_of_lt hspace
+            exact ⟨events, normalizedFinal,
+              by simpa [step, hmiss, hspace, hpositive] using hnormalized, hrequests,
+              by simp [step, hmiss, hspace, hpositive]⟩
+      | some victim =>
+          rcases hstep with ⟨hpositive, hmiss, hfull, hvictim, hperm⟩
+          cases hselected : List.argmax (β := WithTop Nat)
+              (fun block => future.idxOf? block) cache with
+          | none => simp [List.argmax_eq_none.mp hselected] at hvictim
+          | some selected =>
+              have hcurrent : step capacity request future cache =
+                  (.miss request (some selected), request :: cache.erase selected) := by
+                simp [step, hmiss, hpositive.ne', hfull, hselected]
+              simp only [CacheEvent.request_miss, hcurrent, misses_cons, CacheEvent.isMiss_miss,
+                Nat.add_le_add_iff_right]
+              by_cases heq : selected = victim
+              · subst victim
+                obtain ⟨normalizedFinal, hnormalized⟩ := trace_perm hperm.symm hsuffix
+                exact ⟨events, normalizedFinal, hnormalized, hrequests, le_rfl⟩
+              have hresident : selected ∈ cache := List.argmax_mem (β := WithTop Nat)
+                (f := fun block => future.idxOf? block) (by rw [hselected]; simp)
+              obtain ⟨hcommon, hzcommon, hxcommon, hcommonfull, hcompetitor, halternate⟩ :=
+                post_eviction capacity cache request selected victim
+                  hnodup hfull hmiss hresident hvictim heq
+              obtain ⟨normalizedFinal, hnormalized⟩ :=
+                trace_perm (hperm.trans hcompetitor).symm hsuffix
+              obtain ⟨alternateEvents, alternateFinal, hexchanged, hmap, hcount⟩ :=
+                exchange_trace capacity events selected victim _ normalizedFinal
+                  hcommon hzcommon hxcommon heq hcommonfull hnormalized
+              obtain ⟨savedFinal, hsaved⟩ := trace_perm halternate hexchanged
+              have hzero := debt_of_maximal future selected victim
+                (List.le_of_mem_argmax (β := WithTop Nat) (m := selected)
+                  (f := fun block => future.idxOf? block) hvictim (by rw [hselected]; simp))
+              exact ⟨alternateEvents, savedFinal, hsaved, hmap.trans hrequests,
+                by simpa only [hrequests, hzero, Nat.add_zero] using hcount⟩
 
 /-- **Furthest-in-future on no requests.** For every capacity $k$ and every list $C$ of blocks,
 the furthest-in-future manager with capacity $k$ on the empty request list from the initial
 cache $C$ emits no events and ends with the cache $C$, unchanged. -/
 theorem furthestInFuture_nil {α : Type u} [DecidableEq α]
     (capacity : Nat) (initialCache : List α) :
-    furthestInFuture capacity [] initialCache = ([], initialCache) :=
-  run_nil capacity initialCache
+    furthestInFuture capacity [] initialCache = ([], initialCache) := by
+  rfl
 
 /-- **One step of the furthest-in-future manager.** Write $x :: L$ for the list $L$ with $x$
 prepended, $[\,]$ for the empty list, $|L|$ for the length of $L$, and $L \setminus v$ for $L$
@@ -675,8 +551,24 @@ theorem furthestInFuture_cons {α : Type u} [DecidableEq α]
         furthestInFuture capacity (request :: future) cache =
           (.miss request (some victim) ::
             (furthestInFuture capacity future (request :: cache.erase victim)).1,
-            (furthestInFuture capacity future (request :: cache.erase victim)).2)) :=
-  run_cons capacity request future cache hnodup hcapacity
+            (furthestInFuture capacity future (request :: cache.erase victim)).2)) := by
+  have hvalid : cache.Nodup ∧ cache.length ≤ capacity := ⟨hnodup, hcapacity⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hhit
+    simp only [furthestInFuture, run, step, ite_eq_left hhit]
+  · intro hzero
+    have hempty : cache = [] :=
+      List.length_eq_zero_iff.mp (Nat.le_zero.mp (hzero ▸ hvalid.2))
+    simp [furthestInFuture, run, step, hzero, hempty]
+  · intro hmiss hspare
+    have hpositive : capacity ≠ 0 := by omega
+    simp only [furthestInFuture, run, step, ite_eq_right hmiss,
+      ite_eq_right hpositive, ite_eq_left hspare]
+  · intro hmiss hpositive hfull victim hvictim
+    have hnonzero : capacity ≠ 0 := by omega
+    have hspare : ¬cache.length < capacity := by omega
+    simp only [furthestInFuture, run, step, ite_eq_right hmiss,
+      ite_eq_right hnonzero, ite_eq_right hspare, hvictim]
 
 /-- **The furthest-in-future manager produces legal traces.** Let $k$ be a capacity, $R$ a list
 of requested blocks and $C$ a duplicate-free list of blocks of length at most $k$. Let $E$ be the
@@ -691,8 +583,18 @@ theorem furthestInFuture_legal {α : Type u} [DecidableEq α]
     (cacheLTS capacity).MTr initialCache output.1 output.2 ∧
       output.1.map (fun event => match event with
         | .hit request => request | .miss request _ => request) = requests ∧
-      output.2.Nodup ∧ output.2.length ≤ capacity :=
-  manager_legal capacity requests initialCache hnodup hcapacity
+      output.2.Nodup ∧ output.2.length ≤ capacity := by
+  suffices h : (cacheLTS capacity).MTr initialCache (run capacity requests initialCache).1
+      (run capacity requests initialCache).2 ∧
+      (run capacity requests initialCache).1.map CacheEvent.request = requests from
+    ⟨h.1, h.2, cacheLTS_mtr_valid h.1 hnodup hcapacity⟩
+  induction requests generalizing initialCache with
+  | nil => exact ⟨.refl, rfl⟩
+  | cons request future ih =>
+      have hstep := step_legal capacity request future initialCache hcapacity
+      have hvalid := cacheLTS_valid hstep hnodup hcapacity
+      have hsuffix := ih _ hvalid.1 hvalid.2
+      exact ⟨.stepL hstep hsuffix.1, by simp only [run, List.map_cons, step_request, hsuffix.2]⟩
 
 /-- **Furthest-in-future caching with zero capacity.** Run with capacity $0$ on a request
 sequence $r_1, \dots, r_n$ from the empty cache, the furthest-in-future manager emits exactly
@@ -700,8 +602,39 @@ the events $\mathrm{miss}(r_1), \dots, \mathrm{miss}(r_n)$, one miss per request
 each evicting no page, and its final cache is empty. -/
 theorem furthestInFuture_zero_capacity {α : Type u} [DecidableEq α] (requests : List α) :
     furthestInFuture 0 requests [] =
-      (requests.map (fun request => CacheEvent.miss request none), []) :=
-  manager_zero requests
+      (requests.map (fun request => CacheEvent.miss request none), []) := by
+  induction requests with
+  | nil => rfl
+  | cons request future ih => simp_all [furthestInFuture, run, step]
+
+/-- **Furthest-in-future caching has the fewest misses.** Let $k$ be a capacity, $R$ a list of
+requested blocks and $C$ a duplicate-free list of blocks of length at most $k$. Let $E'$ be any
+list of cache events that leads from $C$ to some final cache by legal cache transitions for
+capacity $k$ and whose events serve, in order, exactly the blocks of $R$. Then the number of
+misses among the events emitted by the furthest-in-future manager with capacity $k$ on $R$ from
+the initial cache $C$ is at most the number of misses of $E'$. -/
+theorem furthestInFuture_misses_le {α : Type u} [DecidableEq α]
+    (capacity : Nat) (requests initialCache : List α)
+    (hnodup : initialCache.Nodup) (hcapacity : initialCache.length ≤ capacity)
+    (events : List (CacheEvent α)) (finalCache : List α)
+    (hlegal : (cacheLTS capacity).MTr initialCache events finalCache)
+    (hrequests : events.map CacheEvent.request = requests) :
+    misses (furthestInFuture capacity requests initialCache).1 ≤ misses events := by
+  induction requests generalizing initialCache events finalCache with
+  | nil => exact Nat.zero_le _
+  | cons request future ih =>
+      cases events with
+      | nil => simp at hrequests
+      | cons event events =>
+          obtain ⟨rfl, htail⟩ := List.cons.inj hrequests
+          obtain ⟨after, hstep, hsuffix⟩ := Cslib.LTS.MTr.cons_iff.mp hlegal
+          have hvalid := cacheLTS_valid
+            (step_legal capacity event.request future initialCache hcapacity) hnodup hcapacity
+          obtain ⟨alternateEvents, alternateFinal, halternate, hmap, hcount⟩ :=
+            step_exchange hnodup hstep hsuffix htail
+          have hbound := ih _ hvalid.1 hvalid.2 alternateEvents alternateFinal halternate hmap
+          simp only [furthestInFuture, run, misses_cons] at hbound hcount ⊢
+          omega
 
 /-- **Optimality of furthest-in-future caching.** Let $k$ be a capacity, $R$ a list of requested
 blocks and $C$ a duplicate-free list of blocks of length at most $k$. Let $E'$ be any list of
@@ -722,65 +655,8 @@ theorem furthestInFuture_min_misses {α : Type u} [DecidableEq α]
     (furthestInFuture capacity requests initialCache).1.countP
       (fun event => match event with | .hit _ => false | .miss _ _ => true) ≤
       events.countP (fun event => match event with | .hit _ => false | .miss _ _ => true) :=
-  manager_min capacity requests initialCache events finalCache hnodup hcapacity hlegal hrequests
-
-/-! ## Event API
-
-Shared vocabulary for cache traces, used by online policies (`Online/Paging.lean`). -/
-
-namespace CacheEvent
-
-/-- **Page served by a cache event.** The page served by a cache event is the page it requests,
-whether the event is a hit or a miss. -/
-def request {α : Type u} : CacheEvent α → α
-  | .hit r => r
-  | .miss r _ => r
-
-/-- **Miss indicator.** The miss indicator of a cache event is true if the event is a miss and
-false if it is a hit. -/
-def isMiss {α : Type u} : CacheEvent α → Bool
-  | .hit _ => false
-  | .miss _ _ => true
-
-@[simp] theorem request_hit {α : Type u} (r : α) : (CacheEvent.hit r).request = r := rfl
-
-@[simp] theorem request_miss {α : Type u} (r : α) (v : Option α) :
-    (CacheEvent.miss r v).request = r := rfl
-
-@[simp] theorem isMiss_hit {α : Type u} (r : α) : (CacheEvent.hit r).isMiss = false := rfl
-
-@[simp] theorem isMiss_miss {α : Type u} (r : α) (v : Option α) :
-    (CacheEvent.miss r v).isMiss = true := rfl
-
-end CacheEvent
-
-/-- **Number of misses in a trace.** The number of misses of a finite list of cache events is the
-number of events in the list that are misses. -/
-def misses {α : Type u} (events : List (CacheEvent α)) : Nat := events.countP CacheEvent.isMiss
-
-/-- **Legal cache transitions preserve valid caches.** Let the blocks have decidable equality, let
-$k$ be a capacity and let $C \to C'$ be a legal cache transition for capacity $k$, labelled by any
-cache event. If $C$ has no duplicate entries and length at most $k$, then $C'$ has no duplicate
-entries and length at most $k$. -/
-theorem cacheLTS_valid {α : Type u} [DecidableEq α] {capacity : Nat} {before after : List α}
-    {event : CacheEvent α} (hstep : (cacheLTS capacity).Tr before event after)
-    (hnodup : before.Nodup) (hcapacity : before.length ≤ capacity) :
-    after.Nodup ∧ after.length ≤ capacity :=
-  transition_valid hstep hnodup hcapacity
-
-/-- **Legal cache traces preserve valid caches.** Let $k$ be a capacity and suppose a finite
-sequence of cache events leads from the cache $C$ to the cache $C'$ by legal cache transitions
-for capacity $k$. If $C$ has no duplicate entries and length at most $k$, then $C'$ has no
-duplicate entries and length at most $k$. -/
-theorem cacheLTS_mtr_valid {α : Type u} [DecidableEq α] {capacity : Nat} {before after : List α}
-    {events : List (CacheEvent α)} (h : (cacheLTS capacity).MTr before events after)
-    (hnodup : before.Nodup) (hcapacity : before.length ≤ capacity) :
-    after.Nodup ∧ after.length ≤ capacity := by
-  induction h with
-  | refl => exact ⟨hnodup, hcapacity⟩
-  | stepL htr _ ih =>
-      obtain ⟨h1, h2⟩ := cacheLTS_valid htr hnodup hcapacity
-      exact ih h1 h2
+  furthestInFuture_misses_le capacity requests initialCache hnodup hcapacity events finalCache
+    hlegal hrequests
 
 /-- **A legal step caches the served page.** Let $k > 0$ be a capacity. If a legal transition for
 capacity $k$ takes a cache $C$ to a cache $C'$ by a cache event, then the page served by that
@@ -812,22 +688,12 @@ theorem request_mem_of_misses_eq_zero {α : Type u} [DecidableEq α] {capacity :
   induction h with
   | refl => simp
   | @stepL s1 e s2 es s3 htr _ ih =>
-      have he : e.isMiss = false := by
-        cases hm : e.isMiss
-        · rfl
-        · have : misses (e :: es) = misses es + 1 := List.countP_cons_of_pos hm
-          omega
-      have hes : misses es = 0 := by
-        have : misses (e :: es) = misses es := List.countP_cons_of_neg (by simp [he])
-        omega
       cases e with
-      | miss r v => simp [CacheEvent.isMiss] at he
+      | miss r v => simp [misses_cons] at h0
       | hit r =>
           obtain ⟨hr, hperm⟩ := htr
-          intro e' he'
-          rcases List.mem_cons.1 he' with rfl | he'
-          · exact hr
-          · exact hperm.mem_iff.1 (ih hes e' he')
+          have hes : misses es = 0 := by simpa [misses_cons] using h0
+          exact List.forall_mem_cons.2 ⟨hr, fun e' he' => hperm.mem_iff.1 (ih hes e' he')⟩
 
 /-- **A legal trace misses at least once.** Let $k$ be a capacity and $C$ a cache listing at most
 $k$ pages, and consider a legal trace of cache events for capacity $k$ that starts from $C$. Let
@@ -848,22 +714,6 @@ theorem one_le_misses {α : Type u} [DecidableEq α] {capacity : Nat} {before af
       exact hmem e he
   have := (hdistinct.subperm hsubset).length_le
   omega
-
-/-- **Furthest-in-future caching has the fewest misses.** Let $k$ be a capacity, $R$ a list of
-requested blocks and $C$ a duplicate-free list of blocks of length at most $k$. Let $E'$ be any
-list of cache events that leads from $C$ to some final cache by legal cache transitions for
-capacity $k$ and whose events serve, in order, exactly the blocks of $R$. Then the number of
-misses among the events emitted by the furthest-in-future manager with capacity $k$ on $R$ from
-the initial cache $C$ is at most the number of misses of $E'$. -/
-theorem furthestInFuture_misses_le {α : Type u} [DecidableEq α]
-    (capacity : Nat) (requests initialCache : List α)
-    (hnodup : initialCache.Nodup) (hcapacity : initialCache.length ≤ capacity)
-    (events : List (CacheEvent α)) (finalCache : List α)
-    (hlegal : (cacheLTS capacity).MTr initialCache events finalCache)
-    (hrequests : events.map CacheEvent.request = requests) :
-    misses (furthestInFuture capacity requests initialCache).1 ≤ misses events :=
-  furthestInFuture_min_misses capacity requests initialCache hnodup hcapacity events finalCache
-    hlegal hrequests
 
 /-- **Furthest-in-future serves exactly the requests.** Let $k$ be a capacity, $R$ a list of
 requested blocks and $C$ a duplicate-free list of blocks of length at most $k$. Then the events

@@ -9,6 +9,9 @@ Absolute continuity rules out mass invisible to the reference measure. The input
 ## Statements
 
 - [Integrating a conditional density on an event](integrating-a-conditional-density-on-an-event.md) (`ProbabilityTheory.Kernel.setLIntegral_rnDeriv`)
+- [Joint measurability of the kernel Radon–Nikodym derivative](joint-measurability-of-the-kernel-radon-nikodym-derivative.md) (`ProbabilityTheory.Kernel.measurable_rnDeriv`): the derivative is a function of input and output together.
+- [The kernel Radon–Nikodym derivative at a fixed input](the-kernel-radon-nikodym-derivative-at-a-fixed-input.md) (`ProbabilityTheory.Kernel.rnDeriv_eq_rnDeriv_measure`): at each input it is a version of the derivative of the two measures.
+- [The kernel Radon–Nikodym derivative is almost everywhere finite](the-kernel-radon-nikodym-derivative-is-almost-everywhere-finite.md) (`ProbabilityTheory.Kernel.rnDeriv_ne_top`)
 
 ## In Mathlib
 

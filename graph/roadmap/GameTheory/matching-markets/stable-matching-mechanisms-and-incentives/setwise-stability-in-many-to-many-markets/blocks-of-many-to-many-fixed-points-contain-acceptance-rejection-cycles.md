@@ -1,12 +1,14 @@
 # Blocks of many-to-many fixed points contain acceptance–rejection cycles
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market, an agent $a$ *wants to add* $b$ at a matching $\mu$ if $b \in \mathrm{Ch}(\mu(a) \cup \{b\}, P(a))$. An *acceptance–rejection cycle* for $\mu$ is an alternating sequence $(w_0, f_0, w_1, f_1, \dots, w_K, f_K)$ of workers and firms, with $K \ge 1$ and $(w_0, f_0) = (w_K, f_K)$, such that, for $0 \le k < K$, $w_k$ wants to add $f_k$, $f_k$ does not want to add $w_k$, $f_k$ wants to add $w_{k+1}$, and $w_{k+1}$ does not want to add $f_k$.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md), an agent $a$ *wants to add* $b$ at a matching $\mu$ if $b \in \mathrm{Ch}(\mu(a) \cup \{b\}, P(a))$. An *acceptance–rejection cycle* for $\mu$ is an alternating sequence $(w_0, f_0, w_1, f_1, \dots, w_K, f_K)$ of workers and firms, with $K \ge 1$ and $(w_0, f_0) = (w_K, f_K)$, such that, for $0 \le k < K$, $w_k$ wants to add $f_k$, $f_k$ does not want to add $w_k$, $f_k$ wants to add $w_{k+1}$, and $w_{k+1}$ does not want to add $f_k$.
 
-If every preference is substitutable, $\mu$ is in the [fix-point set](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md) $\mathcal E(P)$, and $\langle W', F', \mu' \rangle$ is a block of $\mu$ in the sense of the core, then there is an acceptance–rejection cycle for $\mu$ whose consecutive pairs are links of $\mu'$ that are not links of $\mu$. In particular this holds for setwise stable matchings when firms are substitutable and workers [strongly substitutable](strongly-substitutable-preferences.md).
+If every preference is substitutable, $\mu$ is in the [fix-point set](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md) $\mathcal E(P)$, and $\langle W', F', \mu' \rangle$ is a block of $\mu$ in the sense of the core, then there is an acceptance–rejection cycle for $\mu$ whose consecutive pairs are links of $\mu'$ that are not links of $\mu$. In particular this holds for setwise stable matchings when firms are substitutable and workers [strongly substitutable](strongly-substitutable-preferences.md).
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md)
+- [Coalitional block of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/block.md)
+- [Setwise stability of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/setwise-stability.md)
+- [The fixed-point set of the many-to-many operator](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [Strongly substitutable preferences](strongly-substitutable-preferences.md)
 
 ## Proof depends on

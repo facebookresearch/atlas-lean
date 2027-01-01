@@ -68,3 +68,8 @@ Selection dynamics, games and long-term coexistence: aspiration and transparent 
 - [Exact reconstruction of a strict sample order](strict-anti-quadratic-fitness-iff.md)
 - [Constraints from growth-rate rankings](fits-ranking-of-rates.md)
 - [Attainment of fitted fitness](exists-max-quadratic-fitness.md)
+- [Is Population Path](is-population-path.md)
+- [Finite-time growth variance per unit time](variance-rate.md)
+- [Cancellation of switching flows](sum-switching-eq-zero.md)
+- [Logarithmic growth between jumps](has-deriv-at-log-total.md)
+- [Two-phenotype flow](has-deriv-at-first-fraction.md)

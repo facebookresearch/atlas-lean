@@ -7,7 +7,7 @@ These articles compare quasi-isometry with commensurability for finitely generat
 - [Any finite generating family tests quasi-isometry to a space](word-metric-quasi-isometric-to-iff-of-ge.md)
 - [Quasi-isometric groups: some pair of finite generating families](word-metric-quasi-isometric-to-iff-exist.md)
 - [Quasi-isometric groups: every pair of finite generating families](word-metric-quasi-isometric-to-iff-foral.md)
-- [Commensurable and weakly commensurable groups](commensurable-groups.md)
+- [Commensurable groups](commensurable-groups.md)
 - [Commensurability from isomorphic finite-index subgroups](group-commensurable-of-finite-index.md)
 - [Weak commensurability from isomorphic quotients](group-weakly-commensurable-of-finite-ind.md)
 - [Commensurability implies weak commensurability](weakly-commensurable.md)

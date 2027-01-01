@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/owicki-gries-proof-outlines/non-interference-with-an-assertion.md"}], "id": "af_a97d83fd4a4ef05625525caf", "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.AnnCmd.Noninterfering"}}]}

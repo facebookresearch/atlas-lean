@@ -34,10 +34,20 @@ In particular these problems are undecidable for every infinite $G$ with the spe
 - [A row carrying a head forces the forward computation](group-machine-forward-rows.md)
 - [A marked blank start exists exactly when the machine does not accept](marked-blank-run-nonacceptance.md)
 - [Markers for the two coset families in the free product](free-product-coset-markers.md)
+- [The powerset of a finite set is finite](../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/the-powerset-of-a-finite-set-is-finite/the-powerset-of-a-finite-set-is-finite.md)
+- [A finite set has cardinality one if and only if it has a unique element](../../../SetTheory/finite-sets/cardinality-of-finite-sets/cardinality-one-and-unique-membership.md)
+- [Turing reducibility is transitive](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-reducible-pred-trans.md)
+- [Decidability transfers down Turing reducibility](../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/of-turing-reducible.md)
 
 ## Expansion
 
-Derive a finite-type cover of the one-head row condition from the special symbol property, then apply it row by row and incorporate the transition rules, the exclusion of the accepting state, and the blank-row marker rules. Give the effective translation from the resulting cover to origin-constrained domino queries for the finitely many symbols projecting to the distinguished blank start. Prove the word-problem jump lower bound for empty-input acceptance of group-tape machines (Corollary 3.6), including the one-sided simulation tape, the implementation of word-problem queries, and the passage to the single-head machine with the alphabet and accepting state used in the row construction. For the free product, impose the exactly-one marker rule by finite forbidden patterns on the finite-factor cosets, impose the lifted computation rules on each left $(G\times\mathbb Z)$-coset, and require a distinguished blank start wherever a marker occurs. Show that an accepting machine makes these rules impossible to satisfy and that a nonaccepting machine yields a global configuration by using the reduced-word marker placement and filling the computation cosets independently. Give the resulting finite pattern codings for the ordinary domino problem.
+- Finite-type cover of the one-head row condition from the special symbol property
+- Origin-constrained queries for the cover symbols above the distinguished blank start
+- Word-problem jump lower bound for empty-input acceptance of group-tape machines (Corollary 3.6)
+- One-sided simulation tape, word-problem queries and single-head simulation
+- Finite forbidden patterns for exactly one marker on each left $H$-coset
+- Obstruction for accepting machines and global configurations for nonaccepting machines
+- Finite pattern codings for the ordinary domino problem
 
 ## Sources
 

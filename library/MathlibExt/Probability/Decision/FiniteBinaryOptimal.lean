@@ -112,7 +112,7 @@ private theorem weightedScore_bayesRule_exists_aux
   obtain ⟨hf, hbayes⟩ := @BinaryCostAdapter.isBayesEstimator_binaryCostRule _ _
     Measure.count _ _ hprob0 hprob1 P0 P1 hP0m hP1m hP0 hP1
     (count_withDensity_eq_dirac_sum P0).symm (count_withDensity_eq_dirac_sum P1).symm
-    (1 - π) π (sub_pos.mpr hπ1) hπ0 (by ring) 0 cFN cFP 0 hcFP hcFN false
+    (1 - π) π (sub_pos.mpr hπ1) hπ0 0 cFN cFP 0 hcFP hcFN false
   refine ⟨_, hf, ?_, ?_, ?_⟩
   · intro x hx
     simp only [BinaryCostAdapter.binaryCostRule, sub_zero]

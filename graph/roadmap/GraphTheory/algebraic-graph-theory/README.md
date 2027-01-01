@@ -14,6 +14,7 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Spanning trees, electrical networks and sandpiles](spanning-trees-electrical-networks-and-sandpiles/README.md)
 - [Spectral expansion and Cheeger inequalities](spectral-expansion-and-cheeger-inequalities/README.md)
 - [Strongly regular graphs and classical families](strongly-regular-graphs-and-classical-families/README.md)
+- [Graph energy and spectral bounds](graph-energy-and-spectral-bounds/README.md)
 
 ## [Part 1 of 2](part-01/README.md)
 

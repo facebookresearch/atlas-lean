@@ -26,7 +26,6 @@ public import Mathlib.Data.Fintype.Prod
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.CircularOnesSubmatrixWanted
-public import WantedExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationWanted
 public import CSLibExt.Complexity.NPComplete.CircularOnesMatrixAugmentationCircularOnesMatrixAugmentationMemNP
 
 @[expose] public section
@@ -44,7 +43,7 @@ there a matrix `A'`, obtained from `A` by changing `K` or fewer `0` entries to `
 row either all the `1`'s or all the `0`'s occur consecutively?
 
 This is the variant of [SR16] CONSECUTIVE ONES MATRIX AUGMENTATION
-(`WantedExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationWanted`) recorded in Garey
+(`CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs`) recorded in Garey
 and Johnson's comment; the circular ones property is the one Garey and Johnson define in
 [SR14]. The instance, its well-formedness, the entries `entry i r c` of `A` and the matrix `A'`
 (a function `B : Fin m → Fin n → Bool` that is `1` wherever `A` is `1`, with at most `K`

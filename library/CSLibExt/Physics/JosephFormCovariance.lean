@@ -12,10 +12,12 @@ public import CSLibExt.MachineLearning.Sequence.KalmanFilter
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Probability.Moments.Covariance
 
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 import Mathlib.Analysis.Matrix.Normed
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 
 /-!
 # Joseph-form covariance
@@ -100,43 +102,6 @@ private theorem complete_square {n p : Type*} [Fintype n] [DecidableEq n]
   rw [Matrix.mul_assoc K S Lᵀ, Matrix.mul_assoc L S Lᵀ, hSL, hLS]
   simp only [Matrix.mul_assoc]
   abel
-open scoped Matrix.Norms.Elementwise in
-private theorem quadratic_derivative {n p : Type*} [Finite n] [Fintype p]
-    (S : Matrix p p ℝ) (L : Matrix n p ℝ) :
-    HasFDerivAt (𝕜 := ℝ) (fun K : Matrix n p ℝ => (K - L) * S * (K - L)ᵀ) 0 L := by
-  let _ := Fintype.ofFinite n
-  change HasFDerivAt (fun K : Matrix n p ℝ => fun i j => ((K - L) * S * (K - L)ᵀ) i j)
-    (0 : Matrix n p ℝ →L[ℝ] (n → n → ℝ)) L
-  refine (hasFDerivAt_pi' (Φ := fun K : Matrix n p ℝ =>
-    fun i j => ((K - L) * S * (K - L)ᵀ) i j)
-    (Φ' := (0 : Matrix n p ℝ →L[ℝ] (n → n → ℝ)))).mpr ?_
-  intro i
-  refine (hasFDerivAt_pi' (Φ := fun K : Matrix n p ℝ =>
-    fun j => ((K - L) * S * (K - L)ᵀ) i j)
-    (Φ' := (0 : Matrix n p ℝ →L[ℝ] (n → ℝ)))).mpr ?_
-  intro j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-  have h : ∀ a b, HasFDerivAt (𝕜 := ℝ)
-      (fun K : Matrix n p ℝ => ((K i b - L i b) * S b a) * (K j a - L j a)) 0 L := by
-    intro a b
-    have hf : DifferentiableAt ℝ (fun K : Matrix n p ℝ => (K i b - L i b) * S b a) L := by
-      fun_prop
-    have hg : DifferentiableAt ℝ (fun K : Matrix n p ℝ => K j a - L j a) L := by
-      fun_prop
-    convert! hf.hasFDerivAt.fun_mul hg.hasFDerivAt using 1
-    ext D
-    change 0 = ((L i b - L i b) * S b a) * _ + (L j a - L j a) * _
-    simp
-  convert! HasFDerivAt.fun_sum (u := Finset.univ)
-    (fun a _ => HasFDerivAt.fun_sum (u := Finset.univ) (fun b _ => h a b)) using 1
-  ext D
-  change 0 = (∑ a : p, ∑ b : p, (0 : Matrix n p ℝ →L[ℝ] ℝ)) D
-  rw [sum_apply]
-  symm
-  apply Finset.sum_eq_zero
-  intro a _
-  rw [sum_apply]
-  exact Finset.sum_eq_zero fun b _ => rfl
 
 /-- For finite-dimensional real state and measurement spaces, let the prior error
 `x - xPrior` and measurement noise `v` have square-integrable coordinates,
@@ -243,20 +208,23 @@ public theorem josephFormCovariance
     let L := gain H R (⟨0, P⟩ : Belief n)
     have hs := complete_square P R H hP.isHermitian.isSymm hR.isHermitian.isSymm hinv
     change ∀ K, _ = (1 - L * H) * P + (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ at hs
-    have hd := quadratic_derivative (H * P * Hᵀ + R) L
+    open scoped Matrix.Norms.Elementwise in
     have hderiv : HasFDerivAt (𝕜 := ℝ)
         (fun K : Matrix n p ℝ => (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ) 0 L := by
       rw [show (fun K : Matrix n p ℝ =>
           (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ) =
           (fun K => (1 - L * H) * P + (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ)
           from funext hs]
-      let _ : NormedAddCommGroup (Matrix n p ℝ) := Matrix.normedAddCommGroup
-      let _ : NormedSpace ℝ (Matrix n p ℝ) := Matrix.normedSpace
-      let _ : NormedAddCommGroup (Matrix n n ℝ) := Matrix.normedAddCommGroup
-      let _ : NormedSpace ℝ (Matrix n n ℝ) := Matrix.normedSpace
-      convert! HasFDerivAt.const_add ((1 - L * H) * P)
-        (by exact hd : HasFDerivAt
-          (fun K : Matrix n p ℝ => (K - L) * (H * P * Hᵀ + R) * (K - L)ᵀ) 0 L) using 1
+      let B := (mulLinearMap (l := n) (m := p) (n := n) (A := ℝ) ℝ).toContinuousBilinearMap
+      have h := hasFDerivAt_sub_const (𝕜 := ℝ) (x := L) L
+      have hf := (mulRightLinearMap n ℝ
+        (H * P * Hᵀ + R)).toContinuousLinearMap.hasFDerivAt.comp L h
+      have hg :=
+        (transposeLinearEquiv n p ℝ ℝ).toLinearMap.toContinuousLinearMap.hasFDerivAt.comp L h
+      convert! HasFDerivAt.const_add ((1 - L * H) * P) (B.hasFDerivAt_of_bilinear hf hg) using 1
+      ext D
+      simp
+      rfl
     have hvalue : (1 - L * H) * P * (1 - L * H)ᵀ + L * R * Lᵀ = (1 - L * H) * P := by
       simpa only [sub_self, Matrix.zero_mul, Matrix.mul_zero, add_zero] using hs L
     exact ⟨hderiv, hvalue, hvalue⟩

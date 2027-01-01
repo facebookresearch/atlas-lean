@@ -13,11 +13,11 @@
 - [Variance of the gamete contributions](contribution-variance.md)
 - [Probability that two gene copies come from the same parent](same-parent-prob.md)
 - [Probability that two gene copies are copies of the same parental gene](same-parental-gene-prob.md)
-- [Effective population size from the family sizes](family-effective-size.md)
 - [Effective population size and the variance in family size](effective-size-and-variance-in-family-size.md)
 
 - [Effective population size with overlapping generations](effective-size-with-overlapping-generations.md)
 
+- [Definitions of effective population size](definitions-of-effective-population-size/README.md)
 - [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)
 - [Effective size of a finite population with partial selfing](effective-size-under-partial-selfing.md)
 - [Variance and inbreeding effective sizes differ when population size changes](variance-versus-inbreeding-effective-size-can-di.md)

@@ -9,3 +9,4 @@ A one-sided inverse only witnesses a retract. An isomorphism requires both retur
 ## Statements
 
 - [Isomorphisms between objects: definition](statement.md) (`CategoryTheory.Iso`)
+- [Cancelling an isomorphism from an invertible composite](isomorphism-of-the-second-factor.md) (`CategoryTheory.IsIso.of_isIso_fac_left`)

@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.ModularForms.Discriminant
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 import MathlibExt.NumberTheory.ModularForms.HeckeOperator
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 public import MathlibExt.NumberTheory.ModularForms.OldForms
 import MathlibExt.GroupTheory.CyclicSubgroupsZModSquare
@@ -71,10 +71,10 @@ namespace phi_sq_mul_phi_sq_ten_eisenstein
 
 -- The two components of the eta-squared multiplier are determined by
 -- the reductions of the matrix modulo 3 and modulo 4.
-private def phase3 (a b c d : ZMod 3) : ZMod 3 :=
+@[expose] public def phase3 (a b c d : ZMod 3) : ZMod 3 :=
   if a = 0 then c * (d + a) else a * (b - c)
 
-private def phase4 (a b c d : ZMod 4) : ZMod 4 :=
+@[expose] public def phase4 (a b c d : ZMod 4) : ZMod 4 :=
   if a = 1 ∨ a = -1 then a * (b - c) + (a - 1) else c * (d + a + 1)
 
 private lemma phase3_mulT : ∀ a b c d : ZMod 3, a * d - b * c = 1 →
@@ -89,7 +89,7 @@ private lemma phase4_mulT : ∀ a b c d : ZMod 4, a * d - b * c = 1 →
 private lemma phase4_mulS : ∀ a b c d : ZMod 4, a * d - b * c = 1 →
     phase4 b (-a) d (-c) = phase4 a b c d + 1 := by decide
 
-private def phase (γ : SL(2, ℤ)) : ZMod 3 × ZMod 4 :=
+@[expose] public def phase (γ : SL(2, ℤ)) : ZMod 3 × ZMod 4 :=
   (phase3 (γ 0 0) (γ 0 1) (γ 1 0) (γ 1 1), phase4 (γ 0 0) (γ 0 1) (γ 1 0) (γ 1 1))
 
 private lemma phase_one : phase 1 = 0 := by
@@ -134,12 +134,12 @@ private lemma phase_mul (γ δ : SL(2, ℤ)) : phase (γ * δ) = phase γ + phas
         add_assoc, ← phase_T, inv_mul_cancel_right]
       exact hb
 
-private noncomputable def multiplier (x : ZMod 3 × ZMod 4) : ℂ :=
+@[expose] public noncomputable def multiplier (x : ZMod 3 × ZMod 4) : ℂ :=
   ZMod.stdAddChar x.1 * ZMod.stdAddChar (-x.2)
 
-private lemma multiplier_zero : multiplier 0 = 1 := by simp [multiplier]
+public lemma multiplier_zero : multiplier 0 = 1 := by simp [multiplier]
 
-private lemma multiplier_add (x y : ZMod 3 × ZMod 4) :
+public lemma multiplier_add (x y : ZMod 3 × ZMod 4) :
     multiplier (x + y) = multiplier x * multiplier y := by
   simp only [multiplier, Prod.fst_add, Prod.snd_add, neg_add,
     AddChar.map_add_eq_mul]
@@ -161,7 +161,7 @@ private lemma multiplier_S : multiplier (0, 1) = -I := by
   rw [show 2 * π * I * (-1 : ℂ) / 4 = -(π / 2 * I) by ring, exp_neg]
   simp [exp_pi_div_two_mul_I, inv_I]
 
-private noncomputable def etaSquare (z : ℍ) : ℂ := η z ^ 2
+@[expose] public noncomputable def etaSquare (z : ℍ) : ℂ := η z ^ 2
 
 private lemma etaSquare_T : etaSquare ∣[(1 : ℤ)] T = multiplier (phase T) • etaSquare := by
   ext z
@@ -199,7 +199,7 @@ private lemma etaSquare_S : etaSquare ∣[(1 : ℤ)] S = multiplier (phase S) �
   rw [mul_pow, mul_pow, inv_pow, hs, hs, inv_I]
   field_simp [z.ne_zero]
 
-private lemma etaSquare_slash (γ : SL(2, ℤ)) :
+public lemma etaSquare_slash (γ : SL(2, ℤ)) :
     etaSquare ∣[(1 : ℤ)] γ = multiplier (phase γ) • etaSquare := by
   have hγ : γ ∈ Subgroup.closure {S, T} := by simp [SpecialLinearGroup.SL2Z_generators]
   induction hγ using Subgroup.closure_induction with
@@ -535,7 +535,7 @@ private lemma D2_bdd (γ : SL(2, ℤ)) : IsBoundedAtImInfty (D2 γ) := by
       _ ≤ _ := abs_im_le_norm _
   gcongr
 
-private lemma E2_bdd_cusp {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) :
+public lemma E2_bdd_cusp {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) :
     OnePoint.IsBoundedAt c E2 2 := by
   rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
   intro γ _
@@ -685,15 +685,12 @@ private lemma euler_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : eulerFunction q ≠ 0
   · have hs : Summable (fun n : ℕ => q ^ n) := summable_geometric_of_norm_lt_one hq
     exact ((summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr hs).neg.norm
 
-private lemma norm_qparam (z : ℍ) : ‖𝕢 (z : ℂ)‖ < 1 :=
-  Function.Periodic.norm_qParam_lt_one one_pos z.2
-
 /-- For $z$ in the upper half-plane and $q = \exp(2\pi i z)$, the weight-two Eisenstein
 series satisfies
 $$1 - 24 \sum_{m \ge 1} \frac{m q^m}{1-q^m} = E_2(z).$$ -/
 public lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
   rw [E2_eq_tsum_cexp]
-  have h := tsum_pow_div_one_sub_eq_tsum_sigma (norm_qparam z) 1
+  have h := tsum_pow_div_one_sub_eq_tsum_sigma (Function.Periodic.norm_qParam_lt_one one_pos z.2) 1
   rw [tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
     (m : ℂ) ^ 1 * 𝕢 (z : ℂ) ^ m / (1 - 𝕢 (z : ℂ) ^ m))] at h
   have he : (∑' m : ℕ+, σ 1 m * cexp (2 * π * I * z) ^ (m : ℕ)) =
@@ -754,7 +751,7 @@ public lemma HasQSeries.pow {P : PowerSeries ℂ} {F : ℍ → ℂ}
   | zero => simpa using HasQSeries.one
   | succ n ih => simpa only [pow_succ] using ih.mul hP
 
-private lemma HasQSeries.prod {ι : Type*} (s : Finset ι)
+public lemma HasQSeries.prod {ι : Type*} (s : Finset ι)
     {P : ι → PowerSeries ℂ} {F : ι → ℍ → ℂ}
     (hP : ∀ i ∈ s, HasQSeries (P i) (F i)) :
     HasQSeries (∏ i ∈ s, P i) (∏ i ∈ s, F i) := by
@@ -786,11 +783,12 @@ private noncomputable def eulerSeries (i : Fin 8) : PowerSeries ℂ :=
 private lemma eulerSeries_spec (i : Fin 8) :
     HasQSeries (eulerSeries i) (fun z => eulerFunction (𝕢 (z : ℂ) ^ level i)) := by
   have h : HasQSeries (PowerSeries.pentagonalSeries ℂ) (eulerFunction ∘ (𝕢 ∘ ((↑) : ℍ → ℂ))) :=
-    fun z => hasSum_eulerFunction_pentagonalSeries (norm_qparam z)
+    fun z => hasSum_eulerFunction_pentagonalSeries
+      (Function.Periodic.norm_qParam_lt_one one_pos z.2)
   simpa only [eulerSeries, Function.comp_def, qParam_heckeDiagMatrix_smul (level_pos i).ne']
     using h.expand (level_pos i).ne'
 
-private noncomputable def eisensteinBase : PowerSeries ℂ :=
+@[expose] public noncomputable def eisensteinBase : PowerSeries ℂ :=
   PowerSeries.mk fun n => if n = 0 then 1 else -24 * σ 1 n
 
 private noncomputable def eisensteinSeries40 : PowerSeries ℂ :=
@@ -833,8 +831,7 @@ private lemma etaPowers_eq (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s i
     etaPowers s z = 𝕢 (z : ℂ) ^ ((∑ i, level i * s i) / 24) *
       ∏ i, eulerFunction (𝕢 (z : ℂ) ^ level i) ^ s i := by
   have h (i : Fin 8) : ‖𝕢 (z : ℂ) ^ level i‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) (norm_qparam z) (level_pos i).ne'
+    exact norm_pow_lt_one (Function.Periodic.norm_qParam_lt_one one_pos z.2) (level_pos i).ne'
   have he (i : Fin 8) : η (dilate i • z : ℍ) =
       Function.Periodic.qParam 24 (dilate i • z : ℍ) *
         eulerFunction (𝕢 (z : ℂ) ^ level i) := by
@@ -1004,13 +1001,9 @@ public lemma eulerApprox_coeff {L r d n : ℕ} (hd : d ≠ 0)
     · intro j _
       exact ite_eq_right fun hj => h ⟨_, hj⟩
 
-private lemma constant_mul_coeff (c : ℤ) (p : PowerSeries ℂ) (n : ℕ) :
-    ((c : PowerSeries ℂ) * p).coeff n = (c : ℂ) * p.coeff n := by
-  rw [show (c : PowerSeries ℂ) = 𝐂 (c : ℂ) by simp, PowerSeries.coeff_C_mul]
-
 private lemma eisensteinApprox_coeff {n : ℕ} (hn : n < cutoff) :
     (eisensteinApprox 𝐗).coeff n = eisensteinSeries40.coeff n := by
-  simp only [eisensteinApprox, eisensteinSeries40, map_sum, constant_mul_coeff,
+  simp only [eisensteinApprox, eisensteinSeries40, map_sum, PowerSeries.coeff_intCast_mul,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_expand, eisensteinBase_coeff, eCoeff]
   apply Finset.sum_congr rfl
   intro i _
@@ -1195,9 +1188,9 @@ private lemma differenceApprox_bdd (n : ℕ) (hn : n < cutoff) :
   have hval := (hh n hn).trans_lt (by decide +kernel : _ < radix)
   simpa only [differenceApprox, combined, lastTerm, mul_assoc, pow_one, Int.cast_ofNat] using hval
 
-/-- If `x ^ m` divides `p(x)` and the first `m` coefficients have absolute value
+/- If `x ^ m` divides `p(x)` and the first `m` coefficients have absolute value
 less than the positive radix `x`, all those coefficients vanish. -/
-private lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
+public lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
     (p : Polynomial ℤ) (hdiv : x ^ m ∣ p.eval x)
     (hb : ∀ n < m, |p.coeff n| < x) :
     ∀ n < m, p.coeff n = 0 := by

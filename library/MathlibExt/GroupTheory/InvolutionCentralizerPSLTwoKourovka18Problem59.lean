@@ -553,8 +553,7 @@ Problem 18.59 (D. V. Lytkina); resolution: K. Muliarchyk, Involution centralizer
 obstruction: Kourovka Problems 18.59 and 18.60, preprint, 2026, Theorem 3: no group has a single
 nonempty conjugacy class of involutions with involution centralizers isomorphic to C_2 × PSL_2(P), P
 an infinite locally finite field of characteristic two (periodicity not needed); the Kourovka
-Notebook (21st issue) marks 18.59 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_18_59-18_60_solution.pdf.
+Notebook (21st issue) marks 18.59 solved.
 -/
 theorem periodicGroupWithPSLInvolutionCentralizers_refuted :
     ¬ periodicGroupWithPSLInvolutionCentralizers := by

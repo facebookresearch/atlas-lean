@@ -24,6 +24,7 @@ of coefficients satisfying the displayed identities.
 ## Proof depends on
 
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Characteristic polynomial of the transpose of an endomorphism of a finite free module](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/charpoly-dual-transpose.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 - [Exists finite Free cover](../../../Algebra/not-yet-classified/projective-resolution/exists-finite-free-cover.md)
 - [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)

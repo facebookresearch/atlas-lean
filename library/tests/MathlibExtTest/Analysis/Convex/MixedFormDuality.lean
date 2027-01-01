@@ -39,7 +39,8 @@ example : c ⬝ᵥ ![-3, 0] ≤ b ⬝ᵥ ![2, -2] := by
 example : ∃ x ∈ P, ∃ y ∈ D, x 0 = -3 ∧ y 1 = -2 ∧ c ⬝ᵥ x = 8 ∧ b ⬝ᵥ y = 8 := by
   have hp : (![-3, 0] : Fin 2 → ℝ) ∈ P := (primal_iff _).mpr (by norm_num)
   have hd : (![2, -2] : Fin 2 → ℝ) ∈ D := (dual_iff _).mpr (by norm_num)
-  obtain ⟨x, hx, y, hy, he, hmax, hmin⟩ := mixed_strong_duality ⟨_, hp⟩ ⟨_, hd⟩
+  obtain ⟨x, hx, y, hy, he, hmax, hmin⟩ := mixed_strong_duality ⟨_, hp⟩
+    ⟨_, by rintro _ ⟨x', hx', rfl⟩; exact mixed_weak_duality hx' hd⟩
   have h₁ := isMaxOn_iff.mp hmax ![-3, 2] ((primal_iff _).mpr (by norm_num))
   have h₂ := isMinOn_iff.mp hmin ![1, -2] ((dual_iff _).mpr (by norm_num))
   have lo : (8 : ℝ) ≤ c ⬝ᵥ x := by convert h₁ using 1; norm_num [c, dotProduct, Fin.sum_univ_two]

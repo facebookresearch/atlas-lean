@@ -40,20 +40,21 @@ input is exposed, which bounds the length of each loop step.
 * `polyAll2`: `all2 P c xs ys` checks that `xs` and `ys` list equally many payloads and that
   `P c` holds of the payloads at each position. `polyAllF` and `polyAnyF` check `P c` on every
   or some payload of one list.
-* `polyFrameAt`, `polyFrameLt`, `polyFrameCountEq`: the payload at a binary index, whether a
-  binary index is below the number of payloads, and whether that number equals a binary number.
-  They count down a binary index (`Cslib.Complexity.Karp.CspVerify.decBits`), one payload a step.
+* `polyFrameAt`, `polyFrameLt`, `polyFrameCountEq`, `polyFrameSub`: the payload at a binary index,
+  whether a binary index is below the number of frames, whether that number equals a binary number,
+  and the canonical binary encoding of a binary number minus the number of frames. They count down
+  a binary index (`Cslib.Complexity.Karp.CspVerify.decBits`), one payload a step.
 * `polyNatLt`, `polyNatEq`: comparison of the values that `Computability.decodeNat` gives two
   binary payloads, which need not be canonical. The payloads are normalized
   (`Cslib.Complexity.FramedCNF.normalizeNat`) and read one bit a step.
-* `allF_decode`, `anyF_decode`, `all2_decode`, `frameAt_decode`, `frameLt_decode` and
-  `frameCountEq_decode` read the checks on decoded lists; `PolyDecodable` and its closure under
-  products and lists say that decodability of `ℕ`, `Bool` and their products and lists is
-  polynomial-time to test.
+* `allF_decode`, `anyF_decode`, `all2_decode`, `frameAt_decode`, `frameLt_decode`,
+  `frameCountEq_decode` and `frameSub_decode` read the checks on decoded lists; `PolyDecodable` and
+  its closure under products and lists say that decodability of `ℕ`, `Bool` and their products and
+  lists is polynomial-time to test.
 * `polyHead`, `polyTail`, `polyIsEmpty`, `polyNotB`, `polyIte`, `polyIteB` and `polyPack`: the
   polynomial-time maps on raw bit strings that the loop steps are built from.
-  `decodeNat_eq_zero_iff`, `bool_eq_of_decode` and `decode_pair_fields` read decoded naturals,
-  Booleans and pairs on their encodings.
+  `decodeNat_eq_zero_iff`, `bool_eq_of_decode`, `decode_pair_fields` and `sum_le_of_decode` read
+  and bound decoded naturals, Booleans, pairs and lists on their encodings.
 -/
 
 @[expose] public section
@@ -557,33 +558,7 @@ private theorem polyAnyFRaw {P : List Bool → List Bool → Bool}
 
 /-! ### Counting down a binary index over a list of frames -/
 
-open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat)
-
--- The predecessor `decBits` is a finite-state scan that holds back one bit.
-private def decStep : Fin 3 → Bool → Fin 3 × List Bool
-  | 0, false => (0, [true])
-  | 0, true => (1, [])
-  | 1, b => (2, [false, b])
-  | 2, b => (2, [b])
-
-private theorem scan_decStep (l : List Bool) :
-    scan decStep (fun _ => []) 0 l = decBits l := by
-  have h₂ (l : List Bool) : scan decStep (fun _ => []) 2 l = l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => simp [scan, decStep, ih]
-  have h₁ (l : List Bool) :
-      scan decStep (fun _ => []) 1 l = if l = [] then [] else false :: l := by
-    cases l with
-    | nil => rfl
-    | cons b l => simp [scan, decStep, h₂]
-  induction l with
-  | nil => rfl
-  | cons b l ih => cases b <;> simp [scan, decStep, decBits, ih, h₁]
-
-private theorem polyDecBits : IsPolyTime decBits := by
-  have h := polyScan decStep (fun _ => []) 0
-  rwa [show scan decStep (fun _ => []) 0 = decBits from funext scan_decStep] at h
+open Cslib.Complexity.Karp.CspVerify (decBits decBits_encodeNat polyDecBits)
 
 private theorem length_decBits_le (l : List Bool) : (decBits l).length ≤ l.length := by
   induction l with
@@ -742,6 +717,25 @@ def frameCountEq (d xs : List Bool) : Bool :=
   | some bs => decide (bs.length = decodeNat d)
   | none => false
 
+/-- **Subtracting the number of frames from a binary number.** Write $uv$ for the concatenation of
+bit strings $u$ and $v$, and
+$\delta(p) = (\mathrm{true}, p_1, \dots, \mathrm{true}, p_n, \mathrm{false})$ for the
+self-delimiting form of a bit string $p = (p_1, \dots, p_n)$. Write $\mathrm{val}(p)$ for the
+natural number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or
+not: reading $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$,
+and $p = (p_0, \dots, p_m)$ has value $\sum_{i < m} p_i 2^i + 2^m$ if $p_m = 1$ and
+$\sum_{i < m} p_i 2^i + 2^{m+1}$ if $p_m = 0$. For bit strings $d$ and $x$, if
+$x = \delta(x_1) \cdots \delta(x_k)$ for some $k \ge 0$ and bit strings $x_1, \dots, x_k$, then
+$\mathrm{frameSub}(d, x)$ is the canonical binary encoding of $\max(\mathrm{val}(d) - k, 0)$;
+otherwise, when $x$ is not a concatenation of self-delimiting forms, $\mathrm{frameSub}(d, x)$ is
+the empty bit string.
+
+Source: derived here. -/
+def frameSub (d xs : List Bool) : List Bool :=
+  match undelimitBlocks xs with
+  | some bs => encodeNat (decodeNat d - bs.length)
+  | none => []
+
 private theorem firstFrame_drop (bs : List (List Bool)) (n : ℕ) :
     firstFrame ((bs.drop n).map delimit).flatten = bs.getD n [] := by
   induction bs generalizing n with
@@ -802,6 +796,19 @@ private theorem polyFrameCountEqRaw :
     rw [Bool.eq_iff_iff]
     simp only [decide_eq_true_eq, Bool.and_eq_true, List.isEmpty_iff, List.drop_eq_nil_iff]
     omega
+
+private theorem polyFrameSubRaw :
+    IsPolyTime fun s => frameSub (firstFrame s) (afterFrame s) := by
+  have h := polyIte (polyAfterFrame.comp polyUndelimitBlocksIsSome)
+    (polyWalk.comp polyFirstFrame) (polyConst [])
+  convert h using 2 with s
+  simp only [Function.comp_apply]
+  cases hx : undelimitBlocks (afterFrame s) with
+  | none => simp [frameSub, hx]
+  | some bs =>
+    simp only [frameSub, hx, Option.isSome_some, ite_true]
+    rw [walk_blocks hx]
+    simp only [firstFrame_delimit]
 
 /-! ### Comparing two binary naturals -/
 
@@ -1070,6 +1077,11 @@ theorem polyFrameCountEq {d xs : List Bool → List Bool} (hd : IsPolyTime d)
   have h := (polyPack hd hxs).comp polyFrameCountEqRaw
   simpa [Function.comp_def] using h
 
+theorem polyFrameSub {d xs : List Bool → List Bool} (hd : IsPolyTime d)
+    (hxs : IsPolyTime xs) : IsPolyTime fun s => frameSub (d s) (xs s) := by
+  have h := (polyPack hd hxs).comp polyFrameSubRaw
+  simpa [Function.comp_def] using h
+
 /-- **Comparing binary naturals is polynomial-time.** Write $\mathrm{val}(p)$ for the natural number
 that the binary decoding of natural numbers assigns to a bit string $p$, canonical or not: reading
 $\mathrm{true}$ as $1$ and $\mathrm{false}$ as $0$, the empty bit string has value $0$, and
@@ -1177,6 +1189,12 @@ theorem frameCountEq_decode {α : Type} [BitstringEncoding α] {x : List Bool} {
     frameCountEq d x = decide (as.length = decodeNat d) := by
   obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
   simp [frameCountEq, hb, hf.length_eq]
+
+theorem frameSub_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
+    (h : bitDecode (α := List α) x = some as) (d : List Bool) :
+    decodeNat (frameSub d x) = decodeNat d - as.length := by
+  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  simp [frameSub, hb, hf.length_eq]
 
 private theorem mapM_isSome {X Y : Type} (f : X → Option Y) (bs : List X) :
     (bs.mapM f).isSome = bs.all fun b => (f b).isSome := by

@@ -17,14 +17,16 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.BoxQuoti
 /-!
 # Overlapping boxes of nearby coarse trifurcations
 
-Boxes around centres at distance at most `L` overlap; with no contracted-lattice trifurcation the
-contracted graph certificate holds trivially.
+Boxes around centres at distance at most `L` overlap. With no contracted-lattice trifurcation in
+`B_R` and two distinct sites in `vertexBoundary d R`, the one-edge graph gives the contracted graph
+certificate.
 
 ## i. Overview
 
 If `y - z ∈ B_L` then `z` lies in both boxes, so boxes of adjacent centres overlap; this is why
 coarse trifurcations must be separated before contraction. With no contracted-lattice trifurcation
-in `B_R`, two boundary sites give `bc103_ContractedTrifGraph` and the coarse count is zero. The
+in `B_R` and two distinct sites in `vertexBoundary d R`, the one-edge graph gives the certificate
+`bc103_ContractedTrifGraph`, and the coarse count is zero. The
 origin of `bc60_upperLines` is a contracted-lattice trifurcation for `L ≥ 3`.
 
 The trifurcation notion here is the coarse one on `L`-boxes (`bc61_IsCoarseTrifurcation`,
@@ -88,31 +90,26 @@ lemma bc105_boxes_overlap_of_adjacent_centres {L : ℕ} (hL : 1 ≤ L) (hd : 1 �
     ∃ y : Site d, y ≠ z ∧ z ∈ bc61_boxAround d L y ∧ z ∈ bc61_boxAround d L z ∧
       y ∈ bc61_boxAround d L y ∧ y ∈ bc61_boxAround d L z := by
   classical
-  refine ⟨Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1), ?_, ?_, ?_, ?_, ?_⟩
+  let y : Site d := Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1)
+  have hyz : y - z ∈ box d L := by
+    rw [mem_box]; intro i
+    by_cases hi : i = ⟨0, hd⟩
+    · subst hi
+      have : (y - z) ⟨0, hd⟩ = 1 := by
+        simp [y, Pi.sub_apply, Function.update_self]
+      rw [this]; simpa using hL
+    · have : (y - z) i = 0 := by
+        simp [y, Pi.sub_apply, Function.update_of_ne hi]
+      rw [this]; simp
+  refine ⟨y, ?_, ?_, ?_, ?_, ?_⟩
   · intro h
     have := congrArg (fun f => f ⟨0, hd⟩) h
-    simp only [Function.update_self] at this
+    simp only [y, Function.update_self] at this
     omega
-  · rw [bc61_mem_boxAround, mem_box]; intro i
-    by_cases hi : i = ⟨0, hd⟩
-    · subst hi
-      have : (z - Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1)) ⟨0, hd⟩ = -1 := by
-        simp [Pi.sub_apply, Function.update_self]
-      rw [this]; simpa using hL
-    · have : (z - Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1)) i = 0 := by
-        simp [Pi.sub_apply, Function.update_of_ne hi]
-      rw [this]; simp
+  · exact (bc105_boxes_overlap_of_close_centres hyz).1
   · exact bc72_y_mem_box L z
-  · exact bc72_y_mem_box L _
-  · rw [bc61_mem_boxAround, mem_box]; intro i
-    by_cases hi : i = ⟨0, hd⟩
-    · subst hi
-      have : (Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1) - z) ⟨0, hd⟩ = 1 := by
-        simp [Pi.sub_apply, Function.update_self]
-      rw [this]; simpa using hL
-    · have : (Function.update z ⟨0, hd⟩ (z ⟨0, hd⟩ + 1) - z) i = 0 := by
-        simp [Pi.sub_apply, Function.update_of_ne hi]
-      rw [this]; simp
+  · exact bc72_y_mem_box L y
+  · rw [bc61_mem_boxAround]; exact hyz
 
 open Classical in
 lemma bc105_contractedTrifGraph_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)

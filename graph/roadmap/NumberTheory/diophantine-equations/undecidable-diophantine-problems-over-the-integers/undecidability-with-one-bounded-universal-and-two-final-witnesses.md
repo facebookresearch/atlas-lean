@@ -15,7 +15,8 @@ The four variables occur under the mixed prefix $\exists\forall\exists^2$. This 
 
 ## Proof depends on
 
-- [An interval representation of recursively enumerable sets](interval-representation-of-enumerable-sets.md)
+- [Bounded polynomial positivity with a sign outside the range](bounded-positivity-with-a-sign-outside-the-range.md)
+- [One outer variable and two final witnesses for bounded polynomial positivity](one-outer-variable-and-two-witnesses-for-bounded-positivity.md), for the encoding of the pair and of the test
 - [Halting set](../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md)
 - [The halting set is recognizable](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md)
 - [The halting set is not Turing reducible to a decidable set](../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/not-turing-reducible-halting.md)
@@ -23,7 +24,11 @@ The four variables occur under the mixed prefix $\exists\forall\exists^2$. This 
 
 ## Expansion
 
-Use a recursively enumerable set of natural numbers that is not decidable. Supply a reduction from its interval representation to a bounded-universal input. Encode the outer pair by a single natural number and index the interval tests and the possible decodings with the bounded variable. Check the range of every index, the signs of both interval inequalities, the clearing of constant denominators and the number of remaining witnesses. Specialize the free input effectively in the resulting coefficients. Sun and Gasarch state the result, not this encoding.
+The encoding has pages, listed above. What remains is the interval form that the first of them uses, [two nonnegative parameters represent enumerable sets by intervals](two-parameter-interval-representation-of-enumerable-sets.md): its width condition $T_i-S_i\le G_i$ still has to be proved there. The interval representation named below, with nonnegative multipliers, does not state this condition.
+
+## Related results
+
+- [An interval representation of recursively enumerable sets](interval-representation-of-enumerable-sets.md): a second interval form of enumerable sets, with nonnegative multipliers.
 
 ## Sources
 

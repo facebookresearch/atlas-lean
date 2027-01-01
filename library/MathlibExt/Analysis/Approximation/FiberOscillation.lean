@@ -8,44 +8,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Topology.Semicontinuity.Michael
-import Mathlib.Topology.Semicontinuity.Hemicontinuity
 import Mathlib.Topology.Semicontinuity.Basic
 import Mathlib.Tactic.Linarith
+import MathlibExt.Analysis.Approximation.ContinuousBands
 
 /-! # Uniform approximation by continuous functions of an observation -/
 
 public section
 
-open Set Filter Metric
-open scoped Topology
+open Set
 
 namespace ContinuousMap
 
 variable {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [TopologicalSpace Y] [T2Space Y]
-
-private lemma interval_selection {Z : Type*} [TopologicalSpace Z] [NormalSpace Z]
-    [ParacompactSpace Z] {a b : Z → ℝ} (ha : UpperSemicontinuous a) (hb : LowerSemicontinuous b)
-    (hab : ∀ y, a y ≤ b y) : ∃ g : C(Z, ℝ), ∀ y, g y ∈ Icc (a y) (b y) := by
-  let F (y : Z) := Icc (a y) (b y)
-  have hc : LowerHemicontinuous F := by
-    apply lowerHemicontinuous_iff.mpr; intro y; apply lowerHemicontinuousAt_iff.mpr
-    rintro U hU ⟨t, ht, hmem⟩
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU t hmem
-    have hleft : a y < t + ε := lt_add_of_le_of_pos ht.1 hε
-    have hright : t - ε < b y := by linarith [ht.2]
-    filter_upwards [ha y _ hleft, hb y _ hright] with y' h₁ h₂
-    let v := min (max t (a y')) (b y')
-    refine ⟨v, ⟨le_min (le_max_right ..) (hab _), min_le_right ..⟩, hball ?_⟩
-    rw [mem_ball, Real.dist_eq, abs_lt]; dsimp only [v]
-    constructor
-    · apply lt_sub_iff_add_lt.mpr
-      apply lt_min <;> linarith [le_max_left t (a y')]
-    · apply sub_lt_iff_lt_add.mpr
-      exact (min_le_left ..).trans_lt (max_lt (by linarith) (by linarith))
-  obtain ⟨g, hg, hg'⟩ := hc.exists_continuous_selection (fun y => nonempty_Icc.mpr (hab y))
-    (fun _ => convex_Icc ..) (fun _ => isClosed_Icc)
-  exact ⟨⟨g, hg⟩, hg'⟩
 
 /-- **Continuous selection of bounds along the fibers of a compact map.** Let $p:X\to Y$ be a
 continuous surjection from a compact space to a Hausdorff space, and let $l,u:X\to\mathbb R$
@@ -80,7 +55,7 @@ theorem exists_between_comp_iff_fiber (p : C(X, Y)) (hp : Function.Surjective p)
         · rintro ⟨x, hx, rfl⟩; exact (hmin _ (show x ∈ K (p x) from rfl)).trans hx
       rw [he]; exact p.continuous.isClosedMap _ (isClosed_Iic.preimage u.continuous)
     have hab (y : Y) := h (A y) (B y) ((show p (A y) = y from hA y).trans (hB y).symm)
-    obtain ⟨g, hg⟩ := interval_selection ha hb hab
+    obtain ⟨g, hg⟩ := MathlibExt.ContinuousBands.select_interval ha hb hab
     exact ⟨g, fun x => ⟨(hmax _ (show x ∈ K (p x) from rfl)).trans (hg _).1,
       (hg _).2.trans (hmin _ (show x ∈ K (p x) from rfl))⟩⟩
 

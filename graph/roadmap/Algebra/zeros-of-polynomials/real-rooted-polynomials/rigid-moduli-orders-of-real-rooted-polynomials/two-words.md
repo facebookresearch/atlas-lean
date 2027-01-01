@@ -5,21 +5,20 @@ Let $Q(x)=a_dx^d+\cdots+a_0$ have real coefficients with $a_d>0$ and no zero coe
 - Its **coefficient sign pattern** is $(\operatorname{sgn}a_d,\operatorname{sgn}a_{d-1},\ldots,\operatorname{sgn}a_0)$, read in **descending powers**, starting with $+$.
 - Its **moduli order** is read in **increasing absolute value of the roots**. Put $P$ in a position if the root there is positive, and $N$ if it is negative.
 
-Thus the second word has length $d$, while the first has length $d+1$. A moduli order realizes a coefficient pattern when a polynomial in this class has the two indicated words.
+Thus the second word has length $d$, while the first has length $d+1$. Let $w$ be a word of length $d$ in $P,N$, and let $\sigma$ be a word of length $d+1$ in $+,-$. Then $w$ **realizes** $\sigma$ when some polynomial $Q$ in this class has moduli order $w$ and coefficient sign pattern $\sigma$.
 
 ## Depends on
 
-- [Real-rooted polynomials](../is-real-rooted.md)
-- [Number of sign changes of a sign pattern](../../descartes-rule-of-signs/sign-changes.md)
-- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
+- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for $\mathbb R[x]$ and the coefficients $a_k$.
+- [Leading coefficient of a polynomial](../../../polynomials/univariate-polynomial-arithmetic/degree-from-the-largest-exponent/leading-coefficient-of-a-polynomial.md), for the degree $d$ and the coefficient $a_d$.
+- [The multiset of polynomial roots in the coefficient domain](../../polynomial-root-multiset.md), for the $d$ real roots, counted with multiplicity.
+- [Real-rooted polynomials](../is-real-rooted.md), for $Q$ viewed as a complex polynomial.
+- [Number of sign changes of a sign pattern](../../descartes-rule-of-signs/sign-changes.md), for sign patterns, which that page indexes by ascending powers.
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), for the usual order $<$ of the real numbers, which sorts the absolute values.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Specify the two read directions and the realization relation of Kostov, Definition 1, p. 1.
 
 ## Related results
 

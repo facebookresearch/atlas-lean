@@ -1,17 +1,24 @@
 # Distortion of cardinal utilities
 
-When voters hold nonnegative integer utilities with a common sum but report only the induced rankings, and ties in the election are broken toward a candidate of least total utility, a positional scoring rule with integer scores on $m \ge 3$ candidates whose second-place score is at least the average of the other scores, such as Borda or veto, can elect a candidate of zero total utility while every other candidate has positive total utility, whenever the number of voters is a positive multiple of $m - 1$; and every voting rule for three voters and two candidates has distortion greater than $1$.
+When voters hold nonnegative integer utilities with a common sum but report only the induced rankings, and ties in the election are broken toward a candidate of least total utility, a positional scoring rule with integer scores on $m \ge 3$ candidates whose second-place score is at least the average of the other scores, such as Borda or veto, can elect a candidate of zero total utility while every other candidate has positive total utility, whenever the number of voters is a positive multiple of $m - 1$. For three voters and two candidates, every single-winner rule, with winner set $F(P)=\{f(P)\}$ for each ranking profile $P$, has distortion greater than $1$.
 
 ## Idea
 
-A ranking forgets intensities, so a voting rule sees the same ballots under many utility profiles and must sometimes elect a candidate whose total utility is smaller than the best. Procaccia and Rosenschein measure this loss by the *distortion*, the worst ratio between the best total utility and the winner's, over utility profiles in which every voter's utilities add up to the same amount and over rankings consistent with them. Placing one candidate second on every ballot, behind a different favourite for each group of voters, lets a rule that rewards second places elect a candidate nobody values.
+How much total utility can a voting rule lose when voters report rankings rather than utilities? Procaccia and Rosenschein measure this loss by the *distortion*, the worst ratio between the best total utility and the winner's, over utility profiles in which every voter's utilities add up to the same amount and over rankings consistent with them. The results below cover single-winner rules for three voters and two candidates and positional scoring rules such as Borda and veto.
 
 ## Statements
 
 - [Scoring rules with unbounded distortion](scoring-rules-with-unbounded-distortion.md)
 - [Borda and veto have unbounded distortion](borda-and-veto-have-unbounded-distortion.md): the main examples
-- [No voting rule has distortion one](no-voting-rule-has-distortion-one.md): already for three voters and two candidates
-- [Distortion of a voting rule](distortion-of-a-voting-rule.md): the definitions
+- [Single-winner rules have distortion above one for three voters and two candidates](no-voting-rule-has-distortion-one.md)
+- [Cardinal profile](cardinal-profile.md)
+- [Total utility of a candidate](total-utility.md)
+- [Ranking profile derived from utilities](derived-ranking-profile.md)
+- [Distortion of a voting rule](cardinal-voting-distortion.md)
+- [Unbounded distortion](unbounded-distortion.md)
+- [Positional scoring rule](positional-scoring-rule.md)
+- [Borda rule](borda-rule.md)
+- [Veto rule](veto-rule.md)
 
 ## Sources
 

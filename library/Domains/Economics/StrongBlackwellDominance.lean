@@ -155,24 +155,6 @@ private theorem sectionProbability_nonneg (Ω : Type*) (c : Set (Ω × ℝ)) (ω
     0 ≤ sectionProbability Ω c ω :=
   measureReal_nonneg
 
-private theorem nullMeasurableSet_inter (Ω : Type*) {c d : Set (Ω × ℝ)} {ω : Ω}
-    (hc : NullMeasurableSet {x : ℝ | (ω, x) ∈ c} volume)
-    (hd : NullMeasurableSet {x : ℝ | (ω, x) ∈ d} volume) :
-    NullMeasurableSet {x : ℝ | (ω, x) ∈ c ∩ d} volume := by
-  -- The equation is definitional; rewriting with it first is far cheaper than unifying the two
-  -- sets under `NullMeasurableSet`, which times out (likewise below).
-  have h : {x : ℝ | (ω, x) ∈ c ∩ d} = {x : ℝ | (ω, x) ∈ c} ∩ {x : ℝ | (ω, x) ∈ d} := rfl
-  rw [h]
-  exact hc.inter hd
-
-private theorem nullMeasurableSet_sdiff (Ω : Type*) {c d : Set (Ω × ℝ)} {ω : Ω}
-    (hc : NullMeasurableSet {x : ℝ | (ω, x) ∈ c} volume)
-    (hd : NullMeasurableSet {x : ℝ | (ω, x) ∈ d} volume) :
-    NullMeasurableSet {x : ℝ | (ω, x) ∈ c \ d} volume := by
-  have h : {x : ℝ | (ω, x) ∈ c \ d} = {x : ℝ | (ω, x) ∈ c} \ {x : ℝ | (ω, x) ∈ d} := rfl
-  rw [h]
-  exact hc.diff hd
-
 private theorem sectionProbability_empty (Ω : Type*) (ω : Ω) :
     sectionProbability Ω ∅ ω = 0 := by
   simp [sectionProbability]
@@ -227,7 +209,8 @@ private theorem sectionProbability_eq_sum (Ω : Type*) [Fintype Ω] [Nonempty Ω
     exact Disjoint.aedisjoint (Set.disjoint_left.mpr fun x hx hx' =>
       Set.disjoint_left.mp (σ.pairwise_disjoint t ht t' ht' htt') hx.2 hx'.2)
   have hm : ∀ t ∈ σ.realizations, NullMeasurableSet {x : ℝ | (ω, x) ∈ c ∩ t} volume :=
-    fun t ht => nullMeasurableSet_inter Ω (hcm ω) (σ.mem_measurable t ht ω)
+    fun t ht => NullMeasurableSet.inter (s := {x | (ω, x) ∈ c}) (hcm ω)
+      (σ.mem_measurable t ht ω)
   have hfin : ∀ t ∈ σ.realizations, volume {x : ℝ | (ω, x) ∈ c ∩ t} ≠ ⊤ :=
     fun t _ => volume_ne_top Ω (Set.inter_subset_left.trans hc) ω
   unfold sectionProbability
@@ -448,7 +431,7 @@ private noncomputable def splitOff (Ω : Type*) [Fintype Ω] [Nonempty Ω] (π :
     intro u hu ω
     obtain ⟨rfl | ⟨r, hr, rfl⟩, -⟩ := (mem_splitOffRealizations Ω).mp hu
     · exact hqm ω
-    · exact nullMeasurableSet_sdiff Ω (π.mem_measurable r hr ω) (hqm ω)
+    · exact NullMeasurableSet.diff (s := {x | (ω, x) ∈ r}) (π.mem_measurable r hr ω) (hqm ω)
   pairwise_disjoint := by
     intro u hu v hv huv
     obtain ⟨rfl | ⟨r, hr, rfl⟩, -⟩ := (mem_splitOffRealizations Ω).mp hu <;>
@@ -522,7 +505,8 @@ private theorem exists_separating_cells (Ω : Type*) [Fintype Ω] [Nonempty Ω] 
       exact hout ta hta ((eventProbability_eq_zero_iff Ω hμ _).mpr fun ω =>
         le_antisymm (hall ω) (sectionProbability_nonneg Ω _ _))
     obtain ⟨t', ht', hpt'⟩ := hcell (s \ ta) ω' (Set.sdiff_subset.trans hsub)
-      (fun ω => nullMeasurableSet_sdiff Ω (hmeas ω) (π'.mem_measurable ta hta ω)) hω'
+      (fun ω => NullMeasurableSet.diff (s := {x | (ω, x) ∈ s}) (hmeas ω)
+        (π'.mem_measurable ta hta ω)) hω'
     have hne : t' ≠ ta := by
       rintro rfl
       rw [Set.sdiff_inter_self, sectionProbability_empty] at hpt'

@@ -314,74 +314,25 @@ theorem pubCpaExp_bitwiseReduction [NeZero ℓ] {S : PKEScheme Bool PK SK C}
     (A : PubCPAAdversary (Fin ℓ → Bool) PK (Fin ℓ → C) R) (b β : Bool) :
     pubCpaExp S (bitwiseReduction encR ρ A b) β =
       (uniformOfFintype (Fin ℓ)).bind fun j => hybridExp S A b (j + β.toNat) := by
-  have key : ∀ (pk : PK) (r : R) (j : Fin ℓ),
-      ((piPMF fun _ => ρ).bind fun ρs =>
-        (S.enc pk (pick (bitAt (pick (A.choose pk r) b) j, false) β)).map fun c =>
-          A.guess pk (fun i => if (i : ℕ) = j then c else
-            encR pk (hybridWord (pick (A.choose pk r) b) j i) (ρs i)) r) =
-      ((bitwiseScheme S ℓ).enc pk (hybridWord (pick (A.choose pk r) b) (j + β.toNat))).map
-        fun c => A.guess pk c r := by
-    intro pk r j
-    set x := pick (A.choose pk r) b
-    set w := hybridWord x j
-    set m := pick (bitAt x j, false) β
-    have hvec : ∀ (c : C) (ρs : Fin ℓ → Rnd),
-        (fun i : Fin ℓ => if (i : ℕ) = j then c else encR pk (w i) (ρs i)) =
-          Function.update (fun i => encR pk (w i) (ρs i)) j c := by
-      intro c ρs
-      funext i
-      by_cases h : i = j
-      · subst h
-        simp
-      · have h' : (i : ℕ) ≠ j := fun h' => h (Fin.ext h')
-        simp [Function.update_of_ne h, h']
-    have hword : Function.update w j m = hybridWord x (j + β.toNat) := by
-      cases β
-      · simp only [m, pick_false, bitAt_val, Bool.toNat_false, add_zero]
-        exact update_hybridWord_self x j
-      · simp only [m, pick_true, Bool.toNat_true]
-        exact update_hybridWord_false x j
-    simp only [hvec]
-    calc ((piPMF fun _ => ρ).bind fun ρs => (S.enc pk m).map fun c =>
-          A.guess pk (Function.update (fun i => encR pk (w i) (ρs i)) j c) r)
-        = (((piPMF fun _ => ρ).map fun ρs i => encR pk (w i) (ρs i)).bind fun v =>
-            (S.enc pk m).map fun c => Function.update v j c).map fun c => A.guess pk c r := by
-          rw [PMF.bind_map, PMF.map_bind]
-          congr 1
-          funext ρs
-          rw [Function.comp_apply, PMF.map_comp]
-          rfl
-      _ = ((piPMF (Function.update (fun i => S.enc pk (w i)) j (S.enc pk m))).map
-            fun c => A.guess pk c r) := by
-          have hprod : ((piPMF fun _ : Fin ℓ => ρ).map fun ρs i => encR pk (w i) (ρs i)) =
-              piPMF fun i => S.enc pk (w i) := by
-            simp only [hS]
-            exact (piPMF_map (fun _ => ρ) (fun i => encR pk (w i))).symm
-          rw [hprod, piPMF_update]
-      _ = ((bitwiseScheme S ℓ).enc pk (hybridWord x (j + β.toNat))).map
-            fun c => A.guess pk c r := by
-          rw [← hword]
-          congr 1
-          change _ = piPMF fun i => S.enc pk (Function.update w j m i)
-          congr 1
-          funext i
-          rw [Function.apply_update (fun _ => S.enc pk)]
-  have swap : ∀ f : PK × SK → R → Fin ℓ → PMF Bool,
-      (S.gen.bind fun kp => A.coins.bind fun r => (uniformOfFintype (Fin ℓ)).bind (f kp r)) =
-        (uniformOfFintype (Fin ℓ)).bind fun j =>
-          S.gen.bind fun kp => A.coins.bind fun r => f kp r j := by
-    intro f
-    calc (S.gen.bind fun kp => A.coins.bind fun r => (uniformOfFintype (Fin ℓ)).bind (f kp r))
-        = S.gen.bind fun kp => (uniformOfFintype (Fin ℓ)).bind fun j =>
-            A.coins.bind fun r => f kp r j := by
-          congr 1
-          funext kp
-          exact PMF.bind_comm _ _ _
-      _ = _ := PMF.bind_comm _ _ _
-  simp only [pubCpaExp, bitwiseReduction, PMF.bind_bind, PMF.bind_map, coordinate_of_neZero,
-    Function.comp_def]
-  simp only [key]
-  exact swap _
+  simp only [pubCpaExp, bitwiseReduction, hybridExp, bitwiseScheme, PMF.bind_bind, PMF.bind_map,
+    coordinate_of_neZero, Function.comp_def]
+  -- Draw the coordinate after the key and the coins of `A`, as the reduction does.
+  rw [PMF.bind_comm (uniformOfFintype (Fin ℓ))]
+  congr 1 with kp : 1
+  rw [PMF.bind_comm (uniformOfFintype (Fin ℓ))]
+  congr 1 with r : 1
+  congr 1 with j : 1
+  set x := pick (A.choose kp.1 r) b
+  -- The target word is the `j`-th hybrid with the encrypted message bit written at coordinate `j`.
+  have hword : hybridWord x (j + β.toNat) =
+      Function.update (hybridWord x j) j (pick (bitAt x j, false) β) := by
+    cases β
+    · simpa [bitAt_val] using (update_hybridWord_self x j).symm
+    · simpa using (update_hybridWord_false x j).symm
+  simp only [hword, Function.apply_update fun _ => S.enc kp.1, piPMF_update, hS, piPMF_map,
+    PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Fin.val_inj]
+  congr! with ρs c i
+  rw [Function.update_apply]
 
 -- Averaging over the random coordinate: the end-to-end advantage between word `b` and the
 -- all-zero word is exactly `2 ℓ` times the CPA advantage of the reduction on word `b`.

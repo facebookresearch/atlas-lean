@@ -27,7 +27,15 @@ statistics (Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
 - [Bernstein's moment generating function bound](mgf-le-of-bernstein-condition.md)
 - [Bernstein's inequality under the Bernstein condition](measure-real-abs-ge-le-of-bernstein-cond.md)
 - [Bernstein's inequality](bernstein-inequality.md)
-- [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-variables.md)
+- [Maximal Bennett bounds for running sums of variables bounded above](maximal-bennett-bounds-for-running-means.md)
+- [Empirical Bernstein bound uniform over a fixed horizon](empirical-bernstein-bound-uniform-over-a-horizon.md)
+- [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-iid-variables.md)
+- [A quadratic self-bound for the sample variance](quadratic-self-bound-for-the-sample-variance.md)
+- [Negative exponential moments under a quadratic self-bound](negative-exponential-moments-under-a-quadratic-self-bound.md)
+- [Lower tail of the divide-by-$n$ sample variance](lower-tail-of-the-divide-by-n-sample-variance.md)
+- [An upper confidence bound for the true standard deviation](upper-confidence-bound-for-the-standard-deviation.md)
+- [A one-sided Bernstein bound for the sample mean with true variance](one-sided-bernstein-bound-with-true-variance.md)
+- [Empirical Bernstein inequality of Maurer and Pontil](maurer-pontil-bound-for-the-empirical-mean.md)
 
 ## Chi-square and Gaussian concentration
 

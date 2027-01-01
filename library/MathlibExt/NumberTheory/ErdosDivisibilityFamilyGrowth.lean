@@ -98,24 +98,18 @@ private def primesIoc (a b : ℕ) : Finset ℕ := (Finset.Ioc a b).filter Nat.Pr
 private theorem mem_primesIoc {a b p : ℕ} : p ∈ primesIoc a b ↔ a < p ∧ p ≤ b ∧ p.Prime := by
   simp [primesIoc, and_assoc]
 
+/-- For any natural endpoints, the primes in `(a, b]` are those up to `b` minus those up to `a`. -/
+private lemma primesIoc_eq_sdiff (a b : ℕ) : primesIoc a b = Nat.primesLE b \ Nat.primesLE a := by
+  ext p
+  rw [mem_primesIoc, Finset.mem_sdiff, Nat.mem_primesLE, Nat.mem_primesLE, ← not_le]
+  tauto
+
 /-- The number of primes in `(a, b]` is `π b - π a`. -/
 private theorem card_primesIoc {a b : ℕ} (h : a ≤ b) :
     ((primesIoc a b).card : ℝ) = Nat.primeCounting b - Nat.primeCounting a := by
-  have hdisj : Disjoint ((Finset.Ioc 0 a).filter Nat.Prime) (primesIoc a b) := by
-    rw [Finset.disjoint_left]
-    intro p hp hp'
-    simp only [Finset.mem_filter, Finset.mem_Ioc] at hp
-    rw [mem_primesIoc] at hp'
-    omega
-  have hunion : (Finset.Ioc 0 a).filter Nat.Prime ∪ primesIoc a b =
-      (Finset.Ioc 0 b).filter Nat.Prime := by
-    rw [primesIoc, ← Finset.filter_union, Finset.Ioc_union_Ioc_eq_Ioc (Nat.zero_le a) h]
-  have := Finset.card_union_of_disjoint hdisj
-  rw [hunion, ← Nat.primesLE_eq_filter_Ioc_zero, ← Nat.primesLE_eq_filter_Ioc_zero,
-    Nat.primesLE_card_eq_primeCounting, Nat.primesLE_card_eq_primeCounting] at this
-  rw [this]
-  push_cast
-  ring
+  rw [primesIoc_eq_sdiff, card_sdiff_of_subset (Nat.primesLE_mono h),
+    Nat.primesLE_card_eq_primeCounting, Nat.primesLE_card_eq_primeCounting,
+    Nat.cast_sub (Nat.monotone_primeCounting h)]
 
 private theorem cbrt_pow_three (n : ℕ) : ((n : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 = n := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]
@@ -226,6 +220,11 @@ private lemma upper_mem_basis_of_pow_le {n u : ℕ} (hu1 : 1 ≤ u) (hun : u ≤
   refine mem_union_left _ (mem_union_left _ (mem_union_left _ ?_))
   simp only [upper_smallSet, mem_filter, mem_Icc]
   exact ⟨⟨hu1, hun⟩, hu⟩
+
+/-- If `1 ≤ m ≤ n`, every divisor `u` of `m` with `u ^ 5 ≤ n ^ 3` belongs to the basis. -/
+private lemma upper_mem_basis_of_small_dvd {n m u : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (hd : u ∣ m) (hu : u ^ 5 ≤ n ^ 3) : u ∈ upper_basis n :=
+  upper_mem_basis_of_pow_le (Nat.pos_of_dvd_of_pos hd hm) ((Nat.le_of_dvd hm hd).trans hmn) hu
 
 private lemma upper_mem_basis_of_prime {n p : ℕ} (hp : p.Prime) (hpn : p ≤ n) :
     p ∈ upper_basis n :=
@@ -356,21 +355,14 @@ private lemma upper_cover_three {n m p q r k : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤
     (hqp : q ≤ p) (hrq : r ≤ q) (hql : n < q ^ 5) (hrl : n < r ^ 5)
     (h2 : ∀ p k, p.Prime → m = p * k → n ^ 3 < k ^ 5) :
     ∃ u ∈ upper_basis n, ∃ v ∈ upper_basis n, m = u * v := by
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hmk
-    omega
+  have hk : 0 < k := Nat.pos_of_dvd_of_pos (dvd_of_mul_left_eq _ hmk.symm) hm1
   have huv : m = q * r * (p * k) := by rw [hmk]; ring
   have hqr : n ^ 2 < (q * r) ^ 5 := by
-    calc n ^ 2 = n * n := by ring
-      _ < q ^ 5 * r ^ 5 := Nat.mul_lt_mul'' hql hrl
-      _ = (q * r) ^ 5 := by ring
+    rw [sq, mul_pow]
+    exact Nat.mul_lt_mul'' hql hrl
   have hv5 : (p * k) ^ 5 ≤ n ^ 3 := upper_pow_le_cube_of_mul_le (huv ▸ hmn) hqr
-  have hv1 : 1 ≤ p * k := Nat.pos_of_ne_zero (mul_ne_zero hp.ne_zero hk0)
-  have hvn : p * k ≤ n := by
-    have : 1 ≤ q * r := Nat.pos_of_ne_zero (mul_ne_zero hq.ne_zero hr.ne_zero)
-    nlinarith
-  refine ⟨q * r, ?_, p * k, upper_mem_basis_of_pow_le hv1 hvn hv5, huv⟩
+  have hvn := (Nat.le_of_dvd hm1 (dvd_of_mul_left_eq _ huv.symm)).trans hmn
+  refine ⟨q * r, ?_, p * k, upper_mem_basis_of_pow_le (Nat.mul_pos hp.pos hk) hvn hv5, huv⟩
   by_cases hq3 : q ^ 3 ≤ n
   · exact upper_mul_mem_basis_of_cube_le hq hr hq3 ((Nat.pow_le_pow_left hrq 3).trans hq3)
   · rw [not_le] at hq3
@@ -380,12 +372,10 @@ private lemma upper_cover_three {n m p q r k : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤
     have hrq2 : r * q ^ 2 ≤ n :=
       calc r * q ^ 2 = r * q * q := by ring
         _ ≤ r * q * p := Nat.mul_le_mul_left _ hqp
-        _ ≤ r * q * p * k := Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hk0)
+        _ ≤ r * q * p * k := Nat.le_mul_of_pos_right _ hk
         _ = m := by rw [hmk]; ring
         _ ≤ n := hmn
-    have hqn : q ≤ n := by
-      have : 1 ≤ r := hr.one_lt.le
-      nlinarith [hq.one_lt]
+    have hqn : q ≤ n := (Nat.le_of_dvd hm1 ⟨_, hm'⟩).trans hmn
     exact upper_mul_mem_basis_of_lt_cube hq hq3 hq5 hqn hr hrq2
 
 /-- Every `1 ≤ m ≤ n` is a product of two elements of the basis. -/
@@ -399,49 +389,26 @@ private lemma upper_cover {n m : ℕ} (hn : 1 ≤ n) (hm1 : 1 ≤ m) (hmn : m �
   rw [not_le] at h1
   by_cases h2 : ∃ p k, p.Prime ∧ m = p * k ∧ k ^ 5 ≤ n ^ 3
   · obtain ⟨p, k, hp, hpk, hk⟩ := h2
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [mul_zero] at hpk
-      omega
-    have hkn : k ≤ n := le_trans (Nat.le_of_dvd hm1 ⟨p, by rw [hpk]; ring⟩) hmn
-    have hpn : p ≤ n := le_trans (Nat.le_of_dvd hm1 ⟨k, hpk⟩) hmn
+    have hpn : p ≤ n := (Nat.le_of_dvd hm1 ⟨k, hpk⟩).trans hmn
     exact ⟨p, upper_mem_basis_of_prime hp hpn, k,
-      upper_mem_basis_of_pow_le (Nat.pos_of_ne_zero hk0) hkn hk, hpk⟩
-  have h2' : ∀ p k, p.Prime → m = p * k → n ^ 3 < k ^ 5 := by
-    intro p k hp hpk
-    by_contra h
-    exact h2 ⟨p, k, hp, hpk, not_lt.mp h⟩
+      upper_mem_basis_of_small_dvd hm1 hmn (dvd_of_mul_left_eq _ hpk.symm) hk, hpk⟩
   by_cases h3 : ∃ u w, m = u * w ∧ n ^ 2 < u ^ 5 ∧ u ^ 5 ≤ n ^ 3
   · obtain ⟨u, w, huw, hu1, hu2⟩ := h3
-    have hu0 : u ≠ 0 := by
-      rintro rfl
-      rw [zero_mul] at huw
-      omega
-    have hw0 : w ≠ 0 := by
-      rintro rfl
-      rw [mul_zero] at huw
-      omega
-    have hun : u ≤ n := le_trans (Nat.le_of_dvd hm1 ⟨w, huw⟩) hmn
-    have hwn : w ≤ n := le_trans (Nat.le_of_dvd hm1 ⟨u, by rw [huw]; ring⟩) hmn
     have hw := upper_pow_le_cube_of_mul_le (huw ▸ hmn) hu1
-    exact ⟨u, upper_mem_basis_of_pow_le (Nat.pos_of_ne_zero hu0) hun hu2, w,
-      upper_mem_basis_of_pow_le (Nat.pos_of_ne_zero hw0) hwn hw, huw⟩
-  have hgap : ∀ u w, m = u * w → n ^ 2 < u ^ 5 → n ^ 3 < u ^ 5 := by
-    intro u w huw hu
-    by_contra h
-    exact h3 ⟨u, w, huw, hu, not_lt.mp h⟩
+    exact ⟨u, upper_mem_basis_of_small_dvd hm1 hmn ⟨w, huw⟩ hu2, w,
+      upper_mem_basis_of_small_dvd hm1 hmn (dvd_of_mul_left_eq _ huw.symm) hw, huw⟩
+  push Not at h2 h3
   obtain ⟨ℓ₁, ℓ₂, ℓ₃, k, hp1, hp2, hp3, hl1, hl2, hl3, hmk⟩ :=
-    upper_exists_three_large_primes hm1 hmn h1 h2' hgap
-  rcases le_total ℓ₁ ℓ₂ with h12 | h12 <;> rcases le_total ℓ₂ ℓ₃ with h23 | h23 <;>
-    rcases le_total ℓ₁ ℓ₃ with h13 | h13
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp3 hp2 hp1 h23 h12 hl2 hl1 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp3 hp2 hp1 h23 h12 hl2 hl1 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp2 hp3 hp1 h23 h13 hl3 hl1 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp2 hp1 hp3 h12 h13 hl1 hl3 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp3 hp1 hp2 h13 h12 hl1 hl2 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp1 hp3 hp2 h13 h23 hl3 hl2 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp1 hp2 hp3 h12 h23 hl2 hl3 h2'
-  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp1 hp2 hp3 h12 h23 hl2 hl3 h2'
+    upper_exists_three_large_primes hm1 hmn h1 h2 h3
+  rcases le_total ℓ₁ ℓ₂ with h12 | h12 <;> rcases le_total ℓ₂ ℓ₃ with h23 | h23
+  · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp3 hp2 hp1 h23 h12 hl2 hl1 h2
+  · rcases le_total ℓ₁ ℓ₃ with h13 | h13
+    · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp2 hp3 hp1 h23 h13 hl3 hl1 h2
+    · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp2 hp1 hp3 h12 h13 hl1 hl3 h2
+  · rcases le_total ℓ₁ ℓ₃ with h13 | h13
+    · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp3 hp1 hp2 h13 h12 hl1 hl2 h2
+    · exact upper_cover_three hm1 hmn (k := k) (hmk.trans (by ring)) hp1 hp3 hp2 h13 h23 hl3 hl2 h2
+  · exact upper_cover_three hm1 hmn hmk hp1 hp2 hp3 h12 h23 hl2 hl3 h2
 
 /-! ### Counting -/
 
@@ -848,13 +815,8 @@ private lemma lower_mem_bin {n : ℕ} {t : ℝ} {r : ℤ} {p : ℕ} (hp : p ∈ 
 private lemma lower_cbrt_pos {n : ℕ} {t : ℝ} (ht : 1 < t) {r : ℤ} {p : ℕ}
     (hp : p ∈ bin n t r) : 0 < (n : ℝ) ^ ((1 : ℝ) / 3) := by
   obtain ⟨hpr, -, h2⟩ := lower_mem_bin hp
-  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpr.two_le
-  have htr : 0 < t ^ (r + 1) := zpow_pos (by linarith) _
-  have hy : 0 ≤ (n : ℝ) ^ ((1 : ℝ) / 3) := by positivity
-  rcases hy.lt_or_eq with hy | hy
-  · exact hy
-  · rw [← hy, mul_zero] at h2
-    linarith
+  exact pos_of_mul_pos_right ((Nat.cast_pos.mpr hpr.pos).trans_le h2)
+    (zpow_pos (zero_lt_one.trans ht) _).le
 
 private lemma lower_eq_of_mem_bin {n : ℕ} {t : ℝ} (ht : 1 < t) {r s : ℤ} {p : ℕ}
     (hr : p ∈ bin n t r) (hs : p ∈ bin n t s) : r = s := by
@@ -865,6 +827,12 @@ private lemma lower_eq_of_mem_bin {n : ℕ} {t : ℝ} (ht : 1 < t) {r s : ℤ} {
   have h2 : t ^ s < t ^ (r + 1) := lt_of_mul_lt_mul_right (hs1.trans_le hr2) hy.le
   rw [zpow_lt_zpow_iff_right₀ ht] at h1 h2
   omega
+
+/-- For `t > 1` and `i < j`, a member of bin `i` differs from every member of bin `j`. -/
+private lemma lower_ne_of_bin_lt {n p q : ℕ} {t : ℝ} {i j : ℤ} (ht : 1 < t)
+    (hp : p ∈ bin n t i) (hq : q ∈ bin n t j) (hij : i < j) : p ≠ q := by
+  rintro rfl
+  exact hij.ne (lower_eq_of_mem_bin ht hp hq)
 
 private lemma lower_le_floor {n : ℕ} {t : ℝ} (ht : 1 < t) {r R : ℤ} {p : ℕ}
     (hp : p ∈ bin n t r) (hrR : r + 1 ≤ R) : p ≤ ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊ := by
@@ -949,11 +917,8 @@ private lemma lower_mem_triples {n : ℕ} {t : ℝ} {C : Finset (ℤ × ℤ)} {i
 
 private lemma lower_eq_of_dvd_mul_mul {ℓ p q r : ℕ} (hℓ : ℓ.Prime) (hp : p.Prime) (hq : q.Prime)
     (hr : r.Prime) (h : ℓ ∣ p * q * r) : ℓ = p ∨ ℓ = q ∨ ℓ = r := by
-  rcases (Nat.Prime.dvd_mul hℓ).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hℓ).mp h with h | h
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hℓ hp).mp h)
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hℓ hq).mp h))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hℓ hr).mp h))
+  rwa [hℓ.dvd_mul, hℓ.dvd_mul, Nat.prime_dvd_prime_iff_eq hℓ hp,
+    Nat.prime_dvd_prime_iff_eq hℓ hq, Nat.prime_dvd_prime_iff_eq hℓ hr, or_assoc] at h
 
 private lemma lower_position {n : ℕ} {t : ℝ} (ht : 1 < t) {ℓ p q r : ℕ} {s i j k : ℤ}
     (hℓ : ℓ ∈ bin n t s) (hp : p ∈ bin n t i) (hq : q ∈ bin n t j) (hr : r ∈ bin n t k)
@@ -1025,17 +990,9 @@ private lemma lower_prod_injOn {n : ℕ} {t : ℝ} (ht : 1 < t) {C : Finset (ℤ
     (hf : ∀ c ∈ C, lower_IsLatin (bin n t c.1) (bin n t c.2) (bin n t (-3 - c.1 - c.2)) (f c)) :
     Set.InjOn (lower_prod f) (lower_triples n t C) := by
   intro τ hτ τ' hτ' h
-  rw [Finset.mem_coe] at hτ hτ'
   obtain ⟨⟨i, j⟩, ⟨p, q⟩⟩ := τ
-  have hτ₀ := hτ
-  rw [lower_mem_triples] at hτ₀
-  obtain ⟨hc, hp, hq⟩ := hτ₀
-  have hpq : p ≠ q := by
-    rintro rfl
-    have h1 := lower_eq_of_mem_bin ht hp hq
-    have h2 := (hC _ hc).1
-    simp only at h2
-    omega
+  obtain ⟨hc, hp, hq⟩ := lower_mem_triples.mp hτ
+  have hpq := lower_ne_of_bin_lt ht hp hq (hC _ hc).1
   have h₁ : p ∣ lower_prod f ⟨(i, j), (p, q)⟩ := dvd_mul_of_dvd_left (dvd_mul_right p q) _
   have h₂ : q ∣ lower_prod f ⟨(i, j), (p, q)⟩ := dvd_mul_of_dvd_left (dvd_mul_left q p) _
   exact lower_linear ht hC hf hτ hτ' hp hq hpq h₁ h₂ (h ▸ h₁) (h ▸ h₂)
@@ -1092,14 +1049,8 @@ private lemma lower_mem_family {n : ℕ} {t : ℝ} {C : Finset (ℤ × ℤ)} {R 
     {f : ℤ × ℤ → ℕ → ℕ → ℕ} {x : ℕ} :
     x ∈ lower_family n t C R f ↔ (x.Prime ∧ x ≤ n ∧ ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊ < x) ∨
       ∃ τ ∈ lower_triples n t C, lower_prod f τ = x := by
-  simp only [lower_family, Finset.mem_union, Finset.mem_sdiff, Nat.mem_primesLE, Finset.mem_image]
-  constructor
-  · rintro (⟨⟨h1, h2⟩, h3⟩ | h)
-    · exact Or.inl ⟨h2, h1, not_le.mp fun h => h3 ⟨h, h2⟩⟩
-    · exact Or.inr h
-  · rintro (⟨h1, h2, h3⟩ | h)
-    · exact Or.inl ⟨⟨h2, h1⟩, fun h => absurd h.1 (not_le.mpr h3)⟩
-    · exact Or.inr h
+  rw [lower_family, ← primesIoc_eq_sdiff, mem_union, mem_primesIoc, mem_image]
+  exact or_congr (by tauto) Iff.rfl
 
 /-- A member of the family divisible by two distinct primes of a triple is that triple's
 product. -/
@@ -1140,9 +1091,9 @@ private lemma lower_good_family {n : ℕ} {t : ℝ} (ht : 1 < t) {C : Finset (�
       · exact lower_not_dvd_of_large_prime ht hC hR hf hap haY hb hab h
       · exact lower_not_dvd_of_large_prime ht hC hR hf hap haY hc hac h
     · obtain ⟨i, j, p, q, r, he, hp, hq, hr, h1, h2, -⟩ := lower_exists_of_mem_triples hC hR hf hτ
-      have hpq : p ≠ q := fun h => by subst h; have := lower_eq_of_mem_bin ht hp hq; omega
-      have hpr : p ≠ r := fun h => by subst h; have := lower_eq_of_mem_bin ht hp hr; omega
-      have hqr : q ≠ r := fun h => by subst h; have := lower_eq_of_mem_bin ht hq hr; omega
+      have hpq := lower_ne_of_bin_lt ht hp hq h1
+      have hpr := lower_ne_of_bin_lt ht hp hr (by omega)
+      have hqr := lower_ne_of_bin_lt ht hq hr (by omega)
       have dp : p ∣ lower_prod f τ := he ▸ dvd_mul_of_dvd_left (dvd_mul_right p q) r
       have dq : q ∣ lower_prod f τ := he ▸ dvd_mul_of_dvd_left (dvd_mul_left q p) r
       have dr : r ∣ lower_prod f τ := he ▸ dvd_mul_left r (p * q)
@@ -1197,16 +1148,11 @@ private lemma lower_card_family {n : ℕ} {t : ℝ} (ht : 1 < t) {C : Finset (�
   have hsd := Finset.le_card_sdiff (Nat.primesLE ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊)
     (Nat.primesLE n)
   rw [Nat.primesLE_card_eq_primeCounting, Nat.primesLE_card_eq_primeCounting] at hsd
-  have hsd' : (Nat.primeCounting n : ℝ) ≤
-      (Nat.primesLE n \ Nat.primesLE ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊).card +
-        Nat.primeCounting ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊ := by
-    exact_mod_cast (by omega : Nat.primeCounting n ≤
-      (Nat.primesLE n \ Nat.primesLE ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊).card +
-        Nat.primeCounting ⌊t ^ R * (n : ℝ) ^ ((1 : ℝ) / 3)⌋₊)
   rw [lower_family, Finset.card_union_of_disjoint hdisj,
     Finset.card_image_of_injOn (lower_prod_injOn ht hC hf), hT]
   push_cast
-  linarith
+  refine add_le_add (sub_le_iff_le_add.mpr ?_) le_rfl
+  exact_mod_cast Nat.sub_le_iff_le_add.mp hsd
 
 private lemma lower_card_le_F {n : ℕ} {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 n) (hG : Good A) :
     A.card ≤ F n := by

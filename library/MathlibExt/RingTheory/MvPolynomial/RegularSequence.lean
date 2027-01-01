@@ -11,20 +11,21 @@ module
 
 public import Mathlib.RingTheory.MvPolynomial.Ideal
 public import Mathlib.RingTheory.Regular.RegularSequence
+import Mathlib.Data.Fin.Tuple.Take
 
 /-!
 # Regular sequences of polynomial coordinates
 
 Any finite injective family of variables in a multivariable polynomial ring
-is weakly regular. Over a nontrivial coefficient ring it is a regular
-sequence: evaluation at zero proves that its final ideal is proper.
+over a commutative ring is weakly regular. Over a nontrivial coefficient ring
+it is a regular sequence: evaluation at zero proves that its final ideal is proper.
 The ambient variable type need not be finite.
 
 ## Historical implementation credit
 
 The original weak-coordinate regularity proof and its helper were implemented
 with the recorded credit to @toskua. That implementation is
-preserved unchanged in `isWeaklyRegular_X_of_injective`; the full regularity
+adapted in `isWeaklyRegular_X_of_injective`; the full regularity
 theorem below reuses it.
 
 ## Main declaration
@@ -44,34 +45,6 @@ namespace MvPolynomial
 universe u v
 
 open RingTheory.Sequence
-
-private theorem ofList_take_X
-    (R : Type u) [CommRing R] {σ : Type v} {n : ℕ}
-    (f : Fin n → σ) (i : ℕ) :
-    Ideal.ofList
-        ((List.ofFn fun j => X (f j) : List (MvPolynomial σ R)).take i) =
-      Ideal.span (X '' (f '' {j : Fin n | (j : ℕ) < i})) := by
-  apply congrArg Ideal.span
-  ext z
-  constructor
-  · intro hz
-    change z ∈
-      (List.ofFn fun j => X (f j) : List (MvPolynomial σ R)).take i at hz
-    rw [List.mem_take_iff_getElem] at hz
-    obtain ⟨j, hj, hz⟩ := hz
-    have hjn : j < n := (lt_min_iff.mp (by simpa using hj)).2
-    let jf : Fin n := ⟨j, hjn⟩
-    have hz' : z = X (f jf) := by
-      simpa [jf] using hz.symm
-    refine ⟨f jf, ⟨jf, ?_, rfl⟩, hz'.symm⟩
-    exact (lt_min_iff.mp (by simpa using hj)).1
-  · rintro ⟨a, ⟨j, hj, rfl⟩, rfl⟩
-    change X (f j) ∈
-      (List.ofFn fun j => X (f j) : List (MvPolynomial σ R)).take i
-    rw [List.mem_take_iff_getElem]
-    refine ⟨j, ?_, ?_⟩
-    · simpa using lt_min hj j.isLt
-    · simp
 
 /-- Any finite injective family of distinct polynomial variables is weakly
 regular.  No finiteness hypothesis is imposed on the ambient variable type. -/
@@ -101,7 +74,13 @@ theorem isWeaklyRegular_X_of_injective
         Ideal.ofList
           ((List.ofFn fun j => X (f j) : List (MvPolynomial σ R)).take i) := by
     simpa only [smul_eq_mul, hget] using hp
-  rw [ofList_take_X R f] at hp' ⊢
+  have hle : i ≤ n := j.isLt.le
+  have hS : {r | r ∈ (List.ofFn fun k => X (f k) : List (MvPolynomial σ R)).take i} =
+      X '' (f '' {k : Fin n | (k : ℕ) < i}) := by
+    rw [← Fin.ofFn_take_eq_take_ofFn hle, ← Fin.range_castLE hle, ← Set.range_comp,
+      ← Set.range_comp]
+    exact Set.ext (List.mem_ofFn' _)
+  rw [Ideal.ofList, hS] at hp' ⊢
   rw [mem_ideal_span_X_image] at hp' ⊢
   intro m hm
   have hmprod : Finsupp.single (f j) 1 + m ∈ (X (f j) * p).support := by

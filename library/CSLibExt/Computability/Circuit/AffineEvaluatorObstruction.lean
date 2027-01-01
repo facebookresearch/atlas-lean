@@ -31,8 +31,8 @@ local notation "NAND" => (fun (_ : Unit) (v : Fin 2 → Bool) => !(v 0 && v 1))
 $\mathrm{none}$ denotes the two-input XOR gate: it returns one precisely when its inputs
 are different. A symbol $\mathrm{some}(b)$ for a bit $b$ reads no wires and returns $b$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The interpretation of binary XOR and the two
 literal gates is defined here. -/
 @[expose] public def xorWithConstants : Interpretation XB Bool
@@ -75,8 +75,8 @@ block of $k$ program bits followed by $n$ data bits. For any two fixed program w
 there is a bit $b$ such that, at every data word $x$, the output on $(p,x)$ is the output on
 $(q,x)$ XOR $b$. The program words do not vary with $x$; neither needs to encode a valid program.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The pointwise complement-or-agreement
 relation between two program slices is proved here. -/
 public theorem program_slices {k n m : ℕ} (c : Circuit XB (k + n) m) (o : Fin m)
@@ -125,8 +125,8 @@ Let $(a,b)$ run over the four possible settings of $(i,j)$. Compared with NAND, 
 only at $(1,1)$, the output is wrong on exactly one or exactly three settings. In particular,
 its error probability is at least $1/4$ for a uniformly chosen pair, for every fixed program.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The odd disagreement count on each two-bit
 face for NAND is proved here. -/
 public theorem nand_face_errors {k n m : ℕ} (c : Circuit XB (k + n) m) (o : Fin m)
@@ -155,8 +155,8 @@ with NAND of the first two data bits, i.e. the negation of their conjunction. At
 of the $2^{2+t}$ data words are errors. Thus even after fixing the program, uniformly random
 data cannot give success probability greater than $3/4$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The quarter-error lower bound for each fixed
 program word is proved here. -/
 public theorem nand_slice_error_count {k t m : ℕ} (c : Circuit XB (k + (2 + t)) m)
@@ -200,8 +200,8 @@ there is a permitted program and a data word on which evaluation of the concaten
 and data gives the wrong bit. In fact a single NAND gate suffices; unused data pins are allowed.
 No behavior is required on words outside the encoder's image.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The obstruction for data-independent
 descriptions and a bounded NAND program is proved here. -/
 public theorem bounded_nand_obstruction {k n s : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
@@ -249,8 +249,8 @@ occurs as a gate operand. With that program's code fixed before the raw data bit
 errs on at least $2^t$ data words. The witness uses $t$ irrelevant gates to read the extra pins,
 then designates its last gate, the NAND of the first two inputs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The obstruction with no unused data pins is
 proved here. -/
 public theorem all_pins_nand_obstruction {k t s : ℕ} (hs : t + 1 ≤ s)

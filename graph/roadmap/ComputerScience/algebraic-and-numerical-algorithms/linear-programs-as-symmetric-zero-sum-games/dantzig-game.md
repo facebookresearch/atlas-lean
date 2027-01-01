@@ -8,10 +8,6 @@ $$
 
 A mixed strategy $(y, x, t)$ solves it exactly when $tb \le Ax$, $y^{\mathsf T}A \le t c^{\mathsf T}$ and $c^{\mathsf T}x \le y^{\mathsf T} b$.
 
-## Depends on
-
-- [Symmetric zero-sum game and its solutions](symmetric-zero-sum-game.md)
-
 ## Sources
 
 - George B. Dantzig, "A proof of the equivalence of the programming problem and the game problem", in T. C. Koopmans (ed.), Activity Analysis of Production and Allocation, Wiley, 1951.

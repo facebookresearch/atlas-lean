@@ -8,6 +8,5 @@ Witt vectors with Frobenius, Verschiebung and lifts, δ-rings and Frobenius lift
 - [Bounded prisms and their maps](bounded-prisms/README.md)
 - [Lift rings of a factorization of p](cartier-lift/README.md)
 - [Rings with a δ-structure and Frobenius lifts](delta-ring/README.md)
-- [Teichmüller representatives of a complete discrete valuation ring](exists-unique-multiplicative-section-res.md)
 - [Graded special Cartier modules over Witt vectors](graded-cartier-module-data/README.md)
 - [Graded N-modules of Cartier modules and their Lie quotients](graded-cartier-nmodule/README.md)

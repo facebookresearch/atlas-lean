@@ -7,6 +7,7 @@ The order of a tuple depends on the orders of its components. The primary subgro
 - [A cyclic product of residue class groups and pairwise coprimality](when-a-finite-product-of-cyclic-groups-is-cyclic.md)
 - [The primary subgroups give an internal direct product](primary-subgroups-in-a-finite-abelian-group.md)
 - [An order-p element outside the cyclic subgroup of a maximal-order element](order-p-element-outside-maximal-order-cyclic-subgroup.md)
+- [Two elements have the same order exactly when the same exponents give the identity](equal-orders-by-powers.md)
 - [A maximal-order element preserves its order in the quotient by a disjoint order-p subgroup](maximal-order-element-preserves-order-in-quotient.md)
 - [A maximal-order element of a finite abelian p-group generates a direct factor](cyclic-factor-generated-by-a-maximal-order-element.md)
 

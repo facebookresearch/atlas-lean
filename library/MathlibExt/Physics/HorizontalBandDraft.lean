@@ -24,7 +24,7 @@ Sources: G. Strang and E. Herman, *Calculus Volume 2*, §2.2, “Determining Vol
 the constant-cross-section cylinder,
 https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing;
 T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear
-interpolation,” Eq. (5.2.1), https://fncbook.com/pwlin/.
+interpolation,” Eq. (5.2.1).
 -/
 
 namespace WantedExt.Physics
@@ -100,7 +100,7 @@ Sources: G. Strang and E. Herman, *Calculus Volume 2*, §2.2, “Determining Vol
 the constant-cross-section cylinder,
 https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing;
 T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear
-interpolation,” Eq. (5.2.1), https://fncbook.com/pwlin/. Here the interpolation pairs are
+interpolation,” Eq. (5.2.1). Here the interpolation pairs are
 (cumulative volume, height); the finite scan and lower-band knot convention specify the segment. -/
 public theorem horizontalBandDraft_spec (n : ℕ) (hn : 0 < n)
     (h : Fin (n + 1) → ℚ) (hzero : h 0 = 0) (hh : StrictMono h)
@@ -122,9 +122,7 @@ public theorem horizontalBandDraft_spec (n : ℕ) (hn : 0 < n)
     D 0 = some 0 ∧
     D (C (Fin.last n)) = some (h (Fin.last n)) ∧
     (∀ i : Fin n, I (C i.succ) = some i ∧ D (C i.succ) = some (h i.succ)) := by
-  let C := horizontalBandVolume h a
-  let I := horizontalBandIndex h a
-  let D := horizontalBandDraft h a
+  intro C I D
   have hz : C 0 = 0 := bandVolume_zero h a
   have hs (i : Fin n) : C i.succ = C i.castSucc + a i * (h i.succ - h i.castSucc) :=
     bandVolume_succ h a i
@@ -135,106 +133,54 @@ public theorem horizontalBandDraft_spec (n : ℕ) (hn : 0 < n)
     intro i
     rw [hs i]
     exact lt_add_of_pos_right _ (mul_pos (ha i) (ht i).1)
-  have hnonneg (k : Fin (n + 1)) : 0 ≤ C k := by
-    rw [← hz]
-    exact hm.monotone (Fin.zero_le k)
+  have hnonneg (k : Fin (n + 1)) : 0 ≤ C k :=
+    hz ▸ hm.monotone (Fin.zero_le k)
+  have hlastPos : 0 < Fin.last n := hn
+  obtain ⟨lastBand, hlast⟩ := Fin.exists_succ_eq_of_ne_zero hlastPos.ne'
+  have hdraft {q : ℚ} {i : Fin n} (hq : 0 ≤ q) (hmax : q ≤ C (Fin.last n))
+      (hi : I q = some i) : D q = some (h i.castSucc + (q - C i.castSucc) / a i) := by
+    unfold I at hi
+    unfold C at hmax
+    simp [D, horizontalBandDraft, hq.not_gt, hmax.not_gt, hi, C]
   have hex (q : ℚ) (hq : 0 ≤ q) (hmax : q ≤ C (Fin.last n)) :
       ∃ i : Fin n, I q = some i ∧
         (∀ j : Fin n, j < i → C j.succ < q) ∧
         C i.castSucc ≤ q ∧ q ≤ C i.succ ∧
         (0 < i.val → C i.castSucc < q) ∧
         D q = some (h i.castSucc + (q - C i.castSucc) / a i) := by
-    have hiExists : ∃ i : Fin n, I q = some i := by
-      cases he : I q with
-      | none =>
-        have hall : ∀ i : Fin n, ¬ q ≤ C i.succ := by
-          simpa [I, horizontalBandIndex, Fin.find?_eq_none_iff] using he
-        let lastBand : Fin n := ⟨n - 1, by omega⟩
-        have hlast : lastBand.succ = Fin.last n := by
-          apply Fin.ext
-          simp only [Fin.val_succ, Fin.val_last]
-          dsimp [lastBand]
-          omega
-        exact False.elim (hall lastBand (hlast ▸ hmax))
-      | some i => exact ⟨i, rfl⟩
-    obtain ⟨i, hi⟩ := hiExists
+    have hfound : (I q).isSome := by
+      apply Fin.isSome_find?_of_eq_true (i := lastBand)
+      exact decide_eq_true (by rwa [hlast])
+    obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hfound
     obtain ⟨hu, hearlier⟩ := (bandIndex_some_iff h a q i).mp hi
     have hstrict (hpos : 0 < i.val) : C i.castSucc < q := by
-      let j : Fin n := ⟨i.val - 1, by omega⟩
-      have hj : j < i := by
-        change i.val - 1 < i.val
-        omega
-      have hji : j.succ = i.castSucc := by
-        apply Fin.ext
-        change i.val - 1 + 1 = i.val
-        omega
-      simpa only [hji] using hearlier j hj
+      have hpos' : 0 < i.castSucc := hpos
+      obtain ⟨j, hj⟩ := Fin.exists_succ_eq_of_ne_zero hpos'.ne'
+      rw [← hj]
+      exact hearlier j (Fin.succ_le_castSucc_iff.mp hj.le)
     have hl : C i.castSucc ≤ q := by
-      by_cases hpos : 0 < i.val
+      rcases lt_or_eq_of_le (Fin.zero_le i.castSucc) with hpos | hi0
       · exact (hstrict hpos).le
-      · have hi0 : i.castSucc = 0 := by
-          apply Fin.ext
-          change i.val = 0
-          omega
-        simpa only [hi0, hz] using hq
-    refine ⟨i, hi, hearlier, hl, hu, hstrict, ?_⟩
-    have hrange : ¬ (q < 0 ∨ C (Fin.last n) < q) := by
-      exact not_or.mpr ⟨not_lt.mpr hq, not_lt.mpr hmax⟩
-    change horizontalBandDraft h a q = _
-    rw [horizontalBandDraft, ite_eq_right hrange]
-    change (I q).map _ = _
-    rw [hi]
-    rfl
+      · rwa [← hi0, hz]
+    exact ⟨i, hi, hearlier, hl, hu, hstrict, hdraft hq hmax hi⟩
   have hnone (q : ℚ) : D q = none ↔ q < 0 ∨ C (Fin.last n) < q := by
     by_cases hout : q < 0 ∨ C (Fin.last n) < q
-    · change horizontalBandDraft h a q = none ↔ _
-      rw [horizontalBandDraft, ite_eq_left hout]
-      simp only [hout, iff_self]
-    · have hq : 0 ≤ q := le_of_not_gt (fun e => hout (Or.inl e))
-      have hmax : q ≤ C (Fin.last n) := le_of_not_gt (fun e => hout (Or.inr e))
-      obtain ⟨i, _, _, _, _, _, hd⟩ := hex q hq hmax
+    · unfold C at hout
+      simp [D, horizontalBandDraft, C, hout]
+    · obtain ⟨hq, hmax⟩ := not_or.mp hout
+      obtain ⟨_, _, _, _, _, _, hd⟩ := hex q (not_lt.mp hq) (not_lt.mp hmax)
       simp [hd, hout]
   have hknot (i : Fin n) : I (C i.succ) = some i ∧ D (C i.succ) = some (h i.succ) := by
-    have hi : I (C i.succ) = some i := by
-      apply (bandIndex_some_iff h a (C i.succ) i).mpr
-      refine ⟨le_rfl, fun j hj => ?_⟩
-      exact hm (Fin.succ_lt_succ_iff.mpr hj)
-    have hrange : ¬ (C i.succ < 0 ∨ C (Fin.last n) < C i.succ) :=
-      not_or.mpr ⟨not_lt.mpr (hnonneg i.succ),
-        not_lt.mpr (hm.monotone (Fin.le_last i.succ))⟩
+    have hi : I (C i.succ) = some i :=
+      (bandIndex_some_iff h a _ i).mpr ⟨le_rfl, fun _ hj => hm (Fin.succ_lt_succ_iff.mpr hj)⟩
     refine ⟨hi, ?_⟩
-    change horizontalBandDraft h a (C i.succ) = _
-    rw [horizontalBandDraft, ite_eq_right hrange]
-    change (I (C i.succ)).map _ = _
-    rw [hi]
-    simp only [Option.map_some, Option.some.injEq]
-    rw [hs i, add_sub_cancel_left, mul_comm, mul_div_cancel_right₀ _ (ht i).2]
-    exact add_sub_cancel _ _
+    rw [hdraft (hnonneg i.succ) (hm.monotone (Fin.le_last _)) hi, hs i,
+      add_sub_cancel_left, mul_div_cancel_left₀ _ (ht i).2, add_sub_cancel]
   have hzeroDraft : D 0 = some 0 := by
-    let firstBand : Fin n := ⟨0, hn⟩
-    have hf0 : firstBand.castSucc = 0 := rfl
-    have hi : I 0 = some firstBand := by
-      apply (bandIndex_some_iff h a 0 firstBand).mpr
-      refine ⟨hnonneg firstBand.succ, ?_⟩
-      intro j hj
-      have : j.val < 0 := hj
-      omega
-    have hrange : ¬ ((0 : ℚ) < 0 ∨ C (Fin.last n) < 0) :=
-      not_or.mpr ⟨lt_irrefl _, not_lt.mpr (hnonneg (Fin.last n))⟩
-    change horizontalBandDraft h a 0 = _
-    rw [horizontalBandDraft, ite_eq_right hrange]
-    change (I 0).map _ = _
-    rw [hi]
-    change some (h firstBand.castSucc + (0 - C firstBand.castSucc) / a firstBand) = some 0
-    rw [hf0, hz, hzero]
-    simp
-  have hfull : D (C (Fin.last n)) = some (h (Fin.last n)) := by
-    let lastBand : Fin n := ⟨n - 1, by omega⟩
-    have hlast : lastBand.succ = Fin.last n := by
-      apply Fin.ext
-      change n - 1 + 1 = n
-      omega
-    simpa only [hlast] using (hknot lastBand).2
-  exact ⟨hz, hs, hm, ht, hnone, hex, hzeroDraft, hfull, hknot⟩
+    obtain ⟨i, _, _, hl, _, _, hd⟩ := hex 0 le_rfl (hnonneg _)
+    have hi0 : i.castSucc = 0 := hm.injective ((le_antisymm hl (hnonneg _)).trans hz.symm)
+    simpa [hi0, hz, hzero] using hd
+  refine ⟨hz, hs, hm, ht, hnone, hex, hzeroDraft, ?_, hknot⟩
+  simpa only [hlast] using (hknot lastBand).2
 
 end WantedExt.Physics

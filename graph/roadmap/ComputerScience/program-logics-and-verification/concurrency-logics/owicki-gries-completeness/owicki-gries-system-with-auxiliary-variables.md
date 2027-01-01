@@ -9,14 +9,14 @@ Use the programs and the sets of [auxiliary variables](auxiliary-variables-of-a-
 - *Parallelism*: if $\{p_i\}\,S_i^\ast\,\{q_i\}$, $i = 1, \dots, n$, are locally correct proof outlines of the components and they are interference free, then $\{\bigwedge_i p_i\}\,[S_1 \parallel \dots \parallel S_n]\,\{\bigwedge_i q_i\}$.
 - *Auxiliary variables*: from $\{p\}\,S\,\{q\}$ infer $\{p\}\,S_A\,\{q\}$, where $A$ is a set of auxiliary variables of $S$ and no variable of $A$ occurs free in $q$.
 
-Proof outlines, their local correctness and interference freedom are those of [proof outlines and interference freedom](../proof-outlines-and-interference-freedom.md), under this translation: an assertion stands for the set of states satisfying it; an assignment $u := t$ is the basic action of its state transformer, and $\mathbf{skip}$ that of the identity; $\mathbf{await}\ B\ \mathbf{then}\ T\ \mathbf{end}$ is the atomic region with guard the set of states satisfying $B$ and body $T$; sequencing, conditionals and loops annotated with invariants are the corresponding annotated commands.
+Proof outlines, their local correctness and interference freedom are those of [proof outlines and interference freedom](../owicki-gries-proof-outlines/component-proof-outline.md), under this translation: an assertion stands for the set of states satisfying it; an assignment $u := t$ is the basic action of its state transformer, and $\mathbf{skip}$ that of the identity; $\mathbf{await}\ B\ \mathbf{then}\ T\ \mathbf{end}$ is the atomic region with guard the set of states satisfying $B$ and body $T$; sequencing, conditionals and loops annotated with invariants are the corresponding annotated commands.
 
 The auxiliary-variable rule may delete only variables that are auxiliary in the whole program $S$ of its premise, including all parallel components; the rule's side condition restricts only the postcondition $q$.
 
 ## Depends on
 
 - [Auxiliary variables of a parallel program](auxiliary-variables-of-a-parallel-program.md)
-- [Proof outlines and interference freedom](../proof-outlines-and-interference-freedom.md)
+- [Proof outlines and interference freedom](../owicki-gries-proof-outlines/interference-freedom-of-proof-outlines.md)
 
 ## Proof depends on
 

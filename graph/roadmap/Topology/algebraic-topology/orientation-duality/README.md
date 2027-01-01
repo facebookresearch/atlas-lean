@@ -2,6 +2,8 @@
 
 The homology of topological manifolds: local homology and R-orientations, fundamental classes, the top homology of closed manifolds, orientable or not, and Poincaré duality, for closed manifolds and, through cohomology with compact supports, for manifolds that need not be compact; manifolds themselves are in Manifolds and geometric topology.
 
+For right exactness of tensoring with an abelian group (Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 (online edition), §3.A, Lemma 3A.1, p. 262), see [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md) and [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md), both in the case $R=\mathbb Z$.
+
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Local orientation of a manifold at a point](local-orientation.md)
 - [The orientation cover of a manifold](orientation-cover/README.md)
@@ -9,6 +11,8 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
 - [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
 - [Universal coefficient theorem for homology of pairs](universal-coefficient-homology-pairs.md)
+- [Change of coefficients in top local homology](local-homology-change-of-coefficients.md)
+- [The subcovering of $M_R$ given by integral local orientations](local-orientations-subcovering.md)
 - [An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)
 - [A nonorientable manifold is R-orientable iff 2 = 0 in R](nonorientable-manifold-r-orientable-iff.md)
 - [Every manifold is $\mathbb{Z}/2$-orientable](every-manifold-z2-orientable.md)
@@ -24,10 +28,14 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [Relative cap pairings](relative-cap-product.md)
 - [The relative fundamental class of an oriented compact manifold](relative-fundamental-class.md)
 - [Poincaré–Lefschetz duality](poincare-lefschetz-duality.md)
+- [Alexander duality](alexander-duality.md)
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
+- [Mayer–Vietoris diagram for Poincaré duality with compact supports over a union of two open sets](mayer-vietoris-duality-diagram.md)
 - [Poincaré duality for noncompact manifolds: H^k_c(M; R) ≅ H_{n−k}(M; R) for an R-oriented n-manifold M](poincare-duality-noncompact.md)
-- [Tensoring abelian groups preserves right exactness](tensor-product-right-exactness.md)
 - [The coefficient comparison is an isomorphism when the preceding homology group vanishes](homology-coefficients-previous-zero.md)
 - [Integral local homology vanishes outside the manifold dimension](integral-local-homology-vanishes.md)
 - [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)
+- [The boundary of a compact topological manifold has a collar](compact-manifold-boundary-collar.md)
+- [Relative cohomology of a compact manifold as compactly supported cohomology of its interior](collar-compact-support-cohomology.md)
+- [Boundary of a singular chain capped with a cochain](../homology-cohomology/part-01/cap-product-boundary-formula.md)

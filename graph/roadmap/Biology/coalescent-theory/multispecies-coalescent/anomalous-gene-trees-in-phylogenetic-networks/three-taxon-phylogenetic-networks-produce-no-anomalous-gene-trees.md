@@ -31,7 +31,7 @@ anomalies.
 ## Depends on
 
 - [Gene-tree topology weights under independent inheritance](../fixed-network-coalescent/network-gene-tree-weight.md)
-- [Every species tree with at least five species has an anomaly zone](../every-species-tree-with-5-species-has-an-anomaly.md)
+- [Every species tree with at least five species has an anomaly zone](../every-species-tree-with-five-species-has-an-anomaly-zone.md)
 
 ## Proof depends on
 

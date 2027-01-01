@@ -19,10 +19,20 @@ uniformly in $N \ge 1$, and every jump of $\langle f, \mu^N \rangle$ has size at
 - [Moran particle system with Feller mutation on a compact type space](moran-particle-system-with-feller-mutation-on-a.md)
 - [Predictable quadratic variation of Dynkin martingales for bounded-generator jump processes](../../../../Probability/martingales/stopping-times-and-martingale-problems/predictable-quadratic-variation-of-dynkin-martin.md)
 - [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](../../../../Probability/convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
+- [Filtrations, stopping times and stopped values](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [The weak topology on the space of probability measures on a Polish space](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md)
+
+## Proof depends on
+
+- [Dynkin martingales of bounded-rate jump processes on compact metric spaces](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/bounded-rate-jump-markov-process-on-a-compact-sp.md)
+- [Optional stopping for right-continuous martingales at two bounded stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
+- [A countable uniformly dense family in $C(E)$](../../../../MeasureTheory/measures/regular-measures/vague-limits-of-euclidean-radon-measures/countable-dense-tests-on-a-compact-metric-space.md)
+- [Prokhorov's theorem on relative compactness of tight families of probability measures](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
 ## Expansion
 
-A full proof page must still establish the semimartingale decomposition, the computation of $\Gamma_N(f)$ and the increment bound by optional stopping.
+- The semimartingale decomposition of $\langle f,\mu^N\rangle$ with drift $\langle Bf,\mu^N\rangle$ and the separate mutation and resampling contributions to $\Gamma_N(f)$.
+- The uniform second-moment bound for increments of $\langle f,\mu^N\rangle$ at bounded stopping times, including increments truncated at the terminal time in Aldous's criterion.
 
 ## Sources
 

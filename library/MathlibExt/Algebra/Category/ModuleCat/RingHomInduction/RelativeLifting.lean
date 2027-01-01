@@ -20,6 +20,10 @@ public import Mathlib.Algebra.Homology.ShortComplex.Exact
 Maps from induced modules lift through scalar-split epimorphisms. ULift transports the source and
 target into the induction adjunction universe and then returns the lift to the given induced
 carrier. Factorization, unit-tensor, and pure-tensor formulas describe the lift.
+
+More generally, maps from the module induced by `M` lift through any `R`-linear map `g` through
+which every `φ`-semilinear map out of `M` lifts; this condition is also necessary. A scalar
+splitting of `g`, or of a short complex whose second map is `g`, is the special case.
 -/
 
 @[expose] public section
@@ -120,28 +124,37 @@ theorem liftOfRestrictedSplitEpi_tensor (M : ModuleCat.{w} k)
     _ = r • (show Y from s.section_ (f (tensor φ M 1 m))) :=
       congrArg (fun y : Y => r • y) (liftOfRestrictedSplitEpi_tensor_one φ M g s f m)
 
-/-- Induced R-linear maps lift against every scalar-split arrow. -/
+/-- Induced R-linear maps lift against `g` whenever every `φ`-semilinear map out of `M` lifts
+against `g`. Every scalar-split arrow is a special case. -/
 theorem postcomp_surjective_of_restricted_isSplitEpi (M : ModuleCat.{w} k)
     {Y Z : ModuleCat.{max u v w} R} (g : Y ⟶ Z)
-    [IsSplitEpi ((ModuleCat.restrictScalars.{max u v w} φ).map g)] :
+    (hg : Function.Surjective (fun l : M →ₛₗ[φ] Y => g.hom.comp l)) :
     Function.Surjective (fun l : Carrier φ M →ₗ[R] Y => g.hom.comp l) := by
   intro f
-  obtain ⟨s⟩ := IsSplitEpi.exists_splitEpi
-    (f := (ModuleCat.restrictScalars.{max u v w} φ).map g)
-  exact ⟨liftOfRestrictedSplitEpi φ M g s f, liftOfRestrictedSplitEpi_comp φ M g s f⟩
+  obtain ⟨l, hl⟩ := hg (restrictHom φ f)
+  refine ⟨extendHom φ l, ?_⟩
+  apply hom_ext φ M
+  intro r m
+  have hm : g (l m) = f (tensor φ M 1 m) := by
+    have := congrArg (fun q : M →ₛₗ[φ] Z => q m) hl
+    simpa [restrictHom_apply] using this
+  change g (extendHom φ l (tensor φ M r m)) = f (tensor φ M r m)
+  rw [extendHom_tensor, g.hom.map_smul, hm, ← f.map_smul, smul_tensor, mul_one]
 
-/-- Linear lifting through the second map of every scalar-split short complex. -/
+/-- Linear lifting through any map whose scalar restriction is a split epimorphism. The second
+map of a scalar-split short complex is a special case. -/
 theorem postcomp_linear_surjective_of_splitting (M : ModuleCat.{w} k)
     (T : ShortComplex (ModuleCat.{max u v w} R))
-    (s : (T.map (ModuleCat.restrictScalars.{max u v w} φ)).Splitting) :
-    Function.Surjective (fun l : Carrier φ M →ₗ[R] T.X₂ => T.g.hom.comp l) := by
-  let : IsSplitEpi ((ModuleCat.restrictScalars.{max u v w} φ).map T.g) := s.isSplitEpi_g
-  exact postcomp_surjective_of_restricted_isSplitEpi φ M T.g
+    (s : SplitEpi ((ModuleCat.restrictScalars.{max u v w} φ).map T.g)) :
+    Function.Surjective (fun l : Carrier φ M →ₗ[R] T.X₂ => T.g.hom.comp l) := fun f =>
+  ⟨liftOfRestrictedSplitEpi φ M T.g s f, liftOfRestrictedSplitEpi_comp φ M T.g s f⟩
 
-/-- In the common module-category universe, `ModuleCat.ofHom` gives the categorical lift. -/
+/-- In the common module-category universe, `ModuleCat.ofHom` gives the categorical lift through
+any map whose scalar restriction is a split epimorphism. The second map of a scalar-split short
+complex is a special case. -/
 theorem postcomp_surjective_of_splitting (M : ModuleCat.{max u v w} k)
     (T : ShortComplex (ModuleCat.{max u v w} R))
-    (s : (T.map (ModuleCat.restrictScalars.{max u v w} φ)).Splitting) :
+    (s : SplitEpi ((ModuleCat.restrictScalars.{max u v w} φ).map T.g)) :
     Function.Surjective (fun l : ModuleCat.of R (Carrier φ M) ⟶ T.X₂ => l ≫ T.g) := by
   intro f
   obtain ⟨l, hl⟩ := postcomp_linear_surjective_of_splitting φ M T s f.hom

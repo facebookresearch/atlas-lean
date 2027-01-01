@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+import Mathlib.Combinatorics.SimpleGraph.Matching
 
 @[expose] public section
 
@@ -921,99 +921,22 @@ private theorem exists_coloring_of_three_le {V : Type*} [Fintype V]
       obtain ⟨S, hSsub, hSne, hcomp, hno⟩ := hz
       exact exists_coloring_of_cut_vertex G k (by omega) hL hdeg z S hSsub hSne hcomp hno
 
-private theorem exists_cycle_length_card_of_two_regular {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hconn : G.Connected) (hdeg2 : ∀ v, G.degree v = 2) :
-    ∃ (u : V) (c : G.Walk u u), c.IsCycle ∧ c.length = Fintype.card V := by
-  classical
-  have hex : ∃ (u : V) (c : G.Walk u u), c.IsCycle := by
-    by_cases hAc : G.IsAcyclic
-    · have htree : G.IsTree := SimpleGraph.IsTree.mk hconn hAc
-      have hcard := SimpleGraph.IsTree.card_edgeFinset htree
-      have hsum := SimpleGraph.sum_degrees_eq_twice_card_edges G
-      have hsum2 : (∑ v : V, G.degree v) = 2 * Fintype.card V := by
-        simp only [hdeg2]
-        simp [Finset.sum_const, Finset.card_univ, mul_comm]
-      omega
-    · simp only [SimpleGraph.IsAcyclic, not_forall, not_not] at hAc
-      obtain ⟨v, c, hc⟩ := hAc
-      exact ⟨v, c, hc⟩
-  obtain ⟨u, c, hc⟩ := hex
-  obtain ⟨v', h, t, rfl⟩ : ∃ (v' : V) (h : G.Adj u v') (t : G.Walk v' u),
-      c = SimpleGraph.Walk.cons h t := by
-    cases c with
-    | nil =>
-      exfalso
-      exact (SimpleGraph.Walk.IsCycle.not_nil hc) SimpleGraph.Walk.nil_nil
-    | cons h t =>
-      exact ⟨_, h, t, rfl⟩
-  have hclosure : ∀ x ∈ (SimpleGraph.Walk.cons h t).support.toFinset, ∀ y : V,
-      G.Adj x y → y ∈ (SimpleGraph.Walk.cons h t).support.toFinset := by
-    intro x hx y hadj
-    have hx' : x ∈ (SimpleGraph.Walk.cons h t).support := List.mem_toFinset.mp hx
-    have h1 : ((SimpleGraph.Walk.cons h t).toSubgraph.neighborSet x).ncard = 2 :=
-      SimpleGraph.Walk.IsCycle.ncard_neighborSet_toSubgraph_eq_two hc hx'
-    have h2 : (G.neighborSet x).ncard = 2 := by
-      rw [← SimpleGraph.coe_neighborFinset, Set.ncard_coe_finset,
-        SimpleGraph.card_neighborFinset_eq_degree]
-      exact hdeg2 x
-    have hsub : (SimpleGraph.Walk.cons h t).toSubgraph.neighborSet x ⊆ G.neighborSet x :=
-      SimpleGraph.Subgraph.neighborSet_subset _ _
-    have heq : (SimpleGraph.Walk.cons h t).toSubgraph.neighborSet x = G.neighborSet x :=
-      Set.eq_of_subset_of_ncard_le hsub (by rw [h1, h2])
-    have hy : y ∈ (SimpleGraph.Walk.cons h t).toSubgraph.neighborSet x := by
-      rw [heq]
-      exact (SimpleGraph.mem_neighborSet G x y).mpr hadj
-    have hadj' : (SimpleGraph.Walk.cons h t).toSubgraph.Adj x y :=
-      (SimpleGraph.Subgraph.mem_neighborSet _ _ _).mp hy
-    have hmem : y ∈ (SimpleGraph.Walk.cons h t).support :=
-      SimpleGraph.Walk.mem_support_of_adj_toSubgraph hadj'.symm
-    exact List.mem_toFinset.mpr hmem
-  have hTeq : (SimpleGraph.Walk.cons h t).support.toFinset = Finset.univ := by
-    by_contra hne
-    have hss : (SimpleGraph.Walk.cons h t).support.toFinset ⊂ Finset.univ :=
-      Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, hne⟩
-    obtain ⟨z, hzU, hzT⟩ := Finset.exists_of_ssubset hss
-    have hTne : (SimpleGraph.Walk.cons h t).support.toFinset.Nonempty :=
-      ⟨u, List.mem_toFinset.mpr (SimpleGraph.Walk.start_mem_support _)⟩
-    have hLconn := linkedOn_univ_of_connected G hconn
-    obtain ⟨s, hsT, z', hz'U, hz'T, hadj⟩ :=
-      hLconn _ (Finset.subset_univ _) hTne ⟨z, hzU, hzT⟩
-    exact hz'T (hclosure s hsT z' hadj)
-  have hall : ∀ w : V, w ∈ (SimpleGraph.Walk.cons h t).support := by
-    intro w
-    have hw : w ∈ (SimpleGraph.Walk.cons h t).support.toFinset := hTeq ▸ Finset.mem_univ w
-    exact List.mem_toFinset.mp hw
-  have hnil := SimpleGraph.Walk.IsCycle.not_nil hc
-  have htsup : (SimpleGraph.Walk.cons h t).tail.support =
-      ((SimpleGraph.Walk.cons h t).support).tail :=
-    SimpleGraph.Walk.support_tail_of_not_nil _ hnil
-  have hpath : ((SimpleGraph.Walk.cons h t).tail).IsPath :=
-    SimpleGraph.Walk.IsCycle.isPath_tail hc
-  have hsup_cons : (SimpleGraph.Walk.cons h t).support = u :: t.support :=
-    SimpleGraph.Walk.support_cons h t
-  have hall_tail : ∀ w : V, w ∈ ((SimpleGraph.Walk.cons h t).tail).support := by
-    intro w
-    rw [htsup, hsup_cons, List.tail_cons]
-    have hw : w ∈ u :: t.support := by rw [← hsup_cons]; exact hall w
-    simp only [List.mem_cons] at hw
-    rcases hw with rfl | h
-    · exact SimpleGraph.Walk.end_mem_support t
-    · exact h
-  have hham : ((SimpleGraph.Walk.cons h t).tail).IsHamiltonian :=
-    (SimpleGraph.Walk.IsPath.isHamiltonian_iff hpath).mpr hall_tail
-  have hhcyc : (SimpleGraph.Walk.cons h t).IsHamiltonianCycle :=
-    SimpleGraph.Walk.isHamiltonianCycle_isCycle_and_isHamiltonian_tail.mpr ⟨hc, hham⟩
-  have hlen : (SimpleGraph.Walk.cons h t).length = Fintype.card V :=
-    SimpleGraph.Walk.IsHamiltonianCycle.length_eq hhcyc
-  exact ⟨u, SimpleGraph.Walk.cons h t, hc, hlen⟩
-
 private theorem nonempty_iso_cycleGraph_of_two_regular {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (hconn : G.Connected) (hdeg2 : ∀ v, G.degree v = 2) :
     Nonempty (G ≃g SimpleGraph.cycleGraph (Fintype.card V)) := by
   classical
-  obtain ⟨u, c, hc, hlen⟩ := exists_cycle_length_card_of_two_regular G hconn hdeg2
+  obtain ⟨u⟩ := hconn.nonempty
+  have hcycles : G.IsCycles := fun v _ => (G.ncard_neighborSet v).trans (hdeg2 v)
+  have hn : (G.neighborSet u).Nonempty := G.degree_pos_iff_nonempty.mp (by simp [hdeg2])
+  obtain ⟨c, hc, hverts⟩ := hcycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
+    SimpleGraph.ConnectedComponent.connectedComponentMk_mem hn
+  have hham : c.IsHamiltonianCycle := by
+    refine SimpleGraph.Walk.isHamiltonianCycle_iff_isCycle_and_forall_mem_support.mpr ⟨hc, ?_⟩
+    intro v
+    rw [← c.mem_verts_toSubgraph, hverts, SimpleGraph.ConnectedComponent.mem_supp_iff]
+    exact SimpleGraph.ConnectedComponent.sound (hconn v u)
+  have hlen := hham.length_eq
   have hltV : 2 < Fintype.card V := by
     have h := SimpleGraph.degree_lt_card_verts (G := G) u
     rwa [hdeg2 u] at h

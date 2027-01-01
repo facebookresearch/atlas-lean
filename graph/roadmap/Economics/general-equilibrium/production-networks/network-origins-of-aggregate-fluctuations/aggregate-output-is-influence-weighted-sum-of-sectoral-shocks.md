@@ -1,6 +1,6 @@
 # Aggregate output is an influence-weighted sum of sectoral shocks
 
-In a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy-and-influence-vector.md) with influence vector $v$, let a competitive equilibrium have positive prices $p_i$, positive wage $h$ and positive outputs $x_i$, and write $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n)$.
+In a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md) with influence vector $v$, let a competitive equilibrium have positive prices $p_i$, positive wage $h$ and positive outputs $x_i$, and write $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n)$.
 
 **Theorem.**
 
@@ -20,7 +20,9 @@ With the source's choice of the constant $A$ in the utility function and the pri
 
 ## Depends on
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Competitive equilibrium of the Cobb–Douglas input–output economy](is-competitive-equilibrium.md)
+- [Influence vector](influence-vector.md)
 
 ## Proof depends on
 

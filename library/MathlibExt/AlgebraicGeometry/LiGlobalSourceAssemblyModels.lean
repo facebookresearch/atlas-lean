@@ -84,12 +84,18 @@ def localSource (L : LiFamilySourceDescent.GlobalComplex (B := B)) :
     (raisedSource O P D R S a B L)
 
 /-- The genuine right Kan extension, identified by its native adjunction
-with the actual source restriction functor. -/
+with the actual source restriction functor. Additivity of the functor is
+not assumed: it follows from the adjunction (`RightKan.additive`). -/
 structure RightKan where
   functor : LargeLiftModules O P D R S a B ⥤ LargeModules O P D R S a B
   adjunction : restrictToLifts O P D R S a B ⊣ functor
-  [additive : functor.Additive]
-attribute [instance] RightKan.additive
+
+variable {O P D R S a B} in
+/-- The Kan functor is additive, as a right adjoint of the additive
+restriction functor. -/
+instance RightKan.additive (self : RightKan O P D R S a B) : self.functor.Additive :=
+  have : self.functor.IsRightAdjoint := self.adjunction.isRightAdjoint
+  self.functor.additive_of_preserves_binary_products
 
 def RightKan.complex (K : RightKan O P D R S a B) :
     LiftComplex O P D R S a B ⥤ IndexComplex O P D R S a B :=

@@ -12,7 +12,8 @@ Bosonic codes encode a qubit or qudit in an infinite-dimensional harmonic oscill
 - [Rotation-symmetric bosonic codes and number-phase structure](rotation-symmetric-bosonic-codes.md)
 - [No-go theorem for Gaussian quantum error correction against Gaussian noise](no-go-theorem-for-gaussian-quantum-error-correction.md)
 - [Bosonic cat codes and photon-number parity](bosonic-cat-codes-and-photon-number-parity.md)
-
+- [Position Dirac combs for the GKP code](gkp-position-dirac-combs.md)
+- [Exact modular decoding of small GKP oscillator shifts](gkp-oscillator-small-shift-decoding.md)
 
 ## Related topics
 

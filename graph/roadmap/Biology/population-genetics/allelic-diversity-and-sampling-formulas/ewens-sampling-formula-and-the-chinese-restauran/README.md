@@ -81,3 +81,12 @@
 - [Pitman's `α`-diversity](diversity.md)
 - [Block Freq](block-freq.md)
 - [Centering](centering.md)
+
+## Rate and prefactor for Ewens–Pitman block counts
+
+- [Ewens–Pitman cumulant profile](block-cumulant.md)
+- [Ewens–Pitman block rate](block-rate.md)
+- [Goodness of the block rate](is-good-rate-function-block-rate.md)
+- [Bound on the block rate](block-rate-le-log.md)
+- [Ewens–Pitman concentration prefactor](block-prefactor.md)
+- [Zero concentration](block-prefactor-zero.md)

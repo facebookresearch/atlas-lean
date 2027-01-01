@@ -7,6 +7,9 @@ Uhlenbeck's moving-frame curvature evolution equation, Hamilton's tensor and inv
 - [Shi's derivative estimates and curvature blow-up along Ricci flow](shi-derivative-estimates.md)
 - [Hamilton–Ivey pinching estimate and three-dimensional Ricci pinching](hamilton-ivey-pinching-estimate.md)
 - [Kähler–Ricci flow, parabolic Monge–Ampère reduction, and Cao's convergence theorem](kahler-ricci-flow-and-cao-convergence.md)
+- [Scalar potential equation for unnormalized Kähler–Ricci flow](unnormalized-kahler-ricci-potentials.md)
+- [Log terminal singularities via discrepancies](log-terminal-discrepancies.md)
+- [Weak unnormalized Kähler–Ricci flow on a projective variety](weak-kahler-ricci-flow.md)
 
 ## Sources
 

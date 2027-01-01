@@ -34,9 +34,14 @@ These modules define `RootedPhyloTree` and `UnrootedPhyloTree`, respectively. Th
 also defines the single-character model used by both. The root-state comparison is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates`.
 
-Recorded here: the joint maximum (which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length)
-and the tree comparison (over any finite family of candidate trees, the maximum-likelihood trees
-under no common mechanism are exactly the maximum-parsimony trees).
+The general Markov model uses the same `UnrootedPhyloTree` defined in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted`.
+
+The joint maximum `isGreatest_ncmLikelihoods` is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyJointLikelihood`.
+
+The tree comparison `ncm_ml_iff_mp` is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyNcmMlIffMp`.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees.
 
@@ -52,43 +57,5 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbUnrooted
-
-@[expose] public section
-
-namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-variable {X S : Type} [Fintype S]
-
-open Classical in
-/-- The set of joint likelihoods of `k` characters on `T` under no common mechanism: one
-parameter vector per character, each in the box. -/
-def ncmLikelihoods {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : Set ℝ :=
-  {L | ∃ p : Fin k → Sym2 T.V → ℝ, (∀ i, InBox (S := S) T.G (p i)) ∧
-    L = ∏ i, charProb T.G T.label (p i) (χ i)}
-
-open Classical in
-/-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)`. -/
-noncomputable def totalLength {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : ℕ :=
-  ∑ i, charLength T.G T.label (χ i)
-
-/-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997): for
-`k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one
-parameter vector per character is `r ^ (-(l(X, T) + k))`.
-
-Source: Tuffley and Steel (1997). -/
-public theorem_wanted isGreatest_ncmLikelihoods (hS : 2 ≤ Fintype.card S) {k : ℕ}
-    (T : UnrootedPhyloTree X) (χ : Fin k → X → S) :
-    IsGreatest (ncmLikelihoods T χ) (((Fintype.card S : ℝ) ^ (totalLength T χ + k))⁻¹)
-
-/-- **Maximum-likelihood trees are the maximum-parsimony trees** (Tuffley and Steel 1997): for any
-finite family `F` of candidate unrooted phylogenetic trees and characters `χ₁, …, χ_k`, a tree of
-the family maximizes the likelihood under no common mechanism exactly when it minimizes the
-parsimony score: maximum likelihood and maximum parsimony choose the same tree or trees.
-
-Source: Tuffley and Steel (1997). -/
-public theorem_wanted ncm_ml_iff_mp (hS : 2 ≤ Fintype.card S) {m k : ℕ}
-    (F : Fin m → UnrootedPhyloTree X) (χ : Fin k → X → S) (j : Fin m) :
-    (∀ j', sSup (ncmLikelihoods (F j') χ) ≤ sSup (ncmLikelihoods (F j) χ)) ↔
-      ∀ j', totalLength (F j) χ ≤ totalLength (F j') χ
-
-end WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyJointLikelihood
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyNcmMlIffMp

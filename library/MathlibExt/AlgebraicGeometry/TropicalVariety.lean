@@ -29,12 +29,6 @@ import Mathlib.Tactic.Linarith
 This module proves that the tropical hypersurface of a nonzero Laurent polynomial equals the
 closure of the coordinatewise valuations of its torus zeros over an algebraically closed,
 nontrivially valued field. It also defines tropicalization and coordinatewise valuations for ideals.
-
-For a weight in the value group, rescale the coordinates and restrict to a monomial curve
-that separates the exponents. The resulting one-variable polynomial has two coefficients
-of minimum valuation, so its factorization gives a root of valuation zero. To approximate
-arbitrary real weights while preserving ties, use rational-linear maps into the value group
-that fix all coefficient valuations and converge pointwise to the identity.
 -/
 
 @[expose] public section
@@ -110,30 +104,45 @@ private lemma coe_unitVal (a : Kˣ) :
     ((unitVal v a).toAdd : WithTop ℝ) = v (a : K) :=
   WithTop.coe_untop ..
 
-private def charVal (y : Fin n → Kˣ) (u : Fin n → ℤ) : Kˣ := ∏ i, y i ^ u i
+/-- The value of the Laurent monomial with exponent `u` at the torus point `y`. -/
+public def charVal (y : Fin n → Kˣ) (u : Fin n → ℤ) : Kˣ := ∏ i, y i ^ u i
 
 private lemma charVal_val (y : Fin n → Kˣ) (u : Fin n → ℤ) :
     (unitVal v (charVal y u)).toAdd = ∑ i, (u i : ℝ) * (unitVal v (y i)).toAdd := by
   simp [charVal, map_prod, map_zpow, zsmul_eq_mul]
 
-private def weight (f : LaurentPoly K n) (u : Fin n → ℤ) (w : Fin n → ℝ) : ℝ :=
+/-- At a torus point with valuation vector `w`, the valuation of a Laurent term is its
+corresponding tropical term at `w`. -/
+public lemma valuation_mul_charVal (f : LaurentPoly K n) (y : Fin n → Kˣ) {w : Fin n → ℝ}
+    (hw : ∀ i, v (y i : K) = (w i : WithTop ℝ)) (u : Fin n → ℤ) :
+    v (f.coeff u * (charVal y u : K)) = tropTerm v f w u := by
+  have hwi i : (unitVal v (y i)).toAdd = w i :=
+    WithTop.coe_injective ((coe_unitVal v _).trans (hw i))
+  simp only [v.map_mul, ← coe_unitVal, charVal_val, hwi, tropTerm]
+
+/-- The real affine weight of the term with exponent `u`. On the support, its intercept
+is the finite valuation of the coefficient. -/
+def weight (f : LaurentPoly K n) (u : Fin n → ℤ) (w : Fin n → ℝ) : ℝ :=
   (v (f.coeff u)).untopD 0 + ∑ i, (u i : ℝ) * w i
 
-private lemma coe_weight (f : LaurentPoly K n) {u : Fin n → ℤ} (hu : u ∈ f.coeff.support)
+/-- On the support, the real weight embeds into `WithTop ℝ` as the tropical term. -/
+lemma coe_weight (f : LaurentPoly K n) {u : Fin n → ℤ} (hu : u ∈ f.coeff.support)
     (w : Fin n → ℝ) : (weight v f u w : WithTop ℝ) = tropTerm v f w u := by
   have h := v.ne_top_iff.mpr (Finsupp.mem_support_iff.mp hu)
   obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.mp h
-  simp [weight, tropTerm, ← hr, WithTop.coe_add]
+  delta weight
+  simp [tropTerm, ← hr, WithTop.coe_add]
 
 private lemma continuous_weight (f : LaurentPoly K n) (u : Fin n → ℤ) :
     Continuous (weight v f u) := by
-  unfold weight
+  delta weight
   fun_prop
 
 /-- A point `w` lies on the tropical hypersurface of `f` iff the minimum of the real weights
 `weight v f u w` over the exponents `u` in the support of `f` is attained at two distinct
 exponents. -/
-private lemma mem_tropicalHypersurface_iff_weight (f : LaurentPoly K n) (w : Fin n → ℝ) :
+private lemma mem_tropicalHypersurface_iff_weight {v : AddValuation K (WithTop ℝ)}
+    {f : LaurentPoly K n} {w : Fin n → ℝ} :
     w ∈ tropicalHypersurface v f ↔ ∃ a ∈ f.coeff.support, ∃ b ∈ f.coeff.support, a ≠ b ∧
       weight v f a w = weight v f b w ∧
       ∀ c ∈ f.coeff.support, weight v f a w ≤ weight v f c w := by
@@ -162,10 +171,7 @@ private lemma valuationsOfZeros_subset (f : LaurentPoly K n) (hf : f ≠ 0) :
   classical
   rintro w ⟨y, hy, hw⟩
   let g := fun u ↦ f.coeff u * (charVal y u : K)
-  have hval (u) : v (g u) = tropTerm v f w u := by
-    have hwi i : (unitVal v (y i)).toAdd = w i :=
-      WithTop.coe_injective ((coe_unitVal v _).trans (hw i))
-    simp only [g, v.map_mul, ← coe_unitVal, charVal_val, hwi, tropTerm]
+  have hval (u) : v (g u) = tropTerm v f w u := valuation_mul_charVal v f y hw u
   have hne : f.coeff ≠ 0 := fun h ↦ hf (AddMonoidAlgebra.coeff_injective h)
   obtain ⟨a, ha, hmin⟩ := Finset.exists_min_image f.coeff.support (fun u ↦ v (g u))
     (Finsupp.support_nonempty_iff.mpr hne)
@@ -309,8 +315,8 @@ private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n �
       have hne : e b ≠ e a := fun h ↦ hba (hinj hb ha h)
       simp [coeff_monomial, hne]
     · simp [ha]
-  have hvterm a : v (c a) = tropTerm v f (fun i ↦ (unitVal v (y i)).toAdd) a := by
-    simp only [c, v.map_mul, ← coe_unitVal, charVal_val, tropTerm]
+  have hvterm a : v (c a) = tropTerm v f (fun i ↦ (unitVal v (y i)).toAdd) a :=
+    valuation_mul_charVal v f y (fun i ↦ (coe_unitVal v (y i)).symm) a
   have hp : p ≠ 0 := by
     intro h
     exact (mul_ne_zero (Finsupp.mem_support_iff.mp hu) (charVal y u).ne_zero)
@@ -439,13 +445,14 @@ private lemma weight_map [IsAlgClosed K] (A : ℝ →ₗ[ℚ] ℝ)
     refine ⟨c, ?_⟩
     rw [← show ((unitVal v c).toAdd : WithTop ℝ) = v (f.coeff a) from coe_unitVal v c]
     simp
-  simp only [weight, map_add, hA _ hc, map_sum, ← zsmul_eq_mul, map_zsmul]
+  delta weight
+  simp only [map_add, hA _ hc, map_sum, ← zsmul_eq_mul, map_zsmul]
 
 private lemma approx_zero [IsAlgClosed K] (hv : ∃ x : K, x ≠ 0 ∧ v x ≠ 0)
     (f : LaurentPoly K n) : tropicalHypersurface v f ⊆ closure (valuationsOfZeros v f) := by
   classical
   rintro w hw₀
-  obtain ⟨a, ha, b, hb, hab, he, hm⟩ := (mem_tropicalHypersurface_iff_weight v f w).mp hw₀
+  obtain ⟨a, ha, b, hb, hab, he, hm⟩ := mem_tropicalHypersurface_iff_weight.mp hw₀
   obtain ⟨A, hmem, hfix, hlim⟩ := linear_approx (valueSpace v) (valueSpace_dense v hv)
   have hconv : Tendsto (fun j i ↦ A j (w i)) atTop (𝓝 w) :=
     tendsto_pi_nhds.mpr fun i ↦ hlim (w i)
@@ -461,7 +468,7 @@ private lemma approx_zero [IsAlgClosed K] (hv : ∃ x : K, x ≠ 0 ∧ v x ≠ 0
   choose y hy using fun i ↦
     (show ∃ z : Kˣ, (unitVal v z).toAdd = A j (w i) from hmem j _)
   have hw : (fun i ↦ A j (w i)) ∈ tropicalHypersurface v f := by
-    refine (mem_tropicalHypersurface_iff_weight v f _).mpr ⟨a, ha, b, hb, hab, ?_, ?_⟩
+    refine mem_tropicalHypersurface_iff_weight.mpr ⟨a, ha, b, hb, hab, ?_, ?_⟩
     · rw [← weight_map v _ (hfix j) f ha, ← weight_map v _ (hfix j) f hb, he]
     · intro c hc
       rw [← weight_map v _ (hfix j) f ha, ← weight_map v _ (hfix j) f hc]

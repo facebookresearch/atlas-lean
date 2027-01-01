@@ -194,7 +194,6 @@ private theorem prod_padded {K M : Type*} [Field K] [CommMonoid M] (u : ℕ) {m 
   rw [Fin.prod_univ_add]
   simp
 
-set_option linter.unusedVariables false in
 /-- **Binomial products of arbitrary rational series.** Let $K$ be a field of characteristic $0$,
 let $\alpha_1, \dots, \alpha_m$ and $\beta_1, \dots, \beta_n$ be nonzero elements of $K$, and let
 $R$, $S$ be polynomials over $K$. Let $A$, $B$ be power series over $K$ with
@@ -212,7 +211,7 @@ where $\odot$ is the binomial product.
 Source: Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*,
 Journal of Integer Sequences 27 (2024), Article 24.1.3, Corollary 7 (`jis-2024-24.1.3-cor-7`). -/
 public theorem binomialProduct_rational_general {K : Type*} [Field K] [CharZero K]
-    (m n : ℕ) (α : Fin m → K) (β : Fin n → K) (hα : ∀ i, α i ≠ 0) (hβ : ∀ j, β j ≠ 0)
+    (m n : ℕ) (α : Fin m → K) (β : Fin n → K)
     (R S : Polynomial K) (A B : PowerSeries K)
     (hA : A * ∏ i, (1 - C (α i) * X) = (R : PowerSeries K))
     (hB : B * ∏ j, (1 - C (β j) * X) = (S : PowerSeries K)) :

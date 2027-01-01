@@ -28,13 +28,13 @@ Numerically the right-hand side is $0.00299\,\mu^4(M/M_\odot)^2$. With $\mu = 0.
 
 ## Depends on
 
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
 - [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
 
 ## Proof depends on
 
 - [Lane–Emden equation of a polytropic star](../stellar-structure/lane-emden-equation.md)
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero-below-index-five.md)
+- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
 - [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
 
 ## Expansion

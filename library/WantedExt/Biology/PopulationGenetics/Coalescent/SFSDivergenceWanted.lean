@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
+public import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergenceKlDivSiteLawLeRelativeLength
 
 /-!
 # Divergence of one-site frequency laws for neutral size histories
@@ -27,6 +28,9 @@ at a single endpoint does not change the clock). Imposing `BottleneckFamily.Equa
 recovers the paper's convention. Both KL bounds use Mathlib's directed measure divergence in
 nats. Comparing in the extended reals preserves infinity on the left and the sign of the real
 upper bound on the right.
+
+Proved targets (`klDiv_siteLaw_le_relativeLength`) are re-exported via the module header
+above.
 -/
 
 @[expose] public section
@@ -57,16 +61,6 @@ theorem_wanted classLength_representation {η : ℝ → ℝ} (hη : Admissible �
       classLength η n (b.val + 1) = pairSum n (firstCoalMean η) (classWeight n (b.val + 1))) ∧
     totalLength η n = pairSum n (firstCoalMean η) (treeWeight n) ∧
     totalLength η n = ∑ k ∈ Icc 2 n, k * epochMean η n k
-
-/-- Theorem 1, equation (6): let `η` and `ζ` be admissible histories that coincide on
-`[0, cut]`, with `η(t) ≤ ζ(u)` for every pair `t, u > cut` (not merely at equal times). Then
-for every `n ≥ 2`, `D(q^η ‖ q^ζ) ≤ ⟨c^ζ − c^η, Vₙ⟩ / Lₙ(η)`, where the right side is
-`relativeFirstWaitLength η ζ n` and `D` is `siteDivergence`, taken from the first one-site
-law to the second: the relative change of the first-wait total length. -/
-theorem_wanted klDiv_siteLaw_le_relativeLength {η ζ : ℝ → ℝ} (hη : Admissible η)
-    (hζ : Admissible ζ) {n : ℕ} (hn : 2 ≤ n) {cut : ℝ} (hc : 0 ≤ cut)
-    (hpre : Set.EqOn η ζ (Set.Icc 0 cut)) (htail : ∀ t > cut, ∀ u > cut, η t ≤ ζ u) :
-    siteDivergence η ζ n ≤ (relativeFirstWaitLength η ζ n : EReal)
 
 /-- Equations (4) and (5) at constant size `N > 0` and `n ≥ 2`:
 `classLength (fun _ => N) n b = 2N/b` for `1 ≤ b < n`, and

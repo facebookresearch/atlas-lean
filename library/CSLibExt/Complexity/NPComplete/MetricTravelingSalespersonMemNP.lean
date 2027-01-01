@@ -10,14 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MetricTravelingSalespersonDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBoundMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Data.List.ProdSigma
@@ -39,18 +37,11 @@ noncanonical encodings, keeping track of their decoded meanings.
 namespace MetaMathlibExt.Complexity.NPComplete.MetricTravelingSalesperson
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
-open CodeGenerationUnfixedVariableLocationsFixedBound (Reads Tests readsId readsConst)
+open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_add_le)
 open Tsp (TspInstance TspFeasible TourLength)
 
-/-! ### The certificate check
-
-The tests below use the decoded-data combinators `Reads` and `Tests` of
-`CodeGenerationUnfixedVariableLocationsFixedBoundMemNP`.
--/
+/-! ### The certificate check -/
 
 private abbrev Input := TspInstance × List ℕ × List ℕ × List ℕ
 
@@ -76,94 +67,66 @@ private def Check (i : TspInstance) (t p sums : List ℕ) : Prop :=
   0 < i.1 ∧ 0 < i.2.2 ∧ i.2.1.length = i.1 ∧ (∀ row ∈ i.2.1, row.length = i.1) ∧
     t.length = i.1 ∧ (∃ a ∈ t, a = 0) ∧ Steps i t p ∧ Matrix i.2.1 t sums
 
-private theorem readsDist {A : Type} [BitstringEncoding A] {w : A → List (List ℕ)}
-    {j k : A → ℕ} (hw : Reads w) (hj : Reads j) (hk : Reads k) :
-    Reads (fun a => dist (w a) (j a) (k a)) :=
-  (hw.atD hj []).atD hk 0
+private theorem readsDist {A : Type} [inst : BitstringEncoding A] {w : A → List (List ℕ)}
+    {j k : A → ℕ} (hw : Readable w) (hj : Readable j) (hk : Readable k) :
+    Readable (fun a => dist (w a) (j a) (k a)) :=
+  (hw.get hj []).get hk 0
 
-private theorem testSteps : Tests (fun x : Input => Steps x.1 x.2.1 x.2.2.1) := by
-  have x := readsId (α := Input)
+private theorem testSteps : Test (fun x : Input => Steps x.1 x.2.1 x.2.2.1) := by
+  have x := Readable.input (Γ := Input)
   have n := x.fst.fst
   have w := x.fst.snd.fst
   have t := x.snd.fst
   have p := x.snd.snd.fst
   unfold Steps
-  refine ((p.atD (readsConst 0) 0).eq (readsConst 0)).and
-    (((p.atD n 0).le x.fst.snd.snd).and (t.all ?_))
-  have j := (readsId (α := Input × ℕ)).snd
-  have v := t.up.atD j 0
-  have cost := p.up.atD j 0
-  refine (j.lt n.up).and (((j.addEq (readsConst 1) n.up).and
-    (cost.addEq (readsDist w.up v (t.up.atD (readsConst 0) 0)) (p.up.atD n.up 0))).or
-      ((t.up (γ := ℕ)).ex ?_))
-  have k := (readsId (α := (Input × ℕ) × ℕ)).snd
-  exact (j.up.addEq (readsConst 1) k).and
-    (cost.up.addEq (readsDist w.up.up v.up (t.up.up.atD k 0)) (p.up.up.atD k 0))
+  apply Test.and (Test.eq (p.get (.const 0) 0) (.const 0))
+  apply Test.and (Test.le (p.get n 0) x.fst.snd.snd)
+  apply Test.all t
+  have j := (Readable.input (Γ := Input × ℕ)).snd
+  have v := t.lift.get j 0
+  have cost := p.lift.get j 0
+  have next := j.add (.const 1)
+  apply Test.and (Test.lt j n.lift)
+  apply Test.or ((Test.eq next n.lift).and (Test.eq
+    (cost.add (readsDist w.lift v (t.lift.get (.const 0) 0))) (p.lift.get n.lift 0)))
+  apply Test.ex t.lift
+  have k := (Readable.input (Γ := (Input × ℕ) × ℕ)).snd
+  exact (Test.eq next.lift k).and (Test.eq
+    (cost.lift.add (readsDist w.lift.lift v.lift (t.lift.lift.get k 0))) (p.lift.lift.get k 0))
 
-private theorem testMatrix : Tests (fun x : Input => Matrix x.1.2.1 x.2.1 x.2.2.2) := by
-  have x := readsId (α := Input)
+private theorem testMatrix : Test (fun x : Input => Matrix x.1.2.1 x.2.1 x.2.2.2) := by
+  have x := Readable.input (Γ := Input)
   have t := x.snd.fst
   have w := x.fst.snd.fst
   unfold Matrix
-  refine t.all ?_
-  have a := (readsId (α := Input × ℕ)).snd
-  refine ((readsDist w.up a a).eq (readsConst 0)).and (t.up.all ?_)
-  have b := (readsId (α := (Input × ℕ) × ℕ)).snd
-  have ab := readsDist w.up.up a.up b
-  refine (ab.eq (readsDist w.up.up b a.up)).and
-    (((a.up.eq b).or ((readsConst 0).lt ab)).and (t.up.up.all ?_))
-  have c := (readsId (α := ((Input × ℕ) × ℕ) × ℕ)).snd
-  have bc := readsDist w.up.up.up b.up c
-  have ac := readsDist w.up.up.up a.up.up c
-  refine x.snd.snd.snd.up.up.up.ex ?_
-  have s := (readsId (α := (((Input × ℕ) × ℕ) × ℕ) × ℕ)).snd
-  exact (ab.up.up.addEq bc.up s).and (ac.up.le s)
+  apply Test.all t
+  have a := (Readable.input (Γ := Input × ℕ)).snd
+  apply Test.and (Test.eq (readsDist w.lift a a) (.const 0))
+  apply Test.all t.lift
+  have b := (Readable.input (Γ := (Input × ℕ) × ℕ)).snd
+  have ab := readsDist w.lift.lift a.lift b
+  apply Test.and (Test.eq ab (readsDist w.lift.lift b a.lift))
+  apply Test.and ((Test.eq a.lift b).or (Test.lt (.const 0) ab))
+  apply Test.all t.lift.lift
+  have c := (Readable.input (Γ := ((Input × ℕ) × ℕ) × ℕ)).snd
+  have bc := readsDist w.lift.lift.lift b.lift c
+  have ac := readsDist w.lift.lift.lift a.lift.lift c
+  apply Test.ex x.snd.snd.snd.lift.lift.lift
+  exact (Test.eq (ab.lift.add bc).lift Readable.input.snd).and (Test.le ac.lift Readable.input.snd)
 
-private theorem testCheck : Tests (fun x : Input => Check x.1 x.2.1 x.2.2.1 x.2.2.2) := by
-  have x := readsId (α := Input)
+open DecodedInputTests in
+private theorem testCheck : Checks (fun x : Input => Check x.1 x.2.1 x.2.2.1 x.2.2.2) := by
+  have x := Reads.self (α := Input)
   have n := x.fst.fst
   have w := x.fst.snd.fst
   have t := x.snd.fst
   unfold Check
-  refine ((readsConst 0).lt n).and (((readsConst 0).lt x.fst.snd.snd).and ((w.count n).and
-    ((w.all ?_).and ((t.count n).and ((t.ex ?_).and (testSteps.and testMatrix))))))
-  · exact (readsId (α := Input × List ℕ)).snd.count n.up
-  · exact (readsId (α := Input × ℕ)).snd.eq (readsConst 0)
-
-private noncomputable def verify (q : Bits × Bits) : Bool := by
-  classical
-  exact match bitDecode (α := TspInstance) q.1,
-      bitDecode (α := List ℕ × List ℕ × List ℕ) q.2 with
-  | some i, some z => decide (Check i z.1 z.2.1 z.2.2)
-  | _, _ => false
-
-private theorem isPolyTime_verify : IsPolyTime verify := by
-  classical
-  obtain ⟨r, hr, er⟩ := testCheck
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hz := polyAfterFrame.comp hu
-  have hl := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable TspInstance := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list hl) polyDecodable_nat)
-  have hc : PolyDecodable (List ℕ × List ℕ × List ℕ) :=
-    polyDecodable_prod hl (polyDecodable_prod hl hl)
-  have h := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hi _ hx) (hc _ hz))
-    ((polyPack hx hz).comp hr)
-  refine polyFromRaw h ?_
-  rintro ⟨x, z⟩
-  have e : bitEncode (x, z) = delimit (bitEncode x) ++ bitEncode z := rfl
-  simp only [e, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-  cases hi' : bitDecode (α := TspInstance) x with
-  | none => simp
-  | some i =>
-    cases hz' : bitDecode (α := List ℕ × List ℕ × List ℕ) z with
-    | none => simp
-    | some c =>
-      simp only [Option.isSome_some, Bool.true_and]
-      rw [Bool.eq_iff_iff, decide_eq_true_iff]
-      exact er _ (i, c) (by rw [bitDecode_prod_eq, undelimit_delimit]; simp [hi', hz'])
+  apply Checks.and (Checks.lt (.const 0) n)
+  apply Checks.and (Checks.lt (.const 0) x.fst.snd.snd)
+  apply Checks.and (Checks.lengthEq w n)
+  apply Checks.and (Checks.all w (Checks.lengthEq Reads.self.snd n.lift))
+  apply Checks.and (Checks.lengthEq t n)
+  exact (Checks.any t (Checks.eq Reads.self.snd (.const 0))).and (testSteps.and testMatrix)
 
 /-! ### Correctness -/
 
@@ -270,39 +233,37 @@ private theorem complete {i : TspInstance} {t : List ℕ} (hw : WellFormed i)
 
 /-! ### Certificate length -/
 
+/-- For every bit string `p`, the natural number that `p` decodes to has binary size at most
+`p.length + 1`. -/
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
 -- Even with noncanonical payloads, each entry has at most one bit more than its raw length.
-private theorem sums_length {w : List (List ℕ)} {r : Bits} (hw : bitDecode r = some w) :
+private theorem sums_length {w : List (List ℕ)} {r : List Bool} (hw : bitDecode r = some w) :
     (bitEncode (sums w)).length ≤ r.length ^ 2 * (2 * (r.length + 2) + 1) := by
   have hlen : w.flatten.length ≤ r.length := by
     rw [List.length_flatten]
     exact sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hw
-  have hsize (a : ℕ) (ha : a ∈ w.flatten) : a < 2 ^ (r.length + 1) := by
-    obtain ⟨row, hrow, ha⟩ := List.mem_flatten.mp ha
-    let f := fun n : ℕ => n.size - 1
-    have h : (w.map (fun l => (l.map f).sum)).sum ≤ r.length := by
-      refine sum_le_of_decode _ (fun _ _ h => sum_le_of_decode f ?_ h) hw
-      intro b n hn
-      have he : decodeNat b = n := Option.some.inj hn
-      rw [← he]
-      exact Nat.sub_le_iff_le_add.mpr (size_decodeNat_le b)
-    have hrow' := List.le_sum_of_mem (List.mem_map_of_mem
-      (f := fun l : List ℕ => (l.map f).sum) hrow)
-    have ha' := List.le_sum_of_mem (List.mem_map_of_mem (f := f) ha)
-    exact Nat.size_le.mp (Nat.sub_le_iff_le_add.mp (ha'.trans (hrow'.trans h)))
+  have hsize (a : ℕ) (ha : a ∈ w.flatten) : a.size ≤ r.length + 1 := by
+    have h := sum_le_of_decode (fun row : List ℕ => (row.map fun a => a.size - 1).sum)
+      (fun _ _ => sum_le_of_decode (fun a : ℕ => a.size - 1) fun p a hp => by
+        have hs := size_decodeNat_le p
+        rw [show decodeNat p = a from Option.some.inj hp] at hs
+        omega) hw
+    have hle := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : ℕ => a.size - 1) ha)
+    rw [List.map_flatten, List.sum_flatten, List.map_map] at hle
+    exact Nat.sub_le_iff_le_add.mp (hle.trans h)
   refine (list_nat_encode_length_le _ (r.length + 2) ?_).trans (Nat.mul_le_mul_right _ ?_)
   · intro s hs
     obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hs
     obtain ⟨ha, hb⟩ := List.mem_product.mp hab
-    apply Nat.size_le.mpr
-    rw [pow_succ]
-    have := hsize a ha
-    have := hsize b hb
-    dsimp only
-    omega
+    exact (size_add_le a b).trans (Nat.succ_le_succ (max_le (hsize a ha) (hsize b hb)))
   · rw [sums, List.length_map, List.length_product, sq]
     exact Nat.mul_le_mul hlen hlen
 
-private theorem certificate_length {x : Bits} {i : TspInstance} {t : List ℕ}
+private theorem certificate_length {x : List Bool} {i : TspInstance} {t : List ℕ}
     (hx : bitDecode x = some i) (hw : WellFormed i) (ht : t.length = i.1)
     (hall : ∀ j < i.1, j ∈ t) (hb : TourLength i.2.1 t ≤ i.2.2) :
     (bitEncode (t, costs i.2.1 t, sums i.2.1)).length ≤ 20 * (x.length + 1) ^ 3 := by
@@ -329,31 +290,23 @@ private theorem certificate_length {x : Bits} {i : TspInstance} {t : List ℕ}
     · simpa only [costs, List.length_map, List.length_range, ht] using Nat.succ_le_succ hn
   have hs : (bitEncode (sums i.2.1)).length ≤ x.length ^ 2 * (2 * (x.length + 2) + 1) :=
     (sums_length hr).trans (Nat.mul_le_mul (Nat.pow_le_pow_left hlen.1 _) (by omega))
-  change (delimit (bitEncode t) ++ (delimit (bitEncode (costs i.2.1 t)) ++
-    bitEncode (sums i.2.1))).length ≤ _
-  simp only [List.length_append, length_delimit]
+  simp only [length_bitEncode_prod]
   nlinarith [Nat.zero_le (x.length ^ 3)]
 
 /-- **METRIC TRAVELING SALESPERSON belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem metricTravelingSalesperson_mem_NP :
     metricTravelingSalespersonDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 3, verify, isPolyTime_verify, fun x => ?_⟩
-  cases hx : bitDecode (α := TspInstance) x with
-  | none => simp [metricTravelingSalespersonDec, hx, verify]
-  | some i =>
-    simp only [metricTravelingSalespersonDec, hx, decide_eq_true_iff]
-    constructor
-    · rintro ⟨hw, t, -, ht, hall, hb⟩
-      refine ⟨bitEncode (t, costs i.2.1 t, sums i.2.1), ?_, ?_⟩
-      · simpa using certificate_length hx hw ht hall hb
-      · simp [verify, hx, bitDecode_bitEncode, complete hw ht hall hb]
-    · rintro ⟨w, -, h⟩
-      cases hz : bitDecode (α := List ℕ × List ℕ × List ℕ) w with
-      | none => simp [verify, hx, hz] at h
-      | some z =>
-        simp only [verify, hx, hz, decide_eq_true_iff] at h
-        exact sound h
+  have hl := polyDecodable_list polyDecodable_nat
+  have hi : PolyDecodable TspInstance := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod (polyDecodable_list hl) polyDecodable_nat)
+  have hc := polyDecodable_prod hl (polyDecodable_prod hl hl)
+  refine DecodedInputTests.mem_NP_of_checks (good := fun i => WellFormed i ∧ TspFeasible i)
+    (check := fun i c => Check i c.1 c.2.1 c.2.2) hi hc (Polynomial.C 20 * (Polynomial.X + 1) ^ 3)
+    (fun x => ?_) testCheck (fun _ _ => sound) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := TspInstance) x <;> simp [metricTravelingSalespersonDec, hx]
+  · obtain ⟨hw, t, -, ht, hall, hb⟩ := h
+    exact ⟨(t, costs i.2.1 t, sums i.2.1), complete hw ht hall hb,
+      by simpa using certificate_length hx hw ht hall hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MetricTravelingSalesperson

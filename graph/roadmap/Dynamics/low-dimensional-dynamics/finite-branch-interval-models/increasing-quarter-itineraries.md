@@ -20,6 +20,7 @@ On $[0,1)$ let $J_i=[(i-1)/4,i/4)$ for $1\le i\le4$. A map $S$ increases on each
 
 ## Proof depends on
 
+- [Measurable injections from standard Borel spaces into countably separated spaces are measurable embeddings](../../../MeasureTheory/measures/measurable-embeddings-of-standard-borel-spaces.md)
 - [Finite forward generators](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Entropy under measured isomorphism](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-of-is-isomorphic-mod0.md)
 - [Convergence of primitive stochastic matrix powers](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)

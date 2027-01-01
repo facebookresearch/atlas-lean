@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Data.Nat.Prime.Int
 import Mathlib.NumberTheory.AbelSummation
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.Tactic.FieldSimp
@@ -87,8 +87,10 @@ private theorem log_factorial_eq_sum_vonMangoldt_mul_div (N : ℕ) :
     rw [hset, Nat.Ioc_filter_dvd_card_eq_div]
   simp [Finset.sum_const, nsmul_eq_mul, hcard, mul_comm]
 
--- N2: Mertens I: |Σ_{n≤x} Λ(n)/n - log x| ≤ log 4 + 6.
-private theorem abs_sum_vonMangoldt_div_sub_log_le (x : ℝ) (hx : 1 ≤ x) :
+/-- **First Mertens bound for the von Mangoldt function.**
+For every real $x\ge 1$, the von Mangoldt function $\Lambda$ satisfies
+$|\sum_{1\le n\le x}\Lambda(n)/n-\log x|\le \log 4+6$, where $n$ ranges over integers. -/
+public theorem abs_sum_vonMangoldt_div_sub_log_le (x : ℝ) (hx : 1 ≤ x) :
     |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, vonMangoldt n / (n : ℝ) - Real.log x|
       ≤ Real.log 4 + 6 := by
   set N := ⌊x⌋₊ with hNdef

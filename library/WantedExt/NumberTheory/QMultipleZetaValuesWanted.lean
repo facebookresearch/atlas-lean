@@ -26,7 +26,9 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.GroupTheory.Perm.ConjClassesPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSumBzQMZVAddEqSumBzQMZVDualAdd
 public import MathlibExt.NumberTheory.MultipleZeta.BiBracketPartition
+public import MathlibExt.NumberTheory.MultipleZeta.BiBracketTranslation
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
@@ -60,6 +62,8 @@ theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
 The theorem `bzQMZV_bzBlockIndex_dual` is proved in
 `MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality`, which also defines `bzBlockIndex`.
+The q-Ohno relation `sum_bzQMZV_add_eq_sum_bzQMZV_dual_add` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSumBzQMZVAddEqSumBzQMZVDualAdd`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
@@ -148,28 +152,6 @@ public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
 
-/-- **q-Ohno relations for Bradley–Zhao qMZVs.** Let $(a_1, b_1), \dots, (a_r, b_r)$ be pairs of
-positive integers, write $\{1\}^{n}$ for $n$ repetitions of $1$, let
-$\mathbf{k} = (a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1})$ be the admissible
-index they determine, of depth $\ell$, and let
-$\mathbf{k}^\vee = (b_r + 1, \{1\}^{a_r - 1}, \dots, b_1 + 1, \{1\}^{a_1 - 1})$ be its dual, of
-depth $\ell^\vee$. Then for every natural number $c$,
-$\sum_{\mathbf{c}} \zeta_q^{\mathrm{BZ}}(\mathbf{k} + \mathbf{c}) =
-\sum_{\mathbf{c}'} \zeta_q^{\mathrm{BZ}}(\mathbf{k}^\vee + \mathbf{c}')$, where $\mathbf{c}$ runs
-over the tuples in $\mathbb{N}^{\ell}$ and $\mathbf{c}'$ over the tuples in $\mathbb{N}^{\ell^\vee}$
-whose entries sum to $c$, and indices are added componentwise.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 8 (q-Ohno relations, Okuda–Takeyama)
-(`integers-2024-A6-thm-8`). -/
-public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × ℕ))
-    (hab : ∀ p ∈ ab, 1 ≤ p.1 ∧ 1 ≤ p.2) (c : ℕ) :
-    ∑ cs ∈ Finset.Nat.antidiagonalTuple (bzBlockIndex ab).length c,
-        bzQMZV (List.zipWith (· + ·) (bzBlockIndex ab) (List.ofFn cs)) =
-      ∑ cs ∈ Finset.Nat.antidiagonalTuple
-          (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
-        bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
-
 /-- **The empty word is a left unit for the quasi-shuffle product.** For every alphabet, every
 product of letters and every word $w$, the quasi-shuffle product of the empty word $\mathbf{1}$
 with $w$ is $\mathbf{1} \ast w = w$, the formal sum consisting of the single word $w$.
@@ -234,65 +216,6 @@ public theorem biBracket_nil : biBracket [] = 1 := by
   ext N
   simp [biBracket, biBracketPartial]
 
-/-- **Coefficients of the bi-bracket generating series.** For $r \in \mathbb{N}$ and exponents
-$a_1, \dots, a_r, b_1, \dots, b_r \ge 0$, the coefficient of $\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$
-in the generating series $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ of bi-brackets of depth $r$ is
-the bi-bracket $g(a_1 + 1, \dots, a_r + 1; b_1, \dots, b_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 11. -/
-public theorem coeff_biBracketGen (r : ℕ) (e : Fin r ⊕ Fin r →₀ ℕ) :
-    MvPowerSeries.coeff e (biBracketGen r) =
-      biBracket (List.ofFn fun j => (e (Sum.inl j) + 1, e (Sum.inr j))) :=
-  rfl
-
-/-- **Generating series of Schlesinger–Zudilin qMZVs.** For a natural number $r$, the
-generating series of SZ-qMZVs of depth $r$ is the formal power series in the $2r$ variables
-$X_1, \dots, X_r, Y_1, \dots, Y_r$ with coefficients in $\mathbb{Q}[[q]]$
-$$
-s(X_1, \dots, X_r; Y_1, \dots, Y_r) = \sum_{k_1, \dots, k_r \ge 1} \sum_{d_1, \dots, d_r \ge 0}
-\zeta_q^{\mathrm{SZ}}(k_1, \{0\}^{d_1}, \dots, k_r, \{0\}^{d_r})
-\prod_{j=1}^{r} X_j^{k_j - 1} Y_j^{d_j},
-$$
-where $\{0\}^{d}$ stands for $d$ consecutive zeros.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 4 (definition of the generating series). -/
-public noncomputable def szGen (r : ℕ) : MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧ :=
-  fun e => szQMZV (szBlockIndex (List.ofFn fun j => (e (Sum.inl j) + 1, e (Sum.inr j) + 1)))
-
-/-- **Coefficients of the SZ generating series.** For $r \in \mathbb{N}$ and exponents
-$a_1, \dots, a_r, b_1, \dots, b_r \ge 0$, the coefficient of $\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$
-in the generating series $s(X_1, \dots, X_r; Y_1, \dots, Y_r)$ of Schlesinger–Zudilin
-$q$-multiple zeta values of depth $r$ is
-$\zeta_q^{\mathrm{SZ}}(a_1 + 1, \{0\}^{b_1}, \dots, a_r + 1, \{0\}^{b_r})$, where $\{0\}^b$
-stands for $b$ consecutive zeros.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 4. -/
-public theorem coeff_szGen (r : ℕ) (e : Fin r ⊕ Fin r →₀ ℕ) :
-    MvPowerSeries.coeff e (szGen r) =
-      szQMZV (szBlockIndex (List.ofFn fun j => (e (Sum.inl j) + 1, e (Sum.inr j) + 1))) :=
-  rfl
-
-/-- **The logarithm series $\ln(1 + T)$.** The formal power series $\ln(1 + T)$ over
-$\mathbb{Q}$ is $\sum_{n \ge 1} (-1)^{n+1} T^n / n$; its constant term is $0$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 13 (ii) (the substitution `Xⱼ ↦ ln(Xⱼ + 1)`). -/
-public noncomputable def logOneAddSeries : ℚ⟦X⟧ :=
-  PowerSeries.mk fun n => if n = 0 then 0 else (-1) ^ (n + 1) / n
-
-/-- **Low-order coefficients of the logarithm series.** The power series
-$\ln(1 + T) = \sum_{n \ge 1} (-1)^{n+1} T^n / n$ over $\mathbb{Q}$ has constant coefficient $0$
-and coefficient $1$ at $T$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 13 (ii). -/
-public theorem coeff_logOneAddSeries_zero_one :
-    coeff 0 logOneAddSeries = 0 ∧ coeff 1 logOneAddSeries = 1 := by
-  simp [logOneAddSeries]
-
 /-- **Bi-bracket generating series as a sum of exponentials.** Let $r$ and $N$ be natural numbers
 and let $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ be the generating series of bi-brackets of depth $r$,
 a power series in the $2r$ variables over $\mathbb{Q}[[q]]$. The power series over $\mathbb{Q}$
@@ -316,51 +239,6 @@ public theorem_wanted coeff_biBracketGen_eq_sum_exp (r N : ℕ) :
         ∏ j : Fin r,
           PowerSeries.subst ((mn.1 j : ℚ) • MvPowerSeries.X (Sum.inr j)) (exp ℚ) *
             PowerSeries.subst ((mn.2 j : ℚ) • MvPowerSeries.X (Sum.inl j)) (exp ℚ)
-
-/-- **Translation between bi-brackets and the Schlesinger–Zudilin model.** Let $r$ be a natural
-number, let $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ be the generating series of bi-brackets of depth
-$r$ and $s(X_1, \dots, X_r; Y_1, \dots, Y_r)$ the generating series of Schlesinger–Zudilin qMZVs of
-depth $r$, both power series in the $2r$ variables over $\mathbb{Q}[[q]]$. For a power series $Z$
-without constant term, write $e^Z$ and $\ln(1 + Z)$ for the substitution of $Z$ into the
-exponential series and into $\ln(1 + T) = \sum_{n \ge 1} (-1)^{n+1} T^n / n$, and put
-$S_j = Y_1 + \dots + Y_j$. Then:
-
-(i) $\prod_{j=1}^r e^{X_j} e^{S_j} \cdot s(e^{X_1} - 1, \dots, e^{X_r} - 1; e^{S_1} - 1, \dots,
-e^{S_r} - 1) = g(X_1, \dots, X_r; Y_1, \dots, Y_r)$;
-
-(ii) $\prod_{j=1}^r (1 + X_j)(1 + Y_j) \cdot s(X_1, \dots, X_r; Y_1, \dots, Y_r)$ equals
-$g(\ln(1 + X_1), \dots, \ln(1 + X_r); \ln(1 + Y_1), \ln(1 + Y_2) - \ln(1 + Y_1), \dots,
-\ln(1 + Y_r) - \ln(1 + Y_{r-1}))$.
-
-Part (ii) is stated with the unit $\prod_j (1 + X_j)(1 + Y_j)$ multiplied out instead of inverted.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 13 (translation bi-brackets/SZ model) (`integers-2024-A6-thm-13`). -/
-public theorem_wanted biBracketGen_eq_szGen_subst (r : ℕ) :
-    (∏ j : Fin r,
-        PowerSeries.subst (MvPowerSeries.X (Sum.inl j) :
-            MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) (exp ℚ) *
-          PowerSeries.subst (∑ i ∈ Finset.Iic j,
-            (MvPowerSeries.X (Sum.inr i) : MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧)) (exp ℚ)) *
-        MvPowerSeries.subst
-          (Sum.elim
-            (fun j : Fin r => PowerSeries.subst (MvPowerSeries.X (Sum.inl j) :
-              MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) (exp ℚ) - 1)
-            (fun j : Fin r => PowerSeries.subst (∑ i ∈ Finset.Iic j,
-              (MvPowerSeries.X (Sum.inr i) : MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧)) (exp ℚ) - 1))
-          (szGen r) = biBracketGen r ∧
-    (∏ j : Fin r, (1 + MvPowerSeries.X (Sum.inl j)) * (1 + MvPowerSeries.X (Sum.inr j))) *
-        szGen r =
-      MvPowerSeries.subst
-        (Sum.elim
-          (fun j : Fin r => PowerSeries.subst (MvPowerSeries.X (Sum.inl j) :
-            MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries)
-          (fun j : Fin r => PowerSeries.subst (MvPowerSeries.X (Sum.inr j) :
-              MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries -
-            ∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val + 1 = j.val),
-              PowerSeries.subst (MvPowerSeries.X (Sum.inr i) :
-                MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries))
-        (biBracketGen r)
 
 /-- **The empty word is a left unit for the weighted quasi-shuffle.** For every alphabet $A$,
 every weighted letter product $d$ on $A$ (assigning to two letters a finite formal

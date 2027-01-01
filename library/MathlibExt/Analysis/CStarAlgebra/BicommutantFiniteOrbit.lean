@@ -57,8 +57,16 @@ theorem bicommutant_finiteOrbit_mem_closure (n : ℕ)
   let Q := F.range
   let η : V := WithLp.toLp 2 ξ
   let Φ : S →ₗ[ℂ] V := (ContinuousLinearMap.apply ℂ V η).toLinearMap.comp F.toLinearMap
-  have hdouble : d T ∈ Set.centralizer (Set.centralizer (Q : Set (V →L[ℂ] V))) :=
-    finiteCoordinateStarAlgHom_mem_bicommutant n S T hT
+  have hdouble : d T ∈ Set.centralizer (Set.centralizer (Q : Set (V →L[ℂ] V))) := by
+    have hset : (Q : Set (V →L[ℂ] V)) = d '' (S : Set (H →L[ℂ] H)) := by
+      ext x
+      constructor
+      · rintro ⟨⟨a, ha⟩, hx⟩
+        exact ⟨a, ha, hx⟩
+      · rintro ⟨a, ha, hx⟩
+        exact ⟨⟨a, ha⟩, hx⟩
+    rw [hset]
+    exact finiteCoordinateStarAlgHom_mem_bicommutant n (S : Set (H →L[ℂ] H)) T hT
   have hOrbit := bicommutant_apply_mem_cyclicOrbitSubspace Q (d T) hdouble η
   have hOrbitRange : Set.range (fun a : Q => (a : V →L[ℂ] V) η) = (LinearMap.range Φ : Set V) := by
     ext v

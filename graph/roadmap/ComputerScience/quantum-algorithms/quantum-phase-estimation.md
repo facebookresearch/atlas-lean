@@ -8,17 +8,24 @@ Otherwise, with probability at least $4/\pi^2$, it outputs an integer $b \in \{0
 $b/2^n$ is a nearest $n$-bit approximation of $\varphi$ modulo $1$, that is, $b/2^n$ minimizes the distance to
 $\varphi$ on the circle $\mathbb{R}/\mathbb{Z}$.
 
-## Expansion
+## Depends on
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Quantum query (oracle) model.
-- Proof prerequisite: The phase-estimation probability bound $|\sum_{k<2^n} e^{2\pi i k\delta}|^2/4^n \ge 4/\pi^2$ for $|\delta| \le 2^{-n-1}$.
+- [Quantum query algorithm](quantum-query-lower-bounds/query-algorithm.md)
+- [Final state of a query algorithm](quantum-query-lower-bounds/final-amplitudes.md)
+- [Probability of a measurement event](quantum-query-lower-bounds/output-prob.md)
+- [The $n$-qubit Hadamard transform](deutsch-jozsa-and-bernstein-vazirani-algorithms/hadamard.md)
+- [Coherent control of a unitary circuit](../../QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/controlled.md)
+- [Quantum Fourier transform matrix](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix.md)
 
 ## Proof depends on
 
+- [The Hadamard transform is unitary](deutsch-jozsa-and-bernstein-vazirani-algorithms/hadamard-mem-unitary-group.md)
+- [Block form of a controlled circuit](../../QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/matrix-controlled-apply.md)
 - [Quantum Fourier transform matrix](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix.md)
+- [The quantum Fourier transform is unitary](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix-mem-unitary-group.md)
+- [Phase-estimation coefficient](phase-estimation-coefficient-bound/pe-amp.md)
+- [Coefficient at offset zero](phase-estimation-coefficient-bound/pe-amp-zero.md)
+- [Squared-norm bound for the phase-estimation coefficient](phase-estimation-coefficient-bound/four-div-pi-sq-le-norm-sq-pe-amp.md)
 
 ## Sources
 

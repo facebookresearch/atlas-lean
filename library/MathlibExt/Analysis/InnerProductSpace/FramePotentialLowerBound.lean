@@ -44,8 +44,8 @@ private lemma diag_le_full_sum {d N : ℕ} (a : Fin N → Fin d → ℝ) :
 
 namespace EuclideanSpace
 
-/-- For `v : Fin N → ℝ^d` with `d > 0`, `(∑ i, ‖v i‖²)² ≤ d * ∑ i j, ⟪v i, v j⟫²`. -/
-theorem sq_sum_norm_sq_le_mul_sum_inner_sq (d N : ℕ) (hd : 0 < d)
+/-- For `v : Fin N → ℝ^d`, `(∑ i, ‖v i‖²)² ≤ d * ∑ i j, ⟪v i, v j⟫²`. -/
+theorem sq_sum_norm_sq_le_mul_sum_inner_sq (d N : ℕ)
     (v : Fin N → EuclideanSpace ℝ (Fin d)) :
     (∑ i : Fin N, ‖v i‖ ^ 2) ^ 2 ≤
       ↑d * ∑ i : Fin N, ∑ j : Fin N, @inner ℝ _ _ (v i) (v j) ^ 2 := by

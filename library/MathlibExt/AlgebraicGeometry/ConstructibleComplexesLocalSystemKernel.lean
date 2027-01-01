@@ -50,13 +50,13 @@ private def constantPullback (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ 
         (constantSheafAdj (Opens.grothendieckTopology X) (ModuleCat.{0} k)
           (isTerminalTop (α := Opens X)))
 
-private theorem openEmbedding_cocontinuous {X Y : TopCat.{0}} (f : X ⟶ Y)
+theorem openEmbedding_cocontinuous {X Y : TopCat.{0}} (f : X ⟶ Y)
     (hf : Topology.IsOpenEmbedding f) :
     hf.functor.IsCocontinuous (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y) :=
   (hf.isOpenMap.adjunction.isCocontinuous_iff_coverPreserving _ _).mpr
     (coverPreserving_opens_map f)
 
-private def restrictionConstantIso (k : Type) [Field k] (Z : TopCat.{0})
+def restrictionConstantIso (k : Type) [Field k] (Z : TopCat.{0})
     (U : Opens Z) (V : ModuleCat.{0} k) :
     (constantSheaf (Opens.grothendieckTopology (TopCat.of U)) (ModuleCat.{0} k)).obj V ≅
       (U.sheafRestrict.obj
@@ -102,7 +102,7 @@ private theorem restrictionConstantIso_unit (k : Type) [Field k] (Z : TopCat.{0}
   dsimp only [restrictionConstantIso, asIso]
   exact toSheafify_sheafifyLift _ _ _
 
-private theorem constant_morphism_local (k : Type) [Field k] (Z : TopCat.{0})
+theorem constant_morphism_local (k : Type) [Field k] (Z : TopCat.{0})
     (V W : ModuleCat.{0} k) [FiniteDimensional k V]
     (a : (constantSheaf (Opens.grothendieckTopology Z) (ModuleCat.{0} k)).obj V ⟶
       (constantSheaf (Opens.grothendieckTopology Z) (ModuleCat.{0} k)).obj W) (x : Z) :

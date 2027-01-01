@@ -20,15 +20,11 @@ $$
 
 ## Proof depends on
 
+- [Fourier coefficients of the indicator of an arc](coefficients-of-the-indicator-of-an-arc.md), for the nonzero modes and the summability
 - [The Fourier coefficient of a convolution](convolution-coefficients/fourier-coeff-convolution.md)
-- [Uniform convergence from summable Fourier coefficients](../convergence-of-fourier-series/uniform-sum-from-summable-fourier-coefficients.md)
-- [Fourier coefficients determine a continuous function](uniqueness-of-fourier-coefficients/eq-of-fourier-coeff-eq.md)
-- The Fourier coefficients of an interval indicator, uniform continuity of a continuous periodic function and the absolutely convergent cosine series for $|\sin x|$.
-
-## Expansion
-
-Compute the nonzero modes using the endpoints of the arc. Separate the initial summability estimate from the sharper maximum bound. Pair the positive and negative modes and justify exchanging the two absolutely convergent sums in the expansion of $|\sin x|$. Track the uses of nonnegativity of the coefficients and of the function itself separately.
+- [A sum of absolute sines against the Fourier coefficients of a function](absolute-sine-sum-with-nonnegative-coefficients.md), for the bound of the maximum
+- A continuous periodic function is uniformly continuous (Mathlib, `CompactSpace.uniformContinuous_of_continuous` on the circle), for the continuity of $g$
 
 ## Sources
 
-- K. Soundararajan, [*Equidistribution of Zeros of Polynomials*](https://arxiv.org/pdf/1802.06506v1), §4, Lemma 6 and its proof, pp. 8–10. The [arXiv listing](https://arxiv.org/abs/1802.06506v1) states the paper was to appear in the *American Mathematical Monthly* (arXiv:1802.06506v1, listing read 19 December 2026).
+- K. Soundararajan, [*Equidistribution of Zeros of Polynomials*](https://arxiv.org/pdf/1802.06506v1), §4, Lemma 6 and its proof, pp. 8–10. Published version: *American Mathematical Monthly* **126** (2019), no. 3, <https://doi.org/10.1080/00029890.2019.1546078>. The [arXiv listing](https://arxiv.org/abs/1802.06506v1) states the paper was to appear in the *American Mathematical Monthly* (arXiv:1802.06506v1, listing read 19 December 2026).

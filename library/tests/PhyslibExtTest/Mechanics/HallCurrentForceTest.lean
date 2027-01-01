@@ -125,12 +125,8 @@ example (r : ℝ) :
     let Fhall := ∫ _ : Vec, axis ⬝ᵥ (current r ⨯₃ magnetic) ∂boxMeasure
     Fion = Felectric ∧ Felectric = Fhall ∧ (-24 : ℝ) = -Fion ∧ (-24 : ℝ) = -Fhall ∧
       |(-24 : ℝ)| = |Fion| := by
-  have hAxis : axis ⬝ᵥ axis = 1 := by norm_num [axis, vec3_dotProduct]
   have hIonCharge : (2 : ℝ) * 2 = 4 := by norm_num
   have hElectronCharge : (1 : ℝ) * 4 = 4 := one_mul _
-  have hAzimuthal : axis ⬝ᵥ drift r = 0 := by
-    rw [drift_eq]
-    norm_num [axis, vec3_dotProduct]
   have hBalance : axis ⬝ᵥ ((-4 : ℝ) • electric r + current r ⨯₃ magnetic) = 0 := by
     rw [dotProduct_add, dotProduct_smul, axial_hall_eq]
     norm_num [axis, electric, vec3_dotProduct]
@@ -140,9 +136,8 @@ example (r : ℝ) :
   have h := hall_current_axial_force_eq boxMeasure (axis := axis) (E := fun _ => electric r)
     (B := fun _ => magnetic) (ni := fun _ => 2) (ne := fun _ => 4) (q := 2) (e := 1)
     (ionForceDensity := fun _ => ion r) (magnetForce := -24) (bodyForce := -24)
-    hAxis (fun _ => transverse) (fun _ => magnetic_ne_zero)
-    (fun _ => hIonCharge.trans hElectronCharge.symm)
-    (fun _ => by rw [hIonCharge, electric_ion_eq]) (integrable_const _) (fun _ => hAzimuthal)
+    (fun _ => magnetic_ne_zero) (fun _ => hIonCharge.trans hElectronCharge.symm)
+    (fun _ => by rw [hIonCharge, electric_ion_eq]) (integrable_const _)
     (fun _ => by simpa only [hElectronCharge] using hBalance) (integrable_const _)
     (by simpa only [hElectronCharge] using hReaction) rfl
   simpa only [hIonCharge, hElectronCharge] using h

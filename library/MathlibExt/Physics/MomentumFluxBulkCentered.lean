@@ -81,38 +81,19 @@ public theorem momentum_flux_bulk_centered
   have hcentered (i j : Fin 3) :
       Integrable (fun v => (v i - u i) * (v j - u j) * f v) volume := by
     simpa only [hU hn_pos i, hU hn_pos j] using (hcenter hn_pos i j).1
-  have hraw (i j : Fin 3) : Integrable (fun v => v i * v j * f v) volume := by
-    have h := (((hcentered i j).add ((hfirst j).const_mul (u i))).add
-      ((hfirst i).const_mul (u j))).sub (hf_integrable.const_mul (u i * u j))
-    refine h.congr (Filter.Eventually.of_forall fun v => ?_)
-    change (v i - u i) * (v j - u j) * f v + u i * (v j * f v) +
-      u j * (v i * f v) - u i * u j * f v = v i * v j * f v
-    ring
-  refine ⟨hraw, fun i j => ?_⟩
-  have hexpand : (fun v => (v i - u i) * (v j - u j) * f v) =
-      (fun v => v i * v j * f v - u i * (v j * f v) -
-        u j * (v i * f v) + (u i * u j) * f v) := by
+  have hsplit (i j : Fin 3) : (fun v => v i * v j * f v) = fun v =>
+      (v i - u i) * (v j - u j) * f v + u i * (v j * f v) + u j * (v i * f v) -
+        u i * u j * f v := by
     funext v
     ring
-  have hint : (∫ v, (v i - u i) * (v j - u j) * f v) =
-      (∫ v, v i * v j * f v) - u i * Γ j - u j * Γ i + u i * u j * n := by
-    rw [hexpand]
-    have hsub : Integrable
-        (fun v => v i * v j * f v - u i * (v j * f v)) volume :=
-      (hraw i j).sub ((hfirst j).const_mul (u i))
-    have hsub' : Integrable
-        (fun v => v i * v j * f v - u i * (v j * f v) - u j * (v i * f v))
-        volume := hsub.sub ((hfirst i).const_mul (u j))
-    have hadd := integral_add hsub' (hf_integrable.const_mul (u i * u j))
-    rw [integral_sub hsub ((hfirst i).const_mul (u j)),
-      integral_sub (hraw i j) ((hfirst j).const_mul (u i))] at hadd
-    simpa only [integral_const_mul] using hadd
-  have hmean (k : Fin 3) : n * u k = Γ k := by
-    change n * (Γ k / n) = Γ k
-    exact mul_div_cancel₀ _ (ne_of_gt hn_pos)
+  refine ⟨fun i j => by rw [hsplit]; fun_prop, fun i j => ?_⟩
+  have hmean (k : Fin 3) : ∫ v, v k * f v = n * u k :=
+    (mul_div_cancel₀ _ hn_pos.ne').symm
   change m * (∫ v, v i * v j * f v) =
     m * n * u i * u j + m * (∫ v, (v i - u i) * (v j - u j) * f v)
-  rw [hint, ← hmean i, ← hmean j]
+  rw [hsplit, integral_sub (by fun_prop) (by fun_prop), integral_add (by fun_prop) (by fun_prop),
+    integral_add (by fun_prop) (by fun_prop)]
+  simp only [integral_const_mul, hmean]
   ring
 
 end WantedExt.Physics

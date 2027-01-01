@@ -25,6 +25,8 @@ public import MathlibExt.Computability.TuringMachine.Cleanup
 public import MathlibExt.Computability.TuringMachine.Program
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 public import MathlibExt.Computability.TuringMachine.StackEmbedding
+import CSLibExt.Computability.Complexity.Karp.FlowShop.Verifier
+import MathlibExt.Computability.TuringMachine.Recursive.BitsVal
 
 /-!
 # FLOW-SHOP SCHEDULING is in NP
@@ -49,9 +51,8 @@ few jobs costs nothing extra. A multi-stack Turing machine computes `check`
 accepted exactly when the instance is well formed and feasible.
 
 The machine reuses the repository's block splitter, number normalizer and stack copy and cleanup
-machines. Its bit-serial comparison kernel `Verification.Compare` is copied from the private
-`Compare` of `CSLibExt/Computability/Complexity/Karp/FlowShop/Verifier.lean` (the verifier of
-the three-machine problem).
+machines. It shares the bit-serial comparison kernel `FlowShop.Compare` with the
+three-machine verifier in `CSLibExt/Computability/Complexity/Karp/FlowShop/Verifier.lean`.
 
 Source: M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), [SS15].
 -/
@@ -830,7 +831,9 @@ private theorem decoded_rows_mapM_length_le (blocks : List (List Bool))
         simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
         omega
 
-private theorem decoded_rows_encode_length_le {x : List Bool} {rows : List (List ℕ)}
+/-- For any successful decoding of a list of lists of naturals, its canonical encoding
+uses at most three times the number of input bits. -/
+theorem decoded_rows_encode_length_le {x : List Bool} {rows : List (List ℕ)}
     (h : bitDecode x = some rows) : (bitEncode rows).length ≤ 3 * x.length := by
   change (undelimitBlocks x).bind (List.mapM bitDecode) = _ at h
   obtain ⟨blocks, hb, hr⟩ := Option.bind_eq_some_iff.mp h
@@ -1001,199 +1004,24 @@ theorem dec_iff_check (x : List Bool) :
 
 end Correct
 
+open FlowShop
+open TM2Recursive renaming bitsVal → value
+open TM2Recursive (bitsVal_cons bitsVal_nil bitsVal_encodeNat)
+
 section Arith
 
 /-! ### Bit-serial comparison and increment
 
-`Compare` is the three-machine verifier's comparison kernel, copied verbatim (it is private
-there): it decides `value a + value b ≤ value c` least significant bit first and restores its
-operands. `Incr` adds one to a least-significant-bit-first counter.
+`FlowShop.Compare` decides `value a + value b ≤ value c` least significant bit first and
+restores its operands. Here we use it on arbitrary bit lists, including the column counter.
+`Incr` adds one to a least-significant-bit-first counter.
 -/
 
 open MetaMathlibExt
 
 namespace Compare
 
-open Turing Function TM2Program Computability
-
-private def value : List Bool → ℕ
-  | [] => 0
-  | b :: bs => b.toNat + 2 * value bs
-
-private theorem value_step (xs : List Bool) :
-    value xs = (xs.headD false).toNat + 2 * value xs.tail := by
-  cases xs <;> rfl
-
-private theorem value_encodeNat (n : ℕ) : value (encodeNat n) = n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n = 0
-    · subst n
-      rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hn, value, ih (n / 2) (by omega)]
-      by_cases hp : n % 2 = 1 <;> simp [hp] <;> omega
-
-private def borrow (q : Fin 3) (a b c : Bool) : Fin 3 :=
-  ⟨(a.toNat + b.toNat + q.val + 1 - c.toNat) / 2, by
-    have ha : a.toNat ≤ 1 := by cases a <;> decide
-    have hb : b.toNat ≤ 1 := by cases b <;> decide
-    have hq := q.isLt
-    omega⟩
-
-private theorem borrow_step (q : Fin 3) (a b c : List Bool) :
-    value a + value b + q.val ≤ value c ↔
-      value a.tail + value b.tail +
-        (borrow q (a.headD false) (b.headD false) (c.headD false)).val ≤ value c.tail := by
-  nth_rw 1 [value_step a, value_step b, value_step c]
-  have hnat : (c.headD false).toNat ≤ 1 := by cases c.headD false <;> decide
-  change _ ↔ _ + (_ + _ + q.val + 1 - _) / 2 ≤ _
-  omega
-
-private inductive K | a | b | c | ar | br | cr
-  deriving DecidableEq
-
-private inductive Lab | compare (q : Fin 3) | restoreA (res : Bool)
-  | restoreB (res : Bool) | restoreC (res : Bool) | done (res : Bool)
-  deriving DecidableEq, Fintype
-
-private abbrev Stmt := TM2.Stmt (fun _ : K => Bool) Lab Bool
-
-private def readBit (k t : K) (f : Bool → Stmt) : Stmt :=
-  .peek k (fun _ o => o.isNone) <| .branch id (f false)
-    (.pop k (fun _ o => o.getD false) <| .push t id <| .branch id (f true) (f false))
-
-private def stepBits (q : Fin 3) : Stmt :=
-  readBit .a .ar fun a => readBit .b .br fun b => readBit .c .cr fun c =>
-    .goto fun _ => .compare (borrow q a b c)
-
-private def prog : Lab → Stmt
-  | .compare q =>
-    .peek .a (fun _ o => o.isNone) <| .branch id
-      (.peek .b (fun _ o => o.isNone) <| .branch id
-        (.peek .c (fun _ o => o.isNone) <| .branch id
-          (.goto fun _ => .restoreA (decide (q.val = 0))) (stepBits q))
-        (stepBits q))
-      (stepBits q)
-  | .restoreA res => moveB .ar .a some id (.restoreA res) (.restoreB res)
-  | .restoreB res => moveB .br .b some id (.restoreB res) (.restoreC res)
-  | .restoreC res => moveB .cr .c some id (.restoreC res) (.done res)
-  | .done _ => .halt
-
-private def st (a b c ar br cr : List Bool) : K → List Bool
-  | .a => a
-  | .b => b
-  | .c => c
-  | .ar => ar
-  | .br => br
-  | .cr => cr
-
-private def pushHead (xs ys : List Bool) : List Bool :=
-  match xs with
-  | [] => ys
-  | b :: _ => b :: ys
-
-private theorem tail_measure (a b c : List Bool)
-    (h : a ≠ [] ∨ b ≠ [] ∨ c ≠ []) :
-    a.tail.length + b.tail.length + c.tail.length < a.length + b.length + c.length := by
-  cases a <;> cases b <;> cases c <;> simp at h ⊢ <;> omega
-
-private theorem comparison_step (q : Fin 3) (a b c ar br cr : List Bool) (v : Bool)
-    (h : a ≠ [] ∨ b ≠ [] ∨ c ≠ []) :
-    ∃ v', TM2.step prog ⟨some (.compare q), v, st a b c ar br cr⟩ =
-      some ⟨some (.compare (borrow q (a.headD false) (b.headD false) (c.headD false))),
-        v', st a.tail b.tail c.tail (pushHead a ar) (pushHead b br) (pushHead c cr)⟩ := by
-  refine ⟨c.headD true, ?_⟩
-  rcases a with _ | ⟨_ | _, _⟩ <;> rcases b with _ | ⟨_ | _, _⟩ <;>
-    rcases c with _ | ⟨_ | _, _⟩
-  case nil.nil.nil => simp at h
-  all_goals
-    apply congrArg some
-    apply congrArg (TM2.Cfg.mk _ _)
-    funext k
-    cases k <;> rfl
-
-private theorem reverse_append_pushHead (xs ys : List Bool) :
-    xs.tail.reverse ++ pushHead xs ys = xs.reverse ++ ys := by
-  cases xs <;> simp [pushHead, List.reverse_cons, List.append_assoc]
-
-private theorem comparison_run (q : Fin 3) (a b c ar br cr : List Bool) (v : Bool) :
-    ∃ v', RunLe prog (a.length + b.length + c.length + 1)
-      ⟨some (.compare q), v, st a b c ar br cr⟩
-      ⟨some (.restoreA (decide (value a + value b + q.val ≤ value c))), v',
-        st [] [] [] (a.reverse ++ ar) (b.reverse ++ br) (c.reverse ++ cr)⟩ := by
-  by_cases h : a ≠ [] ∨ b ≠ [] ∨ c ≠ []
-  · obtain ⟨v', hs⟩ := comparison_step q a b c ar br cr v h
-    have hr := comparison_run
-      (borrow q (a.headD false) (b.headD false) (c.headD false))
-      a.tail b.tail c.tail (pushHead a ar) (pushHead b br) (pushHead c cr) v'
-    simp only [← decide_eq_decide.mpr (borrow_step q a b c), reverse_append_pushHead] at hr
-    obtain ⟨v'', hr⟩ := hr
-    refine ⟨v'', ((Run.head hs (Run.zero _)).le le_rfl |>.trans hr).mono ?_⟩
-    have hm := tail_measure a b c h
-    omega
-  · push Not at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
-    change ∃ v', RunLe prog 1 ⟨some (.compare q), v, st [] [] [] ar br cr⟩
-        ⟨some (.restoreA (decide (0 + 0 + q.val ≤ 0))), v', st [] [] [] ar br cr⟩
-    refine ⟨true, (Run.single ?_).le le_rfl⟩
-    simp [prog, TM2.stepAux, st]
-termination_by a.length + b.length + c.length
-decreasing_by exact tail_measure a b c h
-
-private theorem restore_run (a b c : List Bool) (v : Bool) (res : Bool) :
-    ∃ v', Run prog (a.length + b.length + c.length + 3)
-      ⟨some (.restoreA res), v, st [] [] [] a.reverse b.reverse c.reverse⟩
-      ⟨some (.done res), v', st a b c [] [] []⟩ := by
-  obtain ⟨v₁, u₁, h₁, ha₁, ha₂, ha₃⟩ := moveB_run (M := prog)
-    (self := .restoreA res) (next := .restoreB res) (a := .ar) (b := .a) (d := some) (g := id)
-    rfl (by decide) a.reverse a.reverse [] v (st [] [] [] a.reverse b.reverse c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₁ : u₁ = st a [] [] [] b.reverse c.reverse := by
-    funext k
-    cases k
-    case a => simpa [st] using ha₂
-    case ar => exact ha₁
-    all_goals exact ha₃ _ (by decide) (by decide)
-  rw [he₁, List.length_reverse] at h₁
-  obtain ⟨v₂, u₂, h₂, hb₁, hb₂, hb₃⟩ := moveB_run (M := prog)
-    (self := .restoreB res) (next := .restoreC res) (a := .br) (b := .b) (d := some) (g := id)
-    rfl (by decide) b.reverse b.reverse [] v₁ (st a [] [] [] b.reverse c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₂ : u₂ = st a b [] [] [] c.reverse := by
-    funext k
-    cases k
-    case b => simpa [st] using hb₂
-    case br => exact hb₁
-    all_goals exact hb₃ _ (by decide) (by decide)
-  rw [he₂, List.length_reverse] at h₂
-  obtain ⟨v₃, u₃, h₃, hc₁, hc₂, hc₃⟩ := moveB_run (M := prog)
-    (self := .restoreC res) (next := .done res) (a := .cr) (b := .c) (d := some) (g := id)
-    rfl (by decide) c.reverse c.reverse [] v₂ (st a b [] [] [] c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₃ : u₃ = st a b c [] [] [] := by
-    funext k
-    cases k
-    case c => simpa [st] using hc₂
-    case cr => exact hc₁
-    all_goals exact hc₃ _ (by decide) (by decide)
-  rw [he₃, List.length_reverse] at h₃
-  exact ⟨v₃, ((h₁.trans h₂).trans h₃).of_eq (by omega)⟩
-
-private theorem run (a b c : ℕ) (v : Bool) :
-    let x := encodeNat a
-    let y := encodeNat b
-    let z := encodeNat c
-    ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
-      ⟨some (.compare 0), v, st x y z [] [] []⟩
-      ⟨some (.done (decide (a + b ≤ c))), v', st x y z [] [] []⟩ := by
-  intro x y z
-  obtain ⟨v₁, h₁⟩ := comparison_run 0 x y z [] [] [] v
-  have h₁' : RunLe prog (x.length + y.length + z.length + 1)
-      ⟨some (.compare 0), v, st x y z [] [] []⟩
-      ⟨some (.restoreA (decide (a + b ≤ c))), v₁, st [] [] [] x.reverse y.reverse z.reverse⟩ := by
-    simpa [x, y, z, value_encodeNat] using h₁
-  obtain ⟨v₂, h₂⟩ := restore_run x y z v₁ (decide (a + b ≤ c))
-  exact ⟨v₂, (h₁'.trans (h₂.le le_rfl)).mono (by omega)⟩
+open TM2Program FlowShop.Compare
 
 private theorem run_value (x y z : List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
@@ -1222,13 +1050,13 @@ private def incrBits : List Bool → List Bool
   | true :: r => false :: incrBits r
   | false :: r => true :: r
 
-private theorem value_incrBits : ∀ c, Compare.value (incrBits c) = Compare.value c + 1
+private theorem value_incrBits : ∀ c, value (incrBits c) = value c + 1
   | [] => rfl
   | true :: r => by
-    simp only [incrBits, Compare.value, value_incrBits r, Bool.toNat_true, Bool.toNat_false]
+    simp only [incrBits, bitsVal_cons, value_incrBits r, Bool.toNat_true, Bool.toNat_false]
     omega
   | false :: r => by
-    simp only [incrBits, Compare.value, Bool.toNat_true, Bool.toNat_false]
+    simp only [incrBits, bitsVal_cons, Bool.toNat_true, Bool.toNat_false]
     omega
 
 private theorem length_incrBits : ∀ c, (incrBits c).length ≤ c.length + 1
@@ -1732,7 +1560,7 @@ private theorem cmp_run (s : CmpSite) (S : K → List Bool) (v : Bool) (x y z : 
     (hbuf : S .cmpA = [] ∧ S .cmpB = [] ∧ S .cmpC = []) :
     ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
       ⟨some (.cmp s (.compare 0)), v, S⟩
-      ⟨some (afterCmp s (decide (Compare.value x + Compare.value y ≤ Compare.value z))),
+      ⟨some (afterCmp s (decide (value x + value y ≤ value z))),
         v', S⟩ := by
   subst hx hy hz
   obtain ⟨v', hr⟩ := Compare.run_value (S (cmpArgs s).1) (S (cmpArgs s).2.1)
@@ -1882,8 +1710,8 @@ private theorem enc_length_le (p : List Bool) : (enc p).length ≤ p.length + 1 
   rw [← normalizeNat_eq_encode_decode]
   exact length_normalizeNat_le p
 
-private theorem value_enc (p : List Bool) : Compare.value (enc p) = decodeNat p :=
-  Compare.value_encodeNat _
+private theorem value_enc (p : List Bool) : value (enc p) = decodeNat p :=
+  bitsVal_encodeNat _
 
 /-- Reading one number: split a block off the source row stack, normalize it onto the
 destination number stack. -/
@@ -2025,10 +1853,10 @@ private def PvBound (N : ℕ) (pv : Option (ℕ × ℕ)) : Prop :=
 
 private theorem prev_all (pv : Option (ℕ × ℕ)) (s : ℕ) :
     (pv.map fun q => q.1 + q.2).all (· ≤ s) =
-      decide (Compare.value (pvS pv) + Compare.value (pvL pv) ≤ s) := by
+      decide (value (pvS pv) + value (pvL pv) ≤ s) := by
   cases pv with
-  | none => simp [pvS, pvL, Compare.value]
-  | some q => simp [pvS, pvL, Compare.value_encodeNat]
+  | none => simp [pvS, pvL, bitsVal_nil]
+  | some q => simp [pvS, pvL, bitsVal_encodeNat]
 
 private theorem block_length {x p r : List Bool} (h : undelimit x = some (p, r)) :
     p.length + 1 ≤ x.length ∧ r.length + 1 ≤ x.length := by
@@ -2055,7 +1883,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
           .cmp .cntLe (.compare 0) else .no), v', T⟩ ∧
         ∀ k, localScan D (pv.map fun q => q.1 + q.2) wj ws = some k →
           ∃ pv' c', T = (locT mn dd J S rj rs [] [] pv' c').get ∧
-            Compare.value c' = Compare.value c + k ∧ c'.length ≤ N ∧ PvBound N pv' := by
+            value c' = value c + k ∧ c'.length ≤ N ∧ PvBound N pv' := by
   intro wj
   induction h : wj.length using Nat.strong_induction_on generalizing wj with
   | _ n ih =>
@@ -2124,7 +1952,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
         have hps := enc_length_le ps
         obtain ⟨v₃, h₃⟩ := cmp_run .deadline R₂.get v₂ (enc ps) (enc pl) dd rfl rfl rfl
           ⟨rfl, rfl, rfl⟩
-        rw [value_enc, value_enc, hdd, Compare.value_encodeNat, ← hdd] at h₃
+        rw [value_enc, value_enc, hdd, bitsVal_encodeNat, ← hdd] at h₃
         have hA := (h₀'.trans h₁').trans h₂'
         by_cases hD : decodeNat ps + decodeNat pl ≤ D
         swap
@@ -2141,7 +1969,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
             ⟨some (.cmp .prec (.compare 0)), v₃, R₂.get⟩ := by
           simpa [hD, afterCmp] using h₃
         have hB := hA.trans h₃'
-        by_cases hP : Compare.value (pvS pv) + Compare.value (pvL pv) ≤ decodeNat ps
+        by_cases hP : value (pvS pv) + value (pvL pv) ≤ decodeNat ps
         swap
         · have hnone : localScan D (pv.map fun q => q.1 + q.2) wj ws = none := by
             rw [localScan_cons hu₁ hu₂, prev_all]; simp [hP]
@@ -2716,10 +2544,10 @@ private theorem outer_loop (N m D : ℕ) (mn dd : List Bool) (hmn : mn = encodeN
       simpa [hl] using h₅
     set R₅ := locT mn dd J' S' rj rs [] [] pv' c' with hR₅
     have hB := hA.trans h₅'
-    simp only [Compare.value, zero_add] at hv'
+    simp only [bitsVal_nil, zero_add] at hv'
     obtain ⟨v₆, h₆⟩ := cmp_run .cntLe R₅.get v₅ c' [] mn rfl rfl rfl ⟨rfl, rfl, rfl⟩
-    rw [hmn, Compare.value_encodeNat, ← hmn, hv'] at h₆
-    simp only [Compare.value, add_zero, List.length_nil] at h₆
+    rw [hmn, bitsVal_encodeNat, ← hmn, hv'] at h₆
+    simp only [bitsVal_nil, add_zero, List.length_nil] at h₆
     by_cases hle : k ≤ m
     swap
     · have hne : k ≠ m := by omega
@@ -2731,8 +2559,8 @@ private theorem outer_loop (N m D : ℕ) (mn dd : List Bool) (hmn : mn = encodeN
         ⟨some (.cmp .cntGe (.compare 0)), v₆, R₅.get⟩ := by
       simpa [hle, afterCmp] using h₆
     obtain ⟨v₇, h₇⟩ := cmp_run .cntGe R₅.get v₆ mn [] c' rfl rfl rfl ⟨rfl, rfl, rfl⟩
-    rw [hmn, Compare.value_encodeNat, ← hmn, hv'] at h₇
-    simp only [Compare.value, add_zero, List.length_nil] at h₇
+    rw [hmn, bitsVal_encodeNat, ← hmn, hv'] at h₇
+    simp only [bitsVal_nil, add_zero, List.length_nil] at h₇
     by_cases hge : m ≤ k
     swap
     · have hne : k ≠ m := by omega

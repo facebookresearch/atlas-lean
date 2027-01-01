@@ -18,9 +18,14 @@ affine formal opens and chart arrows, actual syntomic fibers, coefficient
 cones/maps, native full pro-objects, finite signed Tate roots/tensors/duals,
 right-derived nearby pushforward and canonical truncation functors.
 
-Source construction and theorem endpoints are separate. The finite
-equivalences are output with their full modulus square. No equivalent
-target, comparison isomorphism or inverse-limit theorem is an input.
+Both comparison requests assume that every reduction of the formal scheme is smooth over the
+corresponding reduction of the base and that the analytic generic fibre is locally Noetherian.
+Both take a quasisyntomic K-injective resolution `RQ` as input. The integral comparison also
+takes resolutions on the formal and analytic pro-sites; their constructions remain wanted as
+`formalProKInjectiveResolution` and `analyticProKInjectiveResolution`, respectively.
+
+The finite comparison asks for equivalences compatible with reduction of the modulus. Neither
+comparison assumes a comparison isomorphism or an inverse-limit theorem.
 
 References: BMS19 arXiv:1802.03261v2, Section 7.4, Theorem 10.1,
 Remarks 10.3/10.4 and Theorem 1.15(2); BMS18 arXiv:1602.03148v3,
@@ -56,10 +61,6 @@ variable (p : ℕ) [Fact p.Prime] (C : CompletePadicField p) (B : IntegralBase p
   (F : FrobeniusModel p B.ring D Z T)
 
 public def_wanted extendSyntomicFromBasis : QsynExtension p C B D Z T F
-
-/-- Functorial K-injective resolutions on the quasisyntomic sheaves, used to derive the formal
-restriction of syntomic cochains. -/
-public def_wanted qsynKInjectiveResolution : FunctorialKInjective (QsynSheaves p C B)
 
 public def_wanted restrictQsynToFormalEtale
     (X : FormalGenericFibreModels.FormalScheme p C)

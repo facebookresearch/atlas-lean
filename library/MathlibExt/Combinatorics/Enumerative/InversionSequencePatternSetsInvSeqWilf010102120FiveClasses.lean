@@ -103,17 +103,25 @@ private theorem decompose (asc : Bool) (mode : Fin 3) (l : List ℕ)
   · intro x hx y hy
     exact (List.pairwise_cons.mp (hcross x hx)).1 y hy |>.1 (hp x hx)
 
+private theorem triplewise_of_pairwise {R : ℕ → ℕ → Prop} {T : ℕ → ℕ → ℕ → Prop} {l : List ℕ}
+    (hp : l.Pairwise R)
+    (h : ∀ x ∈ l, ∀ y ∈ l, ∀ z ∈ l, R x y → R y z → R x z → T x y z) : l.Triplewise T := by
+  rw [List.pairwise_iff_getElem] at hp
+  rw [List.triplewise_iff_getElem]
+  intro i j k hij hjk hk
+  exact h _ (List.getElem_mem _) _ (List.getElem_mem _) _ (List.getElem_mem _)
+    (hp i j _ _ hij) (hp j k _ _ hjk) (hp i k _ _ (hij.trans hjk))
+
+private theorem increasing_triples (asc : Bool) (mode : Fin 3) (l : List ℕ)
+    (hp : l.Pairwise (· ≤ ·)) : l.Triplewise (Allowed asc mode) := by
+  refine triplewise_of_pairwise hp fun x _ y _ z _ h₁ h₂ _ => ?_
+  cases asc <;> fin_cases mode <;> simp [Allowed] <;> omega
+
 private theorem join (asc : Bool) (mode : Fin 3) (p : List ℕ) (a : ℕ) (r : List ℕ)
     (hp : p.Pairwise (· ≤ ·)) (hpa : ∀ x ∈ p, x < a)
     (hpr : ∀ x ∈ p, ∀ y ∈ r, x < y) (hr : Valid asc mode a r) :
     (p ++ a :: r).Triplewise (Allowed asc mode) := by
-  refine List.triplewise_append.mpr ⟨?_, hr.2, ?_, ?_⟩
-  · rw [List.triplewise_iff_getElem]
-    intro i j k hij hjk hk
-    have h := List.pairwise_iff_getElem.mp hp
-    have h₁ := h i j (by omega) (by omega) hij
-    have h₂ := h j k (by omega) hk hjk
-    fin_cases mode <;> cases asc <;> simp [Allowed] <;> omega
+  refine List.triplewise_append.mpr ⟨increasing_triples asc mode p hp, hr.2, ?_, ?_⟩
   · intro x hx
     apply List.pairwise_of_forall_mem_list
     intro y hy z hz
@@ -277,66 +285,25 @@ private theorem count_eq (f g : ℕ → List ℕ → List ℕ) (asc : Bool) (mod
 
 private def LowOrder (asc : Bool) (x y : ℕ) : Prop := if asc then x ≤ y else y ≤ x
 
+private theorem valid_iff_pairwise {asc : Bool} {mode : Fin 3} {a : ℕ} {R : ℕ → ℕ → Prop}
+    (hR : ∀ x ≤ a, ∀ y ≤ a, Allowed asc mode a x y ↔ R x y)
+    (hT : ∀ x ≤ a, ∀ y ≤ a, ∀ z ≤ a, R x y → R y z → R x z → Allowed asc mode x y z)
+    (r : List ℕ) : Valid asc mode a r ↔ (∀ x ∈ r, x ≤ a) ∧ r.Pairwise R := by
+  refine and_congr_right fun hb => ?_
+  rw [List.triplewise_cons,
+    List.Pairwise.iff_of_mem fun {x y} hx hy => hR x (hb x hx) y (hb y hy)]
+  exact and_iff_left_of_imp fun hp => triplewise_of_pairwise hp fun x hx y hy z hz =>
+    hT x (hb x hx) y (hb y hy) z (hb z hz)
+
 private theorem valid_101 (asc : Bool) (a : ℕ) (r : List ℕ) :
     Valid asc 1 a r ↔ (∀ x ∈ r, x ≤ a) ∧
       r.Pairwise (fun x y => (y = a → x = a) ∧ (x < a → y < a → LowOrder asc x y)) := by
-  constructor
-  · rintro ⟨hb, ht⟩
-    refine ⟨hb, (List.triplewise_cons.mp ht).1.imp_of_mem ?_⟩
-    intro x y hx hy h
-    have hx' := hb x hx
-    have hy' := hb y hy
-    cases asc <;> simp [Allowed, LowOrder] at h ⊢ <;> omega
-  · rintro ⟨hb, hp⟩
-    refine ⟨hb, List.Triplewise.cons (hp.imp_of_mem ?_) ?_⟩
-    · intro x y hx hy h
-      have hx' := hb x hx
-      have hy' := hb y hy
-      cases asc <;> simp [Allowed, LowOrder] at h ⊢ <;> omega
-    · rw [List.triplewise_iff_getElem]
-      intro i j k hij hjk hk
-      have hi : i < r.length := by omega
-      have hj : j < r.length := by omega
-      have hx := hb _ (List.getElem_mem hi)
-      have hy := hb _ (List.getElem_mem hj)
-      have hz := hb _ (List.getElem_mem hk)
-      have h := List.pairwise_iff_getElem.mp hp
-      have h₁ := h i j hi hj hij
-      have h₂ := h j k hj hk hjk
-      have h₃ := h i k hi hk (hij.trans hjk)
-      cases asc <;> simp [Allowed, LowOrder] at h₁ h₂ h₃ ⊢ <;> omega
+  apply valid_iff_pairwise <;> intros <;> cases asc <;> simp [Allowed, LowOrder] at * <;> omega
 
 private theorem valid_110 (a : ℕ) (r : List ℕ) :
     Valid true 2 a r ↔ (∀ x ∈ r, x ≤ a) ∧
       r.Pairwise (fun x y => (x = a → y = a) ∧ (x < a → y < a → x ≤ y)) := by
-  constructor
-  · rintro ⟨hb, ht⟩
-    refine ⟨hb, (List.triplewise_cons.mp ht).1.imp_of_mem ?_⟩
-    intro x y hx hy h
-    have hx' := hb x hx
-    have hy' := hb y hy
-    simp [Allowed] at h ⊢
-    omega
-  · rintro ⟨hb, hp⟩
-    refine ⟨hb, List.Triplewise.cons (hp.imp_of_mem ?_) ?_⟩
-    · intro x y hx hy h
-      have hx' := hb x hx
-      have hy' := hb y hy
-      simp [Allowed] at h ⊢
-      omega
-    · rw [List.triplewise_iff_getElem]
-      intro i j k hij hjk hk
-      have hi : i < r.length := by omega
-      have hj : j < r.length := by omega
-      have hx := hb _ (List.getElem_mem hi)
-      have hy := hb _ (List.getElem_mem hj)
-      have hz := hb _ (List.getElem_mem hk)
-      have h := List.pairwise_iff_getElem.mp hp
-      have h₁ := h i j hi hj hij
-      have h₂ := h j k hj hk hjk
-      have h₃ := h i k hi hk (hij.trans hjk)
-      simp [Allowed] at h₁ h₂ h₃ ⊢
-      omega
+  apply valid_iff_pairwise <;> intros <;> simp [Allowed] at * <;> omega
 
 private theorem reverse_valid (a : ℕ) (r : List ℕ) (h : Valid false 1 a r) :
     Valid true 2 a r.reverse := by
@@ -584,34 +551,7 @@ private theorem code_uncode (a : ℕ) (r : List ℕ) (hb : ∀ x ∈ r, x ≤ a)
 private theorem valid_100_asc (a : ℕ) (r : List ℕ) :
     Valid true 0 a r ↔ (∀ x ∈ r, x ≤ a) ∧
       r.Pairwise (fun x y => x < a → y < a → x < y) := by
-  constructor
-  · rintro ⟨hb, ht⟩
-    refine ⟨hb, (List.triplewise_cons.mp ht).1.imp_of_mem ?_⟩
-    intro x y hx hy h
-    have hx' := hb x hx
-    have hy' := hb y hy
-    simp [Allowed] at h ⊢
-    omega
-  · rintro ⟨hb, hp⟩
-    refine ⟨hb, List.Triplewise.cons (hp.imp_of_mem ?_) ?_⟩
-    · intro x y hx hy h
-      have hx' := hb x hx
-      have hy' := hb y hy
-      simp [Allowed] at h ⊢
-      omega
-    · rw [List.triplewise_iff_getElem]
-      intro i j k hij hjk hk
-      have hi : i < r.length := by omega
-      have hj : j < r.length := by omega
-      have hx := hb _ (List.getElem_mem hi)
-      have hy := hb _ (List.getElem_mem hj)
-      have hz := hb _ (List.getElem_mem hk)
-      have h := List.pairwise_iff_getElem.mp hp
-      have h₁ := h i j hi hj hij
-      have h₂ := h j k hj hk hjk
-      have h₃ := h i k hi hk (hij.trans hjk)
-      simp [Allowed] at h₁ h₂ h₃ ⊢
-      omega
+  apply valid_iff_pairwise <;> intros <;> simp [Allowed] at * <;> omega
 
 private theorem code_sparse (a : ℕ) (r : List ℕ) (hb : ∀ x ∈ r, x ≤ a) :
     Sparse 0 (code a r) ↔ r.Pairwise (fun x y => x < a → y < a → x < y) := by
@@ -947,26 +887,13 @@ private theorem form_110 (a : ℕ) (r : List ℕ) (hr : Valid false 2 a r) :
     · rw [heq, hvc, List.eq_replicate_of_mem hz, List.reverse_replicate]
       simp
 
-private theorem increasing_triples (asc : Bool) (mode : Fin 3) (l : List ℕ)
-    (hp : l.Pairwise (· ≤ ·)) : l.Triplewise (Allowed asc mode) := by
-  rw [List.triplewise_iff_getElem]
-  intro i j k hij hjk hk
-  have h := List.pairwise_iff_getElem.mp hp
-  have h₁ := h i j (by omega) (by omega) hij
-  have h₂ := h j k (by omega) hk hjk
-  cases asc <;> fin_cases mode <;> simp [Allowed] <;> omega
-
 private theorem constant_triples (asc : Bool) (mode : Fin 3) (a k : ℕ) :
     (List.replicate k a).Triplewise (Allowed asc mode) :=
   increasing_triples asc mode _ (by simp [List.pairwise_replicate])
 
 private theorem strict_triples (mode : Fin 3) (l : List ℕ)
     (hp : l.Pairwise (fun x y => y < x)) : l.Triplewise (Allowed false mode) := by
-  rw [List.triplewise_iff_getElem]
-  intro i j k hij hjk hk
-  have h := List.pairwise_iff_getElem.mp hp
-  have h₁ := h i j (by omega) (by omega) hij
-  have h₂ := h j k (by omega) hk hjk
+  refine triplewise_of_pairwise hp fun x _ y _ z _ h₁ h₂ _ => ?_
   fin_cases mode <;> simp [Allowed] <;> omega
 
 private theorem strict_low_100 (a k : ℕ) (l : List ℕ) (hb : ∀ x ∈ l, x < a)

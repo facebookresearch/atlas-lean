@@ -24,45 +24,16 @@ for $(a,b)=(2,1)$ the first series is the
 
 ## Proof depends on
 
-- [Selberg's upper bound with the optimal level weights](../../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md), for the route to the counting bound named under Expansion.
-
-Given the counting bound below, the first series has positive terms, so it suffices to
-bound its partial sums (Wagstaff, p. 3). With $\pi_{a,b}(t)$ the number of primes $p\le t$
-in $S_{a,b}$ (p. 2), summing by parts gives, with $N=\lfloor x\rfloor$, the partial sum up
-to $x$ as $\pi_{a,b}(N)/(N+1)+\sum_{2\le t\le N}\pi_{a,b}(t)/(t(t+1))$. Both terms stay
-bounded because $\pi_{a,b}(t)=O(t/(\log t)^2)$. Wagstaff's printed proof on p. 3 omits the
-boundary term $\pi_{a,b}(N)/(N+1)$. The second series is treated in the same way (p. 3).
+- [Upper bound for linear prime pairs](upper-bound-for-linear-prime-pairs.md)
+- [Summation by parts on a half-open interval](summation-by-parts-on-a-half-open-interval.md)
 
 ## Expansion
 
-The proof uses, as a cited input, the counting bound
-$\pi_{a,b}(x)\le c\,x(\log x)^{-2}\bigl(1+O(\log\log x/\log x)\bigr)$ for some constant
-$c$, which the source quotes from Halberstam and Richert, *Sieve Methods* (1974),
-Theorem 3.12. A good expansion states it as its own step, with a settled source read
-first-hand, and proves it from main's Selberg upper bound. The lines below are the
-instructions carried over from the two nodes this page serves, with their sets written
-as on this page.
-
-From [the reciprocal sum of Sophie Germain primes](sophie-germain-reciprocal-sum.md):
-
-Specialize the linked Selberg upper bound to the distinct forms $n$ and $2n+1$,
-accounting separately for the prime $2$, to obtain
-$\#(S_{2,1}\cap[1,x])=O(x/(\log x)^2)$. Link these
-prerequisites before exposing the final theorem as a proof task. Do not
-substitute the conjectural asymptotic or a density-zero estimate for the
-sieve upper bound.
-
-From [the reciprocal sums for prime pairs with a fixed even gap](fixed-gap-prime-reciprocal-sum.md):
-
-Specialize the linked Selberg upper bound to the two linear forms $n$ and $n+2h$,
-including primes dividing $2h$, to obtain
-$\#(S_{1,2h}\cap[1,x])=O_h(x/(\log x)^2)$. Link these
-prerequisites before exposing the final theorem as a proof task; neither
-the Hardy–Littlewood asymptotic nor infinitude of the pairs is required.
+Uniform boundedness of the partial sums of $\sum_{p\in S_{a,b}}1/p$.
 
 ## Sources
 
 - Samuel S. Wagstaff, Jr., *Sum of Reciprocals of Germain Primes*, Journal of
   Integer Sequences 24 (2021), Article 21.9.5,
-  <https://cs.uwaterloo.ca/journals/JIS/VOL24/Wagstaff/wag4.pdf>: §2, p. 2; Theorem 1
-  and its proof, p. 3.
+  <https://cs.uwaterloo.ca/journals/JIS/VOL24/Wagstaff/wag4.pdf>: §2, pp. 2–3, Theorem 1
+  and its proof.

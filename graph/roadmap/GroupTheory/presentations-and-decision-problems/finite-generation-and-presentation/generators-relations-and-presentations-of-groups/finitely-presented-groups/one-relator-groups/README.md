@@ -30,6 +30,6 @@
 - [Kourovka Problem 3.33 (one-relator groups that are images of each other)](one-relator-mutual-images-isomorphic.md)
 - [Non-isomorphic one-relator groups that are images of each other](one-relator-mutual-images-isomorphic-ref.md)
 - [Kourovka Problem 8.68 (residual finiteness of one-relator groups with torsion)](one-relator-power-residually-finite.md)
-- [Two-generator one-relator groups with torsion are residually finite](one-relator-power-residually-finite-hold.md)
+- [Residual finiteness after taking a power of a relator](one-relator-power-residually-finite-hold.md)
 - [Kourovka Problem 8.69 (conjugacy separability of one-relator groups with torsion)](one-relator-torsion-conjugacy-separable.md)
 - [One-relator groups with torsion are conjugacy separable](one-relator-torsion-conjugacy-separable-2.md)

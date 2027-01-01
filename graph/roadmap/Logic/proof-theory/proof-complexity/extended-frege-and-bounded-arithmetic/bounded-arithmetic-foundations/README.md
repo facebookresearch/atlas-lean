@@ -21,4 +21,7 @@ Core metamathematics of Buss's bounded arithmetic hierarchy S^i_2 and T^i_2, Par
 - [The RSUV isomorphism between one-sorted and two-sorted bounded arithmetic](rsuv-isomorphism.md)
 - [Relativized separation of the bounded arithmetic hierarchy](relativized-separation-of-bounded-arithmetic-hierarchy.md)
 - [Two-sorted bounded arithmetic hierarchy V^0 through V^1](two-sorted-bounded-arithmetic-hierarchy.md)
-- [Unrelativized separation and finite axiomatizability of S_2 frontier](separation-of-bounded-arithmetic-hierarchy-frontier.md)
+- [Strictness of the unrelativized bounded arithmetic hierarchy (open problem)](strictness-of-the-bounded-arithmetic-hierarchy-open-problem.md)
+- [Finite axiomatizability of S_2 (open problem)](finite-axiomatizability-of-s2-open-problem.md)
+- [Does S^i_2 = T^i_2 collapse the polynomial hierarchy? (open problem)](does-s2i-equal-t2i-imply-ph-collapse-open-problem.md)
+- [If S^1_2 = T^1_2, every PLS problem has a polynomial-time solution](s21-equals-t21-implies-pls-in-polynomial-time.md)

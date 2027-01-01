@@ -69,7 +69,11 @@ theorem graphOver_snd (a : T ⟶ 𝒞) (ha : a ≫ f = g) :
     graphOver f a ha ≫ pullback.snd f g = 𝟙 T :=
   pullback.lift_snd _ _ _
 
-instance isClosedImmersion_graphOver [IsSeparated f] (a : T ⟶ 𝒞)
+/-- The graph of a morphism over the base is a closed immersion when the base change
+`pullback.snd f g`, of which the graph is a section, is separated. This holds in particular when
+`f` is separated, since separatedness is stable under base change, and instance search then finds
+it. -/
+instance isClosedImmersion_graphOver [IsSeparated (pullback.snd f g)] (a : T ⟶ 𝒞)
     (ha : a ≫ f = g) : IsClosedImmersion (graphOver f a ha) := by
   have : IsClosedImmersion (graphOver f a ha ≫ pullback.snd f g) := by
     rw [graphOver_snd]; infer_instance

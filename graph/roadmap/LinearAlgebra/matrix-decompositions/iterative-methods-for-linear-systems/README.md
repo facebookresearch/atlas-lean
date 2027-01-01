@@ -10,4 +10,3 @@ Krylov methods (Arnoldi and Lanczos iterations, conjugate gradients, GMRES and i
 - [Optimal spectral polynomial factor for GMRES](spectral-polynomial-factor.md)
 - [Lanczos characterization of a cyclic unit starting vector](cyclic-iff-exists-lanczos-basis.md)
 - [Polynomial moment exactness of the Lanczos compression](lanczos-moment-exactness.md)
-- [Convergence of preconditioned conjugate gradients](preconditioned-conjugate-gradient.md)

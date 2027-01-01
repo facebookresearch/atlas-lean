@@ -18,10 +18,13 @@ The constant spatial Neumann mode has $\lambda=0$ and is separate from these pos
 
 - [Regular radial factor at positive separation constant](regular-radial-factor-at-positive-separation-constant.md): for a nonzero mode the angular factor is nonzero somewhere on the sphere, so the wall condition for all angles imposes the corresponding scalar radial condition.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the radial derivative contributes a factor $\sqrt\lambda$, which is nonzero for precisely the range under consideration.
-
-## Expansion
-
-Attach a justification that the separated product extends regularly through the center for the roots listed in (8.1.21)–(8.1.22) (§8.1.4, p. 274); the root list is stated there, not this extension argument.
+- [Bessel function of the first kind](../bessel-j.md): the series of $J_{\ell+1/2}$.
+- [Global sum of a regularized hypergeometric series](../../hypergeometric-functions/regularized-hypergeometric-series/has-sum-regularized-hgfun-of-card-le.md): convergence of this series at every argument.
+- [Recurrence of the gamma function](../../gamma-function/gamma-function-recurrence.md): the ratio of successive coefficients.
+- [The complex gamma function has no zeros away from its poles](../../gamma-function/gamma-function-no-zeros.md): the first coefficient.
+- [Real power series differentiated term by term](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/differentiable-at-and-has-sum-real-deriv.md): the derivatives of the sum.
+- [Regularity of a composite](../../../calculus-in-normed-spaces/smooth-maps/composition-of-smooth-maps/regularity-of-a-composite.md): smoothness of the spatial factor at the center.
+- [Second-order Leibniz rule](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): the Laplacian of the spatial factor.
 
 ## Sources
 

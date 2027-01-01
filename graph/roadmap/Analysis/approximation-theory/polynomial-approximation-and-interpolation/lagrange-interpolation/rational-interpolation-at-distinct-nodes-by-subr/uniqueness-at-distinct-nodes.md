@@ -15,10 +15,7 @@ There is at most one such element of $K(X)$. Thus two admissible pairs $(A_1,B_1
 
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Expansion
-
-Formalize the distinct-node cross-multiplication argument of D’Andrea–Krick–Szanto, Proposition 2.1 (pp. 2–3).
+- [Polynomial equality from agreement at distinct nodes](polynomial-equality-at-distinct-nodes.md)
 
 ## Related results
 

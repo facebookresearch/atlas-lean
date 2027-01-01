@@ -128,7 +128,7 @@ PUBLISHER_PII = r"(S[0-9]{7}[0-9X][0-9]{7}[0-9X])"
 PUBLISHER_PII_SLOTS = (
     re.compile(
         r"(?<![\w./:-])(?:https://doi\.org/|doi:)?"
-        r"10\.(?:1017|1112|1134|1137|1142|1155)/"
+        r"10\.(?:1017|1112|1134|1137|1142|1155|4153)/"
         + PUBLISHER_PII
         + r"(?![\w/?#&=%+-])"
     ),
@@ -202,6 +202,22 @@ URL_PATH = re.compile(
     r"(/[^\s?#\\\"'<>`\x00-\x1f\x7f-\x9f]*)" % MAX_AUTHORITY_CHARS
 )
 FILESYSTEM_PATH_RULES = ("personal-workspace", "temporary-workspace")
+# One public address has "/home/" in its path: the authors' own copy of
+# Flajolet and Sedgewick's Analytic Combinatorics, cited with a "#page="
+# fragment the URL-path reading above ends before. In prose only, the
+# personal-workspace rule skips this exact string, with or without a
+# "#page=" fragment of digits, where it ends as a URL does: before
+# whitespace, a closing bracket or quote, or trailing ".,;:!" before one of
+# those or the end. Any other path, query, fragment, scheme or host is
+# checked as before.
+REVIEWED_URLS = ("https://ac.cs.princeton.edu/home/AC.pdf",)
+REVIEWED_URL = re.compile(
+    r"(?<![\w+.-])(?:"
+    + "|".join(re.escape(url) for url in REVIEWED_URLS)
+    + r")(?:#page=[0-9]+)?(?=[.,;:!]*(?:[\s)\]}>\"'`]|\Z))"
+)
+# What the personal-workspace match may run on to after a reviewed URL.
+REVIEWED_URL_TAIL = re.compile(r"[.,;:!)\]}]*")
 # Only a public-looking DNS authority earns the URL-path reading: no userinfo,
 # an optional numeric port, two or more valid labels, and an alphabetic or
 # punycode top-level label outside special-use and private-use suffixes.
@@ -300,10 +316,35 @@ def url_path_matches(pattern, text, start):
             yield match
 
 
+def reviewed_url_matches(matches, text, start):
+    """The matches, less those inside a reviewed URL in a prose region."""
+    spans = span = None
+    for match in matches:
+        if spans is None:
+            spans = (
+                (m.start(), REVIEWED_URL_TAIL.match(text, m.end()).end())
+                for begin, end in prose_regions(text, start)
+                for m in REVIEWED_URL.finditer(text, begin, end)
+            )
+            span = next(spans, None)
+        while span is not None and span[1] <= match.start():
+            span = next(spans, None)
+        inside = (
+            span is not None
+            and span[0] <= match.start()
+            and match.end() <= span[1]
+        )
+        if not inside:
+            yield match
+
+
 def rule_matches(rule, pattern, text, citation_start=None):
     """Matches of one rule after public-citation and URL-path recognition."""
     if citation_start is not None and rule in FILESYSTEM_PATH_RULES:
-        yield from url_path_matches(pattern, text, citation_start)
+        matches = url_path_matches(pattern, text, citation_start)
+        if rule == "personal-workspace":
+            matches = reviewed_url_matches(matches, text, citation_start)
+        yield from matches
         return
     if citation_start is None or rule != "internal-reference":
         yield from pattern.finditer(text)
@@ -1051,11 +1092,12 @@ def check_range(root, base, head, metadata=None, public=()):
     }
 
 
-def get_pr(repo, number, token):
+def github_json(repo, path, token, what):
+    """One resource of the repository in GitHub's REST API."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise IncompleteScan("Invalid repository name")
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/pulls/{number}",
+        f"https://api.github.com/repos/{repo}/{path}",
         headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/vnd.github+json",
@@ -1066,7 +1108,30 @@ def get_pr(repo, number, token):
         with urllib.request.urlopen(request, timeout=45) as response:
             return json.load(response)
     except (urllib.error.URLError, ValueError) as error:
-        raise IncompleteScan("Could not read current PR metadata") from error
+        raise IncompleteScan(f"Could not read {what}") from error
+
+
+def get_pr(repo, number, token):
+    return github_json(repo, f"pulls/{number}", token, "current PR metadata")
+
+
+def comparison_count(repo, base, head, token):
+    """How many commits GitHub counts in base..head, those a merge brought in
+    included.
+
+    A pull request's own "commits" can be smaller than that, as for #59458, so
+    a complete scan would look incomplete.
+    """
+    path = f"compare/{oid(base)}...{oid(head)}?per_page=1"
+    comparison = github_json(repo, path, token, "the PR's commit range")
+    count = (
+        comparison.get("total_commits")
+        if isinstance(comparison, dict)
+        else None
+    )
+    if type(count) is not int or count < 0:
+        raise IncompleteScan("Incomplete commit range")
+    return count
 
 
 def pr_snapshot(pr):
@@ -1077,7 +1142,6 @@ def pr_snapshot(pr):
             "title": pr["title"],
             "body": pr["body"] or "",
             "branch": pr["head"]["ref"],
-            "commits": pr["commits"],
         }
     except (KeyError, TypeError) as error:
         raise IncompleteScan("Incomplete PR metadata") from error
@@ -1094,7 +1158,9 @@ def check_pr(root, repo, number, token, expected_head=None):
     if fetched != before["head"]:
         raise IncompleteScan("PR head moved before its scan")
     result = check_range(root, before["base"], before["head"], before)
-    if result["commits"] != before["commits"]:
+    if result["commits"] != comparison_count(
+        repo, before["base"], before["head"], token
+    ):
         raise IncompleteScan(
             "Commit count differs from the PR's complete range"
         )

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/stochastic-robustness-of-gene-regulatory-networks/lyapunov-drift-zero.md"}], "id": "af_0fa94b213f0f9383a31b42f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GeneRegulatoryNetwork.Robustness.lyapunovDrift_zero"}}]}

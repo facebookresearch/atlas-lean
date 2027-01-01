@@ -428,14 +428,14 @@ private theorem mem_of_hereditary (Φ : GraphProperty) (hHer : IsHereditary Φ)
       obtain ⟨hw, hv, -, hp⟩ := (verify_iff Φ hx hR hD).mp h
       exact ⟨hw, sound hw.2.2 hv hp⟩
 
-/-- **INDUCED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary, nontrivial property `Π`
-that can be tested in polynomial time.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
+/-- **INDUCED SUBGRAPH WITH PROPERTY Π belongs to NP for every hereditary property `Π` that can
+be tested in polynomial time.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time (Garey and Johnson assume `Π` is nontrivial for NP-completeness; NP membership for
+arbitrary hereditary `Π` is derived here). -/
 public theorem inducedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
-    (hHer : IsHereditary Φ) (hNontriv : IsNontrivial Φ)
+    (hHer : IsHereditary Φ)
     (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP := by
-  have _ := hNontriv
-  exact mem_of_hereditary Φ hHer hPoly
+    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP :=
+  mem_of_hereditary Φ hHer hPoly
 
 end MetaMathlibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPi

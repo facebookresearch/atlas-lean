@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/approximate-and-symmetric-equilibria/symmetric-bimatrix-game.md"}], "id": "af_4e4957d4630f32c32ceecf2e", "object": [{"type": "lean", "location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.IsSymmetricBimatrixGame", "module": "MathlibExt.GameTheory.SymmetricGame"}}]}

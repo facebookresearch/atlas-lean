@@ -8,16 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels
+public import MathlibExt.Algebra.Homology.HomogeneousTensor
 import MathlibExt.AlgebraicTopology.SimplicialObject.ToSimplicial
-import MathlibExt.CategoryTheory.DGBarDiagonalModels
 import Mathlib.Combinatorics.Quiver.Path.Vertices
 
 /-!
 # The all-object cyclic bar of a DG category
 
-We check the identities on composable strings of homogeneous arrows. Cutting a string
-into two blocks and interchanging them contributes the Koszul sign for the two total
-degrees. In particular the two signs in each interior face cancel.
+For a DG category `C` over a field `k`, `dg_category_cyclic_bar` constructs its all-object
+simplicial cyclic bar. The faces compose adjacent morphisms around the cycle, the degeneracies
+insert identities, and applying the Koszul rotation `n + 1` times gives the identity in degree `n`.
 
 Source: the construction is derived here from the prescribed maps in
 `MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels`.
@@ -28,6 +28,7 @@ noncomputable section
 
 open CategoryTheory MonoidalCategory HomologicalComplex
 open MathlibExt.DGSource MathlibExt.CategoryTheory.DGModelContracts
+open MathlibExt.Algebra.Homology.HomogeneousTensor
 open MathlibExt.CategoryTheory.MonoidalTensorWordModels
 open MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels
 
@@ -36,87 +37,11 @@ namespace MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels
 universe u
 variable {k : Type u} [CommRing k] {X Y Z W : Cochains k}
 
--- Packing the degree with the element keeps all transports local to the tensor laws.
-private abbrev Elem (X : Cochains k) := Σ i : ℤ, X.X i
-
-private def act (f : X ⟶ Y) (x : Elem X) : Elem Y := ⟨x.1, (f.f x.1).hom x.2⟩
-
-private def sign (i : ℤ) (x : Elem X) : Elem X := ⟨x.1, i.negOnePow • x.2⟩
-
-private def pair (x : Elem X) (y : Elem Y) : Elem (X ⊗ Y) :=
-  ⟨x.1 + y.1, MathlibExt.CategoryTheory.DGBarDiagonalModels.tensorElement X Y rfl x.2 y.2⟩
-
-private def unity (k : Type u) [CommRing k] : Elem (𝟙_ (Cochains k)) :=
-  ⟨0, (singleObjXSelf (ComplexShape.up ℤ) 0 (𝟙_ (ModuleCat.{u} k))).inv 1⟩
-
-private lemma act_comp (f : X ⟶ Y) (g : Y ⟶ Z) (x : Elem X) :
-    act (f ≫ g) x = act g (act f x) := rfl
-
-private lemma act_id (x : Elem X) : act (𝟙 X) x = x := rfl
-
-private lemma act_sign (f : X ⟶ Y) (i : ℤ) (x : Elem X) :
-    act f (sign i x) = sign i (act f x) := by
-  exact congrArg (Sigma.mk (β := fun i => ↥(Y.X i)) x.1)
-    (map_zsmul_unit (f.f x.1).hom i.negOnePow x.2)
-
-private lemma sign_zero (x : Elem X) : sign 0 x = x := by simp [sign]
-
-private lemma sign_add (i j : ℤ) (x : Elem X) : sign i (sign j x) = sign (i + j) x := by
-  simp only [sign, smul_smul, Int.negOnePow_add]
-
-private lemma sign_even (i j m : ℤ) (h : i = j + 2 * m) (x : Elem X) :
-    sign i x = sign j x := by
-  have e : i.negOnePow = j.negOnePow := (Int.negOnePow_eq_iff i j).mpr ⟨m, by rw [h]; ring⟩
-  simp only [sign, e]
-
-private lemma act_pair (f : X ⟶ Z) (g : Y ⟶ W) (x : Elem X) (y : Elem Y) :
-    act (f ⊗ₘ g) (pair x y) = pair (act f x) (act g y) := by
-  exact congrArg (Sigma.mk (β := fun i => ↥((Z ⊗ W).X i)) (x.1 + y.1))
-    (ι_tensorHom_apply f g _ _ _ rfl x.2 y.2)
-
-private lemma pair_eq (x : Elem X) (y : Elem Y) {d : ℤ} (h : x.1 + y.1 = d) :
-    pair x y = ⟨d, (ιTensorObj X Y _ _ d h).hom (x.2 ⊗ₜ[k] y.2)⟩ := by subst d; rfl
-
-private lemma act_assoc (x : Elem X) (y : Elem Y) (z : Elem Z) :
-    act (α_ X Y Z).inv (pair x (pair y z)) = pair (pair x y) z := by
-  rw [pair_eq (pair x y) z (show (pair x y).1 + z.1 = x.1 + (y.1 + z.1) from add_assoc ..)]
-  have e := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (ι_ι_associator_inv X Y Z x.1 y.1 z.1 _ _ _ rfl rfl (add_assoc ..) rfl))
-      (x.2 ⊗ₜ[k] (y.2 ⊗ₜ[k] z.2))
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
-    ModuleCat.MonoidalCategory.associator_inv_apply,
-    ModuleCat.MonoidalCategory.whiskerLeft_apply] at e
-  exact congrArg (Sigma.mk (β := fun i => ↥(((X ⊗ Y) ⊗ Z).X i)) _) e
-
-private lemma act_left (x : Elem X) : act (λ_ X).inv x = pair (unity k) x := by
-  rw [pair_eq (unity k) x (zero_add x.1)]
-  simp only [act, unity, leftUnitor_inv_f, leftUnitor'_inv, ModuleCat.hom_comp,
-    LinearMap.coe_comp, Function.comp_apply, ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
-    ModuleCat.MonoidalCategory.whiskerRight_apply]
-  rfl
-
-private lemma act_right (x : Elem X) : act (ρ_ X).inv x = pair x (unity k) := by
-  rw [pair_eq x (unity k) (add_zero x.1)]
-  simp only [act, unity, rightUnitor_inv_f, rightUnitor'_inv, ModuleCat.hom_comp,
-    LinearMap.coe_comp, Function.comp_apply, ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
-    ModuleCat.MonoidalCategory.whiskerLeft_apply]
-  rfl
-
-private lemma act_braid (x : Elem X) (y : Elem Y) :
-    act (β_ X Y).hom (pair x y) = sign (x.1 * y.1) (pair y x) := by
-  rw [pair_eq y x (add_comm y.1 x.1)]
-  have e := ι_koszulBraidingHom (ModuleCat.{u} k) X Y x.1 y.1 _ rfl
-  rw [koszulBraidingSummand_def] at e
-  have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom e) (x.2 ⊗ₜ[k] y.2)
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
-    ModuleCat.hom_smul, LinearMap.smul_apply] at h
-  rw [braiding_eq_koszulBraiding, koszulBraiding_hom]
-  exact congrArg (Sigma.mk (β := fun i => ↥((Y ⊗ X).X i)) _) h
-
 -- Reverse the quiver so that `Path.cons` adds the first tensor factor.
 variable {C : DGCat k} {a b c d : C}
 
-private abbrev Edge (a b : C) := Elem (dgHomComplex k a b)
+/-- A homogeneous morphism from `a` to `b` together with its integer degree. -/
+public abbrev Edge (a b : C) := Elem (dgHomComplex k a b)
 
 local instance instReverseArrows (C : DGCat k) : Quiver C where
   Hom b a := Edge a b
@@ -126,18 +51,25 @@ private abbrev Chain (a b : C) := Quiver.Path b a
 private def cat (p : Chain a b) (q : Chain b c) : Chain a c := q.comp p
 private def push (f : Edge a b) (p : Chain b c) : Chain a c := p.cons f
 private def single (f : Edge a b) : Chain a b := push f .nil
-private def unit (a : C) : Edge a a := ⟨0, dgId k a⟩
-private def mul (f : Edge a b) (g : Edge b c) : Edge a c :=
+
+/-- The identity morphism of `a`, packaged in degree zero. -/
+@[expose] public def unit (a : C) : Edge a a := ⟨0, dgId k a⟩
+
+/-- Compose two consecutive homogeneous morphisms in path order, adding their degrees. -/
+@[expose] public def mul (f : Edge a b) (g : Edge b c) : Edge a c :=
   ⟨f.1 + g.1, dgComp k f.2 g.2 rfl⟩
 
 local infixr:66 " ⋈ₚ " => cat
 local infixr:67 " ::ₚ " => push
 local infixr:70 " •ₚ " => mul
 
-private lemma mul_eq (f : Edge a b) (g : Edge b c) {i : ℤ} (h : f.1 + g.1 = i) :
+/-- If the degrees of consecutive edges `f` and `g` sum to `i`, their composite is the
+DG composite in degree `i`. -/
+public lemma mul_eq (f : Edge a b) (g : Edge b c) {i : ℤ} (h : f.1 + g.1 = i) :
     f •ₚ g = ⟨i, dgComp k f.2 g.2 h⟩ := by subst i; rfl
 
-private lemma mul_assoc (f : Edge a b) (g : Edge b c) (l : Edge c d) :
+/-- Composition of homogeneous edges is associative, including their packaged degrees. -/
+public lemma mul_assoc (f : Edge a b) (g : Edge b c) (l : Edge c d) :
     (f •ₚ g) •ₚ l = f •ₚ g •ₚ l := by
   rw [mul_eq (f •ₚ g) l (add_assoc f.1 g.1 l.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a d) _)
@@ -147,7 +79,8 @@ private lemma mul_unit (f : Edge a b) : f •ₚ unit b = f := by
   rw [mul_eq f (unit b) (add_zero f.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a b) _) (dgComp_dgId k f.2)
 
-private lemma unit_mul (f : Edge a b) : unit a •ₚ f = f := by
+/-- Precomposing a homogeneous edge with the identity at its source leaves it unchanged. -/
+public lemma unit_mul (f : Edge a b) : unit a •ₚ f = f := by
   rw [mul_eq (unit a) f (zero_add f.1)]
   exact congrArg (Sigma.mk (β := fun i => DGHom k i a b) _) (dgId_dgComp k f.2)
 
@@ -169,7 +102,7 @@ private def factors : {a : C} → Chain a b → List (Cochains k)
   | a, @Quiver.Path.cons _ _ _ x _ p _ => dgHomComplex k a x :: factors p
 
 private def pureWord : {a : C} → (p : Chain a b) → Elem (word (factors p))
-  | _, .nil => unity k
+  | _, .nil => unitElem
   | _, .cons p f => pair f (pureWord p)
 
 private def wt (p : Chain a b) : ℤ := (pureWord p).1
@@ -193,7 +126,7 @@ private lemma split_word (p : Chain a b) (q : Chain b c) :
     act (eqToHom (congrArg word (factors_cat p q)) ≫ (appendIso (factors p) (factors q)).hom)
       (pureWord (p ⋈ₚ q)) = pair (pureWord p) (pureWord q) := by
   induction p with
-  | nil => exact act_left (pureWord q)
+  | nil => exact act_leftUnitor_inv (pureWord q)
   | @cons x a p f ih =>
     let X := dgHomComplex k a x
     have h : eqToHom (congrArg word (factors_cat (f ::ₚ p) q)) =
@@ -203,7 +136,7 @@ private lemma split_word (p : Chain a b) (q : Chain b c) :
     change act ((𝟙 X ⊗ₘ _) ≫ ((𝟙 X ⊗ₘ (appendIso (factors p) (factors q)).hom) ≫
       (α_ X _ _).inv)) (pair f (pureWord (p ⋈ₚ q))) = pair (pair f (pureWord p)) _
     rw [act_comp] at ih
-    rw [act_comp, act_pair, act_id, act_comp, act_pair, act_id, ih, act_assoc]
+    rw [act_comp, act_pair, act_id, act_comp, act_pair, act_id, ih, act_associator_inv]
 
 private lemma factors_eq (p : Chain a b) (xs : List C) (h : p.toList = xs ++ [b]) :
     factors p = pathFactors C a xs b := by
@@ -255,10 +188,6 @@ private lemma incl_eq {n : ℕ} (p : Chain a a) (t : Fin n → C)
 
 private def gen (n : ℕ) (p : Chain a a) : Elem (barTerm C n) := act (incl n p) (pureWord p)
 
-private lemma act_cast_pair (e : Y = Z) (x : Elem X) (y : Elem Y) :
-    act (eqToHom (congrArg (X ⊗ ·) e)) (pair x y) = pair x (act (eqToHom e) y) := by
-  subst Z; rfl
-
 private lemma extra_gen (n : ℕ) (p : Chain a a) (hp : p.length = n + 1) :
     act (extraDegeneracy C n) (gen n p) = gen (n + 1) (unit a ::ₚ p) := by
   obtain ⟨t, ht⟩ := vertices_of_length p hp
@@ -268,20 +197,22 @@ private lemma extra_gen (n : ℕ) (p : Chain a a) (hp : p.length = n + 1) :
   simp only [extraDegeneracy, Category.assoc, Limits.Sigma.ι_comp_desc, extraWord]
   let e : word (factors p) = cycleTensor C (⟨a, t⟩ : CyclicObjects C n) :=
     congrArg word (factors_eq p _ ht)
-  have hunit : act (eId (Cochains k) a) (unity k) = unit a := by
+  have hunit : act (eId (Cochains k) a) (unitElem (k := k)) = unit a := by
     unfold unit
     rw [dgId_def]
     rfl
   simp only [act_comp]
-  erw [act_left, act_pair, act_id, hunit, ← act_cast_pair e, ← act_comp _ (eqToHom _),
+  erw [act_leftUnitor_inv, act_pair, act_id, hunit, ← act_eqToHom_pair e, ← act_comp _ (eqToHom _),
     eqToHom_trans]
   rfl
 
-private lemma contract_pair (f : Edge a b) (g : Edge b c) (xs : List (Cochains k))
+/-- Contracting two consecutive homogeneous edges at the head of a tensor word replaces
+these edges by their composite and leaves the remaining homogeneous tensor unchanged. -/
+public lemma contract_pair (f : Edge a b) (g : Edge b c) (xs : List (Cochains k))
     (x : Elem (word xs)) :
     act (contractHead (eComp (Cochains k) a b c) xs) (pair f (pair g x)) =
       pair (f •ₚ g) x := by
-  rw [contractHead, act_comp, act_assoc, act_pair, act_id]
+  rw [contractHead, act_comp, act_associator_inv, act_pair, act_id]
   unfold mul
   rw [← dgCompMap_tmul, dgCompMap_def]
   rfl
@@ -296,7 +227,7 @@ private lemma contract_word (f : Edge a b) (g : Edge b c) (p : Chain c a) (xs : 
   | nil =>
     obtain ⟨rfl, hp⟩ := List.cons.inj h
     cases p with
-    | nil => exact contract_pair f g [] (unity k)
+    | nil => exact contract_pair f g [] (unitElem (k := k))
     | cons => cases hp
   | cons z zs =>
     obtain ⟨rfl, hp⟩ := List.cons.inj h
@@ -305,8 +236,8 @@ private lemma contract_word (f : Edge a b) (g : Edge b c) (p : Chain c a) (xs : 
       (act (eqToHom (congrArg (dgHomComplex k a b ⊗ ·)
         (congrArg (dgHomComplex k b c ⊗ ·) he))) (pair f (pair g (pureWord p)))) =
       act (eqToHom (congrArg (dgHomComplex k a c ⊗ ·) he)) (pair (f •ₚ g) (pureWord p))
-    rw [act_cast_pair (congrArg (dgHomComplex k b c ⊗ ·) he), act_cast_pair he,
-      act_cast_pair he, contract_pair]
+    rw [act_eqToHom_pair (congrArg (dgHomComplex k b c ⊗ ·) he), act_eqToHom_pair he,
+      act_eqToHom_pair he, contract_pair]
 
 private lemma head_gen (n : ℕ) (f : Edge a b) (g : Edge b c) (p : Chain c a)
     (hp : p.length = n) :
@@ -336,12 +267,12 @@ private lemma rotate_pair (p : Chain a b) (f : Edge b a) :
       (act (eqToHom (congrArg word (factors_cat p (single f)))) (pureWord (p ⋈ₚ single f))) =
       sign (wt p * f.1) (pureWord (f ::ₚ p)) := by
   have hr : act (ρ_ (dgHomComplex k b a)).hom (pureWord (single f)) = f := by
-    change act (ρ_ _).hom (pair f (unity k)) = f
-    rw [← act_right, ← act_comp, Iso.inv_hom_id, act_id]
+    change act (ρ_ _).hom (pair f (unitElem (k := k))) = f
+    rw [← act_rightUnitor_inv, ← act_comp, Iso.inv_hom_id, act_id]
   have hs := split_word p (single f)
   rw [act_comp] at hs
   simp only [rotateLast, Iso.trans_hom, tensorIso_hom, Iso.refl_hom, act_comp]
-  erw [hs, act_pair, act_id, hr, act_braid]
+  erw [hs, act_pair, act_id, hr, act_braiding]
   rfl
 
 private lemma rotate_gen_succ (n : ℕ) (p : Chain a b) (f : Edge b a) (hp : p.length = n + 1) :
@@ -382,9 +313,6 @@ private lemma rotate_gen_succ (n : ℕ) (p : Chain a b) (f : Edge b a) (hp : p.l
 
 -- An arbitrary homogeneous element suffices in the last slot, by the right unitor.
 -- In all other slots, test on each bidegree summand and use tensor extensionality.
-private def agrees {T : ℤ → ModuleCat.{u} k} (F G : ∀ i, X.X i ⟶ T i) (x : Elem X) : Prop :=
-  (F x.1).hom x.2 = (G x.1).hom x.2
-
 private lemma path_ext (xs : List C) (T : ℤ → ModuleCat.{u} k)
     (F G : ∀ i, (pathTensor C a xs b).X i ⟶ T i)
     (h : ∀ (p : Chain a b) (hp : p.toList = xs ++ [b]),
@@ -398,9 +326,9 @@ private lemma path_ext (xs : List C) (T : ℤ → ModuleCat.{u} k)
     intro x
     let y : Elem (pathTensor C a [] b) := ⟨i, x⟩
     let f : Edge a b := act (ρ_ (dgHomComplex k a b)).hom y
-    have he : pair f (unity k) = y := by
-      rw [← act_right, show f = _ from rfl, ← act_comp, Iso.hom_inv_id, act_id]
-    have hh : agrees F G (pair f (unity k)) := h (single f) rfl
+    have he : pair f (unitElem (k := k)) = y := by
+      rw [← act_rightUnitor_inv, show f = _ from rfl, ← act_comp, Iso.hom_inv_id, act_id]
+    have hh : agrees F G (pair f (unitElem (k := k))) := h (single f) rfl
     rw [he] at hh
     exact hh
   | cons c xs ih =>
@@ -418,7 +346,7 @@ private lemma path_ext (xs : List C) (T : ℤ → ModuleCat.{u} k)
         have e := congrArg word (factors_eq p _ hp)
         have hh := h (f ::ₚ p) (congrArg (c :: ·) hp)
         change agrees F G (act (eqToHom (congrArg (X ⊗ ·) e)) (pair f (pureWord p))) at hh
-        rw [act_cast_pair e] at hh
+        rw [act_eqToHom_pair e] at hh
         exact hh) s
     exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hh) y
 
@@ -472,7 +400,7 @@ private lemma rotate_block (n : ℕ) (p : Chain a b) (q : Chain b a)
     rw [rotationPower, act_comp, hp, ih (p ⋈ₚ single f) hlen, act_sign, ← cat_assoc,
       rotate_gen n _ f (by rw [len_cat]; omega), sign_add, push_cat, wt_cat, wt_cat, wt_push,
       show wt (single f) = f.1 from add_zero _]
-    exact sign_even _ _ (wt q * f.1) (by ring) _
+    exact sign_eq_of_eq_add_two_mul _ _ (wt q * f.1) (by ring) _
 
 private lemma full_turn (C : DGCat k) (n : ℕ) : rotationPower C n (n + 1) = 𝟙 _ := by
   apply bar_ext
@@ -489,7 +417,7 @@ private lemma power_mod (C : DGCat k) (n m : ℕ) (h : m ≤ n + 1) :
 
 private lemma sign_cancel (i j : ℤ) (x : Elem X) :
     sign (i * j) (sign (j * i) x) = x := by
-  rw [sign_add, sign_even _ 0 (i * j) (by ring), sign_zero]
+  rw [sign_add, sign_eq_of_eq_add_two_mul _ 0 (i * j) (by ring), sign_zero]
 
 private lemma face_gen {n : ℕ} (i : Fin (n + 2)) (p : Chain a b) (f : Edge b c)
     (g : Edge c d) (q : Chain d a) (hp : p.length = i.val) (hq : p.length + q.length = n) :

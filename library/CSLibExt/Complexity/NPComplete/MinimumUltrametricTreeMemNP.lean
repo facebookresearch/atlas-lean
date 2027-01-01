@@ -9,16 +9,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumUltrametricTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.KFacilityLocationMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 
@@ -33,6 +26,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumUltrametricTree
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Bioinformatics.Phylogenetics.Splits (IsHierarchy)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### Laminar families -/
 
@@ -81,70 +75,51 @@ private theorem above_spec {F : Finset (Finset α)} {C : Finset α}
 
 end Laminar
 
-/-- A laminar family of nonempty subsets of `Fin n` has at most `n * (n + 1)` members. -/
--- A member of the family is determined by any one of its elements and its size.
+/-- A laminar family of nonempty subsets of `Fin n` has at most `2 * n` members. -/
 private theorem card_laminar_le {n : ℕ} {F : Finset (Finset (Fin n))}
     (hne : ∀ C ∈ F, C.Nonempty)
-    (hlam : ∀ A ∈ F, ∀ B ∈ F, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) : F.card ≤ n * (n + 1) := by
-  classical
-  let f : Finset (Fin n) → ℕ × ℕ := fun C =>
-    if h : C.Nonempty then (h.choose.val, C.card) else (0, 0)
-  have hmaps : Set.MapsTo f F
-      ((Finset.range n ×ˢ Finset.range (n + 1) : Finset (ℕ × ℕ)) : Set (ℕ × ℕ)) := by
-    intro C hC
-    have h := hne C (Finset.mem_coe.1 hC)
-    rw [Finset.mem_coe, Finset.mem_product, Finset.mem_range, Finset.mem_range]
-    simp only [f, h, ↓reduceDIte]
-    exact ⟨h.choose.isLt, Nat.lt_succ_of_le (by simpa using C.card_le_univ)⟩
-  have hinj : Set.InjOn f F := by
-    intro C hC D hD he
-    have hC' := hne C (Finset.mem_coe.1 hC)
-    have hD' := hne D (Finset.mem_coe.1 hD)
-    simp only [f, hC', hD', ↓reduceDIte, Prod.mk.injEq] at he
-    have hx : hC'.choose = hD'.choose := Fin.ext he.1
-    have hxD : hC'.choose ∈ D := hx ▸ hD'.choose_spec
-    rcases chain_of_mem hlam (Finset.mem_coe.1 hC) (Finset.mem_coe.1 hD) hC'.choose_spec hxD
-      with h | h
-    · exact Finset.eq_of_subset_of_card_le h he.2.symm.le
-    · exact (Finset.eq_of_subset_of_card_le h he.2.le).symm
-  exact (Finset.card_le_card_of_injOn f hmaps hinj).trans (by simp)
+    (hlam : ∀ A ∈ F, ∀ B ∈ F, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) : F.card ≤ 2 * n := by
+  rcases F.eq_empty_or_nonempty with rfl | ⟨C, hC⟩
+  · simp
+  obtain ⟨H, hH, hFH⟩ :=
+    Cslib.Bioinformatics.Phylogenetics.Splits.exists_isBinaryHierarchy_superset
+      ((hne C hC).mono (Finset.subset_univ C)) (fun D hD => ⟨hne D hD, Finset.subset_univ D⟩) hlam
+  have h := Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.card_add_one hH
+  rw [Finset.card_univ, Fintype.card_fin] at h
+  exact (Finset.card_le_card hFH).trans (by omega)
 
 /-! ### The check on decoded data -/
 
-/-- A record: a cluster, listed by its leaves, and its date. -/
-private abbrev Rec := List ℕ × ℕ
-
-/-- A certificate `(N, X, R, E)`: the number `N` of species, the species `X` in increasing
-order, the records `R` of the clusters, and a list `E` with one entry per record. For a non-root
-record (one not listing every species), its entry is twice the weight of the tree edge above it:
-the date of its parent minus its own date. For a root record (one listing every species), its
-entry is a placeholder, counted in the sum of `E` but constrained by no parent equation. -/
-private abbrev Certificate := ℕ × List ℕ × List Rec × List ℕ
+/-- A record `(C, d, e)`: a cluster `C`, listed by its leaves, its date `d` and an entry `e`. For
+a non-root record (one not listing every species), `e` is twice the weight of the tree edge above
+`C`: the date of its parent minus its own date. For a root record (one listing every species), `e`
+is a placeholder, counted in the sum of the entries but constrained by no parent equation. A
+certificate is a list of records. -/
+private abbrev Rec := List ℕ × ℕ × ℕ
 
 /-- Every entry of `a` occurs in `b`. -/
-private def incl (a b : List ℕ) : Bool := a.all fun x => b.any fun y => decide (x = y)
+private def incl (a b : List ℕ) : Bool := a.all fun x => decide (x ∈ b)
 
 /-- No entry of `a` occurs in `b`. -/
-private def apart (a b : List ℕ) : Bool := a.all fun x => !b.any fun y => decide (x = y)
+private def apart (a b : List ℕ) : Bool := a.all fun x => !decide (x ∈ b)
 
 private theorem incl_eq_true {a b : List ℕ} : incl a b = true ↔ ∀ x ∈ a, x ∈ b := by
   simp [incl]
 
 private theorem apart_eq_true {a b : List ℕ} : apart a b = true ↔ ∀ x ∈ a, x ∉ b := by
-  simp only [apart, List.all_eq_true, Bool.not_eq_true', List.any_eq_false, decide_eq_true_eq]
-  exact ⟨fun h x hx hb => h x hx x hb rfl, fun h x hx y hy hxy => h x hx (hxy ▸ hy)⟩
+  simp [apart]
 
-/-- The metric conditions on the species `X`. -/
-private def wfOk (i : MinimumUltrametricTreeInstance) (X : List ℕ) : Bool :=
-  X.all fun a => X.all fun b =>
-    decide (a = b ↔ entry i a b = 0) && decide (entry i a b = entry i b a) &&
-      X.all fun c => decide (entry i a c ≤ entry i a b + entry i b c)
+/-- The instance is well formed. -/
+private def wfOk (i : MinimumUltrametricTreeInstance) : Bool :=
+  decide (0 < i.1.length) && i.1.all (fun row => decide (row.length = i.1.length)) &&
+    (List.range i.1.length).all fun a => (List.range i.1.length).all fun b =>
+      decide (decide (a = b) = decide (entry i a b = 0)) && decide (entry i a b = entry i b a) &&
+        (List.range i.1.length).all fun c => decide (entry i a c ≤ entry i a b + entry i b c)
 
-/-- A record lists a nonempty set of species below `N`, at a date at least each of their
-distances. -/
-private def recOk (N : ℕ) (i : MinimumUltrametricTreeInstance) (ρ : Rec) : Bool :=
-  ρ.1.any (fun _ => true) && ρ.1.all (fun a => decide (a < N)) &&
-    ρ.1.all fun a => ρ.1.all fun b => decide (entry i a b ≤ ρ.2)
+/-- A record lists a nonempty set of species, at a date at least each of their distances. -/
+private def recOk (i : MinimumUltrametricTreeInstance) (ρ : Rec) : Bool :=
+  !ρ.1.isEmpty && ρ.1.all (fun a => decide (a < i.1.length)) &&
+    ρ.1.all fun a => ρ.1.all fun b => decide (entry i a b ≤ ρ.2.1)
 
 /-- The clusters of the records `ρ` and `σ` are nested or disjoint, and if the cluster of `ρ` is
 contained in that of `σ`, then the date of `ρ` is at most that of `σ`, strictly so when the
@@ -152,48 +127,58 @@ containment is proper. The date test is thus for one direction only; `check` app
 to each pair of records in both orders. -/
 private def pairOk (ρ σ : Rec) : Bool :=
   (incl ρ.1 σ.1 || incl σ.1 ρ.1 || apart ρ.1 σ.1) &&
-    (!incl ρ.1 σ.1 || decide (ρ.2 ≤ σ.2) && (incl σ.1 ρ.1 || decide (ρ.2 < σ.2)))
+    (!incl ρ.1 σ.1 || decide (ρ.2.1 ≤ σ.2.1) && (incl σ.1 ρ.1 || decide (ρ.2.1 < σ.2.1)))
 
 /-- The record of the leaf `x`. -/
 private def single (x : ℕ) (ρ : Rec) : Bool :=
-  ρ.1.any (fun a => decide (x = a)) && ρ.1.all (fun a => decide (x = a)) && decide (ρ.2 = 0)
+  decide (x ∈ ρ.1) && ρ.1.all (fun a => decide (x = a)) && decide (ρ.2.1 = 0)
 
-/-- The record `ρ` is the root, or the date `ρ.2 + e` is that of a strictly larger record and
-at most that of every strictly larger record. -/
-private def parentOk (X : List ℕ) (R : List Rec) (ρ : Rec) (e : ℕ) : Bool :=
-  (incl X ρ.1 || R.any fun σ => incl ρ.1 σ.1 && !incl σ.1 ρ.1 && decide (σ.2 = ρ.2 + e)) &&
-    R.all fun σ => !incl ρ.1 σ.1 || incl σ.1 ρ.1 || decide (ρ.2 + e ≤ σ.2)
+/-- The record `ρ` lists all of `X`, or its date plus its entry is the date of a record in `R`
+with a strictly larger cluster; and its date plus its entry is at most the date of every record in
+`R` with a strictly larger cluster. -/
+private def parentOk (X : List ℕ) (R : List Rec) (ρ : Rec) : Bool :=
+  (incl X ρ.1 ||
+      R.any fun σ => incl ρ.1 σ.1 && !incl σ.1 ρ.1 && decide (σ.2.1 = ρ.2.1 + ρ.2.2)) &&
+    R.all fun σ => !incl ρ.1 σ.1 || incl σ.1 ρ.1 || decide (ρ.2.1 + ρ.2.2 ≤ σ.2.1)
 
 /-- The check of a certificate on a decoded instance. -/
-private def check (i : MinimumUltrametricTreeInstance) (c : Certificate) : Bool :=
-  MaximumLeafSpanningTree.ascending id c.2.1 c.1 && decide (c.2.1.length = c.1) &&
-    decide (i.1.length = c.1) && i.1.all (fun row => decide (row.length = c.1)) &&
-    wfOk i c.2.1 && c.2.2.1.all (recOk c.1 i) &&
-    c.2.2.1.all (fun ρ => c.2.2.1.all (pairOk ρ)) &&
-    c.2.1.all (fun x => c.2.2.1.any (single x)) && c.2.2.1.any (fun ρ => incl c.2.1 ρ.1) &&
-    decide (c.2.2.1.length = c.2.2.2.length) &&
-    (c.2.2.1.zip c.2.2.2).all (fun p => parentOk c.2.1 c.2.2.1 p.1 p.2) &&
-    decide (c.2.2.2.sum ≤ i.2 + i.2)
+private def check (i : MinimumUltrametricTreeInstance) (R : List Rec) : Bool :=
+  wfOk i && R.all (recOk i) && R.all (fun ρ => R.all (pairOk ρ)) &&
+    (List.range i.1.length).all (fun x => R.any (single x)) &&
+    R.any (fun ρ => incl (List.range i.1.length) ρ.1) &&
+    R.all (parentOk (List.range i.1.length) R) &&
+    decide ((R.map fun ρ => ρ.2.2).sum ≤ i.2 + i.2)
 
-private theorem recOk_eq_true {N : ℕ} {i : MinimumUltrametricTreeInstance} {ρ : Rec} :
-    recOk N i ρ = true ↔ (∃ a, a ∈ ρ.1) ∧ (∀ a ∈ ρ.1, a < N) ∧
-      ∀ a ∈ ρ.1, ∀ b ∈ ρ.1, entry i a b ≤ ρ.2 := by
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyCheck :
+    PolyRaw fun z : MinimumUltrametricTreeInstance × List Rec => check z.1 z.2 := by
+  unfold check wfOk recOk pairOk single parentOk apart incl entry
+  fun_prop
+
+private theorem wfOk_eq_true {i : MinimumUltrametricTreeInstance} :
+    wfOk i = true ↔ WellFormed i := by
+  simp [wfOk, WellFormed, and_assoc]
+
+private theorem recOk_eq_true {i : MinimumUltrametricTreeInstance} {ρ : Rec} :
+    recOk i ρ = true ↔ ρ.1 ≠ [] ∧ (∀ a ∈ ρ.1, a < i.1.length) ∧
+      ∀ a ∈ ρ.1, ∀ b ∈ ρ.1, entry i a b ≤ ρ.2.1 := by
   simp [recOk, and_assoc]
 
 private theorem pairOk_eq_true {ρ σ : Rec} : pairOk ρ σ = true ↔
     (incl ρ.1 σ.1 = true ∨ incl σ.1 ρ.1 = true ∨ apart ρ.1 σ.1 = true) ∧
-      (incl ρ.1 σ.1 = true → ρ.2 ≤ σ.2 ∧ (incl σ.1 ρ.1 = true ∨ ρ.2 < σ.2)) := by
+      (incl ρ.1 σ.1 = true → ρ.2.1 ≤ σ.2.1 ∧ (incl σ.1 ρ.1 = true ∨ ρ.2.1 < σ.2.1)) := by
   unfold pairOk
   cases incl ρ.1 σ.1 <;> cases incl σ.1 ρ.1 <;> cases apart ρ.1 σ.1 <;> simp
 
 private theorem single_eq_true {x : ℕ} {ρ : Rec} :
-    single x ρ = true ↔ x ∈ ρ.1 ∧ (∀ a ∈ ρ.1, x = a) ∧ ρ.2 = 0 := by
+    single x ρ = true ↔ x ∈ ρ.1 ∧ (∀ a ∈ ρ.1, x = a) ∧ ρ.2.1 = 0 := by
   simp [single, and_assoc]
 
-private theorem parentOk_eq_true {X : List ℕ} {R : List Rec} {ρ : Rec} {e : ℕ} :
-    parentOk X R ρ e = true ↔
-      (incl X ρ.1 = true ∨ ∃ σ ∈ R, incl ρ.1 σ.1 = true ∧ incl σ.1 ρ.1 = false ∧ σ.2 = ρ.2 + e) ∧
-        ∀ σ ∈ R, incl ρ.1 σ.1 = true → incl σ.1 ρ.1 = false → ρ.2 + e ≤ σ.2 := by
+private theorem parentOk_eq_true {X : List ℕ} {R : List Rec} {ρ : Rec} :
+    parentOk X R ρ = true ↔
+      (incl X ρ.1 = true ∨
+        ∃ σ ∈ R, incl ρ.1 σ.1 = true ∧ incl σ.1 ρ.1 = false ∧ σ.2.1 = ρ.2.1 + ρ.2.2) ∧
+        ∀ σ ∈ R, incl ρ.1 σ.1 = true → incl σ.1 ρ.1 = false → ρ.2.1 + ρ.2.2 ≤ σ.2.1 := by
   simp only [parentOk, Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true,
     Bool.not_eq_true', decide_eq_true_eq, and_assoc]
   apply and_congr Iff.rfl
@@ -227,107 +212,57 @@ private theorem apart_iff {n : ℕ} {a b : List ℕ} (ha : ∀ x ∈ a, x < n) :
   · intro h x hx hy
     exact @h ⟨x, ha x hx⟩ (mem_toFin.2 hx) (mem_toFin.2 hy)
 
-/-- A sum over the distinct entries of a list of pairs is at most the sum of all its second
-components. -/
-private theorem sum_toFinset_le {β : Type} [DecidableEq β] (l : List (β × ℕ)) :
-    ∑ p ∈ l.toFinset, p.2 ≤ (l.map Prod.snd).sum := by
-  rw [Finset.sum_list_map_count]
-  refine Finset.sum_le_sum fun p hp => ?_
-  have : 1 ≤ l.count p := List.count_pos_iff.2 (List.mem_toFinset.1 hp)
-  rw [smul_eq_mul]
-  nlinarith
-
 /-- **Soundness.** A passing certificate gives a well-formed instance and a dated hierarchy
 meeting the bound. -/
-private theorem check_sound {i : MinimumUltrametricTreeInstance} {c : Certificate}
-    (h : check i c = true) : WellFormed i ∧ MinimumUltrametricTreeFeasible i := by
-  obtain ⟨N, X, R, E⟩ := c
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hasc, hXN⟩, hMN⟩, hrows⟩, hwf⟩, hrec⟩, hpair⟩, hsing⟩, hroot⟩, hRE⟩, hpar⟩,
-    hsum⟩ := h
-  subst hMN
-  rw [MaximumLeafSpanningTree.ascending_iff] at hasc
-  obtain ⟨hXne, hXpw, hXlt⟩ := hasc
-  rw [List.map_id] at hXpw
-  have hX : ∀ v < i.1.length, v ∈ X := fun v hv =>
-    MaximumLeafSpanningTree.mem_of_pairwise hXpw hXlt hXN hv
-  simp only [List.all_eq_true, decide_eq_true_eq] at hrows hrec hpair
-  simp only [List.all_eq_true, List.any_eq_true] at hsing hroot hpar
-  simp only [wfOk, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hwf
-  have hpos : 0 < i.1.length := by
-    rw [← hXN]
-    exact List.length_pos_iff.2 hXne
-  refine ⟨⟨hpos, hrows, fun a ha b hb => ?_⟩, ?_⟩
-  · obtain ⟨⟨h1, h2⟩, h3⟩ := hwf a (hX a ha) b (hX b hb)
-    exact ⟨h1, h2, fun c hc => h3 c (hX c hc)⟩
-  have hlt : ∀ ρ ∈ R, ∀ a ∈ ρ.1, a < i.1.length := fun ρ hρ =>
-    (recOk_eq_true.1 (hrec ρ hρ)).2.1
+private theorem check_sound {i : MinimumUltrametricTreeInstance} {R : List Rec}
+    (h : check i R = true) : WellFormed i ∧ MinimumUltrametricTreeFeasible i := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
+    List.mem_range, wfOk_eq_true, recOk_eq_true, pairOk_eq_true, single_eq_true,
+    parentOk_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨hw, hrec⟩, hpair⟩, hsing⟩, hroot⟩, hpar⟩, hsum⟩ := h
+  refine ⟨hw, ?_⟩
+  have hlt : ∀ ρ ∈ R, ∀ a ∈ ρ.1, a < i.1.length := fun ρ hρ => (hrec ρ hρ).2.1
+  have huniv : ∀ ρ : Rec, incl (List.range i.1.length) ρ.1 = true →
+      toFin i.1.length ρ.1 = Finset.univ := fun ρ hs => Finset.eq_univ_iff_forall.2 fun x =>
+    mem_toFin.2 (incl_eq_true.1 hs x.val (List.mem_range.2 x.isLt))
   let H : Finset (Finset (Fin i.1.length)) := (R.map fun ρ => toFin i.1.length ρ.1).toFinset
-  have memH : ∀ {C}, C ∈ H ↔ ∃ ρ ∈ R, toFin i.1.length ρ.1 = C := by
-    intro C
-    simp [H]
+  have memH : ∀ {C}, C ∈ H ↔ ∃ ρ ∈ R, toFin i.1.length ρ.1 = C := by simp [H]
   have hmono : ∀ ρ ∈ R, ∀ σ ∈ R, toFin i.1.length ρ.1 ⊆ toFin i.1.length σ.1 →
-      ρ.2 ≤ σ.2 ∧ (toFin i.1.length ρ.1 ⊂ toFin i.1.length σ.1 → ρ.2 < σ.2) := by
+      ρ.2.1 ≤ σ.2.1 ∧ (toFin i.1.length ρ.1 ⊂ toFin i.1.length σ.1 → ρ.2.1 < σ.2.1) := by
     intro ρ hρ σ hσ hsub
-    obtain ⟨-, h2⟩ := pairOk_eq_true.1 (hpair ρ hρ σ hσ)
-    obtain ⟨hle, hor⟩ := h2 ((incl_iff (hlt ρ hρ)).2 hsub)
-    refine ⟨hle, fun hss => ?_⟩
-    rcases hor with h' | h'
-    · exact absurd ((incl_iff (hlt σ hσ)).1 h') hss.2
-    · exact h'
-  let hd : Finset (Fin i.1.length) → ℝ := fun C =>
-    ((R.find? fun ρ => decide (toFin i.1.length ρ.1 = C)).map fun ρ => (ρ.2 : ℝ)).getD 0
-  have hdate : ∀ ρ ∈ R, hd (toFin i.1.length ρ.1) = ρ.2 := by
+    obtain ⟨hle, hor⟩ := (hpair ρ hρ σ hσ).2 ((incl_iff (hlt ρ hρ)).2 hsub)
+    exact ⟨hle, fun hss => hor.resolve_left fun h' => hss.2 ((incl_iff (hlt σ hσ)).1 h')⟩
+  -- a record of each cluster, and its date
+  choose! r hrR hrC using fun C (hC : C ∈ H) => memH.1 hC
+  let hd : Finset (Fin i.1.length) → ℝ := fun C => (r C).2.1
+  have hdate : ∀ ρ ∈ R, hd (toFin i.1.length ρ.1) = ρ.2.1 := by
     intro ρ hρ
-    simp only [hd]
-    cases hf : R.find? (fun σ => decide (toFin i.1.length σ.1 = toFin i.1.length ρ.1)) with
-    | none =>
-      rw [List.find?_eq_none] at hf
-      exact absurd (decide_eq_true rfl) (hf ρ hρ)
-    | some σ =>
-      have hσ := List.mem_of_find?_eq_some hf
-      have he : toFin i.1.length σ.1 = toFin i.1.length ρ.1 := by
-        simpa using List.find?_some hf
-      change (σ.2 : ℝ) = ρ.2
-      exact_mod_cast le_antisymm (hmono σ hσ ρ hρ (le_of_eq he)).1
-        (hmono ρ hρ σ hσ (le_of_eq he.symm)).1
+    have hH := memH.2 ⟨ρ, hρ, rfl⟩
+    exact congrArg Nat.cast (le_antisymm (hmono _ (hrR _ hH) ρ hρ (hrC _ hH).le).1
+      (hmono ρ hρ _ (hrR _ hH) (hrC _ hH).ge).1)
   have hlam : ∀ A ∈ H, ∀ B ∈ H, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
     intro A hA B hB
     obtain ⟨ρ, hρ, rfl⟩ := memH.1 hA
     obtain ⟨σ, hσ, rfl⟩ := memH.1 hB
-    rcases (pairOk_eq_true.1 (hpair ρ hρ σ hσ)).1 with h' | h' | h'
-    · exact Or.inl ((incl_iff (hlt ρ hρ)).1 h')
-    · exact Or.inr (Or.inl ((incl_iff (hlt σ hσ)).1 h'))
-    · exact Or.inr (Or.inr ((apart_iff (hlt ρ hρ)).1 h'))
+    rw [← incl_iff (hlt ρ hρ), ← incl_iff (hlt σ hσ), ← apart_iff (hlt ρ hρ)]
+    exact (hpair ρ hρ σ hσ).1
   have hne : ∀ C ∈ H, C.Nonempty := by
     intro C hC
     obtain ⟨ρ, hρ, rfl⟩ := memH.1 hC
-    obtain ⟨a, ha⟩ := (recOk_eq_true.1 (hrec ρ hρ)).1
+    obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil _ (hrec ρ hρ).1
     exact ⟨⟨a, hlt ρ hρ a ha⟩, mem_toFin.2 ha⟩
-  have hsingH : ∀ x : Fin i.1.length, ∃ σ ∈ R, toFin i.1.length σ.1 = {x} ∧ σ.2 = 0 := by
+  have hsingH : ∀ x : Fin i.1.length, ∃ σ ∈ R, toFin i.1.length σ.1 = {x} ∧ σ.2.1 = 0 := by
     intro x
-    obtain ⟨σ, hσ, hs⟩ := hsing x.val (hX x x.isLt)
-    obtain ⟨hx, hall, h0⟩ := single_eq_true.1 hs
+    obtain ⟨σ, hσ, hx, hall, h0⟩ := hsing x.val x.isLt
     refine ⟨σ, hσ, Finset.ext fun y => ?_, h0⟩
     rw [mem_toFin, Finset.mem_singleton]
     exact ⟨fun hy => (Fin.ext (hall _ hy)).symm, fun hy => hy ▸ hx⟩
-  have hunivH : ∃ ρ ∈ R, toFin i.1.length ρ.1 = Finset.univ := by
-    obtain ⟨ρ, hρ, hs⟩ := hroot
-    exact ⟨ρ, hρ, Finset.eq_univ_iff_forall.2 fun x =>
-      mem_toFin.2 (incl_eq_true.1 hs x.val (hX x x.isLt))⟩
   have hHier : IsHierarchy Finset.univ H := by
     refine ⟨?_, fun C hC => ⟨hne C hC, Finset.subset_univ C⟩, fun x _ => ?_, hlam⟩
-    · obtain ⟨ρ, hρ, he⟩ := hunivH
-      exact memH.2 ⟨ρ, hρ, he⟩
+    · obtain ⟨ρ, hρ, hs⟩ := hroot
+      exact memH.2 ⟨ρ, hρ, huniv ρ hs⟩
     · obtain ⟨σ, hσ, he, -⟩ := hsingH x
       exact memH.2 ⟨σ, hσ, he⟩
-  have hdmono : ∀ C ∈ H, ∀ D ∈ H, C ⊆ D → hd C ≤ hd D ∧ (C ⊂ D → hd C < hd D) := by
-    intro C hC D hD hCD
-    obtain ⟨ρ, hρ, rfl⟩ := memH.1 hC
-    obtain ⟨σ, hσ, rfl⟩ := memH.1 hD
-    rw [hdate ρ hρ, hdate σ hσ]
-    obtain ⟨h1, h2⟩ := hmono ρ hρ σ hσ hCD
-    exact ⟨by exact_mod_cast h1, fun hss => by exact_mod_cast h2 hss⟩
   have hssu : ∀ {C : Finset (Fin i.1.length)}, C ≠ Finset.univ → C ⊂ Finset.univ := fun hCu =>
     Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_univ _, hCu⟩
   refine ⟨H, hd, above H, hHier, ?_, ?_, ?_, ?_, ?_⟩
@@ -335,73 +270,51 @@ private theorem check_sound {i : MinimumUltrametricTreeInstance} {c : Certificat
     obtain ⟨σ, hσ, he, h0⟩ := hsingH x
     rw [← he, hdate σ hσ, h0, Nat.cast_zero]
   · intro C hC D hD hCD
-    exact (hdmono C hC D hD hCD.subset).2 hCD
+    obtain ⟨ρ, hρ, rfl⟩ := memH.1 hC
+    obtain ⟨σ, hσ, rfl⟩ := memH.1 hD
+    rw [hdate ρ hρ, hdate σ hσ]
+    exact_mod_cast (hmono ρ hρ σ hσ hCD.subset).2 hCD
   · intro C hC hCu
     exact above_spec hlam (hne C hC) hHier.1 (hssu hCu)
   · intro x y _ C hC hx hy _
     obtain ⟨ρ, hρ, rfl⟩ := memH.1 hC
     rw [hdate ρ hρ]
-    exact_mod_cast (recOk_eq_true.1 (hrec ρ hρ)).2.2 _ (mem_toFin.1 hx) _ (mem_toFin.1 hy)
-  -- the weight: each non-root cluster has a record whose edge weight is its edge length
-  have hparE : ∀ C ∈ H.erase Finset.univ, ∃ p ∈ R.zip E, toFin i.1.length p.1.1 = C ∧
-      hd (above H C) - hd C = p.2 := by
+    exact_mod_cast (hrec ρ hρ).2.2 _ (mem_toFin.1 hx) _ (mem_toFin.1 hy)
+  -- the weight: the entry of the record of a non-root cluster is its edge length
+  have hparE : ∀ C ∈ H.erase Finset.univ, hd (above H C) - hd C = (r C).2.2 := by
     intro C hC
     obtain ⟨hCu, hCH⟩ := Finset.mem_erase.1 hC
-    obtain ⟨ρ, hρ, rfl⟩ := memH.1 hCH
-    obtain ⟨k, hk, hkρ⟩ := List.getElem_of_mem hρ
-    have hkE : k < E.length := hRE ▸ hk
-    have hkz : k < (R.zip E).length := by simp [List.length_zip, hk, hkE]
-    have hmem : (ρ, E[k]) ∈ R.zip E := by
-      have := List.getElem_mem hkz
-      rwa [List.getElem_zip, hkρ] at this
-    refine ⟨(ρ, E[k]), hmem, rfl, ?_⟩
-    obtain ⟨hleft, hall⟩ := parentOk_eq_true.1 (hpar _ hmem)
-    have hnotroot : ¬ incl X ρ.1 = true := fun hs => hCu (Finset.eq_univ_iff_forall.2 fun x =>
-      mem_toFin.2 (incl_eq_true.1 hs x.val (hX x x.isLt)))
-    obtain ⟨σ, hσ, hs1, hs2, hσe⟩ := hleft.resolve_left hnotroot
+    have hρ := hrR C hCH
+    have hρC := hrC C hCH
+    obtain ⟨hleft, hall⟩ := hpar _ hρ
+    obtain ⟨σ, hσ, hs1, hs2, hσe⟩ := hleft.resolve_left fun hs => hCu (hρC ▸ huniv _ hs)
     obtain ⟨hA, hCA, hAmin⟩ := above_spec hlam (hne _ hCH) hHier.1 (hssu hCu)
-    obtain ⟨τ, hτ, hτA⟩ := memH.1 hA
-    have hCσ : toFin i.1.length ρ.1 ⊂ toFin i.1.length σ.1 := by
-      refine ⟨(incl_iff (hlt ρ hρ)).1 hs1, fun h' => ?_⟩
-      rw [(incl_iff (hlt σ hσ)).2 h'] at hs2
+    have hτ := hrR _ hA
+    have hτA := hrC _ hA
+    have hσ' : above H C ⊆ toFin i.1.length σ.1 := by
+      refine hAmin _ (memH.2 ⟨σ, hσ, rfl⟩) ⟨hρC ▸ (incl_iff (hlt _ hρ)).1 hs1, fun h' => ?_⟩
+      rw [(incl_iff (hlt σ hσ)).2 (hρC.symm ▸ h')] at hs2
       exact Bool.noConfusion hs2
-    have hσH : toFin i.1.length σ.1 ∈ H := memH.2 ⟨σ, hσ, rfl⟩
-    have h1 : hd (above H (toFin i.1.length ρ.1)) ≤ σ.2 := by
-      rw [← hdate σ hσ]
-      exact (hdmono _ hA _ hσH (hAmin _ hσH hCσ)).1
-    have hsub1 : incl ρ.1 τ.1 = true := by
-      rw [incl_iff (hlt ρ hρ), hτA]
-      exact hCA.subset
-    have hsub2 : incl τ.1 ρ.1 = false := by
-      cases hb : incl τ.1 ρ.1
-      · rfl
-      · rw [incl_iff (hlt τ hτ), hτA] at hb
-        exact absurd hb hCA.2
-    have h2 : ((ρ.2 + E[k] : ℕ) : ℝ) ≤ hd (above H (toFin i.1.length ρ.1)) := by
-      rw [← hτA, hdate τ hτ]
-      exact_mod_cast hall τ hτ hsub1 hsub2
-    rw [hdate ρ hρ]
-    have h3 : (σ.2 : ℝ) = ρ.2 + E[k] := by exact_mod_cast hσe
-    push_cast at h2 ⊢
-    linarith
-  choose! pick hpickmem hpickC hpickw using hparE
-  have hinj : Set.InjOn pick ↑(H.erase Finset.univ) := by
-    intro C hC D hD he
-    rw [← hpickC C hC, ← hpickC D hD, he]
-  have hle : ∑ C ∈ H.erase Finset.univ, (pick C).2 ≤ E.sum := by
-    rw [← Finset.sum_image (g := pick) (f := fun p => p.2) hinj]
-    calc ∑ p ∈ (H.erase Finset.univ).image pick, p.2 ≤ ∑ p ∈ (R.zip E).toFinset, p.2 :=
-          Finset.sum_le_sum_of_subset fun p hp => by
-            obtain ⟨C, hC, rfl⟩ := Finset.mem_image.1 hp
-            exact List.mem_toFinset.2 (hpickmem C hC)
-      _ ≤ ((R.zip E).map Prod.snd).sum := sum_toFinset_le _
-      _ = E.sum := by rw [List.map_snd_zip (le_of_eq hRE.symm)]
-  have he : ∑ C ∈ H.erase Finset.univ, (hd (above H C) - hd C) =
-      ∑ C ∈ H.erase Finset.univ, ((pick C).2 : ℝ) :=
-    Finset.sum_congr rfl fun C hC => by rw [hpickw C hC]
-  have hle' : (∑ C ∈ H.erase Finset.univ, ((pick C).2 : ℝ)) ≤ i.2 + i.2 := by
-    exact_mod_cast hle.trans hsum
-  simp only [div_eq_mul_inv, ← Finset.sum_mul, he]
+    have h1 := (hmono _ hτ σ hσ (hτA.symm ▸ hσ')).1
+    have h2 := hall _ hτ ((incl_iff (hlt _ hρ)).2 (by rw [hρC, hτA]; exact hCA.subset))
+      (Bool.eq_false_iff.2 fun h' => hCA.2 (by
+        have := (incl_iff (hlt _ hτ)).1 h'
+        rwa [hρC, hτA] at this))
+    have h3 : (r (above H C)).2.1 = (r C).2.1 + (r C).2.2 := by omega
+    simp only [hd, h3, Nat.cast_add, add_sub_cancel_left]
+  have hinj : Set.InjOn r ↑(H.erase Finset.univ) := fun C hC D hD he => by
+    rw [← hrC C (Finset.mem_of_mem_erase hC), ← hrC D (Finset.mem_of_mem_erase hD), he]
+  have hle : ∑ C ∈ H.erase Finset.univ, (r C).2.2 ≤ i.2 + i.2 := by
+    refine le_trans ?_ hsum
+    rw [← Finset.sum_image (g := r) (f := fun ρ => ρ.2.2) hinj]
+    refine (Finset.sum_le_sum_of_subset (t := R.dedup.toFinset) fun ρ hρ => ?_).trans ?_
+    · obtain ⟨C, hC, rfl⟩ := Finset.mem_image.1 hρ
+      simpa using hrR C (Finset.mem_of_mem_erase hC)
+    · rw [List.sum_toFinset _ R.nodup_dedup]
+      exact ((List.dedup_sublist R).map _).sum_le_sum fun _ _ => Nat.zero_le _
+  have hle' : (∑ C ∈ H.erase Finset.univ, ((r C).2.2 : ℝ)) ≤ i.2 + i.2 := by
+    exact_mod_cast hle
+  simp only [div_eq_mul_inv, ← Finset.sum_mul, Finset.sum_congr rfl hparE]
   linarith
 
 /-! ### Completeness -/
@@ -417,23 +330,20 @@ private theorem lt_of_mem_toList {n : ℕ} {C : Finset (Fin n)} :
   obtain ⟨x, -, rfl⟩ := List.mem_map.1 ha
   exact x.isLt
 
-/-- **Completeness.** A well-formed feasible instance whose entries are below `T` has a passing
-certificate listing at most `n (n + 1)` clusters of at most `n` species below `n`, with dates
-and weights below `T`. -/
+/-- **Completeness.** A well-formed feasible instance with `n` species whose matrix entries are
+below `T` has a passing certificate of at most `2 n` records, each listing at most `n` species
+below `n`, with its date and its entry below `T`. -/
 -- Lowering the date of each cluster to the largest distance within it keeps every condition and
 -- does not increase the total weight, since each cluster that is not a leaf is the parent of
 -- some cluster. Merging each cluster dated like its parent into the parent then restores
 -- strictly increasing dates without increasing the total weight.
 private theorem check_complete {i : MinimumUltrametricTreeInstance} (hw : WellFormed i)
     (hf : MinimumUltrametricTreeFeasible i) {T : ℕ}
-    (hT : ∀ a < i.1.length, ∀ b < i.1.length, entry i a b < T) :
-    ∃ c : Certificate, check i c = true ∧ c.1 = i.1.length ∧
-      c.2.1 = List.range i.1.length ∧ c.2.2.1.length ≤ i.1.length * (i.1.length + 1) ∧
-      c.2.2.2.length = c.2.2.1.length ∧
-      (∀ ρ ∈ c.2.2.1, ρ.1.length ≤ i.1.length ∧ (∀ a ∈ ρ.1, a < i.1.length) ∧ ρ.2 < T) ∧
-      ∀ e ∈ c.2.2.2, e < T := by
+    (hT : ∀ a b, entry i a b < T) :
+    ∃ R : List Rec, check i R = true ∧ R.length ≤ 2 * i.1.length ∧
+      ∀ ρ ∈ R, ρ.1.length ≤ i.1.length ∧ (∀ a ∈ ρ.1, a < i.1.length) ∧ ρ.2.1 < T ∧ ρ.2.2 < T := by
   obtain ⟨H, h, par, hH, h0, hlt, hpar, hleaf, hsum⟩ := hf
-  obtain ⟨hpos, hrows, hmet⟩ := hw
+  have hmet := hw.2.2
   obtain ⟨hHuniv, hHne, hHsing, hHlam⟩ := hH
   let g : Finset (Fin i.1.length) → ℕ := fun C => (C ×ˢ C).sup fun p => entry i p.1 p.2
   have g_mono : ∀ {C D : Finset (Fin i.1.length)}, C ⊆ D → g C ≤ g D := fun hCD =>
@@ -442,9 +352,8 @@ private theorem check_complete {i : MinimumUltrametricTreeInstance} (hw : WellFo
       entry i x y ≤ g C := fun {C x y} hx hy => by
     exact Finset.le_sup (f := fun p : Fin i.1.length × Fin i.1.length => entry i p.1 p.2)
       (b := (x, y)) (Finset.mem_product.2 ⟨hx, hy⟩)
-  have hT0 : 0 < T := lt_of_le_of_lt (Nat.zero_le _) (hT 0 hpos 0 hpos)
-  have g_lt : ∀ C, g C < T := fun C =>
-    (Finset.sup_lt_iff hT0).2 fun p _ => hT _ p.1.isLt _ p.2.isLt
+  have hT0 : 0 < T := (Nat.zero_le _).trans_lt (hT 0 0)
+  have g_lt : ∀ C, g C < T := fun C => (Finset.sup_lt_iff hT0).2 fun p _ => hT _ _
   have g_single : ∀ x, g {x} = 0 := fun x => by
     simp only [g, Finset.singleton_product_singleton, Finset.sup_singleton]
     exact (hmet x x.isLt x x.isLt).1.1 rfl
@@ -576,92 +485,58 @@ private theorem check_complete {i : MinimumUltrametricTreeInstance} (hw : WellFo
     linarith
   -- the certificate
   let L : List (Finset (Fin i.1.length)) := H₂.toList
-  let rc : Finset (Fin i.1.length) → Rec := fun C => (C.toList.map Fin.val, g C)
   let w : Finset (Fin i.1.length) → ℕ := fun C =>
     if C = Finset.univ then 0 else g (above H₂ C) - g C
-  have hmemL : ∀ {C}, C ∈ L ↔ C ∈ H₂ := Finset.mem_toList
+  let rc : Finset (Fin i.1.length) → Rec := fun C => (C.toList.map Fin.val, g C, w C)
   have hrecL : ∀ {ρ}, ρ ∈ L.map rc ↔ ∃ C ∈ H₂, rc C = ρ := by
     intro ρ
-    simp only [List.mem_map, hmemL]
+    simp only [L, List.mem_map, Finset.mem_toList]
   have hw_le : ∀ C ∈ H₂, C ≠ Finset.univ → g C ≤ g (above H₂ C) := fun C hC hCu =>
     g_mono (hspec₂ C hC hCu).2.1.subset
-  refine ⟨(i.1.length, List.range i.1.length, L.map rc, L.map w), ?_, rfl, rfl, ?_, by simp,
-    ?_, ?_⟩
-  · simp only [check, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, by simp⟩, by simp⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, by simp⟩, ?_⟩, ?_⟩
-    · rw [MaximumLeafSpanningTree.ascending_iff, List.map_id]
-      refine ⟨?_, List.pairwise_lt_range, fun a ha => List.mem_range.1 ha⟩
-      rw [ne_eq, List.range_eq_nil]
-      omega
-    · simpa using hrows
-    · simp only [wfOk, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.mem_range]
-      intro a ha b hb
-      obtain ⟨h1, h2, h3⟩ := hmet a ha b hb
-      exact ⟨⟨h1, h2⟩, h3⟩
-    · simp only [List.all_eq_true]
-      intro ρ hρ
+  have hsC : ∀ C D : Finset (Fin i.1.length), incl (rc C).1 (rc D).1 = true ↔ C ⊆ D := by
+    intro C D
+    rw [incl_iff (n := i.1.length) lt_of_mem_toList, toFin_toList, toFin_toList]
+  have hroot : incl (List.range i.1.length) (rc Finset.univ).1 = true :=
+    incl_eq_true.2 fun a ha => List.mem_map.2
+      ⟨⟨a, List.mem_range.1 ha⟩, Finset.mem_toList.2 (Finset.mem_univ _), rfl⟩
+  refine ⟨L.map rc, ?_, ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
+      List.mem_range, wfOk_eq_true, recOk_eq_true, pairOk_eq_true, single_eq_true,
+      parentOk_eq_true]
+    refine ⟨⟨⟨⟨⟨⟨hw, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+    · intro ρ hρ
       obtain ⟨C, hC, rfl⟩ := hrecL.1 hρ
-      refine recOk_eq_true.2 ⟨?_, lt_of_mem_toList, ?_⟩
-      · obtain ⟨x, hx⟩ := (hHne C (hH₂H hC)).1
-        exact ⟨x.val, List.mem_map.2 ⟨x, Finset.mem_toList.2 hx, rfl⟩⟩
+      refine ⟨?_, lt_of_mem_toList, ?_⟩
+      · simpa [rc, ← Finset.nonempty_iff_ne_empty] using (hHne C (hH₂H hC)).1
       · intro a ha b hb
         obtain ⟨x, hx, rfl⟩ := List.mem_map.1 ha
         obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
         exact le_g (Finset.mem_toList.1 hx) (Finset.mem_toList.1 hy)
-    · simp only [List.all_eq_true]
-      intro ρ hρ σ hσ
+    · intro ρ hρ σ hσ
       obtain ⟨C, hC, rfl⟩ := hrecL.1 hρ
       obtain ⟨D, hD, rfl⟩ := hrecL.1 hσ
-      have hsC := incl_iff (n := i.1.length) (b := D.toList.map Fin.val) (lt_of_mem_toList (C := C))
-      have hsD := incl_iff (n := i.1.length) (b := C.toList.map Fin.val) (lt_of_mem_toList (C := D))
-      have haC := apart_iff (n := i.1.length) (b := D.toList.map Fin.val)
-        (lt_of_mem_toList (C := C))
-      rw [toFin_toList, toFin_toList] at hsC hsD haC
-      refine pairOk_eq_true.2 ⟨?_, fun hs => ⟨g_mono (hsC.1 hs), ?_⟩⟩
-      · rcases hlam₂ C hC D hD with h' | h' | h'
-        · exact Or.inl (hsC.2 h')
-        · exact Or.inr (Or.inl (hsD.2 h'))
-        · exact Or.inr (Or.inr (haC.2 h'))
-      · by_cases h' : D ⊆ C
-        · exact Or.inl (hsD.2 h')
-        · exact Or.inr (hstrict₂ C hC D hD ⟨hsC.1 hs, h'⟩)
-    · simp only [List.all_eq_true, List.any_eq_true, List.mem_range]
-      intro x hx
-      refine ⟨rc {⟨x, hx⟩}, hrecL.2 ⟨_, hsing₂ _, rfl⟩, single_eq_true.2 ⟨?_, ?_, g_single _⟩⟩
-      · simp [rc]
-      · simp [rc]
-    · simp only [List.any_eq_true]
-      refine ⟨rc Finset.univ, hrecL.2 ⟨_, huniv₂, rfl⟩, incl_eq_true.2 fun a ha => ?_⟩
-      exact List.mem_map.2 ⟨⟨a, List.mem_range.1 ha⟩, Finset.mem_toList.2 (Finset.mem_univ _), rfl⟩
-    · rw [List.zip_map', List.all_eq_true]
-      intro p hp
-      obtain ⟨C, hC, rfl⟩ := List.mem_map.1 hp
-      have hC₂ := hmemL.1 hC
-      have hsC := fun (D : Finset (Fin i.1.length)) =>
-        incl_iff (n := i.1.length) (b := D.toList.map Fin.val) (lt_of_mem_toList (C := C))
-      have hsD := fun (D : Finset (Fin i.1.length)) =>
-        incl_iff (n := i.1.length) (b := C.toList.map Fin.val) (lt_of_mem_toList (C := D))
-      simp only [toFin_toList] at hsC hsD
-      refine parentOk_eq_true.2 ⟨?_, ?_⟩
+      rw [hsC, hsC, apart_iff (n := i.1.length) lt_of_mem_toList, toFin_toList, toFin_toList]
+      refine ⟨hlam₂ C hC D hD, fun hs => ⟨g_mono hs, ?_⟩⟩
+      exact (em (D ⊆ C)).imp_right fun h' => hstrict₂ C hC D hD ⟨hs, h'⟩
+    · intro x hx
+      refine ⟨rc {⟨x, hx⟩}, hrecL.2 ⟨_, hsing₂ _, rfl⟩, ?_, ?_, g_single _⟩ <;> simp [rc]
+    · exact ⟨rc Finset.univ, hrecL.2 ⟨_, huniv₂, rfl⟩, hroot⟩
+    · intro ρ hρ
+      obtain ⟨C, hC₂, rfl⟩ := hrecL.1 hρ
+      refine ⟨?_, ?_⟩
       · by_cases hCu : C = Finset.univ
-        · left
-          rw [incl_eq_true]
-          intro a ha
-          exact List.mem_map.2 ⟨⟨a, List.mem_range.1 ha⟩,
-            Finset.mem_toList.2 (hCu ▸ Finset.mem_univ _), rfl⟩
+        · exact Or.inl (hCu ▸ hroot)
         · right
           obtain ⟨hA, hCA, -⟩ := hspec₂ C hC₂ hCu
-          refine ⟨rc (above H₂ C), hrecL.2 ⟨_, hA, rfl⟩, (hsC _).2 hCA.subset, ?_, ?_⟩
-          · cases hb : incl (rc (above H₂ C)).1 (rc C).1
-            · rfl
-            · exact absurd ((hsD _).1 hb) hCA.2
-          · simp only [rc, w, hCu, ↓reduceIte]
-            have := hw_le C hC₂ hCu
-            omega
+          refine ⟨rc (above H₂ C), hrecL.2 ⟨_, hA, rfl⟩, (hsC _ _).2 hCA.subset,
+            Bool.eq_false_iff.2 (mt (hsC _ _).1 hCA.2), ?_⟩
+          simp only [rc, w, hCu, ↓reduceIte]
+          have := hw_le C hC₂ hCu
+          omega
       · intro σ hσ hs1 hs2
         obtain ⟨D, hD, rfl⟩ := hrecL.1 hσ
-        have hCD : C ⊆ D := (hsC D).1 hs1
-        have hDC : ¬ D ⊆ C := fun h' => by rw [(hsD D).2 h'] at hs2; exact Bool.noConfusion hs2
+        have hCD : C ⊆ D := (hsC C D).1 hs1
+        have hDC : ¬ D ⊆ C := mt (hsC D C).2 (Bool.eq_false_iff.1 hs2)
         have hCu : C ≠ Finset.univ := fun hu => hDC (hu ▸ Finset.subset_univ D)
         obtain ⟨-, -, hmin⟩ := hspec₂ C hC₂ hCu
         simp only [rc, w, hCu, ↓reduceIte]
@@ -669,6 +544,8 @@ private theorem check_complete {i : MinimumUltrametricTreeInstance} (hw : WellFo
         have h2 := g_mono (hmin D hD ⟨hCD, hDC⟩)
         omega
     · -- the total weight
+      rw [List.map_map]
+      change (H₂.toList.map w).sum ≤ _
       rw [Finset.sum_map_toList]
       have hwu : w Finset.univ = 0 := by simp [w]
       rw [← Finset.sum_erase H₂ hwu]
@@ -696,552 +573,66 @@ private theorem check_complete {i : MinimumUltrametricTreeInstance} (hw : WellFo
           _ ≤ ∑ C ∈ H.erase Finset.univ, (h (par C) - h C) := hcoef
           _ ≤ i.2 + i.2 := hsum2
       exact_mod_cast hcast
-  · simp only [List.length_map]
-    exact (Finset.length_toList H₂ ▸ card_laminar_le (fun C hC => (hHne C (hH₂H hC)).1) hlam₂)
+  · simpa [L] using card_laminar_le (fun C hC => (hHne C (hH₂H hC)).1) hlam₂
   · intro ρ hρ
     obtain ⟨C, -, rfl⟩ := hrecL.1 hρ
-    refine ⟨?_, lt_of_mem_toList, g_lt C⟩
-    simpa [rc] using C.card_le_univ
-  · intro e he
-    obtain ⟨C, -, rfl⟩ := List.mem_map.1 he
-    simp only [w]
+    refine ⟨by simpa [rc] using C.card_le_univ, lt_of_mem_toList, g_lt C, ?_⟩
+    simp only [rc, w]
     split_ifs
     · exact hT0
-    · exact lt_of_le_of_lt (Nat.sub_le _ _) (g_lt _)
+    · exact (Nat.sub_le _ _).trans_lt (g_lt _)
 
-/-! ### The check on raw bit strings -/
-
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-/-- Equality of decoded numbers. -/
-private def natEq (a b : Bits) : Bool := decide (decodeNat a = decodeNat b)
-
-/-- Strict order of decoded numbers. -/
-private def natLt (a b : Bits) : Bool := decide (decodeNat a < decodeNat b)
-
-/-- Order of decoded numbers. -/
-private def natLe (a b : Bits) : Bool := !decide (decodeNat b < decodeNat a)
-
-/-- The sum of two decoded numbers, encoded. -/
-private def plus (a b : Bits) : Bits := encodeNat (decodeNat a + decodeNat b)
-
-/-- The raw entry in row `a`, column `b` of a raw matrix. -/
-private def ent (M a b : Bits) : Bits := frameAt b (frameAt a M)
-
-/-- The number `x` occurs in the list `l`. -/
-private def memR (x l : Bits) : Bool := anyF natEq x l
-
-/-- `incl` on raw lists. -/
-private def subR (a b : Bits) : Bool := allF (fun b x => memR x b) b a
-
-/-- `apart` on raw lists. -/
-private def apartR (a b : Bits) : Bool := allF (fun b x => !memR x b) b a
-
-/-- Triangle inequality at `c`, read on `delimit M ++ delimit a ++ b`. -/
-private def wf3 (s c : Bits) : Bool :=
-  natLe (ent (firstFrame s) (firstFrame (afterFrame s)) c)
-    (plus (ent (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)))
-      (ent (firstFrame s) (afterFrame (afterFrame s)) c))
-
-/-- The metric conditions at `(a, b)`, read on `delimit M ++ delimit a ++ X`. -/
-private def wf2 (s b : Bits) : Bool :=
-  (natEq (firstFrame (afterFrame s)) b ==
-      natEq (ent (firstFrame s) (firstFrame (afterFrame s)) b) []) &&
-    natEq (ent (firstFrame s) (firstFrame (afterFrame s)) b)
-      (ent (firstFrame s) b (firstFrame (afterFrame s))) &&
-    allF wf3 (delimit (firstFrame s) ++ delimit (firstFrame (afterFrame s)) ++ b)
-      (afterFrame (afterFrame s))
-
-/-- The metric conditions at `a`, read on `delimit M ++ X`. -/
-private def wf1 (s a : Bits) : Bool :=
-  allF wf2 (delimit (firstFrame s) ++ delimit a ++ afterFrame s) (afterFrame s)
-
-/-- The distance bound at `b`, read on `delimit M ++ delimit d ++ a`. -/
-private def leaf2 (s b : Bits) : Bool :=
-  natLe (ent (firstFrame s) (afterFrame (afterFrame s)) b) (firstFrame (afterFrame s))
-
-/-- The distance bounds at `a`, read on `delimit M ++ delimit d ++ C`. -/
-private def leaf1 (s a : Bits) : Bool :=
-  allF leaf2 (delimit (firstFrame s) ++ delimit (firstFrame (afterFrame s)) ++ a)
-    (afterFrame (afterFrame s))
-
-/-- `recOk` on a raw record `ρ`, read on `delimit N ++ M`. -/
-private def recR (s ρ : Bits) : Bool :=
-  anyF (fun _ _ => natEq [] []) [] (firstFrame ρ) && allF (fun N a => natLt a N) (firstFrame s)
-    (firstFrame ρ) &&
-    allF leaf1 (delimit (afterFrame s) ++ delimit (afterFrame ρ) ++ firstFrame ρ) (firstFrame ρ)
-
-/-- `pairOk` on raw records. -/
-private def pairR (ρ σ : Bits) : Bool :=
-  (subR (firstFrame ρ) (firstFrame σ) || subR (firstFrame σ) (firstFrame ρ) ||
-      apartR (firstFrame ρ) (firstFrame σ)) &&
-    (!subR (firstFrame ρ) (firstFrame σ) || natLe (afterFrame ρ) (afterFrame σ) &&
-      (subR (firstFrame σ) (firstFrame ρ) || natLt (afterFrame ρ) (afterFrame σ)))
-
-/-- `single` on a raw record. -/
-private def singR (x ρ : Bits) : Bool :=
-  anyF natEq x (firstFrame ρ) && allF natEq x (firstFrame ρ) && natEq (afterFrame ρ) []
-
-/-- The test for a strictly larger record at the parent's date, read on
-`delimit (delimit ρ ++ e) ++ σ`. -/
-private def par1 (s σ : Bits) : Bool :=
-  subR (firstFrame (firstFrame s)) (firstFrame σ) &&
-    !subR (firstFrame σ) (firstFrame (firstFrame s)) &&
-    natEq (afterFrame σ) (plus (afterFrame (firstFrame s)) (afterFrame s))
-
-/-- The test that the parent's date is at most that of a strictly larger record. -/
-private def par2 (s σ : Bits) : Bool :=
-  !subR (firstFrame (firstFrame s)) (firstFrame σ) ||
-    subR (firstFrame σ) (firstFrame (firstFrame s)) ||
-    natLe (plus (afterFrame (firstFrame s)) (afterFrame s)) (afterFrame σ)
-
-/-- `parentOk` on a raw record and weight, read on `delimit X ++ R`. -/
-private def parR (s ρ e : Bits) : Bool :=
-  (subR (firstFrame s) (firstFrame ρ) || anyF par1 (delimit ρ ++ e) (afterFrame s)) &&
-    allF par2 (delimit ρ ++ e) (afterFrame s)
-
-/-- The check on the raw fields of an instance and a certificate. -/
-private def checkFields (M K N X R E : Bits) : Bool :=
-  all2 MaximumLeafSpanningTree.natLtRaw [] X (afterFrame X ++ delimit N) &&
-    frameCountEq N X && frameCountEq N M && allF frameCountEq N M &&
-    allF wf1 (delimit M ++ X) X && allF recR (delimit N ++ M) R &&
-    allF (fun R ρ => allF pairR ρ R) R R &&
-    allF (fun R x => anyF singR x R) R X && anyF (fun X ρ => subR X (firstFrame ρ)) X R &&
-    all2 parR (delimit X ++ R) R E &&
-    natLe (firstFrame (Partition.reduceToSubsetSum E)) (plus K K)
-
-/-- The check on a raw instance and a raw certificate. -/
-private def checkRaw (x w : Bits) : Bool :=
-  checkFields (firstFrame x) (afterFrame x) (firstFrame w) (firstFrame (afterFrame w))
-    (firstFrame (afterFrame (afterFrame w))) (afterFrame (afterFrame (afterFrame w)))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := MinimumUltrametricTreeInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded data -/
-
-private theorem decode_nat {p : Bits} {a : ℕ} (h : bitDecode (α := ℕ) p = some a) :
-    decodeNat p = a := Option.some.inj h
-
-private theorem decode_nil_nat : bitDecode (α := ℕ) [] = some 0 :=
-  congrArg some ((decodeNat_eq_zero_iff []).2 rfl)
-
-private theorem frameAt_getD {α : Type} [BitstringEncoding α] {xs : Bits} {as : List α} {d : α}
-    (h : bitDecode (α := List α) xs = some as) (hd : bitDecode (α := α) [] = some d) (j : Bits) :
-    bitDecode (α := α) (frameAt j xs) = some (as.getD (decodeNat j) d) := by
-  by_cases hj : decodeNat j < as.length
-  · rw [List.getD_eq_getElem _ _ hj]
-    exact frameAt_decode h hj
-  · rw [List.getD_eq_default _ _ (not_lt.1 hj)]
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-    have hl := length_eq_of_mapM_eq_some _ hm
-    have he : frameAt j xs = [] := by
-      simp only [frameAt, hb]
-      exact List.getD_eq_default _ _ (by omega)
-    rw [he, hd]
-
-private theorem ent_eq {Mw : Bits} {i : MinimumUltrametricTreeInstance}
-    (hM : bitDecode Mw = some i.1) (a b : Bits) :
-    decodeNat (ent Mw a b) = entry i (decodeNat a) (decodeNat b) :=
-  decode_nat (frameAt_getD (frameAt_getD hM rfl a) decode_nil_nat b)
-
-private theorem decodeNat_nil : decodeNat [] = 0 := (decodeNat_eq_zero_iff []).2 rfl
-
-private theorem natLe_eq (a b : Bits) : natLe a b = decide (decodeNat a ≤ decodeNat b) := by
-  unfold natLe
-  by_cases h : decodeNat b < decodeNat a
-  · simp [h, not_le.2 h]
-  · simp [h, not_lt.1 h]
-
-private theorem plus_eq (a b : Bits) : decodeNat (plus a b) = decodeNat a + decodeNat b :=
-  decode_encodeNat _
-
-private theorem memR_eq {x l : Bits} {a : ℕ} {as : List ℕ} (hx : bitDecode (α := ℕ) x = some a)
-    (hl : bitDecode l = some as) : memR x l = as.any fun y => decide (a = y) :=
-  anyF_decode hl fun b y hb => by simp only [natEq, decode_nat hx, decode_nat hb]
-
-private theorem subR_eq {a b : Bits} {as bs : List ℕ} (ha : bitDecode a = some as)
-    (hb : bitDecode b = some bs) : subR a b = incl as bs :=
-  allF_decode ha fun _ _ hx => memR_eq hx hb
-
-private theorem apartR_eq {a b : Bits} {as bs : List ℕ} (ha : bitDecode a = some as)
-    (hb : bitDecode b = some bs) : apartR a b = apart as bs :=
-  allF_decode ha fun _ _ hx => by rw [memR_eq hx hb]
-
-private theorem decide_iff_eq (p q : Prop) [Decidable p] [Decidable q] :
-    (decide p == decide q) = decide (p ↔ q) := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
-
-private theorem wf_eq {Mw Xw : Bits} {i : MinimumUltrametricTreeInstance} {X : List ℕ}
-    (hM : bitDecode Mw = some i.1) (hX : bitDecode Xw = some X) :
-    allF wf1 (delimit Mw ++ Xw) Xw = wfOk i X := by
-  unfold wfOk
-  refine allF_decode hX fun pa a hpa => ?_
-  simp only [wf1, firstFrame_delimit, afterFrame_delimit]
-  refine allF_decode hX fun pb b hpb => ?_
-  simp only [wf2, List.append_assoc, firstFrame_delimit, afterFrame_delimit]
-  rw [allF_decode hX (Q := fun c => decide (entry i a c ≤ entry i a b + entry i b c))
-    fun pc c hpc => by
-      simp only [wf3, firstFrame_delimit, afterFrame_delimit, natLe_eq,
-        plus_eq, ent_eq hM, decode_nat hpa, decode_nat hpb, decode_nat hpc]]
-  simp only [natEq, ent_eq hM, decode_nat hpa, decode_nat hpb, decide_iff_eq, decodeNat_nil]
-
-private theorem recR_eq {Nw Mw ρw : Bits} {i : MinimumUltrametricTreeInstance} {N : ℕ} {ρ : Rec}
-    (hN : bitDecode (α := ℕ) Nw = some N) (hM : bitDecode Mw = some i.1)
-    (hρ : bitDecode ρw = some ρ) : recR (delimit Nw ++ Mw) ρw = recOk N i ρ := by
-  obtain ⟨hC, hd⟩ := decode_pair_fields hρ
-  simp only [recR, recOk, List.append_assoc, firstFrame_delimit, afterFrame_delimit]
-  rw [anyF_decode hC (Q := fun _ => true) fun _ _ _ => by simp [natEq],
-    allF_decode hC (Q := fun a => decide (a < N)) fun p a hp => by
-      simp only [natLt, decode_nat hp, decode_nat hN],
-    allF_decode hC (Q := fun a => ρ.1.all fun b => decide (entry i a b ≤ ρ.2)) fun pa a hpa => by
-      simp only [leaf1, List.append_assoc, firstFrame_delimit, afterFrame_delimit]
-      exact allF_decode hC fun pb b hpb => by
-        simp only [leaf2, firstFrame_delimit, afterFrame_delimit, natLe_eq,
-          ent_eq hM, decode_nat hpa, decode_nat hpb, decode_nat hd]]
-
-private theorem pairR_eq {ρw σw : Bits} {ρ σ : Rec} (hρ : bitDecode ρw = some ρ)
-    (hσ : bitDecode σw = some σ) : pairR ρw σw = pairOk ρ σ := by
-  obtain ⟨hρ₁, hρ₂⟩ := decode_pair_fields hρ
-  obtain ⟨hσ₁, hσ₂⟩ := decode_pair_fields hσ
-  simp only [pairR, pairOk, subR_eq hρ₁ hσ₁, subR_eq hσ₁ hρ₁, apartR_eq hρ₁ hσ₁, natLe_eq, natLt,
-    decode_nat hρ₂, decode_nat hσ₂]
-
-private theorem singR_eq {xw ρw : Bits} {x : ℕ} {ρ : Rec} (hx : bitDecode (α := ℕ) xw = some x)
-    (hρ : bitDecode ρw = some ρ) : singR xw ρw = single x ρ := by
-  obtain ⟨hρ₁, hρ₂⟩ := decode_pair_fields hρ
-  have h3 : natEq (afterFrame ρw) [] = decide (ρ.2 = 0) := by
-    simp only [natEq, decode_nat hρ₂, decodeNat_nil]
-  simp only [singR, single, h3]
-  rw [anyF_decode hρ₁ (Q := fun a => decide (x = a)) fun p a hp => by
-      simp only [natEq, decode_nat hx, decode_nat hp],
-    allF_decode hρ₁ (Q := fun a => decide (x = a)) fun p a hp => by
-      simp only [natEq, decode_nat hx, decode_nat hp]]
-
-private theorem parR_eq {Xw Rw ρw ew : Bits} {X : List ℕ} {R : List Rec} {ρ : Rec} {e : ℕ}
-    (hX : bitDecode Xw = some X) (hR : bitDecode Rw = some R) (hρ : bitDecode ρw = some ρ)
-    (he : bitDecode (α := ℕ) ew = some e) : parR (delimit Xw ++ Rw) ρw ew = parentOk X R ρ e := by
-  obtain ⟨hρ₁, hρ₂⟩ := decode_pair_fields hρ
-  simp only [parR, parentOk, firstFrame_delimit, afterFrame_delimit, subR_eq hX hρ₁]
-  rw [anyF_decode hR (Q := fun σ => incl ρ.1 σ.1 && !incl σ.1 ρ.1 && decide (σ.2 = ρ.2 + e))
-      fun σw σ hσ => by
-        obtain ⟨hσ₁, hσ₂⟩ := decode_pair_fields hσ
-        simp only [par1, firstFrame_delimit, afterFrame_delimit, subR_eq hρ₁ hσ₁,
-          subR_eq hσ₁ hρ₁, natEq, plus_eq, decode_nat hρ₂, decode_nat hσ₂, decode_nat he],
-    allF_decode hR (Q := fun σ => !incl ρ.1 σ.1 || incl σ.1 ρ.1 || decide (ρ.2 + e ≤ σ.2))
-      fun σw σ hσ => by
-        obtain ⟨hσ₁, hσ₂⟩ := decode_pair_fields hσ
-        simp only [par2, firstFrame_delimit, afterFrame_delimit, subR_eq hρ₁ hσ₁,
-          subR_eq hσ₁ hρ₁, natLe_eq, plus_eq, decode_nat hρ₂, decode_nat hσ₂, decode_nat he]]
-
-private theorem sum_field {x : Bits} {ns : List ℕ} (h : bitDecode x = some ns) :
-    decodeNat (firstFrame (Partition.reduceToSubsetSum x)) = ns.sum := by
-  rw [Partition.reduceToSubsetSum, h]
-  simp [Cslib.Complexity.Karp.encodeSS, decode_encodeNat]
-
-private theorem checkRaw_eq {x w : Bits} {i : MinimumUltrametricTreeInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
-  obtain ⟨M, K⟩ := i
-  obtain ⟨N, X, R, E⟩ := c
-  obtain ⟨hM, hK⟩ := decode_pair_fields hx
-  obtain ⟨hN, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hX, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hR, hE⟩ := decode_pair_fields hw₂
-  simp only [checkRaw, checkFields, check]
-  rw [all2_decode hX (MaximumLeafSpanningTree.decode_shift hX hN)
-      (Q := fun a b => decide (a < b)) fun u v a b hu hv =>
-      MaximumLeafSpanningTree.natLtRaw_eq [] hu hv,
-    frameCountEq_decode hX, frameCountEq_decode hM,
-    allF_decode hM (Q := fun row => decide (row.length = decodeNat (firstFrame w)))
-      fun p row hp => frameCountEq_decode hp _,
-    wf_eq (i := (M, K)) hM hX,
-    allF_decode hR (Q := recOk N (M, K)) fun ρw ρ hρ => recR_eq hN hM hρ,
-    allF_decode hR (Q := fun ρ => R.all (pairOk ρ)) fun ρw ρ hρ =>
-      allF_decode (P := pairR) (c := ρw) hR fun σw σ hσ => pairR_eq hρ hσ,
-    allF_decode hX (Q := fun x => R.any (single x)) fun xw x hx' =>
-      anyF_decode (P := singR) (c := xw) hR fun ρw ρ hρ => singR_eq hx' hρ,
-    anyF_decode hR (Q := fun ρ => incl X ρ.1) fun ρw ρ hρ => by
-      exact subR_eq hX (decode_pair_fields hρ).1,
-    all2_decode hR hE (Q := fun ρ e => parentOk X R ρ e) fun ρw ew ρ e hρ he =>
-      parR_eq hX hR hρ he,
-    natLe_eq, plus_eq, sum_field hE, decode_nat hN, decode_nat hK]
-  simp only [MaximumLeafSpanningTree.ascending, id, Bool.and_assoc]
-
-private theorem verify_of_decode {x w : Bits} {i : MinimumUltrametricTreeInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-/-! ### The verifier is polynomial-time -/
-
-section Poly
-
-variable {f g k : Bits → Bits}
-
-private theorem polyNatLe (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => natLe (f s) (g s) :=
-  polyNotB (polyNatLt hg hf)
-
-private theorem polyPlus (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => plus (f s) (g s) :=
-  polyEncodeAdd hf hg
-
-private theorem polyEnt (hf : IsPolyTime f) (hg : IsPolyTime g) (hk : IsPolyTime k) :
-    IsPolyTime fun s => ent (f s) (g s) (k s) :=
-  polyFrameAt hk (polyFrameAt hg hf)
-
-private theorem polyNatEqFA : IsPolyTime fun s => natEq (firstFrame s) (afterFrame s) :=
-  polyNatEq polyFirstFrame polyAfterFrame
-
-private theorem polyMem (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => memR (f s) (g s) :=
-  polyAnyF (P := natEq) polyNatEqFA hf hg
-
-private theorem polySub (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => subR (f s) (g s) :=
-  polyAllF (P := fun b x => memR x b) (polyMem polyAfterFrame polyFirstFrame) hg hf
-
-private theorem polyApart (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => apartR (f s) (g s) :=
-  polyAllF (P := fun b x => !memR x b) (polyNotB (polyMem polyAfterFrame polyFirstFrame)) hg hf
-
-end Poly
-
-private theorem polyWf3 : IsPolyTime fun s => wf3 (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact polyNatLe (polyEnt (hF.comp hF) (hF.comp (hA.comp hF)) hA)
-    (polyPlus (polyEnt (hF.comp hF) (hF.comp (hA.comp hF)) (hF.comp (hA.comp hA)))
-      (polyEnt (hF.comp hF) (hF.comp (hA.comp hA)) hA))
-
-private theorem polyWf2 : IsPolyTime fun s => wf2 (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := StreamScan.polyDelimit
-  have hM := hF.comp hF
-  have ha := hF.comp (hA.comp hF)
-  exact combine Bool.and (combine Bool.and
-    (combine (fun a b => a == b) (polyNatEq ha hA) (polyNatEq (polyEnt hM ha hA) (polyConst [])))
-    (polyNatEq (polyEnt hM ha hA) (polyEnt hM hA ha)))
-    (polyAllF polyWf3 (StreamScan.polyAppend (StreamScan.polyAppend (hM.comp hD) (ha.comp hD)) hA)
-      (hF.comp (hA.comp hA)))
-
-private theorem polyWf1 : IsPolyTime fun s => wf1 (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := StreamScan.polyDelimit
-  exact polyAllF polyWf2 (StreamScan.polyAppend (StreamScan.polyAppend ((hF.comp hF).comp hD)
-    (hA.comp hD)) (hF.comp hA)) (hF.comp hA)
-
-private theorem polyLeaf1 : IsPolyTime fun s => leaf1 (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := StreamScan.polyDelimit
-  have hL2 : IsPolyTime fun s => leaf2 (firstFrame s) (afterFrame s) :=
-    polyNatLe (polyEnt (hF.comp hF) (hF.comp (hA.comp hA)) hA) (hF.comp (hA.comp hF))
-  exact polyAllF hL2 (StreamScan.polyAppend (StreamScan.polyAppend ((hF.comp hF).comp hD)
-    ((hF.comp (hA.comp hF)).comp hD)) hA) (hF.comp (hA.comp hA))
-
-private theorem polyRecR : IsPolyTime fun s => recR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := StreamScan.polyDelimit
-  exact combine Bool.and (combine Bool.and
-    (polyAnyF (P := fun _ _ => natEq [] []) (polyNatEq (polyConst []) (polyConst []))
-      (polyConst []) (hA.comp hF))
-    (polyAllF (P := fun N a => natLt a N) (polyNatLt hA hF) (hF.comp hF) (hA.comp hF)))
-    (polyAllF polyLeaf1 (StreamScan.polyAppend (StreamScan.polyAppend ((hF.comp hA).comp hD)
-      ((hA.comp hA).comp hD)) (hA.comp hF)) (hA.comp hF))
-
-private theorem polyPairR : IsPolyTime fun s => pairR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have a := hF.comp hF
-  have b := hA.comp hF
-  have c := hF.comp hA
-  have d := hA.comp hA
-  exact combine Bool.and
-    (combine Bool.or (combine Bool.or (polySub a b) (polySub b a)) (polyApart a b))
-    (combine Bool.or (polyNotB (polySub a b))
-      (combine Bool.and (polyNatLe c d) (combine Bool.or (polySub b a) (polyNatLt c d))))
-
-private theorem polySingR : IsPolyTime fun s => singR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.and (combine Bool.and (polyAnyF polyNatEqFA hF (hA.comp hF))
-    (polyAllF polyNatEqFA hF (hA.comp hF))) (polyNatEq (hA.comp hA) (polyConst []))
-
-private theorem polyParR : IsPolyTime fun s =>
-    parR (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hP1 : IsPolyTime fun s => par1 (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and
-      (polySub ((hF.comp hF).comp hF) (hA.comp hF))
-      (polyNotB (polySub (hA.comp hF) ((hF.comp hF).comp hF))))
-      (polyNatEq (hA.comp hA) (polyPlus ((hF.comp hF).comp hA) (hF.comp hA)))
-  have hP2 : IsPolyTime fun s => par2 (firstFrame s) (afterFrame s) :=
-    combine Bool.or (combine Bool.or
-      (polyNotB (polySub ((hF.comp hF).comp hF) (hA.comp hF)))
-      (polySub (hA.comp hF) ((hF.comp hF).comp hF)))
-      (polyNatLe (polyPlus ((hF.comp hF).comp hA) (hF.comp hA)) (hA.comp hA))
-  have hρe := polyPack (hA.comp hF) (hA.comp hA)
-  exact combine Bool.and (combine Bool.or (polySub (hF.comp hF) ((hA.comp hF).comp hF))
-    (polyAnyF hP1 hρe (hF.comp hA))) (polyAllF hP2 hρe (hF.comp hA))
-
-private theorem polyCheckFields {M K N X R E : Bits → Bits} (hM : IsPolyTime M)
-    (hK : IsPolyTime K) (hN : IsPolyTime N) (hX : IsPolyTime X) (hR : IsPolyTime R)
-    (hE : IsPolyTime E) :
-    IsPolyTime fun s => checkFields (M s) (K s) (N s) (X s) (R s) (E s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hD := StreamScan.polyDelimit
-  have hNat : IsPolyTime fun s => MaximumLeafSpanningTree.natLtRaw (firstFrame s)
-      (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyNatLt (hA.comp hF) (hA.comp hA)
-  have hsum := (hE.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp hF
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (combine Bool.and
-        (polyAll2 hNat (polyConst []) hX (StreamScan.polyAppend (hX.comp hA) (hN.comp hD)))
-        (polyFrameCountEq hN hX)) (polyFrameCountEq hN hM))
-        (polyAllF (P := frameCountEq) (polyFrameCountEq hF hA) hN hM))
-      (polyAllF polyWf1 (polyPack hM hX) hX))
-      (polyAllF polyRecR (polyPack hN hM) hR))
-      (polyAllF (P := fun R ρ => allF pairR ρ R) (polyAllF polyPairR hA hF) hR hR))
-      (polyAllF (P := fun R x => anyF singR x R) (polyAnyF polySingR hA hF) hR hX))
-      (polyAnyF (P := fun X ρ => subR X (firstFrame ρ)) (polySub hF (hA.comp hF)) hX hR))
-      (polyAll2 polyParR (polyPack hX hR) hR hE))
-    (polyNatLe hsum (polyPlus hK hK))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hl := polyDecodable_list polyDecodable_nat
-  have hinst : PolyDecodable MinimumUltrametricTreeInstance :=
-    polyDecodable_prod (polyDecodable_list hl) polyDecodable_nat
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hl
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hl polyDecodable_nat)) hl))
-  have hraw : IsPolyTime fun s => checkRaw (StreamScan.unframeBits (firstFrame s))
-      (StreamScan.unframeBits (afterFrame s)) :=
-    polyCheckFields (hx.comp hF) (hx.comp hA) (hw.comp hF) ((hw.comp hA).comp hF)
-      (((hw.comp hA).comp hA).comp hF) (((hw.comp hA).comp hA).comp hA)
-  have h := combine Bool.and (combine Bool.and (hinst _ hx) (hcert _ hw)) hraw
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-/-! ### Certificate size and membership -/
-
-private theorem length_nat_le {a m : ℕ} (h : a < 2 ^ m) : (bitEncode a).length ≤ m := by
-  rw [BinaryNatEncoding.length_bitEncode]
-  exact Nat.size_le.2 h
-
-private theorem length_cert_le {c : Certificate} {n m : ℕ} (hnm : n ≤ m) (hN : c.1 = n)
-    (hX : c.2.1 = List.range n) (hR : c.2.2.1.length ≤ n * (n + 1))
-    (hE : c.2.2.2.length = c.2.2.1.length)
-    (hρ : ∀ ρ ∈ c.2.2.1, ρ.1.length ≤ n ∧ (∀ a ∈ ρ.1, a < n) ∧ ρ.2 < 2 ^ m)
-    (he : ∀ e ∈ c.2.2.2, e < 2 ^ m) : (bitEncode c).length ≤ 64 * (m + 1) ^ 4 := by
-  obtain ⟨N, X, R, E⟩ := c
-  simp only at hN hX hR hE hρ he
-  subst hN hX
-  have hlt : ∀ {a}, a < N → a < 2 ^ m := fun ha =>
-    lt_of_lt_of_le ha (hnm.trans Nat.lt_two_pow_self.le)
-  have h1 : (bitEncode N).length ≤ m := length_nat_le (lt_of_le_of_lt hnm Nat.lt_two_pow_self)
-  have h2 := MaximumLeafSpanningTree.length_encode_list_le (List.range N) (B := m)
-    fun a ha => length_nat_le (hlt (List.mem_range.1 ha))
-  rw [List.length_range] at h2
-  have hrec : ∀ ρ ∈ R, (bitEncode ρ).length ≤ 2 * (N * (2 * m + 1)) + 1 + m := fun ρ hρ' => by
-    obtain ⟨h1, h2, h3⟩ := hρ ρ hρ'
-    have hl := MaximumLeafSpanningTree.length_encode_list_le ρ.1 (B := m)
-      fun a ha => length_nat_le (hlt (h2 a ha))
-    have hd := length_nat_le h3
-    change (delimit (bitEncode ρ.1) ++ bitEncode ρ.2).length ≤ _
-    rw [List.length_append, length_delimit]
-    have : ρ.1.length * (2 * m + 1) ≤ N * (2 * m + 1) := Nat.mul_le_mul_right _ h1
-    omega
-  have h3 := MaximumLeafSpanningTree.length_encode_list_le R hrec
-  have h4 := MaximumLeafSpanningTree.length_encode_list_le E (B := m)
-    fun e he' => length_nat_le (he e he')
-  change (delimit (bitEncode N) ++ (delimit (bitEncode (List.range N)) ++
-    (delimit (bitEncode R) ++ bitEncode E))).length ≤ _
-  simp only [List.length_append, length_delimit]
-  have hRm : R.length ≤ m * (m + 1) := hR.trans (Nat.mul_le_mul hnm (by omega))
-  have hb : N * (2 * m + 1) ≤ m * (2 * m + 1) := Nat.mul_le_mul_right _ hnm
-  have hc : R.length * (2 * (2 * (N * (2 * m + 1)) + 1 + m) + 1) ≤
-      m * (m + 1) * (2 * (2 * (m * (2 * m + 1)) + 1 + m) + 1) :=
-    Nat.mul_le_mul hRm (by omega)
-  have hd : E.length * (2 * m + 1) ≤ m * (m + 1) * (2 * m + 1) :=
-    Nat.mul_le_mul (hE ▸ hRm) le_rfl
-  have hpoly : 2 * m + 1 + (2 * (m * (2 * m + 1)) + 1 +
-      (2 * (m * (m + 1) * (2 * (2 * (m * (2 * m + 1)) + 1 + m) + 1)) + 1 +
-        m * (m + 1) * (2 * m + 1))) ≤ 64 * (m + 1) ^ 4 := by
-    ring_nf
-    nlinarith [Nat.zero_le m, Nat.zero_le (m ^ 2), Nat.zero_le (m ^ 3), Nat.zero_le (m ^ 4)]
-  omega
+/-! ### Membership in NP -/
 
 /-- **MINIMUM ULTRAMETRIC TREE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem minimumUltrametricTree_mem_NP :
     minimumUltrametricTreeDec ∈ Cslib.Complexity.NP := by
-  -- A certificate `(N, X, R, E)` gives the number `N` of species, the species `X` in increasing
-  -- order, a list `R` of records, each a cluster listed by its species together with a date, and
-  -- a list `E` with one entry per record. The check `check` asks that the instance is well
-  -- formed, that the clusters of the records form a hierarchy on the species whose dates are `0`
-  -- at the leaves, increase along inclusion (strictly along proper inclusion) and bound the
-  -- distances within each cluster, that for each non-root record (one not listing every species)
-  -- its date plus its entry of `E` is the least date of a strictly larger record, so that this
-  -- entry is twice the weight of the tree edge above it, and that the entries of `E`, the
-  -- unconstrained entries of the root records included, sum to at most `2 K`. The verifier
-  -- `verify` runs this check on the raw bit strings with the loops over frames of
-  -- `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and sums `E` with the first field of the
-  -- PARTITION reduction `MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum`.
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 2) ^ 4, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumUltrametricTreeInstance) x with
-  | none => simp [minimumUltrametricTreeDec, hx, verify]
-  | some i =>
-    simp only [minimumUltrametricTreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hM, -⟩ := decode_pair_fields (show bitDecode x = some (i.1, i.2) from hx)
-      have hFx : (firstFrame x).length ≤ x.length := by
-        have := length_frames x
-        omega
-      have hT : ∀ a < i.1.length, ∀ b < i.1.length, entry i a b < 2 ^ (x.length + 1) := by
-        intro a ha b hb
-        have hrow : i.1[a] ∈ i.1 := List.getElem_mem ha
-        have hb' : b < i.1[a].length := by rw [hw.2.1 _ hrow]; exact hb
-        have he : entry i a b = i.1[a][b] := by
-          unfold entry
-          rw [List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb']
-        rw [he]
-        have hs := KFacilityLocation.size_entry_le hM hrow (List.getElem_mem hb')
-        exact Nat.size_le.1 (hs.trans (by omega))
-      obtain ⟨c, hc, hN, hX, hR, hE, hρ, he⟩ := check_complete hw hf hT
-      have hn : i.1.length ≤ x.length + 1 :=
-        (Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le
-          (show bitDecode x = some (i.1, i.2) from hx)).trans (Nat.le_succ _)
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · have := length_cert_le hn hN hX hR hE hρ he
-        simpa [show x.length + 1 + 1 = x.length + 2 by omega] using this
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  -- A certificate is a list of records, each a cluster listed by its species together with a date
+  -- and an entry. The check `check` asks that the instance is well formed, that the clusters of the
+  -- records form a hierarchy on the species whose dates are `0` at the leaves, increase along
+  -- inclusion (strictly along proper inclusion) and bound the distances within each cluster, that
+  -- for each non-root record (one not listing every species) its date plus its entry is the least
+  -- date of a strictly larger record, so that this entry is twice the weight of the tree edge above
+  -- it, and that the entries, the unconstrained entries of the root records included, sum to at
+  -- most `2 K`.
+  have hl := polyCanonical_list polyCanonical_nat
+  have hl' := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (α := MinimumUltrametricTreeInstance) (β := List Rec)
+    (polyCanonical_prod (polyCanonical_list hl) polyCanonical_nat)
+    (polyDecodable_prod (polyDecodable_list hl') polyDecodable_nat)
+    (polyCanonical_list (polyCanonical_prod hl
+      (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_prod hl'
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (P := fun i => WellFormed i ∧ MinimumUltrametricTreeFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ => check_sound) (Polynomial.C 16 * (Polynomial.X + 1) ^ 3) fun i ⟨hw, hf⟩ => ?_
+  · cases h : bitDecode (α := MinimumUltrametricTreeInstance) x <;>
+      simp [minimumUltrametricTreeDec, h]
+  · obtain ⟨m, hm⟩ : ∃ m, (bitEncode i).length = m := ⟨_, rfl⟩
+    have hi := hm ▸ PolyRaw.length_encode_fst_le i
+    have hn : i.1.length ≤ m := (PolyRaw.length_le_encode_list i.1).trans hi
+    have hnat : ∀ {a : ℕ}, (bitEncode a).length ≤ m ↔ a < 2 ^ m := by
+      intro a
+      rw [BinaryNatEncoding.length_bitEncode, Nat.size_le]
+    have hT : ∀ a b, entry i a b < 2 ^ m := fun a b => hnat.1 <|
+      (PolyRaw.length_encode_getD_le (i.1.getD a []) b 0).trans
+        ((PolyRaw.length_encode_getD_le i.1 a []).trans hi)
+    obtain ⟨R, hc, hR, hρ⟩ := check_complete hw hf hT
+    refine ⟨R, hc, ?_⟩
+    have h := PolyRaw.length_encode_list_le R (2 * (m * (2 * m + 1)) + 3 * m + 2) fun ρ hρR => by
+      obtain ⟨h1, h2, h3, h4⟩ := hρ ρ hρR
+      have hC := (PolyRaw.length_encode_list_le ρ.1 m fun a ha =>
+        hnat.2 ((h2 a ha).trans_le (hn.trans Nat.lt_two_pow_self.le))).trans
+          (Nat.mul_le_mul_right _ (h1.trans hn))
+      have hd := hnat.2 h3
+      have he := hnat.2 h4
+      rw [PolyRaw.length_encode_prod, PolyRaw.length_encode_prod]
+      omega
+    refine h.trans ((Nat.mul_le_mul_right _ (hR.trans (Nat.mul_le_mul_left 2 hn))).trans ?_)
+    simp only [hm, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    ring_nf
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumUltrametricTree

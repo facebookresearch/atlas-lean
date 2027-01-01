@@ -35,27 +35,31 @@ block count. The state zero remains the separate empty-sample convention.
 ## Depends on
 
 - [Martingale problem with selection and mutation](two-way-mutation-and-selection-wright-fisher-mar.md)
+- [Generator with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
+- [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Law of the driving step sequence](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
+- [Path of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Generator of Kingman's block-counting process](../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
 ## Proof depends on
 
 - [Generator with two-way mutation](mutation-generator.md)
-
-## Expansion
-
-For each fixed $n$, all functions and generator images used here are bounded
-on $[0,1]$. Taking expectations in the martingale property and applying
-Fubini gives the triangular integral equations for $m_k(t)=\mathbb E X_t^k$,
-$0\le k\le n$. Path continuity and dominated convergence give continuous
-moments; hence
-
-$$m'_k=a_km_{k-1}-(a_k+b_k)m_k,\quad k\ge1,\qquad
- m_0=1,\quad m_k(0)=x^k.$$
-
-The backward equations of the finite chain give the same system for
-$\mathbb E_kh_x(N_t)$, with cemetery value zero. Uniqueness of this finite
-linear ODE proves the identity. There is no explosion issue for the finite
-chain and no required coupling or independence between $X$ and $N$.
+- [Without selection the generator is the mutation generator](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator-zero-left.md)
+- [Mutation generator applied to the allele frequency](mutation-generator-id.md)
+- [The mutation generator on monomials](mutation-generator-on-monomials.md)
+- [Martingales indexed by a preordered set](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Integrals of conditional expectations over conditioning events](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Dominated convergence along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Non-explosion of finite chains](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ae-tendsto-ctmc-jump-time.md)
+- [Measurability of the chain state at a fixed time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/measurable-ctmc-path.md)
+- [Transition semigroup of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [Transition probabilities of the constructed chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-eq.md)
+- [Transition function at time zero](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-zero.md)
+- [Kolmogorov backward equation](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-backward.md)
+- [Uniqueness for scalar linear equations](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md)
 
 ## Sources
 
-- S. Tavaré, "Line-of-descent and genealogical processes, and their applications in population genetics models", Theoretical Population Biology 26 (1984), 119–164, <https://doi.org/10.1016/0040-5809(84)90027-3>, Section 4, (4.7); Section 7.5, (7.20)–(7.21), for mutation towards the counted allele, and (7.24)–(7.25), for mutation away. The simultaneous two-way killed dual follows from the generator and finite-system argument above, not a claimed verbatim two-way statement in the source.
+- S. Tavaré, "Line-of-descent and genealogical processes, and their applications in population genetics models", Theoretical Population Biology 26 (1984), 119–164, <https://doi.org/10.1016/0040-5809(84)90027-3>, Section 4, (4.7); Section 7.5, (7.20)–(7.21), for mutation towards the counted allele, and (7.24)–(7.25), for mutation away (not read; unverified). The simultaneous two-way killed dual is derived here; the source states only the one-way cases.

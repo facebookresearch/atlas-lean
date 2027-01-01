@@ -34,9 +34,9 @@ universe u v w z
 
 namespace ModuleCat.Algebra.Hochschild.Matrix
 
-variable (k : Type u) [CommRing k]
-  {A : Type v} [AddCommGroup A] [Module k A]
-  {M : Type w} [AddCommGroup M] [Module k M]
+variable (k : Type u) [CommSemiring k]
+  {A : Type v} [AddCommMonoid A] [Module k A]
+  {M : Type w} [AddCommMonoid M] [Module k M]
   (J : Type z) [Fintype J]
 
 /-- Let k be commutative, A,M k-modules and J finite. For a

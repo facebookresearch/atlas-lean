@@ -6,15 +6,7 @@ $\bar x$ of length $k$ (after renaming the other variables apart), with $q(D) = 
 equivalence of UCQs are defined as for conjunctive queries.
 
 **Theorem (Sagiv–Yannakakis).** For UCQs $q = q_1 \cup \dots \cup q_n$ and $q' = q'_1 \cup \dots \cup q'_m$ of the same
-arity, $q \subseteq q'$ if and only if for every $i \in [n]$ there is $j \in [m]$ with $q_i \subseteq q'_j$. Combined with the
-[homomorphism theorem](homomorphism-theorem-for-conjunctive-queries-with-constants.md), containment of UCQs reduces to
-homomorphism tests between their disjuncts.
-
-## Depends on
-
-- [Containment, equivalence and homomorphisms of conjunctive queries](containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
-- [Answers of a conjunctive query](../answers-of-a-conjunctive-query.md)
-- [Homomorphism theorem for conjunctive queries with constants](homomorphism-theorem-for-conjunctive-queries-with-constants.md)
+arity, $q \subseteq q'$ if and only if for every $i \in [n]$ there is $j \in [m]$ with $q_i \subseteq q'_j$.
 
 ## Sources
 

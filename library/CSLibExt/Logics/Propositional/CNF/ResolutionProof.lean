@@ -587,107 +587,6 @@ private theorem ResolutionProof.stepValid_toProof_resolve {φ : CNF} {x : Nat}
       rw [ResolutionProof.stepValid_resolve_iff hget, hcl, hcr]
       exact ⟨by omega, by omega, hxC, hxD, rfl⟩
 
-/-- Every non-last position of a resolve-node encoding is used at least once,
-given checked subtree encodings. -/
-private theorem ResolutionProof.support_toProof_resolve {φ : CNF} {x : Nat}
-    {C D : CNFClause} {hC : TreeDerivation φ C} {hD : TreeDerivation φ D}
-    {hxC : (x, true) ∈ C} {hxD : (x, false) ∈ D}
-    (ihC : ResolutionProof.check φ hC.toProof C = true)
-    (ihD : ResolutionProof.check φ hD.toProof D = true)
-    (i : Nat)
-    (hi : i < (TreeDerivation.resolve x hC hD hxC hxD).toProof.size - 1) :
-    0 < ResolutionProof.useCount
-      (TreeDerivation.resolve x hC hD hxC hxD).toProof i := by
-  simp only [TreeDerivation.toProof] at hi ⊢
-  set A := hC.toProof with hAdef
-  set B := hD.toProof with hBdef
-  set P := A ++ Array.map (ResolutionStep.shift A.size) B with hPdef
-  set s := ResolutionStep.resolve x (A.size - 1) (A.size + B.size - 1)
-    (CNFClause.resolvent x C D) with hsdef
-  have ha : 0 < A.size := by
-    have h := TreeDerivation.size_pos hC
-    rw [hAdef, TreeDerivation.toProof_size]
-    exact h
-  have hb : 0 < B.size := by
-    have h := TreeDerivation.size_pos hD
-    rw [hBdef, TreeDerivation.toProof_size]
-    exact h
-  have hPsize : P.size = A.size + B.size := by
-    simp only [hPdef, Array.size_append, Array.size_map]
-  have hEsize : (P.push s).size = A.size + B.size + 1 := by
-    simp only [Array.size_push, hPsize]
-  rw [hEsize] at hi
-  have hi' : i < A.size + B.size := by omega
-  have hpush : ResolutionProof.useCount (P.push s) i =
-      ResolutionProof.useCount P i + ResolutionStep.usesAt s i :=
-    ResolutionProof.useCount_push P s i
-  have happ : ResolutionProof.useCount P i =
-      ResolutionProof.useCount A i +
-        ResolutionProof.useCount (Array.map (ResolutionStep.shift A.size) B)
-          i := by
-    rw [hPdef]
-    exact ResolutionProof.useCount_append A _ i
-  rw [hpush, happ]
-  by_cases hiA : i < A.size
-  · by_cases hiA' : i < A.size - 1
-    · have hsup : 0 < ResolutionProof.useCount A i :=
-        ResolutionProof.support_of_check ihC i hiA'
-      omega
-    · have hiEq : i = A.size - 1 := by omega
-      subst hiEq
-      have hs1 : 1 ≤ ResolutionStep.usesAt s (A.size - 1) := by
-        rw [hsdef]
-        simp only [ResolutionStep.usesAt]
-        rw [ite_eq_left trivial]
-        exact Nat.le_add_right 1 _
-      omega
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (by omega : A.size ≤ i)
-    have hj : j < B.size := by omega
-    by_cases hj' : j < B.size - 1
-    · have hsup : 0 < ResolutionProof.useCount B j :=
-        ResolutionProof.support_of_check ihD j hj'
-      have hmap : ResolutionProof.useCount
-          (Array.map (ResolutionStep.shift A.size) B) (A.size + j) =
-          ResolutionProof.useCount B j :=
-        ResolutionProof.useCount_map_shift B A.size j
-      rw [hmap]
-      omega
-    · have hjEq : j = B.size - 1 := by omega
-      subst hjEq
-      have hEq : A.size + (B.size - 1) = A.size + B.size - 1 := by omega
-      have hrfl : A.size + B.size - 1 = A.size + B.size - 1 := rfl
-      have hs2 : 1 ≤ ResolutionStep.usesAt s (A.size + (B.size - 1)) := by
-        rw [hsdef]
-        simp only [ResolutionStep.usesAt]
-        rw [hEq, ite_eq_left hrfl]
-        exact Nat.le_add_left 1 _
-      omega
-
-/-- The tree encoder produces a checked proof of the conclusion. -/
-theorem TreeDerivation.check_toProof {φ : CNF} {C : CNFClause}
-    (d : TreeDerivation φ C) : ResolutionProof.check φ d.toProof C = true := by
-  induction d with
-  | ax h =>
-      simp [TreeDerivation.toProof, ResolutionProof.check,
-        ResolutionProof.stepValid, ResolutionProof.clauseAt,
-        ResolutionStep.clause, decide_eq_true h]
-  | resolve _ _ _ _ _ ihC ihD =>
-      unfold ResolutionProof.check
-      simp only [Bool.and_eq_true]
-      refine ⟨⟨⟨?hpos, ?hall⟩, ?hlast⟩, ?hsupp⟩
-      · rw [TreeDerivation.toProof_size]
-        simp only [TreeDerivation.size]
-        exact decide_eq_true (by omega)
-      · apply List.all_eq_true.mpr
-        intro i hi
-        exact ResolutionProof.stepValid_toProof_resolve ihC ihD i
-          (List.mem_range.mp hi)
-      · exact decide_eq_true (TreeDerivation.toProof_last _)
-      · apply List.all_eq_true.mpr
-        intro i hi
-        exact decide_eq_true (ResolutionProof.support_toProof_resolve ihC ihD i
-          (List.mem_range.mp hi))
-
 /-- Folding an additive step function that vanishes on every list element
 returns the starting accumulator. -/
 private theorem ResolutionProof.foldl_const_zero_list (l : List ResolutionStep)
@@ -777,10 +676,13 @@ private theorem ResolutionStep.usesAt_resolve_right (x a b i : Nat)
   simp only [ResolutionStep.usesAt]
   rw [ite_eq_right ha, ite_eq_left hb]
 
-/-- A resolve-node encoding is tree-like when both subtree encodings are. -/
+/-- A resolve-node encoding is tree-like when both subtree encodings are checked
+and tree-like. -/
 private theorem ResolutionProof.treeLike_toProof_resolve {φ : CNF} {x : Nat}
     {C D : CNFClause} {hC : TreeDerivation φ C} {hD : TreeDerivation φ D}
     {hxC : (x, true) ∈ C} {hxD : (x, false) ∈ D}
+    (chkC : ResolutionProof.check φ hC.toProof C = true)
+    (chkD : ResolutionProof.check φ hD.toProof D = true)
     (ihC : ResolutionProof.TreeLike hC.toProof)
     (ihD : ResolutionProof.TreeLike hD.toProof) :
     ResolutionProof.TreeLike
@@ -807,10 +709,6 @@ private theorem ResolutionProof.treeLike_toProof_resolve {φ : CNF} {x : Nat}
     simp only [Array.size_push, hPsize]
   rw [hEsize] at hi
   have hi' : i < A.size + B.size := by omega
-  have chkC : ResolutionProof.check φ hC.toProof C = true :=
-    TreeDerivation.check_toProof hC
-  have chkD : ResolutionProof.check φ hD.toProof D = true :=
-    TreeDerivation.check_toProof hD
   have hallA : ∀ t, t < A.size → ResolutionProof.stepValid φ A t = true :=
     fun t ht => ResolutionProof.stepValid_of_check chkC t ht
   have hallB : ∀ t, t < B.size → ResolutionProof.stepValid φ B t = true :=
@@ -881,19 +779,40 @@ private theorem ResolutionProof.treeLike_toProof_resolve {φ : CNF} {x : Nat}
           (by omega) rfl
       rw [h0, hmap, hB0, hs1]
 
+-- Each checked subtree leaves its root unused. The resolve step uses both roots
+-- once, so the exact counts also establish the checker's support condition.
+private theorem TreeDerivation.check_and_treeLike_toProof {φ : CNF} {C : CNFClause}
+    (d : TreeDerivation φ C) :
+    ResolutionProof.check φ d.toProof C = true ∧ ResolutionProof.TreeLike d.toProof := by
+  induction d with
+  | ax h =>
+      simp [TreeDerivation.toProof, ResolutionProof.check, ResolutionProof.TreeLike,
+        ResolutionProof.stepValid, ResolutionProof.clauseAt, ResolutionStep.clause,
+        decide_eq_true h]
+  | resolve _ _ _ hxC hxD ihC ihD =>
+      have ht := ResolutionProof.treeLike_toProof_resolve (hxC := hxC) (hxD := hxD)
+        ihC.1 ihD.1 ihC.2 ihD.2
+      refine ⟨?_, ht⟩
+      simp only [ResolutionProof.check, Bool.and_eq_true, List.all_eq_true, List.mem_range,
+        decide_eq_true_eq]
+      refine ⟨⟨⟨?_, ?_⟩, TreeDerivation.toProof_last _⟩, ?_⟩
+      · rw [TreeDerivation.toProof_size]
+        exact TreeDerivation.size_pos _
+      · exact ResolutionProof.stepValid_toProof_resolve ihC.1 ihD.1
+      · intro i hi
+        rw [ht i hi]
+        exact Nat.zero_lt_one
+
+/-- The tree encoder produces a checked proof of the conclusion. -/
+theorem TreeDerivation.check_toProof {φ : CNF} {C : CNFClause}
+    (d : TreeDerivation φ C) : ResolutionProof.check φ d.toProof C = true :=
+  d.check_and_treeLike_toProof.1
+
 /-- The tree encoder produces a tree-like proof: every non-last position
 occurs in exactly one parent slot. -/
 theorem TreeDerivation.toProof_treeLike {φ : CNF} {C : CNFClause}
-    (d : TreeDerivation φ C) : ResolutionProof.TreeLike d.toProof := by
-  induction d with
-  | ax _ =>
-      unfold ResolutionProof.TreeLike
-      intro i hi
-      rw [TreeDerivation.toProof_size] at hi
-      simp only [TreeDerivation.size] at hi
-      omega
-  | resolve _ _ _ _ _ ihC ihD =>
-      exact ResolutionProof.treeLike_toProof_resolve ihC ihD
+    (d : TreeDerivation φ C) : ResolutionProof.TreeLike d.toProof :=
+  d.check_and_treeLike_toProof.2
 
 /-- Every derivable clause has a checked proof. -/
 theorem ResolutionProof.completeness {F : CNF} {C : CNFClause}

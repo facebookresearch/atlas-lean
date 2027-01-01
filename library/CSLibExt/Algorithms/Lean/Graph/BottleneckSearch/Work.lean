@@ -18,8 +18,11 @@ import Lean.Elab.Tactic.Omega
 /-!
 # Linear work for bottleneck path search
 
-Each recursive call removes unnecessary vertices by keeping only the source component.
-This makes its vertex work proportional to the number of surviving edges.
+For linearly ordered keys and in-range source, target and edge endpoints, `bottleneckPathLinear`
+returns the same result as `bottleneckPathRefined` and charges at most `17 * n + 13808 * m + 1`
+events on `n` vertices and `m` edges. For distinct source and target, indexing breaks ties and
+the measured search trims each reduced graph before recursing. A successful trim leaves at most
+twice as many vertices as edges. Coincident endpoints cost one event.
 
 ## References
 
@@ -41,33 +44,13 @@ private def trimConnected {α : Type*} (g : SearchState α) : Option (SearchStat
     some (keepComponent g g.edges f.label)
   else none
 
-private theorem exists_upper_key {α : Type*} [LinearOrder α]
-    (edges : List (IndexedEdge α)) (a : α) :
-    ∃ p : α, a ≤ p ∧ ∀ e ∈ edges, e.key ≤ p := by
-  induction edges generalizing a with
-  | nil => exact ⟨a, le_rfl, by simp⟩
-  | cons e es ih =>
-    obtain ⟨p, h, hs⟩ := ih (max a e.key)
-    refine ⟨p, (le_max_left _ _).trans h, ?_⟩
-    intro v hv
-    rcases List.mem_cons.mp hv with rfl | hv
-    · exact (le_max_right _ _).trans h
-    · exact hs _ hv
-
-private theorem trimConnected_none_iff {α : Type*} (g : SearchState α)
+private theorem trimConnected_eq_some_iff {α : Type*} {g child : SearchState α}
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) :
-    trimConnected g = none ↔ ¬ConnectedByEdges g.edges g.source g.target := by
-  let f := forest (adjacency g.vertexCount g.edges)
-  have spec := (forest_adjacency_labels hin).2.2.2.2 g.source g.target hs
-  change (if f.label.getD g.source 0 == f.label.getD g.target 0 then
-    some (keepComponent g g.edges f.label) else none) = none ↔ _
-  by_cases hc : ConnectedByEdges g.edges g.source g.target
-  · have heq : f.label.getD g.source 0 = f.label.getD g.target 0 := spec.mpr hc
-    simp [heq, hc]
-  · have hne : f.label.getD g.source 0 ≠ f.label.getD g.target 0 := fun h ↦ hc (spec.mp h)
-    rw [ite_eq_right (fun he => hne (beq_iff_eq.mp he))]
-    exact iff_of_true rfl hc
+    trimConnected g = some child ↔ ConnectedByEdges g.edges g.source g.target ∧
+      keepComponent g g.edges (forest (adjacency g.vertexCount g.edges)).label = child := by
+  simp only [trimConnected, ConnectedByEdges, ← (forest_adjacency_labels hin).2.2.2.2 _ _ hs]
+  split <;> simp_all
 
 /-- Trimming preserves every threshold on the original endpoints, not just connectivity. -/
 private theorem trimConnected_spec {α : Type*} [LinearOrder α] (g : SearchState α)
@@ -79,263 +62,66 @@ private theorem trimConnected_spec {α : Type*} [LinearOrder α] (g : SearchStat
       child.source ≠ child.target) ∧
     ∀ b, Relation.ReflTransGen (JoinedAtMost child.edges b) child.source child.target ↔
       Relation.ReflTransGen (JoinedAtMost g.edges b) g.source g.target := by
-  have hc : ConnectedByEdges g.edges g.source g.target := by
-    by_contra hnc
-    have hmiss := (trimConnected_none_iff g hin hs).mpr hnc
-    rw [h] at hmiss
-    cases hmiss
-  have ex : ∃ e ∈ g.edges, True := by
-    rcases Relation.ReflTransGen.cases_tail hc with he | ⟨_, _, e, he, _⟩
+  obtain ⟨hc, rfl⟩ := (trimConnected_eq_some_iff hin hs).mp h
+  have upper (a : α) (es : List (IndexedEdge α)) : ∃ p, ∀ e ∈ es, e.key ≤ p := by
+    induction es with
+    | nil => exact ⟨a, by simp⟩
+    | cons e es ih =>
+      obtain ⟨p, hp⟩ := ih
+      exact ⟨max e.key p, by simpa using fun e he ↦ Or.inr (hp e he)⟩
+  obtain ⟨p, hp⟩ : ∃ p, ∀ e ∈ g.edges, e.key ≤ p := by
+    rcases Relation.ReflTransGen.cases_tail hc with he | ⟨_, _, e, _⟩
     · exact (hne he.symm).elim
-    · exact ⟨e, he, trivial⟩
-  obtain ⟨e, _, _⟩ := ex
-  obtain ⟨p, _, hp⟩ := exists_upper_key g.edges e.key
-  have hconn : Relation.ReflTransGen (JoinedAtMost g.edges p) g.source g.target := by
-    apply Relation.ReflTransGen.mono _ _ _ hc
-    rintro u v ⟨e, he, hinc⟩
-    exact ⟨e, he, hp e he, hinc⟩
-  have hfilter : (g.edges.filter (fun e ↦ decide (e.key ≤ p))) = g.edges :=
+    · exact upper e.key g.edges
+  have hfilter : g.edges.filter (fun e ↦ decide (e.key ≤ p)) = g.edges :=
     List.filter_eq_self.mpr fun e he ↦ decide_eq_true (hp e he)
-  have heq := ((forest_adjacency_labels hin).2.2.2.2 g.source g.target hs).mpr hc
-  unfold trimConnected at h
-  dsimp only at h
-  rw [ite_eq_left (beq_iff_eq.mpr heq)] at h
-  obtain rfl := Option.some.inj h
-  have trimmed := keepComponent_reachable_iff g p hin hs hconn
-  dsimp only at trimmed
-  rw [hfilter] at trimmed
-  exact ⟨⟨trimmed.1.1, trimmed.1.2.1, trimmed.1.2.2.1, trimmed.1.2.2.2 hne⟩, trimmed.2⟩
+  have := keepComponent_reachable_iff g p hin hs
+    (Relation.ReflTransGen.mono (fun u v ⟨e, he, hinc⟩ ↦ ⟨e, he, hp e he, hinc⟩) _ _ hc)
+  dsimp only at this
+  rw [hfilter] at this
+  exact ⟨⟨this.1.1, this.1.2.1, this.1.2.2.1, this.1.2.2.2 hne⟩, this.2⟩
 
-private theorem component_incident {α : Type*} {edges : List (IndexedEdge α)}
-    {s t v : Nat} (hst : ConnectedByEdges edges s t) (hne : s ≠ t)
-    (hsv : ConnectedByEdges edges s v) :
-    ∃ u, ConnectedByEdges edges s u ∧ ∃ e ∈ edges, incident e u v := by
-  rcases Relation.ReflTransGen.cases_tail hsv with he | ⟨u, hu, e, he, hi⟩
-  · subst v
-    have hts : ConnectedByEdges edges t s := by
-      change Relation.ReflTransGen (fun u v ↦ ∃ e ∈ edges, incident e u v) s t at hst
-      change Relation.ReflTransGen (fun u v ↦ ∃ e ∈ edges, incident e u v) t s
-      refine Relation.ReflTransGen.mono ?_ t s (Relation.ReflTransGen.swap t s hst)
-      rintro u v ⟨e, he, hi⟩
-      exact ⟨e, he, incident_symm hi⟩
-    rcases Relation.ReflTransGen.cases_tail hts with he | ⟨u, hu, e, he, hi⟩
-    · exact (hne he).elim
-    · exact ⟨u, hst.trans hu, e, he, hi⟩
-  · exact ⟨u, hu, e, he, hi⟩
-
-private theorem kept_vertex_incident {α : Type*} (g : SearchState α)
-    (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
-    (hs : g.source < g.vertexCount) (hne : g.source ≠ g.target)
-    (hconn : ConnectedByEdges g.edges g.source g.target) :
-    let f := forest (adjacency g.vertexCount g.edges)
-    let child := keepComponent g g.edges f.label
-    ∀ i < child.vertexCount, ∃ e ∈ child.edges, i = e.left ∨ i = e.right := by
-  intro f child i hi
-  let c := f.label.getD g.source 0
-  let st := compact f.label c
-  have hs0 := compact_spec f.label c
-  have hlsize : f.label.size = g.vertexCount := (forest_adjacency_labels hin).1
-  have hreach := (forest_adjacency_labels hin).2.2.2.2 g.source
-  have hi' : i < st.1 := hi
-  obtain ⟨v, hv⟩ := hs0.onto i hi'
-  obtain ⟨hv0, hv1⟩ := (hs0.mem v).mp ⟨i, hv⟩
-  have hvn : v < g.vertexCount := hlsize ▸ hv0
-  have hcv : ConnectedByEdges g.edges g.source v := (hreach v hs).mp hv1.symm
-  obtain ⟨u, hcu, e, he, hinc⟩ := component_incident hconn hne hcv
-  have hu := incident_left_lt (hin e he) hinc
-  obtain ⟨j, hj⟩ := (hs0.mem u).mpr ⟨hlsize.symm ▸ hu, ((hreach u hs).mpr hcu).symm⟩
-  change ∃ e' : IndexedEdge α, e' ∈ g.edges.filterMap (fun e0 ↦
-    match st.2.getD e0.left none, st.2.getD e0.right none with
-    | some u', some v' => some (IndexedEdge.mk u' v' e0.key)
-    | _, _ => none) ∧ (i = e'.left ∨ i = e'.right)
-  rcases hinc with ⟨hu0, hv0⟩ | ⟨hu0, hv0⟩
-  · refine ⟨⟨j, i, e.key⟩, List.mem_filterMap.mpr ⟨e, he, ?_⟩, Or.inr rfl⟩
-    have hl : st.2.getD e.left none = some j := hu0 ▸ hj
-    have hr : st.2.getD e.right none = some i := hv0 ▸ hv
-    rw [hl, hr]
-  · refine ⟨⟨i, j, e.key⟩, List.mem_filterMap.mpr ⟨e, he, ?_⟩, Or.inl rfl⟩
-    have hl : st.2.getD e.left none = some i := hv0 ▸ hv
-    have hr : st.2.getD e.right none = some j := hu0 ▸ hj
-    rw [hl, hr]
-
-private def edgeEndpoints {α : Type*} (edges : List (IndexedEdge α)) : List Nat :=
-  edges.flatMap (fun e ↦ [e.left, e.right])
-
-private theorem edgeEndpoints_length {α : Type*} (edges : List (IndexedEdge α)) :
-    (edgeEndpoints edges).length = 2 * edges.length := by
-  induction edges with
-  | nil => rfl
-  | cons e es ih =>
-    simp only [edgeEndpoints, List.flatMap_cons, List.length_append, List.length_cons,
-      List.length_nil] at *
-    omega
-
-/-- Every retained vertex occurs on an edge, so trimming bounds the vertex count
-by twice the number of retained edges. -/
+/-- If the source and all edge endpoints are in range, the source differs from the target and
+trimming succeeds, the trimmed graph has at most twice as many vertices as edges. -/
 private theorem trimConnected_vertices_le {α : Type*} (g : SearchState α)
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) (hne : g.source ≠ g.target)
     {child : SearchState α} (h : trimConnected g = some child) :
     child.vertexCount ≤ 2 * child.edges.length := by
-  have hc : ConnectedByEdges g.edges g.source g.target := by
-    by_contra hnc
-    have hmiss := (trimConnected_none_iff g hin hs).mpr hnc
-    rw [h] at hmiss
-    cases hmiss
-  have hh := ((forest_adjacency_labels hin).2.2.2.2 g.source g.target hs).mpr hc
-  unfold trimConnected at h
-  dsimp only at h
-  rw [ite_eq_left (beq_iff_eq.mpr hh)] at h
-  obtain rfl := Option.some.inj h
-  have hinc := kept_vertex_incident g hin hs hne hc
-  let child := keepComponent g g.edges (forest (adjacency g.vertexCount g.edges)).label
-  have hsub : List.range child.vertexCount ⊆ edgeEndpoints child.edges := by
-    intro i hi
-    obtain ⟨e, he, hm⟩ := hinc i (List.mem_range.mp hi)
-    exact List.mem_flatMap.mpr ⟨e, he, by simp [hm]⟩
-  have hlen := List.nodup_range.length_le_of_subset hsub
-  rw [List.length_range, edgeEndpoints_length] at hlen
-  exact hlen
+  obtain ⟨hconn, rfl⟩ := (trimConnected_eq_some_iff hin hs).mp h
+  suffices hsub : List.range (keepComponent g g.edges _).vertexCount ⊆
+      (keepComponent g g.edges _).edges.flatMap fun e ↦ [e.left, e.right] by
+    simpa [Nat.mul_comm] using List.nodup_range.length_le_of_subset hsub
+  intro i hi
+  have hspec := compact_spec (forest (adjacency g.vertexCount g.edges)).label
+    ((forest (adjacency g.vertexCount g.edges)).label.getD g.source 0)
+  obtain ⟨hlsize, -, -, -, hreach⟩ := forest_adjacency_labels hin
+  unfold keepComponent at hi ⊢
+  generalize compact _ _ = st at hspec hi ⊢
+  obtain ⟨v, hv⟩ := hspec.onto i (List.mem_range.mp hi)
+  have hcv := (hreach g.source v hs).mp ((hspec.mem v).mp ⟨i, hv⟩).2.symm
+  obtain ⟨u, hcu, e, he, hinc⟩ : ∃ u, ConnectedByEdges g.edges g.source u ∧
+      ∃ e ∈ g.edges, incident e u v := by
+    rcases Relation.ReflTransGen.cases_tail hcv with rfl | h
+    · rcases Relation.ReflTransGen.cases_head hconn with h | ⟨u, ⟨e, he, hinc⟩, -⟩
+      · exact (hne h).elim
+      · exact ⟨u, .single ⟨e, he, hinc⟩, e, he, incident_symm hinc⟩
+    · exact h
+  obtain ⟨j, hj⟩ := (hspec.mem u).mpr ⟨hlsize.symm ▸ incident_left_lt (hin e he) hinc,
+    ((hreach _ u hs).mpr hcu).symm⟩
+  rcases hinc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact List.mem_flatMap.mpr ⟨⟨j, i, e.key⟩, List.mem_filterMap.mpr ⟨e, he, by rw [hj, hv]⟩,
+      by simp⟩
+  · exact List.mem_flatMap.mpr ⟨⟨i, j, e.key⟩, List.mem_filterMap.mpr ⟨e, he, by rw [hj, hv]⟩,
+      by simp⟩
 
 private theorem trimConnected_keys_sublist {α : Type*} {g child : SearchState α}
     (h : trimConnected g = some child) :
     List.Sublist (child.edges.map IndexedEdge.key) (g.edges.map IndexedEdge.key) := by
   unfold trimConnected at h
   dsimp only at h
-  split at h
-  · obtain rfl := Option.some.inj h
-    exact keepComponent_keys_sublist _ _ _
-  · cases h
-
-/-- Run one median reduction, then trim its source component before recursing. -/
-private def searchTrimmed {α : Type*} [LinearOrder α] : Nat → SearchState α → TimeM Nat (Option α)
-  | 0, _ => pure none
-  | fuel + 1, g =>
-    match g.edges with
-    | [] => pure none
-    | [e] => pure (
-      if (e.left == g.source && e.right == g.target) ||
-          (e.right == g.source && e.left == g.target) then some e.key else none)
-    | e₁ :: e₂ :: rest => do
-      let keys := (e₁ :: e₂ :: rest).map IndexedEdge.key
-      let median ← TimeM.medianOfMedians keys ((keys.length - 1) / 2)
-      match median with
-      | none => return none
-      | some pivot =>
-        let low ← filterComparisons (fun e ↦ decide (e.key ≤ pivot)) g.edges
-        let high ← filterComparisons (fun e ↦ decide (pivot < e.key)) g.edges
-        match trimConnected (reduceRound g low high) with
-        | none => return none
-        | some child =>
-          if 3 * child.edges.length ≤ 2 * g.edges.length then
-            searchTrimmed fuel child else pure none
-
-private theorem searchTrimmed_sound {α : Type*} [LinearOrder α] (fuel : Nat) :
-    ∀ g : SearchState α, (∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount) →
-    g.source < g.vertexCount → g.target < g.vertexCount → g.source ≠ g.target →
-    ∀ x, (searchTrimmed fuel g).ret = some x →
-      Relation.ReflTransGen (JoinedAtMost g.edges x) g.source g.target ∧
-        ∀ b, Relation.ReflTransGen (JoinedAtMost g.edges b) g.source g.target → x ≤ b := by
-  induction fuel with
-  | zero =>
-    intro g _ _ _ _ x h
-    simp [searchTrimmed] at h
-  | succ fuel ih =>
-    intro g hin hs ht hne x h
-    cases he : g.edges with
-    | nil => simp [searchTrimmed, he] at h
-    | cons e rest =>
-      cases rest with
-      | nil =>
-        simp only [searchTrimmed, he, TimeM.ret_pure] at h
-        split at h
-        · rename_i hc
-          obtain rfl := Option.some.inj h
-          simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at hc
-          exact ⟨.single ⟨e, List.mem_singleton_self e, le_rfl, hc⟩,
-            fun b hb ↦ single_edge_bound hne hb⟩
-        · cases h
-      | cons e₂ rest =>
-        simp only [searchTrimmed, he, TimeM.ret_bind] at h
-        split at h
-        · simp at h
-        · rename_i p _
-          simp only [filterComparisons, TimeM.ret_bind] at h
-          rw [← he] at h ⊢
-          split at h
-          · simp at h
-          · rename_i child htrim
-            split at h
-            · obtain ⟨⟨hrs, hrt, hre, hrne⟩, hr⟩ := reduceRound_reachable_iff g p hin hs ht
-              obtain ⟨⟨hcs, hct, hce, hcne⟩, hh⟩ :=
-                trimConnected_spec _ hre hrs (hrne hne) htrim
-              obtain ⟨hx, hmin⟩ := ih _ hce hcs hct hcne x h
-              exact ⟨(hr x).mp ((hh x).mp hx), fun b hb ↦ hmin b ((hh b).mpr ((hr b).mpr hb))⟩
-            · simp at h
-
-private theorem searchTrimmed_complete {α : Type*} [LinearOrder α] (fuel : Nat) :
-    ∀ g : SearchState α, (∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount) →
-    g.source < g.vertexCount → g.target < g.vertexCount → g.source ≠ g.target →
-    (g.edges.map IndexedEdge.key).Nodup → g.edges.length < fuel →
-    ∀ b, Relation.ReflTransGen (JoinedAtMost g.edges b) g.source g.target →
-      ∃ x, (searchTrimmed fuel g).ret = some x := by
-  induction fuel with
-  | zero => intro g _ _ _ _ _ hz; exact (Nat.not_lt_zero _ hz).elim
-  | succ fuel ih =>
-    intro g hin hs ht hne hd hlen b hb
-    cases he : g.edges with
-    | nil =>
-      rw [he] at hb
-      rcases Relation.ReflTransGen.cases_tail hb with h | ⟨_, _, e, hz, _⟩
-      · exact (hne h.symm).elim
-      · cases hz
-    | cons e rest =>
-      cases rest with
-      | nil =>
-        rw [he] at hb
-        have hinc := single_edge_joins hb hne
-        refine ⟨e.key, ?_⟩
-        simp only [searchTrimmed, he, TimeM.ret_pure]
-        apply ite_eq_left
-        simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]
-        exact hinc
-      | cons e₂ rest =>
-        have hm : 2 ≤ g.edges.length := by rw [he]; simp
-        obtain ⟨p, hp⟩ := TimeM.medianOfMedians_exists (g.edges.map IndexedEdge.key)
-          ((g.edges.length - 1) / 2) (by rw [List.length_map]; omega)
-        obtain ⟨hshrink, hdr⟩ := reduceRound_shrinks g hm hd p hp
-        obtain ⟨⟨hrs, hrt, hre, hrne⟩, hr⟩ := reduceRound_reachable_iff g p hin hs ht
-        let raw := reduceRound g (g.edges.filter (fun e ↦ decide (e.key ≤ p)))
-          (g.edges.filter (fun e ↦ decide (p < e.key)))
-        have hraw : Relation.ReflTransGen (JoinedAtMost raw.edges b) raw.source raw.target :=
-          (hr b).mpr hb
-        have hconn : ConnectedByEdges raw.edges raw.source raw.target := by
-          apply Relation.ReflTransGen.mono _ _ _ hraw
-          rintro u v ⟨a, ha, _, hv⟩
-          exact ⟨a, ha, hv⟩
-        obtain ⟨child, htrim⟩ : ∃ child, trimConnected raw = some child := by
-          cases hc : trimConnected raw with
-          | none => exact ((trimConnected_none_iff raw hre hrs).mp hc hconn).elim
-          | some q => exact ⟨q, rfl⟩
-        obtain ⟨⟨hcs, hct, hce, hcne⟩, hc⟩ := trimConnected_spec raw hre hrs (hrne hne) htrim
-        have hk := trimConnected_keys_sublist htrim
-        have hle : child.edges.length ≤ raw.edges.length := by
-          simpa only [List.length_map] using hk.length_le
-        change 3 * raw.edges.length ≤ 2 * g.edges.length at hshrink
-        obtain ⟨x, hx⟩ := ih child hce hcs hct hcne (hdr.sublist hk) (by omega) b ((hc b).mpr hraw)
-        refine ⟨x, ?_⟩
-        simp only [searchTrimmed, he, TimeM.ret_bind]
-        rw [← he, List.length_map, hp]
-        simp only [filterComparisons, TimeM.ret_bind]
-        change (match trimConnected raw with
-          | none => pure none
-          | some q => if 3 * q.edges.length ≤ 2 * g.edges.length then searchTrimmed fuel q
-            else pure none).ret = some x
-        rw [htrim]
-        change (if 3 * child.edges.length ≤ 2 * g.edges.length then searchTrimmed fuel child
-          else pure none).ret = some x
-        rw [ite_eq_left (by omega)]
-        exact hx
+  split at h <;> cases h
+  exact keepComponent_keys_sublist _ _ _
 
 private def scanCharge (adj : Array (List Nat)) (u : Nat) : Nat :=
   1 + (adj.getD u []).length
@@ -347,9 +133,7 @@ private theorem label_getD_set! (l : Array Nat) (i x d : Nat) (w : Nat) :
     (l.set! i x).getD w d = if i = w ∧ i < l.size then x else l.getD w d := by
   simp only [Array.set!_eq_setIfInBounds, Array.getD_eq_getD_getElem?,
     Array.getElem?_setIfInBounds]
-  by_cases h : i = w
-  · subst h; by_cases hb : i < l.size <;> simp [hb]
-  · simp [h]
+  grind
 
 private def unlabeledCharge (adj : Array (List Nat)) (labels : Array Nat) : Nat :=
   ((Finset.range labels.size).filter (fun v ↦ labels.getD v 0 = 0)).sum (scanCharge adj)
@@ -362,13 +146,9 @@ private theorem unlabeledCharge_set (adj : Array (List Nat)) {l : Array Nat} {v 
     ext w
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_erase, label_getD_set!,
       Array.size_set!]
-    by_cases hw : v = w
-    · subst hw; simp [hv, hc]
-    · simp [hw, Ne.symm hw]
-  have hmem : v ∈ (Finset.range l.size).filter fun w ↦ l.getD w 0 = 0 :=
-    Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv, h0⟩
+    grind
   unfold unlabeledCharge
-  rw [hset, Finset.sum_erase_add _ _ hmem]
+  rw [hset, Finset.sum_erase_add _ _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv, h0⟩)]
 
 private theorem unlabeledCharge_replicate (adj : Array (List Nat)) (n : Nat) :
     unlabeledCharge adj (Array.replicate n 0) = (Finset.range n).sum (scanCharge adj) := by
@@ -390,24 +170,14 @@ private theorem discover_charge (adj : Array (List Nat)) {u c : Nat} (hc : c ≠
   | nil => rfl
   | cons v vs ih =>
     dsimp only [List.foldl_cons]
-    have hv := hns v List.mem_cons_self
     by_cases h0 : f.label.getD v 0 = 0
-    · rw [discover_zero h0]
-      let f' : Forest := { f with label := f.label.set! v c, parent := f.parent.set! v u }
-      have ok : ∀ w ∈ vs, w < f'.label.size := by
-        intro w hw
-        change w < (f.label.set! v c).size
-        rw [Array.size_set!]
-        exact hns w (List.mem_cons_of_mem _ hw)
-      change worklistCharge adj (vs.foldl (discover c u) (v :: todo, f')).1 +
-        unlabeledCharge adj (vs.foldl (discover c u) (v :: todo, f')).2.label = _
-      rw [ih (v :: todo) f' ok]
-      have M := unlabeledCharge_set adj hv h0 hc
-      change unlabeledCharge adj f'.label + scanCharge adj v = _ at M
-      change scanCharge adj v + worklistCharge adj todo + unlabeledCharge adj f'.label = _
+    · have hpay := unlabeledCharge_set adj (hns v List.mem_cons_self) h0 hc
+      rw [discover_zero h0]
+      refine (ih _ _ (by simp_all)).trans ?_
+      simp only [worklistCharge, List.map_cons, List.sum_cons]
       omega
     · rw [discover_ne_zero h0]
-      exact ih _ _ (fun w hw ↦ hns w (List.mem_cons_of_mem _ hw))
+      exact ih _ _ fun w hw ↦ hns w (List.mem_cons_of_mem _ hw)
 
 /-- The component exploration, counting each worklist pop and each inspected adjacency entry. -/
 private def exploreCounted (adj : Array (List Nat)) (c : Nat) :
@@ -424,14 +194,7 @@ private theorem exploreCounted_ret (adj : Array (List Nat)) (c fuel : Nat)
     (exploreCounted adj c fuel todo f).1 = explore adj c fuel todo f := by
   induction fuel generalizing todo f with
   | zero => rfl
-  | succ fuel ih =>
-    cases todo with
-    | nil => rfl
-    | cons u todo =>
-      rw [exploreCounted, explore]
-      generalize List.foldl (discover c u) (todo, f) (adj.getD u []) = st
-      rcases st with ⟨todo', f'⟩
-      exact ih todo' f'
+  | succ fuel ih => cases todo <;> simp [exploreCounted, explore, ih]
 
 /-- Pushing an unlabelled vertex transfers its charge from the reserve to the worklist;
 consuming a worklist entry pays for its pop and all of its incident scans. -/
@@ -439,28 +202,19 @@ private theorem exploreCounted_charge (adj : Array (List Nat)) {c : Nat} (hc : c
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (fuel : Nat) (todo : List Nat)
     (f : Forest) (hn : f.label.size = adj.size) :
     let q := exploreCounted adj c fuel todo f
-    q.2 + unlabeledCharge adj q.1.label ≤
+    q.1.label.size = adj.size ∧ q.2 + unlabeledCharge adj q.1.label ≤
       worklistCharge adj todo + unlabeledCharge adj f.label := by
   induction fuel generalizing todo f with
-  | zero =>
-    simpa only [exploreCounted, Nat.zero_add] using
-      (Nat.le_add_left (unlabeledCharge adj f.label) (worklistCharge adj todo))
+  | zero => simp [exploreCounted, hn]
   | succ fuel ih =>
     cases todo with
-    | nil => simp [exploreCounted, worklistCharge]
+    | nil => simp [exploreCounted, worklistCharge, hn]
     | cons u todo =>
-      let ns := adj.getD u []
-      have hns : ∀ v ∈ ns, v < f.label.size := fun v hv ↦ hn ▸ hr u v hv
-      have hsize := (fold_discover_spec (u := u) hc ns todo f hns).size.trans hn
-      have hbal := discover_charge adj hc (u := u) todo ns f hns
-      let q := ns.foldl (discover c u) (todo, f)
-      have ih' := ih q.1 q.2 hsize
-      change scanCharge adj u + (exploreCounted adj c fuel q.1 q.2).2 +
-          unlabeledCharge adj (exploreCounted adj c fuel q.1 q.2).1.label ≤
-        (scanCharge adj u + worklistCharge adj todo) + unlabeledCharge adj f.label
-      dsimp only at ih'
-      change worklistCharge adj q.1 + unlabeledCharge adj q.2.label =
-        worklistCharge adj todo + unlabeledCharge adj f.label at hbal
+      have hns : ∀ v ∈ adj.getD u [], v < f.label.size := fun v hv ↦ hn ▸ hr u v hv
+      have hsize := (fold_discover_spec (u := u) hc _ todo f hns).size.trans hn
+      have hbal := discover_charge adj hc (u := u) todo _ f hns
+      have := ih ((adj.getD u []).foldl (discover c u) (todo, f)).1 _ hsize
+      simp only [exploreCounted, worklistCharge, List.map_cons, List.sum_cons] at *
       omega
 
 private def forestCountedStep (adj : Array (List Nat)) (acc : Forest × Nat) (s : Nat) :
@@ -478,9 +232,9 @@ private def forestCounted (adj : Array (List Nat)) : Forest × Nat :=
 
 private theorem forestCountedStep_ret (adj : Array (List Nat)) (acc : Forest × Nat) (u : Nat) :
     (forestCountedStep adj acc u).1 = forestStep adj acc.1 u := by
-  by_cases h : (acc.1.label.getD u 0 == 0) = true
-  · simp only [forestCountedStep, forestStep, ite_eq_left h, exploreCounted_ret]
-  · simp only [forestCountedStep, forestStep, ite_eq_right h]
+  unfold forestCountedStep forestStep
+  dsimp only
+  split <;> simp only [exploreCounted_ret]
 
 private theorem forestCounted_ret (adj : Array (List Nat)) :
     (forestCounted adj).1 = forest adj := by
@@ -495,41 +249,6 @@ private theorem forestCounted_ret (adj : Array (List Nat)) :
   | cons u xs ih =>
     rw [List.foldl_cons, List.foldl_cons, ih, forestCountedStep_ret]
 
-private theorem exploreCounted_label_size (adj : Array (List Nat)) {c : Nat} (hc : c ≠ 0)
-    (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (fuel : Nat) (todo : List Nat)
-    (f : Forest) (hn : f.label.size = adj.size) :
-    (exploreCounted adj c fuel todo f).1.label.size = adj.size := by
-  induction fuel generalizing todo f with
-  | zero => exact hn
-  | succ fuel ih =>
-    cases todo with
-    | nil => exact hn
-    | cons u todo =>
-      let ns := adj.getD u []
-      let q := ns.foldl (discover c u) (todo, f)
-      have hns : ∀ v ∈ ns, v < f.label.size := fun v hv ↦ hn ▸ hr u v hv
-      have hsize : q.2.label.size = adj.size :=
-        (fold_discover_spec (u := u) hc ns todo f hns).size.trans hn
-      exact ih q.1 q.2 hsize
-
-/-- Let `l` have one label per vertex and let every adjacency entry be a vertex. If the source
-`s < adj.size` has label `0` in `l`, then after setting its label to `c ≠ 0`, the event count of
-the counted exploration from `[s]` plus the remaining unlabelled charge is at most the
-unlabelled charge of `l` before labelling. -/
-private theorem exploreCounted_source_charge (adj : Array (List Nat)) {c : Nat} (hc : c ≠ 0)
-    (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (fuel : Nat) {l : Array Nat} {s : Nat}
-    (parent : Array Nat) (count : Nat) (hn : l.size = adj.size) (hs : s < adj.size)
-    (hz : l.getD s 0 = 0) :
-    let q := exploreCounted adj c fuel [s] ⟨l.set! s c, parent, count⟩
-    q.2 + unlabeledCharge adj q.1.label ≤ unlabeledCharge adj l := by
-  have pay := unlabeledCharge_set adj (hn ▸ hs) hz hc
-  have h := exploreCounted_charge adj hc hr fuel [s] ⟨l.set! s c, parent, count⟩
-    ((Array.size_set! ..).trans hn)
-  dsimp only at h ⊢
-  simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-    Nat.add_zero] at h
-  omega
-
 private theorem forestCountedStep_charge (adj : Array (List Nat))
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (acc : Forest × Nat) (s : Nat)
     (hn : acc.1.label.size = adj.size) (hs : s < adj.size) :
@@ -538,20 +257,18 @@ private theorem forestCountedStep_charge (adj : Array (List Nat))
       acc.2 + 1 + unlabeledCharge adj acc.1.label := by
   unfold forestCountedStep
   dsimp only
-  by_cases hu : acc.1.label.getD s 0 = 0
-  · rw [ite_eq_left (beq_iff_eq.mpr hu)]
-    let c := acc.1.count + 1
-    let f := { acc.1 with label := acc.1.label.set! s c, count := c }
-    have hc : c ≠ 0 := Nat.succ_ne_zero _
-    have hn' : f.label.size = adj.size := (Array.size_set! ..).trans hn
-    refine ⟨exploreCounted_label_size adj hc hr _ _ _ hn', ?_⟩
-    have h := exploreCounted_source_charge adj hc hr adj.size acc.1.parent c hn hs hu
-    let next := exploreCounted adj c adj.size [s] f
-    change next.2 + unlabeledCharge adj next.1.label ≤ unlabeledCharge adj acc.1.label at h
-    change acc.2 + 1 + next.2 + unlabeledCharge adj next.1.label ≤ _
+  split
+  · rename_i hu
+    have hc : acc.1.count + 1 ≠ 0 := Nat.succ_ne_zero _
+    have hpay := unlabeledCharge_set adj (hn ▸ hs) (beq_iff_eq.mp hu) hc
+    have h := exploreCounted_charge adj hc hr adj.size [s]
+      { acc.1 with label := acc.1.label.set! s (acc.1.count + 1), count := acc.1.count + 1 }
+      (by simpa using hn)
+    simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
+    refine ⟨h.1, ?_⟩
+    dsimp only
     omega
-  · rw [ite_eq_right (fun p ↦ hu (beq_iff_eq.mp p))]
-    exact ⟨hn, le_rfl⟩
+  · exact ⟨hn, le_rfl⟩
 
 private theorem forestCounted_fold_charge (adj : Array (List Nat))
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) (xs : List Nat) (r : Forest × Nat)
@@ -561,15 +278,9 @@ private theorem forestCounted_fold_charge (adj : Array (List Nat))
   induction xs generalizing r with
   | nil => simp
   | cons u us ih =>
-    let q := forestCountedStep adj r u
     have h := forestCountedStep_charge adj hr r u hn (hx u List.mem_cons_self)
-    change q.1.label.size = adj.size ∧ q.2 + unlabeledCharge adj q.1.label ≤
-      r.2 + 1 + unlabeledCharge adj r.1.label at h
-    have hv := ih q h.1 (fun s hs ↦ hx s (List.mem_cons_of_mem _ hs))
-    change (us.foldl (forestCountedStep adj) q).2 +
-        unlabeledCharge adj (us.foldl (forestCountedStep adj) q).1.label ≤
-      r.2 + (us.length + 1) + unlabeledCharge adj r.1.label
-    dsimp only at hv
+    have := ih _ h.1 fun s hs ↦ hx s (List.mem_cons_of_mem _ hs)
+    simp only [List.foldl_cons, List.length_cons] at *
     omega
 
 /-- The scan charges of the vertices `0, …, n - 1` sum to `n` plus the total length of their
@@ -578,25 +289,17 @@ private theorem sum_scanCharge (adj : Array (List Nat)) (n : Nat) :
     (Finset.range n).sum (scanCharge adj) =
       n + (Finset.range n).sum (fun u ↦ (adj.getD u []).length) := by
   unfold scanCharge
-  simpa only [Finset.card_range, Nat.nsmul_eq_mul, Nat.mul_one] using
-    (Finset.card_nsmul_add_sum (s := Finset.range n) (b := (1 : Nat))
-      (f := fun u ↦ (adj.getD u []).length)).symm
+  simp [Finset.sum_add_distrib]
 
 /-- The counted forest uses at most two events per vertex plus one per adjacency entry. -/
 private theorem forestCounted_work_le (adj : Array (List Nat))
     (hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size) :
     (forestCounted adj).2 ≤ 2 * adj.size +
       (Finset.range adj.size).sum (fun u ↦ (adj.getD u []).length) := by
-  let init : Forest × Nat := ⟨⟨Array.replicate adj.size 0,
-    Array.replicate adj.size adj.size, 0⟩, 0⟩
-  have h := forestCounted_fold_charge adj hr (List.range' 0 adj.size) init
-    (Array.size_replicate ..) (by
-      intro u hu
-      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hu
-      simpa only [Nat.zero_add, Nat.one_mul] using hi)
-  change (forestCounted adj).2 + unlabeledCharge adj (forestCounted adj).1.label ≤
-    0 + (List.range' 0 adj.size).length + unlabeledCharge adj (Array.replicate adj.size 0) at h
-  rw [unlabeledCharge_replicate, sum_scanCharge, List.length_range'] at h
+  have h := forestCounted_fold_charge adj hr (List.range' 0 adj.size)
+    ⟨⟨Array.replicate adj.size 0, Array.replicate adj.size adj.size, 0⟩, 0⟩ (by simp) (by simp)
+  simp only [unlabeledCharge_replicate, sum_scanCharge, List.length_range'] at h
+  unfold forestCounted
   omega
 
 private def adjacencyEntries (adj : Array (List Nat)) : Nat :=
@@ -606,16 +309,15 @@ private theorem adjacencyEntries_modify (adj : Array (List Nat)) (i a : Nat)
     (hi : i < adj.size) :
     adjacencyEntries (adj.modify i (a :: ·)) = adjacencyEntries adj + 1 := by
   unfold adjacencyEntries
-  rw [Array.size_modify]
   have expand (u : Nat) : ((adj.modify i (a :: ·)).getD u []).length =
       (adj.getD u []).length + if i = u then 1 else 0 := by
     simp only [Array.getD_eq_getD_getElem?, Array.getElem?_modify]
     by_cases h : i = u
     · subst u
-      simp [Array.getElem?_eq_some_getElem adj _ hi]
+      simp [hi]
     · simp [h]
-  simp_rw [expand]
-  rw [Finset.sum_add_distrib, Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr hi)]
+  simp only [Array.size_modify, expand, Finset.sum_add_distrib]
+  simp [hi]
 
 private theorem addToAdjacency_entries {α : Type*} (adj : Array (List Nat))
     (e : IndexedEdge α) (h : e.left < adj.size ∧ e.right < adj.size) :
@@ -623,47 +325,30 @@ private theorem addToAdjacency_entries {α : Type*} (adj : Array (List Nat))
   unfold addToAdjacency
   rw [adjacencyEntries_modify _ _ _ (by simpa using h.2), adjacencyEntries_modify _ _ _ h.1]
 
-private theorem foldl_adjacency_entries {α : Type*} (edges : List (IndexedEdge α))
-    (adj : Array (List Nat)) (h : ∀ e ∈ edges, e.left < adj.size ∧ e.right < adj.size) :
-    adjacencyEntries (edges.foldl addToAdjacency adj) =
-      adjacencyEntries adj + 2 * edges.length := by
-  induction edges generalizing adj with
-  | nil => simp
-  | cons e es ih =>
-    rw [List.foldl_cons, ih _ (by
-      intro v hv
-      simpa [addToAdjacency] using h v (List.mem_cons_of_mem _ hv)),
-      addToAdjacency_entries _ _ (h _ List.mem_cons_self)]
-    simp only [List.length_cons]
-    omega
-
 private theorem adjacency_entries {α : Type*} (n : Nat) (edges : List (IndexedEdge α))
     (h : ∀ e ∈ edges, e.left < n ∧ e.right < n) :
     adjacencyEntries (adjacency n edges) = 2 * edges.length := by
-  unfold adjacency
-  rw [foldl_adjacency_entries _ _ (by intro e he; simpa using h e he)]
-  have empty : adjacencyEntries (Array.replicate n ([] : List Nat)) = 0 := by
-    unfold adjacencyEntries
-    simp only [Array.size_replicate]
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hn := Finset.mem_range.mp hi
-    simp [Array.getD_eq_getD_getElem?, hn]
-  rw [empty, Nat.zero_add]
+  have key (edges : List (IndexedEdge α)) (adj : Array (List Nat))
+      (h : ∀ e ∈ edges, e.left < adj.size ∧ e.right < adj.size) :
+      adjacencyEntries (edges.foldl addToAdjacency adj) =
+        adjacencyEntries adj + 2 * edges.length := by
+    induction edges generalizing adj with
+    | nil => simp
+    | cons e es ih =>
+      rw [List.foldl_cons, ih _ (by simp_all [addToAdjacency]),
+        addToAdjacency_entries _ _ (h _ List.mem_cons_self), List.length_cons]
+      omega
+  rw [adjacency, key _ _ (by simpa using h)]
+  simp +contextual [adjacencyEntries, Array.getElem?_replicate]
 
 private theorem forestCounted_edge_work_le {α : Type*} (n : Nat) (edges : List (IndexedEdge α))
     (hin : ∀ e ∈ edges, e.left < n ∧ e.right < n) :
     (forestCounted (adjacency n edges)).2 ≤ 2 * n + 2 * edges.length := by
-  have hs := adjacency_size n edges
-  have hr (u v : Nat) (hv : v ∈ (adjacency n edges).getD u []) :
-      v < (adjacency n edges).size := by
+  have h := forestCounted_work_le (adjacency n edges) fun u v hv ↦ by
     obtain ⟨e, he, hinc⟩ := incident_of_mem_adjacency edges hv
-    exact hs.symm ▸ incident_right_lt (hin e he) hinc
-  have h := forestCounted_work_le (adjacency n edges) hr
-  change (forestCounted (adjacency n edges)).2 ≤
-    2 * (adjacency n edges).size + adjacencyEntries (adjacency n edges) at h
-  rw [hs, adjacency_entries _ _ hin] at h
-  exact h
+    exact (adjacency_size n edges).symm ▸ incident_right_lt (hin e he) hinc
+  change _ ≤ 2 * (adjacency n edges).size + adjacencyEntries (adjacency n edges) at h
+  rwa [adjacency_size, adjacency_entries _ _ hin] at h
 
 private def foldCharged {α β : Type*} (step : β → α → β × Nat)
     (xs : List α) (start : β × Nat) : β × Nat :=
@@ -674,10 +359,7 @@ private theorem foldCharged_ret {α β : Type*} (step : β → α → β × Nat)
     (foldCharged step xs start).1 = xs.foldl (fun st x ↦ (step st x).1) start.1 := by
   induction xs generalizing start with
   | nil => rfl
-  | cons x xs ih =>
-    change (foldCharged step xs ((step start.1 x).1, start.2 + (step start.1 x).2)).1 = _
-    rw [ih]
-    rfl
+  | cons x xs ih => exact ih _
 
 private theorem foldCharged_work_le {α β : Type*} (step : β → α → β × Nat)
     (xs : List α) (start : β × Nat) (k : Nat) (h : ∀ st x, (step st x).2 ≤ k) :
@@ -685,11 +367,9 @@ private theorem foldCharged_work_le {α β : Type*} (step : β → α → β × 
   induction xs generalizing start with
   | nil => simp [foldCharged]
   | cons x xs ih =>
-    have hh := ih ((step start.1 x).1, start.2 + (step start.1 x).2)
-    have hx := h start.1 x
-    change (foldCharged step xs ((step start.1 x).1, start.2 + (step start.1 x).2)).2 ≤ _
-    simp only [List.length_cons, Nat.mul_add, Nat.mul_one]
-    dsimp only at hh
+    have := ih ((step start.1 x).1, start.2 + (step start.1 x).2)
+    have := h start.1 x
+    simp only [foldCharged, List.foldl_cons, List.length_cons, Nat.mul_add] at *
     omega
 
 /-- Initializing an adjacency slot costs one unit; processing an edge costs two insertions. -/
@@ -717,11 +397,10 @@ private def compactCounted (labels : Array Nat) (c : Nat) : (Nat × Array (Optio
 private theorem compactCounted_ret (labels : Array Nat) (c : Nat) :
     (compactCounted labels c).1 = compact labels c := by
   rw [compact_eq_foldl, compactCounted, foldCharged_ret]
-  have h : (fun st v ↦ (compactCountedStep labels c st v).1) = compactStep labels c := by
-    funext st v
-    unfold compactCountedStep compactStep
-    split <;> rfl
-  rw [h]
+  congr 1
+  funext st v
+  unfold compactCountedStep compactStep
+  split <;> rfl
 
 private theorem compactCounted_work_le (labels : Array Nat) (c : Nat) :
     (compactCounted labels c).2 ≤ 3 * labels.size := by
@@ -769,27 +448,13 @@ private def keepComponentCounted {α : Type*} (g : SearchState α) (low : List (
 private theorem keepComponentCounted_ret {α : Type*} (g : SearchState α)
     (low : List (IndexedEdge α)) (labels : Array Nat) :
     (keepComponentCounted g low labels).1 = keepComponent g low labels := by
-  unfold keepComponentCounted keepComponent
-  dsimp only
-  generalize h : compactCounted labels (labels.getD g.source 0) = q
-  have he := compactCounted_ret labels (labels.getD g.source 0)
-  rw [h] at he
-  rcases q with ⟨⟨n, remap⟩, spent⟩
-  rw [← he]
-  change SearchState.mk n ((filterMapCounted _ low).1) _ _ = _
-  rw [filterMapCounted_ret]
+  simp only [keepComponentCounted, keepComponent, filterMapCounted_ret, compactCounted_ret]
   rfl
 
 private theorem keepComponentCounted_work_le {α : Type*} (g : SearchState α)
     (low : List (IndexedEdge α)) (labels : Array Nat) :
-    (keepComponentCounted g low labels).2 ≤ 3 * labels.size + 2 * low.length := by
-  unfold keepComponentCounted
-  generalize h : compactCounted labels (labels.getD g.source 0) = q
-  have hc := compactCounted_work_le labels (labels.getD g.source 0)
-  rw [h] at hc
-  rcases q with ⟨⟨n, remap⟩, spent⟩
-  dsimp only at hc ⊢
-  exact Nat.add_le_add hc (filterMapCounted_work_le _ _)
+    (keepComponentCounted g low labels).2 ≤ 3 * labels.size + 2 * low.length :=
+  Nat.add_le_add (compactCounted_work_le _ _) (filterMapCounted_work_le _ _)
 
 private def contractComponentsCounted {α : Type*} (g : SearchState α) (high : List (IndexedEdge α))
     (f : Forest) : SearchState α × Nat :=
@@ -803,9 +468,7 @@ private def contractComponentsCounted {α : Type*} (g : SearchState α) (high : 
 private theorem contractComponentsCounted_ret {α : Type*} (g : SearchState α)
     (high : List (IndexedEdge α)) (f : Forest) :
     (contractComponentsCounted g high f).1 = contractComponents g high f := by
-  unfold contractComponentsCounted contractComponents
-  dsimp only
-  rw [filterMapCounted_ret]
+  simp only [contractComponentsCounted, contractComponents, filterMapCounted_ret]
 
 private theorem contractComponentsCounted_work_le {α : Type*} (g : SearchState α)
     (high : List (IndexedEdge α)) (f : Forest) :
@@ -840,15 +503,11 @@ private theorem reduceRoundCounted_work_le {α : Type*} (g : SearchState α)
   have hs := (forest_adjacency_labels h).1
   unfold reduceRoundCounted
   dsimp only
-  change (adjacencyCounted g.vertexCount low).2 +
-      (forestCounted (adjacencyCounted g.vertexCount low).1).2 + 1 +
-      (if _ then keepComponentCounted g low _ else contractComponentsCounted g high _).2 ≤ _
   rw [adjacencyCounted_ret, forestCounted_ret]
   split
-  · have hk := keepComponentCounted_work_le g low (forest (adjacency g.vertexCount low)).label
-    rw [hs] at hk
+  · have := keepComponentCounted_work_le g low (forest (adjacency g.vertexCount low)).label
     omega
-  · have hk := contractComponentsCounted_work_le g high (forest (adjacency g.vertexCount low))
+  · have := contractComponentsCounted_work_le g high (forest (adjacency g.vertexCount low))
     omega
 
 private def trimConnectedCounted {α : Type*} (g : SearchState α) :
@@ -873,35 +532,24 @@ private theorem trimConnectedCounted_work_le {α : Type*} (g : SearchState α)
   have hb := adjacencyCounted_work_le g.vertexCount g.edges
   have hf := forestCounted_edge_work_le g.vertexCount g.edges h
   have hs := (forest_adjacency_labels h).1
+  have hk := keepComponentCounted_work_le g g.edges
+    (forest (adjacency g.vertexCount g.edges)).label
   unfold trimConnectedCounted
   dsimp only
   rw [adjacencyCounted_ret, forestCounted_ret]
-  split
-  · have hk := keepComponentCounted_work_le g g.edges
-      (forest (adjacency g.vertexCount g.edges)).label
-    rw [hs] at hk
-    dsimp only
-    omega
-  · dsimp only
-    omega
+  split <;> dsimp only <;> omega
 
 private theorem compact_count_le_size (labels : Array Nat) (c : Nat) :
     (compact labels c).1 ≤ labels.size := by
   rw [compact_eq_foldl]
-  have bound : ∀ (xs : List Nat) (st : Nat × Array (Option Nat)),
+  have bound (xs : List Nat) (st : Nat × Array (Option Nat)) :
       (xs.foldl (compactStep labels c) st).1 ≤ st.1 + xs.length := by
-    intro xs st
     induction xs generalizing st with
     | nil => simp
     | cons u us ih =>
-      rw [List.foldl_cons, List.length_cons]
-      have step : (compactStep labels c st u).1 ≤ st.1 + 1 := by
-        unfold compactStep
-        split <;> dsimp only <;> omega
-      have h := ih (compactStep labels c st u)
-      omega
-  simpa only [List.length_range', Nat.zero_add] using bound (List.range' 0 labels.size)
-    (0, Array.replicate labels.size none)
+      have := ih (compactStep labels c st u)
+      grind [compactStep]
+  simpa using bound (List.range' 0 labels.size) (0, Array.replicate labels.size none)
 
 private theorem reduceRound_vertices_le {α : Type*} (g : SearchState α)
     (low high : List (IndexedEdge α))
@@ -911,22 +559,8 @@ private theorem reduceRound_vertices_le {α : Type*} (g : SearchState α)
   unfold reduceRound
   dsimp only
   split
-  · change (compact (forest (adjacency g.vertexCount low)).label _).1 ≤ _
-    exact (compact_count_le_size _ _).trans h.1.le
+  · exact (compact_count_le_size _ _).trans h.1.le
   · exact h.2.2.2.1
-
-private theorem reduceRound_edges_le {α : Type*} (g : SearchState α)
-    (low high : List (IndexedEdge α)) :
-    (reduceRound g low high).edges.length ≤ max low.length high.length := by
-  unfold reduceRound
-  dsimp only
-  split
-  · have h := (keepComponent_keys_sublist g low
-      (forest (adjacency g.vertexCount low)).label).length_le
-    exact (by simpa only [List.length_map] using h : _ ≤ low.length).trans (le_max_left _ _)
-  · have h := (contractComponents_keys_sublist g high
-      (forest (adjacency g.vertexCount low))).length_le
-    exact (by simpa only [List.length_map] using h : _ ≤ high.length).trans (le_max_right _ _)
 
 -- The map to keys, the rank length, and the two lengths in the shrink guard inspect at most
 -- four copies of the round’s edge count: the reducer and trim only remove edges.
@@ -958,88 +592,92 @@ private def searchMeasured {α : Type*} [LinearOrder α] : Nat → SearchState �
           if 3 * child.edges.length ≤ 2 * g.edges.length then searchMeasured fuel child
           else pure none
 
-private theorem searchMeasured_ret {α : Type*} [LinearOrder α] (fuel : Nat) (g : SearchState α) :
-    (searchMeasured fuel g).ret = (searchTrimmed fuel g).ret := by
-  induction fuel generalizing g with
-  | zero => rfl
-  | succ fuel ih =>
-    cases he : g.edges with
-    | nil => simp [searchMeasured, searchTrimmed, he]
-    | cons e rest =>
-      cases rest with
-      | nil => simp [searchMeasured, searchTrimmed, he]
-      | cons e₂ rest =>
-        simp only [searchMeasured, searchTrimmed, he, TimeM.ret_bind, selectEdgeKey,
-          TimeM.medianOfMediansEvents_ret]
-        split
-        · rfl
-        · simp only [TimeM.ret_bind, reduceRoundCounted_ret, trimConnectedCounted_ret]
-          split
-          · rfl
-          · split
-            · exact ih _
-            · rfl
-
-set_option maxHeartbeats 1000000 in
--- Elaborating the joint bound for reduction and trimming exceeds the default heartbeat limit.
-private theorem searchMeasured_work_le {α : Type*} [LinearOrder α] (fuel : Nat) (g : SearchState α)
+/-- Consider two states over the same linear order. In each, the source and target are distinct,
+all edge endpoints and both query vertices are in range, and the edge keys are distinct. If the
+source and target are joined at exactly the same thresholds in both states, `search` returns the
+same optional key for any common fuel greater than both edge counts. -/
+private theorem search_ret_congr {α : Type*} [LinearOrder α] {fuel : Nat} {g g' : SearchState α}
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
-    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target) :
-    (searchMeasured fuel g).time ≤ 12 * g.vertexCount + 13800 * g.edges.length := by
+    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target)
+    (hd : (g.edges.map IndexedEdge.key).Nodup) (hf : g.edges.length < fuel)
+    (hin' : ∀ e ∈ g'.edges, e.left < g'.vertexCount ∧ e.right < g'.vertexCount)
+    (hs' : g'.source < g'.vertexCount) (ht' : g'.target < g'.vertexCount)
+    (hne' : g'.source ≠ g'.target)
+    (hd' : (g'.edges.map IndexedEdge.key).Nodup) (hf' : g'.edges.length < fuel)
+    (h : ∀ b, Relation.ReflTransGen (JoinedAtMost g.edges b) g.source g.target ↔
+      Relation.ReflTransGen (JoinedAtMost g'.edges b) g'.source g'.target) :
+    (search fuel g).ret = (search fuel g').ret := by
+  have hg := search_sound fuel g hin hs ht hne
+  have hg' := search_sound fuel g' hin' hs' ht' hne'
+  have cg := search_complete fuel g hin hs ht hne hd hf
+  have cg' := search_complete fuel g' hin' hs' ht' hne' hd' hf'
+  simp only [h] at hg cg
+  cases hx : (search fuel g).ret with
+  | none =>
+    refine (Option.eq_none_iff_forall_ne_some.mpr fun y hy ↦ ?_).symm
+    simpa [hx] using cg y (hg' y hy).1
+  | some x =>
+    obtain ⟨y, hy⟩ := cg' x (hg x hx).1
+    rw [hy, le_antisymm ((hg x hx).2 y (hg' y hy).1) ((hg' y hy).2 x (hg x hx).1)]
+
+/-- Suppose the source and target are distinct, both they and all edge endpoints are in range,
+and the linearly ordered edge keys are distinct. With `n` vertices, `m` edges and fuel greater
+than `m`, the measured search returns the same optional key as `search` and charges at most
+`12 * n + 13800 * m` events. -/
+private theorem searchMeasured_spec {α : Type*} [LinearOrder α] (fuel : Nat) (g : SearchState α)
+    (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
+    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target)
+    (hd : (g.edges.map IndexedEdge.key).Nodup) (hf : g.edges.length < fuel) :
+    (searchMeasured fuel g).ret = (search fuel g).ret ∧
+      (searchMeasured fuel g).time ≤ 12 * g.vertexCount + 13800 * g.edges.length := by
   induction fuel generalizing g with
-  | zero => simp [searchMeasured]
+  | zero => omega
   | succ fuel ih =>
-    cases he : g.edges with
-    | nil => simp [searchMeasured, he]
-    | cons e rest =>
-      cases rest with
-      | nil => simp [searchMeasured, he]
-      | cons e₂ rest =>
-        have hm : 2 ≤ g.edges.length := by rw [he]; simp
-        simp only [searchMeasured, he, TimeM.time_bind, selectEdgeKey, filterComparisons,
-          List.length_map]
-        rw [← he]
-        have hmedian := TimeM.medianOfMediansEvents_time (g.edges.map IndexedEdge.key)
-          ((g.edges.length - 1) / 2)
-        simp only [List.length_map] at hmedian
-        split
-        · simp only [TimeM.time_pure]
-          omega
-        · rename_i p _
-          simp only [TimeM.time_bind, reduceRoundCounted_ret, trimConnectedCounted_ret]
-          let low := g.edges.filter (fun e ↦ decide (e.key ≤ p))
-          let high := g.edges.filter (fun e ↦ decide (p < e.key))
-          let raw := reduceRound g low high
-          have hlow : ∀ e ∈ low, e.left < g.vertexCount ∧ e.right < g.vertexCount :=
-            fun e h ↦ hin e (List.mem_filter.mp h).1
-          have hl : low.length ≤ g.edges.length := List.length_filter_le _ _
-          have hh : high.length ≤ g.edges.length := List.length_filter_le _ _
-          obtain ⟨⟨hrs, hrt, hre, hrne⟩, _⟩ := reduceRound_reachable_iff g p hin hs ht
-          have hraw_n : raw.vertexCount ≤ g.vertexCount := reduceRound_vertices_le _ _ _ hlow
-          have hraw_m : raw.edges.length ≤ g.edges.length :=
-            (reduceRound_edges_le _ _ _).trans (max_le hl hh)
-          have hreduce := reduceRoundCounted_work_le g low high hlow
-          have htrimWork := trimConnectedCounted_work_le raw hre
-          split
-          · simp only [TimeM.time_pure]
-            change _ + (g.edges.length + (g.edges.length +
-              ((reduceRoundCounted g low high).time + ((trimConnectedCounted raw).time + 0)))) ≤ _
-            omega
-          · rename_i child htrim
-            split
-            · rename_i hshrink
-              obtain ⟨⟨hcs, hct, hce, hcne⟩, _⟩ :=
-                trimConnected_spec raw hre hrs (hrne hne) htrim
-              have hnchild := trimConnected_vertices_le raw hre hrs (hrne hne) htrim
-              have hr := ih child hce hcs hct hcne
-              change _ + (g.edges.length + (g.edges.length +
-                ((reduceRoundCounted g low high).time + ((trimConnectedCounted raw).time +
-                  (searchMeasured fuel child).time)))) ≤ _
-              omega
-            · simp only [TimeM.time_pure]
-              change _ + (g.edges.length + (g.edges.length +
-                ((reduceRoundCounted g low high).time + ((trimConnectedCounted raw).time + 0)))) ≤ _
-              omega
+    rcases he : g.edges with _ | ⟨e, _ | ⟨e₂, rest⟩⟩
+    · simp [searchMeasured, search, he]
+    · simp [searchMeasured, search, he]
+    have hm : 2 ≤ g.edges.length := by simp [he]
+    obtain ⟨p, hp⟩ := TimeM.medianOfMedians_exists (g.edges.map IndexedEdge.key)
+      ((g.edges.length - 1) / 2) (by rw [List.length_map]; omega)
+    obtain ⟨hshrink, hdr⟩ := reduceRound_shrinks g hm hd p hp
+    obtain ⟨⟨hrs, hrt, hre, hrne⟩, -⟩ := reduceRound_reachable_iff g p hin hs ht
+    have hlow : ∀ e ∈ g.edges.filter (fun e ↦ decide (e.key ≤ p)),
+        e.left < g.vertexCount ∧ e.right < g.vertexCount :=
+      fun e h ↦ hin e (List.mem_filter.mp h).1
+    have hl := List.length_filter_le (fun e ↦ decide (e.key ≤ p)) g.edges
+    have hh := List.length_filter_le (fun e ↦ decide (p < e.key)) g.edges
+    have hmedian := TimeM.medianOfMediansEvents_time (g.edges.map IndexedEdge.key)
+      ((g.edges.length - 1) / 2)
+    have hvertices := reduceRound_vertices_le g _ (g.edges.filter fun e ↦ decide (p < e.key)) hlow
+    have hreduce := reduceRoundCounted_work_le g _ (g.edges.filter fun e ↦ decide (p < e.key)) hlow
+    simp only [searchMeasured, search, he, TimeM.ret_bind, TimeM.time_bind, selectEdgeKey,
+      TimeM.medianOfMediansEvents_ret]
+    simp only [← he, List.length_map, hp, filterComparisons, TimeM.ret_bind, TimeM.time_bind,
+      reduceRoundCounted_ret, trimConnectedCounted_ret] at hmedian ⊢
+    generalize reduceRound g _ _ = raw at *
+    have htrimWork := trimConnectedCounted_work_le raw hre
+    rw [ite_eq_left hshrink]
+    cases htrim : trimConnected raw with
+    | none =>
+      refine ⟨(Option.eq_none_iff_forall_ne_some.mpr fun x hx ↦ ?_).symm, ?_⟩
+      · have := (search_sound fuel raw hre hrs hrt (hrne hne) x hx).1
+        have hconn : ConnectedByEdges raw.edges raw.source raw.target :=
+          Relation.ReflTransGen.mono (fun _ _ ⟨e, he, _, hinc⟩ ↦ ⟨e, he, hinc⟩) _ _ this
+        simp [(trimConnected_eq_some_iff hre hrs).mpr ⟨hconn, rfl⟩] at htrim
+      · simp only [TimeM.time_pure]
+        omega
+    | some child =>
+      obtain ⟨⟨hcs, hct, hce, hcne⟩, hreach⟩ := trimConnected_spec raw hre hrs (hrne hne) htrim
+      have hk := trimConnected_keys_sublist htrim
+      have hlen := hk.length_le
+      have hnchild := trimConnected_vertices_le raw hre hrs (hrne hne) htrim
+      simp only [List.length_map] at hlen
+      obtain ⟨hret, htime⟩ := ih child hce hcs hct hcne (hdr.sublist hk) (by omega)
+      dsimp only
+      rw [ite_eq_left (by omega)]
+      refine ⟨hret.trans (search_ret_congr hce hcs hct hcne (hdr.sublist hk) (by omega)
+        hre hrs hrt (hrne hne) hdr (by omega) hreach), ?_⟩
+      omega
 
 private def recoverCounted (parents : Array Nat) (source : Nat) :
     Nat → Nat → List Nat → Option (List Nat) × Nat
@@ -1087,59 +725,30 @@ private theorem pathAtCutoffMeasured_work_le {α : Type*} (g : SearchState α)
     (hin : ∀ e ∈ low, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) :
     (pathAtCutoffMeasured g low).time ≤ 5 * g.vertexCount + 4 * low.length + 1 := by
-  let n := g.vertexCount
-  let adj := adjacency n low
-  let l := Array.replicate n 0
-  let f : Forest := ⟨l.set! g.source 1, Array.replicate n n, 1⟩
-  let explored := exploreCounted adj 1 n [g.source] f
-  have adjSize : adj.size = n := adjacency_size _ _
-  have lSize : l.size = n := Array.size_replicate ..
-  have hr : ∀ u v, v ∈ adj.getD u [] → v < adj.size := by
-    intro u v h
-    obtain ⟨e, he, hi⟩ := incident_of_mem_adjacency low h
-    exact adjSize.symm ▸ incident_right_lt (hin e he) hi
-  have hzero : l.getD g.source 0 = 0 := by
-    change (Array.replicate n 0).getD g.source 0 = 0
-    rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
-    split <;> rfl
-  have hexplore := exploreCounted_source_charge adj (by omega : (1 : Nat) ≠ 0) hr n
-    (Array.replicate n n) 1 (lSize.trans adjSize.symm) (adjSize.symm ▸ hs) hzero
-  change explored.2 + unlabeledCharge adj explored.1.label ≤ unlabeledCharge adj l at hexplore
-  have all : unlabeledCharge adj l = n + 2 * low.length := by
-    have ha := adjacency_entries n low hin
-    change (Finset.range adj.size).sum (fun u ↦ (adj.getD u []).length) = _ at ha
-    rw [adjSize] at ha
-    rw [unlabeledCharge_replicate, sum_scanCharge, ha]
-  have hbuild := adjacencyCounted_work_le n low
-  have hfollow := (recoverCounted_spec explored.1.parent g.source n g.target []).2
+  have hsize := adjacency_size g.vertexCount low
+  have hexplore := exploreCounted_charge (adjacency g.vertexCount low) one_ne_zero
+    (fun u v h ↦ by
+      obtain ⟨e, he, hi⟩ := incident_of_mem_adjacency low h
+      exact hsize.symm ▸ incident_right_lt (hin e he) hi) g.vertexCount [g.source]
+    ⟨(Array.replicate g.vertexCount 0).set! g.source 1,
+      Array.replicate g.vertexCount g.vertexCount, 1⟩ (by simp [hsize])
+  have hpay := unlabeledCharge_set (adjacency g.vertexCount low) (c := 1)
+    (l := Array.replicate g.vertexCount 0) (by simpa using hs)
+    (by simp [Array.getD_eq_getD_getElem?, hs]) one_ne_zero
+  have hall := adjacency_entries g.vertexCount low hin
+  rw [adjacencyEntries, hsize] at hall
+  rw [unlabeledCharge_replicate, sum_scanCharge, hall] at hpay
+  simp only [worklistCharge, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at hexplore
+  have hbuild := adjacencyCounted_work_le g.vertexCount low
+  have hfollow (parents : Array Nat) :=
+    (recoverCounted_spec parents g.source g.vertexCount g.target []).2
   unfold pathAtCutoffMeasured
   dsimp only
   rw [adjacencyCounted_ret]
-  change (adjacencyCounted n low).2 + (2 * n + 1) + explored.2 +
-    (recoverCounted explored.1.parent g.source n g.target []).2 ≤ _
+  have := hfollow (exploreCounted (adjacency g.vertexCount low) 1 g.vertexCount [g.source]
+    ⟨(Array.replicate g.vertexCount 0).set! g.source 1,
+      Array.replicate g.vertexCount g.vertexCount, 1⟩).1.parent
   omega
-
-private theorem searchMeasured_ret_eq_search {α : Type*} [LinearOrder α]
-    (fuel : Nat) (g : SearchState α)
-    (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
-    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target)
-    (hd : (g.edges.map IndexedEdge.key).Nodup) (hf : g.edges.length < fuel) :
-    (searchMeasured fuel g).ret = (search fuel g).ret := by
-  rw [searchMeasured_ret]
-  cases ha : (searchTrimmed fuel g).ret with
-  | none =>
-    cases hb : (search fuel g).ret with
-    | none => rfl
-    | some b =>
-      have reach := (search_sound fuel g hin hs ht hne b hb).1
-      obtain ⟨a, h⟩ := searchTrimmed_complete fuel g hin hs ht hne hd hf b reach
-      rw [ha] at h
-      cases h
-  | some a =>
-    obtain ⟨hreach, hmin⟩ := searchTrimmed_sound fuel g hin hs ht hne a ha
-    obtain ⟨b, hb⟩ := search_complete fuel g hin hs ht hne hd hf a hreach
-    have hb' := search_sound fuel g hin hs ht hne b hb
-    rw [hb, le_antisymm (hmin b hb'.1) (hb'.2 a hreach)]
 
 private def anyCounted {α : Type*} (p : α → Bool) : List α → TimeM Nat Bool
   | [] => pure false
@@ -1154,24 +763,11 @@ private theorem anyCounted_spec {α : Type*} (p : α → Bool) (xs : List α) :
   induction xs with
   | nil => exact ⟨rfl, le_rfl⟩
   | cons a as ih =>
-    cases hp : p a
-    · simp only [anyCounted, hp, Bool.false_eq_true, ite_false, List.any_cons, Bool.false_or,
-        List.length_cons]
-      exact ⟨ih.1, by have h := ih.2; omega⟩
-    · simp only [anyCounted, hp, ite_true, List.any_cons, Bool.true_or, List.length_cons]
-      exact ⟨True.intro, Nat.succ_le_succ (Nat.zero_le _)⟩
+    cases hp : p a <;> simp [anyCounted, hp, ih.1]
+    omega
 
 private def invalidEndpoint {α : Type*} (g : SearchState α) (e : IndexedEdge α) : Bool :=
   decide (g.vertexCount ≤ e.left) || decide (g.vertexCount ≤ e.right)
-
-private theorem validEndpoints_false {α : Type*} (g : SearchState α)
-    (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount) :
-    g.edges.any (invalidEndpoint g) = false := by
-  cases hz : g.edges.any (invalidEndpoint g)
-  · rfl
-  · obtain ⟨e, he, hc⟩ := List.any_eq_true.mp hz
-    have hp := hin e he
-    simp [invalidEndpoint, not_le_of_gt hp.1, not_le_of_gt hp.2] at hc
 
 private def bottleneckPathMeasured {α : Type*} [LinearOrder α] (g : SearchState α) :
     TimeM Nat (Option (α × List Nat)) :=
@@ -1189,57 +785,41 @@ private def bottleneckPathMeasured {α : Type*} [LinearOrder α] (g : SearchStat
         let path := pathAtCutoffMeasured g low.ret
         ⟨path.ret.map (fun p ↦ (x, p)), bad.time + m + cutoff.time + low.time + path.time⟩
 
-private theorem bottleneckPathMeasured_ret {α : Type*} [LinearOrder α] (g : SearchState α)
+private theorem bottleneckPathMeasured_spec {α : Type*} [LinearOrder α] (g : SearchState α)
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
     (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target)
     (hd : (g.edges.map IndexedEdge.key).Nodup) :
-    (bottleneckPathMeasured g).ret = (bottleneckPathCounted g).ret := by
-  have ha := validEndpoints_false g hin
-  have hb := (anyCounted_spec (invalidEndpoint g) g.edges).1.trans ha
+    (bottleneckPathMeasured g).ret = (bottleneckPathCounted g).ret ∧
+      (bottleneckPathMeasured g).time ≤ 17 * g.vertexCount + 13807 * g.edges.length + 1 := by
+  have hany := anyCounted_spec (invalidEndpoint g) g.edges
+  have hbad : g.edges.any (invalidEndpoint g) = false := by
+    simp only [List.any_eq_false, invalidEndpoint, Bool.or_eq_true, decide_eq_true_eq]
+    exact fun e he ↦ by have := hin e he; omega
   have hguard : (g.source == g.target || g.source ≥ g.vertexCount || g.target ≥ g.vertexCount) =
       false := by simp [hne, not_le_of_gt hs, not_le_of_gt ht]
-  have hold : (g.source == g.target || g.source ≥ g.vertexCount || g.target ≥ g.vertexCount ||
-      g.edges.any (fun e ↦ e.left ≥ g.vertexCount || e.right ≥ g.vertexCount)) = false := by
-    change ((g.source == g.target || g.source ≥ g.vertexCount || g.target ≥ g.vertexCount) ||
-      g.edges.any (invalidEndpoint g)) = false
-    simp only [hguard, ha, Bool.false_or]
-  simp only [bottleneckPathCounted, hold, Bool.false_eq_true, ite_false, TimeM.ret_bind]
-  simp only [bottleneckPathMeasured, hguard, hb, Bool.false_eq_true, ite_false]
-  rw [searchMeasured_ret_eq_search _ g hin hs ht hne hd (Nat.lt_succ_self _)]
-  generalize (search (g.edges.length + 1) g).ret = ans
-  cases ans with
-  | none => rfl
+  obtain ⟨hret, hwork⟩ :=
+    searchMeasured_spec (g.edges.length + 1) g hin hs ht hne hd (Nat.lt_succ_self _)
+  have hold : (bottleneckPathCounted g).ret = match (search (g.edges.length + 1) g).ret with
+      | none => none
+      | some x => (pathAtCutoff g (g.edges.filter fun e ↦ decide (e.key ≤ x))).map (x, ·) := by
+    unfold bottleneckPathCounted
+    rw [hguard, Bool.false_or, show (g.edges.any fun e ↦ e.left ≥ g.vertexCount ||
+      e.right ≥ g.vertexCount) = false from hbad]
+    simp only [Bool.false_eq_true, ite_false, TimeM.ret_bind]
+    cases (search (g.edges.length + 1) g).ret with
+    | none => rfl
+    | some x =>
+      simp only [TimeM.ret_bind, filterComparisons, TimeM.ret_pure]
+      cases pathAtCutoff g _ <;> rfl
+  rw [hold]
+  simp only [bottleneckPathMeasured, hguard, hany.1, hbad, Bool.false_eq_true, ite_false, hret]
+  cases (search (g.edges.length + 1) g).ret with
+  | none => exact ⟨rfl, by dsimp only; omega⟩
   | some x =>
-    simp only [TimeM.ret_bind, pathAtCutoffMeasured_ret, TimeM.ret_pure]
-    cases pathAtCutoff g (filterComparisons (fun e ↦ decide (e.key ≤ x)) g.edges).ret <;> rfl
-
-/-- The measured search and final recovery together use a linear number of the charged events. -/
-private theorem bottleneckPathMeasured_work_le {α : Type*} [LinearOrder α] (g : SearchState α)
-    (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
-    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount) (hne : g.source ≠ g.target) :
-    (bottleneckPathMeasured g).time ≤ 17 * g.vertexCount + 13807 * g.edges.length + 1 := by
-  have ha := validEndpoints_false g hin
-  have sp := anyCounted_spec (invalidEndpoint g) g.edges
-  have hb := sp.1.trans ha
-  have hguard : (g.source == g.target || g.source ≥ g.vertexCount || g.target ≥ g.vertexCount) =
-      false := by simp [hne, not_le_of_gt hs, not_le_of_gt ht]
-  have work := searchMeasured_work_le (g.edges.length + 1) g hin hs ht hne
-  unfold bottleneckPathMeasured
-  simp only [hguard, Bool.false_eq_true, ite_false, hb]
-  split
-  · have hc := sp.2
-    dsimp only
-    omega
-  · rename_i x _
-    let low := g.edges.filter (fun e ↦ decide (e.key ≤ x))
-    have hl : low.length ≤ g.edges.length := List.length_filter_le _ _
-    have hlow : ∀ e ∈ low, e.left < g.vertexCount ∧ e.right < g.vertexCount :=
-      fun e h ↦ hin e (List.mem_filter.mp h).1
-    have hpath := pathAtCutoffMeasured_work_le g low hlow hs
-    have hc := sp.2
-    change (anyCounted (invalidEndpoint g) g.edges).time + g.edges.length +
-      (searchMeasured (g.edges.length + 1) g).time + g.edges.length +
-      (pathAtCutoffMeasured g low).time ≤ _
+    have hl := List.length_filter_le (fun e ↦ decide (e.key ≤ x)) g.edges
+    have hpath := pathAtCutoffMeasured_work_le g (g.edges.filter fun e ↦ decide (e.key ≤ x))
+      (fun e h ↦ hin e (List.mem_filter.mp h).1) hs
+    simp only [pathAtCutoffMeasured_ret, filterComparisons, true_and]
     omega
 
 /-- Give each occurrence its original position and charge one construction per edge. -/
@@ -1256,18 +836,15 @@ private theorem indexedEdgesMeasured_spec {α : Type*} (i : Nat) (xs : List (Ind
   induction xs generalizing i with
   | nil => exact ⟨rfl, rfl⟩
   | cons e es ih =>
-    simp only [indexedEdgesMeasured, indexedEdges, List.zipIdx_cons, List.map_cons,
-      List.length_cons, List.cons.injEq, true_and]
-    have h := ih (i + 1)
-    exact ⟨h.1, congrArg Nat.succ h.2⟩
+    have := ih (i + 1)
+    simp_all [indexedEdgesMeasured, indexedEdges]
 
 private theorem indexedEdges_valid {α : Type*} {g : SearchState α}
     (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount) :
     ∀ e ∈ indexedEdges g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount := by
   intro e he
   obtain ⟨orig, horig, _, hl, hr, _⟩ := mem_indexedEdges he
-  rw [hl, hr]
-  exact hin orig horig
+  exact hl ▸ hr ▸ hin orig horig
 
 /-- Deterministic selection by lower-median deletion and contraction. On in-range inputs,
 return an optimal source-to-target path and its bottleneck, or no path if disconnected.
@@ -1294,10 +871,9 @@ theorem bottleneckPathLinear_ret {α : Type*} [LinearOrder α] (g : SearchState 
   by_cases h : g.source = g.target
   · simp only [bottleneckPathLinear, bottleneckPathRefined, ite_eq_left h, ite_eq_left hs]
   · rw [bottleneckPathRefined_eq g h]
-    simp only [bottleneckPathLinear, ite_eq_right h]
-    rw [(indexedEdgesMeasured_spec 0 g.edges).1]
-    rw [bottleneckPathMeasured_ret ⟨g.vertexCount, indexedEdges g.edges, g.source, g.target⟩
-      (indexedEdges_valid hin) hs ht h (indexedEdges_keys_nodup g.edges 0)]
+    simp only [bottleneckPathLinear, ite_eq_right h, (indexedEdgesMeasured_spec 0 g.edges).1]
+    rw [(bottleneckPathMeasured_spec ⟨g.vertexCount, indexedEdges g.edges, g.source, g.target⟩
+      (indexedEdges_valid hin) hs ht h (indexedEdges_keys_nodup g.edges 0)).1]
     rfl
 
 /-- If the endpoints and all listed edges are in range, the search charges at most
@@ -1309,17 +885,14 @@ theorem bottleneckPathLinear_work_le {α : Type*} [LinearOrder α] (g : SearchSt
     (bottleneckPathLinear g).time ≤ 17 * g.vertexCount + 13808 * g.edges.length + 1 := by
   unfold bottleneckPathLinear
   split
-  · change 1 ≤ 17 * g.vertexCount + 13808 * g.edges.length + 1
+  · dsimp only
     omega
   · rename_i h
-    change (indexedEdgesMeasured 0 g.edges).2 + (bottleneckPathMeasured
-      ⟨g.vertexCount, (indexedEdgesMeasured 0 g.edges).1, g.source, g.target⟩).time ≤ _
-    rw [(indexedEdgesMeasured_spec 0 g.edges).1, (indexedEdgesMeasured_spec 0 g.edges).2]
-    have hp := bottleneckPathMeasured_work_le
+    have hp := (bottleneckPathMeasured_spec
       ⟨g.vertexCount, indexedEdges g.edges, g.source, g.target⟩ (indexedEdges_valid hin) hs ht h
+      (indexedEdges_keys_nodup g.edges 0)).2
     have hm : (indexedEdges g.edges).length = g.edges.length := by simp [indexedEdges]
-    dsimp only at hp
-    rw [hm] at hp
+    simp only [hm, indexedEdgesMeasured_spec] at hp ⊢
     omega
 
 end Cslib.Algorithms.Lean.BottleneckSearch

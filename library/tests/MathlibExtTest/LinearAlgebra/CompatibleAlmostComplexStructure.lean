@@ -94,7 +94,7 @@ example :
     (∀ u v : Fin 2 → ℝ, ω₀ u (J₀ v) = u 0 * v 0 + u 1 * v 1) ∧
       IsOpen {T : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) | ∀ v, v ≠ 0 → 0 < ω₀ v (T v)} := by
   refine ⟨fun u v => ?_,
-    (isCompatible_inner_hermitian_isOpen_isTame ω₀_isAlt ω₀_nondegenerate).2.1⟩
+    (isCompatible_inner_hermitian_isOpen_isTame ω₀_isAlt).2.1⟩
   rw [ω₀_apply, J₀_apply_zero, J₀_apply_one]
   ring
 

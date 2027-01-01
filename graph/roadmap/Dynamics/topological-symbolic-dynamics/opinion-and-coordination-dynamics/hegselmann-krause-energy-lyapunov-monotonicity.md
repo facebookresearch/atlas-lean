@@ -36,11 +36,11 @@ holds identically. Dropping all off-diagonal nonnegative terms and retaining the
 
 ## Depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
 
 ## Proof depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 - [Continuous functions are square-integrable on one period](mem-lp-of-continuous-on-ioc.md)
 - [Lift of a periodic continuous function to the circle](lift-periodic-continuous-map.md)
-- [Lifted periodic function agrees with the original on a period](lift-periodic-continuous-map-apply.md)
+- [Evaluating a lifted function on $(0, p]$ in the additive circle](lift-periodic-continuous-map-apply.md)
 - [Fourier coefficients on $(0, 0+T)$ equal those on $(0, T)$](fourier-coeff-on-zero-add.md)
 - [Fourier coefficients of the lifted periodic function](fourier-coeff-lift-periodic-continuous-m.md)
 - [Fourier coefficient bounded by the sup norm on a period](norm-fourier-coeff-on-le-of-bound.md)
@@ -12,6 +12,7 @@
 - [Decay rate of the Fourier coefficients of a $C^1$ periodic function](tendsto-mul-norm-fourier-coeff-on-of-has.md)
 - [Uniform convergence of the Fourier series of a $C^1$ periodic function](has-sum-fourier-series-of-has-deriv-at.md)
 - [Pointwise convergence on one period](has-sum-fourier-series-of-has-deriv-at-a.md)
+- [The Fourier series of a smooth periodic function converges with all derivatives](fourier-series-of-a-smooth-periodic-function.md)
 - [Wiener algebra on the circle](in-wiener-algebra.md)
 - [Wiener–Lévy theorem](wiener-levy-analytic-calculus.md)
 - [Functions with absolutely convergent Fourier series](in-wiener-algebra-2.md)
@@ -30,3 +31,6 @@
 - [Agreement with the bilateral z-transform on the unit circle](dtft-eq-z-transform.md)
 - [Convolution theorem for the discrete-time Fourier transform](dtft-l1-conv.md)
 - [Lattice sums of a parabolic cap](tsum-max-sub-sq-le.md)
+- [The Banach algebra of absolutely convergent Fourier series with coefficients in a Banach algebra](banach-algebra-of-absolutely-convergent-vector-fourier-series.md)
+- [Patching local inverses of an absolutely convergent Fourier series](patching-local-inverses-in-the-vector-wiener-algebra.md)
+- [Wiener's lemma for Fourier series with coefficients in a Banach algebra](wiener-lemma-with-banach-algebra-coefficients.md)

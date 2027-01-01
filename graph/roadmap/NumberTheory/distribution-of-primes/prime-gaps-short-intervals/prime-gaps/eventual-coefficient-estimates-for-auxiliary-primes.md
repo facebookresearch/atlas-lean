@@ -30,3 +30,4 @@ Prove the eventual normalizer bound $B(P(x))\ge b_0$ and the auxiliary-product m
 - [Explicit moment constant](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L1596-L1601)
 - [Auxiliary prime cutoffs and normalizer floor](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L1666-L1679)
 - [Eventual coefficient-estimate theorem](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L1777-L1854)
+- The only source given for this statement is OpenAI's published material (the openai/LongGapsBetweenPrimes repository at revision 03a1190d), which we have not read; we have not checked the statement against a source.

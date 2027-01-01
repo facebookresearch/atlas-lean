@@ -25,6 +25,10 @@ and proves `bayes_isOmnipredictor`: a Bayes forecast, post-processed by action m
 are `η`-optimal under every Bernoulli forecast, is an `η`-omnipredictor for every loss in
 the family (under measurability and integrability hypotheses).
 
+`IsDecisionOmnipredictor` additionally requires the rule to be near-optimal under each
+Bernoulli forecast. `isDecisionOmnipredictor_iff` characterizes both comparisons without
+infima, and `IsDecisionOmnipredictor.exists_postprocessing` gives a witness for each loss.
+
 Sources: P. Gopalan, A. T. Kalai, O. Reingold, V. Sharan and U. Wieder, *Omnipredictors*,
 ITCS 2022, arXiv:2109.05389, Definition 4.1 and Lemma 4.2; P. Gopalan, L. Hu, M. P. Kim,
 O. Reingold and U. Wieder, *Loss Minimization through the Lens of Outcome
@@ -64,6 +68,92 @@ noncomputable def IsOmnipredictor {X : Type*} [MeasurableSpace X]
     (∀ c ∈ C, Integrable (fun z => ℓ (c z.1) z.2) D) ∧
     (risk (fun a z => ℓ (a z.1) z.2) D (fun x => k ℓ (p x)) : EReal) ≤
       (⨅ c : C, (risk (fun a z => ℓ (a z.1) z.2) D (c : X → ℝ) : EReal)) + (ε : EReal)
+
+/-- **Omniprediction with Bernoulli-optimal decisions.** Let `D` be a probability law on
+features in a measurable space `X` and binary labels. Fix a predictor `p : X → [0,1]`, a
+family `L` of real-valued losses on real actions and binary labels, a class `C` of functions
+from `X` to the reals, and an action rule `k` depending only on the loss and forecast.
+The errors `ε` and `η` must be nonnegative, even if `L` is empty. For each `ℓ ∈ L`:
+
+* At every forecast `v`, the expected loss of `k ℓ v` under a Bernoulli label of mean `v`
+  is within `η` of the infimum over all real actions. Thus `η = 0` requires an exact
+  minimizer, with arbitrary tie breaking. Any restriction of the actions counts against `η`.
+* Under `D`, the loss of `k ℓ ∘ p` and the loss of each real-valued comparator in `C` are
+  integrable. The risk of `k ℓ ∘ p` is at most the infimum of the comparator risks plus
+  `ε + η`. Both infima use extended reals; the empty comparator class has infimum `+∞`.
+
+Sources: The exact decision rule and risk comparison are from [P. Gopalan, L. Hu, M. P. Kim,
+O. Reingold and U. Wieder, *Loss Minimization Through the Lens Of Outcome Indistinguishability*
+(ITCS 2023, pp. 60:13 and 60:15, Definition 7)][gopalan2023loss];
+[arXiv:2210.08649v2 (pp. 13 and 15, Definition 3.7)][gopalan2022loss].
+[P. Gopalan, A. T. Kalai, O. Reingold, V. Sharan and U. Wieder, *Omnipredictors*
+(ITCS 2022, Definition 3, Lemma 4 and §6.1)][gopalan2022omnipredictors];
+[arXiv:2109.05389v1 (Definition 4.1 and Lemma 4.2)][gopalan2021omnipredictors]
+allow any witnessing post-processing and use Bernoulli minimization for the Bayes rule.
+The explicit slack relative to all real actions, integrability and extended-real infima
+are conventions of this formulation. -/
+noncomputable def IsDecisionOmnipredictor {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × Bool)) [IsProbabilityMeasure D] (p : X → unitInterval)
+    (L : Set (ℝ → Bool → ℝ)) (C : Set (X → ℝ))
+    (k : (ℝ → Bool → ℝ) → unitInterval → ℝ) (ε η : ℝ) : Prop :=
+  0 ≤ ε ∧ 0 ≤ η ∧
+    (∀ ℓ ∈ L, ∀ v : unitInterval, (bernoulliLoss ℓ v (k ℓ v) : EReal) ≤
+      (⨅ t : ℝ, (bernoulliLoss ℓ v t : EReal)) + (η : EReal)) ∧
+    IsOmnipredictor D p L C k (ε + η)
+
+/-- **Pointwise comparisons for decision omniprediction.** For a probability law on features
+and binary labels, a predictor and a fixed loss-dependent action rule satisfy decision
+omniprediction exactly when both errors are nonnegative and the following hold for each
+loss in the family. At each forecast the chosen action competes with every real action
+under that Bernoulli law up to `η`. The chosen and comparator losses are integrable under
+the data law, and the post-processed predictor competes with every comparator up to `ε + η`.
+No best comparator or best action is assumed to exist.
+
+Source: The comparison with each hypothesis follows [P. Gopalan, L. Hu, M. P. Kim,
+O. Reingold and U. Wieder, *Loss Minimization Through the Lens Of Outcome Indistinguishability*
+(ITCS 2023, Definition 7)][gopalan2023loss]. The equivalence with the two extended-real
+infima, including the slack, is derived here. -/
+theorem isDecisionOmnipredictor_iff {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × Bool)) [IsProbabilityMeasure D] (p : X → unitInterval)
+    (L : Set (ℝ → Bool → ℝ)) (C : Set (X → ℝ))
+    (k : (ℝ → Bool → ℝ) → unitInterval → ℝ) (ε η : ℝ) :
+    IsDecisionOmnipredictor D p L C k ε η ↔
+      0 ≤ ε ∧ 0 ≤ η ∧
+      (∀ ℓ ∈ L, ∀ v : unitInterval, ∀ t : ℝ,
+        bernoulliLoss ℓ v (k ℓ v) ≤ bernoulliLoss ℓ v t + η) ∧
+      ∀ ℓ ∈ L, Integrable (fun z => ℓ (k ℓ (p z.1)) z.2) D ∧
+        (∀ c ∈ C, Integrable (fun z => ℓ (c z.1) z.2) D) ∧
+        ∀ c ∈ C, risk (fun a z => ℓ (a z.1) z.2) D (fun x => k ℓ (p x)) ≤
+          risk (fun a z => ℓ (a z.1) z.2) D c + (ε + η) := by
+  have shift (a b : ℝ) (s : EReal) : (a : EReal) ≤ s + (b : EReal) ↔ ((a - b : ℝ) : EReal) ≤ s := by
+    rw [EReal.coe_sub, EReal.sub_le_iff_le_add (.inl (EReal.coe_ne_bot b))
+      (.inl (EReal.coe_ne_top b))]
+  simp only [IsDecisionOmnipredictor, IsOmnipredictor, shift, le_iInf_iff, Subtype.forall,
+    EReal.coe_le_coe_iff, sub_le_iff_le_add]
+  exact ⟨fun ⟨he, hn, hk, _, h⟩ => ⟨he, hn, hk, h⟩,
+    fun ⟨he, hn, hk, h⟩ => ⟨he, hn, hk, add_nonneg he hn, h⟩⟩
+
+/-- **Existence of a post-processing for each loss.** Suppose a predictor on a measurable
+feature space satisfies decision omniprediction for a probability law on features and binary
+labels, with risk error `ε` and Bernoulli decision slack `η`. For each loss in the family
+there is a function of the forecast alone whose risk is at most that of every comparator
+plus `ε + η`. Its loss and each comparator loss are integrable.
+
+Source: [P. Gopalan, A. T. Kalai, O. Reingold, V. Sharan and U. Wieder, *Omnipredictors*
+(ITCS 2022, Definition 3)][gopalan2022omnipredictors] asks for a post-processing for each
+loss. The implication is derived here, comparing to each comparator rather than assuming
+that a minimum is attained. -/
+theorem IsDecisionOmnipredictor.exists_postprocessing {X : Type*} [MeasurableSpace X]
+    {D : Measure (X × Bool)} [IsProbabilityMeasure D] {p : X → unitInterval}
+    {L : Set (ℝ → Bool → ℝ)} {C : Set (X → ℝ)}
+    {k : (ℝ → Bool → ℝ) → unitInterval → ℝ} {ε η : ℝ}
+    (h : IsDecisionOmnipredictor D p L C k ε η) (ℓ : ℝ → Bool → ℝ) (hℓ : ℓ ∈ L) :
+    ∃ g : unitInterval → ℝ, Integrable (fun z => ℓ (g (p z.1)) z.2) D ∧
+      ∀ c ∈ C, Integrable (fun z => ℓ (c z.1) z.2) D ∧
+        risk (fun a z => ℓ (a z.1) z.2) D (fun x => g (p x)) ≤
+          risk (fun a z => ℓ (a z.1) z.2) D c + (ε + η) := by
+  obtain ⟨hi, hc, hr⟩ := ((isDecisionOmnipredictor_iff ..).mp h).2.2.2 ℓ hℓ
+  exact ⟨k ℓ, hi, fun c hmem => ⟨hc c hmem, hr c hmem⟩⟩
 
 /-- Bernoulli loss as an explicit mixture over the two labels: the integral against
 `bernoulliMeasure true false v` is `v * ℓ t true + (1 - v) * ℓ t false`

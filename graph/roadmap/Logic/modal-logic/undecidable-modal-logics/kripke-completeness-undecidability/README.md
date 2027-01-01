@@ -14,6 +14,7 @@ Thomason showed that no algorithm decides, given a modal formula $\beta$, whethe
 - [General frames for normal polymodal logics](general-frames-for-polymodal-logics.md)
 - [Connected general frame](connected-general-frame.md)
 - [Refined general frame](refined-general-frame.md)
+- [r-persistence of modal formulas](r-persistence/README.md)
 - [General frames determine a finitely axiomatized normal polymodal logic](general-frames-determine-the-logic.md)
 - [Admissible values of variables suffice for a general frame valuation](admissible-valuations.md)
 - [The valid formulas of a general frame form a normal polymodal logic](frame-validities-are-normal.md)

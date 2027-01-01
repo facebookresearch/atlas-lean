@@ -34,10 +34,14 @@ is **absolutely irreducible in $\operatorname{Int}(R)$**. Here this means that $
 - Remark 8.6 gives one representative of each class in the [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md) $R/M^t$ among the first $q^t$ terms, making this root set balanced in the sense of Definition 4.2.
 - Remark 6.9 identifies the equalizing polynomial of such a complete residue system: its roots all have multiplicity one, giving exactly the displayed numerator.
 - Theorem 1 states that dividing a balanced set’s equalizing polynomial by a generator of its fixed divisor gives an absolutely irreducible element of $\operatorname{Int}(R)$.
+- [Residue counts in each prefix of a discrete valuation ordering](residue-counts-in-a-discrete-valuation-ordering.md)
+- [A positive definite valuation matrix for a complete residue system](valuation-matrix-for-a-complete-residue-system.md)
+- [A zero-kernel criterion for absolute irreducibility in an integer-valued polynomial ring](../../../../Algebra/polynomials/denominators-of-rational-polynomials/fixed-divisor-kernels-over-valuation-domains/zero-kernel-criterion.md) applies to the monic product of distinct linear factors: their multiplicities are all one and the rows from the test points already have trivial common kernel.
+- In $K[X]$ a divisor of a product of powers of distinct monic linear factors is a nonzero scalar times a product of the same factors with smaller or equal exponents. Scalars of valuation zero are units in $R$.
 
 ## Expansion
 
-Formalize the discrete valuation domain case of Frisch–Nakato–Rissner, Corollary 8.9, with irreducibility and uniqueness of the irreducible factorization of every positive power taken in the integer-valued polynomial ring.
+Check the source for the local hypotheses of Corollary 8.9. Use the residue counts to obtain a complete system and the valuation matrix to force equal multiplicities in each divisor of a positive power. Account for the unit relating $c$ to the chosen power of a uniformizer.
 
 ## Sources
 

@@ -1,5 +1,10 @@
 # Attainment by the explicit detuned Fourier-odd functional
 
+For real central charge $c\ge40$, put $c'=c-1$, $x_*=\operatorname{arsinh}(1)/\pi$ and $\xi_*=x_*^2/3$.
+Write $N$ for the [site count](strip-potential-and-zero-law.md) and $\chi_2$ for the first retained site, with $c'N(\chi_2)=7/4$.
+Let $h_0$ be the [input to the detuned functional](explicit-attaining-functional.md) in the variable $t$ and $\widehat h_0$ its [planar radial Fourier transform](radial-j0-transform.md).
+Use $\overline{\mathcal A}$ for the [class of Fourier-odd radial functionals](functional-class.md), $g_{\mathrm{vac}}$ for the [vacuum action](cardy-vacuum-action.md) of $g$, and $T_V(c)$ for the [infimum of feasible thresholds](best-gap-certificate.md).
+
 There is a charge cutoff $c_0^{\mathrm{att}}\ge40$, explicit in principle but not computed in the paper, such that for every $c\ge c_0^{\mathrm{att}}$ the [specific quantile-product function](explicit-attaining-functional.md) $g=(h_0-\widehat h_0)/2$ lies in $\overline{\mathcal A}$, has $g_{\mathrm{vac}}>0$, and satisfies $g(t)>0$ for **every** $t\ge t_\star+1$. Here $t_\star=c'\chi_2^2/3$ and
 
 $$
@@ -22,10 +27,26 @@ Both $h_0$ and its transform have faster decay than the inverse Cardy weight. Th
 - [Extremal potential and tip constants](strip-potential-and-zero-law.md)
 - [Feasibility in the radial class](functional-class.md)
 - [Best gap certificate](best-gap-certificate.md)
+- [Planar radial Fourier transform](radial-j0-transform.md)
+- [Cardy weight](cardy-weight-2.md)
+- [Vacuum action](cardy-vacuum-action.md)
+
+## Proof depends on
+
+- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Local uniform convergence of products with summable deviations](../../../Analysis/sequences-and-series/convergence/uniform-convergence/local-uniform-convergence-of-products-near-one/a-summable-majorant-for-the-deviations-of-factor.md)
+- [An absolutely convergent product can vanish only at a zero factor](../../../Analysis/complex-analysis/infinite-products-of-complex-numbers/a-zero-limit-requires-a-zero-factor.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Normalized central binomial coefficients are at most one](../../../Analysis/sequences-and-series/trigonometric-and-harmonic-series/arcsine-series-and-central-binomial-sums/central-binomial-coeff-le-one.md)
+- [Positivity of the Cardy weight on the open half-line](cardy-weight-laplace-transforms.md)
+- [Integrability of the scaled gamma integrand](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integrable-on-rpow-mul-exp-neg-mul-ioi.md)
+- [Integration in planar polar coordinates](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/integration-in-planar-polar-coordinates/the-radial-factor-in-the-plane-integral.md)
+- [Dominated convergence along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
 ## Expansion
 
-Derive the first kept site's expansion from the exact quantile $c'N(\chi_2)=7/4$. Establish the weighted decay and Fourier-odd property, compare the transformed function against the original on the full half-line from $t_\star+1$, and prove strict vacuum positivity after the second difference. Separate the $c$-uniform analytic estimates from the finite certified inequalities in Appendix H: each interval enclosure needs its own error and singular-endpoint control.
+The remaining large-charge estimates are the displayed decay bound for $g$, the strict comparison $\widehat h_0(t)/h_0(t)<1$ for every $t\ge t_\star+1$, and strict positivity of the vacuum second difference. The finite, charge-independent inequalities in Appendix H need interval enclosures with error bounds and control at singular endpoints.
 
 ## Sources
 

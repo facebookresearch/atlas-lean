@@ -9,21 +9,40 @@ $$\limsup_{n \to \infty} \frac{\mathbb E\, T_{\mathrm{MRCA}}[n]}{\log \log n} < 
 ## Depends on
 
 - [Seed-bank coalescent: active/dormant lineages](seed-bank-coalescent-active-dormant-lineages.md)
+- [Hitting time of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+
+## Proof depends on
+
+- [Coloured seed-bank coalescent coupling](coloured-seed-bank-coalescent-coupling.md)
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
+- [Expected time to the most recent common ancestor](../../kingman-s-coalescent-and-watterson-s-estimator/integral-tmrca.md)
+- [Integral upper bound for the harmonic tail](../../../../Probability/martingales/optimal-stopping/secretary-problem/harmonic-tail-le-log-sub-log.md)
+- [Strong Markov property for a.s.-finite stopping times](../../../../Probability/markov-chains/markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md)
+- [Mean hitting time, first-step equation](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time.md)
+- [Minimality of the mean hitting time](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time-le.md)
+- [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
 
 ## Expansion
 
-A sound expansion follows the source proof. Let $\rho_n$ be the stopping time at which the lines that
-have not visited the seed bank so far have coalesced into one; comparison with Kingman's coalescent
-gives $\mathbb E \rho_n \le 2$. By the strong Markov property and monotone comparison,
+For $n \ge 1$ initially active lineages in the coloured coalescent, let $N_t$ and $M_t$ count all
+active and dormant blocks at time $t$, respectively. Let $\rho_n$ be the first time exactly one
+active block contains a white label, and let $A_n$ count deactivations of blocks containing a white
+label up to and including $\rho_n$.
 
-$$\mathbb E\, T_{\mathrm{MRCA}}[(n, 0)] \le 2 + \mathbb E\, T_{\mathrm{MRCA}}\bigl[(0,\, N_{\rho_n} + M_{\rho_n})\bigr],$$
+For nonnegative integers $a,b$ with $a+b \ge 1$, write $T(a,b)$ for the time to one block from
+$a$ active and $b$ dormant blocks. Write $\widetilde T(a,b)$ for the same hitting time in the
+auxiliary chain with unchanged switching rates and with mergers suppressed whenever the number
+of active blocks is less than the square root of the current total number of blocks.
 
-that is, the remaining mixed population is dominated by one in which every block starts dormant. The
-total $N_{\rho_n} + M_{\rho_n}$ is at most $A_n + 1$ with $A_n$ of order $2c \log n$, and an auxiliary
-process in which coalescence is suppressed while fewer than $\sqrt{n + m}$ of the $n + m$ blocks are active,
-coupled with the seed-bank coalescent so that its time to one block is at least as large, has expected
-time to one block at most $C \log m$ from $m$ dormant blocks. The source gives the computations for
-this auxiliary bound only for $c = K = 1$ and leaves the general case to the reader.
+The remaining prerequisites are:
+
+- The mean stopping time bound $\mathbb E\rho_n \le 2$.
+- The almost sure bound $N_{\rho_n}+M_{\rho_n} \le 1+A_n$ on the remaining block count and the
+  asymptotic $\mathbb E A_n \sim 2c\log n$ as $n \to \infty$.
+- A coupling under which $T(a,b) \le T(0,a+b) \le \widetilde T(0,a+b)$ almost surely.
+- The bound $\mathbb E\widetilde T(0,m) \le C\log m$ for every integer $m \ge 1$, with a finite
+  constant $C$ depending only on $c$ and $K$. The source gives the computations for
+  this auxiliary bound only for $c = K = 1$ and leaves the general case to the reader.
 
 ## Sources
 

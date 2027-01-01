@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/production-networks/network-origins-of-aggregate-fluctuations/average-degree.md"}], "id": "af_ce48bdd943b35426213014db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.InputOutput.CobbDouglasEconomy.Economy.averageDegree"}}]}

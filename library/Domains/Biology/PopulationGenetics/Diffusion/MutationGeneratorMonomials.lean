@@ -256,9 +256,10 @@ in Probability and Mathematical Genetics, LMS Lecture Note Series 378 (2010), 35
 https://doi.org/10.1017/CBO9781139107174.017, Sections 1–2, equations (1.1), (1.2),
 (1.4) and (2.6), numbered as in https://arxiv.org/abs/1003.4650v1.
 Here `θ₁` is mutation towards the allele, following (2.6) and the stationary-density
-convention; the parameters are interchanged in the source's displayed (1.1). -/
-public theorem mutationGenerator_monomials (θ₁ θ₂ : ℝ)
-    (hθ₁ : 0 < θ₁) (hθ₂ : 0 < θ₂) :
+convention; the parameters are interchanged in the source's displayed (1.1).
+Griffiths and Spanò assume `0 < θ₁, θ₂`; the algebraic identities for arbitrary real `θ₁, θ₂` are
+derived here. -/
+public theorem mutationGenerator_monomials (θ₁ θ₂ : ℝ) :
     let rate : ℕ → ℝ := fun n => (n : ℝ) * ((n : ℝ) - 1 + (θ₁ + θ₂)) / 2
     (∀ x : ℝ, mutationGenerator θ₁ θ₂ (fun _ => 1) x = 0) ∧
     (∀ n : ℕ, 1 ≤ n → ∀ x : ℝ,
@@ -273,8 +274,6 @@ public theorem mutationGenerator_monomials (θ₁ θ₂ : ℝ)
         (Polynomial.degreeLT.basis ℝ (N + 1)) A
       M.IsUpperTriangular ∧ ∀ i : Fin (N + 1), M i i = -rate i.val)
     := by
-  have _pos1 : 0 < θ₁ := hθ₁
-  have _pos2 : 0 < θ₂ := hθ₂
   refine ⟨fun x => mutationGenerator_const θ₁ θ₂ x, ?_, genRate_zero θ₁ θ₂, ?_⟩
   · intro n hn x
     exact mutationGenerator_pow θ₁ θ₂ n hn x

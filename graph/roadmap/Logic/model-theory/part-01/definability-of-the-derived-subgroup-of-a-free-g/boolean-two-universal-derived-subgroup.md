@@ -1,0 +1,9 @@
+# Boolean combinations of formulas with two universal quantifiers do not define the derived subgroup of a free group
+
+Let $r \ge 2$ and let $F_r$ be the free group on $r$ generators, with the first-order language of groups (multiplication, inversion and the identity, no relation symbols). Let $\beta$ be a finite set of parameter names, possibly empty, let $q : \beta \to F_r$ assign the parameters, and let $\phi$ be a formula whose free variables are the names in $\beta$ and one further variable $x$. An existential formula is a quantifier-free formula preceded by existential quantifiers.
+
+Suppose that $\phi$ is built by implication from formulas each of which is existential or of the form $\forall y\, \psi$ or $\forall y_1\, \forall y_2\, \psi$ with $\psi$ existential. Falsity is existential, and negation, conjunction and disjunction are built from implication and falsity, so these are the Boolean combinations of such formulas. Then $\phi$ with the parameters $q$ does not define the derived subgroup $[F_r, F_r]$: it is not the case that, for every $g \in F_r$, $\phi$ holds at $x = g$ exactly when $g \in [F_r, F_r]$.
+
+## Sources
+
+O. Kharlampovich and A. Myasnikov, "Definable sets in a hyperbolic group", Int. J. Algebra Comput. 23 (2013), no. 1, 91-110, Section 1, Theorem 1, as read in arXiv:1111.0577v5, https://arxiv.org/abs/1111.0577v5: no proper non-cyclic subgroup of a non-abelian free group of finite rank is definable in it by a formula with parameters. The statement above is a special case, formalized here; the formalization makes no claim of independence or priority. The treatment of one universal quantifier follows the proof of Merzlyakov's theorem on positive formulas in O. Kharlampovich and A. Myasnikov, "Implicit function theorem over free groups", J. Algebra 290 (2005), Section 4.4, arXiv:math/0312509v2, https://arxiv.org/abs/math/0312509v2.

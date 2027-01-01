@@ -14,20 +14,23 @@ In particular, the spectrum of $H_0$ is purely absolutely continuous and equals 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
-- [Absolutely continuous, singular continuous and pure point spectral subspaces](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md)
+- [Angular-frequency Fourier transform in square mean](../../../harmonic-analysis/modulation-spaces-and-uncertainty/angular-frequency-fourier-transform-in-square-mean.md), for the unitary normalization of $\widehat\psi$.
+- [Lebesgue measure of a half-open interval](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md), for the normalization of Lebesgue measure on the Borel sets of $\mathbb R$.
+- [Polar coordinates for additive Haar measure](../../../harmonic-analysis/real-variable-methods/polar-coordinates-for-additive-haar-measure.md), for surface measure on the unit sphere.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md), for the three restrictions of $H_0$ whose spectra are denoted by $\sigma_{\mathrm{ac}}$, $\sigma_{\mathrm{sc}}$ and $\sigma_{\mathrm{pp}}$.
 
 ## Proof depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
-- [Recognizing a finite-measure Borel transform](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/recognizing-a-finite-measure-borel-transform.md)
-
-## Expansion
-
-- Prove that for every $\psi \in L^2(\mathbb R^n)$ and every $z \in \mathbb C \setminus \mathbb R$, $\langle \psi, (H_0 - z)^{-1}\psi \rangle = \int_{\mathbb R^n} (|\xi|^2 - z)^{-1} |\widehat\psi(\xi)|^2\, d\xi$ (Teschl, 2014, Section 7.3, proof of Theorem 7.17, p. 198).
-- Prove that for every $\psi \in L^2(\mathbb R^n)$ and every $z \in \mathbb C \setminus \mathbb R$, $\int_{\mathbb R^n} (|\xi|^2 - z)^{-1} |\widehat\psi(\xi)|^2\, d\xi = \int_{\mathbb R} (\lambda - z)^{-1}\, d\mu_\psi(\lambda)$ with $d\mu_\psi$ as stated (Teschl, 2014, Section 7.3, proof of Theorem 7.17, Equation (7.34), p. 198).
-- Prove that a finite Borel measure $\mu$ on $\mathbb R$ is uniquely determined by its [Borel transform](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/recognizing-a-finite-measure-borel-transform.md) $F(z) = \int_{\mathbb R} (\lambda - z)^{-1}\, d\mu(\lambda)$ on $\mathbb C \setminus \mathbb R$ (Teschl, 2014, Section 3.4, Theorems 3.22 and 3.23, pp. 123–124).
+- [Free resolvent coefficient in momentum and energy variables](free-resolvent-coefficient-in-momentum-and-energy.md), for the two integral formulas for $\langle\psi,(H_0-zI)^{-1}\psi\rangle$.
+- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md), for the scalar integral of the bounded function $\lambda\mapsto(\lambda-z)^{-1}$ when $z$ is nonreal.
+- [Recognizing a finite-measure Borel transform](../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/recognizing-a-finite-measure-borel-transform.md), for the upper half-plane characterization when $\psi\ne0$.
+- [Two-sided Stieltjes inversion for a complex measure](../../../harmonic-analysis/integral-transforms/two-sided-stieltjes-inversion-for-a-complex-measure.md), for uniqueness from the Borel transform off the real axis (finite positive measures here; Teschl, 2014, §3.4, Theorems 3.22 and 3.23, pp. 123–124).
+- [Absolute continuity of a measure with a density](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-absolutely-continuous.md)
+- [The spectrum of a self-adjoint operator from its interval projections](../../spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Orthogonal decomposition by spectral type](../../spectral-theory/spectrum-of-self-adjoint-operators/orthogonal-decomposition-by-spectral-type.md)
 
 ## Sources
 

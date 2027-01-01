@@ -55,12 +55,19 @@ Call a nonzero element *universally positive* if its Laurent coefficients in eve
 - Theorem 1.7 and Corollary 1.8 give a unique pointed element satisfying both recurrence rules at each index and place it in $A_v(b,c)$.
 - Proposition 5.1 compares the quasi-greedy elements with the standard monomial basis after extending scalars to $\mathbb Q[v^{\pm1}]$, and Theorem 5.8 identifies the upper and lower constructions with the integral greedy elements used in the mutation-independent basis.
 - Corollary 4.6 identifies the elements indexed by nonnegative combinations of two adjacent denominator vectors with the corresponding normalized cluster monomials.
-- The normalized monomials and their coefficients are bar-fixed; at $v=1$ the [Gaussian binomial coefficient](../../../../Combinatorics/symmetric-functions-q-analogues/gaussian-binomial-coefficients/gauss-binom.md) becomes an ordinary binomial and the recurrence becomes the commutative one, so a sum of two universally positive elements would specialize to a forbidden positive decomposition of the corresponding greedy element (pp. 21–22).
+- [The quantum greedy recurrence: uniqueness, bar invariance and the value at one](two-branch-recurrence.md), for the uniqueness of the coefficients, for the bar involution on each basis element, and for the coefficients at $v=1$.
+- [Specialization of the rank-two quantum torus at v = 1](specialization-of-the-quantum-torus-at-one.md): a sum of two universally positive elements specializes to a sum of two positive elements of the commutative algebra (pp. 21–22).
 - [The greedy elements form a positive integral basis](../the-greedy-basis-of-a-rank-two-cluster-algebra/positivity-and-the-integral-basis.md) gives the indecomposability of the commutative greedy elements (Theorem 1.4(d), p. 3), the premise of that specialization argument (p. 22).
 
 ## Expansion
 
-Formalize the symmetric quantum binomials, the two simultaneous recurrence conditions and the bar normalization before comparing the integral basis with its specialization. A good expansion also links a page for the quantum Laurent phenomenon in rank two (Theorem 1.5, p. 4), which makes the Laurent coefficients in every adjacent cluster and the change of initial cluster meaningful; no page states it yet.
+The recurrence, the bar involution and the specialization at $v=1$ have pages of their own. What is left needs pages for:
+
+- the existence of the element with both recurrence rules at each index, and its membership in $A_v(b,c)$ (Theorem 1.7 and Corollary 1.8);
+- the quantum Laurent phenomenon in rank two (Theorem 1.5, p. 4), which gives the Laurent coefficients in every adjacent cluster and the change of the initial cluster;
+- the comparison with the standard monomial basis, which gives a basis over $D$ (Proposition 5.1 and Theorem 5.8);
+- the elements of the basis that are cluster monomials (Corollary 4.6);
+- the two branches of the commutative greedy coefficients, which identify the value of $X[a_1,a_2]$ at $v=1$ with $x[a_1,a_2]$. With this, the indecomposability follows from the commutative case.
 
 ## Related results
 

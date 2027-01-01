@@ -241,47 +241,44 @@ def IsGreedySelector (M : MDP S A ℝ) (v : S → ℝ) (σ : S → A) : Prop :=
   ∀ s : S, qValue M (1 : ℝ) v s (σ s) = bellman M (1 : ℝ) v s
 
 omit [DecidableEq A] in
-/-- **Average-reward optimality from a Bellman solution.**
-Assume nonempty finite states and actions, with all actions available
-in every state. Rewards may be arbitrary real numbers. Transition
-weights are nonnegative and sum to one for each state-action pair.
-This theorem has a stochasticity hypothesis. Let the scalar `ρ` and
-real state potential `v` satisfy, for every current state `s`,
-`ρ + v s = max over a of [r s a + ∑ over s' of P (s' | s, a) * v s']`.
-Here `r s a` is the reward in state `s` for action `a`, and
-`P (s' | s, a)` is the probability of next state `s'` from `s` under
-`a`. For `N > 0`, the finite-horizon expected mean is the sum of
-expected stage rewards for `t < N`, divided by `N`; at `N = 0` it is
-zero. Upper gain is the limsup of those means. `optimalGain` is the
-maximum over starting states of the supremum of upper gain over all
-randomized history-dependent policies. Then (1) every such policy has
-upper gain at most `ρ` from each start state; (2) from each start
-state, the expected means under the stationary policy from
-`greedy M 1 v` converge ordinarily to `ρ`; (3) `ρ` equals
-`optimalGain`; (4) that stationary policy has upper gain equal to
-`optimalGain` from each start state. Source: Lattimore and Szepesvári,
-*Bandit Algorithms*, §38.2, Theorem 38.2(b), p. 518. The book assumes
-strong connectivity and rewards in [0, 1]; this conditional statement
-assumes neither, provided a Bellman solution is given. -/
-theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
-    {ρ : ℝ} {v : S → ℝ} (hsol : IsACOE M ρ v) :
+/-- **Average-reward optimality of every greedy selector of a solution of the optimality equation.**
+Let $M$ be a Markov decision process with a nonempty finite set of states and a nonempty finite set
+of actions, all available in every state, real rewards $r(s, a)$ and transition probabilities $P(s'
+\mid s, a)$, nonnegative and summing to one over $s'$. Let $\rho$ be a real number and $v$ a real
+function on the states with $\rho + v(s) = \max_a \bigl(r(s, a) + \sum_{s'} P(s' \mid s, a)\,
+v(s')\bigr)$ for every state $s$, and let $\sigma$ map every state $s$ to an action that attains
+this maximum. For a randomized history-dependent policy and an initial state, the mean reward over
+$N$ steps is the sum of the expected rewards at the times $t < N$ divided by $N$, and $0$ for $N =
+0$; the upper gain is the limit superior of these means as $N \to \infty$; the optimal gain is the
+maximum over the initial states of the supremum of the upper gains over all such policies. Then:
+
+1. every such policy has upper gain at most $\rho$ from every initial state;
+2. from every initial state, the mean rewards of the stationary policy that plays $\sigma(s)$ in the
+   state $s$ converge to $\rho$;
+3. $\rho$ is the optimal gain;
+4. this stationary policy has upper gain equal to the optimal gain from every initial state.
+
+Source: Lattimore and Szepesvári, *Bandit Algorithms*, §38.2, Theorem 38.2(b), p. 518 (not read;
+unverified). The book assumes strong connectivity and rewards in $[0, 1]$; this conditional
+statement assumes neither, provided a solution of the equation is given. -/
+theorem average_reward_verification_of_isGreedySelector {M : MDP S A ℝ} (hM : M.Stochastic)
+    {ρ : ℝ} {v : S → ℝ} (hsol : IsACOE M ρ v) {σ : S → A} (hσ : IsGreedySelector M v σ) :
     (∀ (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S),
       upperGain M hM π s₀ ≤ ρ) ∧
     (∀ s₀ : S, Tendsto
-      (fun N : ℕ =>
-        meanReward M hM (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ N)
+      (fun N : ℕ => meanReward M hM (HistoryPolicy.ofStationary σ) s₀ N)
       atTop (𝓝 ρ)) ∧
     ρ = optimalGain M hM ∧
     (∀ s₀ : S, upperGain M hM
-      (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ = optimalGain M hM) := by
+      (HistoryPolicy.ofStationary σ) s₀ = optimalGain M hM) := by
   have hq_le : ∀ s a, qValue M (1 : ℝ) v s a ≤ ρ + v s := by
     intro s a
     rw [hsol s]
     exact Finset.le_sup' (qValue M (1 : ℝ) v s) (Finset.mem_univ a)
-  have hq_eq : ∀ s, qValue M (1 : ℝ) v s (greedy M 1 v s) = ρ + v s := by
+  have hq_eq : ∀ s, qValue M (1 : ℝ) v s (σ s) = ρ + v s := by
     intro s
     rw [hsol s]
-    exact qValue_greedy (M := M) v s
+    exact hσ s
   have hgh : ∀ s a, (-ρ) + (fun s => -v s) s ≤ (negMDP M).reward s a +
       ∑ s', (negMDP M).prob s a s' * (fun s => -v s) s' := by
     intro s a
@@ -295,13 +292,13 @@ theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
       rw [mul_neg]
     rw [hsum]
     linarith
-  have hgeq : ∀ s, (-ρ) + (fun s => -v s) s = (negMDP M).reward s ((greedy M 1 v) s) +
-      ∑ s', (negMDP M).prob s ((greedy M 1 v) s) s' * (fun s => -v s) s' := by
+  have hgeq : ∀ s, (-ρ) + (fun s => -v s) s = (negMDP M).reward s (σ s) +
+      ∑ s', (negMDP M).prob s (σ s) s' * (fun s => -v s) s' := by
     intro s
     have h1 := hq_eq s
     simp only [negMDP, qValue, one_mul] at h1 ⊢
-    have hsum : (∑ s', M.prob s ((greedy M 1 v) s) s' * ((fun s => -v s) s')) =
-        -(∑ s', M.prob s ((greedy M 1 v) s) s' * v s') := by
+    have hsum : (∑ s', M.prob s (σ s) s' * ((fun s => -v s) s')) =
+        -(∑ s', M.prob s (σ s) s' * v s') := by
       rw [← Finset.sum_neg_distrib]
       apply Finset.sum_congr rfl
       intro s' _
@@ -322,28 +319,28 @@ theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
       exact expectedReward_neg hM π s₀ t
     rw [hsum, Finset.sum_neg_distrib, neg_div]
   have hgreedy_stat : ∀ t (x : History S A t),
-      (HistoryPolicy.ofStationary (greedy M 1 v)).actionLaw t x =
-        PMF.pure ((greedy M 1 v) (History.last t x)) := by
+      (HistoryPolicy.ofStationary σ).actionLaw t x =
+        PMF.pure (σ (History.last t x)) := by
     intro t x
     rfl
-  have hconv_cost := hcost.2 (greedy M 1 v) hgeq
-    (HistoryPolicy.ofStationary (greedy M 1 v)) hgreedy_stat
+  have hconv_cost := hcost.2 σ hgeq
+    (HistoryPolicy.ofStationary σ) hgreedy_stat
   have hconv_reward : ∀ s₀ : S, Tendsto
-      (fun N : ℕ => meanReward M hM (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ N)
+      (fun N : ℕ => meanReward M hM (HistoryPolicy.ofStationary σ) s₀ N)
       atTop (𝓝 ρ) := by
     intro s₀
     have h1 := hconv_cost s₀
     have heq : (fun N : ℕ => meanReward M hM
-        (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ N) =
+        (HistoryPolicy.ofStationary σ) s₀ N) =
         (fun N : ℕ => -((∑ t ∈ Finset.range N,
-        (HistoryPolicy.ofStationary (greedy M 1 v)).expectedReward
+        (HistoryPolicy.ofStationary σ).expectedReward
           (negMDP M) (negMDP_stochastic hM) s₀ t) / (N : ℝ))) := by
       funext N
       rw [hmean_neg]
       simp only [neg_neg]
     rw [heq]
     have h2 : Tendsto (fun N : ℕ => -((∑ t ∈ Finset.range N,
-        (HistoryPolicy.ofStationary (greedy M 1 v)).expectedReward
+        (HistoryPolicy.ofStationary σ).expectedReward
           (negMDP M) (negMDP_stochastic hM) s₀ t) / (N : ℝ))) atTop (𝓝 (- -ρ)) :=
       h1.neg
     simpa using h2
@@ -387,15 +384,15 @@ theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
     rw [hlim] at hle
     linarith
   have hgreedy_gain : ∀ s₀ : S, upperGain M hM
-      (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ = ρ := by
+      (HistoryPolicy.ofStationary σ) s₀ = ρ := by
     intro s₀
     simp only [upperGain]
     exact Filter.Tendsto.limsup_eq (hconv_reward s₀)
   have hne : ∀ s₀ : S, Set.Nonempty { g : ℝ | ∃ π : HistoryPolicy
       (fun _ : S => (Set.univ : Set A)), g = upperGain M hM π s₀ } := by
     intro s₀
-    exact ⟨upperGain M hM (HistoryPolicy.ofStationary (greedy M 1 v)) s₀,
-      ⟨HistoryPolicy.ofStationary (greedy M 1 v), rfl⟩⟩
+    exact ⟨upperGain M hM (HistoryPolicy.ofStationary σ) s₀,
+      ⟨HistoryPolicy.ofStationary σ, rfl⟩⟩
   have hbddAbove : ∀ s₀ : S, BddAbove { g : ℝ | ∃ π : HistoryPolicy
       (fun _ : S => (Set.univ : Set A)), g = upperGain M hM π s₀ } := by
     intro s₀
@@ -409,7 +406,7 @@ theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
       obtain ⟨π, rfl⟩ := hg
       exact hub π s₀
     · apply le_csSup (hbddAbove s₀)
-      exact ⟨HistoryPolicy.ofStationary (greedy M 1 v), (hgreedy_gain s₀).symm⟩
+      exact ⟨HistoryPolicy.ofStationary σ, (hgreedy_gain s₀).symm⟩
   have hopt : ρ = optimalGain M hM := by
     simp only [optimalGain]
     have hfun : (fun s₀ => sSup { g : ℝ | ∃ π : HistoryPolicy
@@ -422,5 +419,41 @@ theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
   intro s₀
   rw [← hopt]
   exact hgreedy_gain s₀
+
+omit [DecidableEq A] in
+/-- **Average-reward optimality from a Bellman solution.**
+Assume nonempty finite states and actions, with all actions available
+in every state. Rewards may be arbitrary real numbers. Transition
+weights are nonnegative and sum to one for each state-action pair.
+This theorem has a stochasticity hypothesis. Let the scalar `ρ` and
+real state potential `v` satisfy, for every current state `s`,
+`ρ + v s = max over a of [r s a + ∑ over s' of P (s' | s, a) * v s']`.
+Here `r s a` is the reward in state `s` for action `a`, and
+`P (s' | s, a)` is the probability of next state `s'` from `s` under
+`a`. For `N > 0`, the finite-horizon expected mean is the sum of
+expected stage rewards for `t < N`, divided by `N`; at `N = 0` it is
+zero. Upper gain is the limsup of those means. `optimalGain` is the
+maximum over starting states of the supremum of upper gain over all
+randomized history-dependent policies. Then (1) every such policy has
+upper gain at most `ρ` from each start state; (2) from each start
+state, the expected means under the stationary policy from
+`greedy M 1 v` converge ordinarily to `ρ`; (3) `ρ` equals
+`optimalGain`; (4) that stationary policy has upper gain equal to
+`optimalGain` from each start state. Source: Lattimore and Szepesvári,
+*Bandit Algorithms*, §38.2, Theorem 38.2(b), p. 518. The book assumes
+strong connectivity and rewards in [0, 1]; this conditional statement
+assumes neither, provided a Bellman solution is given. -/
+theorem average_reward_verification {M : MDP S A ℝ} (hM : M.Stochastic)
+    {ρ : ℝ} {v : S → ℝ} (hsol : IsACOE M ρ v) :
+    (∀ (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S),
+      upperGain M hM π s₀ ≤ ρ) ∧
+    (∀ s₀ : S, Tendsto
+      (fun N : ℕ =>
+        meanReward M hM (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ N)
+      atTop (𝓝 ρ)) ∧
+    ρ = optimalGain M hM ∧
+    (∀ s₀ : S, upperGain M hM
+      (HistoryPolicy.ofStationary (greedy M 1 v)) s₀ = optimalGain M hM) := by
+  exact average_reward_verification_of_isGreedySelector hM hsol fun s => qValue_greedy v s
 
 end Cslib.Algorithms.Lean.MarkovDecision

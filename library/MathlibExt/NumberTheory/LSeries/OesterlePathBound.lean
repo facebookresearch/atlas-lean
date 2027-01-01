@@ -245,17 +245,14 @@ Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, S
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.4) (p. 318), with `P(d)` restricted
 to the primes below `U`. -/
 theorem norm_partialEuler_le_and_sSup_path_le {d : ℕ}
-    (_hfund : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant
-      (-(d : ℤ)))
-    (_hd : 4 < d) {U : ℝ} (_hU : 1 < U) {V : ℝ}
-    (_hVdef : V = ((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ))) {P : Finset ℕ}
+    {U V : ℝ} {P : Finset ℕ}
     (hPdef : P = (d.primeFactors.erase (d.primeFactors.sup id)).filter fun p : ℕ => (p : ℝ) < U)
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (hP : ∀ p ∈ P, α' p = 0 ∧ β' p = 0)
     (hrest : ∀ p : ℕ, p.Prime → (p : ℝ) < U → p ∉ P → V ≤ p ∨ ∀ s, eulerFactor α β α' β' p s = 1)
     (huniq : ∀ p q : ℕ, p.Prime → q.Prime → (p : ℝ) < U → (q : ℝ) < U → p ∉ P → q ∉ P →
       ¬ (∀ s, eulerFactor α β α' β' p s = 1) → ¬ (∀ s, eulerFactor α β α' β' q s = 1) → p = q)
-    (hV : 1 < V) {η : ℝ} (_hη : 0 < η) (hη4 : η ≤ 1 / 4) {Δ : Set ℂ} (hΔ : Δ.Nonempty)
+    (hV : 1 < V) {η : ℝ} (hη4 : η ≤ 1 / 4) {Δ : Set ℂ} (hΔ : Δ.Nonempty)
     (hΔre : ∀ s ∈ Δ, 1 - η ≤ s.re) :
     (∀ s : ℂ, 3 / 4 ≤ s.re → ‖partialEuler α β α' β' U s‖ ≤
       (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 *

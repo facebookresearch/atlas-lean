@@ -23,6 +23,7 @@ noncomputable section
 
 namespace Matrix.GeneralizedMatrixDecomposition.Tests
 
+open WantedExt.Biology.GeneralizedMatrixDecompositionWanted
 open EckartYoungFrobenius
 open scoped MatrixOrder
 
@@ -137,6 +138,42 @@ private theorem cov_residual : weightedFrobSq sampleMetric 1
   rw [residual_eq_sub_component_energy sample_pd.isHermitian isHermitian_one cov_feasible cov_dual,
     cov_energy]
   norm_num [Fin.sum_univ_two, covValues]
+
+private theorem cov_solution :
+    IsGMDSolution sampleMetric 1 covData left covValues loadings := by
+  refine ⟨cov_feasible, fun U S V _ ↦ ?_⟩
+  rw [cov_residual, weightedFrobSq_eq_frobSq_sqrt sample_pd.posSemidef PosSemidef.one,
+    frobSq_eq_norm_sq]
+  exact sq_nonneg _
+
+private theorem cov_antitone : Antitone covValues := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> norm_num [covValues] at *
+
+example : ∀ k, covValues k = singularSeq (whiten sampleMetric 1 covData) k :=
+  cov_solution.ordered_values sample_pd.posSemidef cov_antitone
+
+example : IsGMDSolution sampleMetric 1 covData
+    (left.submatrix id (Fin.castLE (le_refl 2)))
+    (fun k : Fin 2 ↦ covValues (Fin.castLE (le_refl 2) k))
+    (loadings.submatrix id (Fin.castLE (le_refl 2))) :=
+  cov_solution.prefix_two sample_pd.posSemidef cov_antitone (le_refl 2)
+
+example {n p : ℕ} {H : Matrix (Fin n) (Fin n) ℝ} {X : Matrix (Fin n) (Fin p) ℝ}
+    {U : Matrix (Fin n) (Fin 3) ℝ} {V : Matrix (Fin p) (Fin 3) ℝ} {S : Fin 3 → ℝ}
+    (hH : H.PosSemidef) (hs : IsGMDSolution H 1 X U S V) (hS : Antitone S) :
+    IsGMDSolution H 1 X (U.submatrix id (Fin.castLE (by decide : 2 ≤ 3)))
+      (fun k : Fin 2 ↦ S (Fin.castLE (by decide : 2 ≤ 3) k))
+      (V.submatrix id (Fin.castLE (by decide : 2 ≤ 3))) :=
+  hs.prefix_two hH hS (by decide)
+
+example : weightedFrobSq sampleMetric 1 covData =
+    weightedFrobSq sampleMetric 1
+      (covData - left * diagonal covValues * loadingsᵀ) + ∑ k, covValues k ^ 2 := by
+  simpa using cov_solution.prefix_two_energy sample_pd.posSemidef cov_antitone (le_refl 2)
+
+example : biplotProjection loadings 0 1 ![3, 5] = (5, 3) := by
+  norm_num [biplotProjection, loadings, Fin.sum_univ_two]
 
 example : biplotSampleCoords loadings ![3, 5] = ![5, 3] := by
   funext k; fin_cases k <;> norm_num [biplotSampleCoords, Matrix.mulVec, loadings, dotProduct,

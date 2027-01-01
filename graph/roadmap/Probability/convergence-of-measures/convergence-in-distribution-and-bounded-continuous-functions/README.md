@@ -16,6 +16,7 @@ functions.
 ## Statements
 
 - [Convergence in distribution through bounded continuous functions](weak-convergence-bounded-continuous.md)
+- [Convergence in distribution](tendsto-in-distribution.md): the definition by weak convergence of laws, also for maps into spaces other than the real line
 
 ## Background
 

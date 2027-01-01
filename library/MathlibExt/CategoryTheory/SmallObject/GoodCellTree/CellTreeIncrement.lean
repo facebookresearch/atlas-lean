@@ -202,7 +202,7 @@ abbrev cocone (Q : LowerSet (Label B D)) : Cocone (restriction (diagram T L B D)
           map T L B D (show LowerSet.Iic a.1 ≤ Q from fun z hz => Q.lower hz a.2) ≫ 𝟙 _
         rw [Category.comp_id, map_comp] }
 
-/-- Keep an object over the new root under the original root as well. -/
+/-- Regard an object under the new root as an object under the original root as well. -/
 abbrev oldObject (Z : Under (L.obj B).right) : Under X :=
   (Under.map (L.obj B).hom).obj Z
 

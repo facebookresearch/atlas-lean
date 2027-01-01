@@ -190,53 +190,37 @@ theorem bottleneckTime_zero (ha : 0 ≤ a) (hd : 0 ≤ d) (hf : 0 < f) :
 theorem bottleneckTime_bottleneckRate (hd : 0 ≤ d) (hf : 0 < f) (s : ℝ) :
     bottleneckTime a d f (bottleneckRate a d f s) = s := by
   have hw : 0 ≤ d / f := div_nonneg hd hf.le
-  have hinv : f * f⁻¹ = 1 := mul_inv_cancel₀ hf.ne'
-  rcases le_total s a with h1 | h1
-  · rw [bottleneckRate, bottleneckOverlap_of_le hd h1, mul_zero, add_zero, bottleneckTime,
-      bottleneckOverlap_of_le hw h1, mul_zero, sub_zero]
-  rcases le_total s (a + d) with h2 | h2
-  · have hR : bottleneckRate a d f s = a + (s - a) * f⁻¹ := by
-      rw [bottleneckRate, bottleneckOverlap_of_mem h1 h2]; ring
-    have hlo : a ≤ a + (s - a) * f⁻¹ :=
-      le_add_of_nonneg_right (mul_nonneg (by linarith) (inv_nonneg.2 hf.le))
-    have hhi : a + (s - a) * f⁻¹ ≤ a + d / f := by
-      have : (s - a) * f⁻¹ ≤ d * f⁻¹ :=
-        mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.2 hf.le)
-      rw [div_eq_mul_inv]
-      linarith
-    rw [bottleneckTime, hR, bottleneckOverlap_of_mem hlo hhi]
-    linear_combination (s - a) * hinv
-  · have hR : bottleneckRate a d f s = s + (f⁻¹ - 1) * d := by
-      rw [bottleneckRate, bottleneckOverlap_of_ge hd h2]
-    have hge : a + d / f ≤ s + (f⁻¹ - 1) * d := by
-      have : a + d / f - (s + (f⁻¹ - 1) * d) = a + d - s := by ring
-      linarith
-    rw [bottleneckTime, hR, bottleneckOverlap_of_ge hw hge]
-    linear_combination d * hinv
+  have hoverlap : bottleneckOverlap a (d / f) (bottleneckRate a d f s) =
+      bottleneckOverlap a d s / f := by
+    rw [bottleneckRate]
+    rcases le_total s a with h1 | h1
+    · rw [bottleneckOverlap_of_le hd h1, mul_zero, add_zero, bottleneckOverlap_of_le hw h1,
+        zero_div]
+    rcases le_total s (a + d) with h2 | h2
+    · rw [bottleneckOverlap_of_mem h1 h2,
+        show s + (f⁻¹ - 1) * (s - a) = a + (s - a) / f by ring,
+        bottleneckOverlap_of_mem (le_add_of_nonneg_right (div_nonneg (sub_nonneg.2 h1) hf.le))
+          (add_le_add_right (div_le_div_of_nonneg_right (by linarith) hf.le) a),
+        add_sub_cancel_left]
+    · rw [bottleneckOverlap_of_ge hd h2, bottleneckOverlap_of_ge hw]
+      rw [div_eq_mul_inv]; linarith
+  rw [bottleneckTime, hoverlap, bottleneckRate, div_eq_mul_inv]
+  linear_combination bottleneckOverlap a d s * mul_inv_cancel₀ hf.ne'
+
+private lemma strictMono_bottleneckTime (hd : 0 ≤ d) (hf : 0 < f) :
+    StrictMono (bottleneckTime a d f) := by
+  intro u v huv
+  unfold bottleneckTime
+  rcases (bottleneckOverlap_mono (a := a) (w := d / f) huv.le).eq_or_lt with h | h
+  · rwa [h, sub_lt_sub_iff_right]
+  · linarith only [bottleneckOverlap_sub_le (a := a) (div_nonneg hd hf.le) huv.le,
+      mul_pos hf (sub_pos.2 h)]
 
 /-- The intensity inverts `G`: `R(G(u)) = u` for every `u`, when `d ≥ 0` and `f > 0`. -/
 theorem bottleneckRate_bottleneckTime (hd : 0 ≤ d) (hf : 0 < f) (u : ℝ) :
     bottleneckRate a d f (bottleneckTime a d f u) = u := by
-  have hw : 0 ≤ d / f := div_nonneg hd hf.le
-  have hinv : f * f⁻¹ = 1 := mul_inv_cancel₀ hf.ne'
-  rcases le_total u a with h1 | h1
-  · rw [bottleneckTime, bottleneckOverlap_of_le hw h1, mul_zero, sub_zero, bottleneckRate,
-      bottleneckOverlap_of_le hd h1, mul_zero, add_zero]
-  rcases le_total u (a + d / f) with h2 | h2
-  · have hG : bottleneckTime a d f u = a + f * (u - a) := by
-      rw [bottleneckTime, bottleneckOverlap_of_mem h1 h2]; ring
-    have hlo : a ≤ a + f * (u - a) := le_add_of_nonneg_right (mul_nonneg hf.le (by linarith))
-    have hhi : a + f * (u - a) ≤ a + d := by
-      have h3 : f * (u - a) ≤ f * (d / f) := mul_le_mul_of_nonneg_left (by linarith) hf.le
-      have h4 : f * (d / f) = d := by rw [div_eq_mul_inv]; linear_combination d * hinv
-      linarith
-    rw [hG, bottleneckRate, bottleneckOverlap_of_mem hlo hhi]
-    linear_combination (u - a) * hinv
-  · have hG : bottleneckTime a d f u = u - d / f + d := by
-      rw [bottleneckTime, bottleneckOverlap_of_ge hw h2]
-      linear_combination d * hinv
-    rw [hG, bottleneckRate, bottleneckOverlap_of_ge hd (by linarith)]
-    ring
+  exact (strictMono_bottleneckTime (a := a) hd hf).injective
+    (bottleneckTime_bottleneckRate hd hf _)
 
 /-- The increment of `G` over `[u, v]`, for all real `a`, `d`, `f`, `u`, `v`, with the clipped
 overlap `min (max (· - a) 0) (d / f)` and `d / 0 = 0`; for `d / f < 0` both clipped terms equal
@@ -250,24 +234,12 @@ theorem bottleneckTime_sub (a d f u v : ℝ) :
 /-- `G` is monotone for `d ≥ 0` and `f > 0`. -/
 theorem bottleneckTime_sub_nonneg (hd : 0 ≤ d) (hf : 0 < f) (huv : u ≤ v) :
     0 ≤ bottleneckTime a d f v - bottleneckTime a d f u := by
-  have hw : 0 ≤ d / f := div_nonneg hd hf.le
-  have h0 := sub_nonneg.2 (bottleneckOverlap_mono (a := a) (w := d / f) huv)
-  have h1 := bottleneckOverlap_sub_le (a := a) hw huv
-  rw [bottleneckTime_sub]
-  rcases le_total f 1 with hf1 | hf1
-  · nlinarith [mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hf1)]
-  · nlinarith [mul_nonneg (sub_nonneg.2 hf1) h0]
+  exact sub_nonneg.2 ((strictMono_bottleneckTime hd hf).monotone huv)
 
 /-- `G` is strictly increasing for `d ≥ 0` and `f > 0`. -/
 theorem bottleneckTime_lt_bottleneckTime (hd : 0 ≤ d) (hf : 0 < f) (huv : u < v) :
     bottleneckTime a d f u < bottleneckTime a d f v := by
-  have hw : 0 ≤ d / f := div_nonneg hd hf.le
-  have h0 := sub_nonneg.2 (bottleneckOverlap_mono (a := a) (w := d / f) huv.le)
-  have h1 := bottleneckOverlap_sub_le (a := a) hw huv.le
-  rw [← sub_pos, bottleneckTime_sub]
-  rcases le_total f 1 with hf1 | hf1
-  · nlinarith [mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 hf1), mul_pos hf (sub_pos.2 huv)]
-  · nlinarith [mul_nonneg (sub_nonneg.2 hf1) h0]
+  exact strictMono_bottleneckTime hd hf huv
 
 /-- For `f ≤ 1` (any `a`, `d`), `G(v) - G(u) ≤ v - u` whenever `u ≤ v`; for a bottleneck
 (`d ≥ 0`, `0 < f ≤ 1`), where `G` is monotone, the time change is thus `1`-Lipschitz. -/
@@ -302,10 +274,8 @@ theorem bottleneckTime_sub_le_max (hd : 0 ≤ d) (hf : 0 < f) (huv : u ≤ v) :
 /-- For `d ≥ 0` and `f > 0`, `t < G(y) ↔ R(t) < y` for all `t`, `y`. -/
 theorem lt_bottleneckTime_iff (hd : 0 ≤ d) (hf : 0 < f) (t y : ℝ) :
     t < bottleneckTime a d f y ↔ bottleneckRate a d f t < y := by
-  have hmono : StrictMono (bottleneckTime a d f) := fun _ _ h =>
-    bottleneckTime_lt_bottleneckTime hd hf h
-  have := hmono.lt_iff_lt (a := bottleneckRate a d f t) (b := y)
-  rwa [bottleneckTime_bottleneckRate hd hf] at this
+  rw [← (strictMono_bottleneckTime (a := a) hd hf).lt_iff_lt (a := bottleneckRate a d f t),
+    bottleneckTime_bottleneckRate hd hf]
 
 theorem continuous_bottleneckOverlap (a w : ℝ) : Continuous (bottleneckOverlap a w) :=
   ((continuous_id.sub continuous_const).max continuous_const).min continuous_const
@@ -316,13 +286,8 @@ theorem measurable_bottleneckTime (a d f : ℝ) : Measurable (bottleneckTime a d
 /-- The intensity is nonnegative on `[0, ∞)` for `a ≥ 0`, `d ≥ 0` and `f > 0`. -/
 theorem bottleneckRate_nonneg (ha : 0 ≤ a) (hd : 0 ≤ d) (hf : 0 < f) (hs : 0 ≤ s) :
     0 ≤ bottleneckRate a d f s := by
-  have h0 : 0 ≤ bottleneckOverlap a d s := le_min (le_max_right _ _) hd
-  have h1 := bottleneckOverlap_le (w := d) ha hs
-  have h2 : 0 ≤ f⁻¹ * bottleneckOverlap a d s := mul_nonneg (inv_nonneg.2 hf.le) h0
-  have hR : bottleneckRate a d f s =
-      (s - bottleneckOverlap a d s) + f⁻¹ * bottleneckOverlap a d s := by
-    rw [bottleneckRate]; ring
-  linarith
+  rwa [← (strictMono_bottleneckTime (a := a) hd hf).le_iff_le, bottleneckTime_zero ha hd hf,
+    bottleneckTime_bottleneckRate hd hf]
 
 /-- **The intensity of the bottleneck history**: for `a, d, s ≥ 0` and every real `f`,
 `R(s) = ∫_0^s 1/η = s + (1/f - 1) · |[0, s] ∩ [a, a + d]|`. With `1/0 = 0` on both sides, at
@@ -513,6 +478,15 @@ theorem integral_bottleneckTimes_eq (h : f = 1 ∨ d = 0) {k : ℕ} (hk : k ∈ 
   simp only [bottleneckTimes, bottleneckHolding_eq_self h (mem_Icc.1 hk).2]
   exact K.integral_T hk
 
+private lemma measureReal_lt_holding (K : KingmanTimes μ n) {k : ℕ} (hk : k ∈ Icc 2 n)
+    {t : ℝ} (ht : 0 ≤ t) : μ.real {ω | t < K.T k ω} = Real.exp (-((k.choose 2 : ℕ) : ℝ) * t) := by
+  have hr := KingmanTimes.choose_two_pos hk
+  have h := K.hasLaw k hk
+  have := h.isProbabilityMeasure_iff.2 (isProbabilityMeasure_expMeasure hr)
+  have hm : NullMeasurableSet {ω | K.T k ω ≤ t} μ := h.aemeasurable.nullMeasurable measurableSet_Iic
+  rw [show {ω | t < K.T k ω} = {ω | K.T k ω ≤ t}ᶜ by ext; simp, probReal_compl_eq_one_sub₀ hm,
+    measureReal_le_of_hasLaw_expMeasure hr h ht, sub_sub_cancel, neg_mul]
+
 /-- With positive probability `V_3 < c` and `T_2 > a`, for `n ≥ 2` and `0 ≤ a < c`: the epoch
 with two lineages can start before `c` and outlast `a`. Proof by independence of the holding
 times: the event contains `{T_2 > a} ∩ ⋂_{3 ≤ j ≤ n} {T_j ≤ c / n}`. -/
@@ -533,24 +507,17 @@ theorem measure_epochEnd_three_lt_pos (K : KingmanTimes μ n) {a c : ℝ} (ha : 
   have hprod := K.indep.measure_inter_preimage_eq_mul Finset.univ hS
   have hfac : ∀ k : Icc 2 n, μ (K.T k ⁻¹' S k) ≠ 0 := by
     intro k h0
-    have hr := KingmanTimes.choose_two_pos k.2
-    have := isProbabilityMeasure_expMeasure hr
     have hreal : μ.real (K.T k ⁻¹' S k) = 0 := by
       rw [measureReal_def, h0, ENNReal.toReal_zero]
     simp only [S] at hreal
-    split_ifs at hreal with hk2
+    split_ifs at hreal
     · change μ.real {ω | a < K.T k ω} = 0 at hreal
-      rw [(K.hasLaw k k.2).measureReal_eq (p := fun y => a < y) measurableSet_Ioi,
-        show {y : ℝ | a < y} = (Set.Iic a)ᶜ by ext; simp,
-        probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_expMeasure_eq hr] at hreal
-      simp only [ha, ↓reduceIte, sub_sub_cancel] at hreal
+      rw [measureReal_lt_holding K k.2 ha] at hreal
       exact (Real.exp_pos _).ne' hreal
-    · change μ.real {ω | K.T k ω ≤ ε} = 0 at hreal
-      rw [(K.hasLaw k k.2).measureReal_eq (p := fun y => y ≤ ε) measurableSet_Iic,
-        show {y : ℝ | y ≤ ε} = Set.Iic ε from rfl, ← cdf_eq_real, cdf_expMeasure_eq hr] at hreal
-      simp only [hε0.le, ↓reduceIte, sub_eq_zero] at hreal
-      have := (Real.exp_eq_one_iff _).1 hreal.symm
-      linarith [mul_pos hr hε0]
+    · have hr := KingmanTimes.choose_two_pos k.2
+      change μ.real {ω | K.T k ω ≤ ε} = 0 at hreal
+      rw [measureReal_le_of_hasLaw_expMeasure hr (K.hasLaw k k.2) hε0.le] at hreal
+      exact (sub_pos.2 (Real.exp_lt_one_iff.2 (neg_neg_of_pos (mul_pos hr hε0)))).ne' hreal
   have hpos : 0 < μ (⋂ k ∈ (Finset.univ : Finset (Icc 2 n)), K.T k ⁻¹' S k) := by
     rw [hprod]
     exact pos_iff_ne_zero.2 (Finset.prod_ne_zero_iff.2 fun k _ => hfac k)
@@ -734,8 +701,6 @@ theorem integral_bottleneckTimes_top (ha : 0 ≤ a) (hd : 0 ≤ d) (hf : 0 < f)
     (hT : ∀ k, Measurable (K.T k)) (hn : 2 ≤ n) :
     μ[bottleneckTimes K a d f n] = firstCoalMean (bottleneckSize a d f) n := by
   have hk : n ∈ Icc 2 n := mem_Icc.2 ⟨hn, le_rfl⟩
-  have hc := KingmanTimes.choose_two_pos hk
-  have := isProbabilityMeasure_expMeasure hc
   have hnn : 0 ≤ᵐ[μ] bottleneckTimes K a d f n := by
     filter_upwards [ae_bottleneckTimes_bounds (K := K) (a := a) hd hf] with ω hω using (hω n hk).1
   rw [Integrable.integral_eq_integral_meas_lt (integrable_bottleneckTimes hd hf hT hk) hnn,
@@ -746,13 +711,8 @@ theorem integral_bottleneckTimes_top (ha : 0 ≤ a) (hd : 0 ≤ d) (hf : 0 < f)
     ext ω
     simp only [Set.mem_ofPred_eq, bottleneckTimes_top ha hd hf]
     exact lt_bottleneckTime_iff hd hf t _
-  rw [hset, cumRate_bottleneckSize ha hd ht0,
-    (K.hasLaw n hk).measureReal_eq (p := fun y => bottleneckRate a d f t < y)
-      measurableSet_Ioi, show {y : ℝ | bottleneckRate a d f t < y} =
-      (Set.Iic (bottleneckRate a d f t))ᶜ by ext; simp,
-    probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_expMeasure_eq hc]
-  simp only [bottleneckRate_nonneg ha hd hf ht0, ↓reduceIte, neg_mul]
-  ring
+  rw [hset, cumRate_bottleneckSize ha hd ht0]
+  exact measureReal_lt_holding K hk (bottleneckRate_nonneg ha hd hf ht0)
 
 end FirstCoalescence
 

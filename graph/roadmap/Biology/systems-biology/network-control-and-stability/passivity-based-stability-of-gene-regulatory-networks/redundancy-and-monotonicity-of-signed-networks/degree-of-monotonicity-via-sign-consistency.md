@@ -18,7 +18,10 @@ A vertex labeling $L$ corresponds to the orthant order $\preceq_s$ with $s = L$;
 
 ## Related topics
 
-- [Topological redundancy of a signed network via binary transitive reduction](topological-redundancy-via-binary-transitive-reduction.md)
+- [Redundancy measure R_new of a signed network](redundancy-measure-r-new-of-a-signed-network.md)
+- [Binary transitive reduction is NP-hard](binary-transitive-reduction-is-np-hard.md)
+- [SCCs are single-parity or multiple-parity](sccs-are-single-parity-or-multiple-parity.md)
+- [3-approximation for binary transitive reduction](3-approximation-for-binary-transitive-reduction.md)
 
 ## Sources
 

@@ -11,15 +11,11 @@ module
 public import Mathlib.GroupTheory.Schreier
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.ZMod
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Mathlib.LinearAlgebra.Basis.Bilinear
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
+import MathlibExt.GroupTheory.AbelianNormalGeneratorsPGroupKourovka20Problem75
 
 /-!
 # Generators of 2-groups and ranks of abelian subgroups (Kourovka Notebook Problem 4.61)
@@ -48,113 +44,12 @@ coefficients `⌈a⌉`, `⌈b⌉`. -/
     (∀ A : Subgroup G, (∀ x ∈ A, ∀ y ∈ A, x * y = y * x) → Group.rank A ≤ n) →
     Group.rank G ≤ a * n + b
 
-open Module
+open MathlibExt.GroupTheory.BinaryBilinear (F Vec Bilin SymmetricRankLt exists_form_sq)
 
-private abbrev F := ZMod 2
-private abbrev Vec (n : ℕ) := Fin n → F
-private abbrev Table (d m : ℕ) := Fin d × Fin d → Vec m
-private abbrev Bilin (d m : ℕ) := Vec d →ₗ[F] Vec d →ₗ[F] Vec m
-private abbrev PairIndex (q : ℕ) := Fin q ⊕ Fin q
-private abbrev Frame (q d : ℕ) := {u : PairIndex q → Vec d // LinearIndependent F u}
-
-variable {d m q : ℕ}
-
-private noncomputable def bil (t : Table d m) : Bilin d m :=
-  (Pi.basisFun F (Fin d)).constr F fun i ↦ (Pi.basisFun F (Fin d)).constr F fun j ↦ t (i, j)
-
-private theorem bil_injective : Function.Injective (bil (d := d) (m := m)) := by
-  intro s t h
-  funext ⟨i, j⟩
-  simpa only [bil, Basis.constr_basis] using
-    congrArg (fun b : Bilin d m ↦ b (Pi.basisFun F (Fin d) i) (Pi.basisFun F (Fin d) j)) h
-
-private def symmetricOn (u : Frame q d) (t : Table d m) : Prop :=
-  ∀ i j, bil t (u.val (.inl i)) (u.val (.inr j)) = bil t (u.val (.inr j)) (u.val (.inl i))
+variable {d m : ℕ}
 
 private theorem vec_card (n : ℕ) : Nat.card (Vec n) = 2 ^ n := by
   rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-/-- Record every entry except the left-to-right block in the extended basis. -/
-private theorem symmetric_card (u : Frame q d) :
-    Nat.card {t : Table d m // symmetricOn u t} ≤ 2 ^ (m * (d * d - q * q)) := by
-  classical
-  let h := u.property.linearIndepOn_id
-  let B := Basis.extend h
-  let I : Type := h.extend (Set.subset_univ _)
-  let instI : Fintype I := Fintype.ofFinite I
-  let f (i : PairIndex q) : I := ⟨u.val i, Basis.subset_extend h (Set.mem_range_self i)⟩
-  have hf : Function.Injective f := fun _ _ he ↦ u.property.injective (congrArg Subtype.val he)
-  have hB (i : PairIndex q) : B (f i) = u.val i := Basis.extend_apply_self h (f i)
-  let del (p : Fin q × Fin q) : I × I := (f (.inl p.1), f (.inr p.2))
-  have hd : Function.Injective del := by
-    intro x y he
-    exact Prod.ext (Sum.inl.inj (hf (congrArg Prod.fst he)))
-      (Sum.inr.inj (hf (congrArg Prod.snd he)))
-  let Keep := {p : I × I // p ∉ Set.range del}
-  let record (t : {t : Table d m // symmetricOn u t}) (p : Keep) :=
-    bil t.val (B p.val.1) (B p.val.2)
-  have hinj : Function.Injective record := by
-    intro s t he
-    apply Subtype.ext
-    apply bil_injective
-    apply LinearMap.ext_basis B B
-    intro i j
-    by_cases hij : (i, j) ∈ Set.range del
-    · obtain ⟨⟨k, l⟩, e⟩ := hij
-      have ei : f (.inl k) = i := congrArg Prod.fst e
-      have ej : f (.inr l) = j := congrArg Prod.snd e
-      subst i
-      subst j
-      have hk : (f (.inr l), f (.inl k)) ∉ Set.range del := by
-        rintro ⟨p, ep⟩
-        have impossible : (Sum.inl p.1 : PairIndex q) = Sum.inr l := hf (congrArg Prod.fst ep)
-        cases impossible
-      have hh := congrFun he (⟨(f (.inr l), f (.inl k)), hk⟩ : Keep)
-      change bil s.val (B (f (.inr l))) (B (f (.inl k))) =
-        bil t.val (B (f (.inr l))) (B (f (.inl k))) at hh
-      rw [hB, hB] at hh
-      rw [hB, hB, s.property k l, t.property k l]
-      exact hh
-    · exact congrFun he (⟨(i, j), hij⟩ : Keep)
-  have hI : Fintype.card I = d := by
-    rw [← Module.finrank_eq_card_basis B, Module.finrank_pi, Fintype.card_fin]
-  have hdel : Fintype.card (Set.range del) = q * q := by
-    rw [Fintype.card_congr (Equiv.ofInjective del hd).symm, Fintype.card_prod, Fintype.card_fin]
-  have hKeep : Fintype.card Keep = d * d - q * q := by
-    change Fintype.card {p : I × I // ¬p ∈ Set.range del} = _
-    rw [Fintype.card_subtype_compl, Fintype.card_prod, hI, hdel]
-  have hb := Nat.card_le_card_of_injective record hinj
-  rwa [Nat.card_fun, vec_card, Nat.card_eq_fintype_card (α := Keep), hKeep, ← pow_mul] at hb
-
-private theorem exists_table (hs : q * q ≤ d * d) (hlt : d * (q + q) < m * (q * q)) :
-    ∃ t : Table d m, ∀ u : Frame q d, ¬ symmetricOn u t := by
-  classical
-  by_contra! h
-  let Inc := Σ u : Frame q d, {t : Table d m // symmetricOn u t}
-  let instFrame := Fintype.ofFinite (Frame q d)
-  have surj : Function.Surjective (fun p : Inc ↦ p.2.val) := by
-    intro t
-    obtain ⟨u, hu⟩ := h t
-    exact ⟨⟨u, ⟨t, hu⟩⟩, rfl⟩
-  have hframe : Nat.card (Frame q d) ≤ 2 ^ (d * (q + q)) := by
-    refine (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans_eq ?_
-    rw [Nat.card_fun, vec_card, Nat.card_sum, Nat.card_fin, ← pow_mul]
-  have htable : Nat.card (Table d m) = 2 ^ (m * (d * d)) := by
-    rw [Nat.card_fun, vec_card, Nat.card_prod, Nat.card_fin, ← pow_mul]
-  have hlo := Nat.card_le_card_of_surjective _ surj
-  rw [htable, Nat.card_sigma] at hlo
-  have hsum : (∑ u : Frame q d, Nat.card {t : Table d m // symmetricOn u t}) ≤
-      2 ^ (d * (q + q)) * 2 ^ (m * (d * d - q * q)) := by
-    calc
-      _ ≤ ∑ _u : Frame q d, 2 ^ (m * (d * d - q * q)) :=
-        Finset.sum_le_sum fun u _ ↦ symmetric_card u
-      _ = Nat.card (Frame q d) * _ := by
-        rw [Nat.card_eq_fintype_card, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_id]
-      _ ≤ _ := Nat.mul_le_mul_right _ hframe
-  rw [← pow_add] at hsum
-  have he := congrArg (m * ·) (Nat.sub_add_cancel hs)
-  rw [Nat.mul_add] at he
-  exact (not_le_of_gt (Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega))) (hlo.trans hsum)
 
 /-- A central extension with multiplication twisted by the chosen bilinear map. -/
 private structure TwoStep (b : Bilin d m) where
@@ -223,19 +118,11 @@ private theorem projected_symm {b : Bilin d m} {A : Subgroup (TwoStep b)}
   rw [add_comm c.second a.second, h₁, h₂] at h
   exact add_left_cancel h
 
-private theorem abelian_card (t : Table d m) (ht : ∀ u : Frame q d, ¬ symmetricOn u t)
-    (A : Subgroup (TwoStep (bil t))) (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
-    Nat.card A ≤ 2 ^ (q + q + m) := by
+private theorem abelian_card {b : Bilin d m} {r : ℕ} (hrank : SymmetricRankLt b r)
+    (A : Subgroup (TwoStep b)) (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
+    Nat.card A ≤ 2 ^ (r + m) := by
   let S := projected A
-  have hdim : Module.finrank F S < q + q := by
-    by_contra! hd
-    let e := Module.finBasis F S
-    let f : PairIndex q → Fin (Module.finrank F S) := Fin.castLE hd ∘ finSumFinEquiv
-    have hf : Function.Injective f := (Fin.castLE_injective hd).comp finSumFinEquiv.injective
-    have hlin := (e.linearIndependent.comp f hf).map' S.subtype (by simp)
-    apply ht ⟨_, hlin⟩
-    intro i j
-    exact projected_symm hA (e (f (.inl i))) (e (f (.inr j)))
+  have hdim := hrank S (fun x hx y hy ↦ projected_symm hA ⟨x, hx⟩ ⟨y, hy⟩)
   let emb (x : A) : S × Vec m := (⟨x.val.first, x.val, x.property, rfl⟩, x.val.second)
   have he : Function.Injective emb := fun _ _ h ↦ Subtype.ext
     (twoStep_ext (congrArg (fun p : S × Vec m ↦ p.1.val) h) (congrArg Prod.snd h))
@@ -305,6 +192,13 @@ private theorem rank_lower (b : Bilin d m) : d ≤ Group.rank (TwoStep b) := by
     exact (not_le_of_gt (Nat.pow_lt_pow_right (by decide) h)) hc
   exact hd.trans (Group.rank_le_of_surjective (project b) fun x ↦ ⟨⟨x.toAdd, 0⟩, rfl⟩)
 
+private theorem exists_two_group (q : ℕ) (hq : 0 < q) :
+    ∃ (G : Type) (_instG : Group G) (_finG : Finite G), IsPGroup 2 G ∧ q * q ≤ Group.rank G ∧
+      ∀ A : Subgroup G, (∀ x ∈ A, ∀ y ∈ A, x * y = y * x) → Group.rank A ≤ q + q + 3 * q := by
+  obtain ⟨b, hb⟩ := exists_form_sq q hq
+  exact ⟨TwoStep b, inferInstance, inferInstance, two_group b, rank_lower b,
+    fun A hA ↦ rank_of_card_le (abelian_card hb A hA)⟩
+
 /--
 Resolved false: Ol'shanskiĭ shows that the number of generators of a finite `2`-group is not bounded
 by a linear function of the maximal number of generators of its abelian subgroups; the Kourovka
@@ -319,12 +213,8 @@ public theorem existsLinearGeneratorBoundTwoGroups_refuted :
   rintro ⟨a, b, bound⟩
   let q := 5 * a + b + 2
   have hq : 0 < q := by dsimp [q]; omega
-  have hsq := Nat.mul_pos hq hq
-  obtain ⟨t, ht⟩ := exists_table (m := 3 * q) (d := q * q) (q := q)
-    (Nat.le_mul_of_pos_right _ hsq) (by nlinarith [Nat.mul_pos hsq hq])
-  have hu := bound (q + q + 3 * q) (TwoStep (bil t)) (two_group _)
-    (fun A hA ↦ rank_of_card_le (abelian_card t ht A hA))
-  have hl := (rank_lower (bil t)).trans hu
+  obtain ⟨G, instG, finG, hG, hr, hA⟩ := exists_two_group q hq
+  have hl := hr.trans (bound (q + q + 3 * q) G hG hA)
   dsimp [q] at hl
   nlinarith
 

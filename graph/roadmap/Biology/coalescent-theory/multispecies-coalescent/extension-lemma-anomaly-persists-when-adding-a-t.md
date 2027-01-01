@@ -12,8 +12,21 @@ are $L_{S'}$ and $L^*$ has probability at least $(1 - \alpha)(q_2 - \varepsilon)
 
 - [Rooted binary species tree with branch lengths](species-tree.md)
 - [The multispecies coalescent](gene-tree-prob.md)
+- [Topology of a species tree](shape.md)
+- [Clusters of a species tree](clusters.md)
+- [Admissible branch lengths](depth-and-anomaly-definitions/admissible-lengths.md)
+- [Anomalous gene topology](depth-and-anomaly-definitions/anomalous.md)
+- [Species-tree topologies that produce anomalies](depth-and-anomaly-definitions/produces-anomalies.md)
 
-## Expansion
+## Proof depends on
+
+- [Root branch length does not affect gene-tree probabilities](gene-tree-prob-node-length.md)
+- [Independent daughter populations in the exit law](exit-law.md)
+- [Coalescence along one branch of the species tree](branch-step.md)
+- [Tavaré's formula for the number of ancestral lineages](../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Two lineages coalesce with probability $1 - e^{-t}$](tavare-prob-two-one.md)
+
+## Remarks
 
 The record's broader form (any species tree on $k + 1$ taxa that restricts to an anomalous tree on $k$ taxa) is not stated here; the source proves the case in
 which the anomalous tree is one of the two subtrees below the root.

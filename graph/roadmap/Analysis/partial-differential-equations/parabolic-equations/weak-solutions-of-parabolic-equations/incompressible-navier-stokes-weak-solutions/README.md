@@ -12,11 +12,17 @@ Divergence-free Sobolev spaces $H$ and $V$, the Helmholtz–Leray projection, Le
 - [Divergence-free Sobolev spaces H and V and the Helmholtz–Leray projection](divergence-free-sobolev-spaces-and-helmholtz-projection.md)
 - [Leray–Hopf weak solution of the incompressible Navier–Stokes equations](leray-hopf-weak-solution-of-navier-stokes.md)
 - [Global existence of Leray–Hopf weak solutions of the Navier–Stokes equations](existence-of-leray-hopf-weak-solutions-3d.md)
+- [Planar Ladyzhenskaya inequality for zero-trace fields](planar-ladyzhenskaya.md)
+- [The no-slip Navier–Stokes trilinear form in two dimensions](no-slip-trilinear-form.md)
+- [The solenoidal dual primitive from the time average](dual-primitive-from-the-time-average.md)
+- [Solenoidal Lions–Magenes continuity and energy identity](solenoidal-lions-magenes.md)
+- [Stability of planar Leray–Hopf solutions under changes of data](stability-of-2d-leray-hopf-solutions.md)
 - [Uniqueness and energy equality for 2D Leray–Hopf Navier–Stokes solutions](uniqueness-of-2d-leray-hopf-solutions.md)
 
 ## Related topics
 
 - [Global regularity of the three-dimensional Navier–Stokes equations](../../../viscous-dispersive-and-kinetic-evolution/global-regularity-of-the-navier-stokes-equations.md)
+- [Pointwise convective energy identity](pointwise-convective-energy-identity.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/solve-vs.md"}], "id": "af_798b61b66d03b83c17fdc4ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ViolatorSpace.Seidel.solveVS"}}]}

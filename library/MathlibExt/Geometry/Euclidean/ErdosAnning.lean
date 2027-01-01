@@ -12,7 +12,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -23,47 +22,6 @@ import Mathlib.Tactic.Ring
 namespace MetaMathlibExt
 
 section
-
-private theorem collinear_of_forall_triple_collinear (S : Set (EuclideanSpace ℝ (Fin 2)))
-    (h : ∀ A ∈ S, ∀ B ∈ S, ∀ C ∈ S,
-      Collinear ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2)))) :
-    Collinear ℝ S := by
-  by_cases hempty : S = ∅
-  · subst hempty; exact collinear_empty ℝ _
-  · obtain ⟨A, hA⟩ := Set.nonempty_iff_ne_empty.mpr hempty
-    by_cases hsingle : ∀ B ∈ S, B = A
-    · refine Collinear.subset ?_ (collinear_singleton ℝ A)
-      intro P hP
-      simp only [Set.mem_singleton_iff]
-      exact hsingle P hP
-    · push Not at hsingle
-      obtain ⟨B, hB, hne⟩ := hsingle
-      rw [collinear_iff_of_mem hA]
-      refine ⟨B -ᵥ A, fun P hP => ?_⟩
-      obtain ⟨p₀, v, hrep⟩ :=
-        (collinear_iff_exists_forall_eq_smul_vadd _).mp (h A hA B hB P hP)
-      obtain ⟨rA, hrA⟩ := hrep A (by simp)
-      obtain ⟨rB, hrB⟩ := hrep B (by simp)
-      obtain ⟨rP, hrP⟩ := hrep P (by simp)
-      have key : ∀ r₁ r₂ : ℝ, ∀ q₁ q₂ : EuclideanSpace ℝ (Fin 2),
-          q₁ = r₁ • v +ᵥ p₀ → q₂ = r₂ • v +ᵥ p₀ → q₁ -ᵥ q₂ = (r₁ - r₂) • v := by
-        intro r₁ r₂ q₁ q₂ h1 h2
-        rw [h1, h2, vsub_eq_sub, vadd_eq_add, vadd_eq_add, sub_smul]
-        abel
-      have hBA : B -ᵥ A = (rB - rA) • v := key rB rA B A hrB hrA
-      have hPA : P -ᵥ A = (rP - rA) • v := key rP rA P A hrP hrA
-      have hrr : rB - rA ≠ 0 := by
-        intro hcon
-        apply hne
-        have hzero : B -ᵥ A = 0 := by rw [hBA, hcon, zero_smul]
-        exact vsub_eq_zero_iff_eq.mp hzero
-      have hv : v = (rB - rA)⁻¹ • (B -ᵥ A) := by
-        rw [hBA, ← mul_smul, inv_mul_cancel₀ hrr, one_smul]
-      refine ⟨(rP - rA) * (rB - rA)⁻¹, ?_⟩
-      have hPv : P -ᵥ A = ((rP - rA) * (rB - rA)⁻¹) • (B -ᵥ A) := by
-        rw [hPA, hv, ← mul_smul]
-      calc P = (P -ᵥ A) +ᵥ A := (vsub_vadd P A).symm
-        _ = ((rP - rA) * (rB - rA)⁻¹) • (B -ᵥ A) +ᵥ A := by rw [hPv]
 
 /-- In a real inner product space, if `dist P A - dist P X = a`, then
 `⟪P - A, X - A⟫ = dist P A * a + (‖X - A‖ ^ 2 - a ^ 2) / 2`. -/
@@ -276,12 +234,12 @@ theorem erdos_anning :
   by_contra hnc
   have htri : ∃ A ∈ S, ∃ B ∈ S, ∃ C ∈ S,
       ¬ Collinear ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) := by
-    by_contra hcon
-    apply hnc
-    apply collinear_of_forall_triple_collinear
-    intro A hA B hB C hC
-    by_contra h3
-    exact hcon ⟨A, hA, B, hB, C, hC, h3⟩
+    by_contra! hcon
+    obtain ⟨A, hA, B, hB, hAB⟩ := hSinf.nontrivial
+    refine hnc (Collinear.subset (s₂ := line[ℝ, A, B]) (fun P hP =>
+      (hcon A hA B hB P hP).mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hAB) ?_)
+    rw [Collinear, ← AffineSubspace.direction_eq_vectorSpan, direction_affineSpan]
+    exact collinear_pair ℝ A B
   obtain ⟨A, hA, B, hB, C, hC, htri⟩ := htri
   have haff : AffineIndependent ℝ ![A, B, C] := by
     rwa [collinear_iff_not_affineIndependent_set, not_not] at htri

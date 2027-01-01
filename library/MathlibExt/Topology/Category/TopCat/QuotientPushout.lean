@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.Category.TopCat.QuotientHomotopy
+import Mathlib.Topology.Category.TopCat.Limits.Pullbacks
 
 @[expose] public section
 
@@ -22,66 +23,17 @@ namespace TopCat
 theorem pushoutCoproductMap_isQuotientMap
     {X Y Z : TopCat.{u}} (f : X ⟶ Y) (g : X ⟶ Z) :
     IsQuotientMap (coprod.desc (pushout.inl f g) (pushout.inr f g)) := by
-  let q : Y ⨿ Z ⟶ pushout f g :=
-    coprod.desc (pushout.inl f g) (pushout.inr f g)
-  let c := pushout.cocone f g
-  have hleft : (coprod.inl : Y ⟶ Y ⨿ Z) ≫ q = pushout.inl f g :=
-    coprod.inl_desc _ _
-  have hright : (coprod.inr : Z ⟶ Y ⨿ Z) ≫ q = pushout.inr f g :=
-    coprod.inr_desc _ _
-  have hzero : c.ι.app WalkingSpan.zero = f ≫ pushout.inl f g := by
-    exact (c.ι.naturality WalkingSpan.Hom.fst).symm
-  refine ⟨?_, ?_⟩
-  · apply IsCoinducing.of_isOpen_preimage_iff_isOpen
-    intro s
-    constructor
-    · intro hs
-      have hsleft : IsOpen ((pushout.inl f g).hom ⁻¹' s) := by
-        rw [← hleft]
-        exact hs.preimage (coprod.inl : Y ⟶ Y ⨿ Z).hom.continuous
-      have hsright : IsOpen ((pushout.inr f g).hom ⁻¹' s) := by
-        rw [← hright]
-        exact hs.preimage (coprod.inr : Z ⟶ Y ⨿ Z).hom.continuous
-      rw [isOpen_iff_of_isColimit c (pushout.isColimit f g)]
-      intro j
-      cases j with
-      | none =>
-        rw [hzero]
-        exact hsleft.preimage f.hom.continuous
-      | some j =>
-        cases j with
-        | left => exact hsleft
-        | right => exact hsright
-    · intro hs
-      exact hs.preimage q.hom.continuous
-  · intro p
-    let hc := isColimitOfPreserves (forget TopCat) (pushout.isColimit f g)
-    obtain ⟨j, x, hx⟩ := Types.jointly_surjective_of_isColimit hc p
-    cases j with
-    | none =>
-      change X at x
-      change c.ι.app WalkingSpan.zero x = p at hx
-      rw [hzero] at hx
-      refine ⟨(coprod.inl : Y ⟶ Y ⨿ Z) (f x), ?_⟩
-      change q.hom ((coprod.inl : Y ⟶ Y ⨿ Z).hom (f.hom x)) = p
-      rw [← ConcreteCategory.comp_apply, hleft]
-      exact hx
-    | some j =>
-      cases j with
-      | left =>
-        change Y at x
-        change (pushout.inl f g).hom x = p at hx
-        refine ⟨(coprod.inl : Y ⟶ Y ⨿ Z) x, ?_⟩
-        change q.hom ((coprod.inl : Y ⟶ Y ⨿ Z).hom x) = p
-        rw [← ConcreteCategory.comp_apply, hleft]
-        exact hx
-      | right =>
-        change Z at x
-        change (pushout.inr f g).hom x = p at hx
-        refine ⟨(coprod.inr : Z ⟶ Y ⨿ Z) x, ?_⟩
-        change q.hom ((coprod.inr : Z ⟶ Y ⨿ Z).hom x) = p
-        rw [← ConcreteCategory.comp_apply, hright]
-        exact hx
+  -- Present the pushout as the coequalizer of the two maps from X to Y ⨿ Z.
+  let q := coprod.desc (pushout.inl f g) (pushout.inr f g)
+  have hq : (f ≫ coprod.inl) ≫ q = (g ≫ coprod.inr) ≫ q := by
+    simp only [q, Category.assoc, coprod.inl_desc, coprod.inr_desc, pushout.condition]
+  refine isQuotientMap_of_isColimit_cofork (Cofork.ofπ q hq) ?_
+  refine Cofork.IsColimit.mk' _ fun s ↦ ?_
+  have h : f ≫ coprod.inl ≫ s.π = g ≫ coprod.inr ≫ s.π := by
+    simpa only [Category.assoc] using s.condition
+  have fac : q ≫ pushout.desc _ _ h = s.π := by
+    apply coprod.hom_ext <;> simp [q]
+  exact ⟨_, fac, fun hm ↦ (cancel_epi q).mp (hm.trans fac.symm)⟩
 
 /-- A `TopCat` pushout cocone whose binary coproduct map `desc t.inl t.inr`
 is a quotient map is colimiting provided every competing cocone's binary map

@@ -24,15 +24,7 @@ and the *Hubble slow-roll parameter* is $\epsilon_H = -\dot H / H^2$.
     N = \int H\, dt = 8\pi G \int_{\varphi_2}^{\varphi_1} \frac{V(\varphi)}{V'(\varphi)}\, d\varphi .
     $$
 
-The slow-roll system is an approximation to the full system, accurate when $\epsilon_V$ and $|\eta_V|$ are small and the solution has approached the slow-roll attractor $\dot\varphi \simeq -V'/(3H)$; small potential parameters are necessary, not sufficient. For constant $V > 0$, for example, $\epsilon_V = \eta_V = 0$, yet initial data dominated by kinetic energy give $\epsilon_H$ close to $3$ at first (part 2). This page states the slow-roll system as a definition; how well its solutions track solutions of the full system is a separate question that a refining page would state with explicit error bounds.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The slow-roll system is an approximation to the full system, accurate when $\epsilon_V$ and $|\eta_V|$ are small and the solution has approached the slow-roll attractor $\dot\varphi \simeq -V'/(3H)$; small potential parameters alone do not guarantee tracking. For constant $V > 0$, for example, $\epsilon_V = \eta_V = 0$, yet initial data dominated by kinetic energy give $\epsilon_H$ close to $3$ at first (part 2). This page states the slow-roll system as a definition; how well its solutions track solutions of the full system is a separate question that a refining page would state with explicit error bounds.
 
 ## Expansion
 

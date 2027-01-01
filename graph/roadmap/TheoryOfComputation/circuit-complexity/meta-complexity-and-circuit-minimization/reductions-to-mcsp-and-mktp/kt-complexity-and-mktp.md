@@ -23,8 +23,8 @@ The bitwise convention is what allows sublinear running times. A circuit of size
 
 ## Depends on
 
-- [Kolmogorov complexity](../../../kolmogorov-complexity/k.md)
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Kolmogorov complexity](../../../computability/kolmogorov-complexity/k.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 - [Oracle circuits and local circuit classes](../../hardness-magnification/oracle-circuits-and-local-circuit-classes.md)
 - [The class E](../../../complexity-classes/time-and-space-complexity-classes/e.md)

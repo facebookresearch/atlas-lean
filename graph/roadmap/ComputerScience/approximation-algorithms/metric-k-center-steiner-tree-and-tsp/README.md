@@ -30,4 +30,7 @@
 - [Graph Cost](graph-cost.md)
 - [Complete Edge Weight](complete-edge-weight.md)
 - [Is Minimum Steiner Tree](is-minimum-steiner-tree.md)
+- [Is Undirected Matching](is-undirected-matching.md)
+- [Matching Cost](matching-cost.md)
+- [Minimum perfect matchings cost at most half a tour](minimum-perfect-matching-le-half-tour.md)
 - [Maximum-Entropy Rounding for Metric TSP](max-entropy-metric-tsp/README.md)

@@ -227,13 +227,20 @@ section Geometry
 
 variable {k : Type} [Field k]
 
-private lemma productSquare (P : SmoothProductSystem k) (X Y : SmoothScheme k) :
+/-- Let $X$ and $Y$ be smooth separated schemes of finite type over a field $k$.
+In any chosen smooth product system, the two projections from $X \times_k Y$ form a
+pullback square of schemes with the structure maps to $\operatorname{Spec} k$. -/
+public lemma productSquare (P : SmoothProductSystem k) (X Y : SmoothScheme k) :
     IsPullback (P.geometry X Y).snd.left (P.geometry X Y).fst.left Y.scheme.hom X.scheme.hom := by
   apply IsPullback.flip
   exact IsPullback.of_iso_pullback ⟨(Over.w _).trans (Over.w _).symm⟩
     (P.geometry X Y).iso rfl rfl
 
-private lemma productMapSquare (P : SmoothProductSystem k) (X : SmoothScheme k)
+/-- Let $X$, $Y$ and $Z$ be smooth separated schemes of finite type over a field $k$,
+and let $g : Y \to Z$ be a $k$-morphism. In any chosen smooth product system, the square
+of schemes with sides $g$, $\mathrm{id}_X \times g : X \times_k Y \to X \times_k Z$
+and the two second projections is a pullback. -/
+public lemma productMapSquare (P : SmoothProductSystem k) (X : SmoothScheme k)
     {Y Z : SmoothScheme k} (g : Y ⟶ Z) :
     IsPullback (P.geometry X Y).snd.left (((P.tensor.obj X).map g).left)
       g.left (P.geometry X Z).snd.left := by

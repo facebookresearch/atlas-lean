@@ -12,6 +12,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatterns
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
 import Mathlib.Order.Interval.Finset.Nat
@@ -56,60 +57,14 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
 private def Avoid (side : Bool) (w : List ℕ) : Prop :=
   ∀ ⦃a b c : ℕ⦄, [a, b, c] <+ w → ¬ Bad side a b c
 
-public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
-        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-
 private theorem avoid_iff (side : Bool) (w : List ℕ) :
     (∀ p ∈ patterns side, ¬ ContainsPattern w p) ↔ Avoid side w := by
   cases side <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
 
-public theorem pair_append (a b : ℕ) (u v : List ℕ) :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
-public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
-    or_assoc]
-
 public theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
     wordWeakAscents (w.take i) ≤ wordWeakAscents (w.take j) := by
-  induction w generalizing i j with
-  | nil => simp [wordWeakAscents]
-  | cons a w ih =>
-    cases i with
-    | zero => simp [wordWeakAscents]
-    | succ i =>
-      cases j with
-      | zero => omega
-      | succ j =>
-        cases w with
-        | nil => simp [wordWeakAscents]
-        | cons b w =>
-          cases i with
-          | zero => simp [wordWeakAscents]
-          | succ i =>
-            cases j with
-            | zero => omega
-            | succ j =>
-              have h := ih (i + 1) (j + 1) (by omega)
-              simpa [wordWeakAscents] using Nat.add_le_add_left h
-                (if a ≤ b then 1 else 0)
+  obtain ⟨v, hv⟩ := take_prefix_take_left (l := w) hij
+  simpa only [hv] using wordWeakAscents_le_append (w.take i) v
 
 public theorem wasc_sorted (w : List ℕ) (hw : w.Pairwise (· ≤ ·)) :
     wordWeakAscents w = w.length - 1 := by
@@ -273,24 +228,13 @@ private theorem turn_form (H : ℕ) (u v : List ℕ) (hu : H ∉ u)
     take_of_length_le (by omega : u.length ≤ u.length + 1),
     drop_of_length_le (by omega : u.length ≤ u.length + 1)]
 
-private theorem first_split (H : ℕ) (w : List ℕ) (hH : H ∈ w) :
-    ∃ u v : List ℕ, w = u ++ H :: v ∧ H ∉ u := by
-  induction w with
-  | nil => simp at hH
-  | cons a w ih =>
-    by_cases ha : a = H
-    · subst a
-      exact ⟨[], w, rfl, by simp⟩
-    · obtain ⟨u, v, he, hu⟩ := ih (by simpa [Ne.symm ha] using hH)
-      exact ⟨a :: u, v, by simp [he], by simp [hu, Ne.symm ha]⟩
-
 private theorem turn_involution (w : List ℕ) : turn (turn w) = w := by
   by_cases hw : w = []
   · simp [hw, turn]
   · let H := w.toFinset.max' (by simpa using hw : w.toFinset.Nonempty)
     have hmem : H ∈ w := by simpa [H] using Finset.max'_mem w.toFinset _
     have hmax : ∀ a ∈ w, a ≤ H := fun a ha => Finset.le_max' _ _ (by simpa using ha)
-    obtain ⟨u, v, he, hu⟩ := first_split H w hmem
+    obtain ⟨u, v, he, hu⟩ := eq_append_cons_of_mem hmem
     have hmaxu : ∀ a ∈ u ++ H :: v, a ≤ H := by simpa only [he] using hmax
     have hmax' : ∀ a ∈ u ++ H :: v.reverse, a ≤ H := by
       intro a ha
@@ -370,7 +314,7 @@ private theorem peak_decomp (side : Bool) (w : List ℕ) (hav : Avoid side (0 ::
     omega
   · right
     have hpos : 0 < H := by omega
-    obtain ⟨u, v, he, hu⟩ := first_split H w (by simpa [hH] using hmem)
+    obtain ⟨u, v, he, hu⟩ := eq_append_cons_of_mem ((mem_cons.mp hmem).resolve_left hH)
     have hmaxu : ∀ a ∈ u ++ H :: v, a ≤ H := by
       intro a ha
       exact hmax a (by simp [he, ha])
@@ -456,11 +400,6 @@ private theorem positive_nodup (w : List ℕ) (hw : NoRep w) :
   have hn := (mem_filter.mp ha).2
   simp [hz] at hn
 
-private theorem strict_sorted (w : List ℕ) (horder : w.Pairwise (· ≤ ·)) (hn : w.Nodup) :
-    w.Pairwise (· < ·) := by
-  exact (horder.and (nodup_iff_pairwise_ne.mp hn)).imp
-    (fun ⟨hle, hne⟩ => lt_of_le_of_ne hle hne)
-
 private def Good (n N : ℕ) (s : List ℕ) : Prop :=
   0 < N ∧ N < n ∧ s ≠ [] ∧ s.Pairwise (· < ·) ∧ ∀ a ∈ s, 0 < a ∧ a ≤ N
 
@@ -501,10 +440,11 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
       have hnv : NoRep v :=
         (noRep_of_avoid false (u ++ H :: v) hav).sublist
           (((Sublist.refl v).cons H).trans (sublist_append_right (0 :: u) (H :: v)))
-      have hporder : p.Pairwise (· < ·) := strict_sorted p (hpre.filter _)
-        (positive_nodup _ hnp)
-      have hqorder : q.Pairwise (· < ·) := strict_sorted q (hvorder.filter _)
-        (positive_nodup _ (noRep_perm v v.reverse (reverse_perm v).symm hnv))
+      have hporder : p.Pairwise (· < ·) :=
+        ((hpre.filter _).sortedLE.sortedLT_of_nodup (positive_nodup _ hnp)).pairwise
+      have hqorder : q.Pairwise (· < ·) :=
+        ((hvorder.filter _).sortedLE.sortedLT_of_nodup
+          (positive_nodup _ (noRep_perm v v.reverse (reverse_perm v).symm hnv))).pairwise
       have hpmem (a : ℕ) (ha : a ∈ p) : 0 < a ∧ a ∈ u := by
         have h := mem_filter.mp ha
         simp only [bne_iff_ne, ne_eq] at h
@@ -587,26 +527,14 @@ private theorem normal_encoding (n : ℕ) (w : List ℕ)
 private theorem sorted_bound (H : ℕ) (p : List ℕ) (hp : p.Pairwise (· < ·))
     (hH : ∀ a ∈ p, a < H) (i : ℕ) (hi : i < p.length) :
     p[i] + (p.length - i) ≤ H := by
-  induction p generalizing i with
-  | nil => simp at hi
-  | cons a p ih =>
-    obtain ⟨ha, ht⟩ := pairwise_cons.mp hp
-    have htail : ∀ b ∈ p, b < H := fun b hb => hH b (by simp [hb])
-    cases i with
-    | zero =>
-      cases p with
-      | nil =>
-        have h := hH a (by simp)
-        simp only [getElem_cons_zero, length_cons, length_nil]
-        omega
-      | cons b p =>
-        have hab := ha b (by simp)
-        have h := ih ht htail 0 (by simp)
-        simp only [getElem_cons_zero, length_cons] at h ⊢
-        omega
-    | succ i =>
-      have h := ih ht htail i (by simp only [length_cons] at hi; omega)
-      simpa only [getElem_cons_succ, length_cons, Nat.add_sub_add_right] using h
+  have hsub : (p.drop i).toFinset ⊆ Finset.Ico p[i] H := by
+    intro a ha
+    obtain ⟨j, hj, rfl⟩ := mem_drop_iff_getElem.mp (mem_toFinset.mp ha)
+    exact Finset.mem_Ico.mpr ⟨hp.sortedLT.getElem_le_getElem_iff.mpr (Nat.le_add_right i j),
+      hH _ (getElem_mem _)⟩
+  have h := Finset.card_le_card hsub
+  rw [toFinset_card_of_nodup hp.drop.nodup, length_drop, Nat.card_Ico] at h
+  omega
 
 private theorem weak_shape (z H : ℕ) (p v : List ℕ) (hz : 0 < z)
     (hp : p.Pairwise (· < ·)) (hpH : ∀ a ∈ p, a < H)
@@ -807,8 +735,7 @@ private theorem code_good (n : ℕ) (e : Σ _ : ℕ, Finset ℕ) (he : e ∈ cod
   have hsub := Finset.mem_powerset.mp hSp
   obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hSne
   have hNa := Finset.mem_Icc.mp (hsub ha)
-  refine ⟨by omega, Finset.mem_range.mp hN, ?_,
-    strict_sorted _ (Finset.pairwise_sort _ _) (Finset.sort_nodup _ _), ?_⟩
+  refine ⟨by omega, Finset.mem_range.mp hN, ?_, e.2.sortedLT_sort.pairwise, ?_⟩
   · intro hnil
     have h := congrArg List.toFinset hnil
     simp only [Finset.sort_toFinset, toFinset_nil] at h
@@ -892,29 +819,14 @@ private theorem codes_card (n : ℕ) : (codes n).card = ∑ N ∈ Finset.range n
   rw [Finset.card_erase_of_mem (by simp)]
   simp only [Finset.card_powerset, Nat.card_Icc, Nat.add_sub_cancel]
 
-private theorem powerset_sum (n : ℕ) :
-    1 + (∑ N ∈ Finset.range n, (2 ^ N - 1)) + n = 2 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    have hp : 0 < 2 ^ n := pow_pos (by decide) n
-    omega
-
-private theorem count_add_length (n : ℕ) :
-    (weakAscentAvoiders (patterns false) n).ncard + n = 2 ^ n := by
-  rw [avoiders_eq_words]
-  simp only [Set.ncard_coe_finset]
-  rw [words, Finset.card_insert_of_notMem (zero_not_code n),
-    Finset.card_image_of_injOn (codeWord_injective n), codes_card]
-  have h := powerset_sum n
-  omega
-
 private theorem count_int (n : ℕ) :
     ((weakAscentAvoiders (patterns false) n).ncard : ℤ) = 2 ^ n - (n : ℤ) := by
-  have h := count_add_length n
-  have hc : ((weakAscentAvoiders (patterns false) n).ncard : ℤ) + (n : ℤ) = 2 ^ n := by
-    exact_mod_cast h
+  rw [avoiders_eq_words, Set.ncard_coe_finset, words,
+    Finset.card_insert_of_notMem (zero_not_code n),
+    Finset.card_image_of_injOn (codeWord_injective n), codes_card]
+  have h := geom_sum_mul_add (1 : ℤ) n
+  norm_num at h
+  simp [Nat.cast_sub (Nat.one_le_pow _ 2 (by decide)), Finset.sum_sub_distrib]
   omega
 
 private theorem series_identity (a : ℕ → ℤ) (hzero : a 0 = 0)
@@ -939,17 +851,8 @@ private theorem series_identity (a : ℕ → ℤ) (hzero : a 0 = 0)
   ext n
   simp only [map_sub, map_add, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow, F, PowerSeries.coeff_mk]
-  rcases n with _ | _ | _ | _ | n
-  · simp [hzero]
-  · norm_num [hzero, hpositive]
-  · norm_num [hzero, hpositive]
-  · norm_num [hzero, hpositive]
-  · have h1 : n + 1 + 1 + 1 + 1 - 1 = n + 3 := by omega
-    have h2 : n + 1 + 1 + 1 + 1 - 2 = n + 2 := by omega
-    have h3 : n + 1 + 1 + 1 + 1 - 3 = n + 1 := by omega
-    simp only [h1, h2, h3]
-    simp [hpositive, pow_succ, Nat.cast_add, Nat.cast_one]
-    ring
+  rcases n with _ | _ | _ | _ | n <;> norm_num [hzero, hpositive, pow_succ]
+  ring
 
 end weakAscent_wilf_class93
 

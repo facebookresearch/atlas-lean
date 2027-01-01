@@ -11,3 +11,7 @@ Kozen's Kleene algebra with tests, its completeness for guarded strings and the 
 - [Kleene algebra with tests subsumes propositional Hoare logic](kat-subsumes-propositional-hoare-logic.md)
 - [KAT is complete for relationally valid Horn formulas with premises of the form $r = 0$](kat-is-complete-for-relationally-valid-horn-formulas.md)
 - [Validity of propositional Hoare logic rules is PSPACE-complete](validity-of-propositional-hoare-logic-rules-is-pspace-complete.md)
+- [Merging the loops of a conditional](merging-the-loops-of-a-conditional.md) — A saved branch decision selects the precomputation, guard, and body of one merged loop.
+- [Denesting two while loops](denesting-two-while-loops.md) — Flattens a nested loop into a conditional containing one loop without saving any tests.
+- [A stored test can replace a loop guard](stored-test-replaces-loop-guard.md) — Saves the original guard before the loop and refreshes it after every iteration body.
+- [A loop absorbs a commuting postcomputation](loop-absorbs-commuting-postcomputation.md) — Runs the trailing program on immediate exit or at the end of the last iteration.

@@ -11,8 +11,22 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 ## Realizing the universal map
 
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
-- [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
+- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
+- [Lifting an idempotent of an integral algebra after an étale extension](lift-an-idempotent-after-etale-extension.md)
+- [A special monic relation for a lift of a fibre projector](monic-relation-for-a-fibre-projector.md)
+- [Étale lifting and the integral idempotent test](etale-sections-and-integral-idempotents.md)
+- [The closed fibre after a map of pairs](closed-fibre-over-the-target-ideal.md)
+- [The complementary factor of the diagonal has zero closed fibre](factor-off-the-diagonal.md)
+- [Maps from a closed-fibre neighborhood to a Henselian target](unique-section-over-a-henselian-pair.md)
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
+
+## Flatness at the stages and in the colimit
+
+- [Étale ring maps and flatness](etale-ring-maps-and-flatness.md)
+- [The finite relation criterion for flatness](finite-relation-criterion.md)
+- [Stage representatives for filtered colimits of modules](filtered-colimit-of-modules.md)
+- [Finite representatives and vanishing in filtered module colimits](finite-representatives-and-vanishing-in-filtered-module-colimits.md)
+- [Flatness under small filtered colimits over a fixed base](flatness-under-small-filtered-colimits-over-a-fixed-base.md)
 
 ## The structure map
 
@@ -29,6 +43,9 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 - [The ring of stage representatives in a filtered colimit](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/ring-of-stage-representatives.md)
 
 The companion results on changing ideals concern whether a pair is Henselian. The construction here starts with an arbitrary pair instead.
+- [The tensor product of two étale neighborhoods is a common refinement](tensor-product-common-refinement.md)
+- [Parallel maps of étale neighborhoods have an étale coequalizer](etale-coequalizer-of-parallel-maps.md)
+- [Étale neighborhoods preserve quotients by powers of the ideal](etale-neighborhood-quotients-by-powers.md)
 
 ## Sources
 

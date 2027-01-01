@@ -42,6 +42,7 @@ namespace MetaMathlibExt
 namespace quadrupleUSet_quadrupleVSet_card_formulas
 
 open List
+open weakAscent_wilf_class93 (contains_triple)
 
 local notation "WA" => weakAscentAvoiders
   ({[0, 1, 1], [1, 0, 0], [2, 0, 1], [2, 1, 0]} : Finset (List ℕ))
@@ -50,21 +51,6 @@ local notation "WA" => weakAscentAvoiders
 private def Bad (a b c : ℕ) : Prop := (a < b ∧ b = c) ∨ (b < a ∧ c < a)
 
 private def Avoid (w : List ℕ) : Prop := ∀ ⦃a b c : ℕ⦄, [a, b, c] <+ w → ¬ Bad a b c
-
-private theorem contains_triple {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, s = [a, b, c] := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
 
 private theorem avoid_iff (w : List ℕ) :
     (∀ p ∈ ({[0, 1, 1], [1, 0, 0], [2, 0, 1], [2, 1, 0]} : Finset (List ℕ)),

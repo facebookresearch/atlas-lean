@@ -41,22 +41,25 @@ $|k|^2 \neq 0$ and $1 + \mu |k|^2 \neq 0$ for every nonzero frequency $k$; the f
 parameter is always kernel-admissible; the biharmonic parameter is kernel-admissible when
 $|k|^2 \neq 0$ for every nonzero frequency $k$.
 
-These conditions make every reciprocal in the extremal coefficients well defined. -/
+These conditions make every reciprocal in the extremal coefficients well defined. Every extremal
+parameter satisfies them: $|k|^2 \ge 1$ for every nonzero frequency $k$, so $1 + \mu |k|^2 > 1$
+when $\mu > 0$ and $1 + \mu |k|^2 < 0$ when $\mu < -1$. -/
 def KernelAdmissible : ExtremalParameter → Prop
   | .finite μ => ∀ k : Frequency, k ≠ 0 →
       frequencyWeight k ≠ 0 ∧ 1 + μ.1 * frequencyWeight k ≠ 0
   | .firstShell => True
   | .biharmonic => ∀ k : Frequency, k ≠ 0 → frequencyWeight k ≠ 0
 
-/-- **Extremal coefficients.** Let $p$ be a kernel-admissible extremal parameter and write
+/-- **Extremal coefficients.** Let $p$ be an extremal parameter and write
 $|k|^2 = k_1^2 + k_2^2$ for $k \in \mathbb{Z}^2$. The extremal coefficients $c_p(k)$, complex
 numbers indexed by $k \in \mathbb{Z}^2$, are as follows. If $p$ is a finite parameter $\mu$, then
 $c_p(0) = 0$ and $c_p(k) = 2\pi / (|k|^2 (1 + \mu |k|^2))$ for $k \neq 0$. If $p$ is the
 first-shell parameter, then $c_p(k) = \pi$ when $|k|^2 = 1$ and $c_p(k) = 0$ otherwise. If $p$ is
 the biharmonic parameter, then $c_p(0) = 0$ and $c_p(k) = 2\pi / |k|^4$ for $k \neq 0$.
 
-The values are real and do not depend on the proof of admissibility. -/
-def extremalCoefficient (p : ExtremalParameter) (_hp : KernelAdmissible p) (k : Frequency) : ℂ :=
+The values are real. Every extremal parameter is kernel-admissible, so the reciprocals in these
+formulas are well defined without an admissibility hypothesis. -/
+def extremalCoefficient (p : ExtremalParameter) (k : Frequency) : ℂ :=
   match p with
   | .finite μ => if k = 0 then 0 else
       ((2 * Real.pi / (frequencyWeight k * (1 + μ.1 * frequencyWeight k)) : ℝ) : ℂ)
@@ -64,19 +67,22 @@ def extremalCoefficient (p : ExtremalParameter) (_hp : KernelAdmissible p) (k : 
   | .biharmonic => if k = 0 then 0 else ((2 * Real.pi / frequencyWeight k ^ 2 : ℝ) : ℂ)
 
 /-- **Explicit extremals.** A continuous real function $u$ on the torus
-$\mathbb{T} = (\mathbb{R}/2\pi\mathbb{Z})^2$ is an explicit extremal when there are a
-kernel-admissible extremal parameter $p$ and a real number $a \neq 0$ such that the extremal
+$\mathbb{T} = (\mathbb{R}/2\pi\mathbb{Z})^2$ is an explicit extremal when there are an
+extremal parameter $p$ and a real number $a \neq 0$ such that the extremal
 coefficients $c_p(k)$ are summable over $k \in \mathbb{Z}^2$, the Fourier coefficient
 $\hat u(k) = \frac{1}{2\pi} \int_{[0, 2\pi]^2} u(x) e^{-i k \cdot x} \, dx$ equals $a \, c_p(k)$
 for every $k \in \mathbb{Z}^2$, and
 $u(x) = \frac{1}{2\pi} \sum_{k \in \mathbb{Z}^2} a \, c_p(k) \, e^{i k \cdot x}$ for every
-$x \in \mathbb{T}$. -/
+$x \in \mathbb{T}$.
+
+Every extremal parameter is kernel-admissible, so asking for a kernel-admissible $p$ gives the
+same notion. -/
 def IsExplicitExtremal (u : C(Torus, ℝ)) : Prop :=
-  ∃ p : ExtremalParameter, ∃ hp : KernelAdmissible p, ∃ a : ℝ,
-    a ≠ 0 ∧ Summable (extremalCoefficient p hp) ∧
-      (∀ k : Frequency, fourierCoefficient u k = (a : ℂ) * extremalCoefficient p hp k) ∧
+  ∃ p : ExtremalParameter, ∃ a : ℝ,
+    a ≠ 0 ∧ Summable (extremalCoefficient p) ∧
+      (∀ k : Frequency, fourierCoefficient u k = (a : ℂ) * extremalCoefficient p k) ∧
       ∀ x : Torus, (u x : ℂ) = (2 * Real.pi : ℂ)⁻¹ *
-        ∑' k : Frequency, (a : ℂ) * extremalCoefficient p hp k *
+        ∑' k : Frequency, (a : ℂ) * extremalCoefficient p k *
           UnitAddTorus.mFourier k (unitRescaling x)
 
 /-- **Same extremal orbit.** Two continuous real functions $u$ and $v$ on the torus

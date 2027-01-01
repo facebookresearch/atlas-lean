@@ -11,18 +11,17 @@ Let $E$, $E'$, $E''$ be elliptic curves over a field $k$, and use the convention
 
 ## Depends on
 
+- [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md), for isogenies as homomorphisms on geometric points, the zero isogeny and the maps $[m]$
 - [Existence and uniqueness of the dual isogeny](dual-isogeny.md)
+- [The isogenies between two elliptic curves form an abelian group](../group-of-isogenies.md), for the sum $\varphi+\psi$
 
 ## Proof depends on
 
 - [Degrees of isogenies multiply under composition](degree-is-multiplicative.md)
 - [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md)
+- [The dual isogeny is pull-back of divisor classes](../dual-isogeny-on-divisor-classes.md), for $\hat\varphi$ on geometric points
 - [Dual abelian variety](../../../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), its item 3, for the additivity of $f\mapsto f^\vee$
 - [The principal polarization of an elliptic curve](../../principal-polarization-of-an-elliptic-curve.md), its item 2, for the identification of $E$ with $E^\vee$
-
-## Expansion
-
-Zero cases: in item 1, if $\varphi=0$ or $\chi=0$ then $\chi\circ\varphi=0$ and both sides are $0$ by the convention $\hat0=0$; in item 3, $\varphi=0$ gives $\hat{\hat0}=0$; item 4 for $m=0$ is $\hat0=0$. Otherwise the maps in question are nonzero, where uniqueness of the dual applies. Item 1: $(\hat\varphi\circ\hat\chi)\circ(\chi\circ\varphi)=\hat\varphi\circ[\deg\chi]\circ\varphi=[\deg\chi\deg\varphi]$, and $\deg(\chi\circ\varphi)=\deg\chi\deg\varphi$, so uniqueness of the dual gives the claim. Item 3: $\varphi\circ\hat\varphi=[\deg\varphi]$ and $\deg\hat\varphi=\deg\varphi$, so $\varphi$ is the dual of $\hat\varphi$. Item 4: $[m]\circ[m]=[m^2]=[\deg[m]]$. Item 2 needs more: Sutherland defers it to the Weil pairing, and Galbraith cites Silverman, Theorem III.6.2. Through $\operatorname{Pic}^0$: with $\alpha_E\colon E(\bar k)\to\operatorname{Pic}^0(E_{\bar k})$, $P\mapsto[P]-[O]$, the dual is $\hat\varphi=\alpha_E^{-1}\circ\varphi^*\circ\alpha_{E'}$, with $\varphi^*$ the pull-back of divisor classes (Galbraith, proof of Theorem 9.6.21, in the form given in his errata). The page on the principal polarization identifies each elliptic curve with its dual abelian variety by $P\mapsto$ class of $(-P)-(O)$, which is $-\alpha_E$; the two signs cancel in $\alpha_E^{-1}\circ\varphi^*\circ\alpha_{E'}$, since $\varphi^*$ is a homomorphism, so $\hat\varphi$ corresponds to the dual homomorphism $\varphi^\vee$, which on points is pull-back of line bundles. Additivity of $f\mapsto f^\vee$ on the dual-abelian-variety page then gives item 2. A good expansion adds a page for the formula $\hat\varphi=\alpha_E^{-1}\circ\varphi^*\circ\alpha_{E'}$ and one for the group structure of the set of isogenies under pointwise addition.
 
 ## Sources
 

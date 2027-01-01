@@ -5,7 +5,7 @@ all offspring are born in the single stage `newborn`, with nonnegative fecunditi
 `F = e_newborn fᵀ`, and the mean reward of a transition out of living state `j` is `f j`. Then
 `ρ₁ = Nᵀ f`, `ρ₁(newborn) = f · N e_newborn`, and `ρ₁(newborn) = R₀ = ρ(F N)` with
 `N = (1 − U)⁻¹`, the basic reproduction number `R0 F (1 − U)` of the next-generation matrix.
-Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
+Here `τ` and `α` are arbitrary natural numbers (Caswell and van Daalen–Caswell assume `τ, α ≥ 1`; the degenerate cases `τ = 0` or `α = 0` are derived here), the
 column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
 a living state has finite moments of every positive order.
 

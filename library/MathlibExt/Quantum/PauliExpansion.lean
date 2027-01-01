@@ -36,20 +36,10 @@ set_option autoImplicit false
 /-- Hermitian Pauli string σ_(a,b) = i^|a∧b| X^a Z^b built on merged MathlibExt.Quantum.PauliXZ.pauliXZ (no parallel Pauli encoding) -/
 noncomputable def hermPauli {k : ℕ} (a b : Fin k → ZMod 2) : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ := Complex.I ^ (∑ i, (a i).val * (b i).val) • pauliXZ a b
 
-/-- In `ZMod 2`, every element is `0` or `1` (by finite check). -/
-private theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  exact h x
-
 /-- Nonzero elements of `ZMod 2` equal `1` (by finite check). -/
 private theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
   have h : ∀ y : ZMod 2, y ≠ 0 → y = 1 := by decide
   exact h x hx
-
-/-- `(-1)^_` is multiplicative over `ZMod 2` addition. -/
-private theorem neg_one_pow_zmod_add (a b : ZMod 2) :
-    (-1 : ℂ) ^ (a + b).val = (-1 : ℂ) ^ a.val * (-1 : ℂ) ^ b.val := by
-  rw [ZMod.val_add, (neg_one_pow_eq_pow_mod_two _).symm, pow_add]
 
 /-- `(-1)^_` turns `ZMod 2` sums into `ℂ` products. -/
 private theorem neg_one_pow_sum_val {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
@@ -60,7 +50,7 @@ private theorem neg_one_pow_sum_val {ι : Type*} (s : Finset ι) (f : ι → ZMo
     have h0 : (0 : ZMod 2).val = 0 := by decide
     simp [Finset.sum_empty, Finset.prod_empty, h0]
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.prod_insert ha, neg_one_pow_zmod_add, ih]
+    rw [Finset.sum_insert ha, Finset.prod_insert ha, neg_one_pow_val_add, ih]
 
 /-- `(-1)^_` of a `ZMod 2` dot product as `(-1)^_` of the `ℕ` overlap sum. -/
 private theorem neg_one_pow_dot_val {k : ℕ} (a b : Fin k → ZMod 2) :
@@ -210,7 +200,7 @@ private theorem char_sum {k : ℕ} (b : Fin k → ZMod 2) :
     have hneg : ∀ x : Fin k → ZMod 2, (-1 : ℂ) ^ ((b ⬝ᵥ (x + e)).val) = -(-1 : ℂ) ^ ((b ⬝ᵥ x).val) := by
       intro x
       rw [dotProduct_add, hbe]
-      have hadd := neg_one_pow_zmod_add (b ⬝ᵥ x) 1
+      have hadd := neg_one_pow_val_add (b ⬝ᵥ x) 1
       rw [ZMod.val_one, pow_one] at hadd
       rw [hadd, mul_neg, mul_one]
     exact sum_eq_zero_of_involution_neg (fun x => (-1 : ℂ) ^ ((b ⬝ᵥ x).val)) e hneg
@@ -272,7 +262,7 @@ theorem hermPauli_isHermitian {k : ℕ} (a b : Fin k → ZMod 2) : (hermPauli a 
   · have hx : x = y + a := hiff.mpr h
     rw [ite_eq_left hx, ite_eq_left h]
     have hby : b ⬝ᵥ y = b ⬝ᵥ x + b ⬝ᵥ a := by rw [h, dotProduct_add]
-    rw [hby, neg_one_pow_zmod_add, star_mul, star_mul, star_neg_one_pow, star_neg_one_pow]
+    rw [hby, neg_one_pow_val_add, star_mul, star_mul, star_neg_one_pow, star_neg_one_pow]
     have hstar_pow : star (Complex.I ^ (∑ i, (a i).val * (b i).val)) =
         (-Complex.I) ^ (∑ i, (a i).val * (b i).val) := by
       rw [star_pow, Complex.star_def, Complex.conj_I]
@@ -337,132 +327,17 @@ theorem trace_hermPauli_mul_hermPauli {k : ℕ} (a b a' b' : Fin k → ZMod 2) :
     rw [ite_eq_right hneg] at htr
     rw [htr, mul_zero, ite_eq_right h]
 
-/-- `(-1)^n = -1` when `n` is odd. -/
-private theorem neg_one_pow_eq_neg_one_of_odd {n : ℕ} (h : n % 2 = 1) : (-1 : ℂ) ^ n = -1 := by
-  conv_lhs => rw [← Nat.div_add_mod n 2, h, pow_add, pow_mul]
-  have h2 : (-1 : ℂ) ^ 2 = 1 := by ring
-  rw [h2, one_pow, pow_one, one_mul]
-
-/-- Single-coordinate sign flip when `ai ≠ ui + xi`. -/
-private theorem coord_flip {ai ui xi bi : ZMod 2} (hne : ai ≠ ui + xi) :
-    (-1 : ℂ) ^ (ai.val * ((bi + 1).val)) * (-1 : ℂ) ^ (((bi + 1) * ui).val) * (-1 : ℂ) ^ (((bi + 1) * xi).val)
-    = -((-1 : ℂ) ^ (ai.val * (bi.val)) * (-1 : ℂ) ^ ((bi * ui).val) * (-1 : ℂ) ^ ((bi * xi).val)) := by
-  have hval_add := ZMod.val_add ui xi
-  have hinj : ∀ x y : ZMod 2, x.val = y.val → x = y := by decide
-  have hne_val : ai.val ≠ (ui + xi).val := fun heq => hne (hinj _ _ heq)
-  have hle1 : ai.val ≤ 1 := by
-    have h : ∀ x : ZMod 2, x.val ≤ 1 := by decide
-    exact h ai
-  have hle2 : (ui + xi).val ≤ 1 := by
-    have h : ∀ x : ZMod 2, x.val ≤ 1 := by decide
-    exact h (ui + xi)
-  have hsum1 : ai.val + (ui + xi).val = 1 := by omega
-  have hodd : (ai.val + ui.val + xi.val) % 2 = 1 := by omega
-  have hg1 : (-1 : ℂ) ^ (ai.val * (1 : ZMod 2).val) * (-1 : ℂ) ^ (((1 : ZMod 2) * ui).val) *
-      (-1 : ℂ) ^ (((1 : ZMod 2) * xi).val) = -1 := by
-    rw [ZMod.val_one, mul_one, one_mul, one_mul, ← pow_add, ← pow_add]
-    exact neg_one_pow_eq_neg_one_of_odd hodd
-  have hg0 : (-1 : ℂ) ^ (ai.val * (0 : ZMod 2).val) * (-1 : ℂ) ^ (((0 : ZMod 2) * ui).val) *
-      (-1 : ℂ) ^ (((0 : ZMod 2) * xi).val) = 1 := by
-    rw [ZMod.val_zero, mul_zero, zero_mul, zero_mul, ZMod.val_zero,
-      pow_zero, mul_one, mul_one]
-  rcases zmod2_eq_zero_or_one bi with rfl | rfl
-  · have h01 : (0 : ZMod 2) + 1 = 1 := zero_add _
-    rw [h01, hg1, hg0]
-  · have h10 : (1 : ZMod 2) + 1 = 0 := CharTwo.add_self_eq_zero 1
-    rw [h10, hg0, hg1, neg_neg]
-
 /-- Inner character sum over `b` with overlap phase: `2^k` if `a = u + x`, else `0`. -/
 private theorem inner_sum_b {k : ℕ} (a u x : Fin k → ZMod 2) :
     (∑ b, (-1 : ℂ) ^ (∑ i, (a i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ u).val) * (-1 : ℂ) ^ ((b ⬝ᵥ x).val))
     = (if a = u + x then (2 : ℂ) ^ k else 0) := by
-  by_cases h : a = u + x
-  · subst h
-    have h1 : ∀ b : Fin k → ZMod 2,
-        (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ u).val) *
-          (-1 : ℂ) ^ ((b ⬝ᵥ x).val) = 1 := by
-      intro b
-      have hdot : b ⬝ᵥ u + b ⬝ᵥ x = b ⬝ᵥ (u + x) := (dotProduct_add b u x).symm
-      have hmul : (-1 : ℂ) ^ ((b ⬝ᵥ u).val) * (-1 : ℂ) ^ ((b ⬝ᵥ x).val) =
-          (-1 : ℂ) ^ ((b ⬝ᵥ (u + x)).val) := by
-        rw [← neg_one_pow_zmod_add, hdot]
-      calc (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ u).val) *
-            (-1 : ℂ) ^ ((b ⬝ᵥ x).val)
-          = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) *
-            ((-1 : ℂ) ^ ((b ⬝ᵥ u).val) * (-1 : ℂ) ^ ((b ⬝ᵥ x).val)) := by ring
-        _ = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) * (-1 : ℂ) ^ ((b ⬝ᵥ (u + x)).val) := by rw [hmul]
-        _ = (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) *
-            (-1 : ℂ) ^ (∑ i, ((u + x) i).val * (b i).val) := by rw [neg_one_pow_dot_val (u + x) b]
-        _ = 1 := neg_one_pow_mul_self _
-    simp only [h1]
-    have hsum : (∑ _b : Fin k → ZMod 2, (1 : ℂ)) = (2 : ℂ) ^ k := by
-      have hc : (∑ _b : Fin k → ZMod 2, (1 : ℂ)) = (Fintype.card (Fin k → ZMod 2) : ℂ) := by simp
-      rw [hc, card_bitstring]
-      norm_cast
-    rw [ite_eq_left trivial]
-    exact hsum
-  · rw [ite_eq_right h]
-    have hex : ∃ i, a i ≠ (u + x) i := by
-      by_contra hcon
-      push_neg at hcon
-      exact h (funext hcon)
-    obtain ⟨i, hi⟩ := hex
-    have hpi : a i ≠ (u i + x i) := by
-      have hpx : (u + x) i = u i + x i := Pi.add_apply u x i
-      rw [hpx] at hi
-      exact hi
-    let e : Fin k → ZMod 2 := fun j => if j = i then 1 else 0
-    have he_pts : ∀ j : Fin k, ∀ b : Fin k → ZMod 2, ((b + e) j = if j = i then b j + 1 else b j) := by
-      intro j b
-      simp only [Pi.add_apply, e]
-      by_cases hj : j = i <;> simp [hj]
-    apply sum_eq_zero_of_involution_neg _ e
-    intro b
-    have hprod1 : (-1 : ℂ) ^ (∑ j, (a j).val * ((b + e) j).val) =
-        ∏ j, (-1 : ℂ) ^ ((a j).val * ((b + e) j).val) := by
-      rw [← Finset.prod_pow_eq_pow_sum]
-    have hprod1b : (-1 : ℂ) ^ (∑ j, (a j).val * (b j).val) =
-        ∏ j, (-1 : ℂ) ^ ((a j).val * (b j).val) := by
-      rw [← Finset.prod_pow_eq_pow_sum]
-    have hdefu : b ⬝ᵥ u = ∑ j, b j * u j := rfl
-    have hdefu' : (b + e) ⬝ᵥ u = ∑ j, (b + e) j * u j := rfl
-    have hdefx : b ⬝ᵥ x = ∑ j, b j * x j := rfl
-    have hdefx' : (b + e) ⬝ᵥ x = ∑ j, (b + e) j * x j := rfl
-    rw [hprod1, hprod1b, hdefu, hdefu', hdefx, hdefx', neg_one_pow_sum_val, neg_one_pow_sum_val,
-      neg_one_pow_sum_val, neg_one_pow_sum_val, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib,
-      ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-    have hsplit : ∀ g : (Fin k → ZMod 2) → Fin k → ℂ,
-        (∏ j, g b j) = g b i * ∏ j ∈ Finset.univ.erase i, g b j := by
-      intro g
-      exact (Finset.mul_prod_erase Finset.univ (fun j => g b j) (Finset.mem_univ i)).symm
-    have hsame : ∀ j ∈ Finset.univ.erase i,
-        ((-1 : ℂ) ^ ((a j).val * ((b + e) j).val) * (-1 : ℂ) ^ (((b + e) j * u j).val) *
-          (-1 : ℂ) ^ (((b + e) j * x j).val))
-        = ((-1 : ℂ) ^ ((a j).val * (b j).val) * (-1 : ℂ) ^ ((b j * u j).val) *
-          (-1 : ℂ) ^ ((b j * x j).val)) := by
-      intro j hj
-      have hji : j ≠ i := Finset.ne_of_mem_erase hj
-      have hbe : (b + e) j = b j := by
-        rw [he_pts j b, ite_eq_right hji]
-      rw [hbe]
-    have hflip : ((-1 : ℂ) ^ ((a i).val * ((b + e) i).val) * (-1 : ℂ) ^ (((b + e) i * u i).val) *
-          (-1 : ℂ) ^ (((b + e) i * x i).val))
-        = -((-1 : ℂ) ^ ((a i).val * (b i).val) * (-1 : ℂ) ^ ((b i * u i).val) *
-          (-1 : ℂ) ^ ((b i * x i).val)) := by
-      have hbei : (b + e) i = b i + 1 := by
-        rw [he_pts i b, ite_eq_left rfl]
-      rw [hbei]
-      exact coord_flip hpi
-    rw [hsplit (fun c j => (-1 : ℂ) ^ ((a j).val * ((c + e) j).val) * (-1 : ℂ) ^ (((c + e) j * u j).val) *
-        (-1 : ℂ) ^ (((c + e) j * x j).val))]
-    rw [hsplit (fun c j => (-1 : ℂ) ^ ((a j).val * (c j).val) * (-1 : ℂ) ^ ((c j * u j).val) *
-        (-1 : ℂ) ^ ((c j * x j).val))]
-    have hrest : (∏ j ∈ Finset.univ.erase i, ((-1 : ℂ) ^ ((a j).val * ((b + e) j).val) *
-          (-1 : ℂ) ^ (((b + e) j * u j).val) * (-1 : ℂ) ^ (((b + e) j * x j).val)))
-        = ∏ j ∈ Finset.univ.erase i, ((-1 : ℂ) ^ ((a j).val * (b j).val) *
-          (-1 : ℂ) ^ ((b j * u j).val) * (-1 : ℂ) ^ ((b j * x j).val)) :=
-      Finset.prod_congr rfl hsame
-    rw [hrest, hflip, neg_mul]
+  calc
+    _ = ∑ b, (-1 : ℂ) ^ ((a + (u + x)) ⬝ᵥ b).val := by
+      apply Finset.sum_congr rfl
+      intro b _
+      rw [← neg_one_pow_dot_val a b, mul_assoc, ← neg_one_pow_val_add, ← dotProduct_add,
+        ← neg_one_pow_val_add, ← dotProduct_add, dotProduct_comm]
+    _ = _ := by simp only [char_sum, bit_add_eq_zero_iff]
 
 /-- `v = u + a ↔ a = v + u` on bitstrings. -/
 private theorem eq_add_iff {k : ℕ} (v u a : Fin k → ZMod 2) : (v = u + a) ↔ (a = v + u) := by
@@ -1015,8 +890,14 @@ theorem signOne_mul_abs (c : ℝ) : signOne c * |c| = c := by
     rw [abs_of_neg hlt]
     ring
 
-/-- labeled-unmerged MNS eqs. (4)-(5): label mass |c_l|/Λ (zero-coefficient labels get mass 0), accept iff sign(c_l)·parity = -1, e l = ⟨ψ|P_l|ψ⟩; RHS = 1/2 - E/(2Λ) once E = Σ_l c_l e_l; e l are Pauli expectation values, hence |e l| ≤ 1, so each acceptance factor (1 - signOne (c l) * e l) / 2 lies in [0, 1] -/
-theorem pauliTest_acceptance_eq {L : Type*} [Fintype L] (c e : L → ℝ) (hΛ : 0 < ∑ l, |c l|) (he : ∀ l, |e l| ≤ 1) : ∑ l, |c l| / (∑ l', |c l'|) * ((1 - signOne (c l) * e l) / 2) = 1 / 2 - (∑ l, c l * e l) / (2 * ∑ l, |c l|) := by
+/-- Labeled-unmerged Pauli test identity (MNS eqs. (4)-(5)): for any real weights `c` with
+`0 < ∑ l, |c l|` and arbitrary real values `e : L → ℝ` (no `|e l| ≤ 1` bound is needed for the
+algebraic identity), `∑ l, (|c l| / Λ) * ((1 - signOne (c l) * e l) / 2)` equals
+`1/2 - (∑ l, c l * e l) / (2Λ)`. -/
+theorem pauliTest_acceptance_eq {L : Type*} [Fintype L] (c e : L → ℝ)
+    (hΛ : 0 < ∑ l, |c l|) :
+    ∑ l, |c l| / (∑ l', |c l'|) * ((1 - signOne (c l) * e l) / 2) =
+      1 / 2 - (∑ l, c l * e l) / (2 * ∑ l, |c l|) := by
   have hne : (∑ l, |c l|) ≠ 0 := ne_of_gt hΛ
   have h2ne : (2 : ℝ) * ∑ l, |c l| ≠ 0 := by
     apply mul_ne_zero _ hne

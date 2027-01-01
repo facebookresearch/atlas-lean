@@ -72,163 +72,56 @@ lemma PeriodicPlaneEmbedding.exists_adjacent_infiniteOpenBoundaryRays_measureRea
           (P.shift (verticalShift (z + 1)) '' S)
           (E.upperBoundaryRayVertices r s)) := by
   let F := mu.real (E.infiniteOpenBoundaryConnection r S)
-  let lower : Int → Real := fun t => mu.real
-    (E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift t) '' S)
-      (E.lowerBoundaryRayVertices r s))
-  let upper : Int → Real := fun t => mu.real
-    (E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift t) '' S)
-      (E.upperBoundaryRayVertices r s))
-  have hlowerT : Tendsto (fun n : Nat => lower (-(n : Int)))
-      atTop (nhds F) := by
-    simpa only [lower, F] using
-      E.shift_down_infiniteOpenLowerBoundary_tendsto_at mu hTI r s S
-  have hupperT : Tendsto (fun n : Nat => upper (n : Int))
-      atTop (nhds F) := by
-    simpa only [upper, F] using
-      E.shift_up_infiniteOpenUpperBoundary_tendsto_at mu hTI r s S
-  have hlowerEv : ∀ᶠ n : Nat in atTop,
-      F - epsilon < lower (-(n : Int)) :=
-    (tendsto_order.1 hlowerT).1 (F - epsilon)
-      (sub_lt_self F hepsilon)
-  have hupperEv : ∀ᶠ n : Nat in atTop,
-      F - epsilon < upper (n : Int) :=
-    (tendsto_order.1 hupperT).1 (F - epsilon)
-      (sub_lt_self F hepsilon)
-  have hboth : ∀ᶠ n : Nat in atTop,
-      1 ≤ n ∧ F - epsilon < lower (-(n : Int)) ∧
-        F - epsilon < upper (n : Int) := by
-    filter_upwards [eventually_ge_atTop 1, hlowerEv, hupperEv]
-      with n hn hl hu
-    exact ⟨hn, hl, hu⟩
-  obtain ⟨N, hN, hNlower, hNupper⟩ := hboth.exists
-  have hlower_le (t : Int) : lower t ≤ F := by
-    calc
-      lower t ≤ mu.real (E.infiniteOpenBoundaryConnection r
-          (P.shift (verticalShift t) '' S)) :=
-        measureReal_mono
-          (E.infiniteOpenBoundaryConnectionTo_subset r _ _)
-      _ = F := by
-        simpa only [F] using
-          E.infiniteOpenBoundaryConnection_measureReal_vertical
-            mu hTI t r S
-  have hupper_le (t : Int) : upper t ≤ F := by
-    calc
-      upper t ≤ mu.real (E.infiniteOpenBoundaryConnection r
-          (P.shift (verticalShift t) '' S)) :=
-        measureReal_mono
-          (E.infiniteOpenBoundaryConnectionTo_subset r _ _)
-      _ = F := by
-        simpa only [F] using
-          E.infiniteOpenBoundaryConnection_measureReal_vertical
-            mu hTI t r S
-  let f : Nat → Real := fun n => lower ((n : Int) - (N : Int))
-  let g : Nat → Real := fun n => upper ((n : Int) - (N : Int))
-  have hf0 : f 0 = lower (-(N : Int)) := by simp [f]
-  have hg0 : g 0 = upper (-(N : Int)) := by simp [g]
-  have hfend : f (2 * N) = lower (N : Int) := by
-    simp only [f]
-    congr 2
-    omega
-  have hgend : g (2 * N) = upper (N : Int) := by
-    simp only [g]
-    congr 2
-    omega
-  have hstart : g 0 ≤ f 0 + epsilon := by
-    rw [hf0, hg0]
-    have := hupper_le (-(N : Int))
-    linarith
-  have hend : f (2 * N) ≤ g (2 * N) + epsilon := by
-    rw [hfend, hgend]
-    have := hlower_le (N : Int)
-    linarith
+  let source (t : Int) := P.shift (verticalShift t) '' S
+  let lower (t : Int) := mu.real
+    (E.infiniteOpenBoundaryConnectionTo r (source t) (E.lowerBoundaryRayVertices r s))
+  let upper (t : Int) := mu.real
+    (E.infiniteOpenBoundaryConnectionTo r (source t) (E.upperBoundaryRayVertices r s))
+  have hfull (t : Int) : mu.real (E.infiniteOpenBoundaryConnection r (source t)) = F :=
+    E.infiniteOpenBoundaryConnection_measureReal_vertical mu hTI t r S
+  have hle (t : Int) (T : Set V) :
+      mu.real (E.infiniteOpenBoundaryConnectionTo r (source t) T) ≤ F := by
+    rw [← hfull t]
+    exact measureReal_mono (E.infiniteOpenBoundaryConnectionTo_subset r _ _)
+  have hmax (t : Int) : 1 - Real.sqrt (1 - F) ≤ max (lower t) (upper t) := by
+    rw [← hfull t, ← E.infiniteOpenBoundaryConnectionTo_lower_union_upper r s]
+    exact Universality.rsw_sqrt_trick mu hFKG
+      (E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
+      (E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
+      (E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
+      (E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
+  -- Choose endpoints where the respective ray accounts for almost all exits.
+  have hlowerEv : ∀ᶠ n : Nat in atTop, F - epsilon < lower (-(n : Int)) :=
+    (tendsto_order.1 (E.shift_down_infiniteOpenLowerBoundary_tendsto_at mu hTI r s S)).1
+      _ (sub_lt_self F hepsilon)
+  have hupperEv : ∀ᶠ n : Nat in atTop, F - epsilon < upper (n : Int) :=
+    (tendsto_order.1 (E.shift_up_infiniteOpenUpperBoundary_tendsto_at mu hTI r s S)).1
+      _ (sub_lt_self F hepsilon)
+  obtain ⟨N, hN, hNlower, hNupper⟩ :=
+    ((eventually_ge_atTop 1).and (hlowerEv.and hupperEv)).exists
+  have hstart : upper (-(N : Int)) ≤ lower (-(N : Int)) + epsilon :=
+    (hle (-(N : Int)) (E.upperBoundaryRayVertices r s)).trans (sub_le_iff_le_add.mp hNlower.le)
+  have hend : lower N ≤ upper N + epsilon :=
+    (hle N (E.lowerBoundaryRayVertices r s)).trans (sub_le_iff_le_add.mp hNupper.le)
+  -- Reindex the shifts from -N to N for the discrete crossover.
+  let row (n : Nat) := (n : Int) - (N : Int)
   let k := 2 * N - 1
-  have hk : k + 1 = 2 * N := by
-    dsimp only [k]
+  have hlast : row (0 + k + 1) = N := by
+    dsimp only [row, k]
     omega
-  obtain ⟨t, _ht0, _htend, htLower, htUpper⟩ :=
-    exists_adjacent_approximate_preference_crossover f g epsilon 0 k
-      hepsilon.le (by simpa using hstart) (by simpa [hk] using hend)
-  let z : Int := (t : Int) - (N : Int)
-  refine ⟨z, ?_, ?_⟩
-  · let L := E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift z) '' S)
-      (E.lowerBoundaryRayVertices r s)
-    let U := E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift z) '' S)
-      (E.upperBoundaryRayVertices r s)
-    have hsqrt := Universality.rsw_sqrt_trick mu hFKG (A := L) (B := U)
-      (by
-        dsimp only [L]
-        exact E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
-      (by
-        dsimp only [U]
-        exact E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
-      (by
-        dsimp only [L]
-        exact E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
-      (by
-        dsimp only [U]
-        exact E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
-    have hunion : L ∪ U = E.infiniteOpenBoundaryConnection r
-        (P.shift (verticalShift z) '' S) := by
-      exact E.infiniteOpenBoundaryConnectionTo_lower_union_upper r s _
-    have hfull := E.infiniteOpenBoundaryConnection_measureReal_vertical
-      mu hTI z r S
-    have hpref : mu.real U ≤ mu.real L + epsilon := by
-      simpa only [L, U, lower, upper, z, f, g] using htLower
-    change 1 - Real.sqrt (1 - F) - epsilon ≤ lower z
-    change 1 - Real.sqrt (1 - mu.real (L ∪ U)) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-    rw [hunion, hfull] at hsqrt
-    change 1 - Real.sqrt (1 - F) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-    have hmax : max (mu.real L) (mu.real U) ≤ mu.real L + epsilon :=
-      max_le (le_add_of_nonneg_right hepsilon.le) hpref
-    have : 1 - Real.sqrt (1 - F) ≤ mu.real L + epsilon :=
-      hsqrt.trans hmax
-    simpa only [L, lower] using (sub_le_iff_le_add.mpr this)
-  · have hznext : ((t + 1 : Nat) : Int) - (N : Int) = z + 1 := by
-      dsimp only [z]
+  obtain ⟨t, _, _, htLower, htUpper⟩ :=
+    exists_adjacent_approximate_preference_crossover (lower ∘ row) (upper ∘ row)
+      epsilon 0 k hepsilon.le (by simpa [row] using hstart)
+      (by simpa only [Function.comp_apply, hlast] using hend)
+  refine ⟨row t, ?_, ?_⟩
+  · exact sub_le_iff_le_add.mpr ((hmax (row t)).trans
+      (max_le (le_add_of_nonneg_right hepsilon.le) htLower))
+  · have hnext : row (t + 1) = row t + 1 := by
+      dsimp only [row]
       omega
-    let L := E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift (z + 1)) '' S)
-      (E.lowerBoundaryRayVertices r s)
-    let U := E.infiniteOpenBoundaryConnectionTo r
-      (P.shift (verticalShift (z + 1)) '' S)
-      (E.upperBoundaryRayVertices r s)
-    have hsqrt := Universality.rsw_sqrt_trick mu hFKG (A := L) (B := U)
-      (by
-        dsimp only [L]
-        exact E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
-      (by
-        dsimp only [U]
-        exact E.infiniteOpenBoundaryConnectionTo_isIncreasing r _ _)
-      (by
-        dsimp only [L]
-        exact E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
-      (by
-        dsimp only [U]
-        exact E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _)
-    have hunion : L ∪ U = E.infiniteOpenBoundaryConnection r
-        (P.shift (verticalShift (z + 1)) '' S) := by
-      exact E.infiniteOpenBoundaryConnectionTo_lower_union_upper r s _
-    have hfull := E.infiniteOpenBoundaryConnection_measureReal_vertical
-      mu hTI (z + 1) r S
-    have hpref : mu.real L ≤ mu.real U + epsilon := by
-      simpa only [L, U, lower, upper, f, g, hznext] using htUpper
-    change 1 - Real.sqrt (1 - F) - epsilon ≤ upper (z + 1)
-    change 1 - Real.sqrt (1 - mu.real (L ∪ U)) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-    rw [hunion, hfull] at hsqrt
-    change 1 - Real.sqrt (1 - F) ≤
-      max (mu.real L) (mu.real U) at hsqrt
-    have hmax : max (mu.real L) (mu.real U) ≤ mu.real U + epsilon :=
-      max_le hpref (le_add_of_nonneg_right hepsilon.le)
-    have : 1 - Real.sqrt (1 - F) ≤ mu.real U + epsilon :=
-      hsqrt.trans hmax
-    simpa only [U, upper] using (sub_le_iff_le_add.mpr this)
+    rw [← hnext]
+    exact sub_le_iff_le_add.mpr ((hmax (row (t + 1))).trans
+      (max_le htUpper (le_add_of_nonneg_right hepsilon.le)))
 
 /-- A vertical shift `z` with the lower exit of `S + z` below `s` and the upper exit of
 `S + z + 1 + t` above `s + t` both of probability `≥ 1 - √(1 - P(exit)) - ε`. Assumes positive

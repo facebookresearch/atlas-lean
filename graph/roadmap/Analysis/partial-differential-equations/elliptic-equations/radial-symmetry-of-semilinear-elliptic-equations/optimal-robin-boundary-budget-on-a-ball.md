@@ -27,17 +27,16 @@ At the optimum every minimizing function is a scalar multiple of one strictly po
 
 ## Proof depends on
 
+- [Roots of the Robin equations for the first eigenvalue of a ball](roots-of-the-robin-ball-equations.md)
+- [The positive radial Robin profile of a ball in three dimensions](positive-radial-robin-profile-of-a-ball.md)
 - [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
 - [Continuous derivatives up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
 ## Expansion
 
-A good expansion links:
+The roots and the strictly positive radial profile have pages of their own, listed above. The variational part is open. A good expansion also links:
 
-- Existence and uniqueness of the root $z\in(0,\pi)$ of $z\cot z=1-bR$ for $b>0$, and of the root $z>0$ of $z\coth z=1-bR$ for $b<0$.
-- Laplacian of a radial function on $\mathbb R^3$: for $w(x)=h(|x|)$, $\Delta w=\frac1r(rh)''$ away from the origin.
-- The strictly positive radial profile of the ball (a multiple of $\sin(\kappa r)/r$, the constant, or $\sinh(\kappa r)/r$) solving $-\Delta w=\lambda(b)w$ with the Robin condition of constant strength $b$.
 - Ground-state identity for the constant coefficient $b$: for $v\in H^1(B)$, the Robin energy of $v$ minus $\lambda(b)\int_Bv^2\,dx$ equals $\int_Bw^2|\nabla(v/w)|^2\,dx$.
 - Density in $H^1(B)$ of the restrictions to $B$ of smooth functions on $\mathbb R^3$.
 - Product rule in $H^1(B)$ for a multiplier smooth on a neighbourhood of $\overline B$.

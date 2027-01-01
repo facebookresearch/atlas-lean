@@ -138,11 +138,8 @@ private theorem embeds_comp : Embeds compEmb compLabel PermutationTableCompose.p
   | copy | restore | loop | split | fuel | fuelBack | cursor | clearKey | lookup | emit | flush =>
     exact .inl rfl
 
-private theorem embeds_count : Embeds countEmb countLabel PermutationMoveCount.prog prog := by
-  intro l
-  cases l with
-  | done => exact .inr rfl
-  | init | restore | loop | orbit | bump | inc | incBack | clearKey => exact .inl rfl
+private theorem embeds_count : Embeds countEmb countLabel PermutationMoveCount.prog prog :=
+  PermutationMoveCount.embeds_redirect Lab.count .copyRadius rfl (fun _ => rfl)
 
 abbrev Bank := Wire → List Bool
 
@@ -225,40 +222,6 @@ private theorem comp_run {m : ℕ} (a q : Equiv.Perm (Fin m)) (w : Bank) (v : Bo
     rw [st_put]
     exact Frame.update (E := compEmb) (st w) .output _
   exact ⟨u, ClosestValidityTools.embed_to embeds_comp hr (comp_agree a q w hd ha hq) ht hf⟩
-
-private theorem count_agree {m : ℕ} (p : Equiv.Perm (Fin m)) (w : Bank)
-    (hd : w .degree = unary m) (hp : w .product = table p) :
-    Agree countEmb (PermutationMoveCount.boundary p (w .count)) (st w) := by
-  intro k
-  cases k with
-  | clock | scratch => rfl
-  | output => exact (List.map_id _).symm
-  | orbit k => cases k with
-    | degree => simpa [countEmb, rekey, base, st, PermutationMoveCount.boundary,
-        PermutationMoveCount.layout, PermutationOrbitMinimum.layout] using hd
-    | lookup j => cases j <;> simp [countEmb, rekey, base, st, hp,
-        PermutationMoveCount.boundary, PermutationMoveCount.layout,
-        PermutationOrbitMinimum.layout, IndexedLookup.st]
-    | clock | temp | cursor => rfl
-    | order j => cases j with
-      | temp => rfl
-      | word s | work s => cases s <;> rfl
-
-private theorem count_run {m : ℕ} (p : Equiv.Perm (Fin m)) (w : Bank) (v : Bool)
-    (hd : w .degree = unary m) (hp : w .product = table p) :
-    RunLe prog (PermutationMoveCount.time m (table p).length)
-      ⟨some (.count .init), v, st w⟩
-      ⟨some .copyRadius, false, st (update w .count (unary (moveCount p) ++ w .count))⟩ := by
-  have hr := PermutationMoveCount.run_append p (w .count) v
-  let T := update w .count (unary (moveCount p) ++ w .count)
-  have ht : Agree countEmb
-      (PermutationMoveCount.boundary p (unary (moveCount p) ++ w .count)) (st T) := by
-    have h := count_agree p T (by simp [T, hd]) (by simp [T, hp])
-    simpa [T] using h
-  have hf : Frame countEmb (st w) (st T) := by
-    rw [st_put]
-    exact Frame.update (E := countEmb) (st w) .output _
-  exact ClosestValidityTools.embed_to embeds_count hr (count_agree p w hd hp) ht hf
 
 private theorem rad_run (w : Bank) (rad : ℕ) (h : w .radius = unary rad)
     (he : w .radiusCopy = []) :
@@ -382,24 +345,22 @@ theorem run {m : ℕ} (a q : Equiv.Perm (Fin m)) (rad : ℕ) (v : Bool) :
   simp only [show S .inverse = [] from rfl, List.append_nil] at h₁
   obtain ⟨w, h₂⟩ := comp_run a⁻¹ q I u rfl rfl rfl
   simp only [show I .product = [] from rfl, List.append_nil] at h₂
-  have h₃ := count_run p P w rfl rfl
-  simp only [show P .count = [] from rfl, List.append_nil] at h₃
+  have h₃ := PermutationMoveCount.run_wired embeds_count p w (st P) (st C) rfl
+    (st_put P .count (unary c)) (by
+      intro j
+      simp only [PermutationMoveCount.boundary_apply, countEmb, countInput, rekey, base,
+        apply_ite (st P), Equiv.coe_refl, List.map_id]
+      rfl)
   have h₄ := rad_run C rad rfl rfl
   obtain ⟨z, h₅⟩ := compare_run R c rad rfl rfl rfl rfl
-  have hc : c ≤ m := by
-    change moveCount p ≤ m
-    rw [← executableMoveCount_eq]
-    exact Nat.sub_le _ _
+  have hc : c ≤ m := PermutationMoveCount.moveCount_le_degree p
   have hi : (table a⁻¹).length ≤ B := PermutationSuccessorSeed.table_length_le _
   have hp : (table p).length ≤ B := PermutationSuccessorSeed.table_length_le _
   have hB : ∀ j ∈ cleanupKeys, (T j).length ≤ rad + B + m := by
     intro j hj
     cases j <;> simp_all [T, compared, R, C, P, I, S, cleanupKeys, List.length_replicate] <;> omega
   have h₆ := cleanup_run T (rad + B + m) (decide (c ≤ rad)) z hB
-  have hM : PermutationMoveCount.time m (table p).length ≤ PermutationMoveCount.time m B := by
-    unfold PermutationMoveCount.time PermutationMoveCount.roundTime
-      PermutationOrbitMinimum.time PermutationOrbitMinimum.roundTime
-    gcongr
+  have hM := PermutationMoveCount.time_mono m hp
   have hC : PermutationTableCompose.time m (table a⁻¹).length (table q).length ≤
       PermutationTableCompose.time m B (table q).length := by
     unfold PermutationTableCompose.time PermutationTableCompose.roundTime

@@ -12,7 +12,7 @@ Let $P\subseteq\mathbb R^2$ be a finite set of marks, $\Gamma$ a supplied circle
 
 ## Proof depends on
 
-- [Density from four auxiliary points in general position](density-from-four-auxiliary-points.md)
+- [Density from four auxiliary points in general position](density-of-straightedge-stages.md)
 - [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md): choose the four auxiliary points in a dense obstruction, one at a time, in the nonempty open set left after removing the finitely many earlier points, joins and parallels.
 
 ## Sources

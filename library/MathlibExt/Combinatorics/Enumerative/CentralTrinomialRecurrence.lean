@@ -78,10 +78,6 @@ private lemma symm_general (n : ℕ) (h1 : 1 ≤ n) :
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   simpa using symm_succ m
 
-private lemma base_deriv : Polynomial.derivative (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℚ) = 1 + Polynomial.C 2 * Polynomial.X := by
-  simp only [Polynomial.derivative_add, Polynomial.derivative_one, Polynomial.derivative_X, Polynomial.derivative_X_pow]
-  simp
-
 private lemma aux_coeff (p : Polynomial ℚ) (m : ℕ) :
     ((p * (1 + Polynomial.C 2 * Polynomial.X)).coeff (m+1)) = p.coeff (m+1) + 2 * p.coeff m := by
   have hexpand : p * (1 + Polynomial.C 2 * Polynomial.X) = p + Polynomial.C 2 * (p * Polynomial.X) := by ring

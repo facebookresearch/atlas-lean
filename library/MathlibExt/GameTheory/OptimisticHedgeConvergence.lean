@@ -10,9 +10,9 @@ module
 
 public import MathlibExt.GameTheory.LemkeHowson
 public import MathlibExt.GameTheory.OptimisticHedgeSmoothness
-import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 import MathlibExt.Analysis.Convex.StdSimplexWeights
 import MathlibExt.GameTheory.StackelbergCommitment
+import MathlibExt.GameTheory.StrictlyComplementaryEquilibrium
 import MathlibExt.InformationTheory.Pinsker
 import MathlibExt.Probability.FiniteTransport
 import Mathlib.Analysis.Real.Sqrt
@@ -66,7 +66,8 @@ starts with uniform play and zero previous loss, converges for every such step s
   into the equilibrium would give a second equilibrium (`eq_of_equalizes`), because a unique
   equilibrium is strictly complementary (`lt_of_unique`). Wei et al. obtain this from their
   Lemma 13, by which every zero-sum matrix game has a strictly complementary equilibrium; here it
-  is proved from Farkas' lemma `Matrix.exists_nonneg_mulVec_le_iff`.
+  follows from the alternative `exists_forall_ge_pos_or_exists_forall_le_lt` of
+  `MathlibExt.GameTheory.StrictlyComplementaryEquilibrium`.
 
 ## References
 
@@ -510,6 +511,8 @@ section Unique
 open Finset
 open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right
   bilinPayoff_eq_sub_of_add_eq bilinPayoff_swap)
+open MathlibExt.GameTheory.StrictlyComplementaryEquilibrium
+  (exists_forall_ge_pos_or_exists_forall_le_lt)
 
 variable {m k : ℕ}
 
@@ -537,150 +540,39 @@ private theorem lt_of_unique {A : Fin m → Fin k → ℝ} {xs : StdSimplex ℝ 
     (huniq : ∀ x y, IsBimatrixNash A (fun i j => 1 - A i j) x y → x = xs ∧ y = ys)
     {a : Fin m} (ha : xs.weights a = 0) :
     ∑ b, A a b * ys.weights b < bilinPayoff A xs ys := by
-  obtain ⟨hrow, hcolv⟩ := (isBimatrixNash_one_sub_iff A xs ys).1 hNE
+  obtain ⟨hrow, hcol⟩ := (isBimatrixNash_one_sub_iff A xs ys).1 hNE
   set v := bilinPayoff A xs ys
-  by_contra hcon
-  push Not at hcon
-  let M : Matrix (Fin (k + 1)) (Fin m) ℝ := Matrix.of fun r i =>
-    Fin.lastCases (if i = a then -1 else 0) (fun b => v - A i b) r
-  let c : Fin (k + 1) → ℝ := Fin.lastCases (-1) fun _ => 0
-  have hM_cast : ∀ (b : Fin k) (x : Fin m → ℝ),
-      (M.mulVec x) b.castSucc = v * ∑ i, x i - ∑ i, x i * A i b := by
-    intro b x
-    simp only [M, Matrix.mulVec, dotProduct, Matrix.of_apply, Fin.lastCases_castSucc, mul_sum,
-      ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => by ring
-  have hM_last : ∀ x : Fin m → ℝ, (M.mulVec x) (Fin.last k) = -x a := by
-    intro x
-    simp [M, Matrix.mulVec, dotProduct]
-  have hMt : ∀ (w : Fin (k + 1) → ℝ) (i : Fin m), (M.transpose.mulVec w) i =
-      v * ∑ b : Fin k, w b.castSucc - ∑ b : Fin k, A i b * w b.castSucc -
-        (if i = a then w (Fin.last k) else 0) := by
-    intro w i
-    have e1 : (M.transpose.mulVec w) i = ∑ b : Fin k, (v - A i b) * w b.castSucc +
-        (if i = a then -1 else 0) * w (Fin.last k) := by
-      simp only [M, Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.of_apply,
-        Fin.sum_univ_castSucc, Fin.lastCases_castSucc, Fin.lastCases_last]
-    have e2 : ∑ b : Fin k, (v - A i b) * w b.castSucc =
-        v * ∑ b : Fin k, w b.castSucc - ∑ b : Fin k, A i b * w b.castSucc := by
-      rw [mul_sum, ← sum_sub_distrib]
-      exact sum_congr rfl fun b _ => by ring
-    rw [e1, e2]
-    split_ifs <;> ring
-  have hc : ∀ w : Fin (k + 1) → ℝ, c ⬝ᵥ w = -w (Fin.last k) := by
-    intro w
-    simp [c, dotProduct, Fin.sum_univ_castSucc]
-  by_cases hfeas : ∃ x : Fin m → ℝ, (∀ i, 0 ≤ x i) ∧ ∀ r, (M.mulVec x) r ≤ c r
-  · -- A second row strategy, positive at `a`, would be an equilibrium strategy against `ys`.
-    obtain ⟨x, hx0, hx⟩ := hfeas
-    have hxa : 1 ≤ x a := by
-      have := hx (Fin.last k)
-      rw [hM_last] at this
-      simp only [c, Fin.lastCases_last] at this
-      linarith
-    have hs : 0 < ∑ i, x i :=
-      lt_of_lt_of_le (by linarith) (single_le_sum (fun i _ => hx0 i) (mem_univ a))
-    set s := ∑ i, x i
-    set x' : Fin m → ℝ := fun i => x i / s
-    have hx'0 : ∀ i, 0 ≤ x' i := fun i => div_nonneg (hx0 i) hs.le
-    have hx'1 : ∑ i, x' i = 1 := by
-      simp only [x', ← sum_div]
-      exact div_self hs.ne'
-    have hcol : ∀ b, v ≤ ∑ i, x' i * A i b := by
-      intro b
-      have h1 := hx b.castSucc
-      rw [hM_cast] at h1
-      simp only [c, Fin.lastCases_castSucc] at h1
-      have h2 : ∑ i, x' i * A i b = (∑ i, x i * A i b) / s := by
-        simp only [x', sum_div]
-        exact sum_congr rfl fun i _ => by ring
-      rw [h2, le_div_iff₀ hs]
-      linarith
-    set X := StdSimplex.ofWeights x' hx'0 hx'1
-    have hval : bilinPayoff A X ys = v := by
-      refine le_antisymm (hNE.1 X) ?_
-      rw [bilinPayoff_eq_right]
-      simp only [X, StdSimplex.ofWeights_weights]
-      calc v = ∑ b, ys.weights b * v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
-        _ ≤ ∑ b, ys.weights b * ∑ i, x' i * A i b :=
-          sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hcol b) (ys.weights_nonneg b)
-    have hNE' : IsBimatrixNash A (fun i j => 1 - A i j) X ys := by
-      refine (isBimatrixNash_one_sub_iff A X ys).2 ⟨fun i => ?_, fun b => ?_⟩
-      · rw [hval]
-        exact hrow i
-      · rw [hval]
-        simpa [X] using hcol b
-    have h1 : X.weights a = x' a := StdSimplex.ofWeights_weights _ _ _ a
-    rw [(huniq X ys hNE').1, ha] at h1
-    have h2 : 0 < x' a := div_pos (by linarith) hs
-    linarith
-  · -- Farkas' lemma gives a second column strategy, against which `a` loses to the value.
-    have hfar := (Matrix.exists_nonneg_mulVec_le_iff M c).not.1 hfeas
-    push Not at hfar
-    obtain ⟨w, hw0, hwM, hwc⟩ := hfar
-    rw [hc] at hwc
-    set y : Fin k → ℝ := fun b => w b.castSucc
-    have hrow₀ : ∀ i, ∑ b, A i b * y b + (if i = a then w (Fin.last k) else 0) ≤
-        v * ∑ b, y b := by
-      intro i
-      have := hwM i
-      rw [hMt] at this
-      linarith
-    have hs : 0 < ∑ b, y b := by
-      rcases (sum_nonneg fun b _ => hw0 b.castSucc : 0 ≤ ∑ b, y b).lt_or_eq with h | h
-      · exact h
-      · exfalso
-        have hy0 : ∀ b, y b = 0 := fun b =>
-          (sum_eq_zero_iff_of_nonneg fun b _ => hw0 b.castSucc).1 h.symm b (mem_univ b)
-        have := hrow₀ a
-        simp [hy0] at this
-        linarith
-    set s := ∑ b, y b
-    set y' : Fin k → ℝ := fun b => y b / s
-    have hy'0 : ∀ b, 0 ≤ y' b := fun b => div_nonneg (hw0 b.castSucc) hs.le
-    have hy'1 : ∑ b, y' b = 1 := by
-      simp only [y', ← sum_div]
-      exact div_self hs.ne'
-    have hrow' : ∀ i, ∑ b, A i b * y' b + (if i = a then w (Fin.last k) / s else 0) ≤ v := by
-      intro i
-      have h1 : ∑ b, A i b * y' b = (∑ b, A i b * y b) / s := by
-        simp only [y', sum_div]
-        exact sum_congr rfl fun b _ => by ring
-      have h2 := hrow₀ i
-      rw [h1]
-      split_ifs with hi
-      · rw [← add_div, div_le_iff₀ hs]
-        simpa [hi] using h2
-      · rw [add_zero, div_le_iff₀ hs]
-        simpa [hi] using h2
-    have hrow'' : ∀ i, ∑ b, A i b * y' b ≤ v := fun i => by
-      have := hrow' i
-      split_ifs at this
-      · linarith [div_pos (by linarith : 0 < w (Fin.last k)) hs]
-      · linarith
-    set Y := StdSimplex.ofWeights y' hy'0 hy'1
-    have hval : bilinPayoff A xs Y = v := by
-      have h2 := hNE.2 Y
-      simp only [bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (A i j) 1,
-        sub_le_sub_iff_left] at h2
-      refine le_antisymm ?_ h2
-      rw [bilinPayoff_eq_left]
-      simp only [Y, StdSimplex.ofWeights_weights]
-      calc ∑ i, xs.weights i * ∑ b, A i b * y' b ≤ ∑ i, xs.weights i * v :=
-            sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hrow'' i) (xs.weights_nonneg i)
-        _ = v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
-    have hNE' : IsBimatrixNash A (fun i j => 1 - A i j) xs Y := by
-      refine (isBimatrixNash_one_sub_iff A xs Y).2 ⟨fun i => ?_, fun b => ?_⟩
-      · rw [hval]
-        simpa [Y] using hrow'' i
-      · rw [hval]
-        exact hcolv b
-    have hY : ∀ b, ys.weights b = y' b := fun b => by
-      rw [← (huniq xs Y hNE').2]
-      exact StdSimplex.ofWeights_weights _ _ _ b
-    have h2 : ∑ b, A a b * y' b + w (Fin.last k) / s ≤ v := by simpa using hrow' a
-    simp only [← hY] at h2
-    linarith [div_pos (by linarith : 0 < w (Fin.last k)) hs]
+  rcases exists_forall_ge_pos_or_exists_forall_le_lt A v a with ⟨x, hx, hxa⟩ | ⟨y, hy, hya⟩
+  · -- `(x, ys)` would be a second equilibrium, positive at `a`
+    have hval : bilinPayoff A x ys = v := by
+      refine le_antisymm ?_ ?_
+      · rw [bilinPayoff_eq_left]
+        calc ∑ i, x.weights i * ∑ b, A i b * ys.weights b ≤ ∑ i, x.weights i * v :=
+              sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hrow i) (x.weights_nonneg i)
+          _ = v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
+      · rw [bilinPayoff_eq_right]
+        calc v = ∑ b, ys.weights b * v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
+          _ ≤ ∑ b, ys.weights b * ∑ i, x.weights i * A i b :=
+              sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hx b) (ys.weights_nonneg b)
+    have hNE' : IsBimatrixNash A (fun i j => 1 - A i j) x ys :=
+      (isBimatrixNash_one_sub_iff A x ys).2 ⟨fun i => hval ▸ hrow i, fun b => hval ▸ hx b⟩
+    rw [(huniq x ys hNE').1, ha] at hxa
+    exact absurd hxa (lt_irrefl 0)
+  · -- `(xs, y)` would be a second equilibrium, and it beats `a`
+    have hval : bilinPayoff A xs y = v := by
+      refine le_antisymm ?_ ?_
+      · rw [bilinPayoff_eq_left]
+        calc ∑ i, xs.weights i * ∑ b, A i b * y.weights b ≤ ∑ i, xs.weights i * v :=
+              sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hy i) (xs.weights_nonneg i)
+          _ = v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
+      · rw [bilinPayoff_eq_right]
+        calc v = ∑ b, y.weights b * v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
+          _ ≤ ∑ b, y.weights b * ∑ i, xs.weights i * A i b :=
+              sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hcol b) (y.weights_nonneg b)
+    have hNE' : IsBimatrixNash A (fun i j => 1 - A i j) xs y :=
+      (isBimatrixNash_one_sub_iff A xs y).2 ⟨fun i => hval ▸ hy i, fun b => hval ▸ hcol b⟩
+    rw [(huniq xs y hNE').2] at hya
+    exact hya
 
 end Unique
 

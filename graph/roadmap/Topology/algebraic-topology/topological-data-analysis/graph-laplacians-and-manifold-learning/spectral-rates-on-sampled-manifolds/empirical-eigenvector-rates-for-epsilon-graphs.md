@@ -24,7 +24,7 @@ The positive constants may change between estimates and are independent of $n,\v
 - [Kernel of the weighted Laplacian on a connected network](../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/weighted-laplacian-mul-vec-eq-zero-iff-o.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Variational eigenvalue bound with an auxiliary density](variational-eigenvalue-bound-with-an-auxiliary-density.md)
-- [Uniform consistency of the epsilon graph at the sample points](uniform-consistency-at-the-sample-points.md)
+- [Uniform sample-point consistency via conditional Bernstein bounds](uniform-sample-point-consistency-via-conditional-bernstein-bounds.md)
 
 ## Expansion
 

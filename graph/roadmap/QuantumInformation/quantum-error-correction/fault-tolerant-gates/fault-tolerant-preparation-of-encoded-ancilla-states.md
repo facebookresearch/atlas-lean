@@ -15,10 +15,7 @@ fault-tolerantly with verified cat states and repetition.
 
 ## Expansion
 
-A sound expansion states and checks the constructions. Gottesman's survey describes them in prose and defers the details;
-the verified preparation circuits and the measurement of $e^{i\pi/4} X P^{\dagger}$ with their fault counts are in
-Aliferis, Gottesman and Preskill (2006) and in the references the survey gives ([10], [44] there). Each needs a page with
-the circuit and the proof of properties Prep A and Prep B for $t = 1$.
+For the encoded zero and plus states, the strict two-block screen specifies what is measured and when the candidate is kept. The remaining steps are to specify the physical encoders and give the full Prep A and Prep B proofs for $t=1$: account for faults in both encoders, the verification gates, the measurements, and any waits, and show that an accepted output with at most one fault has no more erroneous qubits than faults and decodes to the intended state. The alternative Shor-style preparations require circuits for measuring and correcting the augmented stabilizers, together with their repetition rules and the same two preparation checks. For the magic state, the ideal cat-state readout and the fault-free two-round preparation establish the zero-fault case on a code-space input. The noisy construction requires the verified cat-state encoder and verifier, the syndrome extraction circuits, and a location-by-location Prep A and Prep B proof for $t=1$ covering initial encoding, both measurement rounds, and the final correction or its classical record. These checks must account for the Shor-style measurement construction cited as [44] in Gottesman's survey. The alternative construction cited there as [10] likewise requires its own circuit and fault analysis.
 
 ## Depends on
 
@@ -29,7 +26,11 @@ the circuit and the proof of properties Prep A and Prep B for $t = 1$.
 
 ## Proof depends on
 
+
 - [Transversal CNOT and CSS codes](transversal-cnot-and-css-codes.md): bitwise CNOT acts as the logical CNOT on two Steane blocks
+- [Strict two-block verification of Steane stabilizer ancillas](steane-two-block-ancilla-screen.md)
+- [Ideal cat-state readout of the Steane magic-state observable](steane-cat-clifford-readout.md)
+- [Fault-free two-round Steane magic-state preparation](ideal-steane-magic-state-preparation.md)
 
 ## Sources
 

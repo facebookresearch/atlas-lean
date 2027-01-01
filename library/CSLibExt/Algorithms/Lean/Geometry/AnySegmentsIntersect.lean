@@ -153,41 +153,26 @@ theorem exists_mem_inter_of_cross {p q p' q' : 𝕜 × 𝕜} (hpq : p.1 < q.1) (
     (h₁ : lineY p' q' x₁ ≤ lineY p q x₁) :
     ∃ z ∈ segment 𝕜 p q ∩ segment 𝕜 p' q', x₀ < z.1 ∧ z.1 ≤ x₁ ∧
       (lineY p' q' x₁ < lineY p q x₁ → z.1 < x₁) := by
-  set s := (q'.2 - p'.2) / (q'.1 - p'.1) - (q.2 - p.2) / (q.1 - p.1) with hs
-  have hf : ∀ x, lineY p' q' x - lineY p q x =
-      (lineY p' q' x₀ - lineY p q x₀) + (x - x₀) * s := by
-    intro x
-    have h1 := lineY_sub p q x x₀
-    have h2 := lineY_sub p' q' x x₀
-    rw [hs]
-    linear_combination h2 - h1
-  set f₀ := lineY p' q' x₀ - lineY p q x₀ with hf₀
-  have hf₀pos : 0 < f₀ := by rw [hf₀]; linarith
-  have hx1 := hf x₁
-  have hsneg : s < 0 := by
-    by_contra hcon
-    push Not at hcon
-    nlinarith
-  set r := x₀ - f₀ / s with hr
-  have hrx : x₀ < r := by
-    rw [hr, sub_eq_add_neg, lt_add_iff_pos_right, neg_pos]
-    exact div_neg_of_pos_of_neg hf₀pos hsneg
-  have hrs : (r - x₀) * s = -f₀ := by
-    rw [hr, sub_sub_cancel_left, neg_mul, div_mul_cancel₀ _ hsneg.ne]
-  have hrle : r ≤ x₁ := by
-    by_contra hcon
-    push Not at hcon
-    nlinarith
-  have hroot : lineY p' q' r = lineY p q r := by
-    have := hf r
+  have hlin (p q : 𝕜 × 𝕜) (t : 𝕜) : lineY p q (x₀ + t * (x₁ - x₀)) =
+      lineY p q x₀ + t * (lineY p q x₁ - lineY p q x₀) := by
+    simp only [lineY]
+    ring
+  have hd : 0 < lineY p' q' x₀ - lineY p q x₀ - (lineY p' q' x₁ - lineY p q x₁) := by linarith
+  obtain ⟨t, ht⟩ : ∃ t, t * (lineY p' q' x₀ - lineY p q x₀ - (lineY p' q' x₁ - lineY p q x₁)) =
+      lineY p' q' x₀ - lineY p q x₀ := ⟨_, div_mul_cancel₀ _ hd.ne'⟩
+  have ht0 : 0 < t := by nlinarith
+  have ht1 : t ≤ 1 := by nlinarith
+  have hr0 : x₀ < x₀ + t * (x₁ - x₀) := by nlinarith
+  have hr1 : x₀ + t * (x₁ - x₀) ≤ x₁ := by nlinarith
+  refine ⟨(x₀ + t * (x₁ - x₀), lineY p q (x₀ + t * (x₁ - x₀))),
+    ⟨(mem_segment_iff_lineY hpq).2 ⟨hp.trans hr0.le, hr1.trans hq, rfl⟩,
+      (mem_segment_iff_lineY hpq').2 ⟨hp'.trans hr0.le, hr1.trans hq', ?_⟩⟩, hr0, hr1,
+    fun hlt => ?_⟩
+  · simp only [hlin]
     linarith
-  refine ⟨(r, lineY p q r), ⟨(mem_segment_iff_lineY hpq).2 ⟨by simp; linarith, by simp; linarith,
-      rfl⟩, (mem_segment_iff_lineY hpq').2 ⟨by simp; linarith, by simp; linarith,
-      by simp [hroot]⟩⟩, hrx, hrle, fun hlt => ?_⟩
-  simp only
-  by_contra hcon
-  push Not at hcon
-  nlinarith
+  · have : t < 1 := by nlinarith
+    change x₀ + t * (x₁ - x₀) < x₁
+    nlinarith
 
 /-- **Leftmost point of the intersection of two segments.** Let $K$ be a linearly ordered field,
 write $x_1$ for the first coordinate of a point $x \in K^2$, and let $[p, q]$ and $[p', q']$ be
@@ -239,23 +224,19 @@ longest prefix of elements satisfying $P$ has $y \le f(k)$. -/
 private theorem le_of_mem_dropWhile {T : List α} (p : α → Bool)
     (hp : ∀ j ∈ T, p j = true ↔ f j < y) (hT : T.Pairwise (fun j k => f j ≤ f k)) :
     ∀ k ∈ T.dropWhile p, y ≤ f k := by
-  intro k hk
-  obtain ⟨b, B, hbB⟩ : ∃ b B, T.dropWhile p = b :: B := by
-    cases h : T.dropWhile p with
-    | nil => rw [h] at hk; simp at hk
-    | cons b B => exact ⟨b, B, rfl⟩
-  have hb : p b = false := by
-    have := List.head_dropWhile_not p (l := T) (by rw [hbB]; simp)
-    simpa [hbB] using this
-  have hbT : b ∈ T := (List.dropWhile_suffix p).subset (by rw [hbB]; simp)
-  have hyb : y ≤ f b := not_lt.1 fun h => by simp [(hp b hbT).2 h] at hb
-  rw [hbB] at hk
-  rcases List.mem_cons.1 hk with rfl | hk
-  · exact hyb
-  · have hpw : (b :: B).Pairwise (fun j k => f j ≤ f k) := by
-      rw [← hbB]
-      exact hT.sublist (List.dropWhile_suffix p).sublist
-    exact hyb.trans (List.rel_of_pairwise_cons hpw hk)
+  induction T with
+  | nil => simp
+  | cons a T ih =>
+    have := hp a (by simp)
+    grind [List.dropWhile_cons, List.pairwise_cons]
+
+omit [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
+private theorem pairwise_insert {R : α → α → Prop} {T : List α} {i : α} {p : α → Bool}
+    (hT : T.Pairwise R) (hA : ∀ j ∈ T.takeWhile p, R j i) (hB : ∀ k ∈ T.dropWhile p, R i k) :
+    (T.takeWhile p ++ i :: T.dropWhile p).Pairwise R := by
+  rw [← List.takeWhile_append_dropWhile (p := p) (l := T), List.pairwise_append] at hT
+  exact List.pairwise_append.2 ⟨hT.1, List.pairwise_cons.2 ⟨hB, hT.2.1⟩,
+    fun j hj => List.forall_mem_cons.2 ⟨hA j hj, hT.2.2 j hj⟩⟩
 
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- **Inserting into a strictly sorted list.** Let $f$ map a type $\alpha$ to a linearly ordered
@@ -268,18 +249,12 @@ theorem pairwise_takeWhile_append_cons_dropWhile_lt {T : List α} {i : α} (p : 
     (hp : ∀ j ∈ T, p j = true ↔ f j < f i) (hT : T.Pairwise (fun j k => f j < f k))
     (hne : ∀ j ∈ T, f j ≠ f i) :
     (T.takeWhile p ++ i :: T.dropWhile p).Pairwise (fun j k => f j < f k) := by
-  have hsplit := List.takeWhile_append_dropWhile (p := p) (l := T)
   have hA : ∀ j ∈ T.takeWhile p, f j < f i := fun j hj =>
     (hp j ((List.takeWhile_prefix p).subset hj)).1 (List.mem_takeWhile_imp hj)
   have hB : ∀ k ∈ T.dropWhile p, f i < f k := fun k hk =>
     lt_of_le_of_ne (le_of_mem_dropWhile p hp (hT.imp le_of_lt) k hk)
       (hne k ((List.dropWhile_suffix p).subset hk)).symm
-  rw [← hsplit] at hT
-  rw [List.pairwise_append] at hT ⊢
-  refine ⟨hT.1, List.pairwise_cons.2 ⟨hB, hT.2.1⟩, fun j hj k hk => ?_⟩
-  rcases List.mem_cons.1 hk with rfl | hk
-  · exact hA j hj
-  · exact hT.2.2 j hj k hk
+  exact pairwise_insert hT hA hB
 
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- **Inserting into a weakly sorted list.** Let $f$ map a type $\alpha$ to a linearly ordered
@@ -290,17 +265,10 @@ of the longest prefix of $T$ satisfying $P$, then $i$, then the rest of $T$. In 
 $f(j) \le f(k)$ whenever $j$ occurs before $k$. -/
 theorem pairwise_takeWhile_append_cons_dropWhile_le {T : List α} {i : α} (p : α → Bool)
     (hp : ∀ j ∈ T, p j = true ↔ f j < f i) (hT : T.Pairwise (fun j k => f j ≤ f k)) :
-    (T.takeWhile p ++ i :: T.dropWhile p).Pairwise (fun j k => f j ≤ f k) := by
-  have hsplit := List.takeWhile_append_dropWhile (p := p) (l := T)
-  have hA : ∀ j ∈ T.takeWhile p, f j ≤ f i := fun j hj =>
-    ((hp j ((List.takeWhile_prefix p).subset hj)).1 (List.mem_takeWhile_imp hj)).le
-  have hB : ∀ k ∈ T.dropWhile p, f i ≤ f k := le_of_mem_dropWhile p hp hT
-  rw [← hsplit] at hT
-  rw [List.pairwise_append] at hT ⊢
-  refine ⟨hT.1, List.pairwise_cons.2 ⟨hB, hT.2.1⟩, fun j hj k hk => ?_⟩
-  rcases List.mem_cons.1 hk with rfl | hk
-  · exact hA j hj
-  · exact hT.2.2 j hj k hk
+    (T.takeWhile p ++ i :: T.dropWhile p).Pairwise (fun j k => f j ≤ f k) :=
+  pairwise_insert hT (fun j hj =>
+    ((hp j ((List.takeWhile_prefix p).subset hj)).1 (List.mem_takeWhile_imp hj)).le)
+    (le_of_mem_dropWhile p hp hT)
 
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- **First element at or above a uniquely attained height.** Let $f$ map a type to a linearly
@@ -312,35 +280,11 @@ theorem head?_dropWhile_eq_of_unique {T : List α} {b : α} (p : α → Bool)
     (hp : ∀ j ∈ T, p j = true ↔ f j < y) (hT : T.Pairwise (fun j k => f j ≤ f k)) (hb : b ∈ T)
     (hfb : f b = y) (huniq : ∀ c ∈ T, c ≠ b → f c ≠ y) :
     (T.dropWhile p).head? = some b := by
-  have hsplit := List.takeWhile_append_dropWhile (p := p) (l := T)
-  have hbA : b ∉ T.takeWhile p := fun h => by
-    have := (hp b hb).1 (List.mem_takeWhile_imp h)
-    rw [hfb] at this
-    exact lt_irrefl _ this
-  have hbB : b ∈ T.dropWhile p := by
-    rw [← hsplit] at hb
-    rcases List.mem_append.1 hb with h | h
-    · exact absurd h hbA
-    · exact h
-  obtain ⟨c, B, hcB⟩ : ∃ c B, T.dropWhile p = c :: B := by
-    cases h : T.dropWhile p with
-    | nil => rw [h] at hbB; simp at hbB
-    | cons c B => exact ⟨c, B, rfl⟩
-  rw [hcB]
-  simp only [List.head?_cons, Option.some.injEq]
-  by_contra hcb
-  have hcT : c ∈ T := (List.dropWhile_suffix p).subset (by rw [hcB]; simp)
-  have hyc : y < f c := lt_of_le_of_ne (le_of_mem_dropWhile p hp hT c (by rw [hcB]; simp))
-    (huniq c hcT hcb).symm
-  have hpw : (c :: B).Pairwise (fun j k => f j ≤ f k) := by
-    rw [← hcB]
-    exact hT.sublist (List.dropWhile_suffix p).sublist
-  rw [hcB] at hbB
-  rcases List.mem_cons.1 hbB with h | h
-  · exact hcb h.symm
-  · have := List.rel_of_pairwise_cons hpw h
-    rw [hfb] at this
-    exact absurd this (not_le.2 hyc)
+  induction T with
+  | nil => simp at hb
+  | cons a T ih =>
+    have := hp a (by simp)
+    grind [List.dropWhile_cons, List.pairwise_cons]
 
 omit [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- **Splitting a list at two distinct members.** If $a$ and $b$ are distinct members of a list
@@ -499,16 +443,9 @@ theorem sweep_ret (E : List (Event n)) (T : List (Fin n)) :
   induction E generalizing T with
   | nil => rfl
   | cons e es ih =>
-    obtain ⟨i, _ | _⟩ := e
-    · simp only [sweep, ret_bind, run, step]
-      split_ifs with h <;> simp [ih]
-    · simp only [sweep, ret_bind, run, step]
-      by_cases h1 : (testOpt S i (T.dropWhile (below S · (left S i))).head?).ret = true
-      · simp [h1]
-      · by_cases h2 : (testOpt S i (T.takeWhile (below S · (left S i))).getLast?).ret = true
-        · simp [h1, h2]
-        · simp only [Bool.not_eq_true] at h1 h2
-          simp [h1, h2, ih]
+    obtain ⟨i, _ | _⟩ := e <;> simp only [sweep, ret_bind, run, step, Bool.or_eq_true]
+    · split_ifs <;> simp [ih]
+    · split_ifs <;> simp_all
 
 omit [IsStrictOrderedRing 𝕜] in
 theorem run_append (P Q : List (Event n)) (T : List (Fin n)) :
@@ -598,26 +535,15 @@ set and $S$ a family of $n$ segments in $K^2$, each given by its two endpoints. 
 event list of $S$ is a list $P$ followed by a list $Q$, and $P$ contains the right endpoint event
 of a segment $j$, then $P$ also contains the left endpoint event of $j$. -/
 theorem left_mem_of_right_mem {P Q : List (Event n)} (hE : events S = P ++ Q) {j : Fin n}
-    (hj : (j, false) ∈ P) : (j, true) ∈ P := by
-  obtain ⟨P₁, P₂, rfl⟩ := List.append_of_mem hj
-  have hmem := mem_events (S := S) (j, true)
-  rw [hE] at hmem
-  simp only [List.append_assoc, List.cons_append, List.mem_append, List.mem_cons,
-    Prod.mk.injEq, Bool.true_eq_false, and_false, false_or] at hmem
-  rcases hmem with h | h
-  · exact List.mem_append_left _ h
-  · exfalso
-    have := key_le_of_eq_append (S := S) (P := P₁ ++ [(j, false)]) (Q := P₂ ++ Q) (by simp [hE])
-      (e := (j, false)) (f := (j, true)) (by simp) (List.mem_append.2 h)
-    exact absurd this (not_le.2 (key_left_lt_right j))
+    (hj : (j, false) ∈ P) : (j, true) ∈ P :=
+  (List.mem_append.1 (hE ▸ mem_events (j, true))).resolve_right fun h =>
+    (key_left_lt_right j).not_ge (key_le_of_eq_append hE hj h)
 
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 theorem fst_le_of_key_le {e f : Event n} (h : key S e ≤ key S f) :
     (point S e).1 ≤ (point S f).1 := by
   simp only [key, Prod.Lex.toLex_le_toLex] at h
-  rcases h with h | ⟨h, -⟩
-  · exact h.le
-  · exact h.le
+  exact h.elim le_of_lt fun h => h.1.le
 
 end Events
 
@@ -633,19 +559,9 @@ indices in $\{0, \dots, n-1\}$, then $T$ is the longest initial part of $T$ not 
 followed by $i$, followed by the part of $T$ after the first occurrence of $i$. -/
 theorem takeWhile_append_cons_tail_dropWhile {T : List (Fin n)} {i : Fin n} (hi : i ∈ T) :
     T.takeWhile (· != i) ++ i :: (T.dropWhile (· != i)).tail = T := by
-  have hsplit := List.takeWhile_append_dropWhile (p := (· != i)) (l := T)
-  cases h : T.dropWhile (· != i) with
-  | nil =>
-    rw [h, List.append_nil] at hsplit
-    rw [← hsplit] at hi
-    have := List.mem_takeWhile_imp hi
-    simp at this
-  | cons c B =>
-    have hc := List.head_dropWhile_not (· != i) (l := T) (by rw [h]; simp)
-    simp only [h, List.head_cons, bne_eq_false_iff_eq] at hc
-    subst hc
-    rw [h] at hsplit
-    simpa using hsplit
+  induction T with
+  | nil => simp at hi
+  | cons a T ih => grind [List.dropWhile_cons, List.takeWhile_cons]
 
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 /-- **The events before a given event.** Let $K$ be a linearly ordered set and $S$ a family of $n$
@@ -671,50 +587,33 @@ theorem run_mem_iff {P Q : List (Event n)} (hE : events S = P ++ Q) {T : List (F
     (hT : run S P [] = some T) : T.Nodup ∧ ∀ j, j ∈ T ↔ (j, true) ∈ P ∧ (j, false) ∉ P := by
   induction P using List.reverseRecOn generalizing Q T with
   | nil =>
-    simp only [run, Option.some.injEq] at hT
-    subst hT
+    obtain rfl : [] = T := by simpa [run] using hT
     simp
   | append_singleton P' e ih =>
     rw [run_concat] at hT
     obtain ⟨T', hT', hstep⟩ := Option.bind_eq_some_iff.1 hT
-    have hE' : events S = P' ++ e :: Q := by rw [hE]; simp
+    have hE' : events S = P' ++ e :: Q := by simp [hE]
     obtain ⟨hnd, hmem⟩ := ih hE' hT'
     obtain ⟨heP, hleft⟩ := notMem_and_left_mem_of_eq_append_cons hE'
-    obtain ⟨i, _ | _⟩ := e
-    · -- a right endpoint: delete `i`
-      have hiT : i ∈ T' := (hmem i).2 ⟨hleft rfl, heP⟩
-      simp only [step] at hstep
-      split_ifs at hstep
-      cases hstep
-      have hsplit := takeWhile_append_cons_tail_dropWhile hiT
-      rw [← hsplit] at hnd hmem
-      refine ⟨(List.nodup_middle.1 hnd).of_cons, fun j => ?_⟩
-      have hnd' := List.nodup_middle.1 hnd
-      have := hmem j
-      simp only [List.mem_append, List.mem_cons] at this hnd' ⊢
-      simp only [List.nodup_cons, List.mem_append] at hnd'
-      by_cases hji : j = i
-      · subst hji
-        simp only [hnd'.1, false_iff, not_and, not_not]
-        intro _
-        simp
-      · simp only [hji, false_or] at this
-        simpa [hji] using this
-    · -- a left endpoint: insert `i`
-      have hiT : i ∉ T' := fun h => heP ((hmem i).1 h).1
-      have hfalse : (i, false) ∉ P' := fun h => heP (left_mem_of_right_mem (S := S) hE' h)
-      simp only [step] at hstep
-      split_ifs at hstep
-      cases hstep
-      have hsplit := List.takeWhile_append_dropWhile (p := (below S · (left S i))) (l := T')
-      rw [← hsplit] at hnd hmem hiT
-      refine ⟨List.nodup_middle.2 (List.nodup_cons.2 ⟨hiT, hnd⟩), fun j => ?_⟩
-      have := hmem j
-      simp only [List.mem_append, List.mem_cons] at this ⊢
-      by_cases hji : j = i
-      · subst hji
-        simp [hfalse]
-      · simp [hji, this]
+    obtain ⟨i, _ | _⟩ := e <;> simp only [step] at hstep <;> split_ifs at hstep <;> cases hstep
+    · rw [← takeWhile_append_cons_tail_dropWhile ((hmem i).2 ⟨hleft rfl, heP⟩)] at hnd hmem
+      grind
+    · have hfalse : (i, false) ∉ P' := fun h => heP (left_mem_of_right_mem hE' h)
+      rw [← List.takeWhile_append_dropWhile (p := (below S · (left S i))) (l := T')] at hnd hmem
+      grind
+
+omit [IsStrictOrderedRing 𝕜] in
+/-- For $n$ segments over a field with a linear order, split the sorted events into a prefix $P$
+and a suffix $Q$. Suppose the sweep from the empty list finishes $P$ without reporting an
+intersection, leaving segment $j$ on the list. If all events in $P$ have abscissa at most $x$
+and all events in $Q$ have abscissa at least $x'$, then the left endpoint of $j$ has abscissa
+at most $x$ and its right endpoint has abscissa at least $x'$. -/
+private theorem status_range {P Q : List (Event n)} (hE : events S = P ++ Q) {T : List (Fin n)}
+    (hT : run S P [] = some T) {x x' : 𝕜} (hP : ∀ e ∈ P, (point S e).1 ≤ x)
+    (hQ : ∀ e ∈ Q, x' ≤ (point S e).1) {j : Fin n} (hj : j ∈ T) :
+    (left S j).1 ≤ x ∧ x' ≤ (right S j).1 :=
+  have ⟨hl, hr⟩ := ((run_mem_iff hE hT).2 j).1 hj
+  ⟨hP _ hl, hQ _ ((List.mem_append.1 (hE ▸ mem_events (j, false))).resolve_left hr)⟩
 
 /-- **Meeting segments.** Let $K$ be a field with a linear order and $S$ a family of segments in
 $K^2$, each given by its two endpoints. Segments $i$ and $j$ of $S$ meet when the closed segment
@@ -730,6 +629,14 @@ theorem meets_comm {i j : Fin n} : Meets S i j ↔ Meets S j i := by
 theorem test_ret {i j : Fin n} : (test S i j).ret = true ↔ Meets S i j :=
   segmentsIntersect_ret_eq_true_iff _ _ _ _
 
+private theorem testOpt_ret {i : Fin n} {o : Option (Fin n)} :
+    (testOpt S i o).ret = true ↔ ∃ j ∈ o, Meets S i j := by
+  cases o <;> simp [testOpt, test_ret]
+
+private theorem testPair_ret {o o' : Option (Fin n)} :
+    (testPair S o o').ret = true ↔ ∃ i ∈ o, ∃ j ∈ o', Meets S i j := by
+  cases o <;> cases o' <;> simp [testPair, test_ret]
+
 /-- **Neighbours on the sweep status are disjoint.** Let $P$ be an initial part of the sorted list
 of events. If running the sweep over $P$ from the empty status list reports no intersection and
 ends with status list $T$, then no two consecutive segments of $T$ meet. -/
@@ -737,44 +644,28 @@ theorem run_isChain {P Q : List (Event n)} (hE : events S = P ++ Q) {T : List (F
     (hT : run S P [] = some T) : T.IsChain fun j k => ¬ Meets S j k := by
   induction P using List.reverseRecOn generalizing Q T with
   | nil =>
-    simp only [run, Option.some.injEq] at hT
-    subst hT
+    obtain rfl : [] = T := by simpa [run] using hT
     exact List.IsChain.nil
   | append_singleton P' e ih =>
     rw [run_concat] at hT
     obtain ⟨T', hT', hstep⟩ := Option.bind_eq_some_iff.1 hT
-    have hE' : events S = P' ++ e :: Q := by rw [hE]; simp
+    have hE' : events S = P' ++ e :: Q := by simp [hE]
     have hch := ih hE' hT'
-    obtain ⟨i, _ | _⟩ := e
+    obtain ⟨i, _ | _⟩ := e <;> simp only [step] at hstep <;> split_ifs at hstep with htest <;>
+      cases hstep
     · obtain ⟨heP, hleft⟩ := notMem_and_left_mem_of_eq_append_cons hE'
-      have hiT : i ∈ T' := ((run_mem_iff hE' hT').2 i).2 ⟨hleft rfl, heP⟩
-      simp only [step] at hstep
-      split_ifs at hstep with htest
-      cases hstep
-      rw [← takeWhile_append_cons_tail_dropWhile hiT] at hch
+      rw [← takeWhile_append_cons_tail_dropWhile
+        (((run_mem_iff hE' hT').2 i).2 ⟨hleft rfl, heP⟩)] at hch
       obtain ⟨hA, hB, -⟩ := List.isChain_append.1 hch
-      refine List.isChain_append.2 ⟨hA, (List.isChain_cons.1 hB).2, fun x hx y hy => ?_⟩
-      rw [Option.mem_def] at hx hy
-      rw [hx, hy] at htest
-      simpa [testPair, test_ret] using htest
-    · simp only [step] at hstep
-      split_ifs at hstep with htest
-      cases hstep
-      simp only [Bool.or_eq_true, not_or] at htest
-      obtain ⟨h₁, h₂⟩ := htest
-      rw [← List.takeWhile_append_dropWhile (p := (below S · (left S i))) (l := T')] at hch
+      exact List.isChain_append.2 ⟨hA, (List.isChain_cons.1 hB).2, fun x hx y hy h =>
+        htest (testPair_ret.2 ⟨x, hx, y, hy, h⟩)⟩
+    · rw [← List.takeWhile_append_dropWhile (p := (below S · (left S i))) (l := T')] at hch
       obtain ⟨hA, hB, -⟩ := List.isChain_append.1 hch
-      refine List.isChain_append.2 ⟨hA, List.isChain_cons.2 ⟨fun y hy => ?_, hB⟩,
-        fun x hx y hy => ?_⟩
-      · rw [Option.mem_def] at hy
-        rw [hy] at h₁
-        simpa [testOpt, test_ret] using h₁
-      · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-        subst hy
-        rw [Option.mem_def] at hx
-        rw [hx] at h₂
-        rw [meets_comm]
-        simpa [testOpt, test_ret] using h₂
+      simp only [Bool.or_eq_true, testOpt_ret, not_or, not_exists, not_and] at htest
+      refine List.isChain_append.2 ⟨hA, List.isChain_cons.2 ⟨htest.1, hB⟩, fun x hx y hy => ?_⟩
+      obtain rfl : i = y := by simpa using hy
+      rw [meets_comm]
+      exact htest.2 x hx
 
 /-- **Soundness of the any-segments-intersect sweep.** Let $S$ be a family of $n$ segments in
 $K^2$, $K$ a linearly ordered field, and split the sorted list of their $2n$ endpoint events as
@@ -798,39 +689,15 @@ theorem exists_meets_of_run_eq_none {P Q : List (Event n)} (hE : events S = P ++
     | none =>
       obtain ⟨hnd, hmem⟩ := run_mem_iff hE hT
       obtain ⟨heP, hleft⟩ := notMem_and_left_mem_of_eq_append_cons hE
-      obtain ⟨i, _ | _⟩ := e
-      · have hiT : i ∈ T := (hmem i).2 ⟨hleft rfl, heP⟩
-        simp only [step] at hs
-        split_ifs at hs with htest
-        rw [← takeWhile_append_cons_tail_dropWhile hiT] at hnd
-        cases ha : (T.takeWhile (· != i)).getLast? with
-        | none => simp [ha, testPair] at htest
-        | some a =>
-          cases hb : (T.dropWhile (· != i)).tail.head? with
-          | none => simp [ha, hb, testPair] at htest
-          | some b =>
-            refine ⟨a, b, fun hab => ?_, test_ret.1 (by simpa [ha, hb, testPair] using htest)⟩
-            subst hab
-            rw [List.nodup_append] at hnd
-            exact hnd.2.2 a (List.mem_of_getLast? ha) a
-              (List.mem_cons_of_mem _ (List.mem_of_head? hb)) rfl
-      · have hiT : i ∉ T := fun h => heP ((hmem i).1 h).1
-        simp only [step] at hs
-        split_ifs at hs with htest
-        simp only [Bool.or_eq_true] at htest
-        rcases htest with h | h
-        · cases hb : (T.dropWhile (below S · (left S i))).head? with
-          | none => simp [hb, testOpt] at h
-          | some b =>
-            refine ⟨i, b, fun hib => hiT ?_, test_ret.1 (by simpa [hb, testOpt] using h)⟩
-            rw [hib]
-            exact (List.dropWhile_suffix _).subset (List.mem_of_head? hb)
-        · cases hb : (T.takeWhile (below S · (left S i))).getLast? with
-          | none => simp [hb, testOpt] at h
-          | some b =>
-            refine ⟨i, b, fun hib => hiT ?_, test_ret.1 (by simpa [hb, testOpt] using h)⟩
-            rw [hib]
-            exact (List.takeWhile_prefix _).subset (List.mem_of_getLast? hb)
+      obtain ⟨i, _ | _⟩ := e <;> simp only [step] at hs <;> split_ifs at hs with htest
+      · obtain ⟨a, ha, b, hb, h⟩ := testPair_ret.1 htest
+        rw [← takeWhile_append_cons_tail_dropWhile ((hmem i).2 ⟨hleft rfl, heP⟩)] at hnd
+        exact ⟨a, b, (List.nodup_append.1 hnd).2.2 a (List.mem_of_getLast? ha) b
+          (List.mem_cons_of_mem _ (List.mem_of_head? hb)), h⟩
+      · have hiT {j : Fin n} (hj : j ∈ T) : i ≠ j := fun h => heP ((hmem i).1 (h ▸ hj)).1
+        rcases Bool.or_eq_true_iff.1 htest with h | h <;> obtain ⟨b, hb, h⟩ := testOpt_ret.1 h
+        · exact ⟨i, b, hiT ((List.dropWhile_suffix _).subset (List.mem_of_head? hb)), h⟩
+        · exact ⟨i, b, hiT ((List.takeWhile_prefix _).subset (List.mem_of_getLast? hb)), h⟩
 
 end Invariants
 
@@ -857,12 +724,10 @@ theorem pairwise_lt_of_pairwise_lt {T : List (Fin n)} {x x' : 𝕜} (hxx : x ≤
     T.Pairwise fun j k => lineY (left S j) (right S j) x' < lineY (left S k) (right S k) x' := by
   rcases hxx.lt_or_eq with hlt | rfl
   · refine hT.imp_of_mem fun {j k} hj hk hjk => ?_
-    by_contra hcon
-    push Not at hcon
+    by_contra! hcon
     obtain ⟨z, ⟨hzj, hzk⟩, -, hz, -⟩ := exists_mem_inter_of_cross (hv j) (hv k) hlt
       (hact j hj).1 (hact j hj).2 (hact k hk).1 (hact k hk).2 hjk hcon
-    have hne : j ≠ k := fun h => by subst h; exact lt_irrefl _ hjk
-    linarith [hmin j k z hne hzj hzk]
+    linarith [hmin j k z (fun h => (h ▸ hjk).false) hzj hzk]
   · exact hT
 
 /-- **The sweep order holds weakly at the leftmost intersection.** Let finitely many segments in
@@ -878,12 +743,10 @@ theorem pairwise_le_of_pairwise_lt {T : List (Fin n)} {x : 𝕜} (hx : x < px)
     (hT : T.Pairwise fun j k => lineY (left S j) (right S j) x < lineY (left S k) (right S k) x) :
     T.Pairwise fun j k => lineY (left S j) (right S j) px ≤ lineY (left S k) (right S k) px := by
   refine hT.imp_of_mem fun {j k} hj hk hjk => ?_
-  by_contra hcon
-  push Not at hcon
+  by_contra! hcon
   obtain ⟨z, ⟨hzj, hzk⟩, -, -, hz⟩ := exists_mem_inter_of_cross (hv j) (hv k) hx
     (hact j hj).1 (hact j hj).2 (hact k hk).1 (hact k hk).2 hjk hcon.le
-  have hne : j ≠ k := fun h => by subst h; exact lt_irrefl _ hjk
-  linarith [hmin j k z hne hzj hzk, hz hcon]
+  linarith [hmin j k z (fun h => (h ▸ hjk).false) hzj hzk, hz hcon]
 
 omit hmin in
 theorem below_iff {j : Fin n} (q : 𝕜 × 𝕜) :
@@ -907,84 +770,36 @@ theorem run_pairwise_lt {P Q : List (Event n)} (hE : events S = P ++ Q)
     T.Pairwise fun j k => lineY (left S j) (right S j) x < lineY (left S k) (right S k) x := by
   induction P using List.reverseRecOn generalizing Q T x with
   | nil =>
-    simp only [run, Option.some.injEq] at hT
-    subst hT
+    obtain rfl : [] = T := by simpa [run] using hT
     exact List.Pairwise.nil
   | append_singleton P' e ih =>
     have hT₀ := hT
     rw [run_concat] at hT
     obtain ⟨T', hT', hstep⟩ := Option.bind_eq_some_iff.1 hT
-    have hE' : events S = P' ++ e :: Q := by rw [hE]; simp
-    set xe := (point S e).1 with hxe
-    have hle : ∀ e' ∈ P', (point S e').1 ≤ xe := fun e' he' =>
+    have hE' : events S = P' ++ e :: Q := by simp [hE]
+    have hle : ∀ e' ∈ P', (point S e').1 ≤ (point S e).1 := fun e' he' =>
       fst_le_of_key_le (key_le_of_eq_append hE' he' (by simp))
-    have hge : ∀ f ∈ e :: Q, xe ≤ (point S f).1 := by
-      intro f hf
-      rcases List.mem_cons.1 hf with rfl | hf
-      · exact le_rfl
-      · exact fst_le_of_key_le (key_le_of_eq_append hE (by simp) hf)
-    have hsorted' := ih hE' (fun e' he' => hP e' (by simp [he'])) hT' hle hge
-      (hP e (by simp))
+    have hge : ∀ f ∈ e :: Q, (point S e).1 ≤ (point S f).1 := List.forall_mem_cons.2
+      ⟨le_rfl, fun f hf => fst_le_of_key_le (key_le_of_eq_append hE (by simp) hf)⟩
+    have hsorted' := ih hE' (fun e' he' => hP e' (by simp [he'])) hT' hle hge (hP e (by simp))
+    -- every segment on the new list spans the abscissas from `e` to `x`
+    refine pairwise_lt_of_pairwise_lt hv hmin (hxP e (by simp)) hx (fun j hj =>
+      status_range hE hT₀ (by simpa [or_imp, forall_and] using hle) hxQ hj) ?_
     obtain ⟨-, hmem'⟩ := run_mem_iff hE' hT'
-    obtain ⟨-, hmem⟩ := run_mem_iff hE hT₀
-    -- every segment on the new list spans `[xe, x]`
-    have hact : ∀ j ∈ T, (left S j).1 ≤ xe ∧ x ≤ (right S j).1 := by
-      intro j hj
-      obtain ⟨hl, hr⟩ := (hmem j).1 hj
-      refine ⟨?_, ?_⟩
-      · rcases List.mem_append.1 hl with hl | hl
-        · exact hle _ hl
-        · rw [List.mem_singleton] at hl
-          rw [hxe, ← hl]
-          simp [point]
-      · have hrE := mem_events (S := S) (j, false)
-        rw [hE] at hrE
-        rcases List.mem_append.1 hrE with h | h
-        · exact absurd h hr
-        · exact hxQ _ h
-    -- sorted at `xe` after the step
-    have hstepsorted : T.Pairwise fun j k =>
-        lineY (left S j) (right S j) xe < lineY (left S k) (right S k) xe := by
-      obtain ⟨i, _ | _⟩ := e
-      · simp only [step] at hstep
-        split_ifs at hstep
-        cases hstep
-        obtain ⟨heP, hleft⟩ := notMem_and_left_mem_of_eq_append_cons hE'
-        have hiT : i ∈ T' := (hmem' i).2 ⟨hleft rfl, heP⟩
-        rw [← takeWhile_append_cons_tail_dropWhile hiT] at hsorted'
-        exact hsorted'.sublist ((List.sublist_cons_self _ _).append_left _)
-      · simp only [step] at hstep
-        split_ifs at hstep
-        cases hstep
-        have hxi : xe = (left S i).1 := by simp [hxe, point]
-        have hiT : i ∉ T' := fun h =>
-          (notMem_and_left_mem_of_eq_append_cons hE').1 ((hmem' i).1 h).1
-        apply pairwise_takeWhile_append_cons_dropWhile_lt (f := fun j =>
-          lineY (left S j) (right S j) xe)
-        · intro j _
-          rw [below_iff hv, hxi, lineY_left]
-        · exact hsorted'
-        · intro j hj hji
-          simp only [hxi, lineY_left] at hji
-          obtain ⟨hl, hr⟩ := (hmem' j).1 hj
-          have hjl : (left S j).1 ≤ (left S i).1 := by
-            have := hle _ hl
-            simpa [hxi, point] using this
-          have hjr : (left S i).1 ≤ (right S j).1 := by
-            have hrE := mem_events (S := S) (j, false)
-            rw [hE'] at hrE
-            rcases List.mem_append.1 hrE with h | h
-            · exact absurd h hr
-            · have := hge _ h
-              simpa [hxi, point] using this
-          have hmemj : left S i ∈ segment 𝕜 (left S j) (right S j) :=
-            (mem_segment_iff_lineY (hv j)).2 ⟨hjl, hjr, hji.symm⟩
-          have hji' : j ≠ i := fun h => hiT (h ▸ hj)
-          have := hmin j i (left S i) hji' hmemj (left_mem_segment 𝕜 _ _)
-          have hlt := hP (i, true) (by simp)
-          simp only [point, ite_true] at hlt
-          linarith
-    exact pairwise_lt_of_pairwise_lt hv hmin (hxP e (by simp)) hx hact hstepsorted
+    obtain ⟨heP, hleft⟩ := notMem_and_left_mem_of_eq_append_cons hE'
+    obtain ⟨i, _ | _⟩ := e <;> simp only [step] at hstep <;> split_ifs at hstep <;> cases hstep
+    · rw [← takeWhile_append_cons_tail_dropWhile ((hmem' i).2 ⟨hleft rfl, heP⟩)] at hsorted'
+      exact hsorted'.sublist ((List.sublist_cons_self _ _).append_left _)
+    · have hxi : (point S (i, true)).1 = (left S i).1 := rfl
+      refine pairwise_takeWhile_append_cons_dropWhile_lt (f := fun j =>
+        lineY (left S j) (right S j) (point S (i, true)).1) _ (fun j _ => ?_) hsorted'
+        fun j hj hji => ?_
+      · rw [below_iff hv, hxi, lineY_left]
+      · rw [hxi, lineY_left] at hji
+        obtain ⟨hjl, hjr⟩ := status_range hE' hT' hle hge hj
+        have := hmin j i (left S i) (fun h => heP ((hmem' i).1 (h ▸ hj)).1)
+          ((mem_segment_iff_lineY (hv j)).2 ⟨hjl, hjr, hji.symm⟩) (left_mem_segment 𝕜 _ _)
+        exact absurd (hP (i, true) (by simp)) this.not_gt
 
 /-- **The status list is weakly sorted after the events left of a vertical line.** Fix a number
 $p_x$ in the field of coordinates. Suppose no segment is vertical (each segment's left endpoint
@@ -1000,28 +815,15 @@ theorem run_pairwise_le_of_lt {P Q : List (Event n)} (hE : events S = P ++ Q)
     (hT : run S P [] = some T) :
     T.Pairwise fun j k => lineY (left S j) (right S j) px ≤ lineY (left S k) (right S k) px := by
   rcases List.eq_nil_or_concat' P with rfl | ⟨P', e₀, rfl⟩
-  · simp only [run, Option.some.injEq] at hT
-    subst hT
+  · obtain rfl : [] = T := by simpa [run] using hT
     exact List.Pairwise.nil
   · have hx₀ := hP e₀ (by simp)
     have hle : ∀ e ∈ P' ++ [e₀], (point S e).1 ≤ (point S e₀).1 := by
-      intro e he
-      rcases List.mem_append.1 he with he | he
-      · exact fst_le_of_key_le (key_le_of_eq_append (P := P') (Q := e₀ :: Q) (by simp [hE]) he
-          (by simp))
-      · rw [List.mem_singleton] at he
-        rw [he]
-    have hsorted := run_pairwise_lt hv hmin hE hP hT hle
-      (fun e he => (hx₀.trans_le (hQ e he)).le) hx₀
-    obtain ⟨-, hmem⟩ := run_mem_iff hE hT
-    refine pairwise_le_of_pairwise_lt hv hmin hx₀ (fun j hj => ⟨?_, ?_⟩) hsorted
-    · have := hle _ ((hmem j).1 hj).1
-      simpa [point] using this
-    · have hrE := mem_events (S := S) (j, false)
-      rw [hE] at hrE
-      rcases List.mem_append.1 hrE with h | h
-      · exact absurd h ((hmem j).1 hj).2
-      · simpa [point] using hQ _ h
+      have h : ∀ e ∈ P', (point S e).1 ≤ (point S e₀).1 := fun e he =>
+        fst_le_of_key_le (key_le_of_eq_append (Q := e₀ :: Q) (by simp [hE]) he (by simp))
+      grind
+    exact pairwise_le_of_pairwise_lt hv hmin hx₀ (fun j hj => status_range hE hT hle hQ hj)
+      (run_pairwise_lt hv hmin hE hP hT hle (fun e he => (hx₀.trans_le (hQ e he)).le) hx₀)
 
 /-- **Phase two: inserting left endpoints on a vertical line keeps the status weakly sorted.** Fix a
 number $p_x$ in the linearly ordered field of coordinates. Suppose no segment is vertical (each
@@ -1044,25 +846,16 @@ theorem run_pairwise_le {P₁ P₂ Q : List (Event n)} (hE : events S = P₁ ++ 
   | append_singleton P₂' e ih =>
     rw [← List.append_assoc, run_concat] at hT
     obtain ⟨T', hT', hstep⟩ := Option.bind_eq_some_iff.1 hT
-    have hsorted' := ih (Q := e :: Q) (by rw [hE]; simp) (fun e' he' => hP₂ e' (by simp [he']))
-      (by
-        intro f hf
-        rcases List.mem_cons.1 hf with rfl | hf
-        · exact (hP₂ f (by simp)).2.ge
-        · exact hQ f hf) hT'
+    have hsorted' := ih (Q := e :: Q) (by simp [hE]) (fun e' he' => hP₂ e' (by simp [he']))
+      (List.forall_mem_cons.2 ⟨(hP₂ e (by simp)).2.ge, hQ⟩) hT'
     obtain ⟨i, b⟩ := e
-    obtain ⟨hb, hxi⟩ := hP₂ (i, b) (by simp)
-    simp only at hb
-    subst hb
-    simp only [point, ite_true] at hxi
+    obtain ⟨rfl, hxi : (left S i).1 = px⟩ := hP₂ (i, b) (by simp)
     simp only [step] at hstep
     split_ifs at hstep
     cases hstep
-    apply pairwise_takeWhile_append_cons_dropWhile_le (f := fun j =>
-      lineY (left S j) (right S j) px)
-    · intro j _
-      rw [below_iff hv, ← hxi, lineY_left]
-    · exact hsorted'
+    refine pairwise_takeWhile_append_cons_dropWhile_le (f := fun j =>
+      lineY (left S j) (right S j) px) _ (fun j _ => ?_) hsorted'
+    rw [below_iff hv, ← hxi, lineY_left]
 
 end Completeness
 
@@ -1088,7 +881,7 @@ theorem run_eq_none_of_lt {a b : Fin n} (hab : a ≠ b) {p : 𝕜 × 𝕜}
     (hmin : ∀ i j z, i ≠ j → z ∈ segment 𝕜 (left S i) (right S i) →
       z ∈ segment 𝕜 (left S j) (right S j) → p.1 ≤ z.1)
     (hla : (left S a).1 < p.1) (hlb : (left S b).1 < p.1) : run S (events S) [] = none := by
-  set P := (events S).takeWhile fun e => decide ((point S e).1 < p.1) with hPdef
+  set P := (events S).takeWhile fun e => decide ((point S e).1 < p.1)
   set Q := (events S).dropWhile fun e => decide ((point S e).1 < p.1)
   have hE : events S = P ++ Q := List.takeWhile_append_dropWhile.symm
   have hP : ∀ e ∈ P, (point S e).1 < p.1 := fun e he => by
@@ -1102,66 +895,30 @@ theorem run_eq_none_of_lt {a b : Fin n} (hab : a ≠ b) {p : 𝕜 × 𝕜}
   | some T =>
     exfalso
     obtain ⟨hnd, hmem⟩ := run_mem_iff hE hT
-    have hin : ∀ c, (left S c).1 < p.1 → p ∈ segment 𝕜 (left S c) (right S c) → c ∈ T := by
-      intro c hlc hpc
-      have hr := ((mem_segment_iff_lineY (hv c)).1 hpc).2.1
-      refine (hmem c).2 ⟨?_, fun h => ?_⟩
-      · have := mem_events (S := S) (c, true)
-        rw [hE] at this
-        rcases List.mem_append.1 this with h | h
-        · exact h
-        · exact absurd (hQ _ h) (by simpa [point] using hlc)
-      · exact absurd (hP _ h) (by simpa [point] using hr)
-    have haT := hin a hla hpa
-    have hbT := hin b hlb hpb
+    have hin : ∀ c, (left S c).1 < p.1 → p ∈ segment 𝕜 (left S c) (right S c) → c ∈ T :=
+      fun c hlc hpc => (hmem c).2
+        ⟨(List.mem_append.1 (hE ▸ mem_events (c, true))).resolve_right fun h => (hQ _ h).not_gt hlc,
+          fun h => (hP _ h).not_ge ((mem_segment_iff_lineY (hv c)).1 hpc).2.1⟩
     have hsorted := run_pairwise_le_of_lt hv hmin hE hP hQ hT
+    have hrange := fun c => status_range hE hT (fun e he => (hP e he).le) hQ (j := c)
     have hch := run_isChain hE hT
-    obtain ⟨u, w, A, M, B, huw, hTeq⟩ := exists_append_of_mem_of_mem haT hbT hab
-    have hpu : p ∈ segment 𝕜 (left S u) (right S u) := by
-      rcases huw with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> assumption
-    have hpw : p ∈ segment 𝕜 (left S w) (right S w) := by
-      rcases huw with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> assumption
-    have huw' : u ≠ w := by
-      rcases huw with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hab
-      · exact hab.symm
-    rw [hTeq] at hch hsorted hnd
-    cases M with
-    | nil =>
-      -- neighbours: they were tested
-      simp only [List.nil_append] at hch
-      have := (List.isChain_append_cons_cons.1 hch).2.1
-      exact this ⟨p, hpu, hpw⟩
-    | cons c M =>
-      -- a segment between them passes through `p`
-      have hcT : c ∈ T := by rw [hTeq]; simp
-      rw [List.pairwise_append, List.pairwise_cons] at hsorted
-      have huc := hsorted.2.1.1 c (by simp)
-      have hcw : lineY (left S c) (right S c) p.1 ≤ lineY (left S w) (right S w) p.1 := by
-        have h' := hsorted.2.1.2
-        rw [List.cons_append, List.pairwise_cons] at h'
-        exact h'.1 w (by simp)
-      have hyu := ((mem_segment_iff_lineY (hv u)).1 hpu).2.2
-      have hyw := ((mem_segment_iff_lineY (hv w)).1 hpw).2.2
-      have hpc : p ∈ segment 𝕜 (left S c) (right S c) := by
-        obtain ⟨hl, hr⟩ := (hmem c).1 hcT
-        refine (mem_segment_iff_lineY (hv c)).2 ⟨?_, ?_, by linarith⟩
-        · have := hP _ hl
-          simp only [point, ite_true] at this
-          exact this.le
-        · have hrE := mem_events (S := S) (c, false)
-          rw [hE] at hrE
-          rcases List.mem_append.1 hrE with h | h
-          · exact absurd h hr
-          · simpa [point] using hQ _ h
-      rw [List.nodup_append, List.nodup_cons] at hnd
-      have hcu : c ≠ u := fun h => hnd.2.1.1 (by simp [h])
-      have hcw' : c ≠ w := by
-        intro h
-        have := hnd.2.1.2
-        rw [List.cons_append, List.nodup_cons] at this
-        exact this.1 (by simp [h])
-      exact h3 u w c huw' (Ne.symm hcw') (Ne.symm hcu) p hpu hpw hpc
+    -- `u` comes before `w` on the list; a segment between them would pass through `p`
+    have key : ∀ u w A M B, u ≠ w → p ∈ segment 𝕜 (left S u) (right S u) →
+        p ∈ segment 𝕜 (left S w) (right S w) → T ≠ A ++ u :: (M ++ w :: B) := by
+      rintro u w A (_ | ⟨c, M⟩) B huw hpu hpw rfl
+      · exact (List.isChain_append_cons_cons.1 hch).2.1 ⟨p, hpu, hpw⟩
+      · have hyu := ((mem_segment_iff_lineY (hv u)).1 hpu).2.2
+        have hyw := ((mem_segment_iff_lineY (hv w)).1 hpw).2.2
+        simp only [List.cons_append, List.pairwise_append, List.pairwise_cons] at hsorted
+        obtain ⟨hl, hr⟩ := hrange c (by simp)
+        have hpc : p ∈ segment 𝕜 (left S c) (right S c) :=
+          (mem_segment_iff_lineY (hv c)).2 ⟨hl, hr,
+            by linarith [hsorted.2.1.1 c (by simp), hsorted.2.1.2.1 w (by simp)]⟩
+        exact h3 u w c huw (by grind) (by grind) p hpu hpw hpc
+    obtain ⟨u, w, A, M, B, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, hTeq⟩ :=
+      exists_append_of_mem_of_mem (hin a hla hpa) (hin b hlb hpb) hab
+    · exact key _ _ _ _ _ hab hpa hpb hTeq
+    · exact key _ _ _ _ _ hab.symm hpb hpa hTeq
 
 /-- **Sweep completeness when the leftmost intersection is a left endpoint.** Let $n$ segments in
 the plane over a linearly ordered field be given, where $z_1$ is the abscissa of a point $z$ and
@@ -1178,84 +935,57 @@ theorem run_eq_none_of_left {a b : Fin n} (hab : a ≠ b)
       z ∈ segment 𝕜 (left S j) (right S j) → (left S a).1 ≤ z.1)
     {P Q : List (Event n)} (hE : events S = P ++ (a, true) :: Q) (hbP : (b, true) ∈ P) :
     run S (events S) [] = none := by
-  set p := left S a with hp
-  have hka : key S (a, true) = toLex (p.1, toLex (0, p.2)) := by simp [key, point, hp]
+  set p := left S a
   -- events after `(a, true)` lie on or right of `x = p.1`
-  have hQ : ∀ e ∈ (a, true) :: Q, p.1 ≤ (point S e).1 := by
-    intro e he
-    rcases List.mem_cons.1 he with rfl | he
-    · simp [point, hp]
-    · have := fst_le_of_key_le (key_le_of_eq_append (S := S) (P := P ++ [(a, true)]) (Q := Q)
-        (e := (a, true)) (by simp [hE]) (by simp) he)
-      simpa [point, hp] using this
-  set P₁ := P.takeWhile fun e => decide ((point S e).1 < p.1) with hP₁def
+  have hQ : ∀ e ∈ (a, true) :: Q, p.1 ≤ (point S e).1 := List.forall_mem_cons.2 ⟨le_rfl, fun e he =>
+    fst_le_of_key_le (key_le_of_eq_append (P := P ++ [(a, true)]) (e := (a, true)) (by simp [hE])
+      (by simp) he)⟩
+  have hPle : ∀ e ∈ P, (point S e).1 ≤ p.1 := fun e he =>
+    fst_le_of_key_le (f := (a, true)) (key_le_of_eq_append hE he (by simp))
+  set P₁ := P.takeWhile fun e => decide ((point S e).1 < p.1)
   set P₂ := P.dropWhile fun e => decide ((point S e).1 < p.1)
   have hPsplit : P = P₁ ++ P₂ := List.takeWhile_append_dropWhile.symm
-  have hE' : events S = P₁ ++ P₂ ++ (a, true) :: Q := by rw [hE, ← hPsplit]
   have hP₁ : ∀ e ∈ P₁, (point S e).1 < p.1 := fun e he => by
     simpa using List.mem_takeWhile_imp he
-  have hsortedP : P.Pairwise fun e f => (point S e).1 ≤ (point S f).1 := by
-    have h := sorted_events (S := S)
-    rw [hE, List.pairwise_append] at h
-    exact h.1.imp fst_le_of_key_le
+  have hsortedP : P.Pairwise fun e f => (point S e).1 ≤ (point S f).1 :=
+    (List.pairwise_append.1 (hE ▸ sorted_events (S := S))).1.imp fst_le_of_key_le
+  -- a right endpoint on the line `x = p.1` comes after `(a, true)`
+  have hright : ∀ c, (c, false) ∈ P → (right S c).1 ≠ p.1 := fun c hc h => by
+    have hle := key_le_of_eq_append hE hc (List.mem_cons_self (a := (a, true)) (l := Q))
+    have : p.1 < (left S a).1 := by simpa [key, point, Prod.Lex.toLex_le_toLex, h] using hle
+    exact this.false
   have hP₂ : ∀ e ∈ P₂, e.2 = true ∧ (point S e).1 = p.1 := by
-    intro e he
-    have hge : p.1 ≤ (point S e).1 :=
+    rintro ⟨c, b⟩ he
+    have heP : (c, b) ∈ P := hPsplit ▸ List.mem_append_right _ he
+    have hge : p.1 ≤ (point S (c, b)).1 :=
       le_of_mem_dropWhile (f := fun e => (point S e).1) (fun e => decide ((point S e).1 < p.1))
-        (fun e _ => by simp) hsortedP e he
-    have hle := key_le_of_eq_append (S := S) (P := P₁ ++ P₂) (Q := (a, true) :: Q) (e := e)
-      (f := (a, true)) hE' (by simp [he]) (by simp)
-    rw [hka] at hle
-    simp only [key, Prod.Lex.toLex_le_toLex] at hle
-    rcases hle with h | ⟨h, h'⟩
-    · exact absurd h (not_lt.2 hge)
-    · refine ⟨?_, h⟩
-      rcases h' with h' | ⟨h', -⟩
-      · split_ifs at h' <;> simp at h'
-      · revert h'
-        cases e.2 <;> simp
+        (fun e _ => by simp) hsortedP _ he
+    have hx := le_antisymm (hPle _ heP) hge
+    cases b with
+    | true => exact ⟨rfl, hx⟩
+    | false => exact absurd hx (hright c heP)
   rw [hE, run_append]
   cases hT : run S P [] with
   | none => rfl
   | some T =>
-    simp only [Option.bind_some, run]
-    suffices step S (a, true) T = none by rw [this]; rfl
-    obtain ⟨hnd, hmem⟩ := run_mem_iff hE hT
-    have hsorted := run_pairwise_le hv (px := p.1) hmin hE' hP₁ hP₂ hQ
-      (by rw [← hPsplit]; exact hT)
-    have haT : a ∉ T := fun h => (notMem_and_left_mem_of_eq_append_cons hE).1 ((hmem a).1 h).1
-    have hbT : b ∈ T := by
-      refine (hmem b).2 ⟨hbP, fun h => ?_⟩
-      have hle := key_le_of_eq_append hE h (List.mem_cons_self (a := (a, true)) (l := Q))
-      rw [hka] at hle
-      have hr := ((mem_segment_iff_lineY (hv b)).1 hpb).2.1
-      simp only [key, point, Bool.false_eq_true, ite_false, Prod.Lex.toLex_le_toLex] at hle
-      rcases hle with h | ⟨h, h'⟩
-      · exact absurd h (not_lt.2 hr)
-      · simp at h'
+    have hmem := (run_mem_iff hE hT).2
+    have hsorted := run_pairwise_le hv (px := p.1) hmin (hPsplit ▸ hE) hP₁ hP₂ hQ (hPsplit ▸ hT)
+    have hbT : b ∈ T := (hmem b).2 ⟨hbP, fun h => hright b h
+      (le_antisymm (hPle _ h) ((mem_segment_iff_lineY (hv b)).1 hpb).2.1)⟩
     -- the other segments on the list miss `p`
     have huniq : ∀ c ∈ T, c ≠ b → lineY (left S c) (right S c) p.1 ≠ p.2 := by
       intro c hc hcb hyc
-      obtain ⟨hl, hr⟩ := (hmem c).1 hc
-      have hpc : p ∈ segment 𝕜 (left S c) (right S c) := by
-        refine (mem_segment_iff_lineY (hv c)).2 ⟨?_, ?_, hyc.symm⟩
-        · have := fst_le_of_key_le (key_le_of_eq_append hE hl
-            (List.mem_cons_self (a := (a, true)) (l := Q)))
-          simpa [point, hp] using this
-        · have hrE := mem_events (S := S) (c, false)
-          rw [hE] at hrE
-          rcases List.mem_append.1 hrE with h | h
-          · exact absurd h hr
-          · simpa [point] using hQ _ h
-      have hca : c ≠ a := fun h => haT (h ▸ hc)
-      exact h3 a b c hab (Ne.symm hcb) (Ne.symm hca) p (left_mem_segment 𝕜 _ _) hpb hpc
-    have hhead : (T.dropWhile (below S · (left S a))).head? = some b := by
-      refine head?_dropWhile_eq_of_unique (f := fun j => lineY (left S j) (right S j) p.1)
-        (y := p.2) _ (fun j _ => ?_) hsorted hbT
+      obtain ⟨hl, hr⟩ := status_range hE hT hPle hQ hc
+      have hca : a ≠ c := fun h =>
+        (notMem_and_left_mem_of_eq_append_cons hE).1 ((hmem a).1 (h ▸ hc)).1
+      exact h3 a b c hab hcb.symm hca p (left_mem_segment 𝕜 _ _) hpb
+        ((mem_segment_iff_lineY (hv c)).2 ⟨hl, hr, hyc.symm⟩)
+    have hhead : (T.dropWhile (below S · (left S a))).head? = some b :=
+      head?_dropWhile_eq_of_unique (f := fun j => lineY (left S j) (right S j) p.1)
+        (y := p.2) _ (fun j _ => below_iff hv (j := j) (left S a)) hsorted hbT
         ((mem_segment_iff_lineY (hv b)).1 hpb).2.2.symm huniq
-      exact below_iff hv (j := j) (left S a)
     have hmeet : (test S a b).ret = true := test_ret.2 ⟨p, left_mem_segment 𝕜 _ _, hpb⟩
-    simp [step, hhead, testOpt, hmeet]
+    simp [run, step, hhead, testOpt, hmeet]
 
 end Cases
 
@@ -1275,25 +1005,18 @@ theorem exists_leftmost_meet (h : ∃ i j, i ≠ j ∧ Meets S i j) :
       ∀ i j z, i ≠ j → z ∈ segment 𝕜 (left S i) (right S i) →
         z ∈ segment 𝕜 (left S j) (right S j) → p.1 ≤ z.1 := by
   classical
-  set F := Finset.univ.filter fun ij : Fin n × Fin n => ij.1 ≠ ij.2 ∧ Meets S ij.1 ij.2 with hF
+  let F := Finset.univ.filter fun ij : Fin n × Fin n => ij.1 ≠ ij.2 ∧ Meets S ij.1 ij.2
+  have hF {ij : Fin n × Fin n} : ij ∈ F ↔ ij.1 ≠ ij.2 ∧ Meets S ij.1 ij.2 := by simp [F]
   have hm : ∀ ij ∈ F, ∃ m ∈ segment 𝕜 (left S ij.1) (right S ij.1) ∩
       segment 𝕜 (left S ij.2) (right S ij.2), ∀ w ∈ segment 𝕜 (left S ij.1) (right S ij.1) ∩
-        segment 𝕜 (left S ij.2) (right S ij.2), m.1 ≤ w.1 := by
-    intro ij hij
-    simp only [hF, Finset.mem_filter, Finset.mem_univ, true_and] at hij
-    obtain ⟨z, hz⟩ := hij.2
-    exact exists_leftmost_mem_inter (hv _) (hv _) hz
+        segment 𝕜 (left S ij.2) (right S ij.2), m.1 ≤ w.1 := fun ij hij =>
+    exists_leftmost_mem_inter (hv _) (hv _) (hF.1 hij).2.some_mem
   choose! m hm₁ hm₂ using hm
-  obtain ⟨i₀, j₀, hij₀, hmeet⟩ := h
-  have hne : F.Nonempty := ⟨(i₀, j₀), by simp [hF, hij₀, hmeet]⟩
-  obtain ⟨ab, hab, habmin⟩ := F.exists_min_image (fun ij => (m ij).1) hne
-  have hab' := hab
-  simp only [hF, Finset.mem_filter, Finset.mem_univ, true_and] at hab'
-  refine ⟨ab.1, ab.2, m ab, hab'.1, (hm₁ ab hab).1, (hm₁ ab hab).2,
+  obtain ⟨i₀, j₀, h⟩ := h
+  obtain ⟨ab, hab, habmin⟩ := F.exists_min_image (fun ij => (m ij).1) ⟨(i₀, j₀), hF.2 h⟩
+  refine ⟨ab.1, ab.2, m ab, (hF.1 hab).1, (hm₁ ab hab).1, (hm₁ ab hab).2,
     fun i j z hij hzi hzj => ?_⟩
-  have hijF : (i, j) ∈ F := by
-    simp only [hF, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hij, z, hzi, hzj⟩
+  have hijF : (i, j) ∈ F := hF.2 ⟨hij, z, hzi, hzj⟩
   exact (habmin (i, j) hijF).trans (hm₂ (i, j) hijF z ⟨hzi, hzj⟩)
 
 /-- **Completeness of the segment-intersection sweep.** Let $n$ segments in the plane over a
@@ -1317,31 +1040,19 @@ theorem run_eq_none_of_meets
   -- `p` is the left endpoint of `c`, which meets `d`: take the one inserted second
   have hcase : ∀ c d, c ≠ d → p = left S c → p ∈ segment 𝕜 (left S d) (right S d) →
       run S (events S) [] = none := by
-    intro c d hcd hpc hpd
+    rintro c d hcd rfl hpd
     obtain ⟨P, Q, hE⟩ := List.append_of_mem (mem_events (S := S) (c, true))
     by_cases hdP : (d, true) ∈ P
-    · exact run_eq_none_of_left hv h3 hcd (by rw [← hpc]; exact hpd) (by rw [← hpc]; exact hmin)
-        hE hdP
-    · have hdQ : (d, true) ∈ Q := by
-        have := mem_events (S := S) (d, true)
-        rw [hE] at this
-        rcases List.mem_append.1 this with h | h
-        · exact absurd h hdP
-        · rcases List.mem_cons.1 h with h | h
-          · exact absurd (Prod.mk.inj h).1 (Ne.symm hcd)
-          · exact h
-      obtain ⟨Q₁, Q₂, rfl⟩ := List.append_of_mem hdQ
-      have hle := fst_le_of_key_le (key_le_of_eq_append (S := S) (P := P ++ [(c, true)])
-        (Q := Q₁ ++ (d, true) :: Q₂) (e := (c, true)) (f := (d, true)) (by simp [hE]) (by simp)
-        (by simp))
-      simp only [point, ite_true] at hle
-      have hld := ((mem_segment_iff_lineY (hv d)).1 hpd).1
-      have hpd' : p = left S d := hleft d hpd (le_antisymm hld (hpc ▸ hle))
-      have hdc : left S d ∈ segment 𝕜 (left S c) (right S c) := by
-        rw [← hpd', hpc]
-        exact left_mem_segment 𝕜 _ _
-      exact run_eq_none_of_left hv h3 (Ne.symm hcd) hdc (by rw [← hpd']; exact hmin)
-        (P := P ++ (c, true) :: Q₁) (Q := Q₂) (by rw [hE]; simp) (by simp)
+    · exact run_eq_none_of_left hv h3 hcd hpd hmin hE hdP
+    have hdQ : (d, true) ∈ Q := by
+      have := mem_events (S := S) (d, true)
+      grind
+    obtain ⟨Q₁, Q₂, rfl⟩ := List.append_of_mem hdQ
+    have hle := fst_le_of_key_le (key_le_of_eq_append (S := S) (P := P ++ [(c, true)])
+      (e := (c, true)) (by simp [hE]) (by simp) hdQ)
+    have hpd' := hleft d hpd (le_antisymm ((mem_segment_iff_lineY (hv d)).1 hpd).1 hle)
+    exact run_eq_none_of_left hv h3 hcd.symm (hpd' ▸ left_mem_segment 𝕜 _ _) (hpd' ▸ hmin)
+      (P := P ++ (c, true) :: Q₁) (Q := Q₂) (by simp [hE]) (by simp)
   rcases hla.lt_or_eq with hla' | hla'
   · rcases hlb.lt_or_eq with hlb' | hlb'
     · exact run_eq_none_of_lt hv h3 hab hpa hpb hmin hla' hlb'
@@ -1382,48 +1093,21 @@ theorem sweep_time_le {P Q : List (Event n)} (hE : events S = P ++ Q) {T : List 
   induction Q generalizing P T with
   | nil => simp [sweep]
   | cons e Q ih =>
-    obtain ⟨i, _ | _⟩ := e
+    have hlen : T.length ≤ n := by simpa using (run_mem_iff hE hT).1.length_le_card
+    -- either the step reports an intersection and the sweep stops, or it goes on from `T'`
+    have hrest : ∀ T', step S e T = some T' → (sweep S Q T').time ≤ (Q.map (eventCost n)).sum :=
+      fun T' hs => ih (P := P ++ [e]) (by simp [hE]) (by rw [run_concat, hT]; exact hs)
+    rw [List.map_cons, List.sum_cons]
+    obtain ⟨i, _ | _⟩ := e <;> simp only [step] at hrest <;>
+      simp only [sweep, time_bind, time_tick, eventCost]
     · have h₁ := time_testPair (S := S) (T.takeWhile (· != i)).getLast?
         (T.dropWhile (· != i)).tail.head?
-      by_cases hb : (testPair S (T.takeWhile (· != i)).getLast?
-          (T.dropWhile (· != i)).tail.head?).ret = true
-      · simp only [sweep, time_bind, hb, ↓reduceIte, time_pure, List.map_cons, eventCost,
-          List.sum_cons]
-        omega
-      · have := ih (P := P ++ [(i, false)])
-          (T := T.takeWhile (· != i) ++ (T.dropWhile (· != i)).tail) (by simp [hE])
-          (by rw [run_concat, hT]; simp only [Option.bind_some, step, hb, Bool.false_eq_true,
-            ↓reduceIte])
-        simp only [sweep, time_bind, hb, Bool.false_eq_true, ↓reduceIte, List.map_cons,
-          eventCost, List.sum_cons]
-        omega
-    · have hlen : T.length ≤ n := by
-        simpa using (run_mem_iff hE hT).1.length_le_card
-      have h₁ := time_testOpt (S := S) i (T.dropWhile (below S · (left S i))).head?
+      split_ifs at hrest ⊢ <;> grind [time_pure]
+    · have h₁ := time_testOpt (S := S) i (T.dropWhile (below S · (left S i))).head?
       have h₂ := time_testOpt (S := S) i (T.takeWhile (below S · (left S i))).getLast?
       have hscan : min ((T.takeWhile (below S · (left S i))).length + 1) T.length ≤ n :=
         (min_le_right _ _).trans hlen
-      by_cases hb₁ : (testOpt S i (T.dropWhile (below S · (left S i))).head?).ret = true
-      · simp only [sweep, time_bind, time_tick, hb₁, ↓reduceIte, time_pure, List.map_cons,
-          eventCost, List.sum_cons]
-        refine le_trans (Nat.add_le_add hscan le_rfl) ?_
-        omega
-      · by_cases hb₂ : (testOpt S i (T.takeWhile (below S · (left S i))).getLast?).ret = true
-        · simp only [sweep, time_bind, time_tick, hb₁, hb₂, Bool.false_eq_true, ↓reduceIte,
-            time_pure, List.map_cons, eventCost, List.sum_cons]
-          refine le_trans (Nat.add_le_add hscan le_rfl) ?_
-          omega
-        · have := ih (P := P ++ [(i, true)])
-            (T := T.takeWhile (below S · (left S i)) ++ i :: T.dropWhile (below S · (left S i)))
-            (by simp [hE])
-            (by
-              rw [run_concat, hT]
-              simp only [Option.bind_some, step, hb₁, hb₂, Bool.or_false, Bool.false_eq_true,
-                ↓reduceIte])
-          simp only [sweep, time_bind, time_tick, hb₁, hb₂, Bool.false_eq_true, ↓reduceIte,
-            List.map_cons, eventCost, List.sum_cons]
-          refine le_trans (Nat.add_le_add hscan le_rfl) ?_
-          omega
+      split_ifs at hrest ⊢ <;> grind [time_pure]
 
 end Cost
 

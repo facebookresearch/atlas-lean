@@ -10,7 +10,7 @@ $$
 
 Here $\phi$ is the microscopic SPP–obstacle interaction potential, $\mu > 0$ is the SPP self-repulsion, $c_1 > 0$ is the self-propulsion speed, and $\zeta, \eta > 0$ are frictions. So $W$ acts as an effective SPP–SPP interaction potential mediated by the obstacles.
 
-**Lemma 3.** Let $\phi$ be even, and write $\phi'(x) = \varphi(|x|)\operatorname{sign}(x)$ with $\varphi(0) := \lim_{r \to 0^+}\varphi(r) \ne 0$. Assume $\varphi$ is continuous with bounded derivative on $[0, \infty)$, supported in $[0, r_I]$, and that $\varphi$ and $\varphi'$ have constant opposite signs on the support. Then:
+**Lemma 3.** Let $\phi$ be even, and write $\phi'(x) = \varphi(|x|)\operatorname{sign}(x)$ with $\varphi(0) := \lim_{r \to 0^+}\varphi(r) \ne 0$. Assume $\varphi$ is continuous with bounded derivative on $[0, \infty)$, that $\varphi(r) \ne 0$ for $0 \le r < r_I$ and $\varphi(r) = 0$ for $r \ge r_I$ (so the support of $\varphi$ is exactly $[0, r_I]$), and that $\varphi$ and $\varphi'$ have constant, strictly opposite signs on $(0, r_I)$. Then:
 
 1. $W$ is even, continuous on $\mathbb{R}$, continuously differentiable on $\mathbb{R} \setminus \{0\}$, and supported in $[-2r_I, 2r_I]$.
 2. $\lim_{x \to 0^+} W'(x) = 2\varphi(0)^2 > 0$, so $W$ is attractive at short distances.

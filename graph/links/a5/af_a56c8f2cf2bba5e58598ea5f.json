@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/theta-1024-bounds.md"}], "id": "af_a56c8f2cf2bba5e58598ea5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.theta_1024_bounds"}}]}

@@ -31,7 +31,7 @@ The recursive independence test for multivariate differential expression of R. N
 - [The row maximum is attained](exists-eq-row-max.md)
 - [The row maximum is the least upper bound](row-max-le-of-forall-le.md)
 - [Row Max eq of le](row-max-eq-of-le.md)
-- [Row Max of is Empty](row-max-of-is-empty.md)
+- [Real supremum over an empty index type is zero by convention](row-max-of-is-empty.md)
 - [Thinning exponents](thinning-exponent.md)
 - [The thinning exponents are nonpositive](thinning-exponent-nonpos.md)
 - [Minimal thinning](exists-thinning-exponent-eq-zero.md)

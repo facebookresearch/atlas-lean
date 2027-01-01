@@ -27,7 +27,8 @@ has a semistable minimal regular model on which $b$ gives a section.
 - [Belyi's theorem](../belyi-s-theorem-proof/belyi-s-theorem.md)
 - [Riemann–Hurwitz for a Belyi map](riemann-hurwitz-for-belyi-maps.md)
 - [A non-Weierstrass point of bounded height on a Belyi curve](../weierstrass-points-and-wronskians/non-weierstrass-point-of-bounded-height.md)
-- [A pointed Belyi map at the complex embeddings of a number field](belyi-map-at-complex-embeddings.md)
+- [The Wronskian divisor of a pointed Belyi curve at complex embeddings](belyi-map-at-complex-embeddings.md), for nonvanishing at each complex point above $b$.
+- [Genus, degree and branch values of the complex cover of a Belyi map](../complex-cover-of-a-belyi-map.md), to apply the complex estimate with genus $g$ and degree $d$.
 - [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
 - [Bound for the Wronskian differential of a Belyi cover](../weierstrass-points-and-wronskians/wronskian-bound-for-belyi-covers.md)
 

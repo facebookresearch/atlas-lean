@@ -661,65 +661,6 @@ theorem IsContinuousSubharmonicOn.le_of_le_on_annulus_spheres {v : ℂ → ℝ} 
   intro z hzδ hzr
   exact le_trans (hpmax ⟨hzδ, hzr⟩) hvple
 
-private theorem exists_forall_lt_of_forall_nhdsWithin_sphere {W : ℂ → ℝ}
-    {a : ℂ} {ρ : ℝ} (hρ : 0 < ρ)
-    (hlim : ∀ ζ ∈ Metric.sphere a ρ, ∀ η : ℝ, 0 < η →
-      ∀ᶠ z in nhdsWithin ζ (Metric.ball a ρ), W z < η)
-    {η : ℝ} (hη : 0 < η) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ Metric.ball a ρ,
-      Metric.infDist z (Metric.sphere a ρ) < δ → W z < η := by
-  by_contra hcon
-  push Not at hcon
-  have hseq : ∀ n : ℕ, ∃ z : ℂ, z ∈ Metric.ball a ρ ∧
-      Metric.infDist z (Metric.sphere a ρ) < 1 / (n + 1 : ℝ) ∧
-        η ≤ W z := by
-    intro n
-    have hδ : (0:ℝ) < 1 / (n + 1 : ℝ) := by positivity
-    obtain ⟨z, hzball, hzδ, hzW⟩ := hcon _ hδ
-    exact ⟨z, hzball, by exact_mod_cast hzδ, hzW⟩
-  choose z hzball hzδ hzW using hseq
-  obtain ⟨ζ, hζclosed, φ, hφmono, hφtend⟩ :=
-    (isCompact_closedBall a ρ).tendsto_subseq
-      (fun n => Metric.ball_subset_closedBall (hzball n))
-  have hdist0 : Filter.Tendsto
-      (fun n => Metric.infDist (z (φ n)) (Metric.sphere a ρ))
-      Filter.atTop (nhds 0) := by
-    have hlim1 : Filter.Tendsto (fun n : ℕ => (1:ℝ) / (n + 1 : ℝ))
-        Filter.atTop (nhds 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-    apply squeeze_zero (fun n => Metric.infDist_nonneg) _ hlim1
-    intro n
-    have h1 := hzδ (φ n)
-    have h2 : (1:ℝ) / (φ n + 1 : ℝ) ≤ 1 / (n + 1 : ℝ) := by
-      apply one_div_le_one_div_of_le (by positivity : (0:ℝ) < n + 1)
-      have hle : n ≤ φ n := hφmono.id_le n
-      have hcast : (n:ℝ) + 1 ≤ (φ n : ℝ) + 1 := by
-        exact_mod_cast (by omega : n + 1 ≤ φ n + 1)
-      exact hcast
-    exact le_trans h1.le h2
-  have hζdist : Metric.infDist ζ (Metric.sphere a ρ) = 0 :=
-    tendsto_nhds_unique
-      ((Metric.continuous_infDist_pt (Metric.sphere a ρ)).continuousAt.tendsto.comp
-        hφtend) hdist0
-  have hζsph : ζ ∈ Metric.sphere a ρ := by
-    have hne : (Metric.sphere a ρ).Nonempty :=
-      ⟨a + (ρ : ℂ), by
-        rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left]
-        simp [Complex.norm_real, abs_of_pos hρ]⟩
-    have hζcl : ζ ∈ closure (Metric.sphere a ρ) := by
-      rw [Metric.mem_closure_iff_infDist_zero hne]
-      exact hζdist
-    rwa [Metric.isClosed_sphere.closure_eq] at hζcl
-  have htendWithin : Filter.Tendsto (fun n => z (φ n)) Filter.atTop
-      (nhdsWithin ζ (Metric.ball a ρ)) :=
-    tendsto_nhdsWithin_iff.mpr
-      ⟨hφtend, Filter.Eventually.of_forall (fun n => hzball (φ n))⟩
-  have hev : ∀ᶠ n in Filter.atTop, W (z (φ n)) < η :=
-    htendWithin.eventually (hlim ζ hζsph η hη)
-  obtain ⟨n, hnlt, hnge⟩ :=
-    (hev.and (Filter.Eventually.of_forall (fun n => hzW (φ n)))).exists
-  linarith
-
 /-- **Maximum principle with boundary limits.** Let `W` be continuous subharmonic on `ball a ρ`.
 If, at every point `ζ` of `sphere a ρ` and for every `η > 0`, eventually `W z < η` as `z` tends to
 `ζ` within `ball a ρ`, then `W ≤ 0` on `ball a ρ`. -/
@@ -733,8 +674,10 @@ theorem IsContinuousSubharmonicOn.le_zero_of_forall_nhdsWithin_sphere
     exact absurd (dist_nonneg.trans_lt (Metric.mem_ball.1 hz)) (not_lt.2 hρ)
   have key : ∀ η : ℝ, 0 < η → ∀ z ∈ Metric.ball a ρ, W z < η := by
     intro η hη z hz
+    have hnear : ∀ᶠ w in 𝓝ˢ (Metric.sphere a ρ), w ∈ Metric.ball a ρ → W w < η :=
+      eventually_nhdsSet_iff_forall.mpr fun ζ hζ => eventually_nhdsWithin_iff.mp (hlim ζ hζ η hη)
     obtain ⟨δ, hδpos, hδ⟩ :=
-      exists_forall_lt_of_forall_nhdsWithin_sphere hρ hlim hη
+      (Metric.hasBasis_nhdsSet_thickening (isCompact_sphere a ρ)).eventually_iff.mp hnear
     have hzda : dist z a < ρ := Metric.mem_ball.mp hz
     have hmaxlt : Max.max (dist z a) (ρ - δ) < ρ := by
       rcases le_total (dist z a) (ρ - δ) with hle | hle
@@ -764,7 +707,8 @@ theorem IsContinuousSubharmonicOn.le_zero_of_forall_nhdsWithin_sphere
         rw [h]
         exact hRlt)
     have hqη : W q < η := by
-      apply hδ q hqball
+      refine hδ ((Metric.mem_thickening_iff_infDist_lt
+        (NormedSpace.sphere_nonempty.mpr hρ.le)).mpr ?_) hqball
       have hp : a + (ρ / R) • (q - a) ∈ Metric.sphere a ρ := by
         rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left,
           norm_smul, Real.norm_eq_abs,

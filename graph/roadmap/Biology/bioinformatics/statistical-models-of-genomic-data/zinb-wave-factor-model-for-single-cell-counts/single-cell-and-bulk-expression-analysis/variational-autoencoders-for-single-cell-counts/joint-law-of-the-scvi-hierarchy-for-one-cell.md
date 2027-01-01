@@ -1,0 +1,41 @@
+# Joint law of the scVI hierarchy for one cell
+
+Fix $d \in \mathbb{N}$, a set $S$ of batch labels and a finite set $\iota$ of genes. A model consists of
+
+- expression frequencies $\rho_g = f_w^g(z, s) > 0$ for $z \in \mathbb{R}^d$, $s \in S$, $g \in \iota$, with $\sum_{g \in \iota} f_w^g(z, s) = 1$ for every $(z, s)$;
+- inflation probabilities $\pi_g = f_h^g(z, s) \in [0, 1]$;
+- inverse dispersions $\theta_g > 0$ for $g \in \iota$;
+- for each batch label $s$, a log-mean $\ell_\mu(s) \in \mathbb{R}$ and a log-variance $\ell_\sigma^2(s) \ge 0$ of the prior of the scaling factor, the log-variance being the given non-negative number itself;
+
+such that for every $s$ and $g$ the maps $z \mapsto f_w^g(z, s)$ and $z \mapsto f_h^g(z, s)$ are measurable.
+
+Fix a batch label $s$. The prior is the law of $(z, \ell) \in \mathbb{R}^d \times \mathbb{R}$ in which $z$ has the law $\mathcal{N}(0, I_d)$ (the product of $d$ standard normal laws), $\ell \sim \mathrm{LogNormal}(\ell_\mu(s), \ell_\sigma^2(s))$ with log-mean $\ell_\mu(s)$ and log-variance $\ell_\sigma^2(s)$ (the [log-normal law](../../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure.md): $\ell = e^{Y}$ with $Y \sim \mathcal{N}(\ell_\mu(s), \ell_\sigma^2(s))$, which is the point mass at $e^{\ell_\mu(s)}$ when $\ell_\sigma^2(s) = 0$), and $z$ and $\ell$ are independent. Given $(z, \ell)$, the conditional law is the law of the family of triples $(h_g, w_g, y_g)_{g \in \iota}$ with $h_g \in \{0, 1\}$, $w_g \in \mathbb{R}$, $y_g \in \mathbb{N}$, whose triples for different genes are independent, and in which, for each $g$ with $\rho_g = f_w^g(z, s)$ and $\pi_g = f_h^g(z, s)$:
+
+- $\Pr(h_g = 1) = \pi_g$, and $h_g$ is independent of $(w_g, y_g)$;
+- $w_g$ has the Gamma law with shape $\theta_g$ and rate $\theta_g / \rho_g$, that is, with mean $\rho_g$;
+- given $w_g$, $y_g$ has the Poisson law with mean $\ell w_g$, a negative product $\ell w_g$ being read as mean $0$.
+
+The joint law of the scVI hierarchy for one cell with batch label $s$ is the law of $\big((z, \ell), (h_g, w_g, y_g)_{g \in \iota}\big)$ in which $(z, \ell)$ has the prior and, given $(z, \ell)$, the triples have the conditional law.
+
+Roles: the model, the batch label $s$ and the numbers $d$ are the parameters and inputs; $z$, $\ell$ and the triples $(h_g, w_g, y_g)$ are the random variables of the law. No observed count appears in this statement.
+
+## Remarks
+
+The source's claims beyond the statement above, and how its notation is read here. Cells are numbered by $n$ and genes by $g$. The *process* is the generative process displayed in the Online Methods, "The scVI probabilistic model"; a paragraph given by its number alone is one of that section.
+
+- *Observed counts.* The observed count $x_{ng}$ is not one of the random variables above. The process sets it to $y_{ng}$ if $h_{ng} = 0$ and to $0$ otherwise.
+- *Independence.* The source describes independent draws of the counts (first paragraph) and justifies the use of subsamples of the cells by their being independent and identically distributed given the latent variables (Online Methods, "Fast inference via stochastic optimization", fifth paragraph). In the law above the counts of different genes are independent *given* $(z, \ell)$ and $s$. Counts of different cells, drawn independently, are independent given the latent variables too, but their conditional laws need not be identical: they depend on the values $z_n$, $\ell_n$, $s_n$. For one gene with $\rho = \theta = 1$ and $\pi = 0$, the count is $0$ with probability $1/2$ when $\ell = 1$ and $1/3$ when $\ell = 2$.
+- *Gamma law.* The process gives $w_{ng}$ a Gamma law with the arguments $\rho_n^g$ and $\theta$ and names no parameterisation. The statement above reads the pair as mean $\rho_n^g$ and shape $\theta$, equivalently scale $\rho_n^g/\theta$ or rate $\theta/\rho_n^g$. Supplementary Note 3 has a Gamma variable $w$ with a gene-specific shape $r$ and the scale $\frac{p}{1-p}$, and says that $f_w(z)$ encodes the mean of $w$. For $f_h(z)$ it speaks of a zero probability; what is meant is the probability $\Pr(h = 1)$ that the count is set to zero, not $\Pr(h = 0)$.
+- *Scaling factor.* The main text calls $\ell_n$ a one-dimensional Gaussian; it stands for the nuisance variation caused by differences in capture efficiency and sequencing depth, and scales the cell (Results, "The scVI model: definition and preliminary evaluation", first paragraph). The process has $\ell_n \sim \mathrm{LogNormal}(\ell_\mu, \ell_\sigma^2)$. For $B$ batches the prior has the parameters $\ell_\mu, \ell_\sigma \in \mathbb{R}_+^B$, on a log scale, set to the empirical mean and variance of the log-library size in each batch (third paragraph). Read literally, this makes the unsquared symbol $\ell_\sigma$ the empirical variance, while the process makes the squared symbol $\ell_\sigma^2$ the log-variance of the log-normal law; the statement above follows the process.
+- *Batch labels.* The main text writes the batch annotation as $b_n$, the process as $s_n$. The networks go from $\mathbb{R}^d \times \{0,1\}^B$ to $\mathbb{R}^G$ (fourth paragraph), whereas the statement above takes the batch labels from an arbitrary set $S$.
+- *Dispersion.* The parameter $\theta \in \mathbb{R}_+^G$ is a gene-specific inverse dispersion, estimated by variational Bayesian inference (third paragraph); the $\theta_g$ are global variables of that optimization ("Fast inference via stochastic optimization", after Eq. 2). Supplementary Note 4 allows its $r$ to be either the output of a neural network or a constant for each gene.
+- *Zero-inflation probability.* The Online Methods write $f_h^g(z_n, s_n)$. Supplementary Notes 3 and 4 write the corresponding quantities $f_h(z)_j$ and $f_\pi(z)$ as functions of $z$ alone.
+- *Mean.* In the [conditional law of the counts](../../cond-distrib-counts-ae-eq.md) of one cell write $\mu = \ell \rho_g$ for gene $g$. This is the [mean before inflation](../../integral-count-gene-latent-law.md), that of the negative binomial component (Supplementary Note 2). The source calls it the mean of the zero-inflated law ("Fast inference via stochastic optimization", first paragraph), but there the count is set to $0$ with probability $\pi_g$, and its mean is $(1 - \pi_g)\mu$ ([expectation of the zero-inflated negative binomial law](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/integral-zinb-measure.md)).
+- *Meaning of $\rho$.* The intermediate values $\rho_{gn}$ estimate, normalized and corrected for the batch, the percentage of the transcripts in cell $n$ that come from gene $g$. The source uses them for differential expression, and their multiples by the estimated library size $\ell_n$ for imputation (Results, same paragraph).
+- *Softmax.* The last layer of $f_w$ is a softmax, so that the network encodes the mean proportion of transcripts over all genes and $\sum_g f_w^g(z_n, s_n) = 1$ for each cell $n$ (fourth paragraph).
+- *Zeros.* On the datasets analysed in the source, most zeros were explained by the negative binomial component, with the Bernoulli inflation capturing a smaller, technical share (Results, the paragraph on variation in sequencing depth).
+
+## Sources
+
+- R. Lopez, J. Regier, M. B. Cole, M. I. Jordan and N. Yosef, "Deep generative modeling for single-cell transcriptomics", Nature Methods 15 (2018), 1053–1058, <https://doi.org/10.1038/s41592-018-0229-2>, PMCID: PMC6289068 (author manuscript): Results, "The scVI model: definition and preliminary evaluation", first paragraph; Online Methods, "The scVI probabilistic model", first to fourth paragraphs (the displayed generative process, the batch parameters, and the networks $f_w$, $f_h$ with the softmax constraint on $f_w$), and "Fast inference via stochastic optimization", first, third and fifth paragraphs.
+- The same article's Supplementary Information (<https://static-content.springer.com/esm/art%3A10.1038%2Fs41592-018-0229-2/MediaObjects/41592_2018_229_MOESM1_ESM.pdf>), Supplementary Note 2, Supplementary Note 3, "Marginalizing out the latent variables of scVI", and Supplementary Note 4, "Negative binomial parametrization".

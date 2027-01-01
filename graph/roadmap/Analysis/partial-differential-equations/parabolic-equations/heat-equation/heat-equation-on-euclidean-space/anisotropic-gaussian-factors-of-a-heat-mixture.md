@@ -21,10 +21,13 @@ $$\nu=\sum_j p_jN(b_j,C_j-S).$$
 - [Characteristic function of a measure](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Characteristic function of a sum of independent random vectors](../../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
 - [Characteristic functions determine finite measures](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/char-fun-determines-finite-measures.md)
+- [At arbitrarily large times, finitely many phases $e^{i\omega_jt}$ are simultaneously close to $1$](../../../../../NumberTheory/diophantine-approximation/recurrence-of-finitely-many-phases.md): for the directional lower bound on the characteristic function of $\nu$.
+- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): characteristic functions of probability measures have modulus at most $1$.
+- [Char Fun eq of is Gaussian](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/char-fun-eq-of-is-gaussian.md): the Gaussian characteristic function $\exp(i\langle b,\xi\rangle-\xi^{\mathsf T}C\xi/2)$, which never vanishes.
 
 ## Expansion
 
-A good expansion links a lemma on the recurrence of a finite sum of phases, as used in the directional lower bound.
+- Formalize the identification of the removable covariances of a finite Gaussian mixture.
 
 ## Sources
 

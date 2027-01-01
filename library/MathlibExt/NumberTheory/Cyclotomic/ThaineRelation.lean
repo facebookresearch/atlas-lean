@@ -486,6 +486,15 @@ end Unramified
 
 section BaseUnramified
 
+private lemma span_intPrime_ne_bot_and_isMaximal :
+    (Ideal.span {(ℓ : ℤ)} : Ideal ℤ) ≠ ⊥ ∧ (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsMaximal := by
+  have hprime := Nat.prime_iff_prime_int.mp hℓ.out
+  exact ⟨by simpa using hprime.ne_zero, hprime.isMaximal_span_singleton⟩
+
+private lemma liesOver_intPrime_iff {R : Type*} [inst : CommRing R] {P : Ideal R} (hP : P ≠ ⊤) :
+    P.LiesOver (Ideal.span {(ℓ : ℤ)}) ↔ (ℓ : R) ∈ P := by
+  simpa using Ideal.liesOver_span_iff hP (Nat.prime_iff_prime_int.mp hℓ.out)
+
 private theorem natCast_not_mem_sq (p : ℕ) [hp : Fact p.Prime] (hne : ℓ ≠ p)
     (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K]
     (𝔏 : Ideal (𝓞 K)) [𝔏.IsMaximal] (hℓ𝔏 : (ℓ : 𝓞 K) ∈ 𝔏) : (ℓ : 𝓞 K) ∉ 𝔏 ^ 2 := by
@@ -495,19 +504,9 @@ private theorem natCast_not_mem_sq (p : ℕ) [hp : Fact p.Prime] (hne : ℓ ≠ 
   have : IsGalois ℚ K := IsCyclotomicExtension.isGalois {p} ℚ K
   have h𝔏bot : 𝔏 ≠ ⊥ :=
     Ring.ne_bot_of_isMaximal_of_not_isField ‹_› (RingOfIntegers.not_isField K)
-  have hpZbot : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ) ≠ ⊥ := by
-    rw [ne_eq, Ideal.span_singleton_eq_bot]
-    exact_mod_cast hℓ.out.ne_zero
-  have hpZprime : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsPrime := by
-    rw [Ideal.span_singleton_prime (by exact_mod_cast hℓ.out.ne_zero)]
-    exact Nat.prime_iff_prime_int.mp hℓ.out
-  have hpZmax : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsMaximal :=
-    Ring.DimensionLEOne.maximalOfPrime hpZbot hpZprime
-  have hle : Ideal.span {(ℓ : ℤ)} ≤ 𝔏.under ℤ := by
-    rw [Ideal.span_singleton_le_iff_mem, Ideal.under_def, Ideal.mem_comap]
-    simpa using hℓ𝔏
+  obtain ⟨hpZbot, hpZmax⟩ := span_intPrime_ne_bot_and_isMaximal ℓ
   have : 𝔏.LiesOver (Ideal.span {(ℓ : ℤ)}) :=
-    ⟨hpZmax.eq_of_le (Ideal.comap_ne_top _ (Ideal.IsMaximal.ne_top ‹_›)) hle⟩
+    (liesOver_intPrime_iff ℓ (Ideal.IsMaximal.ne_top ‹𝔏.IsMaximal›)).mpr hℓ𝔏
   have hp𝔏 : (p : 𝓞 K) ∉ 𝔏 := by
     intro hp𝔏
     have hcop : Nat.Coprime ℓ p := (Nat.coprime_primes hℓ.out hp.out).mpr hne
@@ -601,25 +600,10 @@ private theorem exists_eq_map_of_natCast_mem (hσt : Function.Surjective σt)
   have := h𝔓₂max
   have : 𝔓₁.LiesOver 𝔔₁ := ⟨h𝔓₁.symm⟩
   have : 𝔓₂.LiesOver 𝔔₂ := ⟨h𝔓₂.symm⟩
-  have hpZbot : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ) ≠ ⊥ := by
-    rw [ne_eq, Ideal.span_singleton_eq_bot]
-    exact_mod_cast hℓ.out.ne_zero
-  have hpZprime : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsPrime := by
-    rw [Ideal.span_singleton_prime (by exact_mod_cast hℓ.out.ne_zero)]
-    exact Nat.prime_iff_prime_int.mp hℓ.out
-  have hpZmax : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsMaximal :=
-    Ring.DimensionLEOne.maximalOfPrime hpZbot hpZprime
-  have hover : ∀ (𝔓 : Ideal (𝓞 K)) [𝔓.IsMaximal], (ℓ : 𝓞 K) ∈ 𝔓 →
-      𝔓.LiesOver (Ideal.span {(ℓ : ℤ)}) := by
-    intro 𝔓 _ hℓ𝔓
-    have hle : Ideal.span {(ℓ : ℤ)} ≤ 𝔓.under ℤ := by
-      rw [Ideal.span_singleton_le_iff_mem, Ideal.under_def, Ideal.mem_comap]
-      simpa using hℓ𝔓
-    exact ⟨hpZmax.eq_of_le (Ideal.comap_ne_top _ (Ideal.IsMaximal.ne_top ‹_›)) hle⟩
   have hℓ₁ : (ℓ : 𝓞 K) ∈ 𝔓₁ := by simpa using (Ideal.mem_of_liesOver 𝔓₁ 𝔔₁ (ℓ : 𝓞 F)).mp h₁
   have hℓ₂ : (ℓ : 𝓞 K) ∈ 𝔓₂ := by simpa using (Ideal.mem_of_liesOver 𝔓₂ 𝔔₂ (ℓ : 𝓞 F)).mp h₂
-  have := hover 𝔓₁ hℓ₁
-  have := hover 𝔓₂ hℓ₂
+  have := (liesOver_intPrime_iff ℓ h𝔓₁max.ne_top).mpr hℓ₁
+  have := (liesOver_intPrime_iff ℓ h𝔓₂max.ne_top).mpr hℓ₂
   obtain ⟨σ, hσ⟩ := Ideal.exists_smul_eq_of_isGaloisGroup (Ideal.span {(ℓ : ℤ)}) 𝔓₁ 𝔓₂
     (K ≃ₐ[ℚ] K)
   obtain ⟨d, rfl⟩ := hσt σ
@@ -2164,29 +2148,15 @@ section ZSide
 
 variable {ℓ p : ℕ} [Fact ℓ.Prime]
 
-private theorem exists_pow_eq_gen' (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (x : (ZMod ℓ)ˣ) : ∃ m : ℕ, s ^ m = x := by
-  have hx := hs x
-  rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-
-private theorem orderOf_gen (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s) :
-    orderOf s = ℓ - 1 := by
-  rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-    ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-
 private theorem cast_eq_neg_of_mul_pow_eq_one (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
     (hpℓ : p ∣ ℓ - 1) (xQ : (ZMod ℓ)ˣ) (tQ : ZMod p)
     (htQ : ∀ m : ℕ, s ^ m = xQ → (m : ZMod p) = tQ)
     (a : ℕ) (ha : xQ * s ^ a = 1) :
     (a : ZMod p) = -tQ := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_gen' s hs xQ
+  obtain ⟨m, hm⟩ := exists_pow_eq_gen s hs xQ
   have h1 : s ^ (m + a) = s ^ 0 := by
     rw [pow_add, hm, pow_zero, ha]
-  have hmod : m + a ≡ 0 [MOD ℓ - 1] := by
-    rwa [pow_eq_pow_iff_modEq, orderOf_gen s hs] at h1
-  have hcast : ((m + a : ℕ) : ZMod p) = ((0 : ℕ) : ZMod p) := by
-    rw [ZMod.natCast_eq_natCast_iff]
-    exact Nat.ModEq.of_dvd hpℓ hmod
+  have hcast := pow_cast_eq_of_pow_eq s hs hpℓ h1
   have h2 := htQ m hm
   push_cast at hcast
   linear_combination hcast - h2
@@ -2197,15 +2167,11 @@ private theorem spec_of_eq_pow_mul_pow (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Sub
     (n : ℕ) (w : (ZMod ℓ)ˣ) (xQ : (ZMod ℓ)ˣ) (hxQ : xQ = x₀ ^ n * w ^ p) :
     ∀ m : ℕ, s ^ m = xQ → (m : ZMod p) = (n : ZMod p) * t₀ := by
   intro m hm
-  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen' s hs x₀
-  obtain ⟨j, hj⟩ := exists_pow_eq_gen' s hs w
+  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen s hs x₀
+  obtain ⟨j, hj⟩ := exists_pow_eq_gen s hs w
   have h1 : s ^ m = s ^ (n * m₀ + p * j) := by
     rw [hm, hxQ, pow_add, pow_mul' s n m₀, pow_mul' s p j, hm₀, hj]
-  have hmod : m ≡ n * m₀ + p * j [MOD ℓ - 1] := by
-    rwa [pow_eq_pow_iff_modEq, orderOf_gen s hs] at h1
-  have hcast : (m : ZMod p) = ((n * m₀ + p * j : ℕ) : ZMod p) := by
-    rw [ZMod.natCast_eq_natCast_iff]
-    exact Nat.ModEq.of_dvd hpℓ hmod
+  have hcast := pow_cast_eq_of_pow_eq s hs hpℓ h1
   have h₀ := ht₀ m₀ hm₀
   push_cast at hcast
   rw [hcast, h₀]
@@ -2220,7 +2186,7 @@ private theorem eq_one_or_neg_one_of_fix [Fact p.Prime] (s : (ZMod ℓ)ˣ)
     e = 1 ∨ e = -1 := by
   have hspec := spec_of_eq_pow_mul_pow s hs hpℓ x₀ t₀ ht₀
     (((e : ZMod p) ^ 2).val) v x₀ hfix
-  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen' s hs x₀
+  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen s hs x₀
   have h1 := ht₀ m₀ hm₀
   have h2 := hspec m₀ hm₀
   rw [h1, ZMod.natCast_val, ZMod.cast_id] at h2
@@ -2394,83 +2360,27 @@ section Tglobal
 
 variable {ℓ p : ℕ} [Fact ℓ.Prime] [Fact p.Prime]
 
-private theorem cast_eq_zero_iff_exists_pow' (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (hpℓ : p ∣ ℓ - 1) (x : (ZMod ℓ)ˣ) {m : ℕ} (hm : s ^ m = x) :
-    (m : ZMod p) = 0 ↔ ∃ y : (ZMod ℓ)ˣ, y ^ p = x := by
-  constructor
-  · intro h0
-    obtain ⟨k, rfl⟩ : p ∣ m := by
-      rwa [ZMod.natCast_eq_zero_iff] at h0
-    exact ⟨s ^ k, by rw [← pow_mul, mul_comm, hm]⟩
-  · rintro ⟨y, rfl⟩
-    obtain ⟨j, hj⟩ : ∃ j : ℕ, s ^ j = y := by
-      have hx := hs y
-      rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-    have hmj : s ^ m = s ^ (j * p) := by rw [pow_mul, hj]; exact hm
-    have hord : orderOf s = ℓ - 1 := by
-      rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-        ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-    have hmod : m ≡ j * p [MOD ℓ - 1] := by
-      rwa [pow_eq_pow_iff_modEq, hord] at hmj
-    have hcast : (m : ZMod p) = ((j * p : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_eq_natCast_iff]
-      exact Nat.ModEq.of_dvd hpℓ hmod
-    rw [hcast]
-    push_cast
-    simp
-
 private theorem exists_t0_spec (hp2 : p ≠ 2) (hpℓ : p ∣ ℓ - 1)
     (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
     (x₀ xδ w₂ : (ZMod ℓ)ˣ) (m : ℕ) (hrel : xδ ^ 2 = x₀ ^ m * w₂ ^ p)
     (hxδ : ¬ ∃ y : (ZMod ℓ)ˣ, y ^ p = xδ) :
     ∃ t₀ : ZMod p, t₀ ≠ 0 ∧ ∀ k : ℕ, s ^ k = x₀ → (k : ZMod p) = t₀ := by
-  obtain ⟨m₀, hm₀⟩ : ∃ m₀ : ℕ, s ^ m₀ = x₀ := by
-    have hx := hs x₀
-    rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-  refine ⟨(m₀ : ZMod p), ?_, ?_⟩
-  · intro h0
-    obtain ⟨y, hy⟩ := (cast_eq_zero_iff_exists_pow' s hs hpℓ x₀ hm₀).mp h0
-    have hsq : xδ ^ 2 = (y ^ m * w₂) ^ p := by
-      rw [mul_pow, ← pow_mul, pow_mul', hy]
-      exact hrel
-    obtain ⟨k, hk⟩ : ∃ k : ℕ, s ^ k = xδ := by
-      have hx := hs xδ
-      rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-    obtain ⟨j, hj⟩ : ∃ j : ℕ, s ^ j = y ^ m * w₂ := by
-      have hx := hs (y ^ m * w₂)
-      rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-    have h1 : s ^ (k * 2) = s ^ (j * p) := by
-      rw [pow_mul, pow_mul, hk, hj]
-      exact hsq
-    have hord : orderOf s = ℓ - 1 := by
-      rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-        ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-    have hmod : k * 2 ≡ j * p [MOD ℓ - 1] := by
-      rwa [pow_eq_pow_iff_modEq, hord] at h1
-    have hcast : ((k * 2 : ℕ) : ZMod p) = ((j * p : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_eq_natCast_iff]
-      exact Nat.ModEq.of_dvd hpℓ hmod
-    have h20 : (2 : ZMod p) ≠ 0 := by
-      intro h3
-      have h4 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; exact h3
-      rw [ZMod.natCast_eq_zero_iff] at h4
-      exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h4)
-    have hk0 : (k : ZMod p) = 0 := by
-      push_cast at hcast
-      simp only [ZMod.natCast_self, mul_zero] at hcast
-      rcases mul_eq_zero.mp hcast with h | h
-      · exact h
-      · exact absurd h h20
-    exact hxδ ((cast_eq_zero_iff_exists_pow' s hs hpℓ xδ hk).mp hk0)
-  · intro k hk
-    have h1 : s ^ k = s ^ m₀ := by rw [hk, hm₀]
-    have hord : orderOf s = ℓ - 1 := by
-      rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-        ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-    have hmod : k ≡ m₀ [MOD ℓ - 1] := by
-      rwa [pow_eq_pow_iff_modEq, hord] at h1
-    rw [ZMod.natCast_eq_natCast_iff]
-    exact Nat.ModEq.of_dvd hpℓ hmod
+  apply exists_t_of_not_pow s hs hpℓ x₀
+  rintro ⟨y, hy⟩
+  have hsq : xδ ^ 2 = (y ^ m * w₂) ^ p := by
+    rw [mul_pow, ← pow_mul, pow_mul', hy]
+    exact hrel
+  obtain ⟨k, hk⟩ := exists_pow_eq_gen s hs xδ
+  have hk2 : s ^ (k * 2) = xδ ^ 2 := by rw [pow_mul, hk]
+  have hcast := (cast_eq_zero_iff_exists_pow s hs hpℓ _ hk2).mpr ⟨_, hsq.symm⟩
+  have h20 : (2 : ZMod p) ≠ 0 := by
+    intro h3
+    have h4 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; exact h3
+    rw [ZMod.natCast_eq_zero_iff] at h4
+    exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h4)
+  push_cast at hcast
+  exact hxδ ((cast_eq_zero_iff_exists_pow s hs hpℓ xδ hk).mp
+    ((mul_eq_zero.mp hcast).resolve_right h20))
 
 end Tglobal
 open scoped ThaineReduce
@@ -2485,24 +2395,6 @@ section E5
 variable {ℓ p : ℕ} [Fact ℓ.Prime] [Fact p.Prime]
 variable {A : Type*} [CommRing A]
 
-private theorem exists_pow_eq_gen'' (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (x : (ZMod ℓ)ˣ) : ∃ m : ℕ, s ^ m = x := by
-  have hx := hs x
-  rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-
-private theorem orderOf_gen' (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s) :
-    orderOf s = ℓ - 1 := by
-  rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-    ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-
-private theorem cast_eq_of_pow_eq_pow (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (hpℓ : p ∣ ℓ - 1) {m m' : ℕ} (h : s ^ m = s ^ m') :
-    (m : ZMod p) = (m' : ZMod p) := by
-  have hmod : m ≡ m' [MOD ℓ - 1] := by
-    rwa [pow_eq_pow_iff_modEq, orderOf_gen' s hs] at h
-  rw [ZMod.natCast_eq_natCast_iff]
-  exact Nat.ModEq.of_dvd hpℓ hmod
-
 private theorem cast_eq_neg_inv_sq_mul (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
     (hpℓ : p ∣ ℓ - 1) (x₀ : (ZMod ℓ)ˣ) (t₀ : ZMod p)
     (ht₀ : ∀ k : ℕ, s ^ k = x₀ → (k : ZMod p) = t₀)
@@ -2511,20 +2403,11 @@ private theorem cast_eq_neg_inv_sq_mul (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Sub
     (a : ℕ) (ha : xQ * s ^ a = 1) :
     (a : ZMod p) = -(((d₀ : ZMod p)) ^ 2)⁻¹ * t₀ := by
   set n₀ : ℕ := ((((d₀⁻¹ : (ZMod p)ˣ) : ZMod p)) ^ 2).val with hn₀
-  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen'' s hs x₀
-  obtain ⟨j, hj⟩ := exists_pow_eq_gen'' s hs w₃
-  have hxQ' : s ^ (n₀ * m₀ + p * j) = xQ := by
-    rw [hxQ, pow_add, pow_mul' s n₀ m₀, pow_mul' s p j, hm₀, hj]
-  have h1 : s ^ (n₀ * m₀ + p * j + a) = s ^ 0 := by
-    rw [pow_add, hxQ', pow_zero, ha]
-  have hcast := cast_eq_of_pow_eq_pow s hs hpℓ h1
-  have h₀ := ht₀ m₀ hm₀
-  push_cast at hcast
-  rw [ZMod.natCast_self] at hcast
+  have hspec := spec_of_eq_pow_mul_pow s hs hpℓ x₀ t₀ ht₀ n₀ w₃ xQ hxQ
+  have hcast := cast_eq_neg_of_mul_pow_eq_one s hs hpℓ xQ _ hspec a ha
   have hn₀cast : ((n₀ : ℕ) : ZMod p) = (((d₀ : ZMod p)) ^ 2)⁻¹ := by
     rw [hn₀, ZMod.natCast_val, ZMod.cast_id, ← inv_pow, Units.val_inv_eq_inv_val]
-  rw [hn₀cast, h₀] at hcast
-  linear_combination hcast
+  rw [hcast, hn₀cast, neg_mul]
 
 private theorem cast_eq_sum_pair_of_rep (hp2 : p ≠ 2)
     (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
@@ -2614,22 +2497,6 @@ section G3
 variable {ℓ p : ℕ} [Fact ℓ.Prime] [Fact p.Prime]
 variable {A : Type*} [CommRing A]
 
-private theorem exists_pow_eq_gen₃ (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (x : (ZMod ℓ)ˣ) : ∃ m : ℕ, s ^ m = x := by
-  have hx := hs x
-  rwa [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-
-private theorem cast_eq_of_pow_eq_pow₃ (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
-    (hpℓ : p ∣ ℓ - 1) {m m' : ℕ} (h : s ^ m = s ^ m') :
-    (m : ZMod p) = (m' : ZMod p) := by
-  have hord : orderOf s = ℓ - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hs, Nat.card_eq_fintype_card,
-      ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : ℓ.Prime)]
-  have hmod : m ≡ m' [MOD ℓ - 1] := by
-    rwa [pow_eq_pow_iff_modEq, hord] at h
-  rw [ZMod.natCast_eq_natCast_iff]
-  exact Nat.ModEq.of_dvd hpℓ hmod
-
 private theorem fix_eq_pm_one (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpowers s)
     (hpℓ : p ∣ ℓ - 1)
     (ψ : A →+* ZMod ℓ) (𝔏 : Ideal A) (hker : ∀ x ∈ 𝔏, ψ x = 0)
@@ -2653,33 +2520,7 @@ private theorem fix_eq_pm_one (s : (ZMod ℓ)ˣ) (hs : ∀ x, x ∈ Subgroup.zpo
     push_cast
     rw [hx₀, hvunit.unit_spec]
     exact h2
-  have hspec : ∀ m : ℕ, s ^ m = x₀ →
-      (m : ZMod p) = ((((e : ZMod p) ^ 2).val : ℕ) : ZMod p) * t₀ := by
-    intro m hm
-    obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen₃ s hs x₀
-    obtain ⟨j, hj⟩ := exists_pow_eq_gen₃ s hs hvunit.unit
-    have h3 : s ^ m = s ^ ((((e : ZMod p) ^ 2).val) * m₀ + p * j) := by
-      rw [hm, hfix, pow_add, pow_mul' s _ m₀, pow_mul' s p j, hm₀, hj]
-    have hcast := cast_eq_of_pow_eq_pow₃ s hs hpℓ h3
-    have h₀ := ht₀ m₀ hm₀
-    push_cast at hcast
-    rw [ZMod.natCast_self] at hcast
-    rw [hcast, h₀]
-    ring
-  obtain ⟨m₀, hm₀⟩ := exists_pow_eq_gen₃ s hs x₀
-  have h4 := ht₀ m₀ hm₀
-  have h5 := hspec m₀ hm₀
-  rw [h4, ZMod.natCast_val, ZMod.cast_id] at h5
-  have hsq : ((e : ZMod p)) ^ 2 = 1 := by
-    have h6 : (((e : ZMod p) ^ 2) - 1) * t₀ = 0 := by linear_combination -h5
-    rcases mul_eq_zero.mp h6 with h | h
-    · linear_combination h
-    · exact absurd h ht₀0
-  rcases mul_self_eq_one_iff.mp (by linear_combination hsq) with h | h
-  · left
-    exact Units.ext (by simpa using h)
-  · right
-    exact Units.ext (by simpa using h)
+  exact eq_one_or_neg_one_of_fix s hs hpℓ x₀ t₀ ht₀0 ht₀ e hvunit.unit hfix
 
 end G3
 open scoped ThaineReduce
@@ -3092,32 +2933,16 @@ private theorem engine_out (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p)
       (a₁ := (β : 𝓞 (CyclotomicField ℓ Kplus))) (a₂ := 0) (by rw [hσ0, map_zero])
   set S : Finset (Ideal (𝓞 Kplus)) :=
     IsDedekindDomain.primesOverFinset (Ideal.span {(ℓ : ℤ)}) (𝓞 Kplus) with hSdef
-  have hpZbot : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ) ≠ ⊥ := by
-    rw [ne_eq, Ideal.span_singleton_eq_bot]
-    exact_mod_cast hℓ.ne_zero
-  have hpZmax : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsMaximal := by
-    refine Ring.DimensionLEOne.maximalOfPrime hpZbot ?_
-    rw [Ideal.span_singleton_prime (by exact_mod_cast hℓ.ne_zero)]
-    exact Nat.prime_iff_prime_int.mp hℓ
+  obtain ⟨hpZbot, hpZmax⟩ := ThaineAux.span_intPrime_ne_bot_and_isMaximal ℓ
   have hSmem : ∀ 𝔔 : Ideal (𝓞 Kplus), 𝔔 ∈ S ↔
       (𝔔.IsPrime ∧ (ℓ : 𝓞 Kplus) ∈ 𝔔) := by
     intro 𝔔
     rw [hSdef, IsDedekindDomain.mem_primesOverFinset_iff hpZbot]
     constructor
     · rintro ⟨hp', hover⟩
-      refine ⟨hp', ?_⟩
-      have h1 := hover.over
-      have hmem : (ℓ : ℤ) ∈ 𝔔.under ℤ := by
-        rw [← h1]
-        exact Ideal.mem_span_singleton_self _
-      rw [Ideal.under_def, Ideal.mem_comap] at hmem
-      simpa using hmem
+      exact ⟨hp', (ThaineAux.liesOver_intPrime_iff ℓ hp'.ne_top).mp hover⟩
     · rintro ⟨hp', hℓmem⟩
-      refine ⟨hp', ⟨?_⟩⟩
-      have hle : Ideal.span {(ℓ : ℤ)} ≤ 𝔔.under ℤ := by
-        rw [Ideal.span_singleton_le_iff_mem, Ideal.under_def, Ideal.mem_comap]
-        simpa using hℓmem
-      exact hpZmax.eq_of_le (Ideal.comap_ne_top _ hp'.ne_top) hle
+      exact ⟨hp', (ThaineAux.liesOver_intPrime_iff ℓ hp'.ne_top).mpr hℓmem⟩
   have hSbot : ∀ 𝔔 ∈ S, 𝔔 ≠ ⊥ := by
     intro 𝔔 h𝔔 h0
     have h1 := (hSmem 𝔔).mp h𝔔
@@ -3401,25 +3226,14 @@ public theorem thaine_relation_plusField (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p
     fun 𝔔 _ h => ThaineAux.natCast_not_mem_sq_of_algebra (F := Kplus) ℓ p hℓp
         (CyclotomicField p ℚ) 𝔔 h
   have hπ := ThaineAux.span_natCast_eq_prod_primesOver (F := Kplus) ℓ hunram
-  have hpZbot : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ) ≠ ⊥ := by
-    rw [ne_eq, Ideal.span_singleton_eq_bot]
-    exact_mod_cast hℓ.ne_zero
-  have hpZprime : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsPrime := by
-    rw [Ideal.span_singleton_prime (by exact_mod_cast hℓ.ne_zero)]
-    exact Nat.prime_iff_prime_int.mp hℓ
-  have hpZmax : (Ideal.span {(ℓ : ℤ)} : Ideal ℤ).IsMaximal :=
-    Ring.DimensionLEOne.maximalOfPrime hpZbot hpZprime
+  obtain ⟨hpZbot, hpZmax⟩ := ThaineAux.span_intPrime_ne_bot_and_isMaximal ℓ
   have hφS : ∀ d : (ZMod p)ˣ, 𝔏.map (Δact d) ∈
       IsDedekindDomain.primesOverFinset (Ideal.span {(ℓ : ℤ)}) (𝓞 Kplus) := by
     intro d
     rw [IsDedekindDomain.mem_primesOverFinset_iff hpZbot]
-    refine ⟨Ideal.map_isPrime_of_equiv _, ?_⟩
-    have hℓd : (ℓ : 𝓞 Kplus) ∈ 𝔏.map (Δact d) := by
-      simpa using Ideal.mem_map_of_mem (Δact d) hℓ𝔏
-    have hle : Ideal.span {(ℓ : ℤ)} ≤ (𝔏.map (Δact d)).under ℤ := by
-      rw [Ideal.span_singleton_le_iff_mem, Ideal.under_def, Ideal.mem_comap]
-      simpa using hℓd
-    exact ⟨hpZmax.eq_of_le (Ideal.comap_ne_top _ (Ideal.IsMaximal.ne_top inferInstance)) hle⟩
+    have hprime : (𝔏.map (Δact d)).IsPrime := Ideal.map_isPrime_of_equiv _
+    refine ⟨hprime, (ThaineAux.liesOver_intPrime_iff ℓ hprime.ne_top).mpr ?_⟩
+    simpa using Ideal.mem_map_of_mem (Δact d) hℓ𝔏
   have hℓ0 : (ℓ : 𝓞 Kplus) ≠ 0 := by exact_mod_cast hℓ.ne_zero
   obtain ⟨α, hα, J, hJ⟩ := ThaineAux.bookkeeping Kplus
     (IsDedekindDomain.primesOverFinset (Ideal.span {(ℓ : ℤ)}) (𝓞 Kplus))

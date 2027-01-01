@@ -22,7 +22,7 @@ example : claimValue 2 (1 / 2) (5 / 4)
     (fun s => europeanCallPayoff (price 16 2 (1 / 2) s) 10) 0 [] = 6 := by
   obtain ⟨a, _, hcut, h, _⟩ := claimValue_call_eq_binomialTails
     (S₀ := 16) (u := 2) (d := 1 / 2) (R := 5 / 4) (K := 10)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0
   have ha : a = 0 := Nat.eq_zero_of_le_zero ((hcut 0 (by decide)).mpr (by norm_num))
   dsimp only at h
   rw [ha, show Finset.Ico (0 : ℕ) 1 = {0} by decide] at h
@@ -34,7 +34,7 @@ example : claimValue 2 (1 / 2) (5 / 4)
     (fun s => europeanCallPayoff (price 16 2 (1 / 2) s) 10) 2 [] = 264 / 25 := by
   obtain ⟨a, _, hcut, h, _⟩ := claimValue_call_eq_binomialTails
     (S₀ := 16) (u := 2) (d := 1 / 2) (R := 5 / 4) (K := 10)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2
   have hlo : ¬ a ≤ 0 := fun ha => by have := (hcut 0 (by decide)).mp ha; norm_num at this
   have hhi : a ≤ 1 := (hcut 1 (by decide)).mpr (by norm_num)
   have ha : a = 1 := by omega
@@ -48,7 +48,7 @@ example : claimValue 2 (1 / 2) (5 / 4)
     (fun s => europeanCallPayoff (price 16 2 (1 / 2) s) 64) 2 [] = 0 := by
   obtain ⟨a, hbound, hcut, _, hzero⟩ := claimValue_call_eq_binomialTails
     (S₀ := 16) (u := 2) (d := 1 / 2) (R := 5 / 4) (K := 64)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2
   have hlo : ¬ a ≤ 2 := fun ha => by
     have hlt := (hcut 2 (by decide)).mp ha
     norm_num at hlt

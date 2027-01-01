@@ -98,9 +98,9 @@ defined at all real times; only `t ≥ 0` is the gradient flow of the source.
 ## References
 
 * [K. Lyu and J. Li, *Gradient descent maximizes the margin of homogeneous neural networks*
-  (§3)][lyu2020gradient]
+  (§3; logistic loss in §4.4)][lyu2020gradient] (not read; unverified)
 * [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-  (Corollary 2.6)][teschl2012ode]
+  (Theorem 2.5 and Corollary 2.6)][teschl2012ode] (not read; unverified)
 -/
 
 @[expose] public section
@@ -138,8 +138,8 @@ $$\mathcal{L}(w) = \sum_{i=1}^n \ell(y_i \langle w, x_i \rangle), \qquad
 \ell(z) = \log(1 + e^{-z}).$$
 
 Source: derived here, for the training loss of [K. Lyu and J. Li, *Gradient descent maximizes
-the margin of homogeneous neural networks* (§3)][lyu2020gradient] with a linear model and the
-logistic loss. -/
+the margin of homogeneous neural networks* (§3; logistic loss in §4.4)][lyu2020gradient] with a
+linear model and the logistic loss (not read; unverified). -/
 theorem logisticNLL_eq_sum_log_one_add_exp_neg (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
     (hy : ∀ i, y i = 1 ∨ y i = -1) (w : EuclideanSpace ℝ (Fin d)) :
     logisticNLL X (fun i => (1 + y i) / 2) w.ofLp =
@@ -307,7 +307,11 @@ the Euclidean operator norm:
 $$\|\nabla \mathcal{L}(w) - \nabla \mathcal{L}(v)\| \le L \|w - v\| \qquad
 \text{for all } v, w \in \mathbb{R}^d.$$
 
-Source: derived here. -/
+This restates main's
+`MathlibExt.Probability.Statistics.LogisticRegression.lipschitzWith_gradient_logisticNLL`, whose
+constant $\|X\|_{\mathrm{op}}^2 / 4$ equals $\frac{1}{4} \|X^\top X\|_{\mathrm{op}}$.
+
+Source: derived here from that lemma. -/
 theorem lipschitzWith_gradient (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) :
     LipschitzWith ⟨‖(toEuclideanLin (Xᵀ * X)).toContinuousLinearMap‖ / 4, by positivity⟩
       (gradient fun w : EuclideanSpace ℝ (Fin d) =>
@@ -340,11 +344,11 @@ which exists because $\nabla \mathcal{L}$ is globally Lipschitz. Only times $t \
 gradient flow of the source; the equation also holds for $t < 0$.
 
 Source: introduced here, for the gradient flow of [K. Lyu and J. Li, *Gradient descent maximizes
-the margin of homogeneous neural networks* (§3)][lyu2020gradient], which is defined there on
-$[0, \infty)$ for a continuously differentiable training loss, here the empirical logistic loss
-of a linear model with labels in $\{-1, 1\}$; solutions are global by
-[G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-(Corollary 2.6)][teschl2012ode]. -/
+the margin of homogeneous neural networks* (§3)][lyu2020gradient], which for a continuously
+differentiable training loss is there the solution of $w' = -\nabla \mathcal{L}(w)$ on
+$[0, \infty)$, here the empirical logistic loss of a linear model with labels in $\{-1, 1\}$;
+solutions are global by [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
+(Corollary 2.6)][teschl2012ode] (not read; unverified). -/
 noncomputable def logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) : ℝ → EuclideanSpace ℝ (Fin d) :=
   (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
@@ -416,7 +420,7 @@ with the logistic gradient flow from $w_0$.
 Source: derived here, for the gradient flow of [K. Lyu and J. Li, *Gradient descent maximizes
 the margin of homogeneous neural networks* (§3)][lyu2020gradient]; uniqueness follows from the
 global Lipschitz bound as in [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-(Corollary 2.6)][teschl2012ode]. -/
+(Theorem 2.5 and Corollary 2.6)][teschl2012ode] (not read; unverified). -/
 theorem eq_logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (v : ℝ → EuclideanSpace ℝ (Fin d)) (hv₀ : v 0 = w₀)
     (hv : ∀ t, 0 ≤ t → HasDerivWithinAt v (-gradient (fun w : EuclideanSpace ℝ (Fin d) =>

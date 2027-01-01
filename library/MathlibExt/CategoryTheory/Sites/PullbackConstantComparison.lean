@@ -1,0 +1,97 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.CategoryTheory.Adjunction.MateId
+public import Mathlib.CategoryTheory.Sites.GlobalSections
+public import Mathlib.CategoryTheory.Sites.Pullback
+
+/-!
+# Constant sheaves and sections under pullback
+
+Let `G : C ⥤ D` be continuous between sites and preserve a terminal object.
+Let `L` be left adjoint to its sheaf pushforward. The functors
+`constantSheaf J A ⋙ L` and `constantSheaf K A` are left adjoint to evaluation
+at the image terminal object, so they are naturally isomorphic.
+
+The inverse constant-sheaf comparison induces
+`Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A` through the mates correspondence.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits Opposite
+
+universe uC vC uD vD uA vA
+
+namespace CategoryTheory.Functor
+
+variable {C : Type uC} {D : Type uD}
+  [Category.{vC} C] [Category.{vD} D]
+  (G : C ⥤ D) (A : Type uA) [Category.{vA} A]
+  (J : GrothendieckTopology C) (K : GrothendieckTopology D)
+  [G.IsContinuous J K] [HasWeakSheafify J A] [HasWeakSheafify K A]
+  [PreservesLimit (Functor.empty.{0} C) G]
+  (L : Sheaf J A ⥤ Sheaf K A)
+  (adj : L ⊣ G.sheafPushforwardContinuous A J K)
+  {T : C} (hT : IsTerminal T)
+
+/-- If a continuous functor `G : C ⥤ D` preserves a terminal object
+and `L` is left adjoint to its sheaf pushforward, then
+`constantSheaf J A ⋙ L ≅ constantSheaf K A`. -/
+def sheafPullbackConstantIso :
+    constantSheaf J A ⋙ L ≅ constantSheaf K A :=
+  ((constantSheafAdj J A hT).comp
+    adj).leftAdjointUniq
+      (constantSheafAdj K A (hT.isTerminalObj G))
+
+variable [HasGlobalSectionsFunctor J A] [HasGlobalSectionsFunctor K A]
+
+/-- The inverse constant-sheaf comparison has a mate
+`Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A`, giving restriction of global sections. -/
+def sheafPullbackGlobalSectionsMap :
+    Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A :=
+  (constantSheafΓAdj J A).mateIdEquiv (constantSheafΓAdj K A)
+    (L) (sheafPullbackConstantIso G A J K L adj hT).inv
+
+/-- The counit transpose of global-section restriction is the inverse
+constant-sheaf comparison followed by the image of the source counit. -/
+@[reassoc]
+theorem sheafPullbackGlobalSectionsMap_counit (F : Sheaf J A) :
+    (constantSheaf K A).map ((sheafPullbackGlobalSectionsMap G A J K L adj hT).app F) ≫
+        (constantSheafΓAdj K A).counit.app ((L).obj F) =
+      (sheafPullbackConstantIso G A J K L adj hT).inv.app ((Sheaf.Γ J A).obj F) ≫
+        (L).map ((constantSheafΓAdj J A).counit.app F) :=
+  (constantSheafΓAdj J A).mateId_counit (constantSheafΓAdj K A)
+    (L) (sheafPullbackConstantIso G A J K L adj hT).inv F
+
+/-- The source constant-sheaf unit followed by global-section restriction
+equals the target unit followed by the inverse constant-sheaf comparison. -/
+@[reassoc]
+theorem sheafPullbackGlobalSectionsMap_unit (B : A) :
+    (constantSheafΓAdj J A).unit.app B ≫
+        (sheafPullbackGlobalSectionsMap G A J K L adj hT).app ((constantSheaf J A).obj B) =
+      (constantSheafΓAdj K A).unit.app B ≫
+        (Sheaf.Γ K A).map ((sheafPullbackConstantIso G A J K L adj hT).inv.app B) :=
+  (constantSheafΓAdj J A).mateId_unit (constantSheafΓAdj K A)
+    (L) (sheafPullbackConstantIso G A J K L adj hT).inv B
+
+/-- At a sheaf `F`, global-section restriction is the adjunction transpose
+of the inverse constant comparison followed by `L` applied to the source counit. -/
+theorem sheafPullbackGlobalSectionsMap_app (F : Sheaf J A) :
+    (sheafPullbackGlobalSectionsMap G A J K L adj hT).app F =
+      (constantSheafΓAdj K A).homEquiv ((Sheaf.Γ J A).obj F)
+        ((L).obj F)
+        ((sheafPullbackConstantIso G A J K L adj hT).inv.app ((Sheaf.Γ J A).obj F) ≫
+          (L).map ((constantSheafΓAdj J A).counit.app F)) :=
+  (constantSheafΓAdj J A).mateId_app (constantSheafΓAdj K A)
+    (L) (sheafPullbackConstantIso G A J K L adj hT).inv F
+
+end CategoryTheory.Functor

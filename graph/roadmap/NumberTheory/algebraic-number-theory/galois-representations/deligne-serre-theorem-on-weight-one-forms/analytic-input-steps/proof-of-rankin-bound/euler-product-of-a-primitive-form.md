@@ -45,20 +45,18 @@ their (1.6.1) and (1.6.2).
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$ and the operators $T_p$
 - [Primitive forms of type (k, ε) on Γ₀(N)](primitive-forms-of-type-k-epsilon.md)
+- [The operator $U_p$ on cusp forms at primes dividing the level](up-on-cusp-forms-at-primes-dividing-the-level.md)
 
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Primitive forms are $U_p$-eigenforms at primes dividing the level](primitive-forms-are-up-eigenforms.md)
+- [The Hecke relations of a primitive form give multiplicativity and the local factors](../../../hecke-relations-of-primitive-forms/hecke-relations-multiplicative.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- that a newform is an eigenvector of the $U_p$, $p \mid N$: Li shows that $f|U_p$ has the same eigenvalues as $f$ for the
-  $T_\ell$, $\ell \nmid N$, so that $f|U_p - a_p f$, whose first coefficient is $0$, is old by her Theorem 2, and is then $0$,
-  as a newform has the eigenvalues of no nonzero old form (pp. 294–295, with Lemma 1, p. 287);
-- the action (1.6.1)–(1.6.2) of $T_p$ and $U_p$ on $q$-expansions, which turns the eigenvalue equations into the recursions;
-- the Euler product of an absolutely convergent Dirichlet series with multiplicative coefficients.
+The linked inputs define the operator $U_p$ at primes dividing the level, identify its eigenvalue on a primitive form, and give multiplicativity and the formal local factors from the Hecke relations. The remaining steps are to compare Fourier coefficients in the $T_p$ and $U_p$ eigenvalue equations using (1.6.1)–(1.6.2) to obtain the Hecke recursions, and to justify the passage from the formal local factors to the Euler product wherever the Dirichlet series converges absolutely.
 
 ## Sources
 

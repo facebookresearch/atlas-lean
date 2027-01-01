@@ -223,6 +223,24 @@ private theorem notMem_endpoints {G : Finset (V × V)} {s : V} :
   exact ⟨fun h e he => ⟨h.1 e he, h.2 e he⟩, fun h => ⟨fun e he => (h e he).1,
     fun e he => (h e he).2⟩⟩
 
+omit [DecidableEq V] in
+private theorem fresh_ne_arcs {G : Finset (V × V)} {p x q y s : V}
+    (hs : ∀ e ∈ G, e.1 ≠ s ∧ e.2 ≠ s) (hpx : (p, x) ∈ G) (hqy : (q, y) ∈ G) :
+    p ≠ s ∧ x ≠ s ∧ q ≠ s ∧ y ≠ s :=
+  ⟨(hs _ hpx).1, (hs _ hpx).2, hs _ hqy⟩
+
+omit [DecidableEq V] in
+private theorem no_arcs_of_fresh {G : Finset (V × V)} {s : V}
+    (hs : ∀ e ∈ G, e.1 ≠ s ∧ e.2 ≠ s) : (∀ w, (s, w) ∉ G) ∧ (∀ u, (u, s) ∉ G) :=
+  ⟨fun _ h => (hs _ h).1 rfl, fun _ h => (hs _ h).2 rfl⟩
+
+private theorem mem_parents {G : Finset (V × V)} {u v : V} : u ∈ parents G v ↔ (u, v) ∈ G := by
+  simp [parents]
+
+private theorem mem_children {G : Finset (V × V)} {u v : V} :
+    v ∈ children G u ↔ (u, v) ∈ G := by
+  simp [children]
+
 private theorem fst_ne_of_children_eq_empty {G : Finset (V × V)} {x : V}
     (hx : children G x = ∅) {e : V × V} (he : e ∈ G) : e.1 ≠ x := by
   intro h
@@ -249,30 +267,13 @@ the arc `(p, x)`. -/
 private theorem suppress_subdivision {H : Finset (V × V)} {p s x : V}
     (hs : ∀ e ∈ H, e.1 ≠ s ∧ e.2 ≠ s) (hps : p ≠ s) (hxs : x ≠ s) :
     suppress (insert (p, s) (insert (s, x) H)) s = insert (p, x) H := by
+  obtain ⟨hs1, hs2⟩ := no_arcs_of_fresh hs
   have hpar : parents (insert (p, s) (insert (s, x) H)) s = {p} := by
     ext u
-    simp only [parents, Finset.mem_image, Finset.mem_filter, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro ⟨e, ⟨he | he | he, h2⟩, rfl⟩
-      · rw [he]
-      · rw [he] at h2
-        exact absurd h2 hxs
-      · exact absurd h2 (hs e he).2
-    · rintro rfl
-      exact ⟨(u, s), ⟨Or.inl rfl, rfl⟩, rfl⟩
+    simp [mem_parents, hxs.symm, hs2]
   have hch : children (insert (p, s) (insert (s, x) H)) s = {x} := by
     ext u
-    simp only [children, Finset.mem_image, Finset.mem_filter, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro ⟨e, ⟨he | he | he, h1⟩, rfl⟩
-      · rw [he] at h1
-        exact absurd h1 hps
-      · rw [he]
-      · exact absurd h1 (hs e he).1
-    · rintro rfl
-      exact ⟨(s, u), ⟨Or.inr (Or.inl rfl), rfl⟩, rfl⟩
+    simp [mem_children, hps.symm, hs1]
   have hprod : ({p} : Finset V).product ({x} : Finset V) = {(p, x)} :=
     Finset.singleton_product_singleton
   unfold suppress
@@ -327,14 +328,8 @@ theorem orchard_of_generated {ρ : V} {G : Finset (V × V)}
         exact ih
     | @nType _ p q x y s t hpx hqy hx hy hxy hs ht hst =>
       rw [notMem_endpoints] at hs ht
-      have hps : p ≠ s := (hs _ hpx).1
-      have hxs : x ≠ s := (hs _ hpx).2
-      have hqs : q ≠ s := (hs _ hqy).1
-      have hys : y ≠ s := (hs _ hqy).2
-      have hpt : p ≠ t := (ht _ hpx).1
-      have hxt : x ≠ t := (ht _ hpx).2
-      have hqt : q ≠ t := (ht _ hqy).1
-      have hyt : y ≠ t := (ht _ hqy).2
+      obtain ⟨hps, hxs, hqs, hys⟩ := fresh_ne_arcs hs hpx hqy
+      obtain ⟨hpt, hxt, hqt, hyt⟩ := fresh_ne_arcs ht hpx hqy
       have hpx' : p ≠ x := fst_ne_of_children_eq_empty hx hpx
       have hqx : q ≠ x := fst_ne_of_children_eq_empty hx hqy
       have hpy : p ≠ y := fst_ne_of_children_eq_empty hy hpx
@@ -350,17 +345,8 @@ theorem orchard_of_generated {ρ : V} {G : Finset (V × V)}
         · simp only [Finset.mem_insert, forall_eq_or_imp]
           exact ⟨hpx', Ne.symm hxs, hqx, Ne.symm hxt, Ne.symm hxs, fun e he =>
             fst_ne_of_children_eq_empty hx (hH e he)⟩
-        · have hsub : ({q, s} : Finset V) ⊆ parents (insert (p, s) (insert (s, x) (insert (q, t)
-              (insert (t, y) (insert (s, t) ((K.erase (p, x)).erase (q, y))))))) t := by
-            intro u hu
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hu
-            simp only [parents, Finset.mem_image, Finset.mem_filter, Finset.mem_insert]
-            rcases hu with rfl | rfl
-            · exact ⟨(u, t), ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩, rfl⟩
-            · exact ⟨(u, t), ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), rfl⟩, rfl⟩
-          have hcard := Finset.card_le_card hsub
-          rw [Finset.card_pair hqs] at hcard
-          exact hcard
+        · exact Finset.one_lt_card.mpr ⟨q, mem_parents.mpr (by simp), s,
+            mem_parents.mpr (by simp), hqs⟩
       · have hst_mem : (s, t) ∉ (K.erase (p, x)).erase (q, y) := fun hmem =>
           (hs _ (hH _ hmem)).1 rfl
         have herase : (insert (p, s) (insert (s, x) (insert (q, t) (insert (t, y)
@@ -383,29 +369,16 @@ theorem orchard_of_generated {ρ : V} {G : Finset (V × V)}
           exact ⟨⟨hqs, hys⟩, fun e he => hs e (hH e he)⟩
         have hqy_mem : (q, y) ∈ K.erase (p, x) :=
           Finset.mem_erase.mpr ⟨by simp [hxy.symm], hqy⟩
-        have hreorder : insert (q, y) (insert (p, s) (insert (s, x)
-            ((K.erase (p, x)).erase (q, y)))) =
-            insert (p, s) (insert (s, x) (insert (q, y) ((K.erase (p, x)).erase (q, y)))) := by
-          ext e
-          simp only [Finset.mem_insert]
-          tauto
         simp only [pick, Ne.symm hst, ↓reduceIte]
-        rw [herase, suppress_subdivision hfresh_t hqt hyt, hreorder,
-          suppress_subdivision hfresh_s hps hxs, Finset.insert_erase hqy_mem,
-          Finset.insert_erase hpx]
+        rw [herase, suppress_subdivision hfresh_t hqt hyt, Finset.insert_comm (q, y) (p, s),
+          Finset.insert_comm (q, y) (s, x), suppress_subdivision hfresh_s hps hxs,
+          Finset.insert_erase hqy_mem, Finset.insert_erase hpx]
         exact ih
     | extinction => simp at he
     | yType => simp at he
     | mType => simp at he
 
 /-! ### Speciation and m-type events produce temporal tree-child networks -/
-
-private theorem mem_parents {G : Finset (V × V)} {u v : V} : u ∈ parents G v ↔ (u, v) ∈ G := by
-  simp [parents]
-
-private theorem mem_children {G : Finset (V × V)} {u v : V} :
-    v ∈ children G u ↔ (u, v) ∈ G := by
-  simp [children]
 
 /-- In a network, a leaf has only the parent it is known to have. -/
 private theorem parents_eq_of_leaf {ρ : V} {G : Finset (V × V)} (hN : IsNetwork ρ G)
@@ -435,11 +408,32 @@ private theorem mem_endpoints_of_mem {G : Finset (V × V)} {u v : V} (h : (u, v)
   ⟨Finset.mem_union_left _ (Finset.mem_image.mpr ⟨_, h, rfl⟩),
     Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, h, rfl⟩)⟩
 
-private theorem exists_arc_of_mem_endpoints {G : Finset (V × V)} {v : V}
-    (h : v ∈ G.image Prod.fst ∪ G.image Prod.snd) : ∃ u w, (u, w) ∈ G ∧ (v = u ∨ v = w) := by
-  rcases Finset.mem_union.mp h with h | h <;> obtain ⟨⟨u, w⟩, huw, rfl⟩ := Finset.mem_image.mp h
-  · exact ⟨u, w, huw, Or.inl rfl⟩
-  · exact ⟨u, w, huw, Or.inr rfl⟩
+private theorem mem_endpoints_iff {G : Finset (V × V)} {v : V} :
+    v ∈ G.image Prod.fst ∪ G.image Prod.snd ↔
+      0 < (children G v).card ∨ 0 < (parents G v).card := by
+  simp [Finset.mem_union, Finset.mem_image, Finset.Nonempty, mem_children, mem_parents]
+
+/-- Check the network condition and the binary bound together at each non-root vertex.
+The root's prescribed degrees already give its bound. -/
+private theorem binaryNetwork_of_degrees {ρ : V} {G : Finset (V × V)}
+    (hrank : ∃ rank : V → ℕ, ∀ e ∈ G, rank e.1 < rank e.2)
+    (hp : (parents G ρ).card = 0) (hc : (children G ρ).card = 1)
+    (hd : ∀ v ∈ (G.image Prod.fst ∪ G.image Prod.snd).erase ρ,
+      (((parents G v).card = 1 ∧ (children G v).card ≠ 1) ∨
+       (2 ≤ (parents G v).card ∧ (children G v).card = 1)) ∧
+      (parents G v).card + (children G v).card ≤ 3) :
+    IsNetwork ρ G ∧ ∀ v ∈ G.image Prod.fst ∪ G.image Prod.snd,
+      (parents G v).card + (children G v).card ≤ 3 := by
+  refine ⟨⟨hrank, hp, hc, fun v hv => (hd v hv).1⟩, fun v hv => ?_⟩
+  by_cases h : v = ρ
+  · simp [h, hp, hc]
+  · exact (hd v (Finset.mem_erase.mpr ⟨h, hv⟩)).2
+
+private theorem exists_fresh_time (G : Finset (V × V)) (τ : V → ℝ) :
+    ∃ c : ℝ, 0 ≤ c ∧ ∀ u ∈ G.image Prod.fst ∪ G.image Prod.snd, τ u < c := by
+  obtain ⟨M, hM⟩ := Finset.exists_le ((G.image Prod.fst ∪ G.image Prod.snd).image τ)
+  refine ⟨max M 0 + 1, by linarith [le_max_right M (0 : ℝ)], fun u hu => ?_⟩
+  linarith [hM _ (Finset.mem_image_of_mem τ hu), le_max_left M (0 : ℝ)]
 
 /-- A speciation keeps a binary temporal tree-child network binary, temporal and tree-child. -/
 private theorem isTemporalTreeChild_speciation {ρ : V} {G : Finset (V × V)} {p x s a : V}
@@ -447,10 +441,8 @@ private theorem isTemporalTreeChild_speciation {ρ : V} {G : Finset (V × V)} {p
     (hs : ∀ e ∈ G, e.1 ≠ s ∧ e.2 ≠ s) (ha : ∀ e ∈ G, e.1 ≠ a ∧ e.2 ≠ a) (hsa : s ≠ a) :
     IsTemporalTreeChild ρ (insert (p, s) (insert (s, x) (insert (s, a) (G.erase (p, x))))) := by
   obtain ⟨hN, hbin, htc, τ, hτ0, hτ⟩ := hG
-  have hs1 : ∀ w, (s, w) ∉ G := fun w h => (hs _ h).1 rfl
-  have hs2 : ∀ u, (u, s) ∉ G := fun u h => (hs _ h).2 rfl
-  have ha1 : ∀ w, (a, w) ∉ G := fun w h => (ha _ h).1 rfl
-  have ha2 : ∀ u, (u, a) ∉ G := fun u h => (ha _ h).2 rfl
+  obtain ⟨hs1, hs2⟩ := no_arcs_of_fresh hs
+  obtain ⟨ha1, ha2⟩ := no_arcs_of_fresh ha
   have hx1 : ∀ w, (x, w) ∉ G := fun w h => fst_ne_of_children_eq_empty hx h rfl
   have hx2 : ∀ u, (u, x) ∈ G ↔ u = p := fun u => by
     rw [← mem_parents, parents_eq_of_leaf hN hpx hx, Finset.mem_singleton]
@@ -513,33 +505,13 @@ private theorem isTemporalTreeChild_speciation {ρ : V} {G : Finset (V × V)} {p
     · exact absurd h.symm h₂
     · exact absurd h h₁
     · exact h
-  have endpoints_H : ∀ v ∈ H.image Prod.fst ∪ H.image Prod.snd,
-      v = s ∨ v = a ∨ v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-    intro v hv
-    obtain ⟨u, w, huw, hvuw⟩ := exists_arc_of_mem_endpoints hv
-    rcases (memH u w).mp huw with ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨-, huwG⟩
-    · rcases hvuw with h | h
-      · exact Or.inr (Or.inr (h ▸ hu ▸ (mem_endpoints_of_mem hpx).1))
-      · exact Or.inl (h.trans hw)
-    · rcases hvuw with h | h
-      · exact Or.inl (h.trans hu)
-      · exact Or.inr (Or.inr (h ▸ hw ▸ (mem_endpoints_of_mem hpx).2))
-    · rcases hvuw with h | h
-      · exact Or.inl (h.trans hu)
-      · exact Or.inr (Or.inl (h.trans hw))
-    · rcases hvuw with h | h
-      · exact Or.inr (Or.inr (h ▸ (mem_endpoints_of_mem huwG).1))
-      · exact Or.inr (Or.inr (h ▸ (mem_endpoints_of_mem huwG).2))
-  have old_ne : ∀ v ∈ G.image Prod.fst ∪ G.image Prod.snd, v ≠ s ∧ v ≠ a := by
-    intro v hv
-    obtain ⟨u, w, huw, rfl | rfl⟩ := exists_arc_of_mem_endpoints hv
-    · exact ⟨(hs _ huw).1, (ha _ huw).1⟩
-    · exact ⟨(hs _ huw).2, (ha _ huw).2⟩
   obtain ⟨c₀, hc₀⟩ := exists_root_child hN
   have hρs : ρ ≠ s := (hs _ hc₀).1
   have hρa : ρ ≠ a := (ha _ hc₀).1
   have hρx : ρ ≠ x := fun h => hx1 c₀ (h ▸ hc₀)
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  unfold IsTemporalTreeChild
+  rw [← and_assoc]
+  refine ⟨binaryNetwork_of_degrees ?_ ?_ ?_ ?_, ?_, ?_⟩
   · obtain ⟨rk, hrk⟩ := hN.1
     refine ⟨fun v => if v = s then 2 * rk p + 2 else if v = a then 2 * rk p + 3
       else 2 * rk v + 1, ?_⟩
@@ -563,46 +535,17 @@ private theorem isTemporalTreeChild_speciation {ρ : V} {G : Finset (V × V)} {p
     obtain ⟨hvρ, hv⟩ := Finset.mem_erase.mp hv
     by_cases hvs : v = s
     · subst hvs
-      left
-      rw [par_s, ch_s, Finset.card_pair hxa]
-      simp
+      simp [par_s, ch_s, Finset.card_pair hxa]
     by_cases hva : v = a
     · subst hva
-      left
-      rw [par_a, ch_a]
-      simp
+      simp [par_a, ch_a]
     by_cases hvx : v = x
     · subst hvx
-      left
-      rw [par_x, card_ch_old v hvs hva, hx]
-      simp
-    have hvG : v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-      rcases endpoints_H v hv with h | h | h
-      · exact absurd h hvs
-      · exact absurd h hva
-      · exact h
-    rw [par_old v hvs hva hvx, card_ch_old v hvs hva]
-    exact hN.2.2.2 v (Finset.mem_erase.mpr ⟨hvρ, hvG⟩)
-  · intro v hv
-    by_cases hvs : v = s
-    · subst hvs
-      rw [par_s, ch_s, Finset.card_pair hxa]
-      simp
-    by_cases hva : v = a
-    · subst hva
-      rw [par_a, ch_a]
-      simp
-    by_cases hvx : v = x
-    · subst hvx
-      rw [par_x, card_ch_old v hvs hva, hx]
-      simp
-    have hvG : v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-      rcases endpoints_H v hv with h | h | h
-      · exact absurd h hvs
-      · exact absurd h hva
-      · exact h
-    rw [par_old v hvs hva hvx, card_ch_old v hvs hva]
-    exact hbin v hvG
+      simp [par_x, card_ch_old v hvs hva, hx]
+    rw [mem_endpoints_iff] at hv
+    rw [par_old v hvs hva hvx, card_ch_old v hvs hva] at hv ⊢
+    rw [← mem_endpoints_iff] at hv
+    exact ⟨hN.2.2.2 v (Finset.mem_erase.mpr ⟨hvρ, hv⟩), hbin v hv⟩
   · intro v hv
     obtain ⟨⟨u, w⟩, huw, rfl⟩ := Finset.mem_image.mp hv
     by_cases hus : u = s
@@ -626,16 +569,7 @@ private theorem isTemporalTreeChild_speciation {ρ : V} {G : Finset (V × V)} {p
       exact Finset.mem_image.mpr ⟨w', hw', by simp [f, hw'x]⟩
     · rw [par_old w' (hs _ hw'G).2 (ha _ hw'G).2 hw'x]
       exact hw'par
-  · obtain ⟨M, hM⟩ := Finset.exists_le ((G.image Prod.fst ∪ G.image Prod.snd).image τ)
-    set c : ℝ := max M 0 + 1 with hc
-    have hlt : ∀ u ∈ G.image Prod.fst ∪ G.image Prod.snd, τ u < c := by
-      intro u hu
-      have := hM _ (Finset.mem_image_of_mem τ hu)
-      have := le_max_left M 0
-      linarith
-    have hc0 : 0 ≤ c := by
-      have := le_max_right M 0
-      linarith
+  · obtain ⟨c, hc0, hlt⟩ := exists_fresh_time G τ
     refine ⟨fun v => if v = s then c else if v = a ∨ v = x then c + 1 else τ v, ?_, ?_⟩
     · intro v
       dsimp only
@@ -685,36 +619,20 @@ private theorem isTemporalTreeChild_mType {ρ : V} {G : Finset (V × V)} {p q x 
   have htr : t ≠ r := htr'
   have htz : t ≠ z := htz'
   have hrz : r ≠ z := hrz'.1
-  have hs1 : ∀ w, (s, w) ∉ G := fun w h => (hs _ h).1 rfl
-  have hs2 : ∀ u, (u, s) ∉ G := fun u h => (hs _ h).2 rfl
-  have ht1 : ∀ w, (t, w) ∉ G := fun w h => (ht _ h).1 rfl
-  have ht2 : ∀ u, (u, t) ∉ G := fun u h => (ht _ h).2 rfl
-  have hr1 : ∀ w, (r, w) ∉ G := fun w h => (hr _ h).1 rfl
-  have hr2 : ∀ u, (u, r) ∉ G := fun u h => (hr _ h).2 rfl
-  have hz1 : ∀ w, (z, w) ∉ G := fun w h => (hz _ h).1 rfl
-  have hz2 : ∀ u, (u, z) ∉ G := fun u h => (hz _ h).2 rfl
+  obtain ⟨hs1, hs2⟩ := no_arcs_of_fresh hs
+  obtain ⟨ht1, ht2⟩ := no_arcs_of_fresh ht
+  obtain ⟨hr1, hr2⟩ := no_arcs_of_fresh hr
+  obtain ⟨hz1, hz2⟩ := no_arcs_of_fresh hz
   have hx1 : ∀ w, (x, w) ∉ G := fun w h => fst_ne_of_children_eq_empty hx h rfl
   have hy1 : ∀ w, (y, w) ∉ G := fun w h => fst_ne_of_children_eq_empty hy h rfl
   have hx2 : ∀ u, (u, x) ∈ G ↔ u = p := fun u => by
     rw [← mem_parents, parents_eq_of_leaf hN hpx hx, Finset.mem_singleton]
   have hy2 : ∀ u, (u, y) ∈ G ↔ u = q := fun u => by
     rw [← mem_parents, parents_eq_of_leaf hN hqy hy, Finset.mem_singleton]
-  have hps : p ≠ s := (hs _ hpx).1
-  have hxs : x ≠ s := (hs _ hpx).2
-  have hqs : q ≠ s := (hs _ hqy).1
-  have hys : y ≠ s := (hs _ hqy).2
-  have hpt : p ≠ t := (ht _ hpx).1
-  have hxt : x ≠ t := (ht _ hpx).2
-  have hqt : q ≠ t := (ht _ hqy).1
-  have hyt : y ≠ t := (ht _ hqy).2
-  have hpr : p ≠ r := (hr _ hpx).1
-  have hxr : x ≠ r := (hr _ hpx).2
-  have hqr : q ≠ r := (hr _ hqy).1
-  have hyr : y ≠ r := (hr _ hqy).2
-  have hpz : p ≠ z := (hz _ hpx).1
-  have hxz : x ≠ z := (hz _ hpx).2
-  have hqz : q ≠ z := (hz _ hqy).1
-  have hyz : y ≠ z := (hz _ hqy).2
+  obtain ⟨hps, hxs, hqs, hys⟩ := fresh_ne_arcs hs hpx hqy
+  obtain ⟨hpt, hxt, hqt, hyt⟩ := fresh_ne_arcs ht hpx hqy
+  obtain ⟨hpr, hxr, hqr, hyr⟩ := fresh_ne_arcs hr hpx hqy
+  obtain ⟨hpz, hxz, hqz, hyz⟩ := fresh_ne_arcs hz hpx hqy
   have hpx' : p ≠ x := fst_ne_of_children_eq_empty hx hpx
   have hqy' : q ≠ y := fst_ne_of_children_eq_empty hy hqy
   set H := insert (p, s) (insert (s, x) (insert (q, t) (insert (t, y)
@@ -797,36 +715,19 @@ private theorem isTemporalTreeChild_mType {ρ : V} {G : Finset (V × V)} {p q x 
       | exact h | exact absurd h hst | exact absurd h hst.symm | exact absurd h h₁s
       | exact absurd h.symm h₂s | exact absurd h h₁t | exact absurd h.symm h₂t
       | (subst_vars; rfl)
-  have endpoints_H : ∀ v ∈ H.image Prod.fst ∪ H.image Prod.snd,
-      v = s ∨ v = t ∨ v = r ∨ v = z ∨ v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-    intro v hv
-    obtain ⟨u, w, huw, hvuw⟩ := exists_arc_of_mem_endpoints hv
-    have hpG := mem_endpoints_of_mem hpx
-    have hqG := mem_endpoints_of_mem hqy
-    rcases (memH u w).mp huw with ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨hu, hw⟩ |
-        ⟨hu, hw⟩ | ⟨hu, hw⟩ | ⟨-, -, huwG⟩ <;> rcases hvuw with h | h <;>
-      first
-      | exact Or.inl (h.trans hu) | exact Or.inl (h.trans hw)
-      | exact Or.inr (Or.inl (h.trans hu)) | exact Or.inr (Or.inl (h.trans hw))
-      | exact Or.inr (Or.inr (Or.inl (h.trans hu)))
-      | exact Or.inr (Or.inr (Or.inl (h.trans hw)))
-      | exact Or.inr (Or.inr (Or.inr (Or.inl (h.trans hw))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ hu ▸ hpG.1))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ hw ▸ hpG.2))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ hu ▸ hqG.1))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ hw ▸ hqG.2))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ (mem_endpoints_of_mem huwG).1))))
-      | exact Or.inr (Or.inr (Or.inr (Or.inr (h ▸ (mem_endpoints_of_mem huwG).2))))
   have old_ne : ∀ v ∈ G.image Prod.fst ∪ G.image Prod.snd, v ≠ s ∧ v ≠ t ∧ v ≠ r ∧ v ≠ z := by
     intro v hv
-    obtain ⟨u, w, huw, rfl | rfl⟩ := exists_arc_of_mem_endpoints hv
-    · exact ⟨(hs _ huw).1, (ht _ huw).1, (hr _ huw).1, (hz _ huw).1⟩
-    · exact ⟨(hs _ huw).2, (ht _ huw).2, (hr _ huw).2, (hz _ huw).2⟩
+    exact ⟨ne_of_mem_of_not_mem hv (notMem_endpoints.mpr hs),
+      ne_of_mem_of_not_mem hv (notMem_endpoints.mpr ht),
+      ne_of_mem_of_not_mem hv (notMem_endpoints.mpr hr),
+      ne_of_mem_of_not_mem hv (notMem_endpoints.mpr hz)⟩
   obtain ⟨c₀, hc₀⟩ := exists_root_child hN
   obtain ⟨hρs, hρt, hρr, hρz⟩ := old_ne ρ (mem_endpoints_of_mem hc₀).1
   have hρx : ρ ≠ x := fun h => hx1 c₀ (h ▸ hc₀)
   have hρy : ρ ≠ y := fun h => hy1 c₀ (h ▸ hc₀)
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  unfold IsTemporalTreeChild
+  rw [← and_assoc]
+  refine ⟨binaryNetwork_of_degrees ?_ ?_ ?_ ?_, ?_, ?_⟩
   · obtain ⟨rk, hrk⟩ := hN.1
     refine ⟨fun v => if v = s then 2 * rk p + 2 else if v = t then 2 * rk q + 2
       else if v = r then 2 * (rk p + rk q) + 3 else if v = z then 2 * (rk p + rk q) + 4
@@ -865,77 +766,26 @@ private theorem isTemporalTreeChild_mType {ρ : V} {G : Finset (V × V)} {p q x 
     obtain ⟨hvρ, hv⟩ := Finset.mem_erase.mp hv
     by_cases hvs : v = s
     · subst hvs
-      left
-      rw [par_s, ch_s, Finset.card_pair hxr]
-      simp
+      simp [par_s, ch_s, Finset.card_pair hxr]
     by_cases hvt : v = t
     · subst hvt
-      left
-      rw [par_t, ch_t, Finset.card_pair hyr]
-      simp
+      simp [par_t, ch_t, Finset.card_pair hyr]
     by_cases hvr : v = r
     · subst hvr
-      right
-      rw [par_r, ch_r, Finset.card_pair hst]
-      simp
+      simp [par_r, ch_r, Finset.card_pair hst]
     by_cases hvz : v = z
     · subst hvz
-      left
-      rw [par_z, ch_z]
-      simp
+      simp [par_z, ch_z]
     by_cases hvx : v = x
     · subst hvx
-      left
-      rw [par_x, card_ch_old v hvs hvt hvr, hx]
-      simp
+      simp [par_x, card_ch_old v hvs hvt hvr, hx]
     by_cases hvy : v = y
     · subst hvy
-      left
-      rw [par_y, card_ch_old v hvs hvt hvr, hy]
-      simp
-    have hvG : v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-      rcases endpoints_H v hv with h | h | h | h | h
-      · exact absurd h hvs
-      · exact absurd h hvt
-      · exact absurd h hvr
-      · exact absurd h hvz
-      · exact h
-    rw [par_old v hvs hvt hvr hvz hvx hvy, card_ch_old v hvs hvt hvr]
-    exact hN.2.2.2 v (Finset.mem_erase.mpr ⟨hvρ, hvG⟩)
-  · intro v hv
-    by_cases hvs : v = s
-    · subst hvs
-      rw [par_s, ch_s, Finset.card_pair hxr]
-      simp
-    by_cases hvt : v = t
-    · subst hvt
-      rw [par_t, ch_t, Finset.card_pair hyr]
-      simp
-    by_cases hvr : v = r
-    · subst hvr
-      rw [par_r, ch_r, Finset.card_pair hst]
-      simp
-    by_cases hvz : v = z
-    · subst hvz
-      rw [par_z, ch_z]
-      simp
-    by_cases hvx : v = x
-    · subst hvx
-      rw [par_x, card_ch_old v hvs hvt hvr, hx]
-      simp
-    by_cases hvy : v = y
-    · subst hvy
-      rw [par_y, card_ch_old v hvs hvt hvr, hy]
-      simp
-    have hvG : v ∈ G.image Prod.fst ∪ G.image Prod.snd := by
-      rcases endpoints_H v hv with h | h | h | h | h
-      · exact absurd h hvs
-      · exact absurd h hvt
-      · exact absurd h hvr
-      · exact absurd h hvz
-      · exact h
-    rw [par_old v hvs hvt hvr hvz hvx hvy, card_ch_old v hvs hvt hvr]
-    exact hbin v hvG
+      simp [par_y, card_ch_old v hvs hvt hvr, hy]
+    rw [mem_endpoints_iff] at hv
+    rw [par_old v hvs hvt hvr hvz hvx hvy, card_ch_old v hvs hvt hvr] at hv ⊢
+    rw [← mem_endpoints_iff] at hv
+    exact ⟨hN.2.2.2 v (Finset.mem_erase.mpr ⟨hvρ, hv⟩), hbin v hv⟩
   · intro v hv
     obtain ⟨⟨u, w⟩, huw, rfl⟩ := Finset.mem_image.mp hv
     by_cases hus : u = s
@@ -977,16 +827,7 @@ private theorem isTemporalTreeChild_mType {ρ : V} {G : Finset (V × V)} {p q x 
       exact Finset.mem_image.mpr ⟨w', hw', by simp [f, hw'x, hw'y]⟩
     · rw [par_old w' hw's hw't hw'r hw'z hw'x hw'y]
       exact hw'par
-  · obtain ⟨M, hM⟩ := Finset.exists_le ((G.image Prod.fst ∪ G.image Prod.snd).image τ)
-    set c : ℝ := max M 0 + 1 with hc
-    have hlt : ∀ u ∈ G.image Prod.fst ∪ G.image Prod.snd, τ u < c := by
-      intro u hu
-      have := hM _ (Finset.mem_image_of_mem τ hu)
-      have := le_max_left M 0
-      linarith
-    have hc0 : 0 ≤ c := by
-      have := le_max_right M 0
-      linarith
+  · obtain ⟨c, hc0, hlt⟩ := exists_fresh_time G τ
     refine ⟨fun v => if v = s ∨ v = t ∨ v = r then c else if v = x ∨ v = y ∨ v = z then c + 1
       else τ v, ?_, ?_⟩
     · intro v
@@ -1051,18 +892,16 @@ private theorem isTemporalTreeChild_single {ρ x : V} (hx : x ≠ ρ) :
     · subst h
       simp [mem_children]
     · simp [mem_children, h]
-  refine ⟨⟨⟨fun v => if v = x then 1 else 0, ?_⟩, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  unfold IsTemporalTreeChild
+  rw [← and_assoc]
+  refine ⟨binaryNetwork_of_degrees ⟨fun v => if v = x then 1 else 0, ?_⟩ ?_ ?_ ?_, ?_, ?_⟩
   · simp [hx.symm]
   · simp [par, hx.symm]
   · simp [ch]
   · intro v hv
     have hv' : v = x := by simpa [Finset.mem_erase, hx.symm] using hv
     subst hv'
-    left
     simp [par, ch, hx]
-  · intro v hv
-    have hv' : v = ρ ∨ v = x := by simpa using hv
-    rcases hv' with rfl | rfl <;> simp [par, ch, hx, hx.symm]
   · intro v hv
     have hv' : v = ρ := by simpa using hv
     subst hv'

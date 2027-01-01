@@ -349,7 +349,7 @@ theorem kitaev_geometric_quadratic {𝕜 : Type*} [RCLike 𝕜]
       μ = 0 ∨ v ≤ RCLike.re μ)
     (hgapB : ∀ μ : 𝕜, Module.End.HasEigenvalue B μ →
       μ = 0 ∨ v ≤ RCLike.re μ)
-    (hdisj : Disjoint (LinearMap.ker A) (LinearMap.ker B)) (x : E) :
+    (x : E) :
     (2 * v * Real.sin
         (subspaceAngle (LinearMap.ker A) (LinearMap.ker B) / 2) ^ 2) *
         ‖x‖ ^ 2 ≤
@@ -504,7 +504,7 @@ theorem kitaev_geometric_lemma {𝕜 : Type*} [RCLike 𝕜]
       μ = 0 ∨ v ≤ RCLike.re μ)
     (hgapB : ∀ μ : 𝕜, Module.End.HasEigenvalue B μ →
       μ = 0 ∨ v ≤ RCLike.re μ)
-    (hdisj : Disjoint (LinearMap.ker A) (LinearMap.ker B)) :
+    :
     (((2 * v * Real.sin
         (subspaceAngle (LinearMap.ker A) (LinearMap.ker B) / 2) ^ 2 : ℝ) :
         𝕜) • (1 : E →ₗ[𝕜] E)) ≤ A + B := by
@@ -525,7 +525,7 @@ theorem kitaev_geometric_lemma {𝕜 : Type*} [RCLike 𝕜]
         MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm
           (A + B) x := by
       rw [hr, hth]
-      exact kitaev_geometric_quadratic hA hB hv hgapA hgapB hdisj x
+      exact kitaev_geometric_quadratic hA hB hv hgapA hgapB x
     have hsmul : ⟪(((r : ℝ) : 𝕜) • x), x⟫_𝕜 =
         (((r * ‖x‖ ^ 2 : ℝ) : 𝕜)) := by
       rw [inner_smul_left, inner_self_eq_norm_sq_to_K]
@@ -560,7 +560,6 @@ theorem kitaev_geometric_eigenvalue_ge {𝕜 : Type*} [RCLike 𝕜]
       μ = 0 ∨ v ≤ RCLike.re μ)
     (hgapB : ∀ μ : 𝕜, Module.End.HasEigenvalue B μ →
       μ = 0 ∨ v ≤ RCLike.re μ)
-    (hdisj : Disjoint (LinearMap.ker A) (LinearMap.ker B))
     {μ : 𝕜} (hμ : Module.End.HasEigenvalue (A + B) μ) :
     2 * v * Real.sin
         (subspaceAngle (LinearMap.ker A) (LinearMap.ker B) / 2) ^ 2 ≤
@@ -573,7 +572,7 @@ theorem kitaev_geometric_eigenvalue_ge {𝕜 : Type*} [RCLike 𝕜]
         ‖x‖ ^ 2 ≤
       MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm
         (A + B) x :=
-    kitaev_geometric_quadratic hA hB hv hgapA hgapB hdisj x
+    kitaev_geometric_quadratic hA hB hv hgapA hgapB x
   have hray_eq :
       MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm
         (A + B) x = RCLike.re μ * ‖x‖ ^ 2 := by

@@ -6,18 +6,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [POLARITY OF CLAW-FREE GRAPHS belongs to NP](polarity-claw-free-mem-np.md), and [SAT reduces to POLARITY OF CLAW-FREE GRAPHS](sat-dec-poly-many-one-red-polarity-claw.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [POLARITY OF CLAW-FREE GRAPHS as a decision problem](polarity-claw-free-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [POLARITY OF CLAW-FREE GRAPHS belongs to NP](polarity-claw-free-mem-np.md)
-- [SAT reduces to POLARITY OF CLAW-FREE GRAPHS](sat-dec-poly-many-one-red-polarity-claw.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - R. Churchley and J. Huang, "On the polarity and monopolarity of graphs", Journal of Graph Theory 76 (2014), 138-148, doi:10.1002/jgt.21755 (recognizing polarity is NP-complete for claw-free graphs).

@@ -338,6 +338,22 @@ theorem outerLayers_congr (encR : K → M → Rnd → M) {t : ℕ} {ks ks' : Fin
     (c : M) : outerLayers encR ks ωs d c = outerLayers encR ks' ωs' d c :=
   layers_congr encR (fun j hj => h j fun hjd => by subst hjd; exact (notMem_take_drop j).2 hj) c
 
+-- The revealed keys do not change when the `d`-th key is replaced.
+private theorem reveal_update {t : ℕ} (ks : Fin t → K) (d : Fin t) (k : K) :
+    reveal (Function.update ks d k) d = reveal ks d :=
+  reveal_congr fun _ hj => Function.update_of_ne hj _ _
+
+-- The layers before and after `d` do not change when the `d`-th key and randomness are replaced.
+private theorem innerLayers_outerLayers_update (encR : K → M → Rnd → M) {t : ℕ} (ks : Fin t → K)
+    (ωs : Fin t → Rnd) (d : Fin t) (k : K) (ω : Rnd) (m : M) :
+    innerLayers encR (Function.update ks d k) (Function.update ωs d ω) d m =
+        innerLayers encR ks ωs d m ∧
+      outerLayers encR (Function.update ks d k) (Function.update ωs d ω) d m =
+        outerLayers encR ks ωs d m := by
+  have h : ∀ j, j ≠ d → Function.update ks d k j = ks j ∧ Function.update ωs d ω j = ωs j :=
+    fun j hj => ⟨Function.update_of_ne hj _ _, Function.update_of_ne hj _ _⟩
+  exact ⟨innerLayers_congr encR h m, outerLayers_congr encR h m⟩
+
 /-- **The one-time semantic-security adversary built from a nested-encryption adversary**, the
 elementary wrapper `B` of Boneh and Shoup's Theorem 2.12, whose proof they leave to Exercise 2.15
 (two layers), for a scheme with explicit encryption randomness `Enc_k(m) = encR k m ω`, `ω ← ρ`,
@@ -385,46 +401,13 @@ theorem bind_enc_map_eq (S : SymmEncScheme M K M) (ρ : PMF Rnd) (encR : K → M
       (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs =>
         (S.gen.bind fun k => S.enc k (innerLayers encR ks ωs d x)).map
           fun c => g (reveal ks d) (outerLayers encR ks ωs d c) := by
-  let Φ : K → Rnd → (Fin t → K) → (Fin t → Rnd) → Bool := fun k ω ks ωs =>
-    g (reveal ks d) (outerLayers encR ks ωs d (encR k (innerLayers encR ks ωs d x) ω))
-  have hG : ∀ k ω ks ωs ω', Φ k ω ks (Function.update ωs d ω') = Φ k ω ks ωs := by
-    intro k ω ks ωs ω'
-    have h : ∀ j, j ≠ d → ks j = ks j ∧ Function.update ωs d ω' j = ωs j :=
-      fun j hj => ⟨rfl, Function.update_of_ne hj _ _⟩
-    simp only [Φ, innerLayers_congr encR h, outerLayers_congr encR h]
-  have hF : ∀ k ω ks ωs k', Φ k ω (Function.update ks d k') ωs = Φ k ω ks ωs := by
-    intro k ω ks ωs k'
-    have h : ∀ j, j ≠ d → Function.update ks d k' j = ks j ∧ ωs j = ωs j :=
-      fun j hj => ⟨Function.update_of_ne hj _ _, rfl⟩
-    simp only [Φ, innerLayers_congr encR h, outerLayers_congr encR h,
-      reveal_congr fun j hj => (h j hj).1]
-  calc ((pmfIID S.gen t).bind fun ks => ((nested S t).enc ks x).map (g (reveal ks d)))
-      = (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).map fun ωs => Φ (ks d) (ωs d) ks ωs := by
-        simp only [nested_enc_eq_map S ρ encR hS, PMF.map_comp, Function.comp_def,
-          layers_finRange_eq encR _ _ d, Φ]
-    _ = (pmfIID S.gen t).bind fun ks => ρ.bind fun ω =>
-          (pmfIID ρ t).map fun ωs => Φ (ks d) ω ks ωs := by
-        congr 1
-        funext ks
-        exact pmfIID_map_eq_bind ρ d (fun ω ωs => Φ (ks d) ω ks ωs) fun ω ωs ω' => hG _ _ _ _ _
-    _ = S.gen.bind fun k => (pmfIID S.gen t).bind fun ks => ρ.bind fun ω =>
-          (pmfIID ρ t).map fun ωs => Φ k ω ks ωs :=
-        pmfIID_bind_eq_bind S.gen d
-          (fun k ks => ρ.bind fun ω => (pmfIID ρ t).map fun ωs => Φ k ω ks ωs)
-          fun k ks k' => by simp only [hF]
-    _ = S.gen.bind fun k => (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs =>
-          ρ.map fun ω => Φ k ω ks ωs := by
-        congr 1; funext k; congr 1; funext ks
-        simp only [← PMF.bind_pure_comp, Function.comp_def]
-        exact PMF.bind_comm _ _ _
-    _ = (pmfIID S.gen t).bind fun ks => S.gen.bind fun k => (pmfIID ρ t).bind fun ωs =>
-          ρ.map fun ω => Φ k ω ks ωs := PMF.bind_comm _ _ _
-    _ = (pmfIID S.gen t).bind fun ks => (pmfIID ρ t).bind fun ωs => S.gen.bind fun k =>
-          ρ.map fun ω => Φ k ω ks ωs := by
-        congr 1; funext ks; exact PMF.bind_comm _ _ _
-    _ = _ := by
-        simp only [hS, PMF.map_bind, PMF.map_comp, Function.comp_def]
-        rfl
+  simp only [nested_enc_eq_map S ρ encR hS]
+  -- Draw the `d`-th key and the `d`-th randomness again: only the layer `d` reads them.
+  conv_lhs => rw [← pmfIID_bind_map_update S.gen d, ← pmfIID_bind_map_update ρ d]
+  simp only [PMF.bind_bind, PMF.bind_map, PMF.map_bind, PMF.map_comp, Function.comp_def,
+    layers_finRange_eq encR _ _ d, reveal_update, innerLayers_outerLayers_update,
+    Function.update_self, hS]
+  exact congrArg _ (funext fun ks => PMF.bind_comm _ _ _)
 
 -- Experiment `b` of the nested game is Experiment `b` of the one-time game against
 -- `A.toSSAdversary`.
@@ -526,22 +509,8 @@ theorem indExp_revealedPKE (S : SymmEncScheme M K M) {t : ℕ} (d : Fin t) (coin
   simp only [indExp, revealedPKE, nestedExp, distAdversary, PMF.bind_map, Function.comp_def,
     getD_reveal, PMF.map_bind]
   rw [PMF.bind_comm]
-  refine congrArg _ (funext fun r => ?_)
-  let F : (Fin t → K) → PMF Bool := fun ks =>
-    ((nested S t).enc ks (pick (m₀, m₁) b)).map fun c => D (reveal ks d) c r
-  calc ((pmfIID S.gen t).bind fun a => S.gen.bind fun a₁ =>
-        ((nested S t).enc (Function.update a d a₁) (pick (m₀, m₁) b)).map
-          fun c => D (reveal a d) c r)
-      = (pmfIID S.gen t).bind fun a => S.gen.bind fun a₁ => F (Function.update a d a₁) := by
-        refine congrArg _ (funext fun a => congrArg _ (funext fun a₁ => ?_))
-        simp only [F, reveal_congr (ks := Function.update a d a₁) (ks' := a)
-          fun j hj => Function.update_of_ne hj _ _]
-    _ = ((pmfIID S.gen t).bind fun a => S.gen.map fun a₁ => Function.update a d a₁).bind F := by
-        rw [PMF.bind_bind]
-        simp only [PMF.bind_map, Function.comp_def]
-    _ = _ := by
-        rw [pmfIID_bind_map_update]
-        rfl
+  have hgen : (nested S t).gen = _ := (pmfIID_bind_map_update S.gen d).symm
+  simp only [hgen, PMF.bind_bind, PMF.bind_map, Function.comp_def, reveal_update]
 
 -- One-time semantic security of `S` with error `ε` for the equal-length rule gives semantic
 -- security with error `ε` of `revealedPKE S t d`, through indistinguishability of encryptions.

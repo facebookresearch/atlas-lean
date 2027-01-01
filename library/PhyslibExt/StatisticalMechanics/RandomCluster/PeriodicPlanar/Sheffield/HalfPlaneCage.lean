@@ -140,17 +140,8 @@ lemma exists_first_parameter_coord_eq
     (hne : ∃ u : unitInterval, gamma u i = a) :
     ∃ t : unitInterval, gamma t i = a ∧
       ∀ u : unitInterval, gamma u i = a → t ≤ u := by
-  let K : Set unitInterval := {u | gamma u i = a}
-  have hcontinuous : Continuous (fun u : unitInterval => gamma u i) :=
-    continuous_apply i |>.comp gamma.continuous
-  have hclosed : IsClosed K := by
-    exact isClosed_eq hcontinuous continuous_const
-  have hKne : K.Nonempty := by
-    obtain ⟨u, hu⟩ := hne
-    exact ⟨u, hu⟩
-  obtain ⟨t, htK, htmin⟩ := hclosed.isCompact.exists_isMinOn
-    hKne continuous_id.continuousOn
-  exact ⟨t, htK, fun u hu => htmin hu⟩
+  exact (isClosed_eq ((continuous_apply i).comp gamma.continuous)
+    continuous_const).isCompact.exists_isLeast hne
 
 /-- A path that meets the line `{zᵢ = a}` has a last parameter on it. -/
 lemma exists_last_parameter_coord_eq
@@ -159,17 +150,8 @@ lemma exists_last_parameter_coord_eq
     (hne : ∃ u : unitInterval, gamma u i = a) :
     ∃ t : unitInterval, gamma t i = a ∧
       ∀ u : unitInterval, gamma u i = a → u ≤ t := by
-  let K : Set unitInterval := {u | gamma u i = a}
-  have hcontinuous : Continuous (fun u : unitInterval => gamma u i) :=
-    continuous_apply i |>.comp gamma.continuous
-  have hclosed : IsClosed K := by
-    exact isClosed_eq hcontinuous continuous_const
-  have hKne : K.Nonempty := by
-    obtain ⟨u, hu⟩ := hne
-    exact ⟨u, hu⟩
-  obtain ⟨t, htK, htmax⟩ := hclosed.isCompact.exists_isMaxOn
-    hKne continuous_id.continuousOn
-  exact ⟨t, htK, fun u hu => htmax hu⟩
+  exact (isClosed_eq ((continuous_apply i).comp gamma.continuous)
+    continuous_const).isCompact.exists_isGreatest hne
 
 /-- First contact with the line `{zᵢ = a}` and the suffix of the path after it. -/
 lemma exists_first_line_contact_suffix
@@ -319,76 +301,31 @@ lemma exists_first_rectangle_exit_prefix
     dsimp only [f, rectangleMargin]
     fun_prop
   have hf0 : 0 < f 0 := by
-    dsimp only [f, rectangleMargin]
-    simp only [Path.source]
-    apply lt_min
-    · linarith [hstart.1]
-    apply lt_min
-    · linarith [hstart.2.1]
-    apply lt_min <;> linarith [hstart.2.2.1, hstart.2.2.2]
+    simpa only [f, Path.source, rectangleMargin, lt_min_iff, sub_pos] using hstart
   have hf1 : f 1 < 0 := by
-    apply lt_of_not_ge
-    intro hnonneg
-    apply hfinish
-    apply (rectangleMargin_nonneg_iff a b c d finish).1
-    simpa only [f, Path.target] using hnonneg
-  have hzero : ∃ u : unitInterval, f u = 0 := by
-    have hz : (0 : Real) ∈ Set.Icc (f 1) (f 0) := ⟨hf1.le, hf0.le⟩
-    obtain ⟨u, _hu, hu0⟩ :=
-      intermediate_value_Icc' (show (0 : unitInterval) ≤ 1 by simp)
-        hf.continuousOn hz
-    exact ⟨u, hu0⟩
-  let K : Set unitInterval := {u | f u = 0}
-  have hKclosed : IsClosed K := isClosed_eq hf continuous_const
-  have hKne : K.Nonempty := by
-    obtain ⟨u, hu⟩ := hzero
-    exact ⟨u, hu⟩
-  obtain ⟨t, htK, htmin⟩ := hKclosed.isCompact.exists_isMinOn
-    hKne continuous_id.continuousOn
+    rw [← not_le]
+    simpa only [f, Path.target, rectangleMargin_nonneg_iff] using hfinish
+  have hzero : ∃ u : unitInterval, f u = 0 :=
+    intermediate_value_univ 1 0 hf ⟨hf1.le, hf0.le⟩
+  obtain ⟨t, htK, htmin⟩ :=
+    (isClosed_eq hf continuous_const).isCompact.exists_isLeast hzero
   change f t = 0 at htK
   have hprefixNonneg : ∀ u : unitInterval, u ≤ t → 0 ≤ f u := by
     intro u hut
-    by_contra hnot
-    have hfu : f u < 0 := lt_of_not_ge hnot
-    have huPos : (0 : unitInterval) < u := by
-      by_contra hu0
-      have : u = 0 := le_antisymm (le_of_not_gt hu0) u.2.1
-      subst u
-      exact (not_lt_of_ge hf0.le) hfu
-    have hz : (0 : Real) ∈ Set.Icc (f u) (f 0) := ⟨hfu.le, hf0.le⟩
+    by_contra! hfu
     obtain ⟨v, hvI, hv0⟩ :=
-      intermediate_value_Icc' (show (0 : unitInterval) ≤ u by exact u.2.1)
-        hf.continuousOn hz
-    have hvlt : v < t := by
-      have hvle : v ≤ u := hvI.2
-      have hutNe : u ≠ t := by
-        intro hutEq
-        subst u
-        rw [htK] at hfu
-        exact lt_irrefl _ hfu
-      exact lt_of_le_of_lt hvle (lt_of_le_of_ne hut hutNe)
-    exact (not_lt_of_ge (htmin hv0)) hvlt
-  have htRect : ContinuousRectangleCrossing.InRectangle a b c d (gamma t) :=
-    (rectangleMargin_nonneg_iff a b c d (gamma t)).1
-      (by change 0 ≤ f t; rw [htK])
+      intermediate_value_Icc' (show 0 ≤ u from u.2.1) hf.continuousOn
+        (show (0 : Real) ∈ Set.Icc (f u) (f 0) from ⟨hfu.le, hf0.le⟩)
+    have hvu : v = u := hvI.2.antisymm (hut.trans (htmin hv0))
+    exact hfu.ne (hvu ▸ hv0)
+  have htRect := (rectangleMargin_nonneg_iff a b c d (gamma t)).1 htK.ge
   have htSide : gamma t 0 = a ∨ gamma t 0 = b ∨
       gamma t 1 = c ∨ gamma t 1 = d := by
-    by_contra hnone
-    push Not at hnone
-    have hxa : 0 < gamma t 0 - a := by
-      exact sub_pos.mpr (lt_of_le_of_ne htRect.1 hnone.1.symm)
-    have hbx : 0 < b - gamma t 0 := by
-      exact sub_pos.mpr (lt_of_le_of_ne htRect.2.1 hnone.2.1)
-    have hyc : 0 < gamma t 1 - c := by
-      exact sub_pos.mpr (lt_of_le_of_ne htRect.2.2.1 hnone.2.2.1.symm)
-    have hdy : 0 < d - gamma t 1 := by
-      exact sub_pos.mpr (lt_of_le_of_ne htRect.2.2.2 hnone.2.2.2)
-    have : 0 < rectangleMargin a b c d (gamma t) := by
-      dsimp only [rectangleMargin]
-      exact lt_min hxa (lt_min hbx (lt_min hyc hdy))
-    change 0 < f t at this
-    rw [htK] at this
-    exact lt_irrefl _ this
+    by_contra! hnone
+    apply htK.not_gt
+    simp only [f, rectangleMargin, lt_min_iff, sub_pos]
+    exact ⟨htRect.1.lt_of_ne' hnone.1, htRect.2.1.lt_of_ne hnone.2.1,
+      htRect.2.2.1.lt_of_ne' hnone.2.2.1, htRect.2.2.2.lt_of_ne hnone.2.2.2⟩
   refine ⟨t, htK, ?_, ?_, htSide⟩
   · intro z hz
     rw [Path.range_subpath] at hz
@@ -402,6 +339,17 @@ lemma exists_first_rectangle_exit_prefix
     exact Set.image_subset_range _ _
 
 /-! ## D. Crosscuts of a rectangle -/
+
+private lemma coords_of_mem_vertical_affinePath {a : Real} {x y : Fin 2 → Real}
+    (hx : x 0 = a) (hy : y 0 = a) (hxy : x 1 ≤ y 1) {p : Fin 2 → Real}
+    (hp : p ∈ Set.range (affinePath x y)) :
+    p 0 = a ∧ x 1 ≤ p 1 ∧ p 1 ≤ y 1 := by
+  obtain ⟨t, rfl⟩ := hp
+  have hseg : affinePath x y t 1 ∈ segment ℝ (x 1) (y 1) :=
+    ⟨1 - t.val, t.val, sub_nonneg.mpr t.2.2, t.2.1, sub_add_cancel _ _, rfl⟩
+  refine ⟨?_, segment_subset_Icc hxy hseg⟩
+  simp only [affinePath_apply, hx, hy]
+  ring
 
 /-- Crosscut lemma: a path in the rectangle from the left side to the right side, meeting the
 left side only between the endpoints of a left crosscut, meets the crosscut. -/
@@ -424,42 +372,22 @@ lemma leftCrosscut_intersects_leftRightPath_of_left_between
   let lower : Path bottom lo := affinePath bottom lo
   let upper : Path hi top := affinePath hi top
   let vertical : Path bottom top := lower.trans (crosscut.trans upper)
+  have hloRect : ContinuousRectangleCrossing.InRectangle a b c d lo :=
+    hcrossRect crosscut.source_mem_range
+  have hhiRect : ContinuousRectangleCrossing.InRectangle a b c d hi :=
+    hcrossRect crosscut.target_mem_range
+  have hlower : ∀ p ∈ Set.range lower, p 0 = a ∧ c ≤ p 1 ∧ p 1 ≤ lo 1 := fun p hp =>
+    coords_of_mem_vertical_affinePath (x := bottom) rfl hloX hloY hp
+  have hupper : ∀ p ∈ Set.range upper, p 0 = a ∧ hi 1 ≤ p 1 ∧ p 1 ≤ d := fun p hp =>
+    coords_of_mem_vertical_affinePath (y := top) hhiX rfl hhiY hp
   have hlowerRect : Set.range lower ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rintro p ⟨t, rfl⟩
-    change a ≤ lower t 0 ∧ lower t 0 ≤ b ∧
-      c ≤ lower t 1 ∧ lower t 1 ≤ d
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hloRect : ContinuousRectangleCrossing.InRectangle a b c d lo := by
-      simpa using hcrossRect (Set.mem_range_self (0 : unitInterval))
-    dsimp only [lower, bottom]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      hloX]
-    constructor
-    · ring_nf
-      exact le_rfl
-    constructor
-    · linarith
-    constructor <;> nlinarith [hloRect.2.2.2]
+      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := fun p hp =>
+    have h := hlower p hp
+    ⟨h.1.ge, h.1.trans_le hab.le, h.2.1, h.2.2.trans hloRect.2.2.2⟩
   have hupperRect : Set.range upper ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rintro p ⟨t, rfl⟩
-    change a ≤ upper t 0 ∧ upper t 0 ≤ b ∧
-      c ≤ upper t 1 ∧ upper t 1 ≤ d
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hhiRect : ContinuousRectangleCrossing.InRectangle a b c d hi := by
-      simpa using hcrossRect (Set.mem_range_self (1 : unitInterval))
-    dsimp only [upper, top]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      hhiX]
-    constructor
-    · ring_nf
-      exact le_rfl
-    constructor
-    · linarith
-    constructor <;> nlinarith [hhiRect.2.2.1]
+      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := fun p hp =>
+    have h := hupper p hp
+    ⟨h.1.ge, h.1.trans_le hab.le, hhiRect.2.2.1.trans h.2.1, h.2.2⟩
   have hverticalRect : Set.range vertical ⊆
       {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
     rw [show Set.range vertical =
@@ -470,36 +398,45 @@ lemma leftCrosscut_intersects_leftRightPath_of_left_between
     ContinuousRectangleCrossing.rectangle_paths_intersect
       hab hcd escape vertical hescapeRect hverticalRect
         hstartX hfinishX (by simp [bottom]) (by simp [top])
-  have hsVertical : vertical s ∈ Set.range vertical := ⟨s, rfl⟩
-  have hsCases : vertical s ∈ Set.range lower ∨
-      vertical s ∈ Set.range crosscut ∨ vertical s ∈ Set.range upper := by
-    simpa [vertical, Path.trans_range] using hsVertical
-  rcases hsCases with hsLower | hsCrosscut | hsUpper
-  · obtain ⟨u, hu⟩ := hsLower
-    have hleft : escape t 0 = a := by
-      rw [hts, ← hu]
-      simp [lower, bottom, hloX]
-      ring
-    have hbetween := hescapeLeftBetween (escape t) ⟨t, rfl⟩ hleft
-    have hyEq : escape t 1 = lower u 1 := by rw [hts, ← hu]
-    have hu0 := u.2.1
-    have hu1 := u.2.2
-    dsimp only [lower, bottom] at hyEq
-    change escape t 1 = (1 - (u : Real)) * c + (u : Real) * lo 1 at hyEq
-    nlinarith
-  · exact ⟨escape t, ⟨t, rfl⟩, by rwa [hts]⟩
-  · obtain ⟨u, hu⟩ := hsUpper
-    have hleft : escape t 0 = a := by
-      rw [hts, ← hu]
-      simp [upper, top, hhiX]
-      ring
-    have hbetween := hescapeLeftBetween (escape t) ⟨t, rfl⟩ hleft
-    have hyEq : escape t 1 = upper u 1 := by rw [hts, ← hu]
-    have hu0 := u.2.1
-    have hu1 := u.2.2
-    dsimp only [upper, top] at hyEq
-    change escape t 1 = (1 - (u : Real)) * hi 1 + (u : Real) * d at hyEq
-    nlinarith
+  have hsCases : escape t ∈ Set.range lower ∨
+      escape t ∈ Set.range crosscut ∨ escape t ∈ Set.range upper := by
+    have hs : escape t ∈ Set.range vertical := ⟨s, hts.symm⟩
+    simpa [vertical, Path.trans_range] using hs
+  rcases hsCases with hs | hs | hs
+  · have h := hlower _ hs
+    exact absurd h.2.2 (hescapeLeftBetween _ ⟨t, rfl⟩ h.1).1.not_ge
+  · exact ⟨escape t, ⟨t, rfl⟩, hs⟩
+  · have h := hupper _ hs
+    exact absurd h.2.1 (hescapeLeftBetween _ ⟨t, rfl⟩ h.1).2.not_ge
+
+private lemma exists_right_extension_of_disjoint_horizontalPrefix
+    {a b c d : Real} {start finish : Fin 2 → Real} (escape : Path start finish)
+    (hescapeRect : Set.range escape ⊆
+      {p | ContinuousRectangleCrossing.InRectangle a b c d p})
+    (hfinishX : a < finish 0) {S : Set (Fin 2 → Real)}
+    (hdisj : Disjoint (Set.range (horizontalPrefix b finish)) S) :
+    ∃ extended : Path start ![b, finish 1],
+      Set.range extended ⊆ {p | ContinuousRectangleCrossing.InRectangle a b c d p} ∧
+      (∀ p ∈ Set.range extended, p 0 = a → p ∈ Set.range escape) ∧
+      Set.range extended ∩ S = Set.range escape ∩ S := by
+  have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish :=
+    hescapeRect escape.target_mem_range
+  have htail : ∀ p ∈ Set.range (horizontalPrefix b finish),
+      a < p 0 ∧ p 0 ≤ b ∧ p 1 = finish 1 := by
+    rintro p ⟨t, rfl⟩
+    have hx : horizontalPrefix b finish t 0 ∈ Set.Icc (finish 0) b :=
+      convex_Icc (𝕜 := Real) (finish 0) b (right_mem_Icc.mpr hfinishRect.2.1)
+        (left_mem_Icc.mpr hfinishRect.2.1) (sub_nonneg.mpr t.2.2) t.2.1 (sub_add_cancel _ _)
+    exact ⟨hfinishX.trans_le hx.1, hx.2, horizontalPrefix_apply_one b finish t⟩
+  refine ⟨escape.trans (horizontalPrefix b finish).symm, ?_⟩
+  rw [Path.trans_range, Path.symm_range]
+  refine ⟨union_subset hescapeRect ?_, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨hx, hb, hy⟩ := htail p hp
+    exact ⟨hx.le, hb, by rw [hy]; exact hfinishRect.2.2⟩
+  · intro p hp hpa
+    exact hp.resolve_right fun hpTail => (htail p hpTail).1.ne' hpa
+  · rw [Set.union_inter_distrib_right, hdisj.inter_eq, Set.union_empty]
 
 /-- Crosscut lemma for a path from the left side to the top side, when the crosscut stays below
 the top. -/
@@ -519,77 +456,16 @@ lemma leftCrosscut_intersects_leftTopPath_of_left_between
       lo 1 < p 1 ∧ p 1 < hi 1)
     (hcrossBelowTop : ∀ t : unitInterval, crosscut t 1 < d) :
     (Set.range escape ∩ Set.range crosscut).Nonempty := by
-  let topRight : Fin 2 → Real := ![b, d]
-  let tail : Path finish topRight := affinePath finish topRight
-  let extended : Path start topRight := escape.trans tail
-  have htailRect : Set.range tail ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
+  have hdisj := horizontalPrefix_disjoint_of_range_below (root := finish) b crosscut (by
     rintro p ⟨t, rfl⟩
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish := by
-      simpa using hescapeRect (Set.mem_range_self (1 : unitInterval))
-    change a ≤ tail t 0 ∧ tail t 0 ≤ b ∧
-      c ≤ tail t 1 ∧ tail t 1 ≤ d
-    dsimp only [tail, topRight]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    constructor
-    · nlinarith [hfinishRect.1]
-    constructor
-    · nlinarith [hfinishRect.2.1]
-    constructor
-    · rw [hfinishY]
-      ring_nf
-      exact hcd.le
-    · rw [hfinishY]
-      ring_nf
-      exact le_rfl
-  have hextendedRect : Set.range extended ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]]
-    exact union_subset hescapeRect htailRect
-  have hextendedLeftBetween : ∀ p ∈ Set.range extended, p 0 = a →
-      lo 1 < p 1 ∧ p 1 < hi 1 := by
-    intro p hp hpLeft
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]] at hp
-    rcases hp with hpEscape | hpTail
-    · exact hescapeLeftBetween p hpEscape hpLeft
-    · obtain ⟨t, rfl⟩ := hpTail
-      have ht0 := t.2.1
-      have ht1 := t.2.2
-      dsimp only [tail, topRight] at hpLeft
-      simp only [affinePath_apply, Matrix.cons_val_zero] at hpLeft
-      exfalso
-      by_cases htOne : (t : Real) = 1
-      · rw [htOne] at hpLeft
-        norm_num at hpLeft
-        linarith
-      · have htLt : (t : Real) < 1 := lt_of_le_of_ne ht1 htOne
-        have hfirst := mul_lt_mul_of_pos_left hfinishX (sub_pos.mpr htLt)
-        have hsecond := mul_le_mul_of_nonneg_left hab.le ht0
-        have ha : (1 - (t : Real)) * a + (t : Real) * a = a := by ring
-        linarith
-  have hinter := leftCrosscut_intersects_leftRightPath_of_left_between
-    hab hcd crosscut extended hcrossRect hextendedRect hloX hhiX hstartX
-      (by simp [topRight]) hloY hhiY hextendedLeftBetween
-  obtain ⟨p, hpExtended, hpCrosscut⟩ := hinter
-  rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-    simp [extended, Path.trans_range]] at hpExtended
-  rcases hpExtended with hpEscape | hpTail
-  · exact ⟨p, hpEscape, hpCrosscut⟩
-  · obtain ⟨t, rfl⟩ := hpTail
-    obtain ⟨s, hs⟩ := hpCrosscut
-    have htailY : tail t 1 = d := by
-      dsimp only [tail, topRight]
-      change (1 - (t : Real)) * finish 1 + (t : Real) * d = d
-      rw [hfinishY]
-      ring
-    have := hcrossBelowTop s
-    have hsCoord := congrFun hs 1
-    rw [htailY] at hsCoord
-    linarith
+    rw [hfinishY]
+    exact hcrossBelowTop t)
+  obtain ⟨extended, hextendedRect, hleft, hinter⟩ :=
+    exists_right_extension_of_disjoint_horizontalPrefix escape hescapeRect hfinishX hdisj
+  rw [← hinter]
+  exact leftCrosscut_intersects_leftRightPath_of_left_between hab hcd crosscut extended
+    hcrossRect hextendedRect hloX hhiX hstartX rfl hloY hhiY
+    fun p hp hpa => hescapeLeftBetween p (hleft p hp hpa) hpa
 
 /-- Crosscut lemma for a path from the left side to the bottom side, when the crosscut stays
 above the bottom. -/
@@ -609,77 +485,16 @@ lemma leftCrosscut_intersects_leftBottomPath_of_left_between
       lo 1 < p 1 ∧ p 1 < hi 1)
     (hcrossAboveBottom : ∀ t : unitInterval, c < crosscut t 1) :
     (Set.range escape ∩ Set.range crosscut).Nonempty := by
-  let bottomRight : Fin 2 → Real := ![b, c]
-  let tail : Path finish bottomRight := affinePath finish bottomRight
-  let extended : Path start bottomRight := escape.trans tail
-  have htailRect : Set.range tail ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
+  have hdisj := horizontalPrefix_disjoint_of_range_above (root := finish) b crosscut (by
     rintro p ⟨t, rfl⟩
-    have ht0 := t.2.1
-    have ht1 := t.2.2
-    have hfinishRect : ContinuousRectangleCrossing.InRectangle a b c d finish := by
-      simpa using hescapeRect (Set.mem_range_self (1 : unitInterval))
-    change a ≤ tail t 0 ∧ tail t 0 ≤ b ∧
-      c ≤ tail t 1 ∧ tail t 1 ≤ d
-    dsimp only [tail, bottomRight]
-    simp only [affinePath_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    constructor
-    · nlinarith [hfinishRect.1]
-    constructor
-    · nlinarith [hfinishRect.2.1]
-    constructor
-    · rw [hfinishY]
-      ring_nf
-      exact le_rfl
-    · rw [hfinishY]
-      ring_nf
-      exact hcd.le
-  have hextendedRect : Set.range extended ⊆
-      {p | ContinuousRectangleCrossing.InRectangle a b c d p} := by
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]]
-    exact union_subset hescapeRect htailRect
-  have hextendedLeftBetween : ∀ p ∈ Set.range extended, p 0 = a →
-      lo 1 < p 1 ∧ p 1 < hi 1 := by
-    intro p hp hpLeft
-    rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-      simp [extended, Path.trans_range]] at hp
-    rcases hp with hpEscape | hpTail
-    · exact hescapeLeftBetween p hpEscape hpLeft
-    · obtain ⟨t, rfl⟩ := hpTail
-      have ht0 := t.2.1
-      have ht1 := t.2.2
-      dsimp only [tail, bottomRight] at hpLeft
-      simp only [affinePath_apply, Matrix.cons_val_zero] at hpLeft
-      exfalso
-      by_cases htOne : (t : Real) = 1
-      · rw [htOne] at hpLeft
-        norm_num at hpLeft
-        linarith
-      · have htLt : (t : Real) < 1 := lt_of_le_of_ne ht1 htOne
-        have hfirst := mul_lt_mul_of_pos_left hfinishX (sub_pos.mpr htLt)
-        have hsecond := mul_le_mul_of_nonneg_left hab.le ht0
-        have ha : (1 - (t : Real)) * a + (t : Real) * a = a := by ring
-        linarith
-  have hinter := leftCrosscut_intersects_leftRightPath_of_left_between
-    hab hcd crosscut extended hcrossRect hextendedRect hloX hhiX hstartX
-      (by simp [bottomRight]) hloY hhiY hextendedLeftBetween
-  obtain ⟨p, hpExtended, hpCrosscut⟩ := hinter
-  rw [show Set.range extended = Set.range escape ∪ Set.range tail by
-    simp [extended, Path.trans_range]] at hpExtended
-  rcases hpExtended with hpEscape | hpTail
-  · exact ⟨p, hpEscape, hpCrosscut⟩
-  · obtain ⟨t, rfl⟩ := hpTail
-    obtain ⟨s, hs⟩ := hpCrosscut
-    have htailY : tail t 1 = c := by
-      dsimp only [tail, bottomRight]
-      change (1 - (t : Real)) * finish 1 + (t : Real) * c = c
-      rw [hfinishY]
-      ring
-    have := hcrossAboveBottom s
-    have hsCoord := congrFun hs 1
-    rw [htailY] at hsCoord
-    linarith
+    rw [hfinishY]
+    exact hcrossAboveBottom t)
+  obtain ⟨extended, hextendedRect, hleft, hinter⟩ :=
+    exists_right_extension_of_disjoint_horizontalPrefix escape hescapeRect hfinishX hdisj
+  rw [← hinter]
+  exact leftCrosscut_intersects_leftRightPath_of_left_between hab hcd crosscut extended
+    hcrossRect hextendedRect hloX hhiX hstartX rfl hloY hhiY
+    fun p hp hpa => hescapeLeftBetween p (hleft p hp hpa) hpa
 
 /-- If a path meets an attached crosscut `lower · core · upper` but not `lower` or `upper`, it
 meets `core`. -/
@@ -861,6 +676,27 @@ lemma PeriodicPlaneEmbedding.simpleWalkArc_coord_upper_of_support
     linarith
 
 omit [Countable V] in
+private lemma exists_boundary_line_attachment
+    (E : PeriodicPlaneEmbedding P) {B r : Real}
+    (hB : ∀ {v w : V} (hvw : P.graph.Adj v w) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc hvw t - E.vertex v) i| ≤ B)
+    {b : V} (hb : b ∈ E.rightHalfPlaneBoundaryVertices r) :
+    ∃ p : Fin 2 → Real, ∃ path : Path (E.coordinates (E.vertex b)) p, p 0 = r ∧
+      ∀ z ∈ Set.range path, |z 1 - E.vertexCoord b 1| ≤ B ∧ z 0 < r + 2 * B := by
+  obtain ⟨bOut, hbOut, hbOutX⟩ := hb.2
+  let gamma := (E.edgeArc hbOut).map E.coordinates.continuous
+  obtain ⟨t, ht⟩ :=
+    ContinuousHalfPlaneCrosscut.exists_parameter_coord_eq_of_ge gamma 0 r hb.1 hbOutX.le
+  refine ⟨gamma t, (gamma.subpath 0 t).cast gamma.source.symm rfl, ht, ?_⟩
+  intro z hz
+  rw [Path.cast_coe, Path.range_subpath] at hz
+  obtain ⟨q, _, rfl⟩ := hz
+  have hdisp (i : Fin 2) : |gamma q i - E.vertexCoord b i| ≤ B := by
+    simpa [gamma, PeriodicPlaneEmbedding.vertexCoord, map_sub] using hB hbOut q i
+  have hbX := E.rightHalfPlaneBoundary_coord_lt hB hb
+  exact ⟨hdisp 1, by linarith [(abs_le.mp (hdisp 0)).2]⟩
+
+omit [Countable V] in
 /-- Short continuum paths attaching a lower-ray and an upper-ray boundary vertex of `H_r` to the
 line `x = r`, staying near the rays. -/
 lemma PeriodicPlaneEmbedding.exists_boundary_line_attachments
@@ -878,103 +714,18 @@ lemma PeriodicPlaneEmbedding.exists_boundary_line_attachments
         (∀ z ∈ Set.range upper, d - B ≤ z 1) ∧
         (∀ z ∈ Set.range lower, z 0 < r + 2 * B) ∧
         ∀ z ∈ Set.range upper, z 0 < r + 2 * B := by
-  obtain ⟨_hbH, bOut, hbOut, hbOutX⟩ := hb.1
-  obtain ⟨_huH, uOut, huOut, huOutX⟩ := hu.1
-  let gammaB := (E.edgeArc hbOut).map E.coordinates.continuous
-  let gammaU := (E.edgeArc huOut).map E.coordinates.continuous
-  obtain ⟨tb, htb⟩ :=
-    ContinuousHalfPlaneCrosscut.exists_parameter_coord_eq_of_ge
-      gammaB 0 r hb.1.1 hbOutX.le
-  obtain ⟨tu, htu⟩ :=
-    ContinuousHalfPlaneCrosscut.exists_parameter_coord_eq_of_ge
-      gammaU 0 r hu.1.1 huOutX.le
-  let lo : Fin 2 → Real := gammaB tb
-  let hi : Fin 2 → Real := gammaU tu
-  let lower0 := (gammaB.subpath 0 tb).symm
-  let upper0 := gammaU.subpath 0 tu
-  let lower : Path lo (E.coordinates (E.vertex b)) :=
-    lower0.cast rfl gammaB.source.symm
-  let upper : Path (E.coordinates (E.vertex u)) hi :=
-    upper0.cast gammaU.source.symm rfl
-  have hloYDisp : |lo 1 - E.vertexCoord b 1| ≤ B := by
-    have h := hB hbOut tb (1 : Fin 2)
-    have heq : E.coordinates
-        (E.edgeArc hbOut tb - E.vertex b) 1 =
-        lo 1 - E.vertexCoord b 1 := by
-      simp [lo, gammaB, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rwa [heq] at h
-  have hhiYDisp : |hi 1 - E.vertexCoord u 1| ≤ B := by
-    have h := hB huOut tu (1 : Fin 2)
-    have heq : E.coordinates
-        (E.edgeArc huOut tu - E.vertex u) 1 =
-        hi 1 - E.vertexCoord u 1 := by
-      simp [hi, gammaU, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rwa [heq] at h
-  have hbX := E.rightHalfPlaneBoundary_coord_lt hB hb.1
-  have huX := E.rightHalfPlaneBoundary_coord_lt hB hu.1
-  have hlowerRange : Set.range lower ⊆ Set.range gammaB := by
-    intro z hz
-    have hz0 : z ∈ Set.range lower0 := by
-      simpa [lower, Path.cast_coe] using hz
-    dsimp only [lower0] at hz0
-    rw [Path.symm_range, Path.range_subpath] at hz0
-    obtain ⟨q, _hqI, hq⟩ := hz0
-    exact ⟨q, hq⟩
-  have hupperRange : Set.range upper ⊆ Set.range gammaU := by
-    intro z hz
-    have hz0 : z ∈ Set.range upper0 := by
-      simpa [upper, Path.cast_coe] using hz
-    dsimp only [upper0] at hz0
-    rw [Path.range_subpath] at hz0
-    obtain ⟨q, _hqI, hq⟩ := hz0
-    exact ⟨q, hq⟩
-  refine ⟨lo, hi, lower, upper, htb, htu, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have hbY := hb.2
-    change E.vertexCoord b 1 ≤ c at hbY
-    linarith [abs_le.mp hloYDisp |>.2]
-  · have huY := hu.2
-    change d ≤ E.vertexCoord u 1 at huY
-    linarith [abs_le.mp hhiYDisp |>.1]
-  · intro z hz
-    obtain ⟨q, hq⟩ := hlowerRange hz
-    have hdisp := hB hbOut q (1 : Fin 2)
-    have heq : gammaB q 1 - E.vertexCoord b 1 =
-        E.coordinates (E.edgeArc hbOut q - E.vertex b) 1 := by
-      simp [gammaB, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [← heq] at hdisp
-    have hzEq := congrFun hq.symm 1
-    have hbY := hb.2
-    change E.vertexCoord b 1 ≤ c at hbY
-    linarith [abs_le.mp hdisp |>.2]
-  · intro z hz
-    obtain ⟨q, hq⟩ := hupperRange hz
-    have hdisp := hB huOut q (1 : Fin 2)
-    have heq : gammaU q 1 - E.vertexCoord u 1 =
-        E.coordinates (E.edgeArc huOut q - E.vertex u) 1 := by
-      simp [gammaU, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [← heq] at hdisp
-    have hzEq := congrFun hq.symm 1
-    have huY := hu.2
-    change d ≤ E.vertexCoord u 1 at huY
-    linarith [abs_le.mp hdisp |>.1]
-  · intro z hz
-    obtain ⟨q, hq⟩ := hlowerRange hz
-    have hdisp := hB hbOut q (0 : Fin 2)
-    have heq : gammaB q 0 - E.vertexCoord b 0 =
-        E.coordinates (E.edgeArc hbOut q - E.vertex b) 0 := by
-      simp [gammaB, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [← heq] at hdisp
-    have hzEq := congrFun hq.symm 0
-    linarith [abs_le.mp hdisp |>.2]
-  · intro z hz
-    obtain ⟨q, hq⟩ := hupperRange hz
-    have hdisp := hB huOut q (0 : Fin 2)
-    have heq : gammaU q 0 - E.vertexCoord u 0 =
-        E.coordinates (E.edgeArc huOut q - E.vertex u) 0 := by
-      simp [gammaU, PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [← heq] at hdisp
-    have hzEq := congrFun hq.symm 0
-    linarith [abs_le.mp hdisp |>.2]
+  obtain ⟨lo, lower, hlo, hlower⟩ := exists_boundary_line_attachment E hB hb.1
+  obtain ⟨hi, upper, hhi, hupper⟩ := exists_boundary_line_attachment E hB hu.1
+  have hbY : E.vertexCoord b 1 ≤ c := hb.2
+  have huY : d ≤ E.vertexCoord u 1 := hu.2
+  have hlowerY : ∀ z ∈ Set.range lower, z 1 ≤ c + B := fun z hz => by
+    linarith [(abs_le.mp (hlower z hz).1).2]
+  have hupperY : ∀ z ∈ Set.range upper, d - B ≤ z 1 := fun z hz => by
+    linarith [(abs_le.mp (hupper z hz).1).1]
+  refine ⟨lo, hi, lower.symm, upper, hlo, hhi, hlowerY _ lower.target_mem_range,
+    hupperY _ upper.target_mem_range, ?_, hupperY, ?_, fun z hz => (hupper z hz).2⟩ <;>
+    rw [Path.symm_range]
+  exacts [hlowerY, fun z hz => (hlower z hz).2]
 
 omit [Countable V] in
 /-- An open walk leaving `A` has an initial segment inside `A` ending at a vertex with an open
@@ -1127,6 +878,18 @@ lemma PeriodicPlaneEmbedding.infiniteOpenBoundaryConnectionTo_configTranslate_ve
       rw [E.shift_image_rightHalfPlaneVertices_vertical] at h
       exact h.mpr hxb
 
+private lemma infiniteOpenBoundaryConnectionTo_measureReal_vertical
+    (E : PeriodicPlaneEmbedding P) (mu : Measure (ConfigSpace (Sym2 V)))
+    (hTI : P.IsTranslationInvariant mu) (t : Int) (r : Real) (S T : Set V) :
+    mu.real (E.infiniteOpenBoundaryConnectionTo r
+        (P.shift (verticalShift t) '' S) (P.shift (verticalShift t) '' T)) =
+      mu.real (E.infiniteOpenBoundaryConnectionTo r S T) := by
+  rw [← (hTI (verticalShift t)).measureReal_preimage
+    (E.infiniteOpenBoundaryConnectionTo_measurableSet r _ _).nullMeasurableSet]
+  congr 1
+  ext omega
+  exact E.infiniteOpenBoundaryConnectionTo_configTranslate_vertical t omega r S T
+
 lemma PeriodicPlaneEmbedding.infiniteOpenLowerBoundaryConnection_measureReal_vertical
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -1137,27 +900,8 @@ lemma PeriodicPlaneEmbedding.infiniteOpenLowerBoundaryConnection_measureReal_ver
         (E.lowerBoundaryRayVertices r (s + t))) =
       mu.real (E.infiniteOpenBoundaryConnectionTo r S
         (E.lowerBoundaryRayVertices r s)) := by
-  let A := E.infiniteOpenBoundaryConnectionTo r
-    (P.shift (verticalShift t) '' S)
-    (E.lowerBoundaryRayVertices r (s + t))
-  have hpre : P.configTranslate (verticalShift t) ⁻¹' A =
-      E.infiniteOpenBoundaryConnectionTo r S
-        (E.lowerBoundaryRayVertices r s) := by
-    ext omega
-    dsimp only [A]
-    rw [show E.lowerBoundaryRayVertices r (s + t) =
-      P.shift (verticalShift t) '' E.lowerBoundaryRayVertices r s by
-        symm
-        exact E.shift_image_lowerBoundaryRayVertices_vertical t r s]
-    exact E.infiniteOpenBoundaryConnectionTo_configTranslate_vertical
-      t omega r S (E.lowerBoundaryRayVertices r s)
-  have hm := (hTI (verticalShift t)).measure_preimage
-    (E.infiniteOpenBoundaryConnectionTo_measurableSet r
-      (P.shift (verticalShift t) '' S)
-      (E.lowerBoundaryRayVertices r (s + t))).nullMeasurableSet
-  change mu.real A = _
-  rw [← hpre]
-  exact congrArg ENNReal.toReal hm.symm
+  rw [← E.shift_image_lowerBoundaryRayVertices_vertical t r s]
+  exact infiniteOpenBoundaryConnectionTo_measureReal_vertical E mu hTI t r S _
 
 lemma PeriodicPlaneEmbedding.infiniteOpenUpperBoundaryConnection_measureReal_vertical
     (E : PeriodicPlaneEmbedding P)
@@ -1169,27 +913,8 @@ lemma PeriodicPlaneEmbedding.infiniteOpenUpperBoundaryConnection_measureReal_ver
         (E.upperBoundaryRayVertices r (s + t))) =
       mu.real (E.infiniteOpenBoundaryConnectionTo r S
         (E.upperBoundaryRayVertices r s)) := by
-  let A := E.infiniteOpenBoundaryConnectionTo r
-    (P.shift (verticalShift t) '' S)
-    (E.upperBoundaryRayVertices r (s + t))
-  have hpre : P.configTranslate (verticalShift t) ⁻¹' A =
-      E.infiniteOpenBoundaryConnectionTo r S
-        (E.upperBoundaryRayVertices r s) := by
-    ext omega
-    dsimp only [A]
-    rw [show E.upperBoundaryRayVertices r (s + t) =
-      P.shift (verticalShift t) '' E.upperBoundaryRayVertices r s by
-        symm
-        exact E.shift_image_upperBoundaryRayVertices_vertical t r s]
-    exact E.infiniteOpenBoundaryConnectionTo_configTranslate_vertical
-      t omega r S (E.upperBoundaryRayVertices r s)
-  have hm := (hTI (verticalShift t)).measure_preimage
-    (E.infiniteOpenBoundaryConnectionTo_measurableSet r
-      (P.shift (verticalShift t) '' S)
-      (E.upperBoundaryRayVertices r (s + t))).nullMeasurableSet
-  change mu.real A = _
-  rw [← hpre]
-  exact congrArg ENNReal.toReal hm.symm
+  rw [← E.shift_image_upperBoundaryRayVertices_vertical t r s]
+  exact infiniteOpenBoundaryConnectionTo_measureReal_vertical E mu hTI t r S _
 
 omit [Countable V] in
 /-- Open-exit arms to the lower rays `{y ≤ n}` exhaust open-exit arms to `∂H_r`. -/
@@ -1228,6 +953,17 @@ lemma PeriodicPlaneEmbedding.iUnion_infiniteOpenUpperBoundaryConnection
     have hn' : -(n : Real) ≤ E.vertexCoord b 1 := by linarith
     exact ⟨hb, hn'⟩
 
+/-- If a countable union has positive measure, some member does. See also Mathlib
+`MeasureTheory.measure_iUnion_null_iff` (different form). -/
+lemma exists_measureReal_pos_of_countable_iUnion_measureReal_pos
+    {X I : Type*} [MeasurableSpace X] [Countable I]
+    (mu : Measure X) [IsFiniteMeasure mu] (A : I → Set X)
+    (hpos : 0 < mu.real (⋃ i, A i)) :
+    ∃ i, 0 < mu.real (A i) := by
+  obtain ⟨i, hi⟩ := exists_measure_pos_of_not_measure_iUnion_null
+    ((measureReal_ne_zero_iff).1 hpos.ne')
+  exact ⟨i, ENNReal.toReal_pos hi.ne' (measure_ne_top mu _)⟩
+
 /-- If a countable union indexed by `ℕ` has positive measure, some member does. Special case of
 `exists_measureReal_pos_of_countable_iUnion_measureReal_pos`; see also Mathlib
 `MeasureTheory.measure_iUnion_null_iff`. -/
@@ -1235,18 +971,8 @@ lemma exists_measureReal_pos_of_iUnion_measureReal_pos
     {X : Type*} [MeasurableSpace X] (mu : Measure X) [IsFiniteMeasure mu]
     (A : Nat → Set X)
     (hpos : 0 < mu.real (⋃ n, A n)) :
-    ∃ n, 0 < mu.real (A n) := by
-  by_contra hnot
-  push Not at hnot
-  have hrealZero (n : Nat) : mu.real (A n) = 0 := by
-    exact le_antisymm (hnot n) measureReal_nonneg
-  have hmeasureZero (n : Nat) : mu (A n) = 0 := by
-    have h := (ENNReal.toReal_eq_zero_iff (mu (A n))).mp (hrealZero n)
-    exact h.resolve_right (measure_ne_top mu _)
-  have hunion : mu (⋃ n, A n) = 0 := measure_iUnion_null hmeasureZero
-  unfold Measure.real at hpos
-  rw [hunion] at hpos
-  norm_num at hpos
+    ∃ n, 0 < mu.real (A n) :=
+  exists_measureReal_pos_of_countable_iUnion_measureReal_pos mu A hpos
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.exists_positive_infiniteOpenLowerBoundaryConnection
@@ -1358,25 +1084,6 @@ lemma PeriodicPlaneEmbedding.finiteJoinedBoundaryArmEvent_subset_iUnion_at
   exact Set.mem_iUnion.2 ⟨b, Set.mem_iUnion.2 ⟨u,
     hb, hu, x, hxL, hxInfinite, hxb, y, hyR, hyInfinite, hyu, hxy⟩⟩
 
-/-- If a countable union has positive measure, some member does. See also Mathlib
-`MeasureTheory.measure_iUnion_null_iff` (different form). -/
-lemma exists_measureReal_pos_of_countable_iUnion_measureReal_pos
-    {X I : Type*} [MeasurableSpace X] [Countable I]
-    (mu : Measure X) [IsFiniteMeasure mu] (A : I → Set X)
-    (hpos : 0 < mu.real (⋃ i, A i)) :
-    ∃ i, 0 < mu.real (A i) := by
-  by_contra hnot
-  push Not at hnot
-  have hmeasureZero (i : I) : mu (A i) = 0 := by
-    have hrealZero : mu.real (A i) = 0 :=
-      le_antisymm (hnot i) measureReal_nonneg
-    exact ((ENNReal.toReal_eq_zero_iff (mu (A i))).mp hrealZero).resolve_right
-      (measure_ne_top mu _)
-  have hunion : mu (⋃ i, A i) = 0 := measure_iUnion_null hmeasureZero
-  unfold Measure.real at hpos
-  rw [hunion] at hpos
-  norm_num at hpos
-
 lemma PeriodicPlaneEmbedding.exists_positive_finiteJoinedBoundaryArmAt
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsFiniteMeasure mu]
@@ -1438,54 +1145,8 @@ lemma PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent_measurableSe
             P.connectedWithinSet
               (E.rightHalfPlaneStripVertices r n) x y := by
     ext omega
-    constructor
-    · rintro ⟨b, hb, z, hbz, hz, hbzOpen, x, hxL, hxInfinite, hxb,
-        u, hu, w, huw, hw, huwOpen, y, hyR, hyInfinite, hyu, hxy⟩
-      apply Set.mem_iUnion.2
-      refine ⟨b, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hb, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨z, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hbz, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hz, hbzOpen, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨x, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hxL, ⟨hxInfinite, hxb⟩, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨u, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hu, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨w, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨huw, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨hw, huwOpen, ?_⟩
-      apply Set.mem_iUnion.2
-      refine ⟨y, ?_⟩
-      apply Set.mem_iUnion.2
-      exact ⟨hyR, ⟨hyInfinite, hyu⟩, hxy⟩
-    · intro h
-      obtain ⟨b, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hb, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨z, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hbz, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hz, hbzOpen, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨x, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hxL, ⟨hxInfinite, hxb⟩, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨u, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hu, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨w, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨huw, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hw, huwOpen, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨y, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨hyR, ⟨hyInfinite, hyu⟩, hxy⟩ := Set.mem_iUnion.1 h
-      exact ⟨b, hb, z, hbz, hz, hbzOpen, x, hxL, hxInfinite, hxb,
-        u, hu, w, huw, hw, huwOpen, y, hyR, hyInfinite, hyu, hxy⟩
+    simp only [PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent,
+      Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, exists_prop, and_assoc]
   rw [heq]
   exact MeasurableSet.iUnion fun b => MeasurableSet.iUnion fun _hb =>
     MeasurableSet.iUnion fun z => MeasurableSet.iUnion fun _hbz =>
@@ -1886,94 +1547,20 @@ variable {W : Type*} [DecidableEq W] [Countable W]
 
 namespace PeriodicPlanarDualPair
 
-/-- Planar duality: an open dual walk starting on the left side between the endpoints of a primal
-crosscut attached to that side by paths it avoids cannot exit the rectangle on the right, top
-or bottom. -/
-lemma no_open_dual_escape_of_attached_simpleCrosscut
-    (D : PeriodicPlanarDualPair P Pdual)
-    (omega : ConfigSpace (Sym2 V))
-    {x y : V} {s t : W}
-    (p : P.graph.Walk x y) (q : Pdual.graph.Walk s t)
+private lemma disjoint_coordinates_simpleWalkArc
+    (D : PeriodicPlanarDualPair P Pdual) (omega : ConfigSpace (Sym2 V))
+    {x y : V} {s t : W} (p : P.graph.Walk x y) (q : Pdual.graph.Walk s t)
     (hp : ¬ p.Nil) (hq : ¬ q.Nil)
-    (hpopen : ∀ {u v : V}, s(u, v) ∈ p.edges →
-      omega s(u, v) = true)
+    (hpopen : ∀ {u v : V}, s(u, v) ∈ p.edges → omega s(u, v) = true)
     (hqopen : ∀ {u v : W}, s(u, v) ∈ q.edges →
-      dualConfigEquiv D.edgeDual omega s(u, v) = true)
-    {a b c d : Real} (hab : a < b) (hcd : c < d)
-    {lo hi : Fin 2 → Real}
-    (lower : Path lo
-      (D.primalEmbedding.coordinates (D.primalEmbedding.vertex x)))
-    (upper : Path
-      (D.primalEmbedding.coordinates (D.primalEmbedding.vertex y)) hi)
-    (hcrossRect : Set.range
-      (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
-        D.primalEmbedding.coordinates.continuous).trans upper)) ⊆
-      {z | ContinuousRectangleCrossing.InRectangle a b c d z})
-    (hescapeRect : Set.range
-      ((D.dualEmbedding.simpleWalkArc q).map
-        D.dualEmbedding.coordinates.continuous) ⊆
-      {z | ContinuousRectangleCrossing.InRectangle a b c d z})
-    (hloX : lo 0 = a) (hhiX : hi 0 = a)
-    (hstartX : D.dualEmbedding.vertexCoord s 0 = a)
-    (hloY : c ≤ lo 1) (hhiY : hi 1 ≤ d)
-    (hescapeLeftBetween : ∀ z ∈ Set.range
-      ((D.dualEmbedding.simpleWalkArc q).map
-        D.dualEmbedding.coordinates.continuous), z 0 = a →
-      lo 1 < z 1 ∧ z 1 < hi 1)
-    (hlower : Disjoint
-      (Set.range ((D.dualEmbedding.simpleWalkArc q).map
-        D.dualEmbedding.coordinates.continuous))
-      (Set.range lower))
-    (hupper : Disjoint
-      (Set.range ((D.dualEmbedding.simpleWalkArc q).map
-        D.dualEmbedding.coordinates.continuous))
-      (Set.range upper))
-    (hexit : D.dualEmbedding.vertexCoord t 0 = b ∨
-      (D.dualEmbedding.vertexCoord t 1 = d ∧
-        a < D.dualEmbedding.vertexCoord t 0 ∧
-        ∀ u : unitInterval,
-          (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
-            D.primalEmbedding.coordinates.continuous).trans upper)) u 1 < d) ∨
-      (D.dualEmbedding.vertexCoord t 1 = c ∧
-        a < D.dualEmbedding.vertexCoord t 0 ∧
-        ∀ u : unitInterval, c <
-          (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
-            D.primalEmbedding.coordinates.continuous).trans upper)) u 1)) :
-    False := by
-  let core := (D.primalEmbedding.simpleWalkArc p).map
-    D.primalEmbedding.coordinates.continuous
-  let escape := (D.dualEmbedding.simpleWalkArc q).map
-    D.dualEmbedding.coordinates.continuous
-  let crosscut := lower.trans (core.trans upper)
-  have hinter : (Set.range escape ∩ Set.range crosscut).Nonempty := by
-    rcases hexit with hright | htop | hbottom
-    · exact ContinuousHalfPlaneCrosscut.leftCrosscut_intersects_leftRightPath_of_left_between
-        hab hcd crosscut escape hcrossRect hescapeRect hloX hhiX
-          hstartX hright hloY hhiY hescapeLeftBetween
-    · exact ContinuousHalfPlaneCrosscut.leftCrosscut_intersects_leftTopPath_of_left_between
-        hab hcd crosscut escape hcrossRect hescapeRect hloX hhiX
-          hstartX htop.1 htop.2.1 hloY hhiY hescapeLeftBetween htop.2.2
-    · exact ContinuousHalfPlaneCrosscut.leftCrosscut_intersects_leftBottomPath_of_left_between
-        hab hcd crosscut escape hcrossRect hescapeRect hloX hhiX
-          hstartX hbottom.1 hbottom.2.1 hloY hhiY hescapeLeftBetween
-            hbottom.2.2
-  have hinterCore : (Set.range escape ∩ Set.range core).Nonempty :=
-    ContinuousHalfPlaneCrosscut.attachedCrosscut_intersection_reduces_to_core
-      lower core upper escape hinter hlower hupper
-  obtain ⟨z, ⟨u, hu⟩, ⟨v, hv⟩⟩ := hinterCore
-  have hcoord : D.dualEmbedding.coordinates
-      (D.dualEmbedding.simpleWalkArc q u) =
-      D.primalEmbedding.coordinates
-        (D.primalEmbedding.simpleWalkArc p v) := by
-    exact hu.trans hv.symm
-  have hphysical : D.dualEmbedding.simpleWalkArc q u =
-      D.primalEmbedding.simpleWalkArc p v := by
-    rw [← D.coordinates_eq] at hcoord
-    exact D.primalEmbedding.coordinates.injective hcoord
-  have hdisjoint := D.no_open_primal_dual_simpleWalkArc_crossing
-    omega p q hp hq hpopen hqopen
-  exact Set.disjoint_left.1 hdisjoint
-    ⟨v, rfl⟩ ⟨u, hphysical⟩
+      dualConfigEquiv D.edgeDual omega s(u, v) = true) :
+    Disjoint
+      (Set.range ((D.dualEmbedding.simpleWalkArc q).map D.dualEmbedding.coordinates.continuous))
+      (Set.range ((D.primalEmbedding.simpleWalkArc p).map
+        D.primalEmbedding.coordinates.continuous)) := by
+  rw [Path.map_coe, Path.map_coe, Set.range_comp, Set.range_comp, ← D.coordinates_eq]
+  exact Set.disjoint_image_of_injective D.primalEmbedding.coordinates.injective
+    (D.no_open_primal_dual_simpleWalkArc_crossing omega p q hp hq hpopen hqopen).symm
 
 /-- Version of `no_open_dual_escape_of_doublyAttached_simpleCrosscut` for subpaths of the primal
 and dual arcs. -/
@@ -2038,21 +1625,76 @@ lemma no_open_dual_escape_of_doublyAttached_subpaths
       lower pcore upper eprefix ecore hinter hPrefixLower hPrefixCore
         hPrefixUpper hCoreLower hCoreUpper
   obtain ⟨z, hzECore, hzPCore⟩ := hinterCore
-  obtain ⟨u, hu⟩ := hecoreRange hzECore
-  obtain ⟨v, hv⟩ := hpcoreRange hzPCore
-  have hcoord : D.dualEmbedding.coordinates
-      (D.dualEmbedding.simpleWalkArc q u) =
-      D.primalEmbedding.coordinates
-        (D.primalEmbedding.simpleWalkArc p v) :=
-    hu.trans hv.symm
-  have hphysical : D.dualEmbedding.simpleWalkArc q u =
-      D.primalEmbedding.simpleWalkArc p v := by
-    rw [← D.coordinates_eq] at hcoord
-    exact D.primalEmbedding.coordinates.injective hcoord
-  have hdisjoint := D.no_open_primal_dual_simpleWalkArc_crossing
-    omega p q hp hq hpopen hqopen
-  exact Set.disjoint_left.1 hdisjoint
-    ⟨v, rfl⟩ ⟨u, hphysical⟩
+  exact Set.disjoint_left.1
+    (disjoint_coordinates_simpleWalkArc D omega p q hp hq hpopen hqopen)
+    (hecoreRange hzECore) (hpcoreRange hzPCore)
+
+/-- Planar duality: an open dual walk starting on the left side between the endpoints of a primal
+crosscut attached to that side by paths it avoids cannot exit the rectangle on the right, top
+or bottom. -/
+lemma no_open_dual_escape_of_attached_simpleCrosscut
+    (D : PeriodicPlanarDualPair P Pdual)
+    (omega : ConfigSpace (Sym2 V))
+    {x y : V} {s t : W}
+    (p : P.graph.Walk x y) (q : Pdual.graph.Walk s t)
+    (hp : ¬ p.Nil) (hq : ¬ q.Nil)
+    (hpopen : ∀ {u v : V}, s(u, v) ∈ p.edges →
+      omega s(u, v) = true)
+    (hqopen : ∀ {u v : W}, s(u, v) ∈ q.edges →
+      dualConfigEquiv D.edgeDual omega s(u, v) = true)
+    {a b c d : Real} (hab : a < b) (hcd : c < d)
+    {lo hi : Fin 2 → Real}
+    (lower : Path lo
+      (D.primalEmbedding.coordinates (D.primalEmbedding.vertex x)))
+    (upper : Path
+      (D.primalEmbedding.coordinates (D.primalEmbedding.vertex y)) hi)
+    (hcrossRect : Set.range
+      (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
+        D.primalEmbedding.coordinates.continuous).trans upper)) ⊆
+      {z | ContinuousRectangleCrossing.InRectangle a b c d z})
+    (hescapeRect : Set.range
+      ((D.dualEmbedding.simpleWalkArc q).map
+        D.dualEmbedding.coordinates.continuous) ⊆
+      {z | ContinuousRectangleCrossing.InRectangle a b c d z})
+    (hloX : lo 0 = a) (hhiX : hi 0 = a)
+    (hstartX : D.dualEmbedding.vertexCoord s 0 = a)
+    (hloY : c ≤ lo 1) (hhiY : hi 1 ≤ d)
+    (hescapeLeftBetween : ∀ z ∈ Set.range
+      ((D.dualEmbedding.simpleWalkArc q).map
+        D.dualEmbedding.coordinates.continuous), z 0 = a →
+      lo 1 < z 1 ∧ z 1 < hi 1)
+    (hlower : Disjoint
+      (Set.range ((D.dualEmbedding.simpleWalkArc q).map
+        D.dualEmbedding.coordinates.continuous))
+      (Set.range lower))
+    (hupper : Disjoint
+      (Set.range ((D.dualEmbedding.simpleWalkArc q).map
+        D.dualEmbedding.coordinates.continuous))
+      (Set.range upper))
+    (hexit : D.dualEmbedding.vertexCoord t 0 = b ∨
+      (D.dualEmbedding.vertexCoord t 1 = d ∧
+        a < D.dualEmbedding.vertexCoord t 0 ∧
+        ∀ u : unitInterval,
+          (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
+            D.primalEmbedding.coordinates.continuous).trans upper)) u 1 < d) ∨
+      (D.dualEmbedding.vertexCoord t 1 = c ∧
+        a < D.dualEmbedding.vertexCoord t 0 ∧
+        ∀ u : unitInterval, c <
+          (lower.trans (((D.primalEmbedding.simpleWalkArc p).map
+            D.primalEmbedding.coordinates.continuous).trans upper)) u 1)) :
+    False := by
+  let escape := (D.dualEmbedding.simpleWalkArc q).map D.dualEmbedding.coordinates.continuous
+  let start := Path.refl (D.dualEmbedding.coordinates (D.dualEmbedding.vertex s))
+  have hsub : Set.range start ⊆ Set.range escape := by
+    rw [Path.refl_range, Set.singleton_subset_iff]
+    exact escape.source_mem_range
+  have hrange : Set.range (start.trans escape) = Set.range escape := by
+    rw [Path.trans_range, Set.union_eq_right.2 hsub]
+  exact no_open_dual_escape_of_doublyAttached_subpaths D omega p q hp hq hpopen hqopen hab hcd
+    lower _ upper start escape subset_rfl subset_rfl hcrossRect (hrange ▸ hescapeRect)
+    hloX hhiX hstartX hloY hhiY (hrange ▸ hescapeLeftBetween) (hlower.mono_left hsub)
+    ((disjoint_coordinates_simpleWalkArc D omega p q hp hq hpopen hqopen).mono_left hsub)
+    (hupper.mono_left hsub) hlower hupper hexit
 
 /-- Version of `no_open_dual_escape_of_attached_simpleCrosscut` in which the dual path is
 attached to the left side by a prefix. -/
@@ -2132,43 +1774,17 @@ end PeriodicPlanarDualPair
 lemma PeriodicPlaneEmbedding.infiniteOpenBoundaryConnection_measurableSet
     (E : PeriodicPlaneEmbedding P) (r : Real) (S : Set V) :
     MeasurableSet (E.infiniteOpenBoundaryConnection r S) := by
-  classical
-  have heq : E.infiniteOpenBoundaryConnection r S =
-      ⋃ x : V, ⋃ (_hx : x ∈ S),
-        {omega : ConfigSpace (Sym2 V) | (P.cluster omega x).Infinite} ∩
-          ⋃ b : V, ⋃ (_hb : b ∈ E.rightHalfPlaneBoundaryVertices r),
-            ⋃ z : V, ⋃ (_hbz : P.graph.Adj b z),
-              ⋃ (_hz : z ∉ E.rightHalfPlaneVertices r),
-                {omega : ConfigSpace (Sym2 V) | omega s(b, z) = true} ∩
-                  P.connectedWithinSet (E.rightHalfPlaneVertices r) x b := by
-    ext omega
-    constructor
-    · rintro ⟨x, hxS, hxInfinite, b, hb, z, hbz, hz, hzOpen, hxb⟩
-      simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
-      exact ⟨x, hxS, hxInfinite, b, hb, z, hbz, hz, hzOpen, hxb⟩
-    · simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
-      rintro ⟨x, hxS, hxInfinite, b, hb, z, hbz, hz, hzOpen, hxb⟩
-      exact ⟨x, hxS, hxInfinite, b, hb, z, hbz, hz, hzOpen, hxb⟩
-  rw [heq]
-  exact MeasurableSet.iUnion fun x => MeasurableSet.iUnion fun _hx =>
-    (P.measurableSet_cluster_infinite x).inter
-      (MeasurableSet.iUnion fun b => MeasurableSet.iUnion fun _hb =>
-        MeasurableSet.iUnion fun z => MeasurableSet.iUnion fun _hbz =>
-          MeasurableSet.iUnion fun _hz =>
-            (measurableSet_eq_fun (measurable_pi_apply s(b, z))
-              measurable_const).inter
-                (P.connectedWithinSet_measurableSet
-                  (E.rightHalfPlaneVertices r) x b))
+  simpa only [PeriodicPlaneEmbedding.infiniteOpenBoundaryConnection,
+    PeriodicPlaneEmbedding.infiniteOpenBoundaryConnectionTo, Set.mem_univ, true_and] using
+    E.infiniteOpenBoundaryConnectionTo_measurableSet r S Set.univ
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.infiniteOpenBoundaryConnection_isIncreasing
     (E : PeriodicPlaneEmbedding P) (r : Real) (S : Set V) :
     IsIncreasing (E.infiniteOpenBoundaryConnection r S) := by
-  intro omega eta homega
-  rintro ⟨x, hxS, hxInfinite, b, hb, z, hbz, hz, hbzOpen, hxb⟩
-  exact ⟨x, hxS, P.clusterInfinite_isIncreasing x homega hxInfinite,
-    b, hb, z, hbz, hz, homega _ hbzOpen,
-    P.connectedWithinSet_isIncreasing _ _ _ homega hxb⟩
+  simpa only [PeriodicPlaneEmbedding.infiniteOpenBoundaryConnection,
+    PeriodicPlaneEmbedding.infiniteOpenBoundaryConnectionTo, Set.mem_univ, true_and] using
+    E.infiniteOpenBoundaryConnectionTo_isIncreasing r S Set.univ
 
 omit [Countable V] in
 /-- With a unique infinite cluster meeting `S ⊆ H_r` and `T ⊆ H_rᶜ`, `S` has an infinite arm to
@@ -2233,6 +1849,35 @@ lemma PeriodicPlaneEmbedding.infiniteOpenBoundaryConnection_measureReal_ge_mul
   exact hAB.trans hreal
 
 omit [Countable V] in
+private lemma exists_openWalk_between_levels
+    (E : PeriodicPlaneEmbedding P) (omega : ConfigSpace (Sym2 V)) {B a b : Real}
+    (hB : ∀ {u v : V} (huv : P.graph.Adj u v) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc huv t - E.vertex u) i| ≤ B)
+    (hB0 : 0 ≤ B) (hab : a + B < b) (i : Fin 2) {x y : V}
+    (p : (P.openSubgraph omega).Walk x y)
+    (hx : E.vertexCoord x i < a) (hy : b < E.vertexCoord y i) :
+    ∃ l r : V, (∃ z, P.graph.Adj l z ∧ E.vertexCoord z i < a) ∧
+      (∃ z, P.graph.Adj r z ∧ b < E.vertexCoord z i) ∧
+      ∃ m : (P.openSubgraph omega).Walk l r, ∀ v ∈ m.support,
+        a ≤ E.vertexCoord v i ∧ E.vertexCoord v i ≤ b ∧ v ∈ p.support := by
+  have hxb := hx.le.trans ((le_add_of_nonneg_right hB0).trans hab.le)
+  obtain ⟨r, _, zr, hrz, hzr, right, hright, hrightSub, _⟩ :=
+    P.exists_open_boundary_walk_of_walk_to_compl omega
+      {v : V | E.vertexCoord v i ≤ b} p hxb hy.not_ge
+  have hzr' : b < E.vertexCoord zr i := not_le.1 hzr
+  have hr : a ≤ E.vertexCoord r i := by
+    have hdisp := E.edgeArc_coord_le_vertex_add hB hrz.1 1 i
+    rw [Path.target] at hdisp
+    exact le_of_add_le_add_right ((hab.trans hzr').le.trans hdisp)
+  obtain ⟨l, _, zl, hlz, hzl, middle, hmiddle, hmiddleSub, _⟩ :=
+    P.exists_open_boundary_walk_of_walk_to_compl omega
+      {v : V | a ≤ E.vertexCoord v i} right.reverse hr hx.not_ge
+  refine ⟨l, r, ⟨zl, hlz.1, not_le.1 hzl⟩, ⟨zr, hrz.1, hzr'⟩, middle.reverse, fun v hv => ?_⟩
+  have hv' : v ∈ middle.support := by simpa using hv
+  have hvr : v ∈ right.support := by simpa using hmiddleSub v hv'
+  exact ⟨hmiddle v hv', hright v hvr, hrightSub v hvr⟩
+
+omit [Countable V] in
 /-- An open walk from left of `a` to right of `b` within heights `[c, d]` gives a horizontal
 crossing of the rectangle when `a + B < b`. -/
 lemma PeriodicPlaneEmbedding.horizontalCrossingEvent_of_openWalk
@@ -2246,61 +1891,13 @@ lemma PeriodicPlaneEmbedding.horizontalCrossingEvent_of_openWalk
     (hpY : ∀ v ∈ p.support,
       c ≤ E.vertexCoord v 1 ∧ E.vertexCoord v 1 ≤ d) :
     omega ∈ E.horizontalCrossingEvent a b c d := by
-  have hxB : x ∈ {v : V | E.vertexCoord v 0 ≤ b} := by
-    change E.vertexCoord x 0 ≤ b
-    linarith
-  have hyB : y ∉ {v : V | E.vertexCoord v 0 ≤ b} := by
-    simpa only [Set.mem_ofPred_eq, not_le] using hy
-  obtain ⟨xr, hxrB, zr, hxrZr, hzrB, right, hrightB,
-    hrightSub, _hzrSupport⟩ :=
-    P.exists_open_boundary_walk_of_walk_to_compl omega
-      {v : V | E.vertexCoord v 0 ≤ b} p hxB hyB
-  have hxrNear : a < E.vertexCoord xr 0 := by
-    have hdisp := hB hxrZr.1 (1 : unitInterval) (0 : Fin 2)
-    have heq :
-        E.coordinates (E.edgeArc hxrZr.1 (1 : unitInterval) - E.vertex xr) 0 =
-          E.vertexCoord zr 0 - E.vertexCoord xr 0 := by
-      rw [Path.target]
-      simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [heq] at hdisp
-    have hhigh := (abs_le.mp hdisp).2
-    change ¬ E.vertexCoord zr 0 ≤ b at hzrB
-    have hzrRight : b < E.vertexCoord zr 0 := lt_of_not_ge hzrB
-    linarith
-  have hxrA : xr ∈ {v : V | a ≤ E.vertexCoord v 0} := hxrNear.le
-  have hxA : x ∉ {v : V | a ≤ E.vertexCoord v 0} := by
-    simpa only [Set.mem_ofPred_eq, not_le] using hx
-  obtain ⟨xl, hxlA, zl, hxlZl, hzlA, middleRev, hmiddleA,
-    hmiddleSub, _hzlSupport⟩ :=
-    P.exists_open_boundary_walk_of_walk_to_compl omega
-      {v : V | a ≤ E.vertexCoord v 0} right.reverse hxrA hxA
-  let middle : (P.openSubgraph omega).Walk xl xr := middleRev.reverse
-  have hmiddleRect : ∀ v ∈ middle.support,
-      v ∈ E.rectVertices a b c d := by
-    intro v hv
-    have hvRev : v ∈ middleRev.support := by simpa [middle] using hv
-    have hvRightRev : v ∈ right.reverse.support := hmiddleSub v hvRev
-    have hvRight : v ∈ right.support := by simpa using hvRightRev
-    have hvP : v ∈ p.support := hrightSub v hvRight
-    exact ⟨hmiddleA v hvRev, hrightB v hvRight, hpY v hvP⟩
-  have hxlRect := hmiddleRect xl middle.start_mem_support
-  have hxrRect := hmiddleRect xr middle.end_mem_support
-  have hleft : E.rectLeftBoundary a b c d ⟨xl, hxlRect⟩ := by
-    refine ⟨zl, hxlZl.1, ?_⟩
-    change ¬ a ≤ E.vertexCoord zl 0 at hzlA
-    exact lt_of_not_ge hzlA
-  have hright : E.rectRightBoundary a b c d ⟨xr, hxrRect⟩ := by
-    refine ⟨zr, hxrZr.1, ?_⟩
-    change ¬ E.vertexCoord zr 0 ≤ b at hzrB
-    exact lt_of_not_ge hzrB
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c d)).Reachable
-        ⟨xl, hxlRect⟩ ⟨xr, hxrRect⟩ :=
-    ⟨middle.induce (E.rectVertices a b c d) hmiddleRect⟩
+  obtain ⟨l, r, hl, hr, m, hm⟩ := exists_openWalk_between_levels E omega hB hB0 hab 0 p hx hy
+  have hmRect : ∀ v ∈ m.support, v ∈ E.rectVertices a b c d := fun v hv =>
+    ⟨(hm v hv).1, (hm v hv).2.1, hpY v (hm v hv).2.2⟩
   change E.rectRestrict a b c d omega ∈ E.finiteHorizontalCrossing a b c d
-  refine ⟨⟨xl, hxlRect⟩, ⟨xr, hxrRect⟩, hleft, hright, ?_⟩
+  refine ⟨⟨l, hmRect l m.start_mem_support⟩, ⟨r, hmRect r m.end_mem_support⟩, hl, hr, ?_⟩
   rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact ⟨m.induce (E.rectVertices a b c d) hmRect⟩
 
 omit [Countable V] in
 /-- An open walk from below `c` to above `d` within abscissae `[a, b]` gives a vertical crossing
@@ -2316,62 +1913,13 @@ lemma PeriodicPlaneEmbedding.verticalCrossingEvent_of_openWalk
     (hpX : ∀ v ∈ p.support,
       a ≤ E.vertexCoord v 0 ∧ E.vertexCoord v 0 ≤ b) :
     omega ∈ E.verticalCrossingEvent a b c d := by
-  have hxD : x ∈ {v : V | E.vertexCoord v 1 ≤ d} := by
-    change E.vertexCoord x 1 ≤ d
-    linarith
-  have hyD : y ∉ {v : V | E.vertexCoord v 1 ≤ d} := by
-    simpa only [Set.mem_ofPred_eq, not_le] using hy
-  obtain ⟨xt, hxtD, zt, hxtZt, hztD, top, htopD,
-    htopSub, _hztSupport⟩ :=
-    P.exists_open_boundary_walk_of_walk_to_compl omega
-      {v : V | E.vertexCoord v 1 ≤ d} p hxD hyD
-  have hxtNear : c < E.vertexCoord xt 1 := by
-    have hdisp := hB hxtZt.1 (1 : unitInterval) (1 : Fin 2)
-    have heq :
-        E.coordinates (E.edgeArc hxtZt.1 (1 : unitInterval) - E.vertex xt) 1 =
-          E.vertexCoord zt 1 - E.vertexCoord xt 1 := by
-      rw [Path.target]
-      simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rw [heq] at hdisp
-    have hhigh := (abs_le.mp hdisp).2
-    change ¬ E.vertexCoord zt 1 ≤ d at hztD
-    have hztTop : d < E.vertexCoord zt 1 := lt_of_not_ge hztD
-    linarith
-  have hxtC : xt ∈ {v : V | c ≤ E.vertexCoord v 1} := hxtNear.le
-  have hxC : x ∉ {v : V | c ≤ E.vertexCoord v 1} := by
-    simpa only [Set.mem_ofPred_eq, not_le] using hx
-  obtain ⟨xb, hxbC, zb, hxbZb, hzbC, middleRev, hmiddleC,
-    hmiddleSub, _hzbSupport⟩ :=
-    P.exists_open_boundary_walk_of_walk_to_compl omega
-      {v : V | c ≤ E.vertexCoord v 1} top.reverse hxtC hxC
-  let middle : (P.openSubgraph omega).Walk xb xt := middleRev.reverse
-  have hmiddleRect : ∀ v ∈ middle.support,
-      v ∈ E.rectVertices a b c d := by
-    intro v hv
-    have hvRev : v ∈ middleRev.support := by simpa [middle] using hv
-    have hvTopRev : v ∈ top.reverse.support := hmiddleSub v hvRev
-    have hvTop : v ∈ top.support := by simpa using hvTopRev
-    have hvP : v ∈ p.support := htopSub v hvTop
-    exact ⟨(hpX v hvP).1, (hpX v hvP).2,
-      hmiddleC v hvRev, htopD v hvTop⟩
-  have hxbRect := hmiddleRect xb middle.start_mem_support
-  have hxtRect := hmiddleRect xt middle.end_mem_support
-  have hbottom : E.rectBottomBoundary a b c d ⟨xb, hxbRect⟩ := by
-    refine ⟨zb, hxbZb.1, ?_⟩
-    change ¬ c ≤ E.vertexCoord zb 1 at hzbC
-    exact lt_of_not_ge hzbC
-  have htop : E.rectTopBoundary a b c d ⟨xt, hxtRect⟩ := by
-    refine ⟨zt, hxtZt.1, ?_⟩
-    change ¬ E.vertexCoord zt 1 ≤ d at hztD
-    exact lt_of_not_ge hztD
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c d)).Reachable
-        ⟨xb, hxbRect⟩ ⟨xt, hxtRect⟩ :=
-    ⟨middle.induce (E.rectVertices a b c d) hmiddleRect⟩
+  obtain ⟨l, r, hl, hr, m, hm⟩ := exists_openWalk_between_levels E omega hB hB0 hcd 1 p hx hy
+  have hmRect : ∀ v ∈ m.support, v ∈ E.rectVertices a b c d := fun v hv =>
+    ⟨(hpX v (hm v hv).2.2).1, (hpX v (hm v hv).2.2).2, (hm v hv).1, (hm v hv).2.1⟩
   change E.rectRestrict a b c d omega ∈ E.finiteVerticalCrossing a b c d
-  refine ⟨⟨xb, hxbRect⟩, ⟨xt, hxtRect⟩, hbottom, htop, ?_⟩
+  refine ⟨⟨l, hmRect l m.start_mem_support⟩, ⟨r, hmRect r m.end_mem_support⟩, hl, hr, ?_⟩
   rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact ⟨m.induce (E.rectVertices a b c d) hmRect⟩
 
 /-! ## L. Three crossings cage the dual half-plane cluster -/
 
@@ -2476,109 +2024,43 @@ lemma not_infiniteComplementaryDualClusterWithin_rightHalfPlane_of_threeCrossing
       eta hxRect hinfinite
   let edge : (Pdual.openSubgraph eta).Walk v z := .cons hvz .nil
   let exitWalk : (Pdual.openSubgraph eta).Walk x z := q.append edge
-  have hzDisplacement :
-      |D.dualEmbedding.vertexCoord z 0 -
-        D.dualEmbedding.vertexCoord v 0| ≤ B := by
-    have h := hBd hvz.1 (1 : unitInterval) (0 : Fin 2)
-    have heq : D.dualEmbedding.coordinates
-        (D.dualEmbedding.edgeArc hvz.1 (1 : unitInterval) -
-          D.dualEmbedding.vertex v) 0 =
-        D.dualEmbedding.vertexCoord z 0 -
-          D.dualEmbedding.vertexCoord v 0 := by
-      rw [Path.target]
-      simp [PeriodicPlaneEmbedding.vertexCoord, map_sub]
-    rwa [heq] at h
-  have hzX : r - B ≤ D.dualEmbedding.vertexCoord z 0 ∧
-      D.dualEmbedding.vertexCoord z 0 ≤ R + B := by
-    have hvLeft := hvRect.1
-    have hvRight := hvRect.2.1
-    rw [abs_le] at hzDisplacement
-    constructor <;> linarith
+  have hsupport (u : W) (hu : u ∈ exitWalk.support) : u ∈ q.support ∨ u = z := by
+    simpa [exitWalk, edge, SimpleGraph.Walk.support_append] using hu
   have hexitX : ∀ u ∈ exitWalk.support,
       r - B ≤ D.dualEmbedding.vertexCoord u 0 ∧
         D.dualEmbedding.vertexCoord u 0 ≤ R + B := by
     intro u hu
-    dsimp only [exitWalk] at hu
-    rw [SimpleGraph.Walk.support_append] at hu
-    rcases List.mem_append.mp hu with huQ | huEdge
+    rcases hsupport u hu with huQ | rfl
     · have huRect := (hq u huQ).2
       exact ⟨huRect.1.trans' (sub_le_self r hBpos.le),
         huRect.2.1.trans (le_add_of_nonneg_right hBpos.le)⟩
-    · have huz : u = z := by
-        simpa [edge] using huEdge
-      simpa [huz] using hzX
-  by_cases hzBottom : D.dualEmbedding.vertexCoord z 1 < C
-  · have hdualCrossing : eta ∈
-        D.dualEmbedding.verticalCrossingEvent
-          (r - B) (R + B) C Tbottom := by
-      apply D.dualEmbedding.verticalCrossingEvent_of_openWalk eta hBd
-        hBpos.le (by linarith) exitWalk.reverse hzBottom hxBottom
-      intro u hu
-      apply hexitX u
-      rw [SimpleGraph.Walk.support_reverse] at hu
-      simpa using hu
-    have hdisjoint := D.matchedCrossingEvents_disjoint
-      (a := r - 5 * B) (b := R + 5 * B) (c := C) (d := Tbottom)
-      hBpos hBp hBd (by linarith) (by linarith)
-    have hdualMem : omega ∈ (dualConfigEquiv D.edgeDual) ⁻¹'
-        D.dualEmbedding.verticalCrossingEvent
-          (r - 5 * B + 4 * B) (R + 5 * B - 4 * B) C Tbottom := by
-      change eta ∈ D.dualEmbedding.verticalCrossingEvent
-        (r - 5 * B + 4 * B) (R + 5 * B - 4 * B) C Tbottom
-      convert hdualCrossing using 1; ring_nf
-    exact Set.disjoint_left.mp hdisjoint hBottomCrossing hdualMem
-  by_cases hzTop : D0 < D.dualEmbedding.vertexCoord z 1
-  · have hdualCrossing : eta ∈
-        D.dualEmbedding.verticalCrossingEvent
-          (r - B) (R + B) Ttop D0 := by
-      apply D.dualEmbedding.verticalCrossingEvent_of_openWalk eta hBd
-        hBpos.le (by linarith) exitWalk hxTop hzTop hexitX
-    have hdisjoint := D.matchedCrossingEvents_disjoint
-      (a := r - 5 * B) (b := R + 5 * B) (c := Ttop) (d := D0)
-      hBpos hBp hBd (by linarith) (by linarith)
-    have hdualMem : omega ∈ (dualConfigEquiv D.edgeDual) ⁻¹'
-        D.dualEmbedding.verticalCrossingEvent
-          (r - 5 * B + 4 * B) (R + 5 * B - 4 * B) Ttop D0 := by
-      change eta ∈ D.dualEmbedding.verticalCrossingEvent
-        (r - 5 * B + 4 * B) (R + 5 * B - 4 * B) Ttop D0
-      convert hdualCrossing using 1; ring_nf
-    exact Set.disjoint_left.mp hdisjoint hTopCrossing hdualMem
-  have hzRight : R < D.dualEmbedding.vertexCoord z 0 := by
-    rcases hzSide with hzRight | hzBottom' | hzTop'
-    · exact hzRight
-    · exact (hzBottom hzBottom').elim
-    · exact (hzTop hzTop').elim
-  have hexitY : ∀ u ∈ exitWalk.support,
-        C ≤ D.dualEmbedding.vertexCoord u 1 ∧
-          D.dualEmbedding.vertexCoord u 1 ≤ D0 := by
-      intro u hu
-      dsimp only [exitWalk] at hu
-      rw [SimpleGraph.Walk.support_append] at hu
-      rcases List.mem_append.mp hu with huQ | huEdge
-      · exact (hq u huQ).2.2.2
-      · have huz : u = z := by simpa [edge] using huEdge
-        subst u
-        constructor
-        · by_contra hnot
-          have : D.dualEmbedding.vertexCoord z 1 < C := lt_of_not_ge hnot
-          exact hzBottom this
-        · by_contra hnot
-          have : D0 < D.dualEmbedding.vertexCoord z 1 := lt_of_not_ge hnot
-          exact hzTop this
-  have hdualCrossing : eta ∈
-      D.dualEmbedding.horizontalCrossingEvent A R C D0 :=
-    D.dualEmbedding.horizontalCrossingEvent_of_openWalk eta hBd
-      hBpos.le (by linarith) exitWalk hxRight hzRight hexitY
-  have hdisjoint := D.matchedVerticalHorizontalCrossingEvents_disjoint
-    (a := A) (b := R) (c := C - 4 * B) (d := D0 + 4 * B)
-    hBpos hBp hBd (by linarith) (by linarith)
-  have hdualMem : omega ∈ (dualConfigEquiv D.edgeDual) ⁻¹'
-      D.dualEmbedding.horizontalCrossingEvent A R
-        (C - 4 * B + 4 * B) (D0 + 4 * B - 4 * B) := by
-    change eta ∈ D.dualEmbedding.horizontalCrossingEvent A R
-      (C - 4 * B + 4 * B) (D0 + 4 * B - 4 * B)
-    convert hdualCrossing using 1; ring_nf
-  exact Set.disjoint_left.mp hdisjoint hRightCrossing hdualMem
+    · have hdisp := D.dualEmbedding.edgeArc_coord_le_vertex_add hBd hvz.1 1 0
+      rw [Path.target] at hdisp
+      exact ⟨(sub_le_self r hBpos.le).trans hzHalfPlane,
+        hdisp.trans (add_le_add hvRect.2.1 le_rfl)⟩
+  have hvertical {c d : Real} (hcd : c + 10 * B < d) {u w : W}
+      (m : (Pdual.openSubgraph eta).Walk u w) (hm : ∀ v ∈ m.support, v ∈ exitWalk.support)
+      (hu : D.dualEmbedding.vertexCoord u 1 < c) (hw : d < D.dualEmbedding.vertexCoord w 1)
+      (hcross : omega ∈ D.primalEmbedding.horizontalCrossingEvent
+        (r - 5 * B) (R + 5 * B) (c + 4 * B) (d - 4 * B)) : False := by
+    refine Set.disjoint_left.mp (D.matchedCrossingEvents_disjoint
+      hBpos hBp hBd (by linarith) (by linarith)) hcross ?_
+    exact D.dualEmbedding.verticalCrossingEvent_of_openWalk eta hBd hBpos.le (by linarith) m hu hw
+      fun v hv => by constructor <;> linarith [hexitX v (hm v hv)]
+  have hzBottom : ¬ D.dualEmbedding.vertexCoord z 1 < C := fun h =>
+    hvertical hBottom exitWalk.reverse (by simp) h hxBottom hBottomCrossing
+  have hzTop : ¬ D0 < D.dualEmbedding.vertexCoord z 1 := fun h =>
+    hvertical hTop exitWalk (fun _ hv => hv) hxTop h hTopCrossing
+  have hzRight := hzSide.resolve_right (not_or_intro hzBottom hzTop)
+  refine Set.disjoint_left.mp (D.matchedVerticalHorizontalCrossingEvents_disjoint
+    hBpos hBp hBd (by linarith) (by linarith)) hRightCrossing ?_
+  rw [sub_add_cancel, add_sub_cancel_right]
+  refine D.dualEmbedding.horizontalCrossingEvent_of_openWalk eta hBd hBpos.le (by linarith)
+    exitWalk hxRight hzRight ?_
+  intro u hu
+  rcases hsupport u hu with huQ | rfl
+  · exact (hq u huQ).2.2.2
+  · exact ⟨not_lt.1 hzBottom, not_lt.1 hzTop⟩
 
 end PeriodicPlanarDualPair
 

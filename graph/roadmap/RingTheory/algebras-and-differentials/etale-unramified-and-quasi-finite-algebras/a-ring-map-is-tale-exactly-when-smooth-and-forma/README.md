@@ -9,3 +9,4 @@ The two conditions on the right govern different possible failures: a lift might
 ## Statements
 
 - [A ring map is étale exactly when smooth and formally unramified (`RingHom.etale_iff_formallyUnramified_and_smooth`)](a-ring-map-is-tale-exactly-when-smooth-and-forma.md).
+- [Étale ring homomorphism (`RingHom.Etale`)](etale-ring-homomorphism.md).

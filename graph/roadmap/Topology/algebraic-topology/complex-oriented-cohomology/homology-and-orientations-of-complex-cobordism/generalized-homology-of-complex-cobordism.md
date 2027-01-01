@@ -11,23 +11,27 @@ $$
 
 ## Expansion
 
-- Prove that $H_*(MU;\mathbb{Z})=\mathbb{Z}[b_1,b_2,\ldots]$ with $b_i\in H_{2i}(MU)$ (Ravenel, Lemma 3.1.4(a)).
-
-- Prove that $E_*(\mathbb{CP}^\infty)$ is a [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) $\pi_*(E)$-module on the classes $\beta_j^E$ (Ravenel, Section 4.1, before Lemma 4.1.7).
+- A multiplicative Atiyah–Hirzebruch spectral sequence for the spectrum $MU$ with $E^2_{s,t}=H_s(MU;\mathbb Z)\otimes_{\mathbb Z}\pi_t(E)$ and an exhaustive skeletal filtration of the abutment $E_*(MU)$.
+- A choice of integral polynomial generators $b_i$ for which $b_i\otimes 1$ in bidegree $(2i,0)$ is a permanent cycle with lift $b_i^E$ for every $i\geq 1$.
 
 ## Depends on
 
 - [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Complex orientation](../complex-orientation.md)
 - [Finite projective space in a complex oriented theory](../complex-oriented-projective-space.md)
+- [Generalized homology represented by a spectrum](../../stable-homotopy-theory/generalized-homology.md)
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md): the classes $\beta_j^E$ dual to the orientation powers.
 - [Complex cobordism](../complex-cobordism.md)
+- [The smash product of spectra](../../stable-homotopy-theory/smash-product-of-spectra.md)
 - [Homotopy groups of a spectrum](../../stable-homotopy-theory/stable-homotopy-groups.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
+- [Integral homology of complex cobordism](integral-homology-of-complex-cobordism.md): the polynomial algebra over $\mathbb Z$.
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md): freeness over $\pi_*(E)$ on the dual classes.
 - [Formal group law of a complex orientation](../orientation-formal-group-law.md)
-- [Atiyah–Hirzebruch spectral sequence](../../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md)
+- [Atiyah–Hirzebruch spectral sequence](../../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md): the skeletal filtration for finite CW complexes.
 
 ## Sources
 

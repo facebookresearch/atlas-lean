@@ -18,9 +18,11 @@ example (below : ℂ → ℂ) :
     (fun z : ℂ ↦ if 0 ≤ z.im then z + 1 else below z) '' {z : ℂ | 0 < z.im} =
       {w : ℂ | 0 < w.im} := by
   apply image_upperHalfPlane_eq_of_real_on_real
-  · exact (continuous_id.add_const 1).continuousOn.congr fun z hz ↦ ite_eq_left hz
+  · intro x
+    exact ((continuous_id.add_const 1).continuousOn.congr fun z hz ↦ ite_eq_left hz)
+      _ (show (0 : ℝ) ≤ ((x : ℂ)).im by simp)
   · intro z hz
-    simp [hz]
+    simp [hz.le]
   · simp
   · exact (differentiable_id.add_const 1).differentiableOn.congr
       fun z hz ↦ ite_eq_left (le_of_lt hz)

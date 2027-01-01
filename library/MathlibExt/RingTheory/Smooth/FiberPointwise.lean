@@ -39,22 +39,6 @@ open TensorProduct
 
 universe u
 
-private theorem includeRight_surjective_of_residueField (Rp Sq : Type u)
-    [CommRing Rp] [IsLocalRing Rp] [CommRing Sq] [Algebra Rp Sq] :
-    Function.Surjective (Algebra.TensorProduct.includeRight :
-      Sq →ₐ[Rp] IsLocalRing.ResidueField Rp ⊗[Rp] Sq) := by
-  intro z
-  induction z using TensorProduct.inductionOn with
-  | tmul c t =>
-    obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
-    refine ⟨a • t, ?_⟩
-    rw [map_smul, Algebra.TensorProduct.includeRight_apply, TensorProduct.smul_tmul',
-      Algebra.smul_def, mul_one]
-    rfl
-  | add x y hx hy =>
-    obtain ⟨s, rfl⟩ := hx; obtain ⟨t, rfl⟩ := hy
-    exact ⟨s + t, map_add _ _ _⟩
-
 namespace Algebra
 
 /-- Smoothness at one prime of the fiber implies smoothness upstairs.
@@ -129,7 +113,8 @@ public theorem isSmoothAt_of_isSmoothAt_fiber
   have : IsLocalRing T := by
     refine IsLocalRing.of_surjective' (e'.symm.toRingEquiv.toRingHom.comp
       (Algebra.TensorProduct.includeRight (R := Rp) (A := κ) (B := Sq)).toRingHom) ?_
-    exact e'.symm.surjective.comp (includeRight_surjective_of_residueField Rp Sq)
+    exact e'.symm.surjective.comp
+      (Algebra.TensorProduct.includeRight_surjective Sq IsLocalRing.residue_surjective)
   let P : Ideal (p.Fiber S) := (IsLocalRing.maximalIdeal T).comap (algebraMap (p.Fiber S) T)
   have hP : P.IsPrime := Ideal.comap_isPrime _ _
   have hQP : Q ≤ P := le_trans Ideal.le_comap_map

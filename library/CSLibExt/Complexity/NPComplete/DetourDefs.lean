@@ -32,7 +32,7 @@ region." Section 2 shows membership in NP and Section 3.5 NP-hardness, so decidi
 is NP-complete.
 
 The cells of an `h × w` grid are `Fin h × Fin w`, adjacent when orthogonally neighboring (the
-box product of two path graphs, as in `WantedExt.Complexity.NPComplete.PathPuzzleWanted`). A loop
+box product of two path graphs, as in `CSLibExt.Complexity.NPComplete.PathPuzzleDefs`). A loop
 through each cell exactly once is a Hamiltonian cycle of this grid graph (Mathlib's
 `Walk.IsHamiltonianCycle`). The loop turns at a cell when its two loop edges there are one
 horizontal and one vertical, i.e. the two loop neighbors of the cell differ in both coordinates

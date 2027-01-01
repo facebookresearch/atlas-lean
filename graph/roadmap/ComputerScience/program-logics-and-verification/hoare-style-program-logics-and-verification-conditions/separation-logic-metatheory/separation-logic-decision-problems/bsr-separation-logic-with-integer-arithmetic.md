@@ -1,20 +1,39 @@
 # Bernays–Schönfinkel–Ramsey separation logic with integer arithmetic is undecidable
 
-Separation logic describes heaps with a separating conjunction and its adjoint, the magic wand. In its Bernays–Schönfinkel–Ramsey fragment, sentences with an $\exists^*\forall^*$ prefix over a quantifier-free matrix, satisfiability becomes undecidable once heap locations are integers with linear arithmetic.
+Let $\mathsf{LIA}$ be linear integer arithmetic over the standard integers $\mathbb Z$, with equality, order, addition, and constants $0$ and $1$. In $\mathsf{SL}(\mathsf{LIA})_{\mathbb Z,\mathbb Z}$, both locations and stored values are integers. A heap $h$ is a finite partial map from locations to stored values. The atom $\mathsf{emp}$ holds on the empty heap, and $u\mapsto v$ holds on the singleton heap sending $u$ to $v$, provided $u\ne\mathsf{nil}$, where $\mathsf{nil}$ is the designated location constant. The separating conjunction $\varphi*\psi$ splits the heap into disjoint parts satisfying $\varphi$ and $\psi$, respectively. The magic wand $\varphi\mathrel{-\!*}\psi$ holds when every disjoint heap satisfying $\varphi$ yields, on union with the current heap, a heap satisfying $\psi$. Pure arithmetic is evaluated in $\mathbb Z$ independently of the heap.
 
-**Setting (Reynolds, Iosif and Serban).** Fix a theory $T$ and two of its sorts, $\mathsf{Loc}$ (interpreted as a countable set, with a constant $\mathsf{nil}$) and $\mathsf{Data}$. Given an interpretation $\mathcal{I}$ of $T$, a *heap* is a finite partial map $h$ from $\mathsf{Loc}^{\mathcal{I}}$ to $\mathsf{Data}^{\mathcal{I}}$. Formulas of $\mathsf{SL}(T)_{\mathsf{Loc},\mathsf{Data}}$ extend first-order formulas of $T$ with $\mathsf{emp}$ (the heap is empty), points-to atoms $t \mapsto u$ (the heap is the single cell mapping $t \ne \mathsf{nil}$ to $u$), the separating conjunction $\varphi_1 * \varphi_2$ (the heap splits into two disjoint parts satisfying $\varphi_1$ and $\varphi_2$), and the magic wand $\varphi_1 \mathrel{-\!\!*} \varphi_2$ (every disjoint extension satisfying $\varphi_1$ yields a heap satisfying $\varphi_2$). A formula is satisfiable if some interpretation of $T$ and heap satisfy it. $\exists^*\forall^*\mathsf{SL}(T)_{\mathsf{Loc},\mathsf{Data}}$ consists of the sentences $\exists x_1 \dots \exists x_m \forall y_1 \dots \forall y_n\, \varphi$ with $\varphi$ quantifier-free. $\mathsf{LIA}$ is linear integer arithmetic over the sort $\mathbb{Z}$, $\mathsf{E}$ the empty theory with equality, whose signature has a sort $U$ and no function symbols, and $\mathsf{ELIA}$ the extension of $\mathsf{LIA}$ by the sort $U$ of $\mathsf{E}$ with equality over it.
+A Bernays–Schönfinkel–Ramsey sentence has the form $\exists\bar x\,\forall\bar y\,\varphi$, where both tuples are finite, possibly empty, and $\varphi$ is a quantifier-free separation-logic formula. All quantified variables range over $\mathbb Z$. Satisfiability means truth for some interpretation of the designated constant and some finite heap.
 
-**Theorem (Reynolds, Iosif and Serban).** The satisfiability problems for
+**Theorem (Reynolds, Iosif and Serban).** Satisfiability for $\exists^*\forall^*\mathsf{SL}(\mathsf{LIA})_{\mathbb Z,\mathbb Z}$ is undecidable.
+
+## Proof
+
+Reduce solvability of a finite system of linear and squaring equations over $\mathbb N=\{0,1,2,\ldots\}$. The system variables become existentially quantified integers constrained to be nonnegative. Write $E(u,v)$ for $(u\mapsto v)*\top$, where $\top$ is always true, and write $A(u)$ for $u\ne\mathsf{nil}\land((u\mapsto 0)\mathrel{-\!*}\bot)$, where $\bot$ is always false. Then $E$ reads a cell of the current heap, and $A$ tests whether a non-nil location is allocated: at an unallocated non-nil location the singleton heap is a disjoint extension, so the wand to $\bot$ fails.
+
+Choose existential integer witnesses $a,b$ and require $a>\mathsf{nil}$, $E(a,a+1)$, $A(a+1)$, and $\neg A(b)$. The shift by $a$ lets the square addresses avoid the designated nil value. Impose the following universal clauses, whose variables range over $\mathbb Z$:
 
 $$
-\exists^*\forall^*\mathsf{SL}(\mathsf{LIA})_{\mathbb{Z},\mathbb{Z}}
-\qquad\text{and}\qquad
-\exists^*\forall^*\mathsf{SL}(\mathsf{ELIA})_{U,\, U \times \mathbb{Z}}
+\begin{aligned}
+&\forall u,v\;\bigl(E(u,v)\Rightarrow v\ne a\land(v=b\lor A(v))\land u<v\bigr),\\
+&\forall u,v,w\;\bigl(E(u,w)\land E(v,w)\Rightarrow u=v\bigr),\\
+&\forall u,v,w\;\bigl(E(u,v)\land E(v,w)\Rightarrow w-v=v-u+2\bigr).
+\end{aligned}
 $$
 
-are undecidable.
+Subtraction in a linear equality is shorthand for moving terms across the equality. Apply the square-labeled heap-path lemma to the cells visible to $E$, with head $a$, unallocated endpoint $b$, and label $u-a$ at location $u$. Its hypotheses hold by the displayed clauses. Thus $A$ holds exactly at the addresses $a+i^2$ for $0\le i\le N$ for some integer $N\ge1$. Conversely, every such finite list can be realized by pointing each address $a+i^2$ to $a+(i+1)^2$, including the last address, whose successor $b=a+(N+1)^2$ is left unallocated.
 
-The same paper claimed $\exists^*\forall^*\mathsf{SL}(\mathsf{E})_{U,U^k}$ to be PSPACE-complete; Echenim, Iosif and Peltier later corrected this claim and showed that fragment undecidable for $k \ge 2$ ([satisfiability of Bernays–Schönfinkel–Ramsey separation logic](satisfiability-of-bsr-separation-logic.md)).
+Keep the linear equations and replace each square equation $x=y^2$ with the consecutive-square test from the finite unary predicate construction, using $A(a+z)$ for membership of the integer $z$ in the square prefix:
+
+$$
+A(a+x)\land A(a+x+2y+1)\land
+\forall z\;\bigl(x<z<x+2y+1\Rightarrow\neg A(a+z)\bigr).
+$$
+
+If this test holds, the two specified members are consecutive squares after subtracting $a$; their gap $2y+1$ determines the first square as $y^2$. Conversely, for any solution of the system choose $N\ge1$ large enough that every index $y+1$ in these tests is at most $N$. The resulting heap realizes every test. Thus the reduction preserves satisfiability in both directions. All membership tests are quantifier-free and the only quantifiers after the initial witnesses are universal, so the resulting sentence is in the claimed fragment.
+
+## Remarks
+
+A separate theorem gives undecidability with [uninterpreted locations and integer data](bsr-separation-logic-with-integer-data.md). The [equality-only undecidability result](satisfiability-of-bsr-separation-logic.md) does not use integer arithmetic.
 
 ## Depends on
 
@@ -22,14 +41,10 @@ The same paper claimed $\exists^*\forall^*\mathsf{SL}(\mathsf{E})_{U,U^k}$ to be
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The proof reduces Hilbert's tenth problem over $\mathbb{N}$. A Diophantine equation is first rewritten as an equisatisfiable system of linear equations and equations $x = y^2$, replacing each product $x = yz$ through $2x + y^2 + z^2 = (y + z)^2$. With integer locations, a heap is made to allocate exactly a finite initial segment of the perfect squares: $\exists^*\forall^*$ constraints force allocated cells to form an acyclic list with strictly increasing addresses whose consecutive gaps grow by $2$. Then $x = y^2$ becomes "$x$ and $x + 2y + 1$ are allocated and nothing in between is", which is again in the fragment. A good expansion links a page for the analogous undecidability of the $\exists^*\forall^* \cap \forall^*\exists^*$ fragment of Presburger arithmetic with one monadic predicate interpreted over finite sets, the lemma the reduction refines.
+- [Solvability of linear and squaring systems over the naturals is undecidable](diophantine-linear-and-square-systems.md)
+- [Local heap constraints force a square-labeled path](square-labeled-heap-paths.md)
+- [Satisfiability of Presburger arithmetic with one finite unary predicate is undecidable](presburger-with-one-finite-unary-predicate.md)
 
 ## Sources
 
-- Andrew Reynolds, Radu Iosif and Cristina Serban, *Reasoning in the Bernays-Schönfinkel-Ramsey Fragment of Separation Logic*, Verification, Model Checking, and Abstract Interpretation (VMCAI 2017), Lecture Notes in Computer Science 10145, Springer, 2017, pp. 462–482, https://doi.org/10.1007/978-3-319-52234-0_25; the section on integer locations with linear arithmetic (the undecidability theorems for $\exists^*\forall^*\mathsf{SL}(\mathsf{LIA})_{\mathbb{Z},\mathbb{Z}}$ and $\exists^*\forall^*\mathsf{SL}(\mathsf{ELIA})_{U,U \times \mathbb{Z}}$, Theorems 4 and 5), read in arXiv:1610.04707v2.
-- Mnacho Echenim, Radu Iosif and Nicolas Peltier, *The Bernays-Schönfinkel-Ramsey Class of Separation Logic on Arbitrary Domains*, FoSSaCS 2019, Lecture Notes in Computer Science 11425, Springer, 2019, pp. 242–259, https://doi.org/10.1007/978-3-030-17127-8_14, for the correction of the PSPACE claim, read in arXiv:1802.00195v2.
+- Andrew Reynolds, Radu Iosif and Cristina Serban, *Reasoning in the Bernays-Schönfinkel-Ramsey Fragment of Separation Logic*, VMCAI 2017, [published version](https://doi.org/10.1007/978-3-319-52234-0_25). In [arXiv:1610.04707v2](https://arxiv.org/pdf/1610.04707v2), §2, pp. 4–5 defines the semantics and fragment; §3.4, pp. 14–15 gives the heap construction and Theorem 4.

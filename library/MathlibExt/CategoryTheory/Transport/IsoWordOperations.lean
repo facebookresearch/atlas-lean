@@ -93,17 +93,5 @@ theorem isTransportedIsoPasting_expand_words {a b p q r s : C}
     (CategoryTheory.isTransportedIsoWord_padded U (eqToIso h₁) V hU
       (isEqualityTransport_eqToIso h₁) hV) (isEqualityTransport_eqToIso h₂)
 
-/-- An actual Iso square retains the opposite exchange direction on both whole vertical sides. -/
-private theorem isoSquare_inverse_exchange {a₀ a₁ b₀ b₁ : C}
-    (Top : a₀ ≅ a₁) (Bottom : b₀ ≅ b₁) (E₀ : a₀ ≅ b₀) (E₁ : a₁ ≅ b₁)
-    (h : Top ≪≫ E₁ = E₀ ≪≫ Bottom) :
-    E₀.symm ≪≫ Top = Bottom ≪≫ E₁.symm := by
-  apply Iso.ext
-  have hh := congrArg Iso.hom h
-  change Top.hom ≫ E₁.hom = E₀.hom ≫ Bottom.hom at hh
-  change E₀.inv ≫ Top.hom = Bottom.hom ≫ E₁.inv
-  apply (Iso.inv_comp_eq E₀).mpr
-  rw [← Category.assoc, ← hh, Category.assoc, E₁.hom_inv_id, Category.comp_id]
-
 
 end CategoryTheory

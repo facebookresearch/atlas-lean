@@ -56,7 +56,7 @@ private theorem G0_cayley_zero_one : G0.cayley 0 = G0.cayley 1 := by
 /-- The binomial `K_0 - K_1` lies in the moduli ideal. -/
 example : MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) (1 : ℚ) -
     MvPolynomial.monomial (Finsupp.single (1 : Fin 2) 1) 1 ∈ G0.moduliIdeal := by
-  have heq := moduliIdeal_eq_toricIdeal G0 hG0
+  have heq := moduliIdeal_eq_toricIdeal G0
   rw [heq]
   rw [monomial_sub_monomial_mem_toricIdeal_iff]
   have hu : statistic G0.cayley (Finsupp.single (0 : Fin 2) 1) = G0.cayley 0 := by
@@ -69,7 +69,7 @@ example : MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) (1 : ℚ) -
 /-- The binomial `K_0 - 1` does not lie in the moduli ideal. -/
 example : MvPolynomial.monomial (Finsupp.single (0 : Fin 2) 1) (1 : ℚ) -
     MvPolynomial.monomial (0 : Fin 2 →₀ ℕ) 1 ∉ G0.moduliIdeal := by
-  have heq := moduliIdeal_eq_toricIdeal G0 hG0
+  have heq := moduliIdeal_eq_toricIdeal G0
   rw [heq]
   rw [monomial_sub_monomial_mem_toricIdeal_iff]
   have hu : statistic G0.cayley (Finsupp.single (0 : Fin 2) 1) = G0.cayley 0 := by
@@ -156,7 +156,7 @@ statistic `(2, 2)` and count `2` over the first component. -/
 example : MvPolynomial.monomial (Finsupp.single (0 : Fin 5) 2) (1 : ℚ) -
     MvPolynomial.monomial
       (Finsupp.single (1 : Fin 5) 1 + Finsupp.single 2 1) 1 ∈ G1.moduliIdeal := by
-  have heq := moduliIdeal_eq_toricIdeal G1 hG1
+  have heq := moduliIdeal_eq_toricIdeal G1
   rw [heq, monomial_sub_monomial_mem_toricIdeal_iff]
   simp only [statistic, Finsupp.linearCombination_single, map_add, one_smul]
   ext x
@@ -174,7 +174,7 @@ example : MvPolynomial.monomial (Finsupp.single (0 : Fin 5) 2) (1 : ℚ) -
 have species statistic `(6, 0)`, but count `1` versus `2` over the second component. -/
 example : MvPolynomial.monomial (Finsupp.single (4 : Fin 5) 1) (1 : ℚ) -
     MvPolynomial.monomial (Finsupp.single (3 : Fin 5) 2) 1 ∉ G1.moduliIdeal := by
-  have heq := moduliIdeal_eq_toricIdeal G1 hG1
+  have heq := moduliIdeal_eq_toricIdeal G1
   rw [heq, monomial_sub_monomial_mem_toricIdeal_iff]
   intro hcon
   have hC := congrArg
@@ -190,7 +190,7 @@ example : MvPolynomial.monomial (Finsupp.single (4 : Fin 5) 1) (1 : ℚ) -
 over the first component, but the species statistics `(1, 1)` and `(2, 0)` differ. -/
 example : MvPolynomial.monomial (Finsupp.single (0 : Fin 5) 1) (1 : ℚ) -
     MvPolynomial.monomial (Finsupp.single (1 : Fin 5) 1) 1 ∉ G1.moduliIdeal := by
-  have heq := moduliIdeal_eq_toricIdeal G1 hG1
+  have heq := moduliIdeal_eq_toricIdeal G1
   rw [heq, monomial_sub_monomial_mem_toricIdeal_iff]
   intro hcon
   have h0 := congrArg (fun w => w (Sum.inl (0 : Fin 2))) hcon

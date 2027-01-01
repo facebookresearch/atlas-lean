@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from `fairinternal/formal-math/MathlibExtTest/GroupTheory/Permutation/Separation.lean`
-at commit `5edfb3b6f668f04b907ff6ca3a98cb0ce1c2eb64`.
 Original source SHA-256: 5da7546d79cabfac765384d5a6c3f46e0adf9d257da3f8ae327f6f8410136f6d
 -/
 

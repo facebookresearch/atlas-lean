@@ -539,24 +539,33 @@ private def InitIncInv {R : ℕ} {L : Type} (x : List Bool) (count j : ℕ)
     else none) ∧
   (∀ r : Fin R, r ≠ ⟨0, hR⟩ → c.workTapePos r = 0 ∧ ∀ z, c.workTapes r z = none)
 
+private def OneScan {R : ℕ} {L : Type} {x : List Bool} (m : ℕ) (r : Fin R)
+    (c : Cfg R Bool (CompState R L) x) : Prop :=
+  0 < m ∧ (∀ i, TapeShape m (c.workTapes i)) ∧
+    0 ≤ c.workTapePos r ∧ c.workTapePos r ≤ (m : ℤ) ∧ ∀ i ≠ r, c.workTapePos i = 0
+
+private def TwoScan {R : ℕ} {L : Type} {x : List Bool} (m : ℕ) (s d : Fin R)
+    (c : Cfg R Bool (CompState R L) x) : Prop :=
+  0 < m ∧ (∀ i, TapeShape m (c.workTapes i)) ∧
+    0 ≤ c.workTapePos s ∧ c.workTapePos s ≤ (m : ℤ) ∧
+    c.workTapePos d = c.workTapePos s ∧ ∀ i, i ≠ s → i ≠ d → c.workTapePos i = 0
+
 private def Phase2Shape {R : ℕ} {L : Type} {x : List Bool} (m : ℕ)
     (c : Cfg R Bool (CompState R L) x) : Prop :=
-  0 < m ∧ (∀ r : Fin R, TapeShape m (c.workTapes r)) ∧
   match c.state with
-  | some (.exec _) => ∀ r, c.workTapePos r = 0
   | some (.zeroRun r _) | some (.incRun r _ _ _) | some (.guessRun r _)
   | some (.parseTag r _ _) | some (.parseBit r _) | some (.parseFinish r _ _)
-  | some (.parseClear r _) =>
-      0 ≤ c.workTapePos r ∧ c.workTapePos r ≤ (m : ℤ) ∧ ∀ r' ≠ r, c.workTapePos r' = 0
-  | some (.copyRun s d _) | some (.eqRun s d _ _ _) | some (.ltRun s d _ _ _) =>
-      0 ≤ c.workTapePos s ∧ c.workTapePos s ≤ (m : ℤ) ∧
-      c.workTapePos d = c.workTapePos s ∧ ∀ r', r' ≠ s → r' ≠ d → c.workTapePos r' = 0
-  | some (.rew1 r _) =>
-      -1 ≤ c.workTapePos r ∧ c.workTapePos r < (m : ℤ) ∧ ∀ r' ≠ r, c.workTapePos r' = 0
-  | some (.rew2 r₁ r₂ _) =>
-      -1 ≤ c.workTapePos r₁ ∧ c.workTapePos r₁ < (m : ℤ) ∧
-      c.workTapePos r₂ = c.workTapePos r₁ ∧ ∀ r', r' ≠ r₁ → r' ≠ r₂ → c.workTapePos r' = 0
-  | _ => ∀ r, -1 ≤ c.workTapePos r ∧ c.workTapePos r ≤ (m : ℤ)
+  | some (.parseClear r _) => OneScan m r c
+  | some (.copyRun s d _) | some (.eqRun s d _ _ _) | some (.ltRun s d _ _ _) => TwoScan m s d c
+  | _ => 0 < m ∧ (∀ r, TapeShape m (c.workTapes r)) ∧
+      match c.state with
+      | some (.exec _) => ∀ r, c.workTapePos r = 0
+      | some (.rew1 r _) =>
+          -1 ≤ c.workTapePos r ∧ c.workTapePos r < (m : ℤ) ∧ ∀ r' ≠ r, c.workTapePos r' = 0
+      | some (.rew2 r₁ r₂ _) =>
+          -1 ≤ c.workTapePos r₁ ∧ c.workTapePos r₁ < (m : ℤ) ∧
+          c.workTapePos r₂ = c.workTapePos r₁ ∧ ∀ r', r' ≠ r₁ → r' ≠ r₂ → c.workTapePos r' = 0
+      | _ => ∀ r, -1 ≤ c.workTapePos r ∧ c.workTapePos r ≤ (m : ℤ)
 
 private def MicroInv {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
     (c : Cfg R Bool (CompState R L) x) : Prop :=
@@ -593,8 +602,6 @@ private def MicroInv {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
 private theorem microInv_inWindow {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
     {c : Cfg R Bool (CompState R L) x} (h : MicroInv hR c) (r : Fin R) :
     c.workTapePos r ∈ window x.length.size := by
-  have hle_size : ∀ k ≤ x.length, k.size ≤ x.length.size := fun k hk =>
-    Nat.size_le.mpr (lt_of_le_of_lt hk (Nat.size_le.mp (le_refl _)))
   rcases hq : c.state with _ | q
   · simp only [MicroInv, hq] at h; exact h r
   · cases q with
@@ -609,7 +616,7 @@ private theorem microInv_inWindow {R : ℕ} {L : Type} {x : List Bool} (hR : 0 <
       obtain ⟨count, j, hlt, hj, _, h0, _, _, hrest⟩ := h
       by_cases hr : r = ⟨0, hR⟩
       · subst hr
-        have hsz : count.size ≤ x.length.size := hle_size count (le_of_lt hlt)
+        have hsz : count.size ≤ x.length.size := Nat.size_le_size (le_of_lt hlt)
         rw [h0, mem_window]; omega
       · rw [(hrest r hr).1]; simp [window]
     | initIncRew =>
@@ -617,7 +624,7 @@ private theorem microInv_inWindow {R : ℕ} {L : Type} {x : List Bool} (hR : 0 <
       obtain ⟨count, hle, hpos, _, _, hlo, hhi, hrest⟩ := h
       by_cases hr : r = ⟨0, hR⟩
       · subst hr
-        have hsz : count.size ≤ x.length.size := hle_size count hle
+        have hsz : count.size ≤ x.length.size := Nat.size_le_size hle
         have hsp : 0 < count.size := Nat.size_pos.mpr hpos
         rw [mem_window]; omega
       · rw [(hrest r hr).1]; simp [window]
@@ -662,6 +669,77 @@ private theorem tapeShape_update_of_isSome {m : ℕ} {tape : ℤ → Option Bool
   · subst h; simp [(ht w).mp hz]
   · simp [Function.update_of_ne h, ht w]
 
+section
+
+variable {R : ℕ} {L : Type} {x : List Bool} {c : Cfg R Bool (CompState R L) x}
+  {m : ℕ} {r s d : Fin R} {bit : Bool}
+
+private theorem OneScan.write (h : OneScan m r c) (hw : c.workTapeSymbols r = some bit)
+    (b : Bool) {move : SignType} {q : CompState R L} :
+    OneScan m r ((⟨move, workOne r (some (some b), .pos), none, some q⟩ :
+      Action R Bool _).apply c) := by
+  obtain ⟨hm, hshape, hlo, _, hoth⟩ := h
+  rw [Cfg.workTapeSymbols] at hw
+  have hlt := ((hshape r (c.workTapePos r)).mp (by simp [hw])).2
+  simp only [OneScan, Action.apply]
+  refine ⟨hm, fun i => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
+    fun i hi => by simp [workOne, Function.update_of_ne hi, workStay, hoth i hi]⟩
+  by_cases hi : i = r
+  · subst i; simp only [workOne, Function.update_self]
+    exact tapeShape_update_of_isSome (hshape r) (by simp [hw]) b
+  · simp only [workOne, Function.update_of_ne hi, workStay]; exact hshape i
+
+private theorem OneScan.rewind (h : OneScan m r c) {dst : L} :
+    Phase2Shape m ((⟨0, workOne r (none, .neg), none, some (.rew1 r dst)⟩ :
+      Action R Bool (CompState R L)).apply c) := by
+  obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := h
+  simp only [Phase2Shape, Action.apply]
+  exact ⟨hm, fun i => by simp [workOne_fst_none, hshape i],
+    by simp [workOne]; omega, by simp [workOne]; omega,
+    fun i hi => by simp [workOne, Function.update_of_ne hi, workStay, hoth i hi]⟩
+
+private theorem TwoScan.read (h : TwoScan m s d c) (hw : c.workTapeSymbols s = some bit) :
+    ∃ b, c.workTapeSymbols d = some b := by
+  obtain ⟨_, hshape, _, _, heqp, _⟩ := h
+  rw [Cfg.workTapeSymbols] at hw
+  rw [Cfg.workTapeSymbols, heqp, ← Option.isSome_iff_exists, hshape d]
+  exact (hshape s _).mp (by simp [hw])
+
+-- Copy writes the source bit to the destination; comparisons leave both tapes unchanged.
+private theorem TwoScan.advance (h : TwoScan m s d c) (hw : c.workTapeSymbols s = some bit)
+    (write : Option Bool) {q : CompState R L} :
+    TwoScan m s d ((⟨0, workTwo s d (none, .pos) (write.map some, .pos), none, some q⟩ :
+      Action R Bool _).apply c) := by
+  obtain ⟨hm, hshape, hlo, _, heqp, hoth⟩ := h
+  rw [Cfg.workTapeSymbols] at hw
+  have hlt := ((hshape s (c.workTapePos s)).mp (by simp [hw])).2
+  simp only [TwoScan, Action.apply]
+  refine ⟨hm, fun i => ?_,
+    by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
+    by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
+    by by_cases hsd : s = d <;> simp [workTwo, hsd, heqp],
+    fun i hs hd => by simp [workTwo, hs, hd, hoth i hs hd]⟩
+  by_cases hd : i = d
+  · subst i; simp only [workTwo, ↓reduceIte]
+    cases write with
+    | none => exact hshape d
+    | some b => exact tapeShape_update_of_isSome (hshape d) (by rw [hshape d, heqp]; omega) b
+  · simp only [workTwo, hd, ↓reduceIte]
+    split_ifs <;> exact hshape i
+
+private theorem TwoScan.rewind (h : TwoScan m s d c) {dst : L} :
+    Phase2Shape m ((⟨0, workTwo s d (none, .neg) (none, .neg), none, some (.rew2 s d dst)⟩ :
+      Action R Bool (CompState R L)).apply c) := by
+  obtain ⟨hm, hshape, hlo, hhi, heqp, hoth⟩ := h
+  simp only [Phase2Shape, Action.apply]
+  exact ⟨hm, fun i => by simp [workTwo_fst_none, hshape i],
+    by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
+    by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
+    by by_cases hsd : s = d <;> simp [workTwo, hsd, heqp],
+    fun i hs hd => by simp [workTwo, hs, hd, hoth i hs hd]⟩
+
+end
+
 private theorem binTape_inc_at {count j : ℕ} {tape : ℤ → Option Bool}
     (hj : j ≤ count.size) (hall : ∀ i < j, count.testBit i = true)
     (ht : ∀ z : ℤ, tape z =
@@ -697,8 +775,7 @@ private theorem binTape_inc_at {count j : ℕ} {tape : ℤ → Option Bool}
           rw [hcarryGt count.size hgt] at this; exact Bool.false_ne_true this
         omega
       have hle1 : (count + 1).size ≤ count.size := Nat.size_le.mpr hlt
-      have hle2 : count.size ≤ (count + 1).size :=
-        Nat.size_le.mpr (lt_of_le_of_lt (Nat.le_succ count) (Nat.size_le.mp (le_refl _)))
+      have hle2 : count.size ≤ (count + 1).size := Nat.size_le_size (Nat.le_succ count)
       omega
   intro z
   by_cases hzj : z = (j : ℤ)
@@ -731,12 +808,66 @@ private theorem binTape_inc_at {count j : ℕ} {tape : ℤ → Option Bool}
           rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right hgez]
     · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
+section
+
+variable {R : ℕ} {L : Type} {x : List Bool} {c : Cfg R Bool (CompState R L) x}
+  {hR : 0 < R} {count j : ℕ}
+
+private theorem InitIncInv.symbol (h : InitIncInv x count j c hR) :
+    c.workTapeSymbols ⟨0, hR⟩ = if j < count.size then some (count.testBit j) else none := by
+  obtain ⟨_, _, _, hpos, _, htape, _⟩ := h
+  rw [Cfg.workTapeSymbols, hpos, htape (j : ℤ)]
+  simp
+
+private theorem InitIncInv.carry (h : InitIncInv x count j c hR) (P : RegProg R L)
+    (hw : c.workTapeSymbols ⟨0, hR⟩ = some true) :
+    InitIncInv x count (j + 1) ((compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c)
+      hR := by
+  have hs := h.symbol
+  rw [hw] at hs
+  split_ifs at hs with hjlt
+  have hbit := (Option.some.inj hs).symm
+  obtain ⟨hlt, _, hinp, hpos, hall, htape, hrest⟩ := h
+  simp only [compileDet, hw, Action.apply, InitIncInv, workOne, Function.update_self]
+  refine ⟨hlt, by omega, by simpa using hinp, by simp [hpos], fun i hi => ?_, fun z => ?_,
+    fun r hr => by simp [workStay, Function.update_of_ne hr, (hrest r hr).1, (hrest r hr).2]⟩
+  · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt' | rfl
+    · exact hall i hlt'
+    · exact hbit
+  · by_cases hz : z = (j : ℤ)
+    · subst hz; simp [hpos]
+    · rw [hpos, Function.update_of_ne hz, htape z]
+      split_ifs <;> try rfl
+      all_goals omega
+
+-- Both a blank cell and a zero bit stop the carry and start the same rewind.
+private theorem InitIncInv.finish (h : InitIncInv x count j c hR) (P : RegProg R L)
+    (hw : c.workTapeSymbols ⟨0, hR⟩ ≠ some true) :
+    let d := (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c
+    d.state = some .initIncRew ∧ d.inputPos = c.inputPos ∧ d.output = c.output ∧
+      BinTape (count + 1) (d.workTapes ⟨0, hR⟩) ∧
+      -1 ≤ d.workTapePos ⟨0, hR⟩ ∧ d.workTapePos ⟨0, hR⟩ < ((count + 1).size : ℤ) ∧
+      (∀ r : Fin R, r ≠ ⟨0, hR⟩ → d.workTapePos r = 0 ∧ ∀ z, d.workTapes r z = none) := by
+  have hact : compileDet hR P .initInc c.inputSymbol c.workTapeSymbols =
+      ⟨0, workOne ⟨0, hR⟩ (some (some true), .neg), none, some .initIncRew⟩ := by
+    simp only [compileDet]
+  rw [h.symbol] at hw
+  obtain ⟨_, hj, _, hpos, hall, htape, hrest⟩ := h
+  have hstop : j = count.size ∨ count.testBit j = false := by
+    split_ifs at hw
+    · exact Or.inr (Bool.eq_false_iff.mpr fun hb => hw (congrArg some hb))
+    · exact Or.inl (by omega)
+  have hsize : count.size ≤ (count + 1).size := Nat.size_le_size (Nat.le_succ count)
+  simp only [hact, Action.apply, workOne, Function.update_self, hpos, SignType.cast]
+  exact ⟨trivial, by simp, by simp, binTape_inc_at hj hall htape hstop, by omega, by omega,
+    fun r hr => by simp [workStay, Function.update_of_ne hr, (hrest r hr).1, (hrest r hr).2]⟩
+
+end
+
 private theorem microInv_step {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
     (P : RegProg R L) {c c' : Cfg R Bool (CompState R L) x}
     (hinv : MicroInv hR c) (hstep : (compile hR P).Step c c') :
     MicroInv hR c' := by
-  have hle_size : ∀ k ≤ x.length, k.size ≤ x.length.size := fun k hk =>
-    Nat.size_le.mpr (lt_of_le_of_lt hk (Nat.size_le.mp (le_refl _)))
   rcases hq : c.state with _ | q
   · have heq := (MultiTapeNTM.step_of_halt hq).mp hstep
     rw [heq]; exact hinv
@@ -791,69 +922,16 @@ private theorem microInv_step {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
           all_goals omega
     | initInc =>
       simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, hq, InitIncInv] at hinv
-      obtain ⟨count, j, hlt, hj, hinp, hpos0, hall, htape0, hrest⟩ := hinv
-      have hsym0 : c.workTapeSymbols ⟨0, hR⟩ =
-          if j < count.size then some (count.testBit j) else none := by
-        rw [Cfg.workTapeSymbols, hpos0, htape0 (j : ℤ)]
-        split_ifs <;> simp_all
-      cases hw0 : c.workTapeSymbols ⟨0, hR⟩ with
-      | none =>
-        have hjeq : j = count.size := by
-          rw [hw0] at hsym0
-          split_ifs at hsym0 with h1
-          omega
-        have hbin' := binTape_inc_at hj hall htape0 (Or.inl hjeq)
-        have hsz' : (count + 1).size = count.size + 1 := by
-          have h1 := hbin' count.size
-          have h2 : Function.update (c.workTapes ⟨0, hR⟩) (j : ℤ) (some true) (count.size : ℤ) =
-              some true := by rw [← hjeq, Function.update_self]
-          rw [h2] at h1
-          have hge : count.size < (count + 1).size := by
-            split_ifs at h1 with hlt'
-            omega
-          have hle1 : (count + 1).size ≤ count.size + 1 := by
-            apply Nat.size_le.mpr
-            have := Nat.size_le.mp (le_refl count.size)
-            rw [Nat.pow_succ']; omega
-          omega
-        simp only [compileDet, hw0, Action.apply, MicroInv, workOne, Function.update_self,
-          SignType.cast]
-        refine ⟨count + 1, by omega, by omega, by simpa using hinp, hpos0 ▸ hbin',
-          by omega, by omega, fun r hr => by
-            simp [workStay, Function.update_of_ne hr, (hrest r hr).1, (hrest r hr).2]⟩
-      | some b =>
-        have hjlt : j < count.size := by
-          rw [hw0] at hsym0
-          split_ifs at hsym0 with h1
-          exact h1
-        have hbit : count.testBit j = b := by
-          rw [hw0, ite_eq_left hjlt] at hsym0; exact (Option.some.inj hsym0).symm
-        cases b with
-        | false =>
-          have hbin' := binTape_inc_at hj hall htape0 (Or.inr hbit)
-          have hsz' : 0 < (count + 1).size := Nat.size_pos.mpr (by omega)
-          have hle_sz : count.size ≤ (count + 1).size :=
-            Nat.size_le.mpr (lt_of_le_of_lt (Nat.le_succ count) (Nat.size_le.mp (le_refl _)))
-          simp only [compileDet, hw0, Action.apply, MicroInv, workOne, Function.update_self,
-            SignType.cast]
-          refine ⟨count + 1, by omega, by omega, by simpa using hinp, hpos0 ▸ hbin',
-            by omega, by omega, fun r hr => by
-              simp [workStay, Function.update_of_ne hr, (hrest r hr).1, (hrest r hr).2]⟩
-        | true =>
-          simp only [compileDet, hw0, Action.apply, MicroInv, InitIncInv, workOne,
-            Function.update_self]
-          refine ⟨count, j + 1, hlt, by omega, by simpa using hinp, by simp [hpos0],
-            fun i hi => ?_, fun z => ?_, fun r hr => by
-              simp [workStay, Function.update_of_ne hr, (hrest r hr).1, (hrest r hr).2]⟩
-          · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt' | rfl
-            · exact hall i hlt'
-            · exact hbit
-          · by_cases hz : z = (j : ℤ)
-            · subst hz; simp [hpos0]
-            · rw [hpos0, Function.update_of_ne hz, htape0 z]
-              split_ifs <;> try rfl
-              all_goals omega
+      simp only [MicroInv, hq] at hinv
+      obtain ⟨count, j, h⟩ := hinv
+      by_cases hw : c.workTapeSymbols ⟨0, hR⟩ = some true
+      · have hq' : (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).state =
+            some .initInc := by simp [compileDet, hw]
+        simp only [MicroInv, Action.apply_state, hq']
+        exact ⟨count, j + 1, h.carry P hw⟩
+      · obtain ⟨hq', hinp, _, hbin, hlo, hhi, hrest⟩ := h.finish P hw
+        simp only [MicroInv, hq']
+        exact ⟨count + 1, h.1, Nat.succ_pos _, by rw [hinp]; exact h.2.2.1, hbin, hlo, hhi, hrest⟩
     | initIncRew =>
       simp only [compile] at hTr; subst hTr
       simp only [MicroInv, hq] at hinv
@@ -979,282 +1057,85 @@ private theorem microInv_step {R : ℕ} {L : Type} {x : List Bool} (hR : 0 < R)
         simp only [compileDet, hi, stayAct, Action.apply, MicroInv, Phase2Shape, workStay]
         refine ⟨hm, hshape, ?_⟩
         simp [hpos0]
-    | zeroRun r next =>
+    | zeroRun r _ | incRun r _ _ _ | parseClear r _ =>
       simp only [compile] at hTr; subst hTr
       simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
-      cases hw : c.workTapeSymbols r with
-      | some b =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-          ((hshape r _).mp (by simp [hw])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-        by_cases heq : r' = r
-        · subst heq; simp only [workOne, Function.update_self]
-          exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) false
-        · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
-      | none =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hge : c.workTapePos r = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r (c.workTapePos r)).mpr (by simp [hw]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workOne_fst_none, hshape r'],
-          by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-    | incRun r b ok ov =>
-      simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
       cases hw : c.workTapeSymbols r with
       | some bit =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-          ((hshape r _).mp (by simp [hw])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-        by_cases heq : r' = r
-        · subst heq; simp only [workOne, Function.update_self]
-          exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) _
-        · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
+        simp only [compileDet, hw, MicroInv, Action.apply_state, Phase2Shape]
+        exact hinv.write hw _
       | none =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hge : c.workTapePos r = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r (c.workTapePos r)).mpr (by simp [hw]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workOne_fst_none, hshape r'],
-          by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
+        simp only [compileDet, hw, MicroInv, Action.apply_state]
+        exact hinv.rewind
     | copyRun s d next =>
       simp only [compile] at hTr; subst hTr
       simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, heqp, hoth⟩ := hinv
       cases hw : c.workTapeSymbols s with
       | some bit =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos s < (x.length.size : ℤ) :=
-          ((hshape s _).mp (by simp [hw])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_,
-          by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
-          by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
-          by by_cases hsd : s = d <;> simp [workTwo, hsd, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
-        by_cases hd : r' = d
-        · subst hd; simp only [workTwo, ↓reduceIte]
-          exact tapeShape_update_of_isSome (hshape r') (by rw [hshape r', heqp]; omega) _
-        · by_cases hs : r' = s
-          · subst hs; simp only [workTwo, hd, ↓reduceIte]; exact hshape r'
-          · simp only [workTwo, hd, hs, ↓reduceIte]; exact hshape r'
+        simp only [compileDet, hw, MicroInv, Action.apply_state, Phase2Shape]
+        exact hinv.advance hw (some bit)
       | none =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hge : c.workTapePos s = (x.length.size : ℤ) := by
-          have hnot := mt (hshape s (c.workTapePos s)).mpr (by simp [hw]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workTwo_fst_none, hshape r'],
-          by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
-          by by_cases hsd : s = d <;> simp [workTwo, hsd] <;> omega,
-          by by_cases hsd : s = d <;> simp [workTwo, hsd, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
-    | eqRun r₁ r₂ acc y n =>
+        simp only [compileDet, hw, MicroInv, Action.apply_state]
+        exact hinv.rewind
+    | eqRun r₁ r₂ _ _ _ | ltRun r₁ r₂ _ _ _ =>
       simp only [compile] at hTr; subst hTr
       simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, heqp, hoth⟩ := hinv
-      cases hw1 : c.workTapeSymbols r₁ <;> cases hw2 : c.workTapeSymbols r₂
-      · rw [Cfg.workTapeSymbols] at hw1
-        have hge : c.workTapePos r₁ = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r₁ (c.workTapePos r₁)).mpr (by simp [hw1]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw1, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workTwo_fst_none, hshape r'],
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
-      · exfalso
-        rw [Cfg.workTapeSymbols] at hw1 hw2
-        have h1 := (hshape r₂ (c.workTapePos r₂)).mp (by simp [hw2])
-        rw [heqp] at h1
-        have h2 := (hshape r₁ (c.workTapePos r₁)).mpr h1
-        rw [hw1] at h2; cases h2
-      · exfalso
-        rw [Cfg.workTapeSymbols] at hw1 hw2
-        have h1 := (hshape r₁ (c.workTapePos r₁)).mp (by simp [hw1])
-        rw [← heqp] at h1
-        have h2 := (hshape r₂ (c.workTapePos r₂)).mpr h1
-        rw [hw2] at h2; cases h2
-      · rw [Cfg.workTapeSymbols] at hw1 hw2
-        have hlt : c.workTapePos r₁ < (x.length.size : ℤ) :=
-          ((hshape r₁ _).mp (by simp [hw1])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw1, hw2, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workTwo_fst_none, hshape r'],
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
-    | ltRun r₁ r₂ acc y n =>
-      simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, heqp, hoth⟩ := hinv
-      cases hw1 : c.workTapeSymbols r₁ <;> cases hw2 : c.workTapeSymbols r₂
-      · rw [Cfg.workTapeSymbols] at hw1
-        have hge : c.workTapePos r₁ = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r₁ (c.workTapePos r₁)).mpr (by simp [hw1]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw1, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workTwo_fst_none, hshape r'],
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
-      · exfalso
-        rw [Cfg.workTapeSymbols] at hw1 hw2
-        have h1 := (hshape r₂ (c.workTapePos r₂)).mp (by simp [hw2])
-        rw [heqp] at h1
-        have h2 := (hshape r₁ (c.workTapePos r₁)).mpr h1
-        rw [hw1] at h2; cases h2
-      · exfalso
-        rw [Cfg.workTapeSymbols] at hw1 hw2
-        have h1 := (hshape r₁ (c.workTapePos r₁)).mp (by simp [hw1])
-        rw [← heqp] at h1
-        have h2 := (hshape r₂ (c.workTapePos r₂)).mpr h1
-        rw [hw2] at h2; cases h2
-      · rw [Cfg.workTapeSymbols] at hw1 hw2
-        have hlt : c.workTapePos r₁ < (x.length.size : ℤ) :=
-          ((hshape r₁ _).mp (by simp [hw1])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw1, hw2, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workTwo_fst_none, hshape r'],
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12] <;> omega,
-          by by_cases h12 : r₁ = r₂ <;> simp [workTwo, h12, heqp],
-          fun r' h1 h2 => by simp [workTwo, h1, h2, hoth r' h1 h2]⟩
+      cases hw1 : c.workTapeSymbols r₁ with
+      | some bit =>
+        obtain ⟨_, hw2⟩ := hinv.read hw1
+        simp only [compileDet, hw1, hw2, MicroInv, Action.apply_state, Phase2Shape]
+        exact hinv.advance hw1 none
+      | none =>
+        simp only [compileDet, hw1, MicroInv, Action.apply_state]
+        exact hinv.rewind
     | guessRun r next =>
       simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
       simp only [compile] at hTr
       cases hw : c.workTapeSymbols r with
       | some _ =>
         rw [hw] at hTr
         obtain ⟨b, rfl⟩ := hTr
-        rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-          ((hshape r _).mp (by simp [hw])).2
-        simp only [Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-        by_cases heq : r' = r
-        · subst heq; simp only [workOne, Function.update_self]
-          exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) b
-        · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
+        simp only [MicroInv, Action.apply_state, Phase2Shape]
+        exact hinv.write hw b
       | none =>
         rw [hw] at hTr; subst hTr
-        rw [Cfg.workTapeSymbols] at hw
-        have hge : c.workTapePos r = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r (c.workTapePos r)).mpr (by simp [hw]); omega
-        simp only [Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workOne_fst_none, hshape r'],
-          by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
+        simp only [MicroInv, Action.apply_state]
+        exact hinv.rewind
     | parseTag r last ok =>
       simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
-      cases hsym : c.inputSymbol with
-      | none =>
-        simp only [compileDet, stayAct, Action.apply, MicroInv, workStay]
-        intro r'; by_cases hr : r' = r
-        · subst hr; rw [mem_window]; simp; omega
-        · simp [hoth r' hr, window]
+      cases c.inputSymbol with
+      | none => simpa [compileDet, stayAct, Action.apply, MicroInv, workStay] using
+          microInv_inWindow hR hinv
       | some b =>
-        cases b with
-        | false =>
-          simp only [compileDet, Action.apply, MicroInv, Phase2Shape, workStay]
-          exact ⟨hm, hshape, by simpa using hlo, by simpa using hhi,
-            fun r' hne => by simp [hoth r' hne]⟩
-        | true =>
-          simp only [compileDet, Action.apply, MicroInv, Phase2Shape, workStay]
-          exact ⟨hm, hshape, by simpa using hlo, by simpa using hhi,
-            fun r' hne => by simp [hoth r' hne]⟩
+        cases b <;> simpa [compileDet, Action.apply, MicroInv, Phase2Shape, OneScan, workStay, hq]
+          using hinv
     | parseBit r ok =>
       simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
-      cases hsym : c.inputSymbol <;> cases hw : c.workTapeSymbols r
-      · simp only [compileDet, stayAct, Action.apply, MicroInv, workStay]
-        intro r'; by_cases hr : r' = r
-        · subst hr; rw [mem_window]; simp; omega
-        · simp [hoth r' hr, window]
-      · simp only [compileDet, stayAct, Action.apply, MicroInv, workStay]
-        intro r'; by_cases hr : r' = r
-        · subst hr; rw [mem_window]; simp; omega
-        · simp [hoth r' hr, window]
-      · simp only [compileDet, hw, stayAct, Action.apply, MicroInv, workStay]
-        intro r'; by_cases hr : r' = r
-        · subst hr; rw [mem_window]; simp; omega
-        · simp [hoth r' hr, window]
-      · rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-          ((hshape r _).mp (by simp [hw])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-        by_cases heq : r' = r
-        · subst heq; simp only [workOne, Function.update_self]
-          exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) _
-        · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
+      cases c.inputSymbol with
+      | none => simpa [compileDet, stayAct, Action.apply, MicroInv, workStay] using
+          microInv_inWindow hR hinv
+      | some b =>
+        cases hw : c.workTapeSymbols r with
+        | none => simpa [compileDet, hw, stayAct, Action.apply, MicroInv, workStay] using
+            microInv_inWindow hR hinv
+        | some _ =>
+          simp only [MicroInv, Phase2Shape, hq] at hinv
+          simp only [compileDet, hw, MicroInv, Action.apply_state, Phase2Shape]
+          exact hinv.write hw b
     | parseFinish r needOne ok =>
       simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
       cases needOne with
       | false =>
-        simp only [compileDet, Bool.false_eq_true, ↓reduceIte, stayAct, Action.apply, MicroInv,
-          Phase2Shape, workStay]
-        exact ⟨hm, hshape, by simpa using hlo, by simpa using hhi,
-          fun r' hne => by simp [hoth r' hne]⟩
+        simpa [compileDet, stayAct, Action.apply, MicroInv, Phase2Shape, OneScan, workStay, hq]
+          using hinv
       | true =>
         cases hw : c.workTapeSymbols r with
-        | none =>
-          simp only [compileDet, ↓reduceIte, hw, stayAct, Action.apply, MicroInv, workStay]
-          intro r'; by_cases hr : r' = r
-          · subst hr; rw [mem_window]; simp; omega
-          · simp [hoth r' hr, window]
+        | none => simpa [compileDet, hw, stayAct, Action.apply, MicroInv, workStay] using
+            microInv_inWindow hR hinv
         | some _ =>
-          rw [Cfg.workTapeSymbols] at hw
-          have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-            ((hshape r _).mp (by simp [hw])).2
-          simp only [compileDet, ↓reduceIte, Cfg.workTapeSymbols, hw, Action.apply, MicroInv,
-            Phase2Shape]
-          refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-            fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-          by_cases heq : r' = r
-          · subst heq; simp only [workOne, Function.update_self]
-            exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) _
-          · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
-    | parseClear r ok =>
-      simp only [compile] at hTr; subst hTr
-      simp only [MicroInv, Phase2Shape, hq] at hinv
-      obtain ⟨hm, hshape, hlo, hhi, hoth⟩ := hinv
-      cases hw : c.workTapeSymbols r with
-      | some _ =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hlt : c.workTapePos r < (x.length.size : ℤ) :=
-          ((hshape r _).mp (by simp [hw])).2
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => ?_, by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
-        by_cases heq : r' = r
-        · subst heq; simp only [workOne, Function.update_self]
-          exact tapeShape_update_of_isSome (hshape r') (by simp [hw]) _
-        · simp only [workOne, Function.update_of_ne heq, workStay]; exact hshape r'
-      | none =>
-        rw [Cfg.workTapeSymbols] at hw
-        have hge : c.workTapePos r = (x.length.size : ℤ) := by
-          have hnot := mt (hshape r (c.workTapePos r)).mpr (by simp [hw]); omega
-        simp only [compileDet, Cfg.workTapeSymbols, hw, Action.apply, MicroInv, Phase2Shape]
-        refine ⟨hm, fun r' => by simp [workOne_fst_none, hshape r'],
-          by simp [workOne]; omega, by simp [workOne]; omega,
-          fun r' hne => by simp [workOne, Function.update_of_ne hne, workStay, hoth r' hne]⟩
+          simp only [MicroInv, Phase2Shape, hq] at hinv
+          simp only [compileDet, ↓reduceIte, hw, MicroInv, Action.apply_state, Phase2Shape]
+          exact hinv.write hw true
     | rew1 r dst =>
       simp only [compile] at hTr; subst hTr
       simp only [MicroInv, Phase2Shape, hq] at hinv
@@ -1503,96 +1384,26 @@ private theorem detPath_initInc {R : ℕ} {L : Type} (hR : 0 < R) (P : RegProg R
         BinTape (count + 1) (c'.workTapes ⟨0, hR⟩) ∧ c'.workTapePos ⟨0, hR⟩ = 0 ∧
         (∀ r : Fin R, r ≠ ⟨0, hR⟩ → c'.workTapePos r = 0 ∧ ∀ z, c'.workTapes r z = none) := by
     intro rem
-    induction rem with
-    | zero =>
-      intro j c hrem hq ho ⟨hlt, hj, hinp, hpos0, hall, htape0, hrest⟩
-      have hjeq : j = count.size := by omega
-      have hw0 : c.workTapeSymbols ⟨0, hR⟩ = none := by
-        rw [Cfg.workTapeSymbols, hpos0, htape0 (j : ℤ)]; split_ifs <;> [omega; omega; rfl]
-      have hbin' := binTape_inc_at hj hall htape0 (Or.inl hjeq)
-      have hsz' : (count + 1).size = count.size + 1 := by
-        have h1 := hbin' count.size
-        have h2 : Function.update (c.workTapes ⟨0, hR⟩) (j : ℤ) (some true) (count.size : ℤ) =
-            some true := by rw [← hjeq, Function.update_self]
-        rw [h2] at h1
-        have hge : count.size < (count + 1).size := by split_ifs at h1 with h1'; omega
-        have hle1 : (count + 1).size ≤ count.size + 1 := by
-          apply Nat.size_le.mpr
-          have := Nat.size_le.mp (le_refl count.size); rw [Nat.pow_succ']; omega
-        omega
+    induction rem using Nat.strong_induction_on with
+    | ind rem ih =>
+      intro j c hrem hq ho h
       have hstep :=
         detPath_one (detStep_of_ne_guess hR P hq (by simp)) (by simp [Cfg.Halted, hq]) ho
-      set c₁ := (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c
-      have hq1 : c₁.state = some .initIncRew := by simp [c₁, compileDet, hw0, Action.apply]
-      have ho1 : c₁.output = [] := by simp [c₁, compileDet, hw0, Action.apply, ho]
-      have hbin1 : BinTape (count + 1) (c₁.workTapes ⟨0, hR⟩) := by
-        simpa [c₁, compileDet, hw0, Action.apply, workOne, hpos0] using hbin'
-      have hpos1 : c₁.workTapePos ⟨0, hR⟩ = (j : ℤ) - 1 := by
-        simp [c₁, compileDet, hw0, Action.apply, workOne, hpos0]; omega
-      have hrest1 : ∀ r : Fin R, r ≠ ⟨0, hR⟩ →
-        c₁.workTapePos r = 0 ∧ ∀ z, c₁.workTapes r z = none := by
-        intro r hr
-        simp [c₁, compileDet, hw0, Action.apply, workOne, Function.update_of_ne hr, workStay,
-          (hrest r hr).1, (hrest r hr).2]
-      obtain ⟨k, c', _, hp, hqs, hinps, hos, hbins, hpos0', hrests⟩ :=
-        hrew c₁ ((j : ℤ) - 1) hq1 ho1 hbin1 hpos1 (by omega) (by omega) hrest1
-      refine ⟨1 + k, c', by omega, detPath_trans hstep hp, hqs, ?_, hos, hbins, hpos0', hrests⟩
-      rw [hinps]; simp [c₁, compileDet, hw0, Action.apply]
-    | succ rem ih =>
-      intro j c hrem hq ho ⟨hlt, hj, hinp, hpos0, hall, htape0, hrest⟩
-      have hjlt : j < count.size := by omega
-      have hw0 : c.workTapeSymbols ⟨0, hR⟩ = some (count.testBit j) := by
-        rw [Cfg.workTapeSymbols, hpos0, htape0 (j : ℤ)]
-        rw [ite_eq_right (by omega), ite_eq_left (by omega)]; simp
-      cases hb : count.testBit j with
-      | false =>
-        rw [hb] at hw0
-        have hbin' := binTape_inc_at hj hall htape0 (Or.inr hb)
-        have hsz' : count.size ≤ (count + 1).size :=
-          Nat.size_le.mpr (lt_of_le_of_lt (Nat.le_succ count) (Nat.size_le.mp (le_refl _)))
-        have hstep :=
-          detPath_one (detStep_of_ne_guess hR P hq (by simp)) (by simp [Cfg.Halted, hq]) ho
-        set c₁ := (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c
-        have hq1 : c₁.state = some .initIncRew := by simp [c₁, compileDet, hw0, Action.apply]
-        have ho1 : c₁.output = [] := by simp [c₁, compileDet, hw0, Action.apply, ho]
-        have hbin1 : BinTape (count + 1) (c₁.workTapes ⟨0, hR⟩) := by
-          simpa [c₁, compileDet, hw0, Action.apply, workOne, hpos0] using hbin'
-        have hpos1 : c₁.workTapePos ⟨0, hR⟩ = (j : ℤ) - 1 := by
-          simp [c₁, compileDet, hw0, Action.apply, workOne, hpos0]; omega
-        have hrest1 : ∀ r : Fin R, r ≠ ⟨0, hR⟩ →
-          c₁.workTapePos r = 0 ∧ ∀ z, c₁.workTapes r z = none := by
-          intro r hr
-          simp [c₁, compileDet, hw0, Action.apply, workOne, Function.update_of_ne hr, workStay,
-            (hrest r hr).1, (hrest r hr).2]
+      let c₁ := (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c
+      by_cases hw : c.workTapeSymbols ⟨0, hR⟩ = some true
+      · have hinv1 := h.carry P hw
+        have hj : j + 1 ≤ count.size := hinv1.2.1
+        have hq1 : c₁.state = some .initInc := by simp [c₁, compileDet, hw, Action.apply]
+        have ho1 : c₁.output = [] := by simp [c₁, compileDet, hw, Action.apply, ho]
         obtain ⟨k, c', _, hp, hqs, hinps, hos, hbins, hpos0', hrests⟩ :=
-          hrew c₁ ((j : ℤ) - 1) hq1 ho1 hbin1 hpos1 (by omega) (by omega) hrest1
+          ih (count.size - (j + 1)) (by omega) (j + 1) c₁ rfl hq1 ho1 hinv1
         refine ⟨1 + k, c', by omega, detPath_trans hstep hp, hqs, ?_, hos, hbins, hpos0', hrests⟩
-        rw [hinps]; simp [c₁, compileDet, hw0, Action.apply]
-      | true =>
-        rw [hb] at hw0
-        have hstep :=
-          detPath_one (detStep_of_ne_guess hR P hq (by simp)) (by simp [Cfg.Halted, hq]) ho
-        set c₁ := (compileDet hR P .initInc c.inputSymbol c.workTapeSymbols).apply c
-        have hq1 : c₁.state = some .initInc := by simp [c₁, compileDet, hw0, Action.apply]
-        have ho1 : c₁.output = [] := by simp [c₁, compileDet, hw0, Action.apply, ho]
-        have hinv1 : InitIncInv x count (j + 1) c₁ hR := by
-          refine ⟨hlt, by omega, by simp [c₁, compileDet, hw0, Action.apply, hinp],
-            by simp [c₁, compileDet, hw0, Action.apply, workOne, hpos0],
-            fun i hi => ?_, fun z => ?_, fun r hr => by
-              simp [c₁, compileDet, hw0, Action.apply, workOne, Function.update_of_ne hr, workStay,
-                (hrest r hr).1, (hrest r hr).2]⟩
-          · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt' | rfl
-            · exact hall i hlt'
-            · exact hb
-          · simp only [c₁, compileDet, hw0, Action.apply, workOne, Function.update_self, hpos0]
-            by_cases hz : z = (j : ℤ)
-            · subst hz; simp
-            · rw [Function.update_of_ne hz, htape0 z]; split_ifs <;> try rfl
-              all_goals omega
+        rw [hinps]; simp [c₁, compileDet, hw, Action.apply]
+      · obtain ⟨hq1, hinp1, ho1, hbin1, hlo, hhi, hrest1⟩ := h.finish P hw
         obtain ⟨k, c', _, hp, hqs, hinps, hos, hbins, hpos0', hrests⟩ :=
-          ih (j + 1) c₁ (by omega) hq1 ho1 hinv1
-        refine ⟨1 + k, c', by omega, detPath_trans hstep hp, hqs, ?_, hos, hbins, hpos0', hrests⟩
-        rw [hinps]; simp [c₁, compileDet, hw0, Action.apply]
+          hrew c₁ _ hq1 (ho1.trans ho) hbin1 rfl hlo hhi hrest1
+        exact ⟨1 + k, c', by omega, detPath_trans hstep hp, hqs, hinps.trans hinp1, hos,
+          hbins, hpos0', hrests⟩
   exact hwalk (count.size - j) j c rfl hq ho hinv
 
 theorem detPath_init_empty {R : ℕ} {L : Type} (hR : 0 < R) (P : RegProg R L) :

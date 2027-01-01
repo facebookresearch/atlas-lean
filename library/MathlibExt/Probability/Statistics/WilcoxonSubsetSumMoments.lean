@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Powerset
+import MathlibExt.Probability.Statistics.RankPowerSums
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -90,39 +91,6 @@ private lemma sum_powerset_sq (s : Finset α) :
 
 end Moments
 
-private lemma sum_fin_succ (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
-
-private lemma sum_fin_sq (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) ^ 2 = (n : ℝ) * ((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 6 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
-
-private lemma sum_fin_nat (n : ℕ) : ∑ j : Fin n, ((j : ℕ) + 1) = n * (n + 1) / 2 := by
-  have h : 2 * ∑ j : Fin n, ((j : ℕ) + 1) = n * (n + 1) := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Fin.sum_univ_castSucc, mul_add]
-      simp only [Fin.val_castSucc, Fin.val_last]
-      rw [ih]
-      ring
-  omega
-
 /-- **Moments and symmetry of the null law.** For every `n`, the law
 `t ↦ c_n(t) / 2ⁿ` of `∑_{j = 1}^n j B_j` has mean `n(n + 1)/4`, variance `n(n + 1)(2n + 1)/24`,
 and is symmetric about its mean: `c_n(t) = c_n(n(n + 1)/2 - t)` for `t ≤ n(n + 1)/2`. Means and
@@ -137,13 +105,13 @@ public theorem subsetSum_moments_symm (n : ℕ) :
       ∀ t, t ≤ n * (n + 1) / 2 → subsetSumCount n t = subsetSumCount n (n * (n + 1) / 2 - t) := by
   refine ⟨?_, ?_, ?_⟩
   · have h := sum_powerset_sum (fun j : Fin n => (((j : ℕ) : ℝ) + 1)) Finset.univ
-    rw [Finset.powerset_univ, sum_fin_succ] at h
+    rw [Finset.powerset_univ, sum_ranks] at h
     push_cast
     rw [h, Finset.card_univ, Fintype.card_fin]
     field_simp
     ring
   · have h := sum_powerset_sq (fun j : Fin n => (((j : ℕ) : ℝ) + 1)) Finset.univ
-    rw [Finset.powerset_univ, sum_fin_succ, sum_fin_sq] at h
+    rw [Finset.powerset_univ, sum_ranks, sum_sq_ranks] at h
     push_cast
     rw [Finset.card_univ, Fintype.card_fin] at h
     have e : ∀ S : Finset (Fin n),
@@ -155,7 +123,7 @@ public theorem subsetSum_moments_symm (n : ℕ) :
     ring
   · intro t ht
     unfold subsetSumCount
-    have hN := sum_fin_nat n
+    have hN := sum_ranks_mul_two n
     refine Finset.card_nbij' (fun S => Sᶜ) (fun S => Sᶜ) ?_ ?_ ?_ ?_
     · intro S hS
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hS ⊢

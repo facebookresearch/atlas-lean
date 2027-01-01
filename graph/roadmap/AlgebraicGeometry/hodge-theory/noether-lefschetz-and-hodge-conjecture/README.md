@@ -7,6 +7,8 @@ Hodge loci of variations of Hodge structure, Griffiths residue calculus for smoo
 - [Noether–Lefschetz theorem for surfaces in $\mathbb{P}^3$](noether-lefschetz-theorem.md)
 - [Green's infinitesimal criterion and explicit Noether–Lefschetz codimension bounds](green-infinitesimal-noether-lefschetz-criterion.md)
 - [Explicit Noether–Lefschetz components and analytic density of $\mathrm{NL}_d$](explicit-noether-lefschetz-components-and-density.md)
+- [The space of Hodge classes of bounded norm is analytic and finite over the base](space-of-hodge-classes-of-bounded-norm.md)
+- [Algebraicity of the space of Hodge classes of bounded norm](algebraicity-of-the-space-of-hodge-classes-of-bounded-norm.md)
 - [Cattani–Deligne–Kaplan theorem on algebraicity of Hodge loci](cattani-deligne-kaplan-theorem.md)
 - [The Hodge conjecture](statement-of-the-hodge-conjecture.md)
 - [Atiyah–Hirzebruch torsion counterexample to the integral Hodge conjecture](atiyah-hirzebruch-torsion-counterexample.md)

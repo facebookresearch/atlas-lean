@@ -387,8 +387,8 @@ private theorem kda_lexMeasure_lt_of_lex {a : Site 2} {Vc : (hypercubicLattice 2
     (hlex : z' 1 < z 1 ∨ (z' 1 = z 1 ∧ z' 0 < z 0)) :
     rlc_lexMeasure M z' < rlc_lexMeasure M z := by
   obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hMb z hz
-  obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hMb z' hz'
-  exact rlc_lexMeasure_lt h0a h0b h1a h1b g0a g0b g1a g1b hlex
+  obtain ⟨⟨g0a, g0b⟩, ⟨g1a, _⟩⟩ := hMb z' hz'
+  exact rlc_lexMeasure_lt h0a h0b h1a h1b g0a g0b g1a hlex
 
 /-- A king neighbour in the off-support interior that is lexicographically smaller gives a descent
 step. -/

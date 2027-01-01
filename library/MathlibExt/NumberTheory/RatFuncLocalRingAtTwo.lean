@@ -55,8 +55,8 @@ public theorem ratfunc_local_ring_at_two_residue_and_order :
         congrArg _ eq.symm
       _ = _ := by
         rw [v.ord_mul (nz _ (RatFunc.num_ne_zero hx)) (inv_ne_zero (nz _ x.denom_ne_zero)),
-          v.ord_inv,ord_placeOfPoint_algebraMap a (RatFunc.num_ne_zero hx),
-          ord_placeOfPoint_algebraMap a x.denom_ne_zero]; rfl
+          v.ord_inv,ord_placeOfPoint_algebraMap a (q := x.num),
+          ord_placeOfPoint_algebraMap a (q := x.denom)]; rfl
   have mem (x : RatFunc k) : x ∈ v.toValuationSubring ↔ x.denom.eval a ≠ 0 := by
     rcases eq_or_ne x 0 with rfl|hx
     · simp

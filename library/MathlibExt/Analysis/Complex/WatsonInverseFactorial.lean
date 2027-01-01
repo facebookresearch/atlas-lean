@@ -55,12 +55,12 @@ namespace MetaMathlibExt
 private noncomputable def kernel (s : ℂ) (k : ℕ) (u : ℝ) : ℂ :=
   (u : ℂ) ^ k * ((1 - u : ℝ) : ℂ) ^ s
 
-private theorem kernel_norm {s : ℂ} (hs : 0 < s.re) (k : ℕ) {u : ℝ} (hu : u ∈ Icc 0 1) :
+private theorem kernel_norm {s : ℂ} (hs : s.re ≠ 0) (k : ℕ) {u : ℝ} (hu : u ∈ Icc 0 1) :
     ‖kernel s k u‖ = u ^ k * (1 - u) ^ s.re := by
   rw [kernel, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hu.1,
-    Complex.norm_cpow_eq_rpow_re_of_nonneg (sub_nonneg.mpr hu.2) hs.ne']
+    Complex.norm_cpow_eq_rpow_re_of_nonneg (sub_nonneg.mpr hu.2) hs]
 
-private theorem kernel_integrable {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
+private theorem kernel_integrable {s : ℂ} (hs : -1 < s.re) (k : ℕ) :
     IntervalIntegrable (kernel s k) volume 0 1 := by
   have hk : 0 < ((k : ℂ) + 1).re := by simp only [Complex.add_re, Complex.natCast_re,
                                                    Complex.one_re]; positivity
@@ -69,7 +69,7 @@ private theorem kernel_integrable {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
   simpa only [add_sub_cancel_right, Complex.cpow_natCast, Complex.ofReal_sub,
     Complex.ofReal_one] using Complex.betaIntegral_convergent hk hs'
 
-private theorem kernel_integral {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
+private theorem kernel_integral {s : ℂ} (hs : -1 < s.re) (k : ℕ) :
     (∫ u in (0 : ℝ)..1, kernel s k u) =
       (k.factorial : ℂ) / ∏ j ∈ Finset.range (k + 1), (s + ((j + 1 : ℕ) : ℂ)) := by
   have hb : (∫ u in (0 : ℝ)..1, kernel s k u) =
@@ -96,7 +96,7 @@ private theorem summable_kernel_moments {s : ℂ} (hs : 0 < s.re) {d C : ℝ}
     apply intervalIntegral.integral_congr
     intro u hu
     rw [uIcc_of_le zero_le_one] at hu
-    exact (norm_mul _ _).trans (congrArg (‖c k‖ * ·) (kernel_norm hs k hu))
+    exact (norm_mul _ _).trans (congrArg (‖c k‖ * ·) (kernel_norm hs.ne' k hu))
   have hnon : 0 ≤ ∫ u in (0 : ℝ)..1, ‖c k * kernel s k u‖ :=
     intervalIntegral.integral_nonneg zero_le_one fun _ _ => norm_nonneg _
   rw [Real.norm_eq_abs, abs_of_nonneg hnon, hint]
@@ -118,14 +118,14 @@ private theorem kernel_expansion {s : ℂ} (hs : 0 < s.re) {d C : ℝ} (hd : d <
   intro term
   let μ := (volume : Measure ℝ).restrict (Ioc 0 1)
   let F (k : ℕ) (u : ℝ) := c k * kernel s k u
-  have hi (k : ℕ) : Integrable (F k) μ := ((kernel_integrable hs k).1.const_mul _)
+  have hi (k : ℕ) : Integrable (F k) μ := ((kernel_integrable (by linarith) k).1.const_mul _)
   have hsn : Summable fun k => ∫ u, ‖F k u‖ ∂μ := by
     simpa only [μ, F, intervalIntegral.integral_of_le zero_le_one] using
       summable_kernel_moments hs hd hc
   have he (k : ℕ) : (∫ u, F k u ∂μ) = term k := by
     change (∫ u in Ioc (0 : ℝ) 1, c k * kernel s k u) = _
     rw [← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_const_mul,
-      kernel_integral hs]
+      kernel_integral (by linarith)]
     dsimp only [term]
     ring
   constructor
@@ -146,7 +146,7 @@ private theorem kernel_expansion {s : ℂ} (hs : 0 < s.re) {d C : ℝ} (hd : d <
     have h := ((hg u hu).mul_right (((1 - u : ℝ) : ℂ) ^ s)).tsum_eq
     simpa only [F, kernel, mul_assoc] using h.symm
 
-private theorem expansion_of_weighted_integral (f : ℂ → ℂ) (a₀ : ℂ) {M : ℝ} (hM : 0 < M)
+private theorem expansion_of_weighted_integral (f : ℂ → ℂ) (a₀ : ℂ) {M : ℝ} (hM : 0 ≤ M)
     (w : ℂ) (hw : 0 ≤ w.re) (g : ℝ → ℂ) (c : ℕ → ℂ)
     (hg : ∀ u ∈ Ioo (0 : ℝ) 1, HasSum (fun k => c k * (u : ℂ) ^ k) (g u))
     (hc : ∀ ε > (0 : ℝ), ∃ C : ℝ, ∀ᶠ k : ℕ in atTop, ‖c k‖ ≤ C * (k : ℝ) ^ (w.re + ε))
@@ -157,6 +157,13 @@ private theorem expansion_of_weighted_integral (f : ℂ → ℂ) (a₀ : ℂ) {M
         ∏ j ∈ Finset.range (k + 1), ((M : ℂ) * z + w + ((j + 1 : ℕ) : ℂ))‖) ∧
       HasSum (fun k : ℕ => b (k + 1) /
         ∏ j ∈ Finset.range (k + 1), ((M : ℂ) * z + w + ((j + 1 : ℕ) : ℂ))) (f z - b 0) := by
+  rcases hM.eq_or_lt with rfl | hM
+  · refine ⟨fun k => if k = 0 then f 1 else 0, fun z hz => ?_⟩
+    have h1 := hint z hz
+    have h2 := hint 1 (by simp)
+    simp only [Complex.ofReal_zero, zero_mul, zero_add] at h1 h2
+    have hfz : f z = f 1 := sub_left_injective (h1.symm.trans h2)
+    refine ⟨by simp, by simp [hfz]⟩
   refine ⟨fun | 0 => a₀ | k + 1 => c k * k.factorial, ?_⟩
   intro z hz
   have hp := mul_pos hM hz
@@ -179,46 +186,56 @@ private theorem disk_radial {x y q : ℝ} (hy : |y| ≤ Real.pi / 2)
     Real.cos_zero, mul_one, mul_neg] at he hc
   linarith [mul_le_mul_of_nonneg_left h hq.1, hq.2]
 
-private theorem disk_left {x y : ℝ} (hx : x ≤ 0) (hy : y ∈ Icc (0 : ℝ) (Real.pi / 2))
+private theorem disk_left {x y : ℝ} (hx : x ≤ 0) (hy : |y| ≤ Real.pi)
     (h : Real.exp (-x) ≤ 2 * Real.cos y) : x ^ 2 + y ^ 2 ≤ (Real.pi / 3) ^ 2 := by
-  let L := Real.pi / 3
-  have hL : 0 < L := by dsimp [L]; positivity
-  have hL1 : 1 ≤ L := by dsimp [L]; linarith [Real.pi_gt_three]
-  let E := Real.exp (-x)
-  have he : -x + 1 ≤ E := Real.add_one_le_exp _
-  have he1 : 1 ≤ E := by linarith
-  have hE : E ≤ 2 * Real.cos y := h
-  have hyL : y ≤ L := by
-    by_contra! hlt
-    have hh := Real.strictAntiOn_cos
-      (show L ∈ Icc 0 Real.pi from ⟨hL.le, by dsimp [L]; linarith [Real.pi_pos]⟩)
-      (show y ∈ Icc 0 Real.pi from ⟨hy.1, by linarith [hy.2, Real.pi_pos]⟩) hlt
-    rw [show Real.cos L = 1 / 2 from Real.cos_pi_div_three] at hh
-    linarith
-  have hq0 : 0 ≤ y / L := div_nonneg hy.1 hL.le
-  have hq1 : y / L ≤ 1 := (div_le_one hL).mpr hyL
-  have hs := strictConcaveOn_sin_Icc.concaveOn.2
-    (show (0 : ℝ) ∈ Icc 0 Real.pi from ⟨le_rfl, Real.pi_pos.le⟩)
-    (show Real.pi / 6 ∈ Icc 0 Real.pi by constructor <;> linarith [Real.pi_pos])
-    (sub_nonneg.mpr hq1) hq0 (sub_add_cancel 1 (y / L))
-  simp only [smul_eq_mul, mul_zero, zero_add, Real.sin_zero, Real.sin_pi_div_six] at hs
-  rw [show y / L * (Real.pi / 6) = y / 2 by dsimp [L]; field_simp; ring] at hs
-  have hxsmall : -x / L ≤ E - 1 := by
-    apply (div_le_iff₀ hL).mpr
-    linarith [mul_le_mul_of_nonneg_left hL1 (show 0 ≤ E - 1 by linarith)]
-  have hx2 := pow_le_pow_left₀ (div_nonneg (neg_nonneg.mpr hx) hL.le) hxsmall 2
-  have hy2 := pow_le_pow_left₀ hq0 (show y / L ≤ 2 * Real.sin (y / 2) by linarith) 2
-  have hcos : Real.cos y = 1 - 2 * Real.sin (y / 2) ^ 2 := by
-    have ht := Real.cos_two_mul' (y / 2)
-    rw [show 2 * (y / 2) = y by ring] at ht
-    linarith [Real.sin_sq_add_cos_sq (y / 2)]
-  have he2 := mul_le_mul_of_nonneg_left hE (by linarith : 0 ≤ E)
-  rw [hcos] at he2
-  have hxy : (x ^ 2 + y ^ 2) / L ^ 2 ≤ 1 := by
-    rw [add_div, ← div_pow, ← div_pow]
-    rw [neg_div, neg_sq] at hx2
-    nlinarith [mul_nonneg (show 0 ≤ E - 1 by linarith) (sq_nonneg (Real.sin (y / 2)))]
-  exact (div_le_one (sq_pos_of_pos hL)).mp hxy
+  have key : ∀ y : ℝ, y ∈ Icc (0 : ℝ) (Real.pi / 2) → Real.exp (-x) ≤ 2 * Real.cos y →
+      x ^ 2 + y ^ 2 ≤ (Real.pi / 3) ^ 2 := by
+    intro y hy h
+    let L := Real.pi / 3
+    have hL : 0 < L := by dsimp [L]; positivity
+    have hL1 : 1 ≤ L := by dsimp [L]; linarith [Real.pi_gt_three]
+    let E := Real.exp (-x)
+    have he : -x + 1 ≤ E := Real.add_one_le_exp _
+    have he1 : 1 ≤ E := by linarith
+    have hE : E ≤ 2 * Real.cos y := h
+    have hyL : y ≤ L := by
+      by_contra! hlt
+      have hh := Real.strictAntiOn_cos
+        (show L ∈ Icc 0 Real.pi from ⟨hL.le, by dsimp [L]; linarith [Real.pi_pos]⟩)
+        (show y ∈ Icc 0 Real.pi from ⟨hy.1, by linarith [hy.2, Real.pi_pos]⟩) hlt
+      rw [show Real.cos L = 1 / 2 from Real.cos_pi_div_three] at hh
+      linarith
+    have hq0 : 0 ≤ y / L := div_nonneg hy.1 hL.le
+    have hq1 : y / L ≤ 1 := (div_le_one hL).mpr hyL
+    have hs := strictConcaveOn_sin_Icc.concaveOn.2
+      (show (0 : ℝ) ∈ Icc 0 Real.pi from ⟨le_rfl, Real.pi_pos.le⟩)
+      (show Real.pi / 6 ∈ Icc 0 Real.pi by constructor <;> linarith [Real.pi_pos])
+      (sub_nonneg.mpr hq1) hq0 (sub_add_cancel 1 (y / L))
+    simp only [smul_eq_mul, mul_zero, zero_add, Real.sin_zero, Real.sin_pi_div_six] at hs
+    rw [show y / L * (Real.pi / 6) = y / 2 by dsimp [L]; field_simp; ring] at hs
+    have hxsmall : -x / L ≤ E - 1 := by
+      apply (div_le_iff₀ hL).mpr
+      linarith [mul_le_mul_of_nonneg_left hL1 (show 0 ≤ E - 1 by linarith)]
+    have hx2 := pow_le_pow_left₀ (div_nonneg (neg_nonneg.mpr hx) hL.le) hxsmall 2
+    have hy2 := pow_le_pow_left₀ hq0 (show y / L ≤ 2 * Real.sin (y / 2) by linarith) 2
+    have hcos : Real.cos y = 1 - 2 * Real.sin (y / 2) ^ 2 := by
+      have ht := Real.cos_two_mul' (y / 2)
+      rw [show 2 * (y / 2) = y by ring] at ht
+      linarith [Real.sin_sq_add_cos_sq (y / 2)]
+    have he2 := mul_le_mul_of_nonneg_left hE (by linarith : 0 ≤ E)
+    rw [hcos] at he2
+    have hxy : (x ^ 2 + y ^ 2) / L ^ 2 ≤ 1 := by
+      rw [add_div, ← div_pow, ← div_pow]
+      rw [neg_div, neg_sq] at hx2
+      nlinarith [mul_nonneg (show 0 ≤ E - 1 by linarith) (sq_nonneg (Real.sin (y / 2)))]
+    exact (div_le_one (sq_pos_of_pos hL)).mp hxy
+  rcases le_or_gt |y| (Real.pi / 2) with hy2 | hy2
+  · rw [← sq_abs y]; exact key |y| ⟨abs_nonneg _, hy2⟩ (by rwa [Real.cos_abs])
+  · exfalso
+    have hc : Real.cos |y| ≤ 0 :=
+      Real.cos_nonpos_of_pi_div_two_le_of_le hy2.le (by linarith [Real.pi_pos])
+    rw [Real.cos_abs] at hc
+    linarith [Real.exp_pos (-x)]
 
 private theorem log_disk_coordinates {u : ℂ} (hu : ‖u‖ < 1) :
     let v := -Complex.log (1 - u)
@@ -245,13 +262,17 @@ private theorem log_disk_coordinates {u : ℂ} (hu : ‖u‖ < 1) :
   by_contra! hn
   nlinarith [mul_pos he (sub_pos.mpr hn)]
 
-private theorem normalized_log_domain {R α : ℝ} (hR : 0 < R) (hα : 0 < α)
+private theorem normalized_log_domain {R α : ℝ} (hR : 0 ≤ R) (hα : 0 ≤ α)
     (hα' : α < Real.pi / 2)
     (hcrit : 2 * Real.cos (R * Real.sin α) < Real.exp (-(R * Real.cos α)))
     {u : ℂ} (hu : ‖u‖ < 1) :
     let v := -Complex.log (1 - u)
     ‖v‖ < R ∨ |v.arg| < α := by
   intro v
+  rcases hR.eq_or_lt with rfl | hR
+  · exfalso; simp at hcrit
+  rcases hα.eq_or_lt with rfl | hα
+  · exfalso; simp at hcrit; linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr hR.le)]
   obtain ⟨hy, he⟩ := log_disk_coordinates hu
   change |v.im| < Real.pi / 2 at hy
   change Real.exp (-v.re) ≤ 2 * Real.cos v.im at he
@@ -272,9 +293,8 @@ private theorem normalized_log_domain {R α : ℝ} (hR : 0 < R) (hα : 0 < α)
       (by linarith : Real.pi / 3 ≤ Real.pi) h
     linarith [Real.cos_pi_div_three]
   by_cases hx : v.re ≤ 0
-  · have h := disk_left hx ⟨abs_nonneg _, hy.le⟩ (by simpa only [Real.cos_abs] using he)
+  · have h := disk_left hx (by linarith [Real.pi_pos]) he
     have hs : ‖v‖ ^ 2 = v.re ^ 2 + v.im ^ 2 := by rw [Complex.sq_norm, Complex.normSq_apply]; ring
-    rw [sq_abs] at h
     have hh' := mul_le_of_le_one_right hR.le (Real.sin_le_one α)
     nlinarith [sq_nonneg (‖v‖ - Real.pi / 3),
       mul_pos (by linarith : 0 < ‖v‖ - Real.pi / 3)
@@ -346,11 +366,12 @@ private theorem barrier_majorizes {u : ℂ} (hu : ‖u‖ < 1) {b : ℝ} (hb : b
   simpa only [abs_of_pos hb.1] using mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le
 
 private theorem average_bound {g : ℂ → ℂ} (hg : ∀ z, ‖z‖ < 1 → DifferentiableAt ℂ g z)
-    {C b d : ℝ} (hC : 0 ≤ C) (hb : b ∈ Ioo (0 : ℝ) 1) (hd : 0 ≤ d)
+    {C b d : ℝ} (hb : b ∈ Ioo (0 : ℝ) 1) (hd : 0 ≤ d)
     (hbound : ∀ z, ‖z‖ < 1 → ‖g z‖ ≤ C * ‖1 - z‖ ^ (-(b + d)))
     {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     Real.circleAverage (fun z => ‖g z‖) 0 r ≤
       C / Real.cos (b * (Real.pi / 2)) * (1 - r) ^ (-d) := by
+  have hC : 0 ≤ C := by simpa using (norm_nonneg _).trans (hbound 0 (by simp))
   let T := Real.cos (b * (Real.pi / 2))
   let K := C / T * (1 - r) ^ (-d)
   have hT : 0 < T := Real.cos_pos_of_mem_Ioo
@@ -404,7 +425,7 @@ private theorem disk_series {g : ℂ → ℂ} (hg : ∀ z, ‖z‖ < 1 → Diffe
   exact (hg z ((show ‖z‖ ≤ (r : ℝ) by simpa using hz).trans_lt h1)).differentiableWithinAt
 
 private theorem disk_coefficients {g : ℂ → ℂ} (hg : ∀ z, ‖z‖ < 1 → DifferentiableAt ℂ g z)
-    {a : ℝ} (ha : 0 ≤ a) (hbound : ∀ η > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ z, ‖z‖ < 1 →
+    {a : ℝ} (ha : 0 ≤ a) (hbound : ∀ η > (0 : ℝ), ∃ C : ℝ, ∀ z, ‖z‖ < 1 →
       ‖g z‖ ≤ C * ‖1 - z‖ ^ (-(a + 1 + η))) :
     ∃ c : ℕ → ℂ, (∀ z : ℂ, ‖z‖ < 1 → HasSum (fun k => c k * z ^ k) (g z)) ∧
       ∀ ε > (0 : ℝ), ∃ C : ℝ, ∀ᶠ k : ℕ in atTop, ‖c k‖ ≤ C * (k : ℝ) ^ (a + ε) := by
@@ -441,7 +462,8 @@ private theorem disk_coefficients {g : ℂ → ℂ} (hg : ∀ z, ‖z‖ < 1 →
       dsimp [b]
       constructor <;> linarith [show t ≤ 1 / 2 from min_le_right _ _]
     have hd : 0 ≤ d := by dsimp [d]; linarith
-    obtain ⟨C, hC, hbound⟩ := hbound (ε - t) (sub_pos.mpr htε)
+    obtain ⟨C, hbound⟩ := hbound (ε - t) (sub_pos.mpr htε)
+    have hC : 0 ≤ C := by simpa using (norm_nonneg _).trans (hbound 0 (by simp))
     have hbd : b + d = a + 1 + (ε - t) := by dsimp [b, d]; ring
     let L := C / Real.cos (b * (Real.pi / 2))
     have hL : 0 ≤ L := div_nonneg hC (Real.cos_nonneg_of_mem_Icc
@@ -454,7 +476,7 @@ private theorem disk_coefficients {g : ℂ → ℂ} (hg : ∀ z, ‖z‖ < 1 →
     let r := (k : ℝ) / (k + 1)
     have hr : r ∈ Ioo (0 : ℝ) 1 :=
       ⟨div_pos hn0 (by positivity), (div_lt_one (by positivity)).mpr (by linarith)⟩
-    have hmean := average_bound hg hC hb hd (by simpa only [hbd] using hbound) hr
+    have hmean := average_bound hg hb hd (by simpa only [hbd] using hbound) hr
     have hcauchy : ‖p.coeff k‖ ≤ Real.circleAverage (fun z => ‖g z‖) 0 r * r⁻¹ ^ k := by
       rw [heq hr]
       exact (show ‖(cauchyPowerSeries g 0 r).coeff k‖ ≤ ‖cauchyPowerSeries g 0 r k‖ by
@@ -543,15 +565,20 @@ private theorem density_integral (φ : ℂ → ℂ) {M : ℝ} (hM : 0 < M) (w z 
          rw [show ((-w - 1) * L) + L * ((M : ℂ) * z + w) = -L + -z * (-(M : ℂ) * L) by ring,
            Complex.exp_add, hc]; ring
 
-private theorem density_bound {φ : ℂ → ℂ} {M : ℝ} (hM : 0 < M) (w : ℂ)
+private theorem density_bound {φ : ℂ → ℂ} {M : ℝ} (w : ℂ)
     (hstrip : ∀ ε > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ u : ℂ, ‖u‖ < 1 →
       ‖φ (rescale M u)‖ ≤ C * Real.exp (ε * (rescale M u).re)) :
     ∀ η > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ u : ℂ, ‖u‖ < 1 →
       ‖density φ M w u‖ ≤ C * ‖1 - u‖ ^ (-(w.re + 1 + η)) := by
   intro η hη
-  obtain ⟨C, hC, h⟩ := hstrip (η / M) (div_pos hη hM)
+  rcases eq_or_ne M 0 with hM0 | hM0
+  · refine ⟨0, le_rfl, fun u _ => ?_⟩
+    simp [density, hM0]
+  have hMa : 0 < |M| := abs_pos.mpr hM0
+  obtain ⟨C, hC, h⟩ := hstrip (η / |M|) (div_pos hη hMa)
   let B := |w.im| * (Real.pi / 2)
-  refine ⟨M * Real.exp B * C, by positivity, ?_⟩
+  let E := Real.exp (2 * η * Real.log 2)
+  refine ⟨|M| * Real.exp B * (C * E), by positivity, ?_⟩
   intro u hu
   have hy := (log_disk_coordinates hu).1
   simp only [Complex.neg_im, Complex.log_im, abs_neg] at hy
@@ -559,18 +586,30 @@ private theorem density_bound {φ : ℂ → ℂ} {M : ℝ} (hM : 0 < M) (w : ℂ
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left hy.le (abs_nonneg _)
   have hn : 0 < ‖1-u‖ := norm_pos_iff.mpr
     (sub_ne_zero.mpr (fun he => by rw [← he, norm_one] at hu; exact lt_irrefl _ hu))
-  have hg := h u hu
-  have he : (η / M) * (rescale M u).re = -η * Real.log ‖1 - u‖ := by
-    simp only [rescale, neg_mul, Complex.neg_re, Complex.re_ofReal_mul, Complex.log_re]
-    field_simp
-  rw [he] at hg
+  have hn2 : ‖1 - u‖ ≤ 2 := (norm_sub_le _ _).trans (by rw [norm_one]; linarith)
+  have he : (η / |M|) * (rescale M u).re ≤ -η * Real.log ‖1 - u‖ + 2 * η * Real.log 2 := by
+    have hre : (rescale M u).re = -M * Real.log ‖1 - u‖ := by
+      simp only [rescale, neg_mul, Complex.neg_re, Complex.re_ofReal_mul, Complex.log_re]
+    have hl2 : Real.log ‖1 - u‖ ≤ Real.log 2 := Real.log_le_log hn hn2
+    rw [hre]
+    rcases lt_or_gt_of_ne hM0 with hneg | hpos
+    · rw [abs_of_neg hneg, show η / -M * (-M * Real.log ‖1 - u‖) = η * Real.log ‖1 - u‖ by
+        field_simp]
+      nlinarith
+    · rw [abs_of_pos hpos, show η / M * (-M * Real.log ‖1 - u‖) = -η * Real.log ‖1 - u‖ by
+        field_simp]
+      nlinarith [Real.log_pos one_lt_two]
+  have hg : ‖φ (rescale M u)‖ ≤ (C * E) * Real.exp (-η * Real.log ‖1 - u‖) := by
+    calc _ ≤ C * Real.exp ((η / |M|) * (rescale M u).re) := h u hu
+      _ ≤ C * Real.exp (-η * Real.log ‖1 - u‖ + 2 * η * Real.log 2) := by gcongr
+      _ = _ := by rw [Real.exp_add]; ring
   have hf : ((-w - 1) * Complex.log (1-u)).re ≤ (-w.re - 1) * Real.log ‖1-u‖ + B := by
     simp only [Complex.mul_re, Complex.sub_re, Complex.neg_re, Complex.one_re, Complex.log_re,
       Complex.sub_im, Complex.neg_im, Complex.one_im, sub_zero, Complex.log_im]; linarith
-  rw [density, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hM,
+  rw [density, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     Complex.norm_exp, Real.rpow_def_of_pos hn]
-  calc _ ≤ (M * Real.exp ((-w.re - 1) * Real.log ‖1-u‖ + B)) *
-            (C * Real.exp (-η * Real.log ‖1-u‖)) := by gcongr
+  calc _ ≤ (|M| * Real.exp ((-w.re - 1) * Real.log ‖1-u‖ + B)) *
+            ((C * E) * Real.exp (-η * Real.log ‖1-u‖)) := by gcongr
        _ = _ := by
          rw [Real.exp_add]
          have ha : Real.log ‖1-u‖ * -(w.re + 1 + η) =
@@ -594,8 +633,9 @@ private theorem expansion_of_borel (f φ : ℂ → ℂ) (a₀ : ℂ) {M : ℝ} (
       fun_prop (disch := assumption)
     have ht : DifferentiableAt ℂ (rescale M) u := hlog.const_mul _
     exact (((hlog.const_mul (-w - 1)).cexp).const_mul (M : ℂ)).mul ((hφ _ hu).comp u ht)
-  obtain ⟨c, hsum, hC⟩ := disk_coefficients hd hw (density_bound hM w hstrip)
-  apply expansion_of_weighted_integral f a₀ hM w hw (fun u => density φ M w u) c _ hC
+  obtain ⟨c, hsum, hC⟩ := disk_coefficients hd hw (fun η hη =>
+    let ⟨C, _, h⟩ := density_bound w hstrip η hη; ⟨C, h⟩)
+  apply expansion_of_weighted_integral f a₀ hM.le w hw (fun u => density φ M w u) c _ hC
   · exact fun z hz => (density_integral φ hM w z).trans (hlap z hz)
   · intro u hu
     exact hsum u (by simpa [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hu.1] using hu.2)
@@ -605,10 +645,15 @@ private theorem expansion_of_borel (f φ : ℂ → ℂ) (a₀ : ℂ) {M : ℝ} (
 private noncomputable def borelGerm (a : ℕ → ℂ) (t : ℂ) : ℂ :=
   ∑' n : ℕ, a (n+1) / n.factorial * t ^ n
 
-private theorem borelGerm_spec (a : ℕ → ℂ) {A ρ : ℝ} (hA : 0 < A) (hρ : 0 < ρ)
+private theorem borelGerm_spec (a : ℕ → ℂ) {A ρ : ℝ}
     (ha : ∀ n : ℕ, ‖a n‖ < A * ρ ^ n * n.factorial) {t : ℂ} (ht : ‖t‖ < 1 / ρ) :
     HasSum (fun n : ℕ => a (n + 1) / n.factorial * t ^ n) (borelGerm a t) ∧
       AnalyticAt ℂ (borelGerm a) t := by
+  have hA : 0 < A := by simpa using (norm_nonneg _).trans_lt (ha 0)
+  have hρ : 0 < ρ := by
+    have h := (norm_nonneg _).trans_lt (ha 1)
+    simp only [pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
+    exact pos_of_mul_pos_right h hA.le
   obtain ⟨r, htr, hr⟩ := exists_between ht
   have hr0 := (norm_nonneg t).trans_lt htr
   have hq : ‖ρ * r‖ < 1 := by
@@ -933,7 +978,10 @@ private def chartOK (q : ℂ → ℂ) (t : ℂ) (L K : ℝ) := ∀ s : ℂ, L �
   DifferentiableAt ℂ q (s/t) ∧ ‖q (s/t)‖ * ‖s/t‖ ^ 2 ≤ K
 
 private theorem arg_div_bound {s t : ℂ} {β : ℝ} (hs : 0 < s.re) (ht : t ≠ 0)
-    (ha : |t.arg| < β) (hβ : β < Real.pi / 2) : |(s / t).arg| < Real.pi / 2 + β := by
+    (ha : |t.arg| < β) : |(s / t).arg| < Real.pi / 2 + β := by
+  rcases le_or_gt β (Real.pi / 2) with hβ | hβ
+  swap
+  · exact (Complex.abs_arg_le_pi _).trans_lt (by linarith)
   have hs' := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hs)
   have hs0 : s ≠ 0 := fun e => by simp [e] at hs
   have hπ := Real.pi_pos
@@ -945,7 +993,7 @@ private theorem arg_div_bound {s t : ℂ} {β : ℝ} (hs : 0 < s.re) (ht : t ≠
   · rw [hi]; have hh := abs_lt.mp h; constructor <;> linarith [hh.1, hh.2]
 
 private theorem chartOK_exterior {q : ℂ → ℂ} {t : ℂ} {L K γ β η : ℝ} (ht : t ≠ 0)
-    (hγ : 0 ≤ γ) (ha : |t.arg| < β) (hβ : β < Real.pi / 2) (hη : β ≤ η) (hL : γ * ‖t‖ < L)
+    (hγ : 0 ≤ γ) (ha : |t.arg| < β) (hη : β ≤ η) (hL : γ * ‖t‖ < L)
     (hd : ∀ z ∈ exterior γ η, DifferentiableAt ℂ q z)
     (hK : ∀ z ∈ exterior γ η, ‖q z‖ * ‖z‖ ^ 2 ≤ K) : chartOK q t L K := by
   intro s hs
@@ -954,7 +1002,7 @@ private theorem chartOK_exterior {q : ℂ → ℂ} {t : ℂ} {L K γ β η : ℝ
     constructor
     · rw [norm_div, lt_div_iff₀ (norm_pos_iff.mpr ht)]
       exact hl.trans_le (Complex.re_le_norm s)
-    · linarith [arg_div_bound ((mul_nonneg hγ (norm_nonneg t)).trans_lt hl) ht ha hβ]
+    · linarith [arg_div_bound ((mul_nonneg hγ (norm_nonneg t)).trans_lt hl) ht ha]
   exact ⟨hd _ hmem, hK _ hmem⟩
 
 private theorem chart_majorant {q : ℂ → ℂ} {t s : ℂ} {K : ℝ} (ht : t ≠ 0)
@@ -1002,22 +1050,38 @@ private theorem chart_real {q : ℂ → ℂ} {t : ℝ} (ht : 0 < t) (L : ℝ) :
 /-! ### Holomorphic dependence on the sector parameter -/
 
 private theorem sectorBorel_diff {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β K : ℝ} (hγ : 0 ≤ γ)
-    (hK0 : 0 ≤ K) (hβ : β < Real.pi / 2) (hη : β ≤ η)
+    (hη : β ≤ η)
     (hd : ∀ z ∈ exterior γ η, DifferentiableAt ℂ q z)
     (hK : ∀ z ∈ exterior γ η, ‖q z‖ * ‖z‖ ^ 2 ≤ K)
     {t : ℂ} (ht : t ≠ 0) (ha : |t.arg| < β) : DifferentiableAt ℂ (sectorBorel a q γ) t := by
-  have hr : 0 < t.re := ((Complex.abs_arg_lt_pi_div_two_iff.mp (ha.trans hβ)).resolve_right ht)
-  have hcarg : ContinuousAt Complex.arg t := Complex.continuousAt_arg (Or.inl hr)
+  have hK0 : 0 ≤ K := by
+    have hz : ((γ + 1 : ℝ) : ℂ) ∈ exterior γ η := by
+      refine ⟨?_, ?_⟩
+      · rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]; linarith
+      · rw [Complex.arg_ofReal_of_nonneg (by linarith), abs_zero]
+        linarith [abs_nonneg t.arg, Real.pi_pos]
+    exact (by positivity : (0 : ℝ) ≤ ‖q ((γ + 1 : ℝ) : ℂ)‖ * ‖((γ + 1 : ℝ) : ℂ)‖ ^ 2).trans
+      (hK _ hz)
+  have harg : ∀ᶠ v : ℂ in 𝓝 t, |v.arg| < β := by
+    rcases le_or_gt β Real.pi with hβ | hβ
+    · have hslit : t ∈ Complex.slitPlane := by
+        rw [Complex.mem_slitPlane_iff_arg]
+        refine ⟨fun h => ?_, ht⟩
+        have h2 := ha
+        rw [h, abs_of_pos Real.pi_pos] at h2
+        linarith
+      exact (Complex.continuousAt_arg hslit).abs.eventually_lt_const ha
+    · exact Filter.Eventually.of_forall fun v => (Complex.abs_arg_le_pi v).trans_lt hβ
   let N := ‖t‖ + 1
   let L := 2 + γ * N
   have hN : ‖t‖ < N := by dsimp [N]; linarith
   have hL : 1 ≤ L := by dsimp [L]; linarith [mul_nonneg hγ ((norm_nonneg t).trans hN.le)]
   have hU : ∀ᶠ v : ℂ in 𝓝 t, v ≠ 0 ∧ |v.arg| < β ∧ ‖v‖ < N :=
-    (eventually_ne_nhds ht).and ((hcarg.abs.eventually_lt_const ha).and
+    (eventually_ne_nhds ht).and (harg.and
       (continuous_norm.continuousAt.eventually_lt_const hN))
   obtain ⟨r, hr0, hball⟩ := Metric.mem_nhds_iff.mp hU
   have hab (v : ℂ) (hv : v ∈ ball t r) : chartOK q v (1 + γ*‖v‖) K :=
-    chartOK_exterior (hball hv).1 hγ (hball hv).2.1 hβ hη (by linarith) hd hK
+    chartOK_exterior (hball hv).1 hγ (hball hv).2.1 hη (by linarith) hd hK
   have hle (v : ℂ) (hv : v ∈ ball t r) : 1 + γ*‖v‖ ≤ L := by
     dsimp [L]; linarith [mul_le_mul_of_nonneg_left (hball hv).2.2.le hγ]
   have hOK (v : ℂ) (hv : v ∈ ball t r) (y : ℝ) := hab v hv (vert L y) (by simpa using hle v hv)
@@ -1128,7 +1192,7 @@ private theorem chart_truncQ (a : ℕ → ℂ) (n : ℕ) {L : ℝ} (hL : 0 < L) 
     dsimp only [c]; rw [show n+2 = (n+1)+1 from rfl, pow_succ]; field_simp
 
 private theorem chartQ_error {q : ℂ → ℂ} {a : ℕ → ℂ} {γ η β B σ : ℝ}
-    (hγ : 0 ≤ γ) (hβ : β < Real.pi / 2) (hη : β ≤ η) (hB : 0 < B) (hσ : 0 < σ)
+    (hγ : 0 ≤ γ) (hη : β ≤ η) (hB : 0 < B) (hσ : 0 < σ)
     (hd : ∀ z ∈ exterior γ η, DifferentiableAt ℂ q z)
     (hK : ∀ z ∈ exterior γ η, ‖q z‖ * ‖z‖ ^ 2 ≤ B * σ)
     (he : ∀ n z, z ∈ exterior γ η → ‖q z - truncQ a n z‖ * ‖z‖ ^ (n + 2) ≤
@@ -1144,7 +1208,7 @@ private theorem chartQ_error {q : ℂ → ℂ} {a : ℕ → ℂ} {γ η β B σ 
   have h1 : 1 ≤ L := by dsimp [L]; exact_mod_cast (show 1 ≤ n+1 by omega)
   have hind : chart q (1 + γ*‖t‖) t = chart q L t := by
     apply chart_indep ht (le_min h1 (by linarith [mul_nonneg hγ (norm_nonneg t)]))
-    exact chartOK_exterior ht hγ ha hβ hη (lt_min hn (by linarith)) hd hK
+    exact chartOK_exterior ht hγ ha hη (lt_min hn (by linarith)) hd hK
   rw [sectorBorel, hind, ← chart_truncQ a n hL ht, add_sub_add_left_eq_sub]
   let z (y : ℝ) := vert L y / t
   have hmem (y : ℝ) : z y ∈ exterior γ η := by
@@ -1152,7 +1216,7 @@ private theorem chartQ_error {q : ℂ → ℂ} {a : ℕ → ℂ} {γ η β B σ 
     · rw [show ‖z y‖ = ‖vert L y‖ / ‖t‖ from norm_div .., lt_div_iff₀ (norm_pos_iff.mpr ht)]
       exact (show γ*‖t‖ < L from hn).trans_le
         (show L ≤ ‖vert L y‖ by simpa using Complex.re_le_norm (vert L y))
-    · linarith [arg_div_bound (s := vert L y) (by simpa using hL) ht ha hβ]
+    · linarith [arg_div_bound (s := vert L y) (by simpa using hL) ht ha]
   have hiq : Integrable fun y : ℝ => Complex.exp (vert L y) * q (z y) := by
     have hc : Continuous (fun y : ℝ => q (z y)) := continuous_iff_continuousAt.mpr fun y =>
       (hd _ (hmem y)).continuousAt.comp (by dsimp [z,vert]; fun_prop)
@@ -1208,13 +1272,20 @@ private theorem chartQ_error {q : ℂ → ℂ} {a : ℕ → ℂ} {γ η β B σ 
 
 private def borelSector (β : ℝ) := {t : ℂ | t ≠ 0 ∧ |t.arg| < β}
 
-private theorem borelSector_open {β : ℝ} (hβ : β < Real.pi / 2) : IsOpen (borelSector β) := by
+private theorem borelSector_open {β : ℝ} : IsOpen (borelSector β) := by
   apply isOpen_iff_mem_nhds.mpr; intro t ht
-  have hr := (Complex.abs_arg_lt_pi_div_two_iff.mp (ht.2.trans hβ)).resolve_right ht.1
-  exact (eventually_ne_nhds ht.1).and
-    ((Complex.continuousAt_arg (Or.inl hr)).abs.eventually_lt_const ht.2)
+  rcases le_or_gt β Real.pi with hβ | hβ
+  · have hslit : t ∈ Complex.slitPlane := by
+      rw [Complex.mem_slitPlane_iff_arg]
+      refine ⟨fun h => ?_, ht.1⟩
+      have h2 := ht.2
+      rw [h, abs_of_pos Real.pi_pos] at h2
+      linarith
+    exact (eventually_ne_nhds ht.1).and
+      ((Complex.continuousAt_arg hslit).abs.eventually_lt_const ht.2)
+  · exact (eventually_ne_nhds ht.1).mono fun v hv => ⟨hv, (Complex.abs_arg_le_pi v).trans_lt hβ⟩
 
-private theorem radial_agreement {g h : ℂ → ℂ} {r b β : ℝ} (hb : 0 < b) (hβ : β < Real.pi / 2)
+private theorem radial_agreement {g h : ℂ → ℂ} {r b β : ℝ} (hb : 0 < b)
     (hg : AnalyticOnNhd ℂ g (ball 0 r)) (hh : AnalyticOnNhd ℂ h (borelSector β))
     (he : ∀ t ∈ borelSector β, ‖t‖ < r → ‖t‖ < b → g t = h t) :
     ∀ t ∈ borelSector β, ‖t‖ < r → g t = h t := by
@@ -1238,7 +1309,7 @@ private theorem radial_agreement {g h : ℂ → ℂ} {r b β : ℝ} (hb : 0 < b)
          _ < _ := half_lt_self hb
   have hmem := hm s hs
   have hev : g =ᶠ[𝓝 (ray s)] h := by
-    filter_upwards [((isOpen_ball.inter (borelSector_open hβ)).mem_nhds hmem),
+    filter_upwards [((isOpen_ball.inter borelSector_open).mem_nhds hmem),
       continuous_norm.continuousAt.eventually_lt_const hsmall] with v hv hv'
     exact he v hv.2 (mem_ball_zero_iff.mp hv.1) hv'
   have hEq := (hg.mono (hsub.trans inter_subset_left)).eqOn_of_preconnected_of_eventuallyEq
@@ -1247,19 +1318,19 @@ private theorem radial_agreement {g h : ℂ → ℂ} {r b β : ℝ} (hb : 0 < b)
   exact hEq (show t ∈ S from ⟨1, ⟨one_pos, le_rfl⟩, by simp [ray]⟩)
 
 private theorem chart_match {a : ℕ → ℂ} {q : ℂ → ℂ} {γ η β B σ A ρ : ℝ}
-    (hγ : 0 ≤ γ) (hβ : β < Real.pi / 2) (hη : β ≤ η) (hB : 0 < B) (hσ : 0 < σ)
-    (hA : 0 < A) (hρ : 0 < ρ) (ha : ∀ n : ℕ, ‖a n‖ < A * ρ ^ n * n.factorial)
+    (hγ : 0 ≤ γ) (hη : β ≤ η) (hB : 0 < B) (hσ : 0 < σ)
+    (ha : ∀ n : ℕ, ‖a n‖ < A * ρ ^ n * n.factorial)
     (hd : ∀ z ∈ exterior γ η, DifferentiableAt ℂ q z)
     (hK : ∀ z ∈ exterior γ η, ‖q z‖ * ‖z‖ ^ 2 ≤ B * σ)
     (he : ∀ n z, z ∈ exterior γ η → ‖q z - truncQ a n z‖ * ‖z‖ ^ (n + 2) ≤
         B * σ ^ (n + 1) * (n + 1).factorial) :
     ∀ t ∈ borelSector β, ‖t‖ < 1 / ρ → borelGerm a t = sectorBorel a q γ t := by
-  apply radial_agreement (b := 1/(Real.exp 1 * σ)) (by positivity) hβ
-    (fun z hz => (borelGerm_spec a hA hρ ha (mem_ball_zero_iff.mp hz)).2)
+  apply radial_agreement (b := 1/(Real.exp 1 * σ)) (by positivity)
+    (fun z hz => (borelGerm_spec a ha (mem_ball_zero_iff.mp hz)).2)
   · exact (show DifferentiableOn ℂ _ (borelSector β) from fun z hz =>
-      (sectorBorel_diff a hγ (mul_nonneg hB.le hσ.le) hβ hη hd hK
+      (sectorBorel_diff a hγ hη hd hK
         hz.1 hz.2).differentiableWithinAt).analyticOnNhd
-        (borelSector_open hβ)
+        borelSector_open
   intro t ht htr htb
   let v := Real.exp 1 * σ * ‖t‖
   have hv : ‖v‖ < 1 := by
@@ -1275,9 +1346,9 @@ private theorem chart_match {a : ℕ → ℂ} {q : ℂ → ℂ} {γ η β B σ A
     filter_upwards [eventually_ge_atTop N] with n hn
     exact hN.trans_le (by exact_mod_cast (show N ≤ n+1 by omega))
   have hlim := squeeze_zero_norm'
-    (hlarge.mono fun n hn => chartQ_error hγ hβ hη hB hσ hd hK he ht.1 ht.2 n hn)
+    (hlarge.mono fun n hn => chartQ_error hγ hη hB hσ hd hK he ht.1 ht.2 n hn)
     hs.tendsto_atTop_zero
-  have hl := (borelGerm_spec a hA hρ ha htr).1.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+  have hl := (borelGerm_spec a ha htr).1.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
   have hzero := tendsto_nhds_unique (tendsto_const_nhds.sub hl) hlim
   exact (sub_eq_zero.mp hzero).symm
 
@@ -1294,7 +1365,7 @@ private theorem chart_bound {q : ℂ → ℂ} {t : ℂ} {L K : ℝ} (ht : t ≠ 
   exact hest.trans_eq (by ring)
 
 private theorem sectorBorel_strip {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β K : ℝ} (hγ : 0 ≤ γ)
-    (hβ : β < Real.pi / 2) (hη : β ≤ η) (hK0 : 0 ≤ K)
+    (hβ : β ≤ Real.pi / 2) (hη : β ≤ η)
     (hd : ∀ s : ℂ, 0 < s.re ∨ s ∈ exterior γ η → DifferentiableAt ℂ q s)
     (hK : ∀ z ∈ exterior γ η, ‖q z‖ * ‖z‖ ^ 2 ≤ K) (hq : rightDecay q)
     {ε H : ℝ} (hε : 0 < ε) (hH : 0 ≤ H) :
@@ -1304,12 +1375,12 @@ private theorem sectorBorel_strip {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β 
   have hc : 0 < c := half_pos hε
   obtain ⟨J, hJ, hj⟩ := hq c hc
   let K' := max K (J*γ^2)
-  have hK' : 0 ≤ K' := hK0.trans (le_max_left ..)
+  have hK' : 0 ≤ K' := (mul_nonneg hJ (sq_nonneg γ)).trans (le_max_right ..)
   let D := (1 / (2 * Real.pi)) * K' * (∫ y : ℝ, (1+y^2)⁻¹)
   have hD : 0 ≤ D := by dsimp [D]; positivity
   let P := D * (c⁻¹ + H) * Real.exp (1+γ*H)
   refine ⟨‖a 1‖ + P, by dsimp [P]; positivity, fun t ht htH => ?_⟩
-  have htr := (Complex.abs_arg_lt_pi_div_two_iff.mp (ht.2.trans hβ)).resolve_right ht.1
+  have htr := (Complex.abs_arg_lt_pi_div_two_iff.mp (ht.2.trans_le hβ)).resolve_right ht.1
   let L := 1+c*t.re+γ*H
   let L₀ := 1+γ*‖t‖
   have hLo : 1 ≤ L₀ := by dsimp [L₀]; linarith [mul_nonneg hγ (norm_nonneg t)]
@@ -1319,7 +1390,7 @@ private theorem sectorBorel_strip {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β 
     let z := s/t
     by_cases hn : γ < ‖z‖
     · have hm : z ∈ exterior γ η :=
-        ⟨hn, (arg_div_bound ((zero_lt_one.trans_le hL).trans_le hs) ht.1 ht.2 hβ).le.trans
+        ⟨hn, (arg_div_bound ((zero_lt_one.trans_le hL).trans_le hs) ht.1 ht.2).le.trans
           (by linarith)⟩
       exact ⟨hd z (Or.inr hm), (hK z hm).trans (le_max_left ..)⟩
     · have hn' := not_lt.mp hn
@@ -1341,7 +1412,7 @@ private theorem sectorBorel_strip {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β 
     rcases le_total L L₀ with hl | hl
     · simpa [min_eq_left hl] using hwide
     · rw [min_eq_right hl]
-      have ho := chartOK_exterior ht.1 hγ ht.2 hβ hη (show γ*‖t‖ < L₀ by dsimp [L₀]; linarith)
+      have ho := chartOK_exterior ht.1 hγ ht.2 hη (show γ*‖t‖ < L₀ by dsimp [L₀]; linarith)
         (fun s hs => hd s (Or.inr hs)) hK
       exact fun s hs => ⟨(ho s hs).1, (ho s hs).2.trans (le_max_left ..)⟩
   have hnt : ‖t‖ ≤ (c⁻¹ + H) * Real.exp (c*t.re) := by
@@ -1362,11 +1433,13 @@ private theorem sectorBorel_strip {q : ℂ → ℂ} (a : ℕ → ℂ) {γ η β 
   exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (mul_nonneg hε.le htr.le))
 
 private theorem strict_disk_cover {α ρ M₀ M p : ℝ} (hρ : 0 < ρ) (hα : 0 < α)
-    (hα' : α < Real.pi / 2) (hp : 1 < p) (hM₀ : 0 < M₀) (hM : 0 < M) (hle : M ≤ M₀)
+    (hα' : α < Real.pi / 2) (hp : 1 < |p|) (hM : 0 < M) (hle : M ≤ M₀)
     (he : Real.exp (-(2 * Real.cos α) / (ρ * M₀)) -
       2 * Real.cos (Real.sin α / (ρ * M₀)) * Real.exp (-Real.cos α / (ρ * M₀)) + 1 - p ^ 2 = 0) :
     ∃ r : ℝ, 0 < r ∧ r < 1 / ρ ∧ ∀ u : ℂ, ‖u‖ < 1 →
       ‖rescale M u‖ ≤ r ∨ rescale M u ∈ borelSector α := by
+  have hM₀ : 0 < M₀ := hM.trans_le hle
+  have hp2 : 1 < p ^ 2 := by nlinarith [sq_abs p, abs_nonneg p]
   let R := 1/(ρ*M₀)
   have hR : 0 < R := by dsimp [R]; positivity
   let E := Real.exp (-(R*Real.cos α))
@@ -1378,7 +1451,7 @@ private theorem strict_disk_cover {α ρ M₀ M p : ℝ} (hρ : 0 < ρ) (hα : 0
     rw [he₂, he₁, he₃] at he
     by_contra! hn
     nlinarith [mul_le_mul_of_nonneg_right hn (show 0 ≤ E from (Real.exp_pos _).le),
-      mul_pos (sub_pos.mpr hp) (by linarith : 0 < p+1)]
+      sub_pos.mpr hp2]
   have hv : ∀ᶠ x : ℝ in 𝓝 R, 2*Real.cos (x*Real.sin α) < Real.exp (-(x*Real.cos α)) :=
     ContinuousAt.eventually_lt (by fun_prop) (by fun_prop) hc
   obtain ⟨r, hr, hr0, hrc⟩ := ((show ∀ᶠ x in 𝓝[<] R, x < R from self_mem_nhdsWithin).and
@@ -1390,7 +1463,7 @@ private theorem strict_disk_cover {α ρ M₀ M p : ℝ} (hρ : 0 < ρ) (hα : 0
   · have ht : rescale M u = (M : ℂ)*(-Complex.log (1-u)) := by unfold rescale; ring
     by_cases hz : rescale M u = 0
     · left; rw [hz, norm_zero]; positivity
-    rcases normalized_log_domain hr0 hα hα' hrc hu with h | h
+    rcases normalized_log_domain hr0.le hα.le hα' hrc hu with h | h
     · left; rw [ht, norm_mul, Complex.norm_real, Real.norm_of_nonneg hM.le]
       exact mul_le_mul_of_nonneg_left h.le hM.le
     · right; exact ⟨hz, by rwa [ht, Complex.arg_real_mul _ hM]⟩
@@ -1398,10 +1471,9 @@ private theorem strict_disk_cover {α ρ M₀ M p : ℝ} (hρ : 0 < ρ) (hα : 0
 private theorem watson_inverse_factorial_series_of_root
     (f : ℂ → ℂ) (a : ℕ → ℂ) (R : ℕ → ℂ → ℂ)
     (A B ρ σ γ α δ p M₀ : ℝ)
-    (hA : 0 < A) (hB : 0 < B) (hρ : 0 < ρ) (hσ : 0 < σ)
-    (hγ : 0 ≤ γ) (hα : 0 < α) (hδ : 0 < δ)
+    (hγ : 0 ≤ γ) (hα : 0 < α) (hδ : 0 ≤ δ)
     (hangle : α + 3 * δ < Real.pi / 2)
-    (hp_lower : 1 < p)
+    (hp_lower : 1 < |p|)
     (hanalytic_right : AnalyticOnNhd ℂ f {z : ℂ | 0 < z.re})
     (hanalytic_sector : AnalyticOnNhd ℂ f
       {z : ℂ | γ < ‖z‖ ∧ |Complex.arg z| ≤ Real.pi / 2 + α + 3 * δ})
@@ -1412,7 +1484,6 @@ private theorem watson_inverse_factorial_series_of_root
     (hR_bound : ∀ n : ℕ, ∀ z : ℂ,
       z ∈ {u : ℂ | γ < ‖u‖ ∧ |Complex.arg u| ≤ Real.pi / 2 + α + 3 * δ} →
       ‖R n z * z ^ (n + 1)‖ < B * σ ^ n * n.factorial)
-    (hM₀ : 0 < M₀)
     (hroot : Real.exp (-(2 * Real.cos α) / (ρ * M₀)) -
       2 * Real.cos (Real.sin α / (ρ * M₀)) * Real.exp (-Real.cos α / (ρ * M₀)) + 1 - p ^ 2 = 0) :
     ∀ M : ℝ, 0 < M → M ≤ M₀ → ∀ w : ℂ, 0 ≤ w.re →
@@ -1427,6 +1498,21 @@ private theorem watson_inverse_factorial_series_of_root
               ∏ j ∈ Finset.range (k + 1),
                 ((M : ℂ) * z + w + ((j + 1 : ℕ) : ℂ)))
           (f z - b 0) := by
+  have hA : 0 < A := by simpa using (norm_nonneg _).trans_lt (ha_bound 0)
+  have hρ : 0 < ρ := by
+    have h := (norm_nonneg _).trans_lt (ha_bound 1)
+    simp only [pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
+    exact pos_of_mul_pos_right h hA.le
+  have hz₀ : ((γ + 1 : ℝ) : ℂ) ∈
+      {u : ℂ | γ < ‖u‖ ∧ |Complex.arg u| ≤ Real.pi / 2 + α + 3 * δ} := by
+    refine ⟨?_, ?_⟩
+    · rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]; linarith
+    · rw [Complex.arg_ofReal_of_nonneg (by linarith), abs_zero]; positivity
+  have hB : 0 < B := by simpa using (norm_nonneg _).trans_lt (hR_bound 0 _ hz₀)
+  have hσ : 0 < σ := by
+    have h := (norm_nonneg _).trans_lt (hR_bound 1 _ hz₀)
+    simp only [pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
+    exact pos_of_mul_pos_right h hB.le
   let η := α+3*δ
   let β := α+2*δ
   have hβ : β < Real.pi/2 := by dsimp [β]; linarith
@@ -1445,11 +1531,11 @@ private theorem watson_inverse_factorial_series_of_root
   let g := borelGerm a
   let k := sectorBorel a q γ
   have hga : AnalyticOnNhd ℂ g D := fun t ht =>
-    (borelGerm_spec a hA hρ ha_bound (mem_ball_zero_iff.mp ht)).2
+    (borelGerm_spec a ha_bound (mem_ball_zero_iff.mp ht)).2
   have hka (t : ℂ) (ht : t ∈ borelSector β) : DifferentiableAt ℂ k t :=
-    sectorBorel_diff a hγ (mul_nonneg hB.le hσ.le) hβ hη (fun z hz => hd z (Or.inr hz)) hK ht.1 ht.2
+    sectorBorel_diff a hγ hη (fun z hz => hd z (Or.inr hz)) hK ht.1 ht.2
   have hmatch (t : ℂ) (ht : t ∈ borelSector β) (ht' : t ∈ D) : g t = k t :=
-    chart_match hγ hβ hη hB hσ hA hρ ha_bound (fun s hs => hd s (Or.inr hs)) hK he t ht
+    chart_match hγ hη hB hσ ha_bound (fun s hs => hd s (Or.inr hs)) hK he t ht
       (mem_ball_zero_iff.mp ht')
   classical
   let φ := D.piecewise g k
@@ -1463,7 +1549,7 @@ private theorem watson_inverse_factorial_series_of_root
     · exact (hga t h).differentiableAt.congr_of_eventuallyEq
         (Filter.eventually_of_mem (isOpen_ball.mem_nhds h) hg)
     · exact (hka t h).congr_of_eventuallyEq
-        (Filter.eventually_of_mem ((borelSector_open hβ).mem_nhds h) hk)
+        (Filter.eventually_of_mem (borelSector_open.mem_nhds h) hk)
   have hlap (z : ℂ) (hz : 0 < z.re) :
       (∫ t in Ioi (0:ℝ), Complex.exp (-z*(t : ℂ)) * φ t) = f z - a 0 := by
     rw [← right_borel_laplace (fun s hs => hd s (Or.inl hs)) hj hz]
@@ -1481,17 +1567,17 @@ private theorem watson_inverse_factorial_series_of_root
     apply inverseLine_indep (fun s hs => hd s (Or.inl hs)) hj one_pos
     exact div_pos (by positivity) ht0
   intro M hM hMM w hw
-  obtain ⟨r, hr, hrd, hcover⟩ := strict_disk_cover hρ hα (by linarith) hp_lower hM₀ hM hMM hroot
+  obtain ⟨r, hr, hrd, hcover⟩ := strict_disk_cover hρ hα (by linarith) hp_lower hM hMM hroot
   have hc (u : ℂ) (hu : ‖u‖ < 1) : ‖rescale M u‖ ≤ r ∨ rescale M u ∈ borelSector β := by
     rcases hcover u hu with h | h
     · exact Or.inl h
-    · exact Or.inr ⟨h.1, h.2.trans (by dsimp [β]; linarith)⟩
+    · exact Or.inr ⟨h.1, h.2.trans_le (by dsimp [β]; linarith)⟩
   apply expansion_of_borel f φ (a 0) hM w hw _ _ hlap
   · intro u hu
     apply hφ; exact (hc u hu).imp (fun h => mem_ball_zero_iff.mpr (h.trans_lt hrd)) id
   · intro ε hε
     let H := M*(Real.pi/2)
-    obtain ⟨P,hP,hPS⟩ := sectorBorel_strip a hγ hβ hη (mul_nonneg hB.le hσ.le) hd hK hj hε
+    obtain ⟨P,hP,hPS⟩ := sectorBorel_strip a hγ hβ.le hη hd hK hj hε
       (H := H) (by dsimp [H]; positivity)
     let F (t : ℂ) := φ t * (Real.exp (-ε*t.re) : ℝ)
     have hf : ContinuousOn F (closedBall 0 r) := by
@@ -1516,23 +1602,25 @@ private theorem watson_inverse_factorial_series_of_root
 
 @[expose] public section
 
-/-- **Watson's inverse factorial expansion.** Let $A,B,\rho,\sigma,\alpha,\delta>0$, $\gamma\ge 0$
-and $p$ be real numbers with $\alpha+3\delta<\pi/2$ and $1<p$. Let $S$ be the
+/-- **Watson's inverse factorial expansion.** Let $A,B,\rho,\sigma,\gamma,\alpha,\delta$ and $p$ be
+real numbers with $\alpha\ge 0$, $\delta\ge 0$, $\alpha<\pi/2$ and $1<|p|$. Let $S$ be the
 sector $\{z\in\mathbb{C} : |z|>\gamma,\ |\arg z|\le\pi/2+\alpha+3\delta\}$, where $\arg$ is the
 principal argument. Let $f$ be a complex function that is analytic at every point of the
 half-plane $\{z : \mathrm{Re}\,z>0\}$ and at every point of $S$, let $a_0,a_1,\dots$ be complex
 numbers with $|a_n|<A\rho^n n!$ for every $n\ge 0$, and let $R_0,R_1,\dots$ be complex functions
 such that for every $n\ge 0$ and every $z\in S$
 $$f(z)=\sum_{k=0}^{n}\frac{a_k}{z^k}+R_n(z)\qquad\text{and}\qquad|R_n(z)\,z^{n+1}|<B\sigma^n n!.$$
-Suppose that $M_0$ is the largest real $x>0$ with
+Suppose that $M_0$ is a real $x>0$ with
 $$e^{-2\cos\alpha/(\rho x)}-2\cos\big(\sin\alpha/(\rho x)\big)e^{-\cos\alpha/(\rho x)}+1-p^2=0.$$
 Then for every real $M$ with $0<M\le M_0$ and every complex $w$ with $\mathrm{Re}\,w\ge 0$ there
 are complex numbers $b_0,b_1,\dots$ such that for every $z$ with $\mathrm{Re}\,z>0$ the series
 $$\sum_{k=1}^{\infty}\frac{b_k}{(Mz+w+1)(Mz+w+2)\cdots(Mz+w+k)}$$
 converges absolutely and its sum is $f(z)-b_0$.
 
-Given the largest positive root, the proof here needs no separate upper bound
-$p < 1+e^{-\pi\cot\alpha}$.
+Any positive root $M_0$ works, not only the largest one, and no separate upper
+bound $p<1+e^{-\pi\cot\alpha}$ is needed. Watson's theorem as stated in the source is the
+special case $A,B,\rho,\sigma,\alpha,\delta>0$, $\gamma\ge 0$, $\alpha+3\delta<\pi/2$,
+$1<p<1+e^{-\pi\cot\alpha}$, with $M_0$ the largest positive root.
 
 Source: https://cs.uwaterloo.ca/journals/JIS/VOL25/Schumacher/schu9.tex, lines 370-417.
 Source-file SHA-256: 41dc7a8e6903712c9106e5b139863125b6ce0b5db3b2dd7a7667a5e5182736f3.
@@ -1545,10 +1633,9 @@ theorem.
 theorem watson_inverse_factorial_series
     (f : ℂ → ℂ) (a : ℕ → ℂ) (R : ℕ → ℂ → ℂ)
     (A B ρ σ γ α δ p M₀ : ℝ)
-    (hA : 0 < A) (hB : 0 < B) (hρ : 0 < ρ) (hσ : 0 < σ)
-    (hγ : 0 ≤ γ) (hα : 0 < α) (hδ : 0 < δ)
-    (hangle : α + 3 * δ < Real.pi / 2)
-    (hp_lower : 1 < p)
+    (hα : 0 ≤ α) (hδ : 0 ≤ δ)
+    (hangle : α < Real.pi / 2)
+    (hp_lower : 1 < |p|)
     (hanalytic_right : AnalyticOnNhd ℂ f {z : ℂ | 0 < z.re})
     (hanalytic_sector : AnalyticOnNhd ℂ f
       {z : ℂ | γ < ‖z‖ ∧ |Complex.arg z| ≤ Real.pi / 2 + α + 3 * δ})
@@ -1559,11 +1646,11 @@ theorem watson_inverse_factorial_series
     (hR_bound : ∀ n : ℕ, ∀ z : ℂ,
       z ∈ {u : ℂ | γ < ‖u‖ ∧ |Complex.arg u| ≤ Real.pi / 2 + α + 3 * δ} →
       ‖R n z * z ^ (n + 1)‖ < B * σ ^ n * n.factorial)
-    (hM₀ : IsGreatest
+    (hM₀ : M₀ ∈
       {x : ℝ | 0 < x ∧
         Real.exp (-(2 * Real.cos α) / (ρ * x)) -
           2 * Real.cos (Real.sin α / (ρ * x)) *
-            Real.exp (-Real.cos α / (ρ * x)) + 1 - p ^ 2 = 0} M₀) :
+            Real.exp (-Real.cos α / (ρ * x)) + 1 - p ^ 2 = 0}) :
     ∀ M : ℝ, 0 < M → M ≤ M₀ → ∀ w : ℂ, 0 ≤ w.re →
       ∃ b : ℕ → ℂ, ∀ z : ℂ, 0 < z.re →
         Summable (fun k : ℕ =>
@@ -1576,8 +1663,44 @@ theorem watson_inverse_factorial_series
               ∏ j ∈ Finset.range (k + 1),
                 ((M : ℂ) * z + w + ((j + 1 : ℕ) : ℂ)))
           (f z - b 0) := by
-  exact watson_inverse_factorial_series_of_root f a R A B ρ σ γ α δ p M₀ hA hB hρ hσ hγ hα hδ
-    hangle hp_lower hanalytic_right hanalytic_sector hasymptotic ha_bound hR_bound hM₀.1.1 hM₀.1.2
+  intro M hM hMM w hw
+  rcases hα.eq_or_lt with rfl | hα
+  · -- `α = 0` admits no root with `1 < |p|`: the root equation reads `(E - 1) ^ 2 = p ^ 2`
+    -- with `0 < E < 1`.
+    exfalso
+    obtain ⟨hM0, hroot⟩ := hM₀
+    have hA : 0 < A := by simpa using (norm_nonneg _).trans_lt (ha_bound 0)
+    have hρ : 0 < ρ := by
+      have h := (norm_nonneg _).trans_lt (ha_bound 1)
+      simp only [pow_one, Nat.factorial_one, Nat.cast_one, mul_one] at h
+      exact pos_of_mul_pos_right h hA.le
+    have hx : 0 < ρ * M₀ := mul_pos hρ hM0
+    set E := Real.exp (-1 / (ρ * M₀)) with hEdef
+    have h1 : Real.exp (-(2 * Real.cos 0) / (ρ * M₀)) = E ^ 2 := by
+      rw [Real.cos_zero, sq, ← Real.exp_add]; congr 1; ring
+    have h2 : Real.cos (Real.sin 0 / (ρ * M₀)) = 1 := by
+      rw [Real.sin_zero, zero_div, Real.cos_zero]
+    have h3 : Real.exp (-Real.cos 0 / (ρ * M₀)) = E := by rw [Real.cos_zero]
+    rw [h1, h2, h3] at hroot
+    have hE0 : 0 < E := Real.exp_pos _
+    have hE1 : E < 1 := by
+      have h := Real.exp_lt_exp.mpr (div_neg_of_neg_of_pos (by norm_num : (-1 : ℝ) < 0) hx)
+      rwa [Real.exp_zero] at h
+    have hp2 : 1 < p ^ 2 := by nlinarith [sq_abs p, abs_nonneg p]
+    nlinarith [mul_pos hE0 (by linarith : (0 : ℝ) < 2 - E)]
+  -- Shrink `γ` to `max γ 0` and `δ` so that `α + 3δ < π/2`; both shrink the sector.
+  let δ' := min δ ((Real.pi / 2 - α) / 4)
+  have hδ' : 0 ≤ δ' := le_min hδ (by linarith)
+  have hδ'le : δ' ≤ δ := min_le_left _ _
+  have hangle' : α + 3 * δ' < Real.pi / 2 := by
+    have := min_le_right δ ((Real.pi / 2 - α) / 4); linarith
+  have hsub : {u : ℂ | max γ 0 < ‖u‖ ∧ |Complex.arg u| ≤ Real.pi / 2 + α + 3 * δ'} ⊆
+      {u : ℂ | γ < ‖u‖ ∧ |Complex.arg u| ≤ Real.pi / 2 + α + 3 * δ} :=
+    fun u hu => ⟨(le_max_left _ _).trans_lt hu.1, hu.2.trans (by linarith)⟩
+  exact watson_inverse_factorial_series_of_root f a R A B ρ σ (max γ 0) α δ' p M₀
+    (le_max_right _ _) hα hδ' hangle' hp_lower hanalytic_right (hanalytic_sector.mono hsub)
+    (fun n z hz => hasymptotic n z (hsub hz)) ha_bound (fun n z hz => hR_bound n z (hsub hz))
+    hM₀.2 M hM hMM w hw
 
 end
 

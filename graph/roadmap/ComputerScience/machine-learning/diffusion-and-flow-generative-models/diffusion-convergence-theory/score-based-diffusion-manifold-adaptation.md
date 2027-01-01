@@ -1,44 +1,65 @@
 # Wasserstein convergence of diffusion models under the manifold hypothesis
 
-When data lie on a compact lower-dimensional submanifold $\mathcal{M} \subset \mathbb{R}^d$, score-based diffusion converges in $W_1$, with an error bound exponential in the reciprocal early-stopping time while avoiding the ambient density blow-up as $t \downarrow 0$.
+For data on a compact set, for example a compact submanifold of lower dimension, score-based diffusion that is stopped early converges in $W_1$, with an error bound that is exponential in the reciprocal of the stopping time.
 
-Let $\mathcal{M} \subset \mathbb{R}^d$ be a compact smooth submanifold of intrinsic dimension $d_0 < d$ with diameter $D = \operatorname{diam}(\mathcal{M}) < \infty$ and radius $R = \sup_{y \in \mathcal{M}} \|y\|_2 < \infty$ (more generally, any compact subset of $\mathbb{R}^d$ with diameter $D$ and radius $R$ for the early-stopping bound), and let $q$ be a probability measure supported on $\mathcal{M}$.
+Let $q$ be a probability measure on $\mathbb R^d$. Assume:
 
-1. **Failure of TV and score blow-up as $t \downarrow 0$.** When $q$ is supported on a lower-dimensional submanifold ($d_0 < d$), $q$ is singular with respect to $d$-dimensional Lebesgue measure, so any absolutely continuous sampler output $\hat{p}$ has $\mathrm{TV}(q, \hat{p}) = 1$. Along the forward OU diffusion, the score norm obeys $\|\nabla \log q_t(x)\|_2 \le (\|x\|_2 + R) / \sigma_t^2 = O(1 / t)$, and its spatial Lipschitz constant blows up as $O(D^2 / t^2 + 1 / t)$ as $t \downarrow 0$ (since the posterior covariance is bounded in terms of $D^2$).
-2. **Quantitative $W_1$ convergence with early stopping (De Bortoli, Theorem 1).** Assume, as De Bortoli does: (A1) $q$ is supported on a compact set $\mathcal{M}$ with $0 \in \mathcal{M}$; (A2) the schedule $t \mapsto \beta_t$ of the forward process $dX_t = -\beta_t X_t\,dt + \sqrt{2\beta_t}\,dB_t$ is continuous and non-decreasing with $1/\bar{\beta} \le \beta_t \le \bar{\beta}$ on $[0, T]$, so that $\sigma_t^2 = 1 - \exp(-2\int_0^t \beta_s\,ds)$; (A3) the score approximation $s \in C([0, T] \times \mathbb{R}^d, \mathbb{R}^d)$ satisfies the weighted pointwise bound $\|s(t, x) - \nabla \log q_t(x)\| \le M (1 + \|x\|) / \sigma_t^2$ for all $t$ and $x$; and (A4) the step sizes satisfy $\gamma_k \sup_{v \in [T - t_{k+1}, T - t_k]} \beta_v / \sigma_v^2 \le \delta \le 1/2$ for $k < K$. If $T \ge 2\bar{\beta}(1 + \log(1 + D))$, the final step is $\gamma_K = \varepsilon$ (the early-stopping time), and $\varepsilon, M, \delta \le 1/32$, then the output $Y_K$ of the discretized backward process satisfies
+- (A1) $q$ is supported on a compact set $\mathcal M\subset\mathbb R^d$ with $0\in\mathcal M$; put $D=\operatorname{diam}(\mathcal M)$;
+- (A2) the forward process is $dX_t=-\beta_tX_t\,dt+\sqrt{2\beta_t}\,dB_t$ with $X_0\sim q$, where $t\mapsto\beta_t$ is continuous and non-decreasing with $1/\bar\beta\le\beta_t\le\bar\beta$ on $[0,T]$; write $q_t$ for the law of $X_t$ and $\sigma_t^2=1-\exp(-2\int_0^t\beta_s\,ds)$;
+- (A3) the score approximation $s\in C([0,T]\times\mathbb R^d,\mathbb R^d)$ satisfies $\|s(t,x)-\nabla\log q_t(x)\|\le M(1+\|x\|)/\sigma_t^2$ for all $t\in(0,T]$ and $x\in\mathbb R^d$;
+- (A4) the step sizes $\gamma_0,\dots,\gamma_K>0$ satisfy $\gamma_0+\dots+\gamma_K=T$; with $t_0=0$ and $t_{k+1}=t_k+\gamma_k$ they satisfy $\gamma_k\sup_{v\in[T-t_{k+1},T-t_k]}\beta_v/\sigma_v^2\le\delta\le1/2$ for $k<K$; and the last one is $\gamma_K=\varepsilon$, so that $t_K=T-\varepsilon$ and $\varepsilon$ is the early-stopping time.
 
-    $$
-    W_1(\mathcal{L}(Y_K), q) \le D_0 \Bigl( e^{\kappa/\varepsilon} (M + \delta^{1/2}) / \varepsilon^2 + e^{\kappa/\varepsilon} e^{-T/\bar{\beta}} + \varepsilon^{1/2} \Bigr),
-    $$
+The *discretized backward process* starts at $Y_0\sim\mathcal N(0,I_d)$ and is defined for $0\le k<K$ by
 
-    with $\kappa = D^2 (1 + \bar{\beta})/2$ and $D_0 = C (1 + \bar{\beta})^7 (1 + d + D^4)(1 + \log(1 + D))$ for a numerical constant $C$. The initialization and score terms are multiplied by $e^{\kappa/\varepsilon}$, exponential in the reciprocal stopping time; De Bortoli conjectures that additional assumptions on $\mathcal{M}$ improve this to polynomial dependence, and his Theorem 3 assumes a Hessian bound to obtain it.
+$$
+Y_{k+1}=Y_k+\gamma_{1,k}\bigl(Y_k+2\,s(T-t_k,Y_k)\bigr)+\sqrt{2\gamma_{2,k}}\,Z_k,
+$$
+
+where $Z_0,Z_1,\dots$ are independent standard Gaussian vectors, independent of $Y_0$, and
+
+$$
+\gamma_{1,k}=\exp\Bigl(\int_{T-t_{k+1}}^{T-t_k}\beta_s\,ds\Bigr)-1,\qquad
+\gamma_{2,k}=\frac12\Bigl(\exp\Bigl(2\int_{T-t_{k+1}}^{T-t_k}\beta_s\,ds\Bigr)-1\Bigr).
+$$
+
+If $T\ge2\bar\beta(1+\log(1+D))$ and $\varepsilon,M,\delta\le1/32$, then
+
+$$
+W_1(\mathcal L(Y_K),q)\le D_0\Bigl(e^{\kappa/\varepsilon}(M+\delta^{1/2})/\varepsilon^2+e^{\kappa/\varepsilon}e^{-T/\bar\beta}+\varepsilon^{1/2}\Bigr),
+$$
+
+with $\kappa=D^2(1+\bar\beta)/2$ and $D_0=C(1+\bar\beta)^7(1+d+D^4)(1+\log(1+D))$ for a numerical constant $C$.
 
 ## Depends on
 
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md)
-- [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
 
 ## Proof depends on
 
-- [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
+- [Score and Hessian bounds along the forward process for compactly supported data](score-bounds-for-compactly-supported-data.md)
+- [Total variation and Wasserstein distance between singular data and its smoothed law](early-stopping-distances-for-singular-data.md)
 - [Triangle inequality for the Wasserstein distance](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
-- [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
-- [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md)
 - [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
 ## Expansion
 
-A complete expansion formalizes the manifold-hypothesis analysis of De Bortoli (2022):
+1. Check the statement clause by clause against Theorem 1 of the cited paper, including the recursion (5) that defines $Y_0,\dots,Y_K$.
+2. Give a page to the comparison of the discretized backward process with the exact one between the times $\varepsilon$ and $T$, where the Hessian bound produces the factor $e^{\kappa/\varepsilon}$.
+3. Give a page to the choice of the constants $\kappa$ and $D_0$.
+4. Carry the bounds of the two linked pages, which are stated for $\beta_t=1$, to a general schedule by the change of time $t\mapsto\int_0^t\beta_s\,ds$.
 
-1. **Exact score and Hessian blow-up bounds on compact support.** Derive $\|\nabla \log q_t(x)\|_2 \le (\|x\|_2 + R) / (1 - e^{-2t})$ and the $O(D^2 / t^2 + 1 / t)$ score-Lipschitz bound from the Gaussian posterior representation of $\nabla \log q_t$ and $\nabla^2 \log q_t$.
-2. **Continuous-to-discrete $W_1$ coupling via reflection / synchronous coupling.** Bound $W_1(q_\delta, \hat{p}_{T - \delta})$ over the non-singular interval $[\delta, T]$ using the finite diameter $D$ and step sizes adapted near $\delta$.
-3. **Optimization over early-stopping time $\delta$ (Theorem 1).** Combine $W_1(q, q_\delta)$ with the $[\delta, T]$ sampling error via the triangle inequality to obtain explicit $W_1$ accuracy rates as a function of $D$, $d$, and $\varepsilon_{\mathrm{score}}$.
+## Remarks
+
+The source's claims beyond the statement above.
+
+- De Bortoli conjectures that additional assumptions on $\mathcal M$ improve the dependence on $1/\varepsilon$ from exponential to polynomial, and his Theorem 3 assumes a Hessian bound to obtain it (not read; unverified).
+
+## Related topics
+
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md): the continuous-time comparison with a full-horizon reverse SDE and a Lipschitz score field, which this result does not reduce to directly.
 
 ## Sources
 
-- V. De Bortoli, *Convergence of denoising diffusion models under the manifold hypothesis*, Transactions on Machine Learning Research (2022), Theorem 1 and Section 3. <https://openreview.net/forum?id=MhK5aXo3gB>
+- V. De Bortoli, *Convergence of denoising diffusion models under the manifold hypothesis*, Transactions on Machine Learning Research (2022), Theorem 1 and equation (5), Sections 2 and 3, <https://openreview.net/forum?id=MhK5aXo3gB> (not read; unverified), for the statement and the recursion.

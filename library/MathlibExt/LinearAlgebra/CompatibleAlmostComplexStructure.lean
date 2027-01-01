@@ -113,7 +113,7 @@ Geometry* (the version read: the revised January 2006 version, posted by the aut
 stated there for complex structures on a symplectic vector space, as the condition that
 $\Omega(u, Jv)$ be a positive inner product. -/
 public theorem isCompatible_inner_hermitian_isOpen_isTame {ω : LinearMap.BilinForm ℝ V}
-    (hω : ω.IsAlt) (_hω' : ω.Nondegenerate) :
+    (hω : ω.IsAlt) :
     (∀ J : AlmostComplexStructure V, J.IsCompatible ω →
       (∀ u v, ω u (J v) = ω v (J u)) ∧ (∀ v, v ≠ 0 → 0 < ω v (J v)) ∧
       let h : V → V → ℂ := fun u v => (ω u (J v) : ℂ) - Complex.I * (ω u v : ℂ)

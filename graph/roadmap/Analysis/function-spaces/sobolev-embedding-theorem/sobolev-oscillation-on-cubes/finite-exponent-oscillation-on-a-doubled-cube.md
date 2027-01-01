@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- [Critical-exponent oscillation estimate on a doubled cube](critical-exponent-estimate-on-a-doubled-cube.md)
+- [Critical mean oscillation on a cube from its doubled gradient average](critical-mean-oscillation-on-a-cube-from-its-doubled-gradient-average.md)
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 - [Comparison of $L^p$ seminorms for $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md)
 

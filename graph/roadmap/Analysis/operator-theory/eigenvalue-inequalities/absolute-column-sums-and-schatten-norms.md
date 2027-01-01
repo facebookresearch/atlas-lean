@@ -10,20 +10,25 @@ for every $1\le p<\infty$ if $K=K^*$. Without self-adjointness the inequality st
 
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Completeness in the Schatten norm](../compact-and-fredholm/compact-operators/completeness-in-the-schatten-norm.md), for the singular values $s_m(K)$ and the Schatten norm $\|K\|_p$ of a compact operator.
 
 ## Proof depends on
 
-- [Spectral theorem for compact normal operators](../spectral-theory/compact-normal-hilbert-basis.md)
-- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+- [For a bounded self-adjoint operator on a separable Hilbert space, the quadratic form is bounded by the absolute column sums of its matrix](quadratic-form-bounded-by-absolute-column-sums.md), for the diagonal bound $|\langle v,Kv\rangle|\le\sum_kd_k|\langle e_k,v\rangle|^2$ in the self-adjoint case.
+- [Spectral theorem for compact normal operators](../spectral-theory/compact-normal-hilbert-basis.md), for an orthonormal eigenbasis of a compact self-adjoint $K$.
+- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md), for the convex function $t\mapsto|t|^p$ against the probability weights $|\langle e_k,u_m\rangle|^2$ over $k$.
+- [Bessel's inequality](../../hilbert-spaces/separable-hilbert-spaces/bessel-inequality.md), for $\sum_m|\langle e_k,u_m\rangle|^2\le1$ over an orthonormal family $(u_m)$.
+- [Nonnegative integration against a sum of weighted point masses](../../../MeasureTheory/integration/weighted-point-masses/lintegral-weighted-point-masses-of-measu.md), for writing weighted sums over the basis as integrals against a weighted counting measure.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md), with counting measures, for interchanging the sums over $m$ and $k$.
+- [Parseval’s identity for a Hilbert basis](../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md), for $\sum_k|\langle e_k,u\rangle|^2=\|u\|^2$.
 
 ## Expansion
 
-A good expansion links:
+- Settle [For a bounded self-adjoint operator on a separable Hilbert space, the quadratic form is bounded by the absolute column sums of its matrix](quadratic-form-bounded-by-absolute-column-sums.md), an own result whose derivation is given with the change that adds it.
+- Check the column-sum statement against [Teschl, *Mathematical Methods in Quantum Mechanics*][teschl2014mathematical], §6.3, Problem 6.13, printed p. 169, and the Schatten norm against (6.21)–(6.22), p. 165.
+- State on pages of their own the bound for general compact operators when $1\le p\le2$ and the counterexamples for every $p>2$.
 
-- the bound $|\langle v,Kv\rangle|\le\sum_kd_k|\langle e_k,v\rangle|^2$ for self-adjoint $K$, from the equality of row and column sums
-- Hölder's inequality for weighted sums of nonnegative numbers
-- Parseval's identity and Bessel's inequality for orthonormal families
-- a page for the singular values of a compact operator and the Schatten norm $\|K\|_p$
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=181
 
 ## Sources
 

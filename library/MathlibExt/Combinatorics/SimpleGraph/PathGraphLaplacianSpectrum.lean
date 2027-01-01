@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
@@ -40,78 +41,6 @@ noncomputable def halfPathLaplacian (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
 noncomputable def pathCosineMode (n k : ℕ) : Fin n → ℝ :=
   fun j => Real.cos (Real.pi * k * ((j : ℝ) + 1 / 2) / n)
 
-/-- Three-term recurrence for cosine, used at interior vertices. -/
-private theorem cos_add_add_sub (A B : ℝ) :
-    Real.cos (A - B) + Real.cos (A + B) = 2 * Real.cos A * Real.cos B := by
-  have h1 := Real.cos_add A B
-  have h2 := Real.cos_sub A B
-  linear_combination h1 + h2
-
-private theorem neighborFinset_pathGraph_one {n : ℕ} (hn : n = 1) (i : Fin n) :
-    (SimpleGraph.pathGraph n).neighborFinset i = ∅ := by
-  ext u
-  simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.pathGraph_adj]
-  have hi : i.val = 0 := by have h1 := i.isLt; omega
-  have hu : u.val = 0 := by have h2 := u.isLt; omega
-  simp [hi, hu]
-
-private theorem neighborFinset_pathGraph_left {n : ℕ} (hn : 2 ≤ n) {i : Fin n}
-    (hi : i.val = 0) :
-    (SimpleGraph.pathGraph n).neighborFinset i = {⟨1, by omega⟩} := by
-  ext u
-  rw [SimpleGraph.mem_neighborFinset, SimpleGraph.pathGraph_adj,
-    Finset.mem_singleton]
-  constructor
-  · intro h
-    apply Fin.ext
-    show u.val = 1
-    omega
-  · intro h
-    have hu : u.val = 1 := Fin.ext_iff.mp h
-    omega
-
-private theorem neighborFinset_pathGraph_right {n : ℕ} (hn : 2 ≤ n) {i : Fin n}
-    (hi : i.val + 1 = n) :
-    (SimpleGraph.pathGraph n).neighborFinset i = {⟨i.val - 1, by omega⟩} := by
-  ext u
-  rw [SimpleGraph.mem_neighborFinset, SimpleGraph.pathGraph_adj,
-    Finset.mem_singleton]
-  constructor
-  · intro h
-    apply Fin.ext
-    show u.val = i.val - 1
-    omega
-  · intro h
-    have hu : u.val = i.val - 1 := Fin.ext_iff.mp h
-    omega
-
-private theorem neighborFinset_pathGraph_interior {n : ℕ} {i : Fin n}
-    (hlo : 0 < i.val) (hhi : i.val + 1 < n) :
-    (SimpleGraph.pathGraph n).neighborFinset i =
-      {⟨i.val - 1, by omega⟩, ⟨i.val + 1, by omega⟩} := by
-  ext u
-  rw [SimpleGraph.mem_neighborFinset, SimpleGraph.pathGraph_adj,
-    Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro h
-    rcases h with h | h
-    · right
-      apply Fin.ext
-      show u.val = i.val + 1
-      omega
-    · left
-      apply Fin.ext
-      show u.val = i.val - 1
-      omega
-  · intro h
-    rcases h with h | h
-    · right
-      have hu : u.val = i.val - 1 := Fin.ext_iff.mp h
-      omega
-    · left
-      have hu : u.val = i.val + 1 := Fin.ext_iff.mp h
-      omega
-
 /-- Each cosine mode satisfies the eigen-equation of the half path Laplacian.
 
 This holds for every `k`, including indices where the mode vanishes (such as
@@ -119,148 +48,47 @@ This holds for every `k`, including indices where the mode vanishes (such as
 theorem halfPathLaplacian_mulVec_pathCosineMode {n : ℕ} (hn : 0 < n) (k : ℕ) :
     halfPathLaplacian n *ᵥ pathCosineMode n k =
       (1 - Real.cos (Real.pi * k / n)) • pathCosineMode n k := by
-  simp only [halfPathLaplacian, Matrix.smul_mulVec]
-  ext i
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [SimpleGraph.lapMatrix_mulVec_apply]
-  by_cases hn1 : n = 1
-  · subst hn1
-    have hi0 : i.val = 0 := by have hlt := i.isLt; omega
-    have hi0' : i = ⟨0, by norm_num⟩ := Fin.ext hi0
-    have hnb := neighborFinset_pathGraph_one rfl i
-    have hdeg : (SimpleGraph.pathGraph 1).degree i = 0 := by
-      have hcard := congrArg Finset.card hnb
-      rw [Finset.card_empty] at hcard
-      rwa [SimpleGraph.card_neighborFinset_eq_degree] at hcard
-    rw [hnb, Finset.sum_empty, hdeg]
-    simp only [pathCosineMode, hi0', Nat.cast_zero, Nat.cast_one]
-    rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-    · have hcos1 : Real.cos (Real.pi * ((m + m : ℕ) : ℝ) / 1) = 1 := by
-        have harg : Real.pi * ((m + m : ℕ) : ℝ) / 1
-            = 0 + (m : ℝ) * (2 * Real.pi) := by
-          push_cast
-          ring
-        rw [harg, Real.cos_add_nat_mul_two_pi, Real.cos_zero]
-      rw [hcos1]
-      norm_num
-    · have hcos0 : Real.cos (Real.pi * ((2 * m + 1 : ℕ) : ℝ) * (0 + 1 / 2) / 1)
-          = 0 := by
-        have harg : Real.pi * ((2 * m + 1 : ℕ) : ℝ) * (0 + 1 / 2) / 1
-            = (m : ℝ) * Real.pi + Real.pi / 2 := by
-          push_cast
-          ring
-        rw [harg]
-        have h1 := Real.cos_add ((m : ℝ) * Real.pi) (Real.pi / 2)
-        rw [Real.cos_pi_div_two, Real.sin_pi_div_two,
-          Real.sin_nat_mul_pi] at h1
-        rw [h1]
-        ring
-      rw [hcos0]
-      norm_num
-  · have hn2 : 2 ≤ n := by omega
-    have hlt := i.isLt
-    by_cases hi0 : i.val = 0
-    · have hi0' : i = ⟨0, by omega⟩ := Fin.ext hi0
-      have hnb := neighborFinset_pathGraph_left hn2 hi0
-      have hdeg : (SimpleGraph.pathGraph n).degree i = 1 := by
-        have hcard := congrArg Finset.card hnb
-        rw [Finset.card_singleton] at hcard
-        rwa [SimpleGraph.card_neighborFinset_eq_degree] at hcard
-      rw [hnb, Finset.sum_singleton, hdeg, hi0']
-      simp only [pathCosineMode, Nat.cast_zero, Nat.cast_one]
-      set A : ℝ := Real.pi * (k : ℝ) * (0 + 1 / 2) / (n : ℝ) with hAdef
-      set B : ℝ := Real.pi * (k : ℝ) / (n : ℝ) with hBdef
-      have e1 : Real.pi * (k : ℝ) * (1 + 1 / 2) / (n : ℝ) = B + A := by
-        rw [hAdef, hBdef]
-        ring
-      rw [e1]
-      have h3 := cos_add_add_sub B A
-      have e2 : B - A = A := by
-        rw [hAdef, hBdef]
-        ring
-      rw [e2] at h3
-      linear_combination -h3 / 2
-    · by_cases hilast : i.val + 1 = n
-      · have hnb := neighborFinset_pathGraph_right hn2 hilast
-        have hdeg : (SimpleGraph.pathGraph n).degree i = 1 := by
-          have hcard := congrArg Finset.card hnb
-          rw [Finset.card_singleton] at hcard
-          rwa [SimpleGraph.card_neighborFinset_eq_degree] at hcard
-        rw [hnb, Finset.sum_singleton, hdeg]
-        simp only [pathCosineMode]
-        rw [Nat.cast_sub (show 1 ≤ i.val by omega), Nat.cast_one]
-        set U : ℝ := Real.pi * (k : ℝ) * ((i.val : ℝ) + 1 / 2) / (n : ℝ)
-          with hUdef
-        set B : ℝ := Real.pi * (k : ℝ) / (n : ℝ) with hBdef
-        have e1 : Real.pi * (k : ℝ) * ((i.val : ℝ) - 1 + 1 / 2) / (n : ℝ)
-            = U - B := by
-          rw [hUdef, hBdef]
-          ring
-        rw [e1]
-        set D : ℝ := Real.pi * (k : ℝ) with hDdef
-        set A' : ℝ := Real.pi * (k : ℝ) / (2 * (n : ℝ)) with hAdef
-        have hncast : (n : ℝ) = (i.val : ℝ) + 1 := by exact_mod_cast hilast.symm
-        have hne1 : (i.val : ℝ) + 1 ≠ 0 := by positivity
-        have hne2 : 2 * ((i.val : ℝ) + 1) ≠ 0 := by positivity
-        have eU : U = D - A' := by
-          rw [hUdef, hDdef, hAdef, hncast]
-          field_simp
-          ring
-        have eUB : U + B = D + A' := by
-          rw [hUdef, hBdef, hDdef, hAdef, hncast]
-          field_simp
-          ring
-        have h1 := Real.cos_add D A'
-        have h2 := Real.cos_sub D A'
-        have hsin : Real.sin D = 0 := by
-          rw [hDdef]
-          have h := Real.sin_nat_mul_pi k
-          rwa [mul_comm (k : ℝ) Real.pi] at h
-        have hmir : Real.cos (U + B) = Real.cos U := by
-          rw [eUB, eU]
-          linear_combination h1 - h2 - 2 * Real.sin A' * hsin
-        have h3 := cos_add_add_sub U B
-        rw [hmir] at h3
-        linear_combination -h3 / 2
-      · have hlo : 0 < i.val := by omega
-        have hhi : i.val + 1 < n := by omega
-        have h1mem : i.val - 1 < n := by omega
-        have h2mem : i.val + 1 < n := by omega
-        have hne : (⟨i.val - 1, h1mem⟩ : Fin n) ≠ ⟨i.val + 1, h2mem⟩ := by
-          intro hcon
-          have hv : i.val - 1 = i.val + 1 := Fin.ext_iff.mp hcon
-          omega
-        have hnb' := neighborFinset_pathGraph_interior hlo hhi
-        have hnb : (SimpleGraph.pathGraph n).neighborFinset i
-            = {⟨i.val - 1, h1mem⟩, ⟨i.val + 1, h2mem⟩} := hnb'
-        have hdeg : (SimpleGraph.pathGraph n).degree i = 2 := by
-          have hcard := congrArg Finset.card hnb
-          rw [Finset.card_pair hne] at hcard
-          rwa [SimpleGraph.card_neighborFinset_eq_degree] at hcard
-        have hsum : ∑ u ∈ (SimpleGraph.pathGraph n).neighborFinset i,
-            pathCosineMode n k u
-            = pathCosineMode n k ⟨i.val - 1, h1mem⟩
-              + pathCosineMode n k ⟨i.val + 1, h2mem⟩ := by
-          rw [hnb]
-          exact Finset.sum_pair hne
-        rw [hsum, hdeg]
-        simp only [pathCosineMode]
-        rw [Nat.cast_sub (show 1 ≤ i.val by omega), Nat.cast_one]
-        rw [Nat.cast_add, Nat.cast_one]
-        set U : ℝ := Real.pi * (k : ℝ) * ((i.val : ℝ) + 1 / 2) / (n : ℝ)
-          with hUdef
-        set B : ℝ := Real.pi * (k : ℝ) / (n : ℝ) with hBdef
-        have e1 : Real.pi * (k : ℝ) * ((i.val : ℝ) - 1 + 1 / 2) / (n : ℝ)
-            = U - B := by
-          rw [hUdef, hBdef]
-          ring
-        have e2 : Real.pi * (k : ℝ) * ((i.val : ℝ) + 1 + 1 / 2) / (n : ℝ)
-            = U + B := by
-          rw [hUdef, hBdef]
-          ring
-        rw [e1, e2]
-        have h3 := cos_add_add_sub U B
-        linear_combination -h3 / 2
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  -- The mode extends to all real `x`, with equal values on the two sides of each end of the path.
+  let c (x : ℝ) : ℝ := Real.cos (Real.pi * k * (x + 1 / 2) / n)
+  have hleft : c (-1) = c 0 := by
+    simp only [c]
+    rw [← Real.cos_neg]
+    ring_nf
+  have hright : c n = c (n - 1) := by
+    have h := Real.cos_add_nat_mul_pi (Real.pi * k / (2 * n)) k
+    rw [← Real.cos_nat_mul_pi_sub] at h
+    convert h using 2 <;> field_simp <;> ring
+  have hrec (x : ℝ) : 2 * c x * Real.cos (Real.pi * k / n) = c (x - 1) + c (x + 1) := by
+    simp only [c, Real.two_mul_cos_mul_cos]
+    ring_nf
+  ext ⟨i, hi⟩
+  have hnext : ∑ u : Fin n, (if i + 1 = u then c i - c u else 0) = c i - c (i + 1) := by
+    rw [Fin.sum_univ_eq_sum_range (fun u => if i + 1 = u then c i - c u else 0),
+      Finset.sum_ite_eq]
+    split_ifs with h
+    · rw [Nat.cast_succ]
+    · have hin : (i : ℝ) + 1 = n := by
+        exact_mod_cast le_antisymm hi (by simpa using h)
+      simp [hright, eq_sub_of_add_eq hin]
+  have hprev : ∑ u : Fin n, (if u + 1 = i then c i - c u else 0) = c i - c (i - 1) := by
+    cases i with
+    | zero => simp [hleft]
+    | succ j =>
+      rw [Fin.sum_univ_eq_sum_range (fun u => if u + 1 = j + 1 then c (j + 1 : ℕ) - c u else 0)]
+      simp [Nat.lt_of_succ_lt hi]
+  have hsum : ∑ u ∈ (SimpleGraph.pathGraph n).neighborFinset ⟨i, hi⟩, (c i - c u) =
+      (c i - c (i + 1)) + (c i - c (i - 1)) := by
+    rw [SimpleGraph.neighborFinset_eq_filter, Finset.sum_filter, ← hnext, ← hprev,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    simp only [SimpleGraph.pathGraph_adj]
+    split_ifs <;> first | omega | simp
+  simp only [halfPathLaplacian, Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul,
+    SimpleGraph.lapMatrix_mulVec_apply']
+  change 1 / 2 * ∑ u ∈ (SimpleGraph.pathGraph n).neighborFinset ⟨i, hi⟩, (c i - c u) = _ * c i
+  rw [hsum]
+  linear_combination hrec i / 2
 
 /-- The cosine modes indexed below `n` are nonzero. -/
 theorem pathCosineMode_ne_zero {n k : ℕ} (hk : k < n) :
@@ -302,42 +130,16 @@ theorem halfPathLaplacian_eigenvector_pathCosineMode {n k : ℕ} (hn : 0 < n)
         (1 - Real.cos (Real.pi * k / n)) • pathCosineMode n k :=
   ⟨pathCosineMode_ne_zero hk, halfPathLaplacian_mulVec_pathCosineMode hn k⟩
 
-private theorem cos_arg_nonneg {n k : ℕ} (hn : 0 < n) :
-    (0 : ℝ) ≤ Real.pi * (k : ℝ) / (n : ℝ) := by
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hk0 : (0 : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.zero_le k
-  exact div_nonneg (mul_nonneg Real.pi_pos.le hk0) hnR.le
-
-private theorem cos_arg_le_pi {n l : ℕ} (hn : 0 < n) (hln : l ≤ n) :
-    Real.pi * (l : ℝ) / (n : ℝ) ≤ Real.pi := by
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hlnR : (l : ℝ) ≤ (n : ℝ) := by exact_mod_cast hln
-  have h1 : (l : ℝ) / (n : ℝ) ≤ 1 := (div_le_one hnR).mpr hlnR
-  have hmul := mul_le_mul_of_nonneg_left h1 Real.pi_pos.le
-  rw [mul_one] at hmul
-  calc Real.pi * (l : ℝ) / (n : ℝ) = Real.pi * ((l : ℝ) / (n : ℝ)) := by ring
-    _ ≤ Real.pi := hmul
-
-private theorem cos_eigenvalue_lt {n k l : ℕ} (hn : 0 < n) (hln : l ≤ n)
-    (hkl : k < l) :
-    Real.cos (Real.pi * (l : ℝ) / (n : ℝ))
-      < Real.cos (Real.pi * (k : ℝ) / (n : ℝ)) := by
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hklR : (k : ℝ) < (l : ℝ) := by exact_mod_cast hkl
-  exact Real.cos_lt_cos_of_nonneg_of_le_pi (cos_arg_nonneg hn)
-    (cos_arg_le_pi hn hln)
-    (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hklR Real.pi_pos) hnR)
-
-private theorem cos_eigenvalue_le {n k l : ℕ} (hn : 0 < n) (hln : l ≤ n)
-    (hkl : k ≤ l) :
-    Real.cos (Real.pi * (l : ℝ) / (n : ℝ))
-      ≤ Real.cos (Real.pi * (k : ℝ) / (n : ℝ)) := by
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hklR : (k : ℝ) ≤ (l : ℝ) := by exact_mod_cast hkl
-  exact Real.cos_le_cos_of_nonneg_of_le_pi (cos_arg_nonneg hn)
-    (cos_arg_le_pi hn hln)
-    (div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left hklR Real.pi_pos.le) hnR.le)
+/-- For `0 < n`, the eigenvalue formula `1 - cos (π k / n)` increases strictly on `0 ≤ k ≤ n`. -/
+private theorem eigenvalue_strictMonoOn {n : ℕ} (hn : 0 < n) :
+    StrictMonoOn (fun k : ℕ => 1 - Real.cos (Real.pi * k / n)) (Set.Iic n) := by
+  have hmem (k : ℕ) (hk : k ≤ n) : Real.pi * k / n ∈ Set.Icc 0 Real.pi := by
+    refine ⟨by positivity, (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr ?_⟩
+    gcongr
+  intro k hk l hl hkl
+  apply sub_lt_sub_left
+  apply Real.strictAntiOn_cos (hmem k hk) (hmem l hl)
+  gcongr
 
 private theorem halfPathLaplacian_isSymm (n : ℕ) :
     (halfPathLaplacian n).IsSymm := by
@@ -366,37 +168,21 @@ theorem pathCosineMode_dotProduct_eq_zero {n k l : ℕ}
     (hk : k < n) (hl : l < n) (hkl : k ≠ l) :
     pathCosineMode n k ⬝ᵥ pathCosineMode n l = 0 := by
   have hn : 0 < n := lt_of_le_of_lt (Nat.zero_le k) hk
-  have hcos : Real.cos (Real.pi * (k : ℝ) / (n : ℝ))
-      ≠ Real.cos (Real.pi * (l : ℝ) / (n : ℝ)) := by
-    rcases lt_or_gt_of_ne hkl with h | h
-    · exact ne_of_gt (cos_eigenvalue_lt hn hl.le h)
-    · exact ne_of_lt (cos_eigenvalue_lt hn hk.le h)
-  have hne : (1 - Real.cos (Real.pi * (k : ℝ) / (n : ℝ)))
-      ≠ (1 - Real.cos (Real.pi * (l : ℝ) / (n : ℝ))) := by
-    intro hcon
-    apply hcos
-    linarith
   exact dotProduct_eq_zero_of_eigen_ne (halfPathLaplacian_isSymm n)
     (halfPathLaplacian_mulVec_pathCosineMode hn k)
-    (halfPathLaplacian_mulVec_pathCosineMode hn l) hne
+    (halfPathLaplacian_mulVec_pathCosineMode hn l)
+    (((eigenvalue_strictMonoOn hn).injOn.ne_iff hk.le hl.le).mpr hkl)
 
 private theorem dot_mode_expansion {n : ℕ} (c : Fin n → ℝ)
     (v : Fin n → ℝ) (hc : ∑ k, c k • pathCosineMode n k.val = v)
     (k : Fin n) :
     pathCosineMode n k.val ⬝ᵥ v
       = c k * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val) := by
-  rw [← hc, dotProduct_sum]
-  have hsingle :
-      ∑ j, (pathCosineMode n k.val ⬝ᵥ (c j • pathCosineMode n j.val))
-      = pathCosineMode n k.val ⬝ᵥ (c k • pathCosineMode n k.val) := by
-    refine Finset.sum_eq_single k ?_ ?_
-    · intro j _ hjk
-      have hval : k.val ≠ j.val := fun h => hjk (Fin.ext h.symm)
-      have horth := pathCosineMode_dotProduct_eq_zero k.isLt j.isLt hval
-      rw [dotProduct_smul, smul_eq_mul, horth, mul_zero]
-    · intro hk
-      exact absurd (Finset.mem_univ k) hk
-  rw [hsingle, dotProduct_smul, smul_eq_mul]
+  rw [← hc, dotProduct_sum, Fintype.sum_eq_single k]
+  · rw [dotProduct_smul, smul_eq_mul]
+  · intro j hjk
+    rw [dotProduct_smul, pathCosineMode_dotProduct_eq_zero k.isLt j.isLt
+      (Fin.val_ne_of_ne hjk.symm), smul_zero]
 
 private theorem cosineModes_linearIndependent {n : ℕ} :
     LinearIndependent ℝ (fun k : Fin n => pathCosineMode n k.val) := by
@@ -469,94 +255,27 @@ theorem halfPathLaplacian_mem_spectrum {n k : ℕ} (hn : 0 < n) (hk : k < n) :
   exact Module.End.hasEigenvalue_iff_mem_spectrum.mp
     (halfPathLaplacian_hasEigenvalue hn hk)
 
-private theorem pathCosineMode_zero_apply {n : ℕ} (j : Fin n) :
-    pathCosineMode n 0 j = 1 := by
-  simp [pathCosineMode, Real.cos_zero]
-
-private theorem dotProduct_self_nonneg {n : ℕ} (v : Fin n → ℝ) :
-    (0 : ℝ) ≤ v ⬝ᵥ v := by
-  simp only [dotProduct]
-  apply Finset.sum_nonneg
-  intro j _
-  exact mul_self_nonneg _
-
-/-- If `0 < n` and `1 ≤ k ≤ n`, then `1 - cos (π / n) ≤ 1 - cos (π k / n)`. -/
-private theorem one_sub_cos_pi_div_le {n k : ℕ} (hn : 0 < n) (hk1 : 1 ≤ k)
-    (hkn : k ≤ n) :
-    1 - Real.cos (Real.pi / n) ≤ 1 - Real.cos (Real.pi * k / n) := by
-  have hcos := cos_eigenvalue_le hn hkn hk1
-  rw [Nat.cast_one, mul_one] at hcos
-  linarith [hcos]
-
 /-- Quadratic-form spectral gap on the zero-sum subspace. -/
 theorem halfPathLaplacian_quadForm_ge {n : ℕ} (hn : 0 < n)
     (v : Fin n → ℝ) (hv : ∑ j, v j = 0) :
     (1 - Real.cos (Real.pi / n)) * (v ⬝ᵥ v) ≤
       v ⬝ᵥ (halfPathLaplacian n *ᵥ v) := by
   obtain ⟨c, hc⟩ := cosineModes_span v
-  have hdot0 : pathCosineMode n 0 ⬝ᵥ v = 0 := by
-    have h1 : pathCosineMode n 0 ⬝ᵥ v = ∑ j, v j := by
-      simp only [dotProduct, pathCosineMode_zero_apply, one_mul]
-    rw [h1, hv]
-  have hc0 : c ⟨0, hn⟩ = 0 := by
-    have hdot := dot_mode_expansion c v hc ⟨0, hn⟩
-    have hdot' : pathCosineMode n 0 ⬝ᵥ v
-        = c ⟨0, hn⟩ * (pathCosineMode n 0 ⬝ᵥ pathCosineMode n 0) := hdot
-    rw [hdot0] at hdot'
-    have hw0 : pathCosineMode n 0 ⬝ᵥ pathCosineMode n 0 ≠ 0 :=
-      fun h => pathCosineMode_ne_zero hn (dotProduct_self_eq_zero.mp h)
-    have hmul : c ⟨0, hn⟩ * (pathCosineMode n 0 ⬝ᵥ pathCosineMode n 0) = 0 :=
-      hdot'.symm
-    exact (mul_eq_zero.mp hmul).resolve_right hw0
-  have hvv : v ⬝ᵥ v = ∑ k,
-      (c k) ^ 2 * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val) := by
-    have hsum : (∑ k, c k • pathCosineMode n k.val) ⬝ᵥ v = ∑ k,
-        (c k) ^ 2 * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val) := by
-      rw [sum_dotProduct]
-      refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [smul_dotProduct, smul_eq_mul, dot_mode_expansion c v hc k]
-      ring
-    rw [hc] at hsum
-    exact hsum
-  have hHv : v ⬝ᵥ (halfPathLaplacian n *ᵥ v) = ∑ k,
-      (1 - Real.cos (Real.pi * (k.val : ℝ) / (n : ℝ)))
-        * ((c k) ^ 2 * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val)) := by
-    have hsum : (∑ k, c k • pathCosineMode n k.val) ⬝ᵥ (halfPathLaplacian n *ᵥ v)
-        = ∑ k, (1 - Real.cos (Real.pi * (k.val : ℝ) / (n : ℝ)))
-          * ((c k) ^ 2
-            * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val)) := by
-      rw [sum_dotProduct]
-      refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [smul_dotProduct, smul_eq_mul]
-      have hsym := (halfPathLaplacian_isSymm n).dotProduct_mulVec_comm
-        (x := pathCosineMode n k.val) (y := v)
-      rw [hsym]
-      have hk_eq := halfPathLaplacian_mulVec_pathCosineMode hn k.val
-      rw [hk_eq, dotProduct_smul, smul_eq_mul,
-        dotProduct_comm v (pathCosineMode n k.val),
-        dot_mode_expansion c v hc k]
-      ring
-    rw [hc] at hsum
-    exact hsum
-  rw [hvv, hHv, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro k _
-  by_cases hk0 : k = ⟨0, hn⟩
-  · subst hk0
-    simp [hc0]
-  · have hval0 : k.val ≠ 0 := by
-      intro h0
-      apply hk0
-      exact Fin.ext h0
-    have hk1 : 1 ≤ k.val := by omega
-    have hmono : (1 - Real.cos (Real.pi / (n : ℝ)))
-        ≤ 1 - Real.cos (Real.pi * (k.val : ℝ) / (n : ℝ)) :=
-      one_sub_cos_pi_div_le hn hk1 k.isLt.le
-    have hnonneg : (0 : ℝ) ≤ (c k) ^ 2
-        * (pathCosineMode n k.val ⬝ᵥ pathCosineMode n k.val) :=
-      mul_nonneg (sq_nonneg _)
-        (dotProduct_self_nonneg (pathCosineMode n k.val))
-    exact mul_le_mul_of_nonneg_right hmono hnonneg
+  have expand (w : Fin n → ℝ) : v ⬝ᵥ w = ∑ k, c k * (pathCosineMode n k.val ⬝ᵥ w) := by
+    rw [← hc, sum_dotProduct]
+    simp only [smul_dotProduct, smul_eq_mul]
+  rw [expand v, expand (halfPathLaplacian n *ᵥ v), Finset.mul_sum]
+  refine Finset.sum_le_sum fun k _ => ?_
+  rw [(halfPathLaplacian_isSymm n).dotProduct_mulVec_comm,
+    halfPathLaplacian_mulVec_pathCosineMode hn, dotProduct_smul, smul_eq_mul,
+    dotProduct_comm v, mul_left_comm (c k)]
+  by_cases hk : k.val = 0
+  · simp [hk, dotProduct, pathCosineMode, hv]
+  · refine mul_le_mul_of_nonneg_right ?_ ?_
+    · simpa using (eigenvalue_strictMonoOn hn).monotoneOn (show 1 ≤ n from hn) k.isLt.le
+        (Nat.pos_of_ne_zero hk)
+    · rw [dot_mode_expansion c v hc, ← mul_assoc, ← sq]
+      exact mul_nonneg (sq_nonneg _) (dotProduct_star_self_nonneg (pathCosineMode n k.val))
 
 /-- Every nonzero eigenvalue is bounded below by the first positive cosine
 value, and that value is attained. -/
@@ -571,19 +290,9 @@ theorem halfPathLaplacian_eigenvalue_ge {n : ℕ} (hn : 2 ≤ n) :
   · intro μ hμ hμ0
     obtain ⟨k, hk, rfl⟩ :=
       (halfPathLaplacian_hasEigenvalue_iff hn0 μ).mp hμ
-    have hmu0 : (1 : ℝ) - Real.cos (Real.pi * ((0 : ℕ) : ℝ) / (n : ℝ)) = 0 := by
-      have harg : Real.pi * ((0 : ℕ) : ℝ) / (n : ℝ) = 0 := by simp
-      rw [harg, Real.cos_zero]
-      norm_num
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      exact hμ0 hmu0
-    have hk1 : 1 ≤ k := by omega
-    exact one_sub_cos_pi_div_le hn0 hk1 hk.le
-  · refine ⟨pathCosineMode n 1, pathCosineMode_ne_zero (by omega), ?_⟩
-    have h := halfPathLaplacian_mulVec_pathCosineMode hn0 1
-    rw [Nat.cast_one, mul_one] at h
-    exact h
+    have hk1 : 1 ≤ k := Nat.pos_of_ne_zero fun h => hμ0 (by simp [h])
+    simpa using (eigenvalue_strictMonoOn hn0).monotoneOn (show 1 ≤ n from hn0) hk.le hk1
+  · exact (halfPathLaplacian_hasEigenvalue_iff hn0 _).mpr ⟨1, hn, by simp⟩
 
 /-- Elementary lower bound for the first positive path eigenvalue. -/
 theorem two_div_sq_le_one_sub_cos_pi_div {n : ℕ} (hn : 1 ≤ n) :

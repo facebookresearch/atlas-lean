@@ -27,18 +27,18 @@ open WantedExt.Biology.ComputationalBiology.LCAReconciliationWanted
 
 example {G S : Type*} [Fintype G] [Fintype S]
     (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G → S)
-    (hlab : ∀ x, TG.IsLeaf x → TS.IsLeaf (lab x)) (f f' : G → S)
+    (f f' : G → S)
     (hf : IsReconciliation TG TS lab f) (hf' : IsReconciliation TG TS lab f')
     (hle : ∀ v, TS.Le (f' v) (f v)) (hcost : gl TG TS f ≤ gl TG TS f') : f' = f := by
   by_contra hne
-  exact (not_lt_of_ge hcost) (costs_lt_of_le TG TS lab hlab f f' hf hf' hle hne).2.1
+  exact (not_lt_of_ge hcost) (costs_lt_of_le TG TS lab f f' hf hf' hle hne).2.1
 
 example {G S : Type*} [Fintype G] [Fintype S]
     (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G → S)
-    (hlab : ∀ x, TG.IsLeaf x → TS.IsLeaf (lab x)) (f f' : G → S)
+    (f f' : G → S)
     (hf : IsReconciliation TG TS lab f) (hf' : IsReconciliation TG TS lab f')
     (hle : ∀ v, TS.Le (f' v) (f v)) (hcost : dc TG TS f ≤ dc TG TS f') : f' = f := by
   by_contra hne
-  exact (not_lt_of_ge hcost) (costs_lt_of_le TG TS lab hlab f f' hf hf' hle hne).2.2
+  exact (not_lt_of_ge hcost) (costs_lt_of_le TG TS lab f f' hf hf' hle hne).2.2
 
 end DomainsTest.Biology.ComputationalBiology.LCAReconciliationCostsLtOfLe

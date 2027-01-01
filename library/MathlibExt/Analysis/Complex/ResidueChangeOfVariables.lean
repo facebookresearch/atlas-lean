@@ -192,17 +192,6 @@ private theorem circlePath_extend_eqOn (c : ℂ) (r : ℝ) :
   rw [Path.extend_apply _ ht]
   rfl
 
-/-- The circle path is differentiable at almost every time of `[0, 1]`. -/
-private theorem ae_differentiableAt_circlePath (c : ℂ) (r : ℝ) :
-    ∀ᵐ t, t ∈ unitInterval → DifferentiableAt ℝ (circlePath c r).extend t := by
-  filter_upwards [MeasureTheory.Measure.ae_ne MeasureTheory.volume (0 : ℝ),
-    MeasureTheory.Measure.ae_ne MeasureTheory.volume (1 : ℝ)] with t ht0 ht1 ht
-  have hmem : Icc (0 : ℝ) 1 ∈ 𝓝 t :=
-    Icc_mem_nhds (lt_of_le_of_ne ht.1 (Ne.symm ht0)) (lt_of_le_of_ne ht.2 ht1)
-  have hd : DifferentiableAt ℝ (fun t : ℝ ↦ circleMap c r (2 * π * t)) t :=
-    (differentiable_circleMap c r _).comp t (differentiableAt_id.const_mul _)
-  exact hd.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem hmem (circlePath_extend_eqOn c r))
-
 /-- **The residue does not depend on the holomorphic coordinate.** Let `f` be holomorphic on a
 punctured neighbourhood of `φ w₀`, possibly with an essential singularity at `φ w₀`, and let `φ` be
 holomorphic on a neighbourhood of `w₀` with `deriv φ w₀ ≠ 0`. Then the residue of
@@ -270,8 +259,7 @@ theorem residue_comp_mul_deriv {f φ : ℂ → ℂ} {w₀ : ℂ}
   set Γ := γ.map' (hTd.continuousOn.mono hγ)
   have hcv : ∀ k : ℂ → ℂ, ∫ᶜ ζ in Γ, k ζ • ContinuousLinearMap.id ℂ ℂ =
       ∮ w in C(w₀, ρ), k (φ w) * deriv φ w := fun k ↦ by
-    rw [curveIntegral_map'_eq_comp_mul_deriv k γ isOpen_ball hTd hγ
-      (ae_differentiableAt_circlePath w₀ ρ), curveIntegral_circlePath]
+    rw [curveIntegral_map'_eq_comp_mul_deriv k γ isOpen_ball hTd hγ, curveIntegral_circlePath]
   have hΓ : Γ.IsPiecewiseC1 := by
     refine .of_contDiffOn ?_
     have hc : ContDiffOn ℝ 1 (fun t : ℝ ↦ φ (circleMap w₀ ρ (2 * π * t))) (Icc 0 1) := by

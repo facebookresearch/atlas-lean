@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic.ApplyFun
 
 /-!
 # A normal form for permutations of `Fin n` as products of transpositions
@@ -18,9 +17,12 @@ import Mathlib.Tactic.ApplyFun
 Every permutation `σ` of `Fin n` is, in exactly one way, a product of transpositions
 `swap a₁ b₁ * swap a₂ b₂ * ⋯` with `aᵢ < bᵢ` and `b₁ > b₂ > ⋯` strictly decreasing.
 
-Existence: if `σ` moves the last element, peel off `swap (σ (last n)) (last n)` and recurse on the
-restriction of the remaining permutation to `Fin n`. Uniqueness: the largest `b` must be where
-`σ` sends the last element, and the rest of the list factors the restriction.
+Existence and uniqueness are proved together, by induction on a bound `m ≤ n`: if `σ` fixes every
+element at or above `m`, then `σ` has exactly one such factorization with all `bᵢ < m`. In the step
+to `m + 1`, let `z` be the element with value `m`. If `σ` moves `z`, the list must start with
+`swap (σ z) z`, and the rest of the list factors `swap (σ z) z * σ`, which fixes every element at or
+above `m`. If `σ` fixes `z`, then no transposition in the list involves `z`, and the bound `m`
+already applies. The normal form is the case `m = n`.
 
 ## Main results
 
@@ -31,323 +33,70 @@ restriction of the remaining permutation to `Fin n`. Uniqueness: the largest `b`
 
 open Equiv
 
-
-private theorem perm_ne_last_of_fixes_last {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (h : σ (Fin.last n) = Fin.last n) (x : Fin n) :
-    (σ (Fin.castSucc x)) ≠ Fin.last n := by
-  intro heq
-  have := σ.injective (heq.trans h.symm)
-  exact (Fin.castSucc_lt_last x).ne this
-
-private theorem perm_inv_ne_last_of_fixes_last {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (h : σ (Fin.last n) = Fin.last n) (x : Fin n) :
-    (σ⁻¹ (Fin.castSucc x)) ≠ Fin.last n := by
-  intro heq
-  have h2 : σ⁻¹ (Fin.last n) = Fin.last n := by apply_fun σ; simp [h]
-  have := σ⁻¹.injective (heq.trans h2.symm)
-  exact (Fin.castSucc_lt_last x).ne this
-
-private noncomputable def restrictLast {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (h : σ (Fin.last n) = Fin.last n) : Equiv.Perm (Fin n) where
-  toFun x := (σ (Fin.castSucc x)).castPred (perm_ne_last_of_fixes_last σ h x)
-  invFun x := (σ⁻¹ (Fin.castSucc x)).castPred (perm_inv_ne_last_of_fixes_last σ h x)
-  left_inv x := by apply Fin.castSucc_injective; simp [Fin.castSucc_castPred]
-  right_inv x := by apply Fin.castSucc_injective; simp [Fin.castSucc_castPred]
-
-private theorem castSucc_restrictLast {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (h : σ (Fin.last n) = Fin.last n) (x : Fin n) :
-    Fin.castSucc (restrictLast σ h x) = σ (Fin.castSucc x) := by
-  simp [restrictLast, Fin.castSucc_castPred]
-
-private theorem swap_last_fixes_last {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
-    (Equiv.swap (σ (Fin.last n)) (Fin.last n) * σ) (Fin.last n) = Fin.last n := by
-  simp [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
-private noncomputable def jmList : (n : ℕ) → Equiv.Perm (Fin n) → List (Fin n × Fin n)
-  | 0, _ => []
-  | n + 1, σ =>
-    if h : σ (Fin.last n) = Fin.last n then
-      (jmList n (restrictLast σ h)).map (fun p => (Fin.castSucc p.1, Fin.castSucc p.2))
-    else
-      (σ (Fin.last n), Fin.last n) ::
-        (jmList n (restrictLast (Equiv.swap (σ (Fin.last n)) (Fin.last n) * σ)
-          (swap_last_fixes_last σ))).map
-          (fun p => (Fin.castSucc p.1, Fin.castSucc p.2))
-
-private theorem jmList_prop1 : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
-    ∀ p ∈ jmList n σ, p.1 < p.2 := by
-  intro n
-  induction n with
-  | zero => intro σ p hp; simp [jmList] at hp
-  | succ n ih =>
-    intro σ p hp
-    simp only [jmList] at hp
-    split at hp
-    case isTrue h =>
-      rw [List.mem_map] at hp
-      obtain ⟨q, hq, rfl⟩ := hp
-      exact Fin.castSucc_lt_castSucc_iff.mpr (ih _ q hq)
-    case isFalse h =>
-      rw [List.mem_cons] at hp
-      rcases hp with rfl | hp
-      · exact lt_of_le_of_ne (Fin.le_last _) h
-      · rw [List.mem_map] at hp
-        obtain ⟨q, hq, rfl⟩ := hp
-        exact Fin.castSucc_lt_castSucc_iff.mpr (ih _ q hq)
-
-private theorem jmList_prop2 : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
-    (jmList n σ).Pairwise (fun a b => a.2 > b.2) := by
-  intro n
-  induction n with
-  | zero => intro σ; simp [jmList]
-  | succ n ih =>
-    intro σ
-    simp only [jmList]
-    split
-    case isTrue h =>
-      rw [List.pairwise_map]
-      exact (ih _).imp (fun {a b} hab => Fin.castSucc_lt_castSucc_iff.mpr hab)
-    case isFalse h =>
-      rw [List.pairwise_cons]
-      refine ⟨?_, ?_⟩
-      · intro q hq
-        rw [List.mem_map] at hq
-        obtain ⟨r, _, rfl⟩ := hq
-        exact Fin.castSucc_lt_last r.2
-      · rw [List.pairwise_map]
-        exact (ih _).imp (fun {a b} hab => Fin.castSucc_lt_castSucc_iff.mpr hab)
-
-private theorem swap_castSucc_eq {n : ℕ} (a b x : Fin n) :
-    Equiv.swap (Fin.castSucc a) (Fin.castSucc b) (Fin.castSucc x) =
-    Fin.castSucc (Equiv.swap a b x) := by
-  rcases eq_or_ne x a with rfl | hxa
-  · simp [Equiv.swap_apply_left]
-  rcases eq_or_ne x b with rfl | hxb
-  · simp [Equiv.swap_apply_right]
-  · rw [Equiv.swap_apply_of_ne_of_ne (Fin.castSucc_injective _ |>.ne hxa)
-        (Fin.castSucc_injective _ |>.ne hxb),
-      Equiv.swap_apply_of_ne_of_ne hxa hxb]
-
-private theorem prod_castSucc_apply {n : ℕ} (l : List (Fin n × Fin n)) (x : Fin n) :
-    (l.map (fun p => Equiv.swap (Fin.castSucc p.1) (Fin.castSucc p.2))).prod (Fin.castSucc x) =
-    Fin.castSucc ((l.map (fun p => Equiv.swap p.1 p.2)).prod x) := by
+/-- A product of transpositions `swap p.1 p.2` with `p.1 < p.2 < x` for each pair fixes `x`. -/
+private theorem prod_apply_of_lt {n : ℕ} {x : Fin n} {l : List (Fin n × Fin n)}
+    (h : ∀ p ∈ l, p.1 < p.2 ∧ p.2 < x) : (l.map fun p => swap p.1 p.2).prod x = x := by
   induction l with
-  | nil => simp
-  | cons p l ihl =>
-    simp only [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply, ihl]
-    exact swap_castSucc_eq p.1 p.2 _
+  | nil => rfl
+  | cons p l ih =>
+    have hp := h p List.mem_cons_self
+    rw [List.map_cons, List.prod_cons, Perm.mul_apply, ih fun q hq => h q (.tail _ hq)]
+    exact swap_apply_of_ne_of_ne (hp.1.trans hp.2).ne' hp.2.ne'
 
-private theorem prod_castSucc_last {n : ℕ} (l : List (Fin n × Fin n)) :
-    (l.map (fun p => Equiv.swap (Fin.castSucc p.1) (Fin.castSucc p.2))).prod (Fin.last n) =
-    Fin.last n := by
-  induction l with
-  | nil => simp
-  | cons p l ihl =>
-    simp only [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply, ihl]
-    exact Equiv.swap_apply_of_ne_of_ne (Fin.castSucc_lt_last p.1).ne' (Fin.castSucc_lt_last p.2).ne'
-
-private theorem map_map_eq {n : ℕ} (l : List (Fin n × Fin n)) :
-    List.map (fun p => Equiv.swap p.1 p.2)
-      (List.map (fun p : Fin n × Fin n => (Fin.castSucc p.1, Fin.castSucc p.2)) l) =
-    List.map (fun p : Fin n × Fin n => Equiv.swap (Fin.castSucc p.1) (Fin.castSucc p.2)) l := by
-  induction l with
-  | nil => simp
-  | cons _ _ ih => simp [ih]
-
-private theorem jmList_prop3 : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)),
-    ((jmList n σ).map (fun p => Equiv.swap p.1 p.2)).prod = σ := by
-  intro n
-  induction n with
-  | zero => intro σ; ext x; exact Fin.elim0 x
-  | succ n ih =>
-    intro σ
-    simp only [jmList]
-    split
-    case isTrue h =>
-      rw [map_map_eq]; ext x
-      refine Fin.lastCases ?_ ?_ x
-      · simp [prod_castSucc_last, h]
-      · intro y; simp only [prod_castSucc_apply, ih, castSucc_restrictLast]
-    case isFalse h =>
-      simp only [List.map_cons, List.prod_cons]; rw [map_map_eq]; ext x
-      simp only [Equiv.Perm.mul_apply]
-      refine Fin.lastCases ?_ ?_ x
-      · simp [prod_castSucc_last, Equiv.swap_apply_right]
-      · intro y
-        simp only [prod_castSucc_apply, ih, castSucc_restrictLast, Equiv.Perm.mul_apply]
-        rw [Equiv.swap_apply_self]
-
-private theorem prod_fixes_last_of_b_lt {n : ℕ} :
-    ∀ (l : List (Fin (n+1) × Fin (n+1))),
-    (∀ q ∈ l, q.1 < q.2) → (∀ q ∈ l, q.2 < Fin.last n) →
-    (l.map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) = Fin.last n := by
-  intro l
-  induction l with
-  | nil => intros; simp
-  | cons hd tl ihl =>
-    intro h1 hb
-    simp only [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
-    rw [ihl (fun q hq => h1 q (List.mem_cons_of_mem _ hq))
-         (fun q hq => hb q (List.mem_cons_of_mem _ hq))]
-    apply Equiv.swap_apply_of_ne_of_ne
-    · exact Ne.symm (lt_trans (h1 hd List.mem_cons_self) (hb hd List.mem_cons_self)).ne
-    · exact Ne.symm (hb hd List.mem_cons_self).ne
-
-private theorem all_b_lt_of_prod_fixes_last' {n : ℕ} :
-    ∀ (l : List (Fin (n+1) × Fin (n+1))),
-    (∀ q ∈ l, q.1 < q.2) →
-    (l.Pairwise (fun a b => a.2 > b.2)) →
-    ((l.map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) = Fin.last n) →
-    ∀ q ∈ l, q.2 < Fin.last n := by
-  intro l h1 hpw hprod_fix q hq
-  by_contra hge
-  simp only [not_lt] at hge
-  have hqeq : q.2 = Fin.last n := le_antisymm (Fin.le_last _) hge
-  induction l with
-  | nil => simp at hq
-  | cons hd tl _ =>
-    rcases List.mem_cons.mp hq with rfl | hq'
-    · have htl_b_lt : ∀ r ∈ tl, r.2 < Fin.last n := by
-        intro r hr
-        have := (List.pairwise_cons.mp hpw).1 r hr
-        rw [hqeq] at this; exact this
-      have htl_h1 : ∀ r ∈ tl, r.1 < r.2 := fun r hr => h1 r (List.mem_cons_of_mem _ hr)
-      have ptl := prod_fixes_last_of_b_lt tl htl_h1 htl_b_lt
-      simp only [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply] at hprod_fix
-      rw [ptl, hqeq, Equiv.swap_apply_right] at hprod_fix
-      exact absurd hprod_fix (Ne.symm (hqeq ▸ h1 q List.mem_cons_self).ne')
-    · have := (List.pairwise_cons.mp hpw).1 q hq'
-      rw [hqeq] at this
-      exact absurd (Fin.le_last hd.2) (not_le.mpr this)
-
-private theorem exists_lift_list {n : ℕ} :
-    ∀ (l : List (Fin (n+1) × Fin (n+1))),
-    (∀ q ∈ l, q.1 < q.2) → (∀ q ∈ l, q.2 < Fin.last n) →
-    ∃ l' : List (Fin n × Fin n),
-      l = l'.map (fun p => (Fin.castSucc p.1, Fin.castSucc p.2)) ∧
-      (∀ q ∈ l', q.1 < q.2) := by
-  intro l
-  induction l with
-  | nil => intros; exact ⟨[], rfl, fun _ h => by simp at h⟩
-  | cons hd tl ihl =>
-    intro h1 hb
-    have hhd1 := h1 hd List.mem_cons_self
-    have hhdb := hb hd List.mem_cons_self
-    have ha_lt : hd.1 < Fin.last n := lt_trans hhd1 hhdb
-    obtain ⟨l', hl'eq, hl'1⟩ := ihl
-      (fun q hq => h1 q (List.mem_cons_of_mem _ hq))
-      (fun q hq => hb q (List.mem_cons_of_mem _ hq))
-    refine ⟨(Fin.castPred hd.1 ha_lt.ne, Fin.castPred hd.2 hhdb.ne) :: l', ?_, ?_⟩
-    · simp only [List.map_cons, Fin.castSucc_castPred]
-      exact List.cons_eq_cons.mpr ⟨Prod.ext rfl rfl, hl'eq⟩
-    · intro q hq
-      rcases List.mem_cons.mp hq with rfl | hq'
-      · exact_mod_cast hhd1
-      · exact hl'1 q hq'
-
-private theorem pairwise_of_map_castSucc {n : ℕ} (l' : List (Fin n × Fin n))
-    (hpw : (l'.map (fun p => (Fin.castSucc p.1, Fin.castSucc p.2))).Pairwise
-      (fun a b => a.2 > b.2)) :
-    l'.Pairwise (fun a b => a.2 > b.2) := by
-  rw [List.pairwise_map] at hpw
-  exact hpw.imp (fun {a b} h => Fin.castSucc_lt_castSucc_iff.mp h)
-
-private theorem prod_lift_eq_restrictLast {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
-    (hfix : σ (Fin.last n) = Fin.last n)
-    (l' : List (Fin n × Fin n))
-    (h3 : ((l'.map (fun p => (Fin.castSucc p.1, Fin.castSucc p.2))).map
-      (fun p => Equiv.swap p.1 p.2)).prod = σ) :
-    (l'.map (fun p => Equiv.swap p.1 p.2)).prod = restrictLast σ hfix := by
-  have h3' : (l'.map (fun p => Equiv.swap (Fin.castSucc p.1) (Fin.castSucc p.2))).prod = σ := by
-    rw [← map_map_eq]; exact h3
-  apply Equiv.Perm.ext; intro x
-  have key : Fin.castSucc ((l'.map (fun p => Equiv.swap p.1 p.2)).prod x) =
-      σ (Fin.castSucc x) := by
-    rw [← prod_castSucc_apply, h3']
-  exact Fin.castSucc_injective _ (key.trans (castSucc_restrictLast σ hfix x).symm)
-
-private theorem jmList_unique : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n))
-    (l : List (Fin n × Fin n)),
-    (∀ q ∈ l, q.1 < q.2) →
-    l.Pairwise (fun a b => a.2 > b.2) →
-    (l.map (fun p => Equiv.swap p.1 p.2)).prod = σ →
-    l = jmList n σ := by
-  intro n
-  induction n with
-  | zero =>
-    intro σ l _ _ _
-    match l with
-    | [] => simp [jmList]
-    | ⟨a, _⟩ :: _ => exact Fin.elim0 a
-  | succ n ih =>
-    intro σ l h1 hpw h3
-    simp only [jmList]
-    split
-    case isTrue hfix =>
-      have hprod_fix : (l.map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) =
-          Fin.last n := by rw [h3, hfix]
-      have hblt := all_b_lt_of_prod_fixes_last' l h1 hpw hprod_fix
-      obtain ⟨l', hl'eq, hl'1⟩ := exists_lift_list l h1 hblt
-      rw [hl'eq]; congr 1
-      have hpw' : l'.Pairwise (fun a b => a.2 > b.2) :=
-        pairwise_of_map_castSucc l' (hl'eq ▸ hpw)
-      have hprod : (l'.map (fun p => Equiv.swap p.1 p.2)).prod = restrictLast σ hfix := by
-        apply prod_lift_eq_restrictLast
-        have h3' := h3; rw [hl'eq] at h3'; exact h3'
-      exact ih _ l' hl'1 hpw' hprod
-    case isFalse hfix =>
-      have hprod_ne : (l.map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) ≠
-          Fin.last n := by rw [h3]; exact hfix
-      have hne : l ≠ [] := by
-        intro heq; rw [heq, List.map_nil, List.prod_nil] at hprod_ne; simp at hprod_ne
-      match l, hne, h1, hpw, h3, hprod_ne with
-      | hd :: tl, _, h1, hpw, h3, hprod_ne =>
-        have hp2 : hd.2 = Fin.last n := by
-          by_contra hp2ne
-          have hp2lt : hd.2 < Fin.last n := lt_of_le_of_ne (Fin.le_last _) hp2ne
-          have hall_b_lt : ∀ q ∈ (hd :: tl), q.2 < Fin.last n := by
-            intro q hq
-            rcases List.mem_cons.mp hq with rfl | hq'
-            · exact hp2lt
-            · exact lt_trans ((List.pairwise_cons.mp hpw).1 q hq') hp2lt
-          exact hprod_ne (prod_fixes_last_of_b_lt (hd :: tl) h1 hall_b_lt)
-        have htl_b_lt : ∀ r ∈ tl, r.2 < Fin.last n := by
-          intro r hr
-          have := (List.pairwise_cons.mp hpw).1 r hr
-          rw [hp2] at this; exact this
-        have htl_h1 : ∀ r ∈ tl, r.1 < r.2 := fun r hr => h1 r (List.mem_cons_of_mem _ hr)
-        have ptl := prod_fixes_last_of_b_lt tl htl_h1 htl_b_lt
-        have hp1 : hd.1 = σ (Fin.last n) := by
-          have h3last : ((hd :: tl).map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) =
-              σ (Fin.last n) := by rw [h3]
-          simp only [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply] at h3last
-          rw [ptl, hp2, Equiv.swap_apply_right] at h3last
-          exact h3last
-        have hdeq : hd = (σ (Fin.last n), Fin.last n) := Prod.ext hp1 hp2
-        rw [hdeq]; simp only [List.cons.injEq, true_and]
-        have htl_hpw : tl.Pairwise (fun a b => a.2 > b.2) := (List.pairwise_cons.mp hpw).2
-        have htl_prod : (tl.map (fun p => Equiv.swap p.1 p.2)).prod =
-            Equiv.swap (σ (Fin.last n)) (Fin.last n) * σ := by
-          have h3' : ((hd :: tl).map (fun p => Equiv.swap p.1 p.2)).prod = σ := h3
-          rw [hdeq] at h3'
-          simp only [List.map_cons, List.prod_cons] at h3'
-          have := congr_arg (Equiv.swap (σ (Fin.last n)) (Fin.last n) * ·) h3'
-          simp only [← mul_assoc, Equiv.swap_mul_self, one_mul] at this
-          exact this
-        have htl_fixes : (Equiv.swap (σ (Fin.last n)) (Fin.last n) * σ) (Fin.last n) =
-            Fin.last n := swap_last_fixes_last σ
-        have htl_prod_fix : (tl.map (fun p => Equiv.swap p.1 p.2)).prod (Fin.last n) =
-            Fin.last n := by rw [htl_prod, htl_fixes]
-        have htl_blt := all_b_lt_of_prod_fixes_last' tl htl_h1 htl_hpw htl_prod_fix
-        obtain ⟨l', hl'eq, hl'1⟩ := exists_lift_list tl htl_h1 htl_blt
-        rw [hl'eq]; congr 1
-        have hpw' : l'.Pairwise (fun a b => a.2 > b.2) :=
-          pairwise_of_map_castSucc l' (hl'eq ▸ htl_hpw)
-        have hprod : (l'.map (fun p => Equiv.swap p.1 p.2)).prod =
-            restrictLast (Equiv.swap (σ (Fin.last n)) (Fin.last n) * σ) htl_fixes := by
-          apply prod_lift_eq_restrictLast
-          have htl_prod' := htl_prod; rw [hl'eq] at htl_prod'; exact htl_prod'
-        exact ih _ l' hl'1 hpw' hprod
+/-- For `m ≤ n`, a permutation `σ` of `Fin n` that fixes every `x` with `m ≤ x` is the product of a
+unique list of transpositions `swap p.1 p.2` with `p.1 < p.2` and `p.2 < m` for each pair and
+strictly decreasing second components. -/
+private theorem existsUnique_of_fixes {n : ℕ} : ∀ m ≤ n, ∀ σ : Perm (Fin n),
+    (∀ x : Fin n, m ≤ x → σ x = x) → ∃! l : List (Fin n × Fin n),
+      (∀ p ∈ l, p.1 < p.2 ∧ (p.2 : ℕ) < m) ∧ l.Pairwise (fun a b => a.2 > b.2) ∧
+        (l.map fun p => swap p.1 p.2).prod = σ
+  | 0, _, σ, hσ => ⟨[], ⟨by simp, .nil, (Equiv.ext fun x => hσ x x.val.zero_le).symm⟩,
+      fun l hl => List.eq_nil_iff_forall_not_mem.2 fun p hp => Nat.not_lt_zero _ (hl.1 p hp).2⟩
+  | m + 1, hm, σ, hσ => by
+    let z : Fin n := ⟨m, hm⟩
+    -- A list of this form with entries below `m + 1` either has all its entries below `m`, or is
+    -- `(a, z) :: l'` with `a < z` and all entries of `l'` below `m`.
+    have split {l : List (Fin n × Fin n)} (h : ∀ p ∈ l, p.1 < p.2 ∧ (p.2 : ℕ) < m + 1)
+        (hl : l.Pairwise fun a b => a.2 > b.2) : (∀ p ∈ l, p.1 < p.2 ∧ (p.2 : ℕ) < m) ∨
+          ∃ a l', l = (a, z) :: l' ∧ a < z ∧ ∀ p ∈ l', p.1 < p.2 ∧ (p.2 : ℕ) < m := by
+      cases l with
+      | nil => simp
+      | cons p l =>
+        obtain ⟨h1, h2⟩ := List.forall_mem_cons.1 h
+        have hlt := (List.pairwise_cons.1 hl).1
+        rcases Nat.lt_succ_iff_lt_or_eq.1 h1.2 with hp | hp
+        · exact .inl (List.forall_mem_cons.2
+            ⟨⟨h1.1, hp⟩, fun q hq => ⟨(h2 q hq).1, (Fin.lt_def.1 (hlt q hq)).trans hp⟩⟩)
+        · have hz : p.2 = z := Fin.ext hp
+          exact .inr ⟨p.1, l, hz ▸ rfl, hz ▸ h1.1, fun q hq => ⟨(h2 q hq).1, hp ▸ hlt q hq⟩⟩
+    have weaken {l : List (Fin n × Fin n)} (h : ∀ p ∈ l, p.1 < p.2 ∧ (p.2 : ℕ) < m) :
+        ∀ p ∈ l, p.1 < p.2 ∧ (p.2 : ℕ) < m + 1 := fun p hp =>
+      ⟨(h p hp).1, (h p hp).2.trans m.lt_succ_self⟩
+    by_cases hz : σ z = z
+    · obtain ⟨l, ⟨h1, h2, h3⟩, hu⟩ := existsUnique_of_fixes m (by omega) σ fun x hx =>
+        hx.eq_or_lt.elim (fun h => (Fin.ext h : z = x) ▸ hz) (hσ x)
+      refine ⟨l, ⟨weaken h1, h2, h3⟩, fun k ⟨k1, k2, k3⟩ => ?_⟩
+      rcases split k1 k2 with h | ⟨a, k, rfl, ha, h⟩
+      · exact hu k ⟨h, k2, k3⟩
+      · rw [List.map_cons, List.prod_cons] at k3
+        rw [← k3, Perm.mul_apply, prod_apply_of_lt h, swap_apply_right] at hz
+        exact absurd hz ha.ne
+    · have hlt : σ z < z :=
+        lt_of_le_of_ne (not_lt.1 fun h => h.ne' (σ.injective (hσ _ h))) hz
+      obtain ⟨l, ⟨h1, h2, h3⟩, hu⟩ := existsUnique_of_fixes m (by omega) (swap (σ z) z * σ)
+        fun x hx => by
+          rcases hx.eq_or_lt with h | h
+          · rw [← (Fin.ext h : z = x), Perm.mul_apply, swap_apply_left]
+          · rw [Perm.mul_apply, hσ x h]
+            exact swap_apply_of_ne_of_ne (hlt.trans h).ne' (Fin.ne_of_gt h)
+      refine ⟨(σ z, z) :: l, ⟨List.forall_mem_cons.2 ⟨⟨hlt, m.lt_succ_self⟩, weaken h1⟩,
+        List.pairwise_cons.2 ⟨fun p hp => (h1 p hp).2, h2⟩, ?_⟩, fun k ⟨k1, k2, k3⟩ => ?_⟩
+      · rw [List.map_cons, List.prod_cons, h3, swap_mul_self_mul]
+      · rcases split k1 k2 with h | ⟨a, k, rfl, ha, h⟩
+        · exact absurd (k3 ▸ prod_apply_of_lt h) hz
+        · rw [List.map_cons, List.prod_cons] at k3
+          obtain rfl : σ z = a := by rw [← k3, Perm.mul_apply, prod_apply_of_lt h, swap_apply_right]
+          rw [hu k ⟨h, k2.of_cons, eq_inv_mul_of_mul_eq k3⟩]
 
 namespace Equiv.Perm
 
@@ -358,8 +107,6 @@ theorem existsUnique_swap_list_prod_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) :
       (∀ p ∈ l, p.1 < p.2) ∧
       l.Pairwise (fun a b => a.2 > b.2) ∧
       (l.map (fun p => Equiv.swap p.1 p.2)).prod = σ := by
-  refine ⟨jmList n σ, ⟨jmList_prop1 n σ, jmList_prop2 n σ, jmList_prop3 n σ⟩, ?_⟩
-  intro l ⟨h1, h2, h3⟩
-  exact jmList_unique n σ l h1 h2 h3
+  simpa using existsUnique_of_fixes n le_rfl σ fun x hx => absurd x.2 hx.not_gt
 
 end Equiv.Perm

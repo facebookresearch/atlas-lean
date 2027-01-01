@@ -22,6 +22,8 @@ The property stays undecidable in restricted classes: there is no algorithm that
 ## Proof depends on
 
 - [A finitely presented group in which triviality in all finite quotients is undecidable](triviality-in-finite-quotients-undecidable.md)
+- [When a coset space is nontrivial](../../group-basics/coset-spaces-and-quotient-groups/factoring-homomorphisms-through-quotients/when-a-coset-space-is-nontrivial.md)
+- [A subgroup of finite index contains a normal subgroup of finite index](../../permutation-groups/group-actions/finite-index-subgroup-contains-normal-subgroup-of-finite-index.md)
 
 ## Expansion
 

@@ -21,3 +21,4 @@ For each auxiliary prime prescribe the roots of the shifted linear forms. They a
 
 - OpenAI, [*Improved Long Gaps Between Primes*, Proposition 1.2](https://cdn.openai.com/pdf/51126fac-1b68-4128-9666-c908bcc16033/long_gaps.pdf) and its [formal statement](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L40-L47).
 - [Source specialization of the residue hitting theorem](https://github.com/openai/LongGapsBetweenPrimes/blob/03a1190d0bc5502d9f54eeb60ad3e45e22b0df0b/LongGapsBetweenPrimes.lean#L3612-L3673)
+- The only source given for this statement is OpenAI's published material (the openai/LongGapsBetweenPrimes repository at revision 03a1190d), which we have not read; we have not checked the statement against a source.

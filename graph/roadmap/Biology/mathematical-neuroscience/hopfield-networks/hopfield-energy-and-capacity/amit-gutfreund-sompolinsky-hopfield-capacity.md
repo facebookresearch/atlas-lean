@@ -14,17 +14,25 @@ $$
 
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
 - [Retrieval below the capacity thresholds of the Hopfield associative memory](../mceliece-posner-rodemich-venkatesh-capacity-of-the-hopfield-associativ.md)
+- [Spin–pattern correlation $\xi^{(\mu)} \cdot s$](../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/sign-corr.md)
+- [Finite-temperature Gibbs probability of a spin configuration](../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
+- [Gauss error function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/erf.md)
 
 ## Proof depends on
 
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
 - [Retrieval below the capacity thresholds of the Hopfield associative memory](../mceliece-posner-rodemich-venkatesh-capacity-of-the-hopfield-associativ.md)
+- [Partition function of a finite system](../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
+- [Gaussian integral](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Factorization of the exponential spin sum into hyperbolic cosines](../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/sum-exp-sign-corr.md)
+- [Error function as a rescaled standard normal distribution function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/erf-eq-two-mul-cdf-sub-one.md)
+- [Limit of the error function at positive infinity](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/tendsto-erf-at-top.md)
 
 ## Expansion
 
-1. Define the finite-$\beta$ Hopfield Gibbs measure, the Hubbard–Stratonovich representation of the partition function, and the overlap vector $m_\mu(s) = N^{-1}\sum_i \xi_i^{(\mu)} s_i$.
-2. Derive the Amit–Gutfreund–Sompolinsky replica-symmetric free energy and fixed-point equations for $(m, q, r)$ at $\beta > 0$ and take the $\beta \to \infty$ limit to verify the unique fold at $\alpha_c^{\mathrm{RS}} \approx 0.1379$.
-3. Formalize Talagrand's (1998) rigorous cavity-method theorem proving exponential concentration of the Gibbs measure in macroscopic overlap balls around stored patterns for sufficiently small $\alpha > 0$, keeping the unproven full replica-symmetry-breaking threshold at $\alpha_c$ clearly separated from proved bounds.
+1. The Hubbard–Stratonovich representation of the finite-temperature Hopfield partition function with pattern overlaps $m_\mu(s) = N^{-1}\sum_i \xi_i^{(\mu)} s_i$.
+2. The replica-symmetric free energy and fixed-point equations for $(m,q,r)$ at finite $\beta$, their zero-temperature reduction and the unique fold of the resulting retrieval branch. The fold at $\alpha_c^{\mathrm{RS}} \approx 0.1379$ is a mean-field prediction, not a proved storage threshold.
+3. Talagrand's (1998) exponential concentration bound for the Gibbs measure at small $\alpha > 0$ and large $\beta$, with the overlap neighborhoods and quantifiers over patterns and signs specified. Separately, the matching converses for exact stability of one fixed pattern and of all patterns simultaneously.
 
 ## Sources
 

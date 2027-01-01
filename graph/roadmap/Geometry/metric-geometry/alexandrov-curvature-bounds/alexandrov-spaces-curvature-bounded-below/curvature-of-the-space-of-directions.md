@@ -13,15 +13,13 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$ and fi
 
 ## Proof depends on
 
-- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md)
+- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md): $\dim_H T_pX\ge2$, so $T_pX$ is not a line and $\Sigma_pX$ is not a pair of points at distance $\pi$.
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Euclidean metric cone](euclidean-metric-cone.md)
 - [Metric tangent cone at a point](metric-tangent-cone.md)
-- [Nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md)
-
-## Expansion
-
-Isolate the curvature comparison for a cone and its base, using $\dim_H T_pX\ge n\ge2$ to exclude a line before applying the cone criterion. Treat intrinsic distance on the base separately from the angular diameter bound.
+- [Nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md): comparison at the vertex bounds the perimeter of three directions by $2\pi$; comparison at points near the unit sphere of the cone gives the local curvature bound of $\Sigma_pX$.
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md): midpoints in $T_pX$ give midpoints of directions at distance less than $\pi$.
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md): from the local curvature bounds to the global ones.
 
 ## Sources
 

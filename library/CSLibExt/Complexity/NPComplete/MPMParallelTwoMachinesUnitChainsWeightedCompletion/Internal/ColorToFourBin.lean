@@ -128,7 +128,7 @@ private theorem dummyRank_exists_unique {n u v d : ℕ} (hu : u < n) (hv : v < n
   refine ⟨w, ⟨hwm.1, hwm.2.1, hwm.2.2, hwd⟩, fun w' hw' => ?_⟩
   exact dummyRank_inj huv hw'.2.1 hw'.2.2.1 hwm.2.1 hwm.2.2 (hw'.2.2.2.trans hwd.symm)
 
-private theorem length_colorTriples (n : ℕ) (es : List (ℕ × ℕ)) :
+theorem length_colorTriples (n : ℕ) (es : List (ℕ × ℕ)) :
     (colorTriples n es).length = (9 * n + 3) * es.length := by
   have hfree (c : ℕ) : (freeTriples n es.length c).length = es.length := by
     simp [freeTriples]
@@ -199,7 +199,7 @@ private theorem filter_flatMap_range_len {α : Type*} (A B : ℕ) (f : ℕ → �
     obtain ⟨_, _, rfl⟩ := h1; obtain ⟨_, _, heq⟩ := h2
     exact hne (Prod.mk.inj heq).1.symm
 
-private theorem colorTriples_bounds (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
+theorem colorTriples_bounds (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
     ∀ t ∈ colorTriples n es,
       t.1 < (4 * n + 1) * es.length ∧
@@ -293,7 +293,7 @@ private theorem grid_lt_cut {n m v e c : ℕ} (hv : v < n) (he : e < m) (hc : c 
   have : 3 * n * m = 3 * (m * n) := by ring
   omega
 
-private theorem colorTriples_mults (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
+theorem colorTriples_mults (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
     let q := (4 * n + 1) * es.length
     let cut := 3 * n * es.length

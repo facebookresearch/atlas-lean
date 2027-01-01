@@ -18,9 +18,12 @@ The full period lattice is the set of all $w$ for which translation by $w$ leave
 
 ## Depends on
 
-- [Elliptic functions](../../is-elliptic-function.md): a nonconstant meromorphic function with two real-linearly independent periods is elliptic.
-- [Lattice-periodic functions](../../is-lattice-periodic.md): the full period lattice consists of all translations preserving the meromorphic function.
-- [Elliptic order](../../pole-sets-and-elliptic-order-of-meromorphic-elli/elliptic-order.md): degree counts poles with multiplicity in a half-open fundamental parallelogram for the full period lattice.
+- [The Weierstrass $\wp$ function](weierstrass-p-function.md)
+- [Elliptic functions](../../is-elliptic-function.md)
+- [Lattice-periodic functions](../../is-lattice-periodic.md)
+- [Periods of a nonconstant meromorphic function](../../fundamental-parallelograms-of-complex-lattices/periods-of-a-nonconstant-meromorphic-function.md)
+- [Elliptic order](../../pole-sets-and-elliptic-order-of-meromorphic-elli/elliptic-order.md)
+- [Pole multiplicity](../../pole-sets-and-elliptic-order-of-meromorphic-elli/pole-multiplicity.md)
 
 ## Proof depends on
 
@@ -33,10 +36,18 @@ The full period lattice is the set of all $w$ for which translation by $w$ leave
 - [The translates of a fundamental parallelogram tile the plane](../../fundamental-parallelograms-of-complex-lattices/exists-unique-sub-mem-fundamental-parall.md): the double pole forced at zero accounts for the whole pole degree of the competing function.
 - [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md): the difference has a finite limit at zero and at its period translates, so it extends across those points.
 - [The normal form of a pole-free elliptic function is constant](../../elliptic-functions-without-poles-are-constant.md): the entire periodic difference is constant; the normalization fixes its value at zero.
+- [A bound for the regularized Weierstrass summand](regularized-weierstrass-summand-bound.md)
+- [Summability above the rank of a discrete subgroup](../../../../sequences-and-series/convergence/convergence-tests/summable-inverse-powers-on-a-lattice/summability-above-the-rank-of-a-discrete-subgrou.md)
+- [Laurent-series classification of isolated singularities](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/laurent-series-classification-of-isolated-singularities.md)
 
 ## Expansion
 
-Attach the regularized-summand estimate on printed pp. 97–98 used to take the termwise limit in the normalization of Lemma 9.12. Attach summability of inverse powers of the nonzero lattice norms for real exponents greater than two (Wilkins, pp. 96–97; pinned Mathlib, ZLattice.summable_norm_rpow).
+Summability of $\sum_{\lambda\in\Lambda\setminus\{0\}}|\lambda|^{-s}$ for every real $s>2$ (Wilkins, pp. 96–97; pinned Mathlib, `ZLattice.summable_norm_rpow`).
+
+## Related topics
+
+- [Lattice points in coordinates](../mem-lattice-iff-repr.md)
+- [Liouville's theorem for bounded entire functions](../../../../complex-analysis/entire-functions/liouville-type-theorems/liouville-theorem-for-bounded-entire-functions.md)
 
 ## Sources
 

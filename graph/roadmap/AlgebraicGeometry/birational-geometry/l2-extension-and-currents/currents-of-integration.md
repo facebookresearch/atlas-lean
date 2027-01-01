@@ -15,9 +15,30 @@ irreducible components of $A$, with constant coefficients (support theorems).
 
 Its statement uses the notions listed under Expansion.
 
+- [Analytic sets in manifold charts](../../hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/is-analytic-set.md),
+  for the local equations of $A$
+- [Regular and singular points](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/regular-point-as-a-holomorphic-graph.md),
+  for $A_{\mathrm{reg}}$ and $A_{\mathrm{sing}}$ in charts
+- [Dimension and pure dimension](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/dimension-and-pure-dimension.md),
+  in charts meeting $A$
+- [Irreducibility relative to analytic sets](../../hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/irreducible-analytic.md),
+  for the analytic components $A_j$
+- [Integration of compactly supported top forms](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md),
+  for the real and imaginary parts of the restriction to $A_{\mathrm{reg}}$ when the test form is
+  supported away from $A_{\mathrm{sing}}$
+
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+
+- [Stokes’ theorem](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md),
+  for closedness off $A_{\mathrm{sing}}$ when $p>0$
+- [Plurisubharmonicity on an open set](../../../Analysis/complex-analysis/several-complex-variables/complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md),
+  for the local weights defining the exceptional set in the Skoda–El Mir theorem
+- [Recovery of a measure from its logarithmic potential](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/laplacian-of-the-logarithmic-potential.md),
+  with the unit mass at zero, for the scalar distributional identity on $\mathbb C$
+- [Complex Hessian](../../../Analysis/complex-analysis/several-complex-variables/complex-hessian/complex-hessian.md),
+  for the mixed derivative of a real test function in the one-variable fundamental solution
 
 ## Expansion
 
@@ -46,6 +67,16 @@ A good expansion also states and links:
   $A_{\mathrm{sing}}$
 - the local structure of currents of order zero along a submanifold and their normal order, for the
   support theorems (Chapter III, (2.10)–(2.14))
+- compatibility of the test-form definition with [real currents](../../hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-currents/current.md)
+  and their [differential by duality](../../hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-currents/differential-functional.md) on compact complex manifolds
+- analyticity and dimension drop of the singular locus in arbitrary codimension, beyond the
+  [hypersurface case](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/singular-locus-of-a-hypersurface.md), and local complete pluripolarity of $A_{\mathrm{sing}}$
+- the passage from [finite decompositions of analytic germs](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/irreducible-germs-and-plane-branches/finite-irreducible-decomposition.md)
+  to the locally finite family of global components $A_j$, and connectedness of each
+  $A_j\cap A_{\mathrm{reg}}$ for the constancy of the coefficients
+- the sign and normalization relating the one-variable current identity to
+  [Green’s formula for compactly supported tests](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/fundamental-solution-tested-against-a-laplacian.md)
+  for the kernel of $-\Delta$ in real dimension two
 
 ## Sources
 

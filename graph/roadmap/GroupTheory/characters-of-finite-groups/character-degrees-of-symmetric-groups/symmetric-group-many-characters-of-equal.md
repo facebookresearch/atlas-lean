@@ -1,10 +1,10 @@
 # Moretó's conjecture on equal character degrees of symmetric groups
 
-The statement that for every natural number $k$ there is a natural number $n_0$ such that for every
-$n \ge n_0$ there are a natural number $d$ and irreducible representations $\rho_1, \dots, \rho_k$
-of the symmetric group $S_n$ into $\mathrm{GL}_d(\mathbb{C})$ that are pairwise inequivalent:
-$\rho_i$ and $\rho_j$ are not equivalent whenever $i \ne j$.
+The statement that, for each natural number $k$ and all but finitely many $n$, the symmetric group
+$S_n$ has $k$ pairwise inequivalent irreducible representations
+$\rho_1, \dots, \rho_k \colon S_n \to \mathrm{GL}_d(\mathbb{C})$ in one dimension $d$, which may
+depend on $k$ and $n$.
 
-Since irreducible complex characters correspond to equivalence classes of irreducible complex
-representations and the degree of a character is the dimension, this says that $S_n$ has at least
-$k$ distinct irreducible complex characters of the same degree.
+A complex representation of a finite group is determined up to equivalence by its character, and
+its dimension is the degree of the character. So the statement says that, for all large $n$, some
+number occurs $k$ times or more among the degrees of the irreducible characters of $S_n$.

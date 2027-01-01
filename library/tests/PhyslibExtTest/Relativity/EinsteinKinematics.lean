@@ -163,4 +163,13 @@ lemma lorentzBoost_kinematics_clock : ∃ Δt' : ℝ, |Δt'| ≤ |(5 : ℝ) - 0|
   obtain ⟨-, h1, -, -, -⟩ := h
   exact ⟨_, (h1 (by norm_num)).2.1⟩
 
+/-- At `c = 1` and `v = 3/5`, the light-speed clause of `relativistic_composition_of_velocities`
+applies to a light ray, and its transverse clause to the event `(t, x) = (5, 3)`. -/
+lemma relativistic_composition_of_velocities_light : ∃ u' : ℝ, |u'| = 1 ∧
+    ((3 : ℝ), (4 : ℝ), (0 : ℝ)) = (3 / 5 * 5, 1 / γ (3 / 5) * 5, 0) := by
+  have h := relativistic_composition_of_velocities 1 (3 / 5) one_pos (by norm_num)
+  refine ⟨_, (h.1 1 (by norm_num)).2.2.2.2.2.1.2 (by norm_num), ?_⟩
+  have h2 := h.2 1 5 3 4 0 (by norm_num [boostPosition]) (by norm_num [boostTime, γ]) rfl
+  simpa using h2
+
 end EinsteinKinematicsTest

@@ -901,59 +901,6 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     rw [cut_append (k := a + 1) hw (by simp [u]), and_iff_right hne,
       and_iff_left hv, hu]
 
--- For even lengths at least six, every shift of the block 101 is Ulam.
-private theorem spaced_iff (a b : ℕ) (hab : 2 ≤ a + b) :
-    IsUlamWord (spaced a b) ↔ (a + b) % 2 = 1 := by
-  by_cases hsmall : a + b = 2
-  · rcases (show a = 0 ∨ a = 1 ∨ a = 2 by omega) with rfl | rfl | rfl
-    · have hb : b = 2 := by omega
-      subst b
-      decide
-    · have hb : b = 1 := by omega
-      subst b
-      decide
-    · have hb : b = 0 := by omega
-      subst b
-      decide
-  have hlen : (spaced a b).length - 1 = a + b + 2 := by simp; omega
-  rw [isUlamWord_iff_existsUnique_cut (by omega), hlen]
-  have hl (ha : 0 < a) : IsUlamWord (spaced (a - 1) b) ↔ (a + b) % 2 = 0 :=
-    (spaced_iff (a - 1) b (by omega)).trans (by omega)
-  have hr (hb : 0 < b) : IsUlamWord (spaced a (b - 1)) ↔ (a + b) % 2 = 0 :=
-    (spaced_iff a (b - 1) (by omega)).trans (by omega)
-  have hc := spaced_inner_cuts a b hab
-  by_cases hodd : (a + b) % 2 = 1
-  · simp only [hodd, iff_true]
-    have unique (j : ℕ) (hj : j < a + b + 2) (h : cut (spaced a b) j) :
-        (j = a ∧ b % 2 = 0) ∨ (j = a + 1 ∧ a % 2 = 0) := by
-      by_cases hleft : j < a
-      · have hbad := (hl (by omega)).mp ((spaced_left_cut a b j hleft).mp h).2
-        omega
-      by_cases hright : a + 2 ≤ j
-      · have hbad := (hr (by omega)).mp ((spaced_right_cut a b j hright hj).mp h).2
-        omega
-      rcases (show j = a ∨ j = a + 1 by omega) with rfl | rfl
-      · exact Or.inl ⟨rfl, hc.1.mp h⟩
-      · exact Or.inr ⟨rfl, hc.2.mp h⟩
-    by_cases hb : b % 2 = 0
-    · exact ⟨a, ⟨by omega, hc.1.mpr hb⟩, fun j hj h => by have := unique j hj h; omega⟩
-    · exact ⟨a + 1, ⟨by omega, hc.2.mpr (by omega)⟩,
-        fun j hj h => by have := unique j hj h; omega⟩
-  · simp only [hodd, iff_false]
-    rintro ⟨k, -, hu⟩
-    by_cases hb : b % 2 = 0
-    · have h₁ := hu a (by omega) (hc.1.mpr hb)
-      have h₂ := hu (a + 1) (by omega) (hc.2.mpr (by omega))
-      omega
-    · have h₁ := hu 0 (by omega) ((spaced_left_cut a b 0 (by omega)).mpr
-        ⟨rfl, (hl (by omega)).mpr (by omega)⟩)
-      have h₂ := hu (a + b + 1) (by omega)
-        ((spaced_right_cut a b _ (by omega) (by omega)).mpr
-          ⟨rfl, (hr (by omega)).mpr (by omega)⟩)
-      omega
-termination_by a + b
-decreasing_by all_goals omega
-
 private theorem count_letters (w : List Bool) : w.count false + w.count true = w.length := by
   induction w with
   | nil => rfl
@@ -1080,8 +1027,57 @@ Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
 (Theorem 3.6 of Bade, Cui, Labelle, and Li). -/
 public theorem isUlamWord_zeros_one_zero_one_zeros_iff (a b : ℕ) (hab : 2 ≤ a + b) :
     IsUlamWord (List.replicate a false ++ [true, false, true] ++ List.replicate b false) ↔
-      (a + b) % 2 = 1 :=
-  spaced_iff a b hab
+      (a + b) % 2 = 1 := by
+  change IsUlamWord (spaced a b) ↔ _
+  by_cases hsmall : a + b = 2
+  · rcases (show a = 0 ∨ a = 1 ∨ a = 2 by omega) with rfl | rfl | rfl
+    · have hb : b = 2 := by omega
+      subst b
+      decide
+    · have hb : b = 1 := by omega
+      subst b
+      decide
+    · have hb : b = 0 := by omega
+      subst b
+      decide
+  have hlen : (spaced a b).length - 1 = a + b + 2 := by simp; omega
+  rw [isUlamWord_iff_existsUnique_cut (by omega), hlen]
+  have hl (ha : 0 < a) : IsUlamWord (spaced (a - 1) b) ↔ (a + b) % 2 = 0 :=
+    (isUlamWord_zeros_one_zero_one_zeros_iff (a - 1) b (by omega)).trans (by omega)
+  have hr (hb : 0 < b) : IsUlamWord (spaced a (b - 1)) ↔ (a + b) % 2 = 0 :=
+    (isUlamWord_zeros_one_zero_one_zeros_iff a (b - 1) (by omega)).trans (by omega)
+  have hc := spaced_inner_cuts a b hab
+  by_cases hodd : (a + b) % 2 = 1
+  · simp only [hodd, iff_true]
+    have unique (j : ℕ) (hj : j < a + b + 2) (h : cut (spaced a b) j) :
+        (j = a ∧ b % 2 = 0) ∨ (j = a + 1 ∧ a % 2 = 0) := by
+      by_cases hleft : j < a
+      · have hbad := (hl (by omega)).mp ((spaced_left_cut a b j hleft).mp h).2
+        omega
+      by_cases hright : a + 2 ≤ j
+      · have hbad := (hr (by omega)).mp ((spaced_right_cut a b j hright hj).mp h).2
+        omega
+      rcases (show j = a ∨ j = a + 1 by omega) with rfl | rfl
+      · exact Or.inl ⟨rfl, hc.1.mp h⟩
+      · exact Or.inr ⟨rfl, hc.2.mp h⟩
+    by_cases hb : b % 2 = 0
+    · exact ⟨a, ⟨by omega, hc.1.mpr hb⟩, fun j hj h => by have := unique j hj h; omega⟩
+    · exact ⟨a + 1, ⟨by omega, hc.2.mpr (by omega)⟩,
+        fun j hj h => by have := unique j hj h; omega⟩
+  · simp only [hodd, iff_false]
+    rintro ⟨k, -, hu⟩
+    by_cases hb : b % 2 = 0
+    · have h₁ := hu a (by omega) (hc.1.mpr hb)
+      have h₂ := hu (a + 1) (by omega) (hc.2.mpr (by omega))
+      omega
+    · have h₁ := hu 0 (by omega) ((spaced_left_cut a b 0 (by omega)).mpr
+        ⟨rfl, (hl (by omega)).mpr (by omega)⟩)
+      have h₂ := hu (a + b + 1) (by omega)
+        ((spaced_right_cut a b _ (by omega) (by omega)).mpr
+          ⟨rfl, (hr (by omega)).mpr (by omega)⟩)
+      omega
+termination_by a + b
+decreasing_by all_goals omega
 
 open two_mul_add_four_le_ulamWordCount in
 /-- **Linear lower bound on the number of Ulam words.** For every natural number $n \ge 6$, the
@@ -1116,7 +1112,8 @@ public theorem two_mul_add_four_le_ulamWordCount (n : ℕ) (hn : 6 ≤ n) :
         a + ([true, false, true] : List Bool).length ≤ n ∧
           IsUlamWord (placed n [true, false, true] a) := by
       have h := Finset.mem_range.mp ha
-      refine ⟨by simp; omega, (spaced_iff a (n - 3 - a) (by omega)).2 (by omega)⟩
+      refine ⟨by simp; omega,
+        (isUlamWord_zeros_one_zero_one_zeros_iff a (n - 3 - a) (by omega)).2 (by omega)⟩
     have h := twice_card_padded_le n s (Finset.range (n - 2)) [] [false, true] hs ht
       (by decide) (by change 2 < n; omega) (by change 4 < n; omega)
     rw [hc, Finset.card_range] at h

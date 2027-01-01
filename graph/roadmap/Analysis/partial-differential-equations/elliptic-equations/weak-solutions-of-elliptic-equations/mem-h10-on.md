@@ -14,6 +14,6 @@ arbitrary open $U$ no trace operator is assumed, and the definition is the closu
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, [Chapter 3 (Sobolev spaces)](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf), §3.6 (remark after Theorem 3.24: the closure of $C^\infty_c(\Omega)$ in $W^{k,p}(\Omega)$
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces), §3.6 (remark after Theorem 3.24: the closure of $C^\infty_c(\Omega)$ in $W^{k,p}(\Omega)$
   is $W^{k,p}_0(\Omega)$), Definition 3.43 and Theorem 3.44 (the half-space and the trace
   characterisation).

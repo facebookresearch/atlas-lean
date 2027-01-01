@@ -31,11 +31,6 @@ The program supplies a set of *basic executions* from its thread semantics, befo
 shared memory constrains the read values. This set is an input to the model, not
 defined by the memory axioms.
 
-## Depends on
-
-- [Binary relation as a set of ordered pairs](../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
-- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
-
 ## Sources
 
 - M. Batty, A. F. Donaldson and J. Wickerson, [*Overhauling SC Atomics in C11 and OpenCL*](https://johnwickerson.github.io/papers/openclmm.pdf), POPL 2016, authors' copy dated 2015-11-04, §2 opening (scope), §§2.1–2.2, Definitions 1–6 and the paragraph on basic executions, pp. 3–4.

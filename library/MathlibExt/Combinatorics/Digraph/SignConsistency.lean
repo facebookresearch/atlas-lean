@@ -373,10 +373,6 @@ theorem maxConsistentEdges_def [Fintype V] [DecidableEq V] [Fintype E] :
     G.maxConsistentEdges = Finset.univ.sup fun s : V → ℤˣ => (G.consistentEdges s).card := by
   rw [maxConsistentEdges]
 
-theorem consistentEdges_card_le [Fintype E] (s : V → ℤˣ) :
-    (G.consistentEdges s).card ≤ Fintype.card E :=
-  Finset.card_filter_le _ _
-
 theorem card_consistentEdges_le_max [Fintype V] [DecidableEq V] [Fintype E] (s : V → ℤˣ) :
     (G.consistentEdges s).card ≤ G.maxConsistentEdges :=
   Finset.le_sup (f := fun s : V → ℤˣ => (G.consistentEdges s).card) (Finset.mem_univ s)
@@ -389,7 +385,7 @@ theorem exists_card_consistentEdges_eq_max [Fintype V] [DecidableEq V] [Fintype 
 
 theorem maxConsistentEdges_le_card [Fintype V] [DecidableEq V] [Fintype E] :
     G.maxConsistentEdges ≤ Fintype.card E :=
-  Finset.sup_le fun s _ => consistentEdges_card_le s
+  Finset.sup_le fun _ _ => Finset.card_filter_le _ _
 
 -- Unfolds `degreeOfMonotonicity`: it is `none` exactly when there is no edge.
 theorem degreeOfMonotonicity_eq_none_iff [Fintype V] [DecidableEq V] [Fintype E] :

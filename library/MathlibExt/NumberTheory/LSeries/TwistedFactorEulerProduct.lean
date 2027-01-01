@@ -215,9 +215,9 @@ Then the coefficients `twistedFactorCoeff D γ = |μ| γ √· ⍟ χ_D γ √·
 * for `Re s > 3/2`, have an absolutely convergent L-series, equal to the Euler product
   `∏_p (1 + γ(p)√p p^{-s}) (1 - χ_D(p) γ(p)√p p^{-s})⁻¹`.
 
-Source: the Euler product in condition (C2) of J. Oesterlé, *Nombres de classes des corps
-quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323, §3
-(p. 314), for the `G = L(f ⊗ χ, s)/L(f ⊗ λ, s)` of §4.1 (p. 319). -/
+Source: the Euler product in condition (C2) of [J. Oesterlé, *Nombres de classes des corps
+quadratiques imaginaires* (§3 (p. 314))][oesterle1985nombres], for the
+`G = L(f ⊗ χ, s)/L(f ⊗ λ, s)` of §4.1 (p. 319). -/
 theorem twistedFactorCoeff_eulerProduct {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*₀ ℂ)
     (hγ : ∀ n, ‖γ n‖ ≤ 1) :
     (toArithmeticFunction (twistedFactorCoeff D γ)).IsMultiplicative ∧

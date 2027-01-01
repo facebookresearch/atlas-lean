@@ -247,15 +247,19 @@ private theorem sum_smallChoiceWeight (p : ℕ) : ∑ e : Fin 11, smallChoiceWei
   have hp : 0 < 4 * (p : ℝ) + 10 := by positivity
   field_simp
 
-private theorem sum_smallChoiceWeight_incident (p : ℕ) {I : Finset (Fin 11)}
-    (h₀ : 0 ∉ I) (hI : I.card = 4) :
-    ∑ e ∈ I, smallChoiceWeight p e = 4 / (4 * (p : ℝ) + 10) := by
+private theorem sum_smallChoiceWeight_of_zero_notMem (p : ℕ) {I : Finset (Fin 11)} (h₀ : 0 ∉ I) :
+    ∑ e ∈ I, smallChoiceWeight p e = I.card / (4 * (p : ℝ) + 10) := by
   calc
     (∑ e ∈ I, smallChoiceWeight p e) = ∑ _e ∈ I, 1 / (4 * (p : ℝ) + 10) := by
       refine Finset.sum_congr rfl fun e he => ?_
       have hne : e ≠ 0 := fun hz => h₀ (hz ▸ he)
       simp only [smallChoiceWeight, ite_eq_right hne]
-    _ = _ := by simp [hI, nsmul_eq_mul, div_eq_mul_inv]
+    _ = _ := by rw [← Finset.sum_div]; simp
+
+private theorem sum_smallChoiceWeight_incident (p : ℕ) {I : Finset (Fin 11)}
+    (h₀ : 0 ∉ I) (hI : I.card = 4) :
+    ∑ e ∈ I, smallChoiceWeight p e = 4 / (4 * (p : ℝ) + 10) := by
+  rw [sum_smallChoiceWeight_of_zero_notMem p h₀, hI, Nat.cast_ofNat]
 
 private theorem sum_smallChoiceWeight_omitted (p : ℕ) {I : Finset (Fin 11)}
     (h₀ : 0 ∉ I) (hI : I.card = 4) :
@@ -694,29 +698,22 @@ private theorem mem_vertexSmallPrimes {P : Finset ℕ} (s : P → Fin 11) (I : F
 private def vertexSmallProduct (P : Finset ℕ) (s : P → Fin 11) (I : Finset (Fin 11)) : ℕ :=
   (vertexSmallPrimes P s I).prod id
 
+private theorem vertexSmallProduct_primeFactors (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
+    (s : P → Fin 11) (I : Finset (Fin 11)) :
+    (vertexSmallProduct P s I).primeFactors = vertexSmallPrimes P s I :=
+  Nat.primeFactors_prod fun p hp => hP p (vertexSmallPrimes_subset P s I hp)
+
 private theorem vertexSmallProduct_eq_iff {P : Finset ℕ}
     (hprime : ∀ p ∈ P, p.Prime) (s s' : P → Fin 11) (I : Finset (Fin 11)) :
     vertexSmallProduct P s I = vertexSmallProduct P s' I ↔ ∀ p, s p ∈ I ↔ s' p ∈ I := by
   constructor
   · intro h p
-    have hfac (t : P → Fin 11) : (vertexSmallProduct P t I).primeFactors =
-        vertexSmallPrimes P t I :=
-      Nat.primeFactors_prod fun x hx => hprime x (vertexSmallPrimes_subset P t I hx)
     have hz := congrArg Nat.primeFactors h
-    rw [hfac, hfac] at hz
+    rw [vertexSmallProduct_primeFactors P hprime, vertexSmallProduct_primeFactors P hprime] at hz
     rw [← mem_vertexSmallPrimes s, ← mem_vertexSmallPrimes s', hz]
   · intro h
-    have hz : vertexSmallPrimes P s I = vertexSmallPrimes P s' I := by
-      ext p
-      by_cases hp : p ∈ P
-      · exact (mem_vertexSmallPrimes s I ⟨p, hp⟩).trans
-          ((h ⟨p, hp⟩).trans (mem_vertexSmallPrimes s' I ⟨p, hp⟩).symm)
-      · have ha : p ∉ vertexSmallPrimes P s I :=
-          fun hx => hp (vertexSmallPrimes_subset P s I hx)
-        have hb : p ∉ vertexSmallPrimes P s' I :=
-          fun hx => hp (vertexSmallPrimes_subset P s' I hx)
-        simp [ha, hb]
-    simp only [vertexSmallProduct, hz]
+    unfold vertexSmallProduct vertexSmallPrimes
+    rw [Finset.filter_congr (fun p _ => h p)]
 
 private theorem smallChoiceWeight_incident_le (p : ℕ) (hp : 0 < p) :
     4 / (4 * (p : ℝ) + 10) ≤ (p : ℝ)⁻¹ * ((2 * p + 3) / (2 * p + 5) : ℝ) := by
@@ -749,22 +746,8 @@ private theorem sum_smallVertexWeight_le (N : ℕ) (hN : 1 < N) (d : ℕ)
       ext s
       simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, ← hd,
         vertexSmallProduct_eq_iff hprime, Fintype.mem_piFinset]
-      constructor
-      · intro h p
-        specialize h p
-        by_cases hh : s₀ p ∈ I
-        · simpa only [choices, ite_eq_left hh] using h.mpr hh
-        · simpa only [choices, ite_eq_right hh, Finset.mem_sdiff, Finset.mem_univ, true_and]
-            using fun hz => hh (h.mp hz)
-      · intro h p
-        specialize h p
-        by_cases hh : s₀ p ∈ I
-        · have h' : s p ∈ I := by simpa only [choices, ite_eq_left hh] using h
-          exact ⟨fun _ => hh, fun _ => h'⟩
-        · have h' : s p ∉ I := by
-            simpa only [choices, ite_eq_right hh, Finset.mem_sdiff, Finset.mem_univ,
-              true_and] using h
-          exact ⟨fun hz => (h' hz).elim, fun hz => (hh hz).elim⟩
+      refine forall_congr' fun p => ?_
+      by_cases hh : s₀ p ∈ I <;> simp [choices, hh]
     let invPart (p : P) : ℝ := if s₀ p ∈ I then (p.1 : ℝ)⁻¹ else 1
     let omission (p : ℕ) : ℝ := (2 * (p : ℝ) + 3) / (2 * (p : ℝ) + 5)
     have hp (p : P) :
@@ -1013,36 +996,15 @@ private theorem sum_smallAssignmentWeight_nonzero_at (P : Finset ℕ) (p : P) :
     ∑ s ∈ Finset.univ.filter (fun s : P → Fin 11 => s p ≠ 0), smallAssignmentWeight P s =
       10 / (4 * (p.1 : ℝ) + 10) := by
   classical
-  let choices (q : P) : Finset (Fin 11) := if q = p then assignedLabels else Finset.univ
-  have hf : (Finset.univ.filter (fun s : P → Fin 11 => s p ≠ 0)) =
-      Fintype.piFinset choices := by
-    ext s
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset]
-    constructor
-    · intro hs q
-      by_cases hqp : q = p
-      · subst q
-        simp only [choices, ite_true, assignedLabels, Finset.mem_erase, Finset.mem_univ, and_true]
-        exact hs
-      · simp [choices, hqp]
-    · intro hs
-      have h := hs p
-      simpa only [choices, ite_true, assignedLabels, Finset.mem_erase, Finset.mem_univ, and_true]
-        using h
-  rw [hf, sum_smallAssignmentWeight_pi]
-  rw [Finset.prod_eq_single_of_mem p (Finset.mem_univ _) (fun q _ hq => by
-    simp only [choices, ite_eq_right hq, sum_smallChoiceWeight])]
-  simp only [choices, ite_true]
-  have hcard : assignedLabels.card = 10 := by
-    simp [assignedLabels, Finset.card_erase_of_mem (Finset.mem_univ _)]
-  calc
-    (∑ e ∈ assignedLabels, smallChoiceWeight p.1 e) =
-        ∑ _e ∈ assignedLabels, (1 : ℝ) / (4 * (p.1 : ℝ) + 10) := by
-      apply Finset.sum_congr rfl
-      intro e he
-      have hne := (Finset.mem_erase.mp he).1
-      simp only [smallChoiceWeight, ite_eq_right hne]
-    _ = _ := by simp [hcard, nsmul_eq_mul, div_eq_mul_inv]
+  have hf := Fintype.piFinset_update_eq_filter_piFinset_mem
+    (fun _ : P => (Finset.univ : Finset (Fin 11))) p (Finset.subset_univ assignedLabels)
+  have hmem (e : Fin 11) : e ∈ assignedLabels ↔ e ≠ 0 := by simp [assignedLabels]
+  simp only [Fintype.piFinset_univ, hmem] at hf
+  rw [← hf, sum_smallAssignmentWeight_pi,
+    Finset.prod_eq_single_of_mem p (Finset.mem_univ _) (fun q _ hq => by
+      rw [Function.update_of_ne hq, sum_smallChoiceWeight]), Function.update_self,
+    sum_smallChoiceWeight_of_zero_notMem _ (by simp [assignedLabels])]
+  simp [assignedLabels, Finset.card_erase_of_mem (Finset.mem_univ _)]
 
 private theorem log_allSmallProduct (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) (s : P → Fin 11) :
     Real.log (vertexSmallProduct P s assignedLabels : ℝ) =
@@ -1210,11 +1172,6 @@ private theorem vertexSmallProduct_as_prod (P : Finset ℕ) (s : P → Fin 11) (
     Finset.prod_filter]
   rfl
 
-private theorem vertexSmallProduct_primeFactors (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
-    (s : P → Fin 11) (I : Finset (Fin 11)) :
-    (vertexSmallProduct P s I).primeFactors = vertexSmallPrimes P s I :=
-  Nat.primeFactors_prod fun p hp => hP p (vertexSmallPrimes_subset P s I hp)
-
 private theorem vertexSmallProduct_le_all (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime)
     (s : P → Fin 11) (v : Fin 5) :
     vertexSmallProduct P s (edgeLabelsAt v) ≤ vertexSmallProduct P s assignedLabels := by
@@ -1289,17 +1246,15 @@ private theorem isSquare_prod_splitVertexProduct (P : Finset ℕ) (s : P → Fin
 private def primesForBins (z : Fin 10 → ℤ) : Finset (Fin 10 → ℕ) :=
   Fintype.piFinset fun e => primeBand16 (z e).toNat
 
+private theorem bin_eq_log {z : Fin 10 → ℤ} {p : Fin 10 → ℕ} (hp : p ∈ primesForBins z)
+    {e : Fin 10} (he : 0 ≤ z e) : z e = (Nat.log 16 (p e - 1) : ℤ) := by
+  rw [primeBand16_bin (Fintype.mem_piFinset.mp hp e), Int.toNat_of_nonneg he]
+
 private theorem primesForBins_disjoint {a b : Fin 10 → ℤ} (ha : ∀ e, 0 ≤ a e)
     (hb : ∀ e, 0 ≤ b e) (hne : a ≠ b) : Disjoint (primesForBins a) (primesForBins b) := by
   rw [Finset.disjoint_left]
   intro p hp hq
-  apply hne
-  funext e
-  have hl := primeBand16_bin (Fintype.mem_piFinset.mp hp e)
-  have hr := primeBand16_bin (Fintype.mem_piFinset.mp hq e)
-  have h := congrArg (fun n : ℕ => (n : ℤ)) (hl.symm.trans hr)
-  change ((a e).toNat : ℤ) = ((b e).toNat : ℤ) at h
-  rwa [Int.toNat_of_nonneg (ha e), Int.toNat_of_nonneg (hb e)] at h
+  exact hne (funext fun e => (bin_eq_log hp (ha e)).trans (bin_eq_log hq (hb e)).symm)
 
 private def primesForFamily (G : Finset (Fin 10 → ℤ)) : Finset (Fin 10 → ℕ) :=
   G.biUnion primesForBins
@@ -1390,14 +1345,9 @@ private theorem sum_fixedLargeWeight_le (G : Finset (Fin 10 → ℤ))
     · intro hp
       obtain ⟨hG₀, hf⟩ := Finset.mem_filter.mp hp
       obtain ⟨z, hz, hb⟩ := Finset.mem_biUnion.mp hG₀
-      have h := Fintype.mem_piFinset.mp hb
       have hfit : ∀ e ∈ I, z e = (Nat.log 16 (q e - 1) : ℤ) := by
         intro e he
-        have he' := primeBand16_bin (h e)
-        rw [hf e he] at he'
-        have hc := congrArg (fun n : ℕ => (n : ℤ)) he'.symm
-        change ((z e).toNat : ℤ) = (Nat.log 16 (q e - 1) : ℤ) at hc
-        rwa [Int.toNat_of_nonneg (hG z hz e)] at hc
+        rw [← hf e he, ← bin_eq_log hb (hG z hz e)]
       exact Finset.mem_biUnion.mpr
         ⟨z, Finset.mem_filter.mpr ⟨hz, hfit⟩, Finset.mem_filter.mpr ⟨hb, hf⟩⟩
     · intro hp
@@ -1459,19 +1409,20 @@ private def RespectsBinBox (T : ℕ) (p : Fin 10 → ℕ) : Prop :=
   ∀ e, p e ∈ primeBand16 (Nat.log 16 (p e - 1)) ∧
     (Nat.log 16 (p e - 1) : ℤ) ∈ fiveBinBox T e
 
+private theorem fiveBin_nonneg {T : ℕ} (hT : 0 < T) {d : Fin 5 → ℤ}
+    {z : Fin 10 → ℤ} (hz : z ∈ fiveBins T d) (e : Fin 10) : 0 ≤ z e := by
+  have hlo := (fiveBinBox_bounds hT ((mem_feasibleBins.mp hz).1 e)).1
+  omega
+
 private theorem respectsBinBox_of_mem_primesForFamily {T : ℕ} (hT : 0 < T) {d : Fin 5 → ℤ}
     {p : Fin 10 → ℕ} (hp : p ∈ primesForFamily (fiveBins T d)) : RespectsBinBox T p := by
   obtain ⟨z, hz, hb⟩ := Finset.mem_biUnion.mp hp
-  have hbox := (mem_feasibleBins.mp hz).1
   intro e
   have h := Fintype.mem_piFinset.mp hb e
-  have hn : 0 ≤ z e := by
-    have hlo := (fiveBinBox_bounds hT (hbox e)).1
-    omega
-  rw [primeBand16_bin h]
-  refine ⟨h, ?_⟩
-  rw [Int.toNat_of_nonneg hn]
-  exact hbox e
+  constructor
+  · rwa [primeBand16_bin h]
+  · rw [← bin_eq_log hb (fiveBin_nonneg hT hz e)]
+    exact (mem_feasibleBins.mp hz).1 e
 
 private theorem RespectsBinBox.prime {T : ℕ} {p : Fin 10 → ℕ} (h : RespectsBinBox T p)
     (e : Fin 10) : (p e).Prime := (mem_primeBand16.mp (h e).1).1
@@ -1509,53 +1460,45 @@ private theorem primeFactors_sdiff_small {P : Finset ℕ} (hP : ∀ n ∈ P, n.P
     obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp hn
     exact hsep e
 
+private theorem recover_incidentEdge {T S : ℕ} (hT : 0 < T) (hST : S ≤ T)
+    {s s' : (Nat.primesBelow (16 ^ S)) → Fin 11} {p p' : Fin 10 → ℕ}
+    (hp : RespectsBinBox T p) (hp' : RespectsBinBox T p') {i j : Fin 5}
+    (h : splitVertexProduct (Nat.primesBelow (16 ^ S)) s p i =
+      splitVertexProduct (Nat.primesBelow (16 ^ S)) s' p' j) :
+    ∀ e ∈ fiveIncidentEdges i, e ∈ fiveIncidentEdges j ∧ p e = p' e := by
+  let P := Nat.primesBelow (16 ^ S)
+  have hprime (n : ℕ) (hn : n ∈ P) : n.Prime := (Nat.mem_primesBelow.mp hn).2
+  have hfac (t : P → Fin 11) {q : Fin 10 → ℕ} (hq : RespectsBinBox T q) (v : Fin 5) :=
+    primeFactors_sdiff_small hprime t hq.prime (hq.injective hT) (hq.notMem_small hT hST) v
+  have hImg : (fiveIncidentEdges i).image p = (fiveIncidentEdges j).image p' := by
+    rw [← hfac s hp i, ← hfac s' hp' j, h]
+  intro e he
+  have hmem : p e ∈ (fiveIncidentEdges j).image p' := hImg ▸ Finset.mem_image_of_mem p he
+  obtain ⟨f, hf, hfe⟩ := Finset.mem_image.mp hmem
+  obtain rfl := hp'.eq_edge hT hp hfe
+  exact ⟨hf, hfe.symm⟩
+
 private theorem splitVertexProduct_injective {T S : ℕ} (hT : 0 < T) (hST : S ≤ T)
     (s : (Nat.primesBelow (16 ^ S)) → Fin 11) {p : Fin 10 → ℕ} (hp : RespectsBinBox T p) :
     Function.Injective (splitVertexProduct (Nat.primesBelow (16 ^ S)) s p) := by
   intro i j hij
   by_contra hne
-  let P := Nat.primesBelow (16 ^ S)
-  have hprime (n : ℕ) (hn : n ∈ P) : n.Prime := (Nat.mem_primesBelow.mp hn).2
-  have hfac (v : Fin 5) := primeFactors_sdiff_small hprime s hp.prime (hp.injective hT)
-    (hp.notMem_small hT hST) v
-  have hImg : (fiveIncidentEdges i).image p = (fiveIncidentEdges j).image p := by
-    rw [← hfac i, ← hfac j, hij]
   obtain ⟨e, hi, hj⟩ := fiveIncidentEdges_not_subset i j hne
-  have he : p e ∈ (fiveIncidentEdges j).image p := hImg ▸ Finset.mem_image_of_mem p hi
-  obtain ⟨f, hf, hfe⟩ := Finset.mem_image.mp he
-  exact hj ((hp.injective hT hfe) ▸ hf)
+  exact hj (recover_incidentEdge hT hST hp hp hij e hi).1
 
 private theorem recover_incidentPrimes {T S : ℕ} (hT : 0 < T) (hST : S ≤ T)
     (s s' : (Nat.primesBelow (16 ^ S)) → Fin 11) {p p' : Fin 10 → ℕ}
     (hp : RespectsBinBox T p) (hp' : RespectsBinBox T p') {i : Fin 5}
     (h : splitVertexProduct (Nat.primesBelow (16 ^ S)) s p i =
       splitVertexProduct (Nat.primesBelow (16 ^ S)) s' p' i) :
-    ∀ e ∈ fiveIncidentEdges i, p e = p' e := by
-  let P := Nat.primesBelow (16 ^ S)
-  have hprime (n : ℕ) (hn : n ∈ P) : n.Prime := (Nat.mem_primesBelow.mp hn).2
-  have hfac := primeFactors_sdiff_small hprime s hp.prime (hp.injective hT)
-    (hp.notMem_small hT hST) i
-  have hfac' := primeFactors_sdiff_small hprime s' hp'.prime (hp'.injective hT)
-    (hp'.notMem_small hT hST) i
-  have hImg : (fiveIncidentEdges i).image p = (fiveIncidentEdges i).image p' := by
-    rw [← hfac, ← hfac', h]
-  intro e he
-  have hmem : p e ∈ (fiveIncidentEdges i).image p' := hImg ▸ Finset.mem_image_of_mem p he
-  obtain ⟨f, _, hf⟩ := Finset.mem_image.mp hmem
-  have hfe := hp'.eq_edge hT hp hf
-  subst f
-  exact hf.symm
+    ∀ e ∈ fiveIncidentEdges i, p e = p' e :=
+  fun e he => (recover_incidentEdge hT hST hp hp' h e he).2
 
 -- Use the same five sums for the exponent estimates and for the count of fibers.
 private theorem fiveBinSums_eq_sum (z : Fin 10 → ℤ) (v : Fin 5) :
     fiveBinSums z v = ∑ e ∈ fiveIncidentEdges v, z e := by
   rcases cases_fin5 v with rfl | rfl | rfl | rfl | rfl <;>
     simp [fiveBinSums, fiveIncidentEdges, Finset.sum_insert, add_assoc]
-
-private theorem fiveBin_nonneg {T : ℕ} (hT : 0 < T) {d : Fin 5 → ℤ}
-    {z : Fin 10 → ℤ} (hz : z ∈ fiveBins T d) (e : Fin 10) : 0 ≤ z e := by
-  have hlo := (fiveBinBox_bounds hT ((mem_feasibleBins.mp hz).1 e)).1
-  omega
 
 private theorem bandMass_fiveBin_bounds {T : ℕ} (hT : 2 ≤ T) {d : Fin 5 → ℤ}
     {z : Fin 10 → ℤ} (hz : z ∈ fiveBins T d) (e : Fin 10) :

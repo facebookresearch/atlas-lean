@@ -13,10 +13,13 @@ Let $A$ be densely defined and symmetric on a separable complex Hilbert space. D
 ## Proof depends on
 
 - [Adjoint and closure of the inverse of a densely defined operator](../../../symmetric-and-closed-unbounded-operators/adjoint-and-closure-of-the-inverse.md)
+- [Closed-domain criterion for bounded partial Hilbert operators](closed-domain-criterion-for-bounded-partial-hilbert-operators.md)
+- [The partial Cayley transform preserves norms](partial-cayley-transform-preserves-norms.md)
 
 ## Expansion
 
-Attach the closed-domain criterion for bounded operators, p. 72, and the range criterion for the shifted operators, Lemma 2.7, pp. 74–75.
+
+The partial Cayley transform preserves norms on $\operatorname{Ran}(A+iI)$ by the shifted norm identity. The bounded-domain criterion therefore gives $V$ closed if and only if $\operatorname{Ran}(A+iI)$ is closed. Attach the shifted-range closedness criterion from Teschl, §2.2, Lemma 2.7, pp. 74–75, to connect closedness of $A$ to closedness of each shifted range.
 
 ## Sources
 

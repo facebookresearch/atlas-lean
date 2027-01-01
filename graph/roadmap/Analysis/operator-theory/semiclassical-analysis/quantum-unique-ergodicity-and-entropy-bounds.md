@@ -20,20 +20,25 @@ ruling out pure scar concentration on closed geodesics (which have zero entropy)
 
 ## Expansion
 
-A good expansion contains:
-
-1. **Entropy lower bound (Anantharaman–Nonnenmacher):** hyperbolic dispersive estimates past Ehrenfest time, quantum partitions of unity on $S^*M$, entropic uncertainty principle (Maassen–Uffink), and subadditivity of dynamical entropy.
-2. **Arithmetic QUE (Lindenstrauss):** Hecke algebra action on $L^2(\Gamma \backslash \mathrm{PSL}_2(\mathbb{R}))$, recurrence and positive entropy of Hecke-invariant measures, and measure rigidity for the diagonal flow.
+1. **Entropy lower bound.** The quantum partition and its Schrödinger refinement supply the operator construction associated with the partition on the unit cotangent bundle. The weighted operator-matrix inequality supplies the Maassen–Uffink input. The remaining steps are to connect that inequality to the energy-localized refinements, establish the hyperbolic dispersive estimate (Theorem 2.7), and use subadditivity of dynamical entropy via quantum pressure subadditivity (Proposition 2.9) and the passage to classical entropy (§2.2.8). Theorem 2.7 covers refinement lengths $n\le n_E$, where $n_E$ is the paper's integer Ehrenfest cutoff in (2.10); the proof uses no dynamics beyond twice the Ehrenfest time. This route yields Theorem 1.2, equation (1.2), whose constant-curvature specialization (1.3) agrees with the stated bound. It does not give the stronger variable-curvature bound stated here. A separate remaining step is the modified symmetric dispersive estimate from the subsequent joint work of Anantharaman, Koch, and Nonnenmacher, together with its use in deriving the bound reported in (1.4).
+2. **Arithmetic QUE.** The tree ball-mass lemma supplies the local estimate used in the recurrence proof. The remaining steps are the Hecke algebra action on $L^2(\Gamma\backslash\mathrm{PSL}_2(\mathbb R))$, the passage from Hecke eigenfunction limits to leafwise recurrence (Theorem 8.1 and Corollary 8.2), positive entropy of the diagonal-flow ergodic components of arithmetic quantum limits, and diagonal-flow measure rigidity (Theorems 7.1 and 1.1).
 
 ## Depends on
 
+
 - [Quantum ergodicity theorem (Shnirelman–Zelditch–Colin de Verdière)](quantum-ergodicity-shnirelman-zelditch-colin-de-verdiere.md)
 - [Support and Hamiltonian flow invariance of semiclassical defect measures](support-and-hamiltonian-invariance-of-defect-measures.md)
+- [Kolmogorov–Sinai entropy](../../../Dynamics/ergodic-theory/kolmogorov-sinai-entropy/ks-entropy.md)
 
 ## Proof depends on
 
+
 - [Quantum ergodicity theorem (Shnirelman–Zelditch–Colin de Verdière)](quantum-ergodicity-shnirelman-zelditch-colin-de-verdiere.md)
 - [Semiclassical Egorov theorem](semiclassical-egorov-theorem.md)
+- [Quantum partition of unity](quantum-partition-of-unity.md)
+- [Schrödinger refinement preserves a quantum partition of unity](schrodinger-quantum-partition-refinement.md)
+- [Weighted entropic uncertainty for operator matrices](weighted-entropic-uncertainty.md)
+- [Ball mass of an adjacency eigenfunction on a Hecke tree](hecke-tree-eigenfunction-ball-mass.md)
 
 ## Sources
 

@@ -14,4 +14,4 @@ open MetaMathlibExt Finset
 
 example (v : Fin 5 → Fin 2 → ZMod 2) :
     ∃ S : Finset (Fin 5), S.card = 2 ∧ (∑ i ∈ S, v i) = 0 :=
-  (vector_zero_sum_boolean_corner_bounds 2 2 (by decide) (by decide)).2.2 5 v (by decide)
+  (vector_zero_sum_boolean_corner_bounds 2 2 (by decide)).2.2 5 v (by decide)

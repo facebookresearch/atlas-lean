@@ -25,6 +25,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import MathlibExt.LinearAlgebra.Matrix.Hankel
 public import MathlibExt.NumberTheory.SchinzelZassenhaus.Defs
+import MathlibExt.Combinatorics.Enumerative.Catalan.Bounds
 
 @[expose] public section
 
@@ -128,8 +129,11 @@ private theorem det_vandermonde_eq_sum {k : ℕ} (v : Fin k → ℂ) :
   rw [← Matrix.det_transpose, Matrix.det_apply']
   simp [transpose_apply, vandermonde_apply]
 
-/-- **Heine–Andréief identity**: `k! · det (∫ x^(i+j) φ dμ) = ∫ V(x(t))² ∏ φ(t i) dμ^k`. -/
-private theorem andreief (k : ℕ) {x φ : α → ℂ} (hx : Measurable x) {C : ℝ}
+/-- **Heine–Andréief identity.** Let `μ` be a finite measure, `x` measurable with `‖x t‖ ≤ C`
+for all `t`, and `φ` integrable for `μ`. For any natural number `k`, the determinant of the
+`k × k` matrix of moments `∫ x^(i+j) φ dμ`, indexed from zero, times `k!` equals the integral
+against `μ^k` of the squared Vandermonde determinant of `x (t i)` times `∏ i, φ (t i)`. -/
+theorem andreief (k : ℕ) {x φ : α → ℂ} (hx : Measurable x) {C : ℝ}
     (hC : ∀ t, ‖x t‖ ≤ C) (hφ : Integrable φ μ) :
     (k.factorial : ℂ) * (Matrix.of fun i j : Fin k => ∫ t, x t ^ ((i : ℕ) + j) * φ t ∂μ).det =
       ∫ t : Fin k → α, (vandermonde fun i => x (t i)).det ^ 2 *
@@ -769,13 +773,6 @@ namespace MathlibExt.NumberTheory.SchinzelZassenhaus.HankelBound
 section
 
 open Finset
-
-/-- Catalan numbers are at most `4 ^ n`. -/
-private theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
-  rw [catalan_eq_centralBinom_div]
-  refine (Nat.div_le_self _ _).trans ?_
-  rw [Nat.centralBinom, show 4 ^ n = 2 ^ (2 * n) by rw [pow_mul]; norm_num]
-  exact Nat.choose_le_two_pow _ _
 
 /-- Catalan numbers are positive. -/
 private theorem one_le_catalan (n : ℕ) : 1 ≤ catalan n := by

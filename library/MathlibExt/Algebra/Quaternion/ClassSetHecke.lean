@@ -40,30 +40,43 @@ namespace QuaternionAlgebra
 
 section ReducedNorm
 
-variable {R : Type*} [CommRing R] {a b : R}
+section Ring
+
+variable {R : Type*} [Ring R] {a b : R}
 
 /-- **Reduced norm.** The reduced norm of `x = x₀ + x₁ i + x₂ j + x₃ k` in the quaternion
-algebra `ℍ[R, a, b]` over a commutative ring `R`, where `i² = a`, `j² = b` and `k = i j`:
+algebra `ℍ[R, a, b]` over a ring `R`, where `i² = a`, `j² = b` and `k = i j`:
 `x₀² - a x₁² - b x₂² + a b x₃²`. -/
 def nrd (x : ℍ[R, a, b]) : R :=
   x.re ^ 2 - a * x.imI ^ 2 - b * x.imJ ^ 2 + a * b * x.imK ^ 2
 
-/-- **Reduced trace.** The reduced trace of `x = x₀ + x₁ i + x₂ j + x₃ k` in the quaternion
-algebra `ℍ[R, a, b]` over a commutative ring `R`: `2 x₀`. -/
-def trd (x : ℍ[R, a, b]) : R := 2 * x.re
-
 @[simp] theorem nrd_mk (x₀ x₁ x₂ x₃ : R) :
     nrd (⟨x₀, x₁, x₂, x₃⟩ : ℍ[R, a, b]) = x₀ ^ 2 - a * x₁ ^ 2 - b * x₂ ^ 2 + a * b * x₃ ^ 2 := rfl
-
-@[simp] theorem trd_mk (x₀ x₁ x₂ x₃ : R) :
-    trd (⟨x₀, x₁, x₂, x₃⟩ : ℍ[R, a, b]) = 2 * x₀ := rfl
 
 @[simp] theorem nrd_zero : nrd (0 : ℍ[R, a, b]) = 0 := by simp [nrd]
 @[simp] theorem nrd_one : nrd (1 : ℍ[R, a, b]) = 1 := by simp [nrd]
 @[simp] theorem nrd_neg (x : ℍ[R, a, b]) : nrd (-x) = nrd x := by simp [nrd]
+@[simp] theorem nrd_coe (r : R) : nrd ((r : R) : ℍ[R, a, b]) = r ^ 2 := by simp [nrd]
+
+end Ring
+
+section Semiring
+
+variable {R : Type*} [Semiring R] {a b : R}
+
+/-- **Reduced trace.** The reduced trace of `x = x₀ + x₁ i + x₂ j + x₃ k` in the quaternion
+algebra `ℍ[R, a, b]` over a semiring `R`: `2 x₀`. -/
+def trd (x : ℍ[R, a, b]) : R := 2 * x.re
+
+@[simp] theorem trd_mk (x₀ x₁ x₂ x₃ : R) :
+    trd (⟨x₀, x₁, x₂, x₃⟩ : ℍ[R, a, b]) = 2 * x₀ := rfl
+
+end Semiring
+
+variable {R : Type*} [CommRing R] {a b : R}
+
 @[simp] theorem nrd_star (x : ℍ[R, a, b]) : nrd (star x) = nrd x := by
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x; simp only [star_mk, nrd_mk]; ring
-@[simp] theorem nrd_coe (r : R) : nrd ((r : R) : ℍ[R, a, b]) = r ^ 2 := by simp [nrd]
 
 theorem mul_star_eq_coe_nrd (x : ℍ[R, a, b]) : x * star x = ((nrd x : R) : ℍ[R, a, b]) := by
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x
@@ -72,6 +85,22 @@ theorem mul_star_eq_coe_nrd (x : ℍ[R, a, b]) : x * star x = ((nrd x : R) : ℍ
 theorem star_mul_eq_coe_nrd (x : ℍ[R, a, b]) : star x * x = ((nrd x : R) : ℍ[R, a, b]) := by
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x
   ext <;> simp only [star_mk, mk_mul_mk, nrd_mk, re_coe, imI_coe, imJ_coe, imK_coe] <;> ring
+
+/-- **The reduced norm is multiplicative.** In the quaternion algebra `ℍ[R, a, b]` over a
+commutative ring `R`, where `i² = a`, `j² = b` and `k = i j = -j i`, the reduced norm takes
+products to products: `nrd (x * y) = nrd x * nrd y` for all `x` and `y`.
+Here `nrd x` is the scalar `x x̄` of `mul_star_eq_coe_nrd`, so in terms of conjugates the identity
+reads `(x y) (x y)‾ = (x x̄) (y ȳ)`. Neither factor needs to be invertible.
+
+Source: [K. Conrad, *Quaternion algebras* (§3, (3.1) and the sentence after it, p. 7;
+(2.3), p. 2)][conrad2025quaternion], which states it for `(a, b)_F` where `F` is a field whose
+characteristic is not `2` and `a, b ∈ Fˣ` (§3, Definition 3.3, p. 6); derived here for every
+commutative ring `R` and all `a b : R`. -/
+@[simp] theorem nrd_mul (x y : ℍ[R, a, b]) : nrd (x * y) = nrd x * nrd y := by
+  obtain ⟨x₀, x₁, x₂, x₃⟩ := x
+  obtain ⟨y₀, y₁, y₂, y₃⟩ := y
+  simp only [mk_mul_mk, nrd_mk]
+  ring
 
 theorem add_star_eq_coe_trd (x : ℍ[R, a, b]) : x + star x = ((trd x : R) : ℍ[R, a, b]) := by
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x
@@ -140,31 +169,39 @@ def HeckeIncidence (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 
   {c : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ ⧸ U //
     ∃ h ∈ S, (h : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ ⧸ U) = c ∧ ClassSet.mk U (x * h) = y}
 
-/-- **Hecke incidences after a right translation by `U`.** If `S` is stable under left
-multiplication by `U` and `u ∈ U`, then `h U ↦ u h U` is a bijection from the Hecke incidence
-set at `x u` to the Hecke incidence set at `x`. -/
+/-- **Hecke incidences after a right translation by `U`.** If left multiplication by `U` maps
+the left cosets `s U` with `s ∈ S` to such cosets, and `u ∈ U`, then `h U ↦ u h U` is a
+bijection from the Hecke incidence set at `x u` to the Hecke incidence set at `x`. This holds in
+particular when `S` is stable under left multiplication by `U`. -/
 def heckeIncidenceEquiv (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (x u : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (hu : u ∈ U) (y : ClassSet U) :
     HeckeIncidence U S (x * u) y ≃ HeckeIncidence U S x y where
   toFun c := ⟨u • c.1, by
     obtain ⟨h, hh, hc, hy⟩ := c.2
-    refine ⟨u * h, hS u hu h hh, ?_, ?_⟩
-    · rw [← hc]; rfl
-    · rwa [← mul_assoc]⟩
+    obtain ⟨s', hs', hs'eq⟩ := hS u hu h hh
+    refine ⟨s', hs', ?_, ?_⟩
+    · rw [← hs'eq, ← hc]; rfl
+    · have hv : (u * h)⁻¹ * s' ∈ U := QuotientGroup.eq.mp hs'eq
+      rw [show x * s' = x * u * h * ((u * h)⁻¹ * s') by group, ClassSet.mk_mul_of_mem _ _ hv]
+      exact hy⟩
   invFun c := ⟨u⁻¹ • c.1, by
     obtain ⟨h, hh, hc, hy⟩ := c.2
-    refine ⟨u⁻¹ * h, hS u⁻¹ (inv_mem hu) h hh, ?_, ?_⟩
-    · rw [← hc]; rfl
-    · rwa [← mul_assoc, mul_inv_cancel_right]⟩
+    obtain ⟨s', hs', hs'eq⟩ := hS u⁻¹ (inv_mem hu) h hh
+    refine ⟨s', hs', ?_, ?_⟩
+    · rw [← hs'eq, ← hc]; rfl
+    · have hv : (u⁻¹ * h)⁻¹ * s' ∈ U := QuotientGroup.eq.mp hs'eq
+      rw [show x * u * s' = x * h * ((u⁻¹ * h)⁻¹ * s') by group, ClassSet.mk_mul_of_mem _ _ hv]
+      exact hy⟩
   left_inv c := Subtype.ext (by simp)
   right_inv c := Subtype.ext (by simp)
 
 theorem card_heckeIncidence_eq_of_mk_eq
     (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S) {x x' : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ}
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
+    {x x' : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ}
     (h : ClassSet.mk U x = ClassSet.mk U x') (y : ClassSet U) :
     ENat.card (HeckeIncidence U S x y) = ENat.card (HeckeIncidence U S x' y) := by
   obtain ⟨δ, hδ, u, hu, rfl⟩ := DoubleCoset.eq.mp h
@@ -179,20 +216,22 @@ theorem card_heckeIncidence_eq_of_mk_eq
 -- Unlike the adapted source, which counts from the chosen representative `x.out` in `ℤ`, the
 -- kernel is defined on classes, needs `hS` for that, and is `ℕ∞`-valued.
 /-- **Hecke kernel.** For a subgroup `U` of the finite ideles of `B = ℍ[ℚ, a, b]` and a set
-`S` of finite ideles stable under left multiplication by `U`, the Hecke kernel at classes `x`
-and `y` of `ClassSet U`: the number of left cosets `h U` with `h ∈ S` and `x₀ h` in the class
-`y`, for a representative `x₀` of `x`. Because `S` is stable under left multiplication by `U`,
-this number does not depend on the representative. It takes values in `ℕ∞`, so infinitely many
-such cosets give `⊤`. -/
+`S` of finite ideles such that left multiplication by `U` maps the left cosets `s U` with
+`s ∈ S` to such cosets, the Hecke kernel at classes `x` and `y` of `ClassSet U`: the number of
+left cosets `h U` with `h ∈ S` and `x₀ h` in the class `y`, for a representative `x₀` of `x`.
+Because `U` permutes these cosets of `S`, this number does not depend on the representative. It
+takes values in `ℕ∞`, so infinitely many such cosets give `⊤`. This covers in particular a set
+`S` stable under left multiplication by `U`. -/
 def heckeKernel (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S) (x y : ClassSet U) : ℕ∞ :=
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
+    (x y : ClassSet U) : ℕ∞ :=
   Quotient.liftOn' x (fun x₀ => ENat.card (HeckeIncidence U S x₀ y)) fun _ _ h =>
     card_heckeIncidence_eq_of_mk_eq U S hS (Quotient.sound' h) y
 
 theorem heckeKernel_mk (U : Subgroup (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
     (S : Set (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ)
-    (hS : ∀ u ∈ U, ∀ s ∈ S, u * s ∈ S)
+    (hS : ∀ u ∈ U, ∀ s ∈ S, ∃ s' ∈ S, (↑(u * s) : _ ⧸ U) = s')
     (x : (ℍ[ℚ, a, b] ⊗[ℚ] FiniteAdeleRing (𝓞 ℚ) ℚ)ˣ) (y : ClassSet U) :
     heckeKernel U S hS (ClassSet.mk U x) y = ENat.card (HeckeIncidence U S x y) :=
   rfl

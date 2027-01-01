@@ -13,6 +13,8 @@ public import MathlibExt.Combinatorics.CanonicalLineEhrhart
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.FinRange
+import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -55,6 +57,75 @@ INTEGERS 25 (2025), Article A68, definition of `bᵈⱼ`.
 -/
 public def bBasis (d j : ℕ) : Polynomial ℂ :=
   ∏ i ∈ Finset.range d, (X + C (((d : ℤ) - (j : ℤ) - (i : ℤ) : ℤ) : ℂ))
+
+private lemma bBasis_eval_nat (d j n : ℕ) (hj : j ≤ d) :
+    (bBasis d j).eval (n : ℂ) = (d.factorial : ℂ) * ((d + n - j).choose d : ℂ) := by
+  rw [← Nat.cast_mul, ← Nat.descFactorial_eq_factorial_mul_choose,
+    ← descPochhammer_eval_eq_descFactorial ℂ, descPochhammer_eval_eq_prod_range]
+  simp only [bBasis, eval_prod, eval_add, eval_X, eval_C, Int.cast_sub, Int.cast_natCast,
+    Nat.cast_sub (show j ≤ d + n by omega), Nat.cast_add]
+  apply Finset.prod_congr rfl
+  intro i _
+  ring
+
+-- Recover the samples by multiplying the h-star series by the inverse of (1 - X)^(d + 1).
+private lemma eval_nat_eq_sum_hStarCoeff_mul_choose (f : Polynomial ℂ) (n : ℕ) :
+    f.eval (n : ℂ) = ∑ j ∈ Finset.range (n + 1),
+      hStarCoeff f j * ((f.natDegree + n - j).choose f.natDegree : ℂ) := by
+  let d := f.natDegree
+  let F : PowerSeries ℂ := PowerSeries.mk fun k => f.eval (k : ℂ)
+  let H := (1 - PowerSeries.X) ^ (d + 1) * F
+  have hcoeff (j : ℕ) : PowerSeries.coeff j H = hStarCoeff f j := by
+    have hpow : (1 - PowerSeries.X : PowerSeries ℂ) ^ (d + 1) =
+        PowerSeries.rescale (-1) (((1 + X : Polynomial ℂ) ^ (d + 1)).toPowerSeries) := by
+      simp [sub_eq_add_neg]
+    simp only [H, hpow, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      PowerSeries.coeff_rescale, Polynomial.coeff_coe, coeff_one_add_X_pow, F,
+      PowerSeries.coeff_mk, hStarCoeff]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [Nat.cast_sub (Nat.le_of_lt_succ (Finset.mem_range.mp hi))]
+  have hseries : F = H * PowerSeries.mk (fun k => ((d + k).choose d : ℂ)) := by
+    dsimp only [H]
+    rw [mul_comm _ (PowerSeries.mk _), ← mul_assoc,
+      PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one, one_mul]
+  have h := congrArg (PowerSeries.coeff n) hseries
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
+  simp only [F, PowerSeries.coeff_mk, hcoeff] at h
+  refine h.trans (Finset.sum_congr rfl ?_)
+  intro j hj
+  rw [Nat.add_sub_assoc (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
+
+/-- **Expansion in the binomial basis.** Let $f$ be a complex polynomial of degree $d$, with
+$d = 0$ for the zero polynomial. Write $h^*_j(f)$ for the coefficient of $t^j$ in
+$(1-t)^{d+1}\sum_{n \ge 0} f(n)t^n$ and $b^d_j = \prod_{i=0}^{d-1}(X+d-j-i)$. Then
+$f = \sum_{j=0}^d \frac{h^*_j(f)}{d!} b^d_j$. -/
+public theorem eq_sum_hStarCoeff_mul_bBasis (f : Polynomial ℂ) :
+    f = ∑ j ∈ Finset.range (f.natDegree + 1),
+      C (hStarCoeff f j / (f.natDegree.factorial : ℂ)) * bBasis f.natDegree j := by
+  let d := f.natDegree
+  apply eq_of_natDegree_lt_card_of_eval_eq f _ (f := fun n : Fin (d + 1) => (n.val : ℂ))
+  · exact fun _ _ h => Fin.ext (Nat.cast_injective h)
+  · intro n
+    rw [eval_nat_eq_sum_hStarCoeff_mul_choose, eval_finsetSum]
+    -- Indices above n contribute zero, so extend the sample sum to the whole basis.
+    refine (Finset.sum_subset (Finset.range_mono n.isLt) ?_).trans (Finset.sum_congr rfl ?_)
+    · intro j hj hjn
+      have hjd : j ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+      have hnj : n.val < j := by simpa using hjn
+      rw [Nat.choose_eq_zero_of_lt (show d + n.val - j < d by omega), Nat.cast_zero, mul_zero]
+    · intro j hj
+      have hfac : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
+      rw [eval_mul, eval_C, bBasis_eval_nat d j n.val (Nat.le_of_lt_succ (Finset.mem_range.mp hj)),
+        ← mul_assoc, div_mul_cancel₀ _ hfac]
+  · rw [Fintype.card_fin]
+    apply Nat.lt_succ_of_le
+    refine max_le le_rfl (natDegree_sum_le_of_forall_le _ _ ?_)
+    intro j _
+    refine (natDegree_C_mul_le _ _).trans ?_
+    rw [bBasis, natDegree_prod_of_monic _ _ (fun _ _ => monic_X_add_C _)]
+    simp only [natDegree_X_add_C]
+    simp [d]
 
 /-- **Symmetric basis polynomials.** For natural numbers $d$ and $j$, let $b^d_j$ be the complex
 polynomial $\prod_{i=0}^{d-1} (X + d - j - i)$. The polynomial $p^d_j$ is $b^d_j$ if $2j = d$, and

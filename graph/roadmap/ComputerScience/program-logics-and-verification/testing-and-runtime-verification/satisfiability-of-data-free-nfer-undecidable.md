@@ -1,10 +1,35 @@
 # Satisfiability of data-free nfer specifications is undecidable
 
-Nfer is a rule language for runtime verification that builds named intervals from timestamped events. Even without data, it is undecidable whether some event trace makes a specification produce an interval with a given name.
+Nfer rules build labelled intervals from timestamped events. The question is whether *some* input trace can produce an interval with a prescribed label.
 
-**Setting (Kauffman, Larsen and Zimmermann).** Each instance fixes finite alphabets $\Sigma \subseteq \mathcal{I}$ of event and interval identifiers. An *event* is a pair $(\eta, t)$ with $\eta \in \Sigma$ and $t \in \mathbb{N}$; a *trace* is a finite sequence of events with nondecreasing timestamps. An *interval* is a triple $(\eta, s, e)$ with $\eta \in \mathcal{I}$ and $s \le e$ in $\mathbb{N}$, and a *pool* is a set of intervals. A data-free nfer *specification* is a finite list of rules. An *inclusive rule* $\eta \leftarrow \eta_1 \oplus \eta_2$, with $\oplus$ one of the clock predicates $\mathsf{before}$, $\mathsf{meet}$, $\mathsf{during}$, $\mathsf{coincide}$, $\mathsf{start}$, $\mathsf{finish}$, $\mathsf{overlap}$, $\mathsf{slice}$, produces an $\eta$-labeled interval $i$ from an $\eta_1$-labeled interval $i_1$ and an $\eta_2$-labeled interval $i_2$, not necessarily distinct, when the constraint of its clock predicate holds (Table 1 of the source): $\mathsf{before}$: $\mathrm{end}(i_1) < \mathrm{start}(i_2)$, $\mathrm{start}(i) = \mathrm{start}(i_1)$, $\mathrm{end}(i) = \mathrm{end}(i_2)$; $\mathsf{meet}$: $\mathrm{end}(i_1) = \mathrm{start}(i_2)$, $\mathrm{start}(i) = \mathrm{start}(i_1)$, $\mathrm{end}(i) = \mathrm{end}(i_2)$; $\mathsf{during}$: $\mathrm{start}(i_2) = \mathrm{start}(i) \le \mathrm{start}(i_1)$ and $\mathrm{end}(i_1) \le \mathrm{end}(i_2) = \mathrm{end}(i)$; $\mathsf{coincide}$: $\mathrm{start}(i_1) = \mathrm{start}(i_2) = \mathrm{start}(i)$ and $\mathrm{end}(i_1) = \mathrm{end}(i_2) = \mathrm{end}(i)$; $\mathsf{start}$: $\mathrm{start}(i_1) = \mathrm{start}(i_2) = \mathrm{start}(i)$ and $\mathrm{end}(i) = \max(\mathrm{end}(i_1), \mathrm{end}(i_2))$; $\mathsf{finish}$: $\mathrm{end}(i_1) = \mathrm{end}(i_2) = \mathrm{end}(i)$ and $\mathrm{start}(i) = \min(\mathrm{start}(i_1), \mathrm{start}(i_2))$; $\mathsf{overlap}$: $\mathrm{start}(i_1) < \mathrm{end}(i_2)$, $\mathrm{start}(i_2) < \mathrm{end}(i_1)$, and $i$ is the hull, from $\min(\mathrm{start}(i_1), \mathrm{start}(i_2))$ to $\max(\mathrm{end}(i_1), \mathrm{end}(i_2))$; $\mathsf{slice}$: the same test as $\mathsf{overlap}$, and $i$ is the intersection, from $\max(\mathrm{start}(i_1), \mathrm{start}(i_2))$ to $\min(\mathrm{end}(i_1), \mathrm{end}(i_2))$.  An *exclusive rule* $\eta \leftarrow \eta_1 \;\mathsf{unless}\; \ominus\; \eta_2$, with $\ominus \in \{\mathsf{after}, \mathsf{follow}, \mathsf{contain}\}$, copies an $\eta_1$-labeled interval $i_1$ as an $\eta$-labeled one exactly when there is no $\eta_2$-labeled interval $i_2 \ne i_1$ with $\ominus(i_1, i_2)$, where $\mathsf{after}(i_1, i_2)$ means $\mathrm{start}(i_1) > \mathrm{end}(i_2)$, $\mathsf{follow}(i_1, i_2)$ means $\mathrm{start}(i_1) = \mathrm{end}(i_2)$, and $\mathsf{contain}(i_1, i_2)$ means that $i_2$ lies within $i_1$ (Table 2 of the source). A trace is turned into the pool of zero-length intervals $(\eta, t, t)$; rules are evaluated in topological order of their strongly connected dependency components, iterating cycles to a fixed point, and exclusive rules may not occur in cycles. The *satisfiability problem* asks, given a specification, a set $\Sigma' \subseteq \Sigma$ of input identifiers and a target identifier $\eta_T$, whether some nonempty trace with identifiers in $\Sigma'$ makes the specification produce an $\eta_T$-labeled interval.
+**Instances.** An instance $(D,\Sigma',\eta_T)$ consists of a finite list $D$ of data-free nfer rules, a finite list $\Sigma'$ of allowed input identifiers and a target identifier $\eta_T$. Identifiers are natural numbers. Only membership in $\Sigma'$ matters, not order or repetitions. The event alphabet can be taken to be the set of entries of $\Sigma'$ and the interval alphabet to be all identifiers mentioned in the triple. Both are finite.
 
-**Theorem (Kauffman, Larsen and Zimmermann).** The satisfiability problem for data-free nfer is undecidable.
+An event $(\eta,t)$ has identifier $\eta$ and timestamp $t\in\mathbb N$. A trace is a finite sequence of events in nondecreasing timestamp order. An interval $(\eta,s,e)$ has identifier $\eta$ and endpoints $s\le e$ in $\mathbb N$. A pool is a set of intervals. The initial pool of a trace contains exactly the intervals $(\eta,t,t)$ for its events $(\eta,t)$.
+
+**Rules.** An inclusive rule $\eta\leftarrow\eta_1\oplus\eta_2$ uses two intervals $(\eta_1,s_1,e_1)$ and $(\eta_2,s_2,e_2)$ in the pool, not necessarily distinct. It adds $(\eta,s,e)$ according to the following tests and endpoints:
+
+- $\mathsf{before}$: if $e_1<s_2$, take $(s,e)=(s_1,e_2)$.
+- $\mathsf{meet}$: if $e_1=s_2$, take $(s,e)=(s_1,e_2)$.
+- $\mathsf{during}$: if $s_2\le s_1$ and $e_1\le e_2$, take $(s,e)=(s_2,e_2)$.
+- $\mathsf{coincide}$: if $(s_1,e_1)=(s_2,e_2)$, take $(s,e)=(s_1,e_1)$.
+- $\mathsf{start}$: if $s_1=s_2$, take $(s,e)=(s_1,\max(e_1,e_2))$.
+- $\mathsf{finish}$: if $e_1=e_2$, take $(s,e)=(\min(s_1,s_2),e_1)$.
+- $\mathsf{overlap}$: if $s_1<e_2$ and $s_2<e_1$, take $(s,e)=(\min(s_1,s_2),\max(e_1,e_2))$.
+- $\mathsf{slice}$: under the same test as $\mathsf{overlap}$, take $(s,e)=(\max(s_1,s_2),\min(e_1,e_2))$.
+
+An exclusive rule $\eta\leftarrow\eta_1\;\mathsf{unless}\;\ominus\;\eta_2$ copies a pool interval $(\eta_1,s_1,e_1)$ as $(\eta,s_1,e_1)$ unless a distinct pool interval $(\eta_2,s_2,e_2)$ passes the test $\ominus$. The tests are $\mathsf{after}$ ($s_1>e_2$), $\mathsf{follow}$ ($s_1=e_2$) and $\mathsf{contain}$ ($s_1\le s_2$ and $e_2\le e_1$).
+
+**Evaluation.** The dependency graph has a vertex for each rule position in $D$. It has an edge $j\to k$ exactly when the output identifier of rule $j$ occurs on the right-hand side of rule $k$. A specification is *well formed* if no exclusive rule lies on a directed cycle, including a self-loop. An evaluation order lists the strongly connected components in topological order and the positions within each component in any order. Starting from the initial pool, process each component by repeated passes through its rules. Each rule adds all its outputs to the current pool. The result for a component is the union of all iterates, including its starting pool. This becomes the starting pool for the next component.
+
+Call the triple *satisfiable* if there exists a nonempty trace using only identifiers in $\Sigma'$ such that **for every evaluation order** the final pool contains some interval labelled $\eta_T$. An empty input list allows no such trace. The target may itself be an input identifier, and $D$ may be empty.
+
+**Encoding.** Use the following primitive recursive coding by natural numbers. A number codes itself. Pair codes $a,b$ by $P(a,b)=b^2+a$ if $a<b$, and $P(a,b)=a^2+a+b$ otherwise. Nest tuples to the right. The empty list has code $0$; a list with head code $a$ and tail code $b$ has code $1+P(a,b)$. Number each family of tests from zero in the order above. For a rule with test number $k$, let $c$ be the code of $(\eta,\eta_1,k,\eta_2)$. Use $2c$ for an inclusive rule and $2c+1$ for an exclusive rule. Write machine inputs and outputs in binary, least significant bit first, with the empty word for zero.
+
+**Theorem (Kauffman, Larsen and Zimmermann).** No multi-stack Turing machine computes a total function $f:\mathbb N\to\mathbb N$ such that for every well-formed $D$, every input list $\Sigma'$ and every target $\eta_T$,
+
+$$f(\mathrm{code}(D,\Sigma',\eta_T))=1\quad\Longleftrightarrow\quad (D,\Sigma',\eta_T)\text{ is satisfiable}.$$
+
+No answer is prescribed on numbers that do not encode a triple or on triples with an ill-formed specification.
 
 ## Proof sketch
 
@@ -12,13 +37,9 @@ The proof reduces nonemptiness of the intersection of two context-free languages
 
 ## Remarks
 
-The source's claims beyond the statement above. Quoted from Kauffman, Larsen and Zimmermann, arXiv:2407.03155v4, CC BY 4.0: Theorem 2 (Section 3.2), "The data-free, inclusive nfer satisfiability problem is in PTime."; Theorem 3 (Section 3.3), "The cycle-free data-free nfer satisfiability problem is decidable."; Theorem 4 (Section 3.3), "The cycle-free data-free nfer satisfiability problem is NExpTime-hard." The lower bound is from the extended preprint, not the RV 2024 paper.
+The source's claims beyond the statement above. Kauffman, Larsen and Zimmermann state that satisfiability is decidable in polynomial time for specifications with only inclusive rules (arXiv:2407.03155v4, §3.2, Theorem 2, p. 9). For specifications without cycles, they state that it is decidable and NExpTime-hard (§3.3, Theorems 3 and 4, pp. 12–13). The arXiv version describes itself as a revised and extended version of their RV 2024 paper with improved results on cycle-free specifications (§1, p. 3).
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
+## Informally uses
 
 - [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
 - [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
@@ -26,5 +47,5 @@ The source's claims beyond the statement above. Quoted from Kauffman, Larsen and
 
 ## Sources
 
-- Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191, <https://doi.org/10.1007/978-3-031-74234-7_11>: syntax and semantics, and Theorems 1–3.
-- The same authors, *The Complexity of Data-Free Nfer*, extended preprint, [arXiv:2407.03155v4](https://arxiv.org/abs/2407.03155v4) (CC BY 4.0): Theorem 2 (§3.2) and Theorems 3–4 (§3.3).
+- Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*, [arXiv:2407.03155v4](https://arxiv.org/abs/2407.03155v4) (2026, CC BY 4.0): §2 and Tables 1–2 for syntax and semantics, §3 (p. 5) for the problem, §3.1 (Theorem 1, pp. 6–9) for undecidability and the reduction, §3.2 (Theorem 2) and §3.3 (Theorems 3–4) for the remarks. The coding and the requirement of agreement on well-formed inputs are the conventions used here.
+- The same authors, *The Complexity of Data-Free Nfer*, [Runtime Verification (RV 2024)](https://doi.org/10.1007/978-3-031-74234-7_11), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191, syntax and semantics and Theorems 1–3 (not read; unverified).

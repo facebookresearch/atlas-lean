@@ -14,8 +14,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for proportional stochastic rounding
 
-The two endpoint probabilities on the input $1/4$ are unequal. A separate exact-input
-case checks the coincident-neighbor branch.
+The two endpoint probabilities on the input $1/4$ are unequal; the mean is the input, whereas
+equal probabilities give the mean $1/2$. A separate exact-input case checks the
+coincident-neighbor branch.
 -/
 
 namespace Cslib.Algorithms.Lean.Numerical.StochasticRounding
@@ -67,6 +68,24 @@ example : quarterNeighbors.law.real {0} = 3 / 4 := by
     (by simp), quarterProbability]
   norm_num
 
+private theorem quarter_notMem : (1 / 4 : ℝ) ∉ values := by
+  norm_num [values]
+
+example : ∫ y, y ∂quarterNeighbors.law = 1 / 4 ∧
+    ∫ y, (y - 1 / 4) / (1 / 4) ∂quarterNeighbors.law = 0 :=
+  ⟨quarterNeighbors.law_unbiased.1, quarterNeighbors.law_unbiased.2.1 (by norm_num)⟩
+
+-- The means are genuine: every function is integrable against the law.
+example (f : ℝ → ℝ) : Integrable f quarterNeighbors.law := by
+  rw [Neighbors.law_eq_bernoulli]
+  exact integrable_bernoulliMeasure _ _ _ f
+
+example : ∫ y : ℝ, y ∂bernoulliMeasure 1 0 ⟨1 / 2, by norm_num⟩ = 1 / 2 := by
+  have h := (quarterNeighbors.law_unbiased.2.2 quarter_notMem).1
+  change ∫ y : ℝ, y ∂bernoulliMeasure 1 0 ⟨1 / 2, _⟩ = (1 + 0) / 2 at h
+  rw [h]
+  norm_num
+
 private noncomputable def zeroNeighbors : Neighbors values 0 where
   lower := 0
   upper := 0
@@ -75,5 +94,8 @@ private noncomputable def zeroNeighbors : Neighbors values 0 where
 
 example : zeroNeighbors.law = Measure.dirac 0 :=
   zeroNeighbors.law_eq_dirac_of_mem (by simp [values])
+
+example : ∫ y, y ∂zeroNeighbors.law = 0 :=
+  zeroNeighbors.law_unbiased.1
 
 end Cslib.Algorithms.Lean.Numerical.StochasticRounding

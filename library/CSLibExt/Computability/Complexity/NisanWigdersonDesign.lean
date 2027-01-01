@@ -19,8 +19,8 @@ public import Mathlib.Data.Nat.NthRoot.Defs
 Executable helpers for the greedy construction of combinatorial designs: the block of an
 `ℓ`-bit mask, the greedy search over masks in increasing order, the design predicate, and the
 bracketed encoding of a list of blocks. The construction's guarantee (the greedy family is a
-design of the stated size, computed in time `2^{O(ℓ)}`) is deferred to
-`WantedExt.TheoryOfComputation.NisanWigdersonDesignWanted`.
+design of the stated size, computed in time `2^{O(ℓ)}`) is proved in
+`CSLibExt.Computability.Complexity.NisanWigdersonDesignConstruction`.
 
 Sources: N. Nisan and A. Wigderson, "Hardness vs randomness", Journal of Computer and System
 Sciences 49(2):149–167, 1994; S. Arora and B. Barak, Computational Complexity: A Modern

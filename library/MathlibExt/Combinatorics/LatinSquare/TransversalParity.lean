@@ -66,6 +66,21 @@ private lemma det_complement_aux {I R : Type*} [Fintype I] [DecidableEq I]
   rw [← hc]
   exact Matrix.det_updateCol_smul_left A q (-1) (fun _ => 1)
 
+/-- Let `A` be an `n × n` matrix over `ZMod 4`, where `n = 2` in `ZMod 4`, and let `q : Fin n`.
+If every row and every column of `A` sums to `t`, where `t = 0` or `t = 2`, then `A.det = 0`. -/
+private lemma det_eq_zero_of_sums {n : ℕ} (hn : (n : ZMod 4) = 2) (q : Fin n)
+    (A : Matrix (Fin n) (Fin n) (ZMod 4)) {t : ZMod 4} (ht : t = 0 ∨ t = 2)
+    (hr : ∀ i, ∑ j, A i j = t) (hc : ∀ j, ∑ i, A i j = t) : A.det = 0 := by
+  rcases ht with rfl | rfl
+  · rw [det_column_sum A q 0 hr, zero_mul]
+  · have hB : ∀ j, ∑ i, A.updateCol q (fun _ => 1) i j = 2 := by
+      intro j
+      by_cases hj : j = q
+      · simp [hj, hn]
+      · simpa [Matrix.updateCol_apply, hj] using hc j
+    rw [det_column_sum A q 2 hr, det_row_sum _ q 2 hB, ← mul_assoc,
+      show (2 * 2 : ZMod 4) = 0 from rfl, zero_mul]
+
 private lemma regular_det_pair (n : ℕ) (hn : n % 4 = 2)
     (A : Matrix (Fin n) (Fin n) (ZMod 4)) (k : ℕ)
     (hr : ∀ i, ∑ j, A i j = (k : ZMod 4))
@@ -73,7 +88,6 @@ private lemma regular_det_pair (n : ℕ) (hn : n % 4 = 2)
     A.det + (Matrix.of (fun i j => 1 - A i j)).det = 0 := by
   have hnpos : 0 < n := by omega
   let q : Fin n := ⟨0, hnpos⟩
-  have four : (4 : ZMod 4) = 0 := ZMod.natCast_self 4
   have hn4 : (n : ZMod 4) = 2 := by
     rw [← ZMod.natCast_mod n 4, hn]
     rfl
@@ -84,52 +98,18 @@ private lemma regular_det_pair (n : ℕ) (hn : n % 4 = 2)
   have hb := det_column_sum (Matrix.of (fun i j => 1 - A i j))
     q (2 - k) (by intro i; simp [Finset.sum_sub_distrib, hr i, hn4])
   rw [det_complement_aux, Fintype.card_fin, hnodd.neg_one_pow] at hb
-  have hdet_even : ∀ (t : ZMod 4), (t = 0 ∨ t = 2) →
-      (∀ i, ∑ j, A i j = t) → (∀ j, ∑ i, A i j = t) → A.det = 0 := by
-    intro t ht hrt hct
-    rcases ht with rfl | rfl
-    · rw [det_column_sum A q 0 hrt, zero_mul]
-    · let B := A.updateCol q (fun _ => (1 : ZMod 4))
-      have hB : ∀ j, ∑ i, B i j = 2 := by
-        intro j
-        by_cases hj : j = q
-        · simp [B, hj, hn4]
-        · simpa [B, Matrix.updateCol_apply, hj] using hct j
-      rw [det_column_sum A q 2 hrt, det_row_sum B q 2 hB]
-      rw [← mul_assoc]
-      norm_num
-      rw [four, zero_mul]
-  have hk : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
+  have hk : (k : ZMod 4) = 0 ∨ (k : ZMod 4) = 1 ∨ (k : ZMod 4) = 2 ∨ (k : ZMod 4) = 3 := by
+    generalize (k : ZMod 4) = t
+    decide +revert
   rcases hk with hk | hk | hk | hk
-  · have hk4 : (k : ZMod 4) = 0 := by rw [← ZMod.natCast_mod k 4, hk]; rfl
-    have hA := hdet_even 0 (Or.inl rfl) (by simpa [hk4] using hr) (by simpa [hk4] using hc)
-    have hC : (Matrix.of (fun i j => 1 - A i j)).det = 0 := by
-      let C : Matrix (Fin n) (Fin n) (ZMod 4) := Matrix.of (fun i j => 1 - A i j)
-      have cr : ∀ i, ∑ j, C i j = 2 := by intro i; simp [C, Finset.sum_sub_distrib, hr, hn4, hk4]
-      have cc : ∀ j, ∑ i, C i j = 2 := by intro j; simp [C, Finset.sum_sub_distrib, hc, hn4, hk4]
-      let D := C.updateCol q (fun _ => (1 : ZMod 4))
-      have hD : ∀ j, ∑ i, D i j = 2 := by
-        intro j
-        by_cases hj : j = q
-        · simp [D, hj, hn4]
-        · simpa [D, Matrix.updateCol_apply, hj] using cc j
-      change C.det = 0
-      rw [det_column_sum C q 2 cr, det_row_sum D q 2 hD, ← mul_assoc]
-      norm_num
-      rw [four, zero_mul]
-    rw [hA, hC, zero_add]
-  · have hk4 : (k : ZMod 4) = 1 := by rw [← ZMod.natCast_mod k 4, hk]; rfl
-    rw [ha, hb, hk4]
+  · rw [det_eq_zero_of_sums hn4 q A (.inl hk) hr hc, zero_add]
+    apply det_eq_zero_of_sums hn4 q _ (.inr rfl) <;> intro <;>
+      simp [Finset.sum_sub_distrib, hr, hc, hn4, hk]
+  · rw [ha, hb, hk]
     ring
-  · have hk4 : (k : ZMod 4) = 2 := by rw [← ZMod.natCast_mod k 4, hk]; rfl
-    have hA := hdet_even 2 (Or.inr rfl) (by simpa [hk4] using hr) (by simpa [hk4] using hc)
-    rw [hA, hb, hk4, sub_self, zero_mul, zero_add]
-  · have hk4 : (k : ZMod 4) = 3 := by rw [← ZMod.natCast_mod k 4, hk]; rfl
-    rw [ha, hb, hk4]
-    have hnum : (3 : ZMod 4) + (2 - 3) * (-1) = 0 := by
-      norm_num
-      exact four
-    rw [← mul_assoc, ← add_mul, hnum, zero_mul]
+  · rw [det_eq_zero_of_sums hn4 q A (.inr hk) hr hc, hb, hk, sub_self, zero_mul, zero_add]
+  · rw [ha, hb, hk, ← mul_assoc, ← add_mul, show (3 : ZMod 4) + (2 - 3) * -1 = 0 from rfl,
+      zero_mul]
 
 private def avoidMatrix {n : ℕ} (L : Fin n → Fin n → Fin n)
     (s : Finset (Fin n)) : Matrix (Fin n) (Fin n) (ZMod 4) :=
@@ -185,11 +165,7 @@ private lemma signed_sum_formula {n : ℕ} (L : Fin n → Fin n → Fin n) :
         (fun p : Equiv.Perm (Fin n) => ∀ i, L i (p i) ∉ s) := by
       ext p
       simp only [Finset.mem_inf, S, Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · intro h i hi
-        exact h _ hi i rfl
-      · intro h a ha i heq
-        exact h i (heq ▸ ha)
+      exact ⟨fun h i hi => h _ hi i rfl, fun h a ha i heq => h i (heq ▸ ha)⟩
     rw [hh, Finset.sum_filter]
   rw [hd, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
 
@@ -239,25 +215,14 @@ private lemma weightedCount_first {n : ℕ} (L : Fin n → Fin n → Fin n)
   apply Finset.sum_congr rfl
   intro p _
   by_cases hp : Function.Bijective (fun i => L i (p i))
-  · let q₀ : Equiv.Perm (Fin n) := Equiv.ofBijective (fun i => L i (p i)) hp
-    have he : ∀ q : Equiv.Perm (Fin n), (∀ i, L i (p i) = q i) ↔ q = q₀ := by
-      intro q
-      constructor
-      · intro h
-        apply Equiv.ext
-        intro i
-        exact (h i).symm
-      · rintro rfl i
-        rfl
-    simp only [he, hp, ite_true]
-    simp
-  · have he : ∀ q : Equiv.Perm (Fin n), ¬ (∀ i, L i (p i) = q i) := by
-      intro q h
-      apply hp
-      have hf : (fun i => L i (p i)) = q := funext h
-      rw [hf]
-      exact q.bijective
-    simp only [hp, ite_false, he, Finset.sum_const_zero]
+  · rw [ite_eq_left hp, Finset.sum_eq_single (Equiv.ofBijective _ hp)]
+    · simp
+    · exact fun q _ hq => ite_eq_right fun h => hq (Equiv.ext fun i => (h i).symm)
+    · simp
+  · rw [ite_eq_right hp]
+    refine Finset.sum_eq_zero fun q _ => ite_eq_right fun h => hp ?_
+    rw [funext h]
+    exact q.bijective
 
 private lemma weightedCount_one {n : ℕ} (L : Fin n → Fin n → Fin n) :
     weightedCount L (fun _ _ => 1) =

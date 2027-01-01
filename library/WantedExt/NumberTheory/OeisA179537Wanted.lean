@@ -48,6 +48,7 @@ OEIS entry credits: _Zhi-Wei Sun_, Jul 18 2010
 
 public import MathlibExt.NumberTheory.OeisA179537
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.OeisA179537Defs
 
 @[expose] public section
 
@@ -68,18 +69,6 @@ x, y with p = x² + 7y², ∑_{k<p} (−1)^k a(k) ≡ 4x² − 2p (mod p²).
 
 Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
 public theorem_wanted splitPrimeCongruence_holds : splitPrimeCongruence
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 3: for every n ≥ 1, n divides ∑_{k<n} (42k + 37)(−1)^k
-a(k). -/
-def weightedSumDivisibility : Prop :=
-  ∀ (n : ℕ) (_hn : 1 ≤ n),
-    (n : ℤ) ∣ ∑ k ∈ Finset.range n, ((42 * (k : ℤ) + 37) * (-1 : ℤ) ^ k * a k)
-
-/-- Zhi-Wei Sun, July 17, 2010. Source clause 3: for every n ≥ 1, n divides ∑_{k<n} (42k + 37)(−1)^k
-a(k).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179537`. -/
-public theorem_wanted weightedSumDivisibility_holds : weightedSumDivisibility
 
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 4: for every prime p, ∑_{k<p} (42k + 37)(−1)^k a(k) ≡
 p(21(p/7) + 16) (mod p²), with (p/7) the Legendre symbol (0 at p = 7). -/

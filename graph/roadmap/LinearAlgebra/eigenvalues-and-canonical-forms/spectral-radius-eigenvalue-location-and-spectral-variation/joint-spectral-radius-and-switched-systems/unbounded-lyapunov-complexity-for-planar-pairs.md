@@ -10,7 +10,7 @@ For every positive integer $d$ and each of the four common Lyapunov certificate 
 ## Proof depends on
 
 - [Joint spectral radius criterion for switching stability](joint-spectral-radius-criterion-for-switching-stability.md)
-- [Stable planar matrix pairs are not a semialgebraic set](nonsemialgebraicity-of-stable-planar-matrix-pairs.md)
+- [Stable planar matrix pairs are not a semialgebraic set](stable-planar-matrix-pairs-are-not-semialgebraic.md)
 - [Existence of a common polynomial Lyapunov function](existence-of-a-common-polynomial-lyapunov-function.md): for the polynomial case, a strict common certificate implies stability.
 - [Semialgebraicity of bounded-complexity Lyapunov certificates](semialgebraicity-of-bounded-lyapunov-certificates.md)
 

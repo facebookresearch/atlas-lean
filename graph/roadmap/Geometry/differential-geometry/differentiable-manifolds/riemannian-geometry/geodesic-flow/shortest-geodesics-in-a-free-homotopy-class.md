@@ -6,10 +6,10 @@ Let $M$ be a connected finite-dimensional smooth manifold without boundary, with
 
 ## Expansion
 
-- **Stability and polygonal comparison.** Show that for each compact $K\subset M$ there is a $\rho>0$ such that loops $a,b$ are freely homotopic whenever $a$ takes values in $K$ and $d(a(t),b(t))<\rho$ for every $t$; that each class contains a finite geodesic polygon; and that rectifiable loops give the same infimum as piecewise smooth ones.
-- **Attainment and the return of the velocity.** Show that if $M$ is complete, $\ell(C)$ is attained if and only if there are a compact $K$ and a minimising sequence in $C$ each of whose loops meets $K$; that a minimiser at constant speed is a smooth geodesic on the circle; and in particular that, if $M$ is compact and $C$ is nontrivial, some $v\in SM$ returns to itself at time $\ell(C)>0$ and the projection of its orbit over that period represents $C$. Show also that the prescribed class may require more than one traversal of the underlying orbit, so that $\ell(C)$ need not be the least period of $v$ (derived; not stated in the cited sources).
-- **Displacement for one marking.** Give the universal cover $X$ the pullback metric. Show that if $g$ represents the deck conjugacy class corresponding to $C$, then $\ell(C)=\inf_{x\in X}d_X(x,gx)$, and that when $M$ is complete a shortest representative exists exactly when this function on $X$ has a minimum.
-- **A positive bound on injectivity radius does not ensure attainment.** On $\mathbb R\times(\mathbb R/2\pi\mathbb Z)$ take $dr^2+f(r)^2d\theta^2$ with $f(r)=1+e^{-r}$. Show that this surface is complete, with negative curvature and a positive lower bound on its injectivity radius; that in each nonzero degree the length infimum is not attained; and that its unit geodesic flow has no periodic orbit.
+- **Stability and polygonal comparison.** Extend short-joining stability from piecewise $C^1$ loops on complete manifolds to continuous loops on arbitrary $M$: for each compact $K\subset M$, find one $\rho>0$ that works whenever $a$ takes values in $K$ and $d(a(t),b(t))<\rho$ for every $t$. Beyond the compact-manifold polygon comparison, show that every continuous free homotopy class on $M$ contains a finite geodesic polygon and that rectifiable representatives give the same length infimum as piecewise smooth representatives.
+- **Attainment and the return of the velocity.** For complete $M$, prove that $\ell(C)$ is attained exactly when some minimizing sequence in $C$ has every loop meeting a common compact set. Show that a constant-speed minimizer is a smooth geodesic on the circle, including across the parameter seam. For compact $M$ and nontrivial $C$, deduce that $\ell(C)>0$ and that some $v\in SM$ returns to itself at time $\ell(C)$ with projected orbit in $C$. Give a class that requires repeated traversal, so this return time need not be the least period (derived; not stated in the cited sources).
+- **Displacement for one marking.** Give the universal cover $X$ of $M$ the pullback Riemannian metric and write $d_X$ for its intrinsic distance. Use length-preserving path lifting for the pullback metric and the correspondence between free homotopy classes and deck conjugacy classes to prove $\ell(C)=\inf_{x\in X}d_X(x,g(x))$ for any deck transformation $g$ in the conjugacy class corresponding to $C$. For complete $M$, prove that a shortest representative exists exactly when the displacement function has a minimum on $X$.
+- **A positive bound on injectivity radius does not ensure attainment.** For the metric $dr^2+f(r)^2d\theta^2$ on $\mathbb R\times(\mathbb R/2\pi\mathbb Z)$ with $f(r)=1+e^{-r}$, prove completeness, negative curvature, and a uniform positive lower bound on the injectivity radius. Show that the length infimum is not attained in any nonzero degree and that the unit geodesic flow has no periodic orbit.
 
 ## Depends on
 
@@ -20,10 +20,14 @@ Let $M$ be a connected finite-dimensional smooth manifold without boundary, with
 
 ## Proof depends on
 
+
 - [Pointwise injectivity radius](../riemannian-exponential-map-injectivity-radius-an/injectivity-radius-at.md) for the genuine exponential determines a short joining branch. The convex normal neighbourhoods and the local length characterisation are discussed in Paulin, Proposition 3.18, and Ludewig, Lemma 5.16.
 - [Metric and geodesic completeness](../hopf-rinow-theorem/hopf-rinow.md), together with the properness and shortest-segment conclusions of classical Hopf–Rinow (Paulin, Theorem 3.28).
 - Arclength factorisation, [equicontinuity](../../../../../Topology/uniform-spaces/equicontinuity.md), the compact-target Arzelà–Ascoli theorem, and metric length as the supremum of partition sums.
 - [The Riemannian exponential on a complete manifold](../riemannian-exponential-map-injectivity-radius-an/is-riemannian-exp.md) is intertwined by the covering local isometry. The cited covering results give path and geodesic lifting and completeness upstairs; Cartan–Hadamard gives the global inverse on the unwrapped cylinder.
+- [Homotopy of loops within the pointwise injectivity radius](short-joining-loop-homotopy.md)
+- [Length comparison for a limiting geodesic polygon](limiting-geodesic-polygon.md)
+- [Translation length of a deck transformation](deck-transformation-translation-length.md)
 
 ## Sources
 

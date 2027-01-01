@@ -8,25 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundTenThirdsHolds
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
-public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds
+public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds
 
 @[expose] public section
 
 /-!
 # Restriction exponent for the unit two-sphere
 
-This file formalizes Optimization Problem 46a. It defines the exact upper-bound
-rows other than `upperBoundInfinity`, and Stein's conjectured value. The
-definition `upperBoundInfinity` is defined in
-`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`.
+This file formalizes Optimization Problem 46a. It defines the remaining
+upper-bound rows (other than `upperBoundInfinity` and
+`upperBoundFourSubTwoNinths`), and Stein's conjectured value. The definition
+`upperBoundInfinity` is defined in
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds`, and
+`upperBoundFourSubTwoNinths` and `upperBoundFourSubTwoNinths_holds` are defined,
+proved, and re-exported from
+`MathlibExt.Analysis.SphereRestrictionExponentUpperBoundFourSubTwoNinthsHolds`.
 The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
+The `L²` estimate `SteinTomasL2Estimate` and `SteinTomasL2Estimate_holds` are in
+`MathlibExt.Analysis.SphereRestrictionExponentSteinTomas`.
 The historical analytic bounds in this file are recorded as propositions, not
 asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
 `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`. The theorem
@@ -44,19 +52,6 @@ open MeasureTheory
 
 namespace MathlibExt.Analysis.SphereRestrictionExponentWanted
 
-/--
-The source's explicit Stein--Tomas refinement: the exponent-four estimate has
-an `L²(S²)` norm on the right-hand side.
--/
-def SteinTomasL2Estimate : Prop :=
-  ∃ C : ENNReal, C < ⊤ ∧ ∀ f : AmbientSpace → ℂ,
-    MemLp f 2 surfaceMeasure →
-      (∀ x : AmbientSpace,
-        Integrable
-          (fun y => (Real.fourierChar (-(inner ℝ y x)) : ℂ) * f y)
-          surfaceMeasure) ∧
-      eLpNorm (extension f) 4 volume ≤ C * eLpNorm f 2 surfaceMeasure
-
 /-- Stein's 1967 row: `C₄₆ ≤ 6`. -/
 def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
 
@@ -71,17 +66,9 @@ def upperBoundFourSubTwoFifteenths : Prop :=
 def upperBoundFourSubTwoElevenths : Prop :=
   restrictionExponent ≤ (4 : ENNReal) - 2 / 11
 
-/-- Tao--Vargas--Vega's row: `C₄₆ ≤ 4 - 2/9`. -/
-def upperBoundFourSubTwoNinths : Prop :=
-  restrictionExponent ≤ (4 : ENNReal) - 2 / 9
-
 /-- Tao--Vargas's row: `C₄₆ ≤ 4 - 2/7`. -/
 def upperBoundFourSubTwoSevenths : Prop :=
   restrictionExponent ≤ (4 : ENNReal) - 2 / 7
-
-/-- Tao and Bourgain--Guth's row: `C₄₆ ≤ 10/3`. -/
-def upperBoundTenThirds : Prop :=
-  restrictionExponent ≤ (10 : ENNReal) / 3
 
 /-- Guth's row: `C₄₆ ≤ 13/4`. -/
 def upperBoundThirteenFourths : Prop :=
@@ -144,15 +131,6 @@ and restriction properties of the Fourier transform, Int. Math. Res. Not. 1996, 
 public theorem_wanted upperBoundFourSubTwoElevenths_holds : upperBoundFourSubTwoElevenths
 
 /--
-The statement that Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4 - 2/9`: T. Tao, A. Vargas and L. Vega, A bilinear approach to the restriction and
-Kakeya conjectures, J. Amer. Math. Soc. 11 (1998), no. 4, 967–1000.
--/
-public theorem_wanted upperBoundFourSubTwoNinths_holds : upperBoundFourSubTwoNinths
-
-/--
 The statement that Tao--Vargas's row holds: `C₄₆ ≤ 4 - 2/7`.
 
 Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
@@ -160,16 +138,6 @@ upper-bound row `4 - 2/7`: T. Tao and A. Vargas, A bilinear approach to cone mul
 Restriction estimates, Geom. Funct. Anal. 10 (2000), no. 1, 185–215.
 -/
 public theorem_wanted upperBoundFourSubTwoSevenths_holds : upperBoundFourSubTwoSevenths
-
-/--
-The statement that Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `10/3`: T. Tao, A sharp bilinear restriction estimate for paraboloids, Geom. Funct.
-Anal. 13 (2003), no. 6, 1359–1384; J. Bourgain and L. Guth, Bounds on oscillatory integral operators
-based on multilinear estimates, Geom. Funct. Anal. 21 (2011), no. 6, 1239–1295.
--/
-public theorem_wanted upperBoundTenThirds_holds : upperBoundTenThirds
 
 /--
 The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
@@ -223,19 +191,7 @@ lower-bound row `3`, "Conjectured to be sharp [Ste1979]": E. M. Stein, Some prob
 analysis, in Harmonic analysis in Euclidean spaces, Proc. Sympos. Pure Math. 35, Part 1, Amer. Math.
 Soc., 1979, 3–20.
 -/
-public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
-
-/--
-The statement that the Stein--Tomas `L²` estimate holds: the Fourier extension from the unit
-two-sphere is bounded from `L²(S²)` to `L⁴(ℝ³)`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4` ("From the Stein–Tomas theorem") and its note that in the Tomas–Stein theorem
-the right-hand side can be the `L²(S²)` norm: P. A. Tomas, A restriction theorem for the Fourier
-transform, Bull. Amer. Math. Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis:
-Real-Variable Methods, Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton
-University Press, 1993.
--/
-public theorem_wanted SteinTomasL2Estimate_holds : SteinTomasL2Estimate
+public theorem_wanted conjectureRestrictionExponentEqThree_holds :
+    conjectureRestrictionExponentEqThree
 
 end MathlibExt.Analysis.SphereRestrictionExponentWanted

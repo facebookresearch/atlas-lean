@@ -18,11 +18,14 @@ The adapted portions are the statement of `exists_conjStarAlgEquiv_oneDesign`, w
 variables, and its docstring, which AxQM states, without proof, as
 `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign`, and the heading and the first paragraph of
 the module documentation, which follow AxQM's module documentation. Changes made: the theorem is
-renamed into this file's namespace; its docstring is that of the wanted declaration it replaces,
-which added a `Source:` paragraph to AxQM's; the first paragraph of the module documentation
-states the existence of the family, names the scalars and cites the exercise for that statement;
-the proof and the rest of the module documentation are new. The attribution notices of AxQM's
-NOTICE file that pertain to these portions are reproduced in `WantedExt/Sources/AxQM.md`.
+renamed into this file's namespace; AxQM's hypothesis `[Nontrivial E]` is removed, since the
+statement also holds on the zero space, so AxQM's statement is the special case of a nontrivial
+space; its docstring is that of the wanted declaration it replaces, which added a `Source:`
+paragraph to AxQM's, with "nontrivial" dropped and the zero space noted; the first paragraph of the
+module documentation states the existence of the family, names the scalars and cites the exercise
+for that statement; the proof and the rest of the module documentation are new. The attribution
+notices of AxQM's NOTICE file that pertain to these portions are reproduced in
+`WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -35,11 +38,14 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 /-!
 # The depolarizing twirl: a finite unitary `1`-design
 
-On a nontrivial finite-dimensional inner product space `E` over `𝕜 = ℝ` or `ℂ`, of dimension `d`,
+On a finite-dimensional inner product space `E` over `𝕜 = ℝ` or `ℂ`, of dimension `d`,
 some finite family of unitaries `Uⱼ` with probabilities `pⱼ` averages every operator `A` to
 `∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I` (Nielsen and Chuang, *Quantum Computation and Quantum
 Information*, Exercise 11.19). Such a family is a finite unitary `1`-design, and
-`A ↦ (tr A / d) • I` is the completely depolarizing channel.
+`A ↦ (tr A / d) • I` is the completely depolarizing channel. The exercise concerns a nontrivial
+space, `d ≥ 1`, which is the case of interest; on the zero space, `d = 0`, every operator is `0`
+and the statement holds trivially, with the single unitary `I`; the construction below is for
+`d ≥ 1`.
 
 The proof fixes an orthonormal basis `b` indexed by `Fin d`. For a sign pattern `s : Fin d → Bool`
 and a shift `m : Fin d`, let `W` be the unitary that sends `b k` to `-b (k + m)` when `s k` holds
@@ -53,8 +59,8 @@ the family works over `ℝ` as well as over `ℂ`.
 
 ## Main results
 
-* `exists_conjStarAlgEquiv_oneDesign`: on every nontrivial finite-dimensional inner product space
-  over `𝕜 = ℝ` or `ℂ`, a finite unitary `1`-design realising the completely depolarizing channel
+* `exists_conjStarAlgEquiv_oneDesign`: on every finite-dimensional inner product space over
+  `𝕜 = ℝ` or `ℂ`, a finite unitary `1`-design realising the completely depolarizing channel
   exists.
 -/
 
@@ -66,16 +72,17 @@ section Twirl
 
 open scoped _root_.InnerProductSpace
 
-variable {𝕜 E G : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [Fintype G]
-
 -- The sign `-1` or `1` of a Boolean.
-private def sgn (x : Bool) : 𝕜 := if x then -1 else 1
+private def sgn {𝕜 : Type*} [Neg 𝕜] [One 𝕜] (x : Bool) : 𝕜 := if x then -1 else 1
 
-private theorem conj_sgn (x : Bool) : starRingEnd 𝕜 (sgn x) = sgn x := by
+private theorem conj_sgn {𝕜 : Type*} [CommRing 𝕜] [StarRing 𝕜] (x : Bool) :
+    starRingEnd 𝕜 (sgn x) = sgn x := by
   cases x <;> simp [sgn]
 
-private theorem sgn_mul_self (x : Bool) : (sgn x : 𝕜) * sgn x = 1 := by
+private theorem sgn_mul_self {𝕜 : Type*} [Ring 𝕜] (x : Bool) : (sgn x : 𝕜) * sgn x = 1 := by
   cases x <;> simp [sgn]
+
+variable {𝕜 E G : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [Fintype G]
 
 -- Multiplication by the sign of a Boolean, as a linear isometry of `𝕜`.
 private noncomputable def sgnIso (x : Bool) : 𝕜 ≃ₗᵢ[𝕜] 𝕜 :=
@@ -165,22 +172,31 @@ open LinearIsometryEquiv
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] [CompleteSpace E]
 /-- **There is a finite unitary `1`-design realising the completely depolarizing channel**
-(Nielsen & Chuang, Exercise 11.19, existential form). On any nontrivial finite-dimensional inner
-product space of dimension `d = finrank 𝕜 E`, there exist a finite family of unitaries
+(Nielsen & Chuang, Exercise 11.19, existential form). On any finite-dimensional inner product
+space of dimension `d = finrank 𝕜 E`, there exist a finite family of unitaries
 `Uⱼ : E ≃ₗᵢ[𝕜] E` and a probability distribution `pⱼ` such that for **every** operator `A`,
 
 `∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I`.
+
+The exercise's nontrivial case, `d ≥ 1`, is the special case of interest; on the zero space,
+`d = 0`, both sides are `0`.
 
 Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 11.19;
 formalized by Axiomatic AI as `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean` (Axiomatic-AI/AxQM, branch
 `independent`, 2ccf167; difficulty band moderate).
 -/
-theorem exists_conjStarAlgEquiv_oneDesign [Nontrivial E] :
+theorem exists_conjStarAlgEquiv_oneDesign :
     ∃ (ι : Type) (_ : Fintype ι) (U : ι → (E ≃ₗᵢ[𝕜] E)) (p : ι → ℝ),
       (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧
         ∀ A : E →L[𝕜] E, ∑ i, (p i : 𝕜) • (U i).conjStarAlgEquiv A
           = (LinearMap.trace 𝕜 E (A : E →ₗ[𝕜] E) / (Module.finrank 𝕜 E : 𝕜)) • (1 : E →L[𝕜] E) := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · -- `d = 0`: every operator on the zero space is `0`, so `U = id`, `p = 1` works.
+    refine ⟨Unit, inferInstance, fun _ => LinearIsometryEquiv.refl 𝕜 E, fun _ => 1,
+      fun _ => zero_le_one, by simp, fun A => ?_⟩
+    ext x
+    exact Subsingleton.elim _ _
   have hd : 0 < finrank 𝕜 E := finrank_pos
   have : NeZero (finrank 𝕜 E) := ⟨hd.ne'⟩
   have hd' : (finrank 𝕜 E : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'

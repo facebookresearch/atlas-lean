@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Ring.BooleanRing
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
+import Mathlib.Topology.Connected.Separation
 
 /-!
 # Suprema-preserving maps out of complete Boolean rings
@@ -31,33 +32,6 @@ open scoped BooleanAlgebraOfBooleanRing
 
 namespace BooleanRing
 
-private lemma boolean_basicOpen_isClopen {R : Type*} [BooleanRing R] (a : R) :
-    IsClopen (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R)) := by
-  exact PrimeSpectrum.isClopen_iff.mpr ⟨a, BooleanRing.isIdempotentElem a, rfl⟩
-
-private lemma boolean_spectrum_t2 (R : Type*) [BooleanRing R] : T2Space (PrimeSpectrum R) := by
-  classical
-  constructor
-  intro p q hpq
-  have hex : ∃ a : R, ¬ (a ∈ p.asIdeal ↔ a ∈ q.asIdeal) := by
-    by_contra! h
-    exact hpq (PrimeSpectrum.ext (SetLike.ext h))
-  obtain ⟨a, ha⟩ := hex
-  by_cases hp : a ∈ p.asIdeal
-  · have hq : a ∉ q.asIdeal := fun hq => ha (iff_of_true hp hq)
-    refine ⟨(PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R))ᶜ,
-      PrimeSpectrum.basicOpen a, (boolean_basicOpen_isClopen a).compl.isOpen,
-      PrimeSpectrum.isOpen_basicOpen, ?_, hq, disjoint_compl_left⟩
-    exact not_not.mpr hp
-  · have hq : a ∈ q.asIdeal := by
-      by_contra hn
-      exact ha (iff_of_false hp hn)
-    refine ⟨PrimeSpectrum.basicOpen a,
-      (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R))ᶜ,
-      PrimeSpectrum.isOpen_basicOpen, (boolean_basicOpen_isClopen a).compl.isOpen,
-      hp, ?_, disjoint_compl_right⟩
-    exact not_not.mpr hq
-
 private lemma boolean_basicOpen_subset_iff {R : Type*} [BooleanRing R] (a b : R) :
     (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R)) ⊆ PrimeSpectrum.basicOpen b ↔
       a ≤ b := by
@@ -73,32 +47,6 @@ private lemma boolean_basicOpen_subset_iff {R : Type*} [BooleanRing R] (a b : R)
     have he : a * b = a := inf_eq_left.mpr hab
     simpa only [he] using PrimeSpectrum.basicOpen_mul_le_right a b
 
-private lemma boolean_basicOpen_compl {R : Type*} [BooleanRing R] (a : R) :
-    (PrimeSpectrum.basicOpen aᶜ : Set (PrimeSpectrum R)) =
-      (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R))ᶜ := by
-  calc
-    (PrimeSpectrum.basicOpen aᶜ : Set (PrimeSpectrum R)) =
-        PrimeSpectrum.basicOpen (1 - a) := by
-      change (PrimeSpectrum.basicOpen (1 + a) : Set (PrimeSpectrum R)) = _
-      rw [BooleanRing.sub_eq_add]
-    _ = PrimeSpectrum.zeroLocus {a} :=
-      (PrimeSpectrum.zeroLocus_eq_basicOpen_of_isIdempotentElem a
-        (BooleanRing.isIdempotentElem a)).symm
-    _ = (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R))ᶜ := by
-      simp only [PrimeSpectrum.basicOpen_eq_zeroLocus_compl, compl_compl]
-
-private lemma preimage_subset_iff_subset_compl_image_compl {X Y : Type*} (f : X → Y)
-    (A : Set Y) (B : Set X) :
-    f ⁻¹' A ⊆ B ↔ A ⊆ (f '' Bᶜ)ᶜ := by
-  classical
-  constructor
-  · intro h y hy
-    rintro ⟨x, hx, rfl⟩
-    exact hx (h hy)
-  · intro h x hx
-    by_contra hn
-    exact h hx ⟨x, hn, rfl⟩
-
 private lemma boolean_map_le_iff {R S : Type*} [BooleanRing R] [BooleanRing S]
     (φ : R →+* S) (a : R) (b : S) :
     φ a ≤ b ↔ (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R)) ⊆
@@ -107,15 +55,10 @@ private lemma boolean_map_le_iff {R S : Type*} [BooleanRing R] [BooleanRing S]
   rw [← boolean_basicOpen_subset_iff]
   change (PrimeSpectrum.comap φ) ⁻¹'
     (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R)) ⊆ PrimeSpectrum.basicOpen b ↔ _
-  rw [preimage_subset_iff_subset_compl_image_compl, ← boolean_basicOpen_compl]
-
-private lemma boolean_ringHom_monotone {R S : Type*} [BooleanRing R] [BooleanRing S]
-    (φ : R →+* S) : Monotone φ := by
-  intro a b hab
-  have he : a * b = a := inf_eq_left.mpr hab
-  apply inf_eq_left.mp
-  change φ a * φ b = φ a
-  rw [← map_mul, he]
+  have hb : bᶜ = 1 - b := (BooleanRing.sub_eq_add 1 b).symm
+  rw [Set.subset_compl_comm, Set.image_subset_iff, Set.preimage_compl, hb,
+    ← PrimeSpectrum.zeroLocus_eq_basicOpen_of_isIdempotentElem b (BooleanRing.isIdempotentElem b),
+    PrimeSpectrum.basicOpen_eq_zeroLocus_compl b, Set.subset_compl_comm]
 
 /-- If every subset of the Boolean ring `R` has a least upper bound, a ring homomorphism
 `φ : R →+* S` to a Boolean ring preserves least upper bounds if and only if the induced map of prime
@@ -127,7 +70,11 @@ theorem isLUB_map_iff_isOpenMap_comap
     (∀ (s : Set R) (a : R), IsLUB s a → IsLUB (φ '' s) (φ a)) ↔
       IsOpenMap (PrimeSpectrum.comap φ) := by
   classical
-  let : T2Space (PrimeSpectrum R) := boolean_spectrum_t2 R
+  have hclopen (a : R) : IsClopen (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum R)) :=
+    PrimeSpectrum.isClopen_iff.mpr ⟨a, BooleanRing.isIdempotentElem a, rfl⟩
+  have : ZeroDimensionalSpace (PrimeSpectrum R) :=
+    .of_isTopologicalBasis (Set.forall_mem_range.mpr hclopen)
+      PrimeSpectrum.isTopologicalBasis_basic_opens
   constructor
   · intro hpres
     apply PrimeSpectrum.isTopologicalBasis_basic_opens.isOpenMap_iff.mpr
@@ -157,12 +104,12 @@ theorem isLUB_map_iff_isOpenMap_comap
     have hopen : IsOpen (((PrimeSpectrum.comap φ) ''
         (PrimeSpectrum.basicOpen b : Set (PrimeSpectrum S)))ᶜ)ᶜ := by
       rw [heq]
-      exact (boolean_basicOpen_isClopen a).isClosed.isOpen_compl
+      exact (hclopen a).isClosed.isOpen_compl
     simpa only [compl_compl] using hopen
   · intro hopen s a ha
     refine ⟨?_, ?_⟩
     · rintro _ ⟨r, hr, rfl⟩
-      exact boolean_ringHom_monotone φ (ha.1 hr)
+      exact OrderHomClass.monotone φ.asBoolAlg (ha.1 hr)
     · intro b hb
       have hcl : IsClopen ((PrimeSpectrum.comap φ) ''
           (PrimeSpectrum.basicOpen bᶜ : Set (PrimeSpectrum S))) :=

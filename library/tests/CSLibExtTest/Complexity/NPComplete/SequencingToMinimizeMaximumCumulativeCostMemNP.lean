@@ -16,43 +16,41 @@ import all CSLibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeC
 
 namespace CSLibExtTest.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCost
 
 example : sequencingToMinimizeMaximumCumulativeCostDec ∈ Cslib.Complexity.NP :=
   sequencingToMinimizeMaximumCumulativeCost_mem_NP
 
-private def accepts (i : SequencingToMinimizeMaximumCumulativeCostInstance) (g l : List ℕ) :=
-  verify (bitEncode i, certificate i g l)
-
 -- A negative bound does not constrain the empty prefix.
-example : accepts ([], [], (0, 1)) [] [] = true := by decide
-example : accepts ([(0, 3), (2, 0)], [(0, 1)], (0, 1)) [0, 1] [0, 1] = true := by decide
+example : check (([], [], (0, 1)), []) = true := by decide
+example : check (([(0, 3), (2, 0)], [(0, 1)], (0, 1)), [0, 1]) = true := by decide
 
 -- The final cost is zero in either order; the first prefix distinguishes them.
 private def cancel : SequencingToMinimizeMaximumCumulativeCostInstance :=
   ([(2, 0), (0, 2)], [], (0, 0))
 
-example : accepts cancel [0, 1] [0, 1] = false := by decide
-example : accepts cancel [1, 0] [1, 0] = true := by decide
+example : check (cancel, [0, 1]) = false := by decide
+example : check (cancel, [1, 0]) = true := by decide
 
--- A repeated profitable task cannot replace an expensive task.
-example : accepts cancel [1, 0] [1, 1] = false := by decide
+-- An expensive task cannot hide its cost by sharing a rank with a profitable task.
+example : check (cancel, [1, 1]) = false := by decide
 
 -- Even a cost-feasible order must respect every edge and reject invalid endpoints.
-example : accepts (cancel.1, [(0, 1)], (0, 0)) [1, 0] [1, 0] = false := by decide
-example : accepts (cancel.1, [(2, 0)], (0, 0)) [1, 0] [1, 0] = false := by decide
+example : check ((cancel.1, [(0, 1)], (0, 0)), [1, 0]) = false := by decide
+example : check ((cancel.1, [(2, 0)], (0, 0)), [1, 0]) = false := by decide
 
 -- Increasing ranks alone do not certify transitivity of the listed relation.
-example : accepts ([(0, 0), (0, 0), (0, 0)], [(0, 1), (1, 2)], (0, 0))
-    [0, 1, 2] [0, 1, 2] = false := by decide
+private def free (e : List (ℕ × ℕ)) : SequencingToMinimizeMaximumCumulativeCostInstance :=
+  ([(0, 0), (0, 0), (0, 0)], e, (0, 0))
 
--- A forged zero total, a boundary marker in the trace and an undecodable input all fail.
-private def debit : SequencingToMinimizeMaximumCumulativeCostInstance := ([(1, 0)], [], (0, 0))
+example : check (free [(0, 1), (1, 2)], [0, 1, 2]) = false := by decide
+example : check (free [(0, 1), (1, 2), (0, 2)], [0, 1, 2]) = true := by decide
 
-example : verify (bitEncode debit,
-    delimit [] ++ delimit (bitEncode ((0, 0, 0) : ℕ × ℕ × ℕ))) = false := by decide
-example : verify (bitEncode cancel, delimit [] ++ delimit [] ++ delimit []) = false := by decide
-example : verify ([true], []) = false := by decide
+-- A single task whose cost exceeds the bound fails.
+example : check (([(1, 0)], [], (0, 0)), [0]) = false := by decide
+
+-- A missing entry is read as rank `0`, so the empty list gives two tasks the same rank.
+example : check (cancel, []) = false := by decide
+example : check (cancel, [1]) = true := by decide
 
 end CSLibExtTest.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostMemNP

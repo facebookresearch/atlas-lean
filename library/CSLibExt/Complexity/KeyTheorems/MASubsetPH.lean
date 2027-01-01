@@ -352,10 +352,6 @@ private theorem cut_length_le (ls : List Bits) (a : Bits) (rs : List Bits) :
 
 private def readCoins (n : ℕ) (r : Bits) : Coins n := fun i => r[i.val]?.getD false
 
-private theorem readCoins_ofFn {n : ℕ} (r : Coins n) : readCoins n (List.ofFn r) = r := by
-  funext i
-  simp [readCoins, i.isLt]
-
 private theorem ofFn_readCoins {n : ℕ} (r : Bits) (hr : r.length = n) :
     List.ofFn (readCoins n r) = r := by
   apply List.ext_getElem

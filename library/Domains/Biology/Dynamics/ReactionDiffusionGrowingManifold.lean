@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.TangentCone.Pi
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -221,6 +222,37 @@ private theorem embedding_time_smooth (s : GrowingSurface M) (p : M) :
   (s.smooth.comp (f := fun t : ℝ => (t, p))
     (contMDiffOn_id.prodMk contMDiffOn_const) (fun _ ht => ⟨ht, trivial⟩)).contDiffOn
 
+/-- If `X` is smooth on `[0, ∞) × Material` and `t ≥ 0`, then the time slice `X t` is smooth. -/
+private theorem slice_smooth {X : ℝ → Material → Ambient}
+    (hX : ContDiffOn ℝ ∞ (fun z : ℝ × Material => X z.1 z.2) (Ici 0 ×ˢ univ)) {t : ℝ} (ht : 0 ≤ t) :
+    ContDiff ℝ ∞ (X t) :=
+  hX.comp_contDiff (f := fun y : Material => (t, y)) (contDiff_const.prodMk contDiff_id)
+    fun _ => ⟨ht, trivial⟩
+
+omit [IsManifold (𝓡∂ 2) ∞ M] in
+/-- Chain rule along a material map `χ` differentiable within `S` at `x`, where `S` has unique
+derivatives at `x`, for a normed-space-valued map `g` on `M` differentiable at `χ x`. -/
+private theorem fderivWithin_comp_coord {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {g : M → V} {χ : Material → M} {S : Set Material} {x : Material}
+    (hg : MDifferentiableAt (𝓡∂ 2) 𝓘(ℝ, V) g (χ x))
+    (hχ : MDifferentiableWithinAt 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) (hS : UniqueDiffWithinAt ℝ S x)
+    (w : Material) : fderivWithin ℝ (g ∘ χ) S x w = mvfderiv (𝓡∂ 2) g (χ x)
+      (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x ((NormedSpace.fromTangentSpace x).symm w)) := by
+  have h := mvfderiv_comp_mfderivWithin x hg hχ hS.uniqueMDiffWithinAt
+  rw [mvfderivWithin_eq_fderivWithin] at h
+  exact congrArg (fun A : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] V =>
+    A ((NormedSpace.fromTangentSpace x).symm w)) h
+
+/-- Chain rule along the embedding at a time `t ≥ 0`, for a classical species `h`. -/
+private theorem species_chain (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ t)
+    {h : ℝ → Ambient → ℝ} (hh : ClassicalSpecies h) (p : M) (w : TangentSpace (𝓡∂ 2) p) :
+    mvfderiv (𝓡∂ 2) (fun q => h t (s.embedding t q)) p w =
+      fderiv ℝ (h t) (s.embedding t p) (mvfderiv (𝓡∂ 2) (s.embedding t) p w) := by
+  have hc := mvfderiv_comp_apply p (((hh.2 t ht).differentiable (by decide) _).mdifferentiableAt)
+    ((embedding_space_smooth s t ht).mdifferentiable (by simp) p) w
+  rw [mvfderiv_eq_fderiv] at hc
+  exact hc
+
 private theorem velocity_eq (s : GrowingSurface M) {p : M} {x : Material}
     {X : ℝ → Material → Ambient} (h : ∀ τ, 0 ≤ τ → X τ x = s.embedding τ p)
     {t : ℝ} (ht : 0 ≤ t) : velocity s t p = derivWithin (fun τ => X τ x) (Ici 0) t :=
@@ -268,10 +300,7 @@ private theorem paired_gradient (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ t)
   have hinner (i) : inner ℝ (b i) z = D (e (b i)) := by
     rw [real_inner_comm, show inner ℝ z (b i) = _ from
       Manifold.inner_riemannianGradient (𝓡∂ 2) (fun q => h t (s.embedding t q)) p (b i)]
-    have hc := mvfderiv_comp_apply p (((hh.2 t ht).differentiable (by decide) _).mdifferentiableAt)
-      ((embedding_space_smooth s t ht).mdifferentiable (by simp) p) (b i)
-    rw [mvfderiv_eq_fderiv] at hc
-    exact hc
+    exact species_chain s ht hh p (b i)
   conv_lhs => rw [← b.sum_repr' z, map_sum, inner_sum]
   simp only [hinner, map_smul, real_inner_smul_right, map_sum, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
@@ -310,10 +339,7 @@ private theorem coord_mdifferentiable (s : GrowingSurface M) {t : ℝ} (ht : 0 �
   let c := extChartAt (𝓡∂ 2) (χ x)
   let E := writtenInExtChartAt (𝓡∂ 2) 𝓘(ℝ, Ambient) (χ x) (s.embedding t)
   let D := fderivWithin ℝ E (range (𝓡∂ 2)) (c (χ x))
-  have he : ContMDiff (𝓡∂ 2) 𝓘(ℝ, Ambient) ∞ (s.embedding t) :=
-    s.smooth.comp_contMDiff (f := fun q : M => (t, q)) (contMDiff_const.prodMk contMDiff_id)
-      (fun _ => ⟨ht, trivial⟩)
-  have he' := he.mdifferentiable (by simp) (χ x)
+  have he' := (embedding_space_smooth s t ht).mdifferentiable (by simp) (χ x)
   have hD : HasFDerivWithinAt E D (range (𝓡∂ 2)) (c (χ x)) :=
     he'.differentiableWithinAt_writtenInExtChartAt.hasFDerivWithinAt
   have hDI : Function.Injective D := by
@@ -336,48 +362,46 @@ private theorem coord_mdifferentiable (s : GrowingSurface M) {t : ℝ} (ht : 0 �
   exact ⟨hχ, (hD.of_comp_of_leftInverse hcont hX.hasFDerivWithinAt hEq hL
     hx).differentiableWithinAt.mdifferentiableWithinAt⟩
 
+/-- A material rectangle is a product of closed intervals, read in coordinates. -/
+private theorem rectangle_eq_preimage (a b : Material) : rectangle a b =
+    PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 => ℝ) ⁻¹' univ.pi fun i => Icc (a i) (b i) := by
+  ext x
+  exact ⟨fun h i _ => h i, fun h i => h i trivial⟩
+
 private theorem convex_rectangle (a b : Material) : Convex ℝ (rectangle a b) := by
-  intro x hx y hy u v hu hv huv i
-  change a i ≤ u * x i + v * y i ∧ u * x i + v * y i ≤ b i
-  constructor
-  · calc a i = u * a i + v * a i := by rw [← add_mul, huv, one_mul]
-         _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (hx i).1 hu) (mul_le_mul_of_nonneg_left
-           (hy i).1 hv)
-  · calc
-      _ ≤ u * b i + v * b i :=
-        add_le_add (mul_le_mul_of_nonneg_left (hx i).2 hu) (mul_le_mul_of_nonneg_left (hy i).2 hv)
-      _ = b i := by rw [← add_mul, huv, one_mul]
+  rw [rectangle_eq_preimage]
+  exact (convex_pi fun i _ => convex_Icc (a i) (b i)).linear_preimage
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 => ℝ)).toLinearMap
 
 private theorem uniqueDiffOn_rectangle {a b : Material} (hab : ∀ i, a i < b i) :
     UniqueDiffOn ℝ (rectangle a b) := by
-  apply uniqueDiffOn_convex (convex_rectangle a b)
-  let m : Material := WithLp.toLp 2 (fun i => (a i + b i) / 2)
-  refine ⟨m, mem_interior_iff_mem_nhds.mpr ?_⟩
-  have h (i : Fin 2) : {x : Material | a i < x i ∧ x i < b i} ∈ 𝓝 m := by
-    have hcont : Continuous (fun x : Material => x i) := by fun_prop
-    exact (isOpen_Ioo.preimage hcont).mem_nhds (show a i < (a i + b i)/2 ∧ (a i + b i)/2 < b i by
-      constructor <;> linarith [hab i])
-  have hall : ∀ᶠ x in 𝓝 m, ∀ i, a i < x i ∧ x i < b i := eventually_all.mpr h
-  filter_upwards [hall] with x hx i
-  exact ⟨(hx i).1.le, (hx i).2.le⟩
+  rw [rectangle_eq_preimage]
+  exact (ContinuousLinearEquiv.uniqueDiffOn_preimage_iff _).mpr
+    (UniqueDiffOn.univ_pi fun i => uniqueDiffOn_Icc (hab i))
 
-private theorem coordinate_factor (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ t)
+/-- At `t ≥ 0`, let `χ` be continuous within `S` at `x ∈ S`, where `S` has unique derivatives, and
+let `X` be differentiable at `x`, agree with the embedded `χ` on `S`, and have injective derivative
+at `x`. Then the derivative of `χ` within `S` at `x` is a linear equivalence `J` onto the tangent
+plane, and the derivative of `X` at `x` is `J` followed by the differential of the embedding. -/
+private theorem coordinate_frame (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ t)
     {S : Set Material} {x : Material} (hx : x ∈ S) (hS : UniqueDiffWithinAt ℝ S x)
     {χ : Material → M} {X : Material → Ambient} (hχ : ContinuousWithinAt χ S x)
-    (hX : DifferentiableAt ℝ X x) (hparam : EqOn (s.embedding t ∘ χ) X S) :
-    ∀ w : Material, fderiv ℝ X x w = mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
-      (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x ((NormedSpace.fromTangentSpace x).symm w)) := by
-  have hχ' := coord_mdifferentiable s ht hx hχ hX.differentiableWithinAt hparam
-  have he : ContMDiff (𝓡∂ 2) 𝓘(ℝ, Ambient) ∞ (s.embedding t) :=
-    s.smooth.comp_contMDiff (f := fun q : M => (t, q)) (contMDiff_const.prodMk contMDiff_id)
-      (fun _ => ⟨ht, trivial⟩)
-  have h := mvfderiv_comp_mfderivWithin x (he.mdifferentiable (by simp)
-    (χ x)) hχ' hS.uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin, fderivWithin_congr hparam (hparam hx),
-    hX.fderivWithin hS] at h
-  intro w
-  exact congrArg (fun A : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] Ambient =>
-    A ((NormedSpace.fromTangentSpace x).symm w)) h
+    (hX : DifferentiableAt ℝ X x) (hparam : EqOn (s.embedding t ∘ χ) X S)
+    (hreg : Function.Injective (fderiv ℝ X x)) :
+    ∃ J : Material ≃L[ℝ] TangentSpace (𝓡∂ 2) (χ x),
+      (∀ w, J w = mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x
+        ((NormedSpace.fromTangentSpace x).symm w)) ∧
+      ∀ w, fderiv ℝ X x w = mvfderiv (𝓡∂ 2) (s.embedding t) (χ x) (J w) := by
+  let J := (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) ∘L
+    (NormedSpace.fromTangentSpace x).symm.toContinuousLinearMap
+  have hfac (w) : fderiv ℝ X x w = mvfderiv (𝓡∂ 2) (s.embedding t) (χ x) (J w) := by
+    rw [← hX.fderivWithin hS, ← fderivWithin_congr hparam (hparam hx)]
+    exact fderivWithin_comp_coord ((embedding_space_smooth s t ht).mdifferentiable (by simp) _)
+      (coord_mdifferentiable s ht hx hχ hX.differentiableWithinAt hparam) hS w
+  have hj : Function.Injective J := fun z w h => hreg (by rw [hfac, hfac, h])
+  exact ⟨(LinearEquiv.ofBijective J.toLinearMap ⟨hj,
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+      (f := J.toLinearMap) rfl).mp hj⟩).toContinuousLinearEquiv, fun _ => rfl, hfac⟩
 
 /- Outward conormals and the inverse Gram matrix -/
 
@@ -402,11 +426,8 @@ private theorem coordinate_inward {S : Set Material} (hconv : Convex ℝ S)
   have hπ := π₀.hasFDerivAt.comp_hasFDerivWithinAt x hc.hasFDerivWithinAt
   have hin := hmin.isLocalMinOn.hasFDerivWithinAt_nonneg hπ
     (sub_mem_posTangentConeAt_of_segment_subset (hconv.segment_subset hx hy))
-  have hcomp := mvfderiv_comp_mfderivWithin x (mdifferentiableAt_extChartAt (I := 𝓡∂ 2)
-    (mem_chart_source (EuclideanHalfSpace 2) (χ x))) hχ hS.uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin] at hcomp
-  have h := congrArg (fun A : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] Material =>
-    A ((NormedSpace.fromTangentSpace x).symm (y - x))) hcomp
+  have h := fderivWithin_comp_coord (mdifferentiableAt_extChartAt (I := 𝓡∂ 2)
+    (mem_chart_source (EuclideanHalfSpace 2) (χ x))) hχ hS (y - x)
   exact (congrArg (fun z : Material => 0 ≤ z 0) h).mp hin
 
 private theorem normal_eq_adjoint (X : ℝ → Material → Ambient) (t : ℝ) (x : Material)
@@ -456,32 +477,24 @@ private theorem normalized_outward_on (s : GrowingSurface M) {S₀ : Set Materia
     ‖ν‖ = 1 ∧ ∀ y ∈ S₀, inner ℝ ν (y - x) ≤ 0 := by
   let metricBundle : RiemannianBundle (fun p : M => TangentSpace (𝓡∂ 2) p) :=
     ⟨(s.metric t).toRiemannianMetric⟩
-  let S := S₀
   let E := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
   let D := fderiv ℝ (X t) x
-  let J := (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) ∘L
-    (NormedSpace.fromTangentSpace x).symm.toContinuousLinearMap
   have hS := hS₀ x hx
-  have hfac : ∀ z, D z = E (J z) := coordinate_factor s ht hx hS (hχ x hx) hX hparam
-  have hinj : Function.Injective J := fun z w h => hreg ((hfac z).trans ((congrArg E h).trans
-    (hfac w).symm))
-  have hsurj : Function.Surjective J :=
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := J.toLinearMap) rfl).mp hinj
+  obtain ⟨J, hJ, hfac⟩ := coordinate_frame s ht hx hS (hχ x hx) hX hparam hreg
   have hinner (z) : inner ℝ (D.adjoint (E n)) z = inner ℝ n (J z) := by
     rw [D.adjoint_inner_left, hfac]
     exact (s.induced t ht (χ x) n (J z)).symm
   have hne : D.adjoint (E n) ≠ 0 := by
     intro hzero
-    obtain ⟨w, hw⟩ := hsurj n
-    have he := hinner w
-    rw [hzero, inner_zero_left, hw, real_inner_self_eq_norm_sq, hn.2.1] at he
+    have he := hinner (J.symm n)
+    rw [hzero, inner_zero_left, J.apply_symm_apply, real_inner_self_eq_norm_sq, hn.2.1] at he
     norm_num at he
   dsimp only
   rw [normal_eq_adjoint]
   change ‖‖D.adjoint (E n)‖⁻¹ • D.adjoint (E n)‖ = 1 ∧ _
   refine ⟨by simp [norm_smul, hne], ?_⟩
   intro y hy
-  rw [real_inner_smul_left, hinner]
+  rw [real_inner_smul_left, hinner, hJ]
   apply mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr (norm_nonneg _))
   exact conormal_pairing_nonpos (s.metric t) hn (coordinate_inward hconv hx hy hS
     (coord_mdifferentiable s ht hx (hχ x hx) hX.differentiableWithinAt hparam) hn.1)
@@ -542,26 +555,16 @@ private theorem gradient_coordinates_on (s : GrowingSurface M) {S : Set Material
     ⟨(s.metric t).toRiemannianMetric⟩
   let E := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
   let D := fderiv ℝ (X t) x
-  let J := (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) ∘L
-    (NormedSpace.fromTangentSpace x).symm.toContinuousLinearMap
-  have hfac : ∀ z, D z = E (J z) := coordinate_factor s ht hx (hs x hx)
-    (hχ x hx) hX hparam
-  have hinj : Function.Injective J := fun z w h => hreg ((hfac z).trans ((congrArg E h).trans
-    (hfac w).symm))
-  have hsurj : Function.Surjective J :=
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := J.toLinearMap) rfl).mp hinj
+  obtain ⟨J, -, hfac⟩ := coordinate_frame s ht hx (hs x hx) (hχ x hx) hX hparam hreg
   let grad := Manifold.riemannianGradient (𝓡∂ 2) (fun q => h t (s.embedding t q)) (χ x)
-  obtain ⟨z, hz⟩ := hsurj grad
-  have hgrad : D z = E grad := (hfac z).trans (congrArg E hz)
-  refine ⟨z, hgrad, fun i => ?_⟩
+  have hgrad : D (J.symm grad) = E grad := (hfac _).trans (congrArg E (J.apply_symm_apply grad))
+  refine ⟨J.symm grad, hgrad, fun i => ?_⟩
   let w : Material := EuclideanSpace.single i 1
   have hpd := (hh.2 t ht).differentiable (by decide)
   have hpair := Manifold.inner_riemannianGradient (𝓡∂ 2) (fun q => h t (s.embedding t q)) (χ x)
     (J w)
-  have hc := mvfderiv_comp_apply (χ x) ((hpd _).mdifferentiableAt)
-    ((embedding_space_smooth s t ht).mdifferentiable (by simp) (χ x)) (J w)
-  rw [mvfderiv_eq_fderiv] at hc
-  change fderiv ℝ (h t ∘ X t) x w = inner ℝ (D w) (D z)
+  have hc := species_chain s ht hh (χ x) (J w)
+  change fderiv ℝ (h t ∘ X t) x w = inner ℝ (D w) (D (J.symm grad))
   rw [fderiv_comp _ (hpd _) hX, ContinuousLinearMap.comp_apply, ← hparam hx, hgrad, real_inner_comm,
     hfac w]
   exact hc.symm.trans (hpair.symm.trans (s.induced t ht (χ x) grad (J w)))
@@ -586,10 +589,8 @@ private theorem general_boundary (s : GrowingSurface M) {a b : Material} (hab : 
       (inner ℝ N (surfaceGradient s v t p) = 0 ↔ coordinateFlux X (V t) t x ν = 0) ∧
       coordinateFlux X (U t) t x ν = 0 ∧ coordinateFlux X (V t) t x ν = 0 := by
   let N := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x) n
-  have hc : ContDiff ℝ ∞ (X t) := hX.comp_contDiff (f := fun y : Material => (t, y))
-    (contDiff_const.prodMk contDiff_id) fun _ => ⟨ht, trivial⟩
   have hpar : EqOn (s.embedding t ∘ χ) (X t) (rectangle a b) := fun y hy => (hparam t ht y hy).symm
-  have hd := hc.differentiable (by simp) x
+  have hd := (slice_smooth hX ht).differentiable (by simp) x
   obtain ⟨hu₁, hout⟩ := normalized_outward_on s (uniqueDiffOn_rectangle hab)
     (convex_rectangle a b) hχ ht hx hpar hd hreg hn
   have hcoord (h : ℝ → Ambient → ℝ) (hh : ClassicalSpecies h) (hphys : inner ℝ N
@@ -627,15 +628,10 @@ private theorem divergence_product (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ 
   let metricBundle : RiemannianBundle (fun p : M => TangentSpace (𝓡∂ 2) p) :=
     ⟨(s.metric t).toRiemannianMetric⟩
   let b := stdOrthonormalBasis ℝ (TangentSpace (𝓡∂ 2) p)
-  let E := mvfderiv (𝓡∂ 2) (s.embedding t) p
-  let A := fderiv ℝ (h t) (s.embedding t p)
   have he := (embedding_space_smooth s t ht).mdifferentiable (by simp) p
   have hh' := ((hh.2 t ht).differentiable (by decide) (s.embedding t p)).mdifferentiableAt
   have hv := (velocity_smooth s ht).mdifferentiable (by simp) p
-  have hcomp (i) : mvfderiv (𝓡∂ 2) (h t ∘ s.embedding t) p (b i) = A (E (b i)) := by
-    have hc := mvfderiv_comp_apply p hh' he (b i)
-    rw [mvfderiv_eq_fderiv] at hc
-    exact hc
+  have hcomp (i) := species_chain s ht hh p (b i)
   rw [paired_gradient s ht h hh]
   unfold surfaceDivergence tangentProjection
   have hsm := mvfderiv_fun_smul (hh'.comp p he) hv
@@ -646,27 +642,6 @@ private theorem divergence_product (s : GrowingSurface M) {t : ℝ} (ht : 0 ≤ 
       smul_eq_mul]
   congr 1
   exact Finset.sum_congr rfl fun i _ => (congrArg (fun a => a * _) (hcomp i)).trans (mul_comm _ _)
-
-set_option backward.isDefEq.respectTransparency false in
-open scoped Matrix.Norms.Elementwise in
-private theorem log_area_within {G : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {t : ℝ} {S : Set ℝ}
-    {G' : Matrix (Fin 2) (Fin 2) ℝ} (ht : t ∈ S) (hG : HasDerivWithinAt G G' S t)
-    (hdet : (G t).det ≠ 0) : HasDerivWithinAt (fun τ => Real.log (Real.sqrt |(G τ).det|))
-      (Matrix.trace ((G t).adjugate * G') / (2 * (G t).det)) S t := by
-  classical
-  let E := S.piecewise G (fun τ => (τ-t) • G' + G t)
-  have hs : EqOn E G S := fun z hz => piecewise_eq_of_mem _ _ _ hz
-  have H : HasDerivAt E G' t := by
-    have h₁ := hG.congr_of_mem hs ht
-    have hd : HasDerivAt (fun τ : ℝ => (τ - t) • G' + G t) G' t := by
-      simpa only [one_smul, id_eq] using! (((hasDerivAt_id t).sub_const t).smul_const G').add_const
-        (G t)
-    have h₂ : HasDerivWithinAt E G' Sᶜ t := hd.hasDerivWithinAt.congr
-      (fun τ hτ => piecewise_eq_of_notMem _ _ _ hτ) (by simp [E, ht])
-    simpa using h₁.union h₂
-  have h := (hasDerivAt_log_area E t H.differentiableAt (by rwa [hs ht])).hasDerivWithinAt (s := S)
-  rw [H.deriv, hs ht] at h
-  exact h.congr_of_mem (fun z hz => by rw [hs hz]) ht
 
 private theorem mixed_columns (X : ℝ → Material → Ambient)
     (hX : ContDiffOn ℝ ∞ (fun z : ℝ × Material => X z.1 z.2) (Ici 0 ×ˢ univ))
@@ -713,116 +688,47 @@ private theorem mixed_columns (X : ℝ → Material → Ambient)
   rw [heq, ← hsym]
   exact hzt.congr_of_mem (fun τ hτ => hsp hτ) ht
 
-private theorem gram_variation_algebra {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
+/-- Let `B` be a basis of `T`, let `E` preserve inner products, and let two columns `C τ i` in the
+ambient space have value `E (B i)` at `t` and derivative `V (B i)` within `S` at `t`. Then the
+logarithm of the area spanned by the columns has, within `S` at `t`, the derivative given by the
+trace `∑ ⟪V eᵢ, E eᵢ⟫` over the standard orthonormal basis of `T`. -/
+private theorem log_area_rate {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
     [FiniteDimensional ℝ T] (B : Module.Basis (Fin 2) ℝ T) (E V : T →L[ℝ] Ambient)
-    (G G' : Matrix (Fin 2) (Fin 2) ℝ)
-    (hG : ∀ i j, G i j = inner ℝ (B i) (B j))
-    (hG' : ∀ i j, G' i j = inner ℝ (V (B i)) (E (B j)) + inner ℝ (E (B i)) (V (B j))) :
-    let K := E.adjoint ∘L V
-    let Z := LinearMap.toMatrix B B K.toLinearMap
-    G' = Zᵀ * G + G * Z := by
-  classical
+    (his : ∀ u v, inner ℝ (E u) (E v) = inner ℝ u v) {C : ℝ → Fin 2 → Ambient} {S : Set ℝ} {t : ℝ}
+    (hC : ∀ i, C t i = E (B i)) (hC' : ∀ i, HasDerivWithinAt (fun τ => C τ i) (V (B i)) S t) :
+    HasDerivWithinAt (fun τ => Real.log (Real.sqrt |(Matrix.gram ℝ (C τ)).det|))
+      (∑ i, inner ℝ (V (stdOrthonormalBasis ℝ T i)) (E (stdOrthonormalBasis ℝ T i))) S t := by
   let K := E.adjoint ∘L V
   let Z := LinearMap.toMatrix B B K.toLinearMap
-  have hcol (j) : ∑ k, Z k j • B k = K (B j) := by
-    simpa only [Z, LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe] using B.sum_repr (K (B j))
-  have hm (i j) : (G * Z) i j = inner ℝ (E (B i)) (V (B j)) := by
-    rw [← E.adjoint_inner_right]
-    change (G * Z) i j = inner ℝ (B i) (K (B j))
-    rw [← hcol j, inner_sum, Matrix.mul_apply]
-    simp_rw [hG, real_inner_smul_right]
-    exact Finset.sum_congr rfl fun k _ => mul_comm _ _
-  have hs : Gᵀ = G := Matrix.ext fun i j => (hG j i).trans ((real_inner_comm _ _).trans
-    (hG i j).symm)
-  have hd : G' = Zᵀ * G + G * Z := by
-    have he : Zᵀ * G = (G * Z)ᵀ := by rw [Matrix.transpose_mul, hs]
+  have hG : Matrix.gram ℝ (C t) = Matrix.gram ℝ B := by
     ext i j
-    rw [he, Matrix.add_apply, Matrix.transpose_apply, hm, hm, hG', real_inner_comm (E (B j))]
-  exact hd
+    simp only [Matrix.gram_apply, hC, his]
+  have hdet : (Matrix.gram ℝ (C t)).det ≠ 0 :=
+    hG ▸ Matrix.det_gram_ne_zero_iff_linearIndependent.mpr B.linearIndependent
+  have hV (i j) : inner ℝ (E (B i)) (V (B j)) = ∑ k, inner ℝ (B i) (B k) * Z k j := by
+    rw [← E.adjoint_inner_right]
+    change inner ℝ (B i) (K (B j)) = _
+    conv_lhs => rw [← B.sum_repr (K (B j)), inner_sum]
+    simp only [real_inner_smul_right, mul_comm, Z, LinearMap.toMatrix_apply,
+      ContinuousLinearMap.coe_coe]
+  have htrace : ∑ i, inner ℝ (V (stdOrthonormalBasis ℝ T i)) (E (stdOrthonormalBasis ℝ T i)) =
+      Z.trace := by
+    rw [← LinearMap.trace_eq_matrix_trace, LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ T)]
+    exact Finset.sum_congr rfl fun i _ =>
+      ((E.adjoint_inner_right _ _).trans (real_inner_comm _ _)).symm
+  have h (i j) := (hC' i).inner ℝ (hC' j)
+  have hd : HasDerivWithinAt (fun τ => (Matrix.gram ℝ (C τ)).det)
+      (2 * (Matrix.gram ℝ (C t)).det * Z.trace) S t := by
+    simp only [Matrix.det_fin_two, Matrix.gram_apply]
+    refine (((h 0 0).mul (h 1 1)).sub ((h 0 1).mul (h 1 0))).congr_deriv ?_
+    simp only [hC, his, real_inner_comm (E _) (V _), hV, Fin.sum_univ_two, Matrix.trace_fin_two,
+      real_inner_comm (B 0) (B 1)]
+    ring
+  rw [htrace]
+  have hl := ((hd.log hdet).div_const 2).congr_deriv
+    (show _ = Z.trace by field_simp)
+  simpa only [Real.log_sqrt (abs_nonneg _), Real.log_abs] using hl
 
-private theorem trace_log_deform (G Z : Matrix (Fin 2) (Fin 2) ℝ) (hdet : G.det ≠ 0) :
-    (G.adjugate * (Zᵀ * G + G * Z)).trace / (2 * G.det) = Z.trace := by
-  rw [Matrix.mul_add, Matrix.trace_add, Matrix.trace_mul_cycle', ← Matrix.mul_assoc,
-    Matrix.mul_adjugate, ← Matrix.mul_assoc, Matrix.adjugate_mul]
-  simp only [Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, Matrix.trace_transpose,
-    smul_eq_mul]
-  apply (div_eq_iff (mul_ne_zero (by norm_num) hdet)).mpr
-  ring
-
-private theorem trace_via_frame {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
-    [FiniteDimensional ℝ T] (B : Module.Basis (Fin 2) ℝ T) (E V : T →L[ℝ] Ambient) :
-    (LinearMap.toMatrix B B (E.adjoint ∘L V).toLinearMap).trace =
-      ∑ i, inner ℝ (V (stdOrthonormalBasis ℝ T i)) (E (stdOrthonormalBasis ℝ T i)) := by
-  rw [← LinearMap.trace_eq_matrix_trace, LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℝ T)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  exact (E.adjoint_inner_right _ _).trans (real_inner_comm _ _)
-
-set_option backward.isDefEq.respectTransparency false in
-open scoped Matrix.Norms.Elementwise in
-private theorem gram_variation_on (s : GrowingSurface M) {S₀ : Set Material}
-    (hS₀ : UniqueDiffOn ℝ S₀)
-    {χ : Material → M} (hχ : ContinuousOn χ S₀) {X : ℝ → Material → Ambient}
-    (hparam : ∀ t, 0 ≤ t → ∀ x ∈ S₀, X t x = s.embedding t (χ x))
-    (hX : ContDiffOn ℝ ∞ (fun z : ℝ × Material => X z.1 z.2) (Ici 0 ×ˢ univ))
-    {t : ℝ} (ht : 0 ≤ t) {x : Material} (hx : x ∈ S₀)
-    (hreg : Function.Injective (fderiv ℝ (X t) x)) :
-    let E := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
-    let V := mvfderiv (𝓡∂ 2) (velocity s t) (χ x)
-    ∃ (B : Module.Basis (Fin 2) ℝ (TangentSpace (𝓡∂ 2) (χ x))) (G' : Matrix (Fin 2) (Fin 2) ℝ),
-      (∀ i j, metricTensor X t x i j = (s.metric t).inner (χ x) (B i) (B j)) ∧
-      (∀ i j, G' i j = inner ℝ (V (B i)) (E (B j)) + inner ℝ (E (B i)) (V (B j))) ∧
-      HasDerivWithinAt (fun τ => metricTensor X τ x) G' (Ici 0) t := by
-  let S := S₀
-  let J := (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) ∘L
-    (NormedSpace.fromTangentSpace x).symm.toContinuousLinearMap
-  let E := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
-  let V := mvfderiv (𝓡∂ 2) (velocity s t) (χ x)
-  let Y := fun y => derivWithin (fun τ => X τ y) (Ici 0) t
-  have hpar : EqOn (s.embedding t ∘ χ) (X t) S := fun y hy => (hparam t ht y hy).symm
-  have hS := hS₀ x hx
-  have hX' : ContDiff ℝ ∞ (X t) := hX.comp_contDiff (f := fun y : Material => (t, y))
-    (contDiff_const.prodMk contDiff_id) fun _ => ⟨ht, trivial⟩
-  have hd := hX'.differentiable (by simp) x
-  have hfac := coordinate_factor s ht hx hS (hχ x hx) hd hpar
-  have hj : Function.Injective J := fun z w h => hreg ((hfac z).trans ((congrArg E h).trans
-    (hfac w).symm))
-  let B := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.map
-    (LinearEquiv.ofBijective J.toLinearMap ⟨hj,
-      (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-      (f := J.toLinearMap) rfl).mp hj⟩)
-  let e := fun i : Fin 2 => EuclideanSpace.single i (1 : ℝ)
-  have hB (i) : B i = J (e i) := by simp [B, e]
-  have hY' : EqOn (velocity s t ∘ χ) Y S := fun y hy => velocity_eq s (fun τ hτ =>
-    hparam τ hτ y hy) ht
-  have hY := (mixed_columns X hX ht x 0).1
-  have hχ' := coord_mdifferentiable s ht hx (hχ x hx) hd.differentiableWithinAt hpar
-  have hc := mvfderiv_comp_mfderivWithin x ((velocity_smooth s ht).mdifferentiable (by simp) (χ x))
-    hχ' hS.uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin, fderivWithin_congr hY' (hY' hx), hY.fderivWithin hS] at hc
-  have hDY (i) : fderiv ℝ Y x (e i) = V (B i) := by
-    rw [hB]
-    exact congrArg (fun A : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] Ambient =>
-      A ((NormedSpace.fromTangentSpace x).symm (e i))) hc
-  have hDE (i) : fderiv ℝ (X t) x (e i) = E (B i) := by rw [hB]; exact hfac _
-  refine ⟨B, fun i j => inner ℝ (V (B i)) (E (B j)) + inner ℝ (E (B i)) (V (B j)), ?_,
-    fun _ _ => rfl, ?_⟩
-  · intro i j
-    change inner ℝ (fderiv ℝ (X t) x (e i)) (fderiv ℝ (X t) x (e j)) = _
-    rw [hDE, hDE]
-    exact (s.induced t ht _ _ _).symm
-  · apply hasDerivWithinAt_pi.mpr
-    intro i
-    apply hasDerivWithinAt_pi.mpr
-    intro j
-    have hij := ((mixed_columns X hX ht x (e i)).2.inner (𝕜 := ℝ) (mixed_columns X hX ht x (e j)).2)
-    change HasDerivWithinAt (fun τ => inner ℝ (fderiv ℝ (X τ) x (e i)) (fderiv ℝ (X τ) x (e j))) _
-      (Ici 0) t
-    simp only [← hDY, ← hDE]
-    rw [add_comm]
-    exact hij
-
-set_option backward.isDefEq.respectTransparency false in
-open scoped Matrix.Norms.Elementwise in
 private theorem divergence_eq_dilution_on (s : GrowingSurface M) {S₀ : Set Material}
     (hS₀ : UniqueDiffOn ℝ S₀)
     {χ : Material → M} (hχ : ContinuousOn χ S₀) {X : ℝ → Material → Ambient}
@@ -833,17 +739,25 @@ private theorem divergence_eq_dilution_on (s : GrowingSurface M) {S₀ : Set Mat
     surfaceDivergence s t (velocity s t) (χ x) = dilution X t x := by
   let metricBundle : RiemannianBundle (fun p : M => TangentSpace (𝓡∂ 2) p) :=
     ⟨(s.metric t).toRiemannianMetric⟩
-  let E := mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)
   let V := mvfderiv (𝓡∂ 2) (velocity s t) (χ x)
-  let G := metricTensor X t x
-  obtain ⟨B, G', hG, hG', hd⟩ := gram_variation_on s hS₀ hχ hparam hX ht hx hreg
-  have hschur := gram_variation_algebra B E V G G' hG hG'
-  let Z := LinearMap.toMatrix B B (E.adjoint ∘L V).toLinearMap
-  change G' = Zᵀ * G + G * Z at hschur
-  have hlog : dilution X t x = (G.adjugate * G').trace / (2 * G.det) :=
-    (log_area_within ht hd (det_metric_ne hreg)).derivWithin (uniqueDiffOn_Ici 0 t ht)
-  rw [hlog, hschur, trace_log_deform G Z (det_metric_ne hreg)]
-  exact (trace_via_frame B E V).symm
+  let Y := fun y => derivWithin (fun τ => X τ y) (Ici 0) t
+  have hpar : EqOn (s.embedding t ∘ χ) (X t) S₀ := fun y hy => (hparam t ht y hy).symm
+  have hd := (slice_smooth hX ht).differentiable (by simp) x
+  obtain ⟨J, hJ, hfac⟩ := coordinate_frame s ht hx (hS₀ x hx) (hχ x hx) hd hpar hreg
+  let B := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.map J.toLinearEquiv
+  have hB (i) : B i = J (EuclideanSpace.single i 1) := by simp [B]
+  have hY' : EqOn (velocity s t ∘ χ) Y S₀ := fun y hy => velocity_eq s (fun τ hτ =>
+    hparam τ hτ y hy) ht
+  have hDY (w) : fderiv ℝ Y x w = V (J w) := by
+    rw [← (mixed_columns X hX ht x 0).1.fderivWithin (hS₀ x hx),
+      ← fderivWithin_congr hY' (hY' hx), hJ]
+    exact fderivWithin_comp_coord ((velocity_smooth s ht).mdifferentiable (by simp) _)
+      (coord_mdifferentiable s ht hx (hχ x hx) hd.differentiableWithinAt hpar) (hS₀ x hx) w
+  exact ((log_area_rate B (mvfderiv (𝓡∂ 2) (s.embedding t) (χ x)) V
+    (fun u v => (s.induced t ht _ u v).symm)
+    (C := fun τ i => fderiv ℝ (X τ) x (EuclideanSpace.single i 1)) (fun i => by rw [hB, ← hfac])
+    fun i => by rw [hB, ← hDY]; exact (mixed_columns X hX ht x _).2).derivWithin
+      (uniqueDiffOn_Ici 0 t ht)).symm
 
 private theorem evolution_from_laplacian (s : GrowingSurface M) {X : ℝ → Material → Ambient}
     {p : M} {x : Material} (hparam : ∀ τ, 0 ≤ τ → X τ x = s.embedding τ p)
@@ -860,12 +774,18 @@ private theorem evolution_from_laplacian (s : GrowingSurface M) {X : ℝ → Mat
 
 /- The induced connection in a preferred frame -/
 
-private theorem frame_in_chart {p q : M} (v : TangentSpace (𝓡∂ 2) p)
-    (hq : q ∈ (chartAt (EuclideanHalfSpace 2) p).source) :
-    FiberBundle.extend Material v q =
+/-- At a point `y` of the target of the preferred chart at `p`, the preferred extension of a
+tangent vector `v` at `p` is the image of `v` under the derivative of the inverse chart at `y`
+within the range of the model. -/
+private theorem frame_in_chart {p : M} (v : TangentSpace (𝓡∂ 2) p) {y : Material}
+    (hy : y ∈ (extChartAt (𝓡∂ 2) p).target) :
+    FiberBundle.extend Material v ((extChartAt (𝓡∂ 2) p).symm y) =
       mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) (extChartAt (𝓡∂ 2) p).symm (range (𝓡∂ 2))
-        (extChartAt (𝓡∂ 2) p q) (v : Material) := by
+        y (v : Material) := by
   let c := trivializationAt Material (TangentSpace (𝓡∂ 2) (M := M)) p
+  let q := (extChartAt (𝓡∂ 2) p).symm y
+  have hq : q ∈ (chartAt (EuclideanHalfSpace 2) p).source := by
+    simpa only [extChartAt_source] using (extChartAt (𝓡∂ 2) p).map_target hy
   have hp : p ∈ c.baseSet := FiberBundle.mem_baseSet_trivializationAt' p
   have hcoord : (c ⟨p,v⟩).2 = v := by
     rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) c hp,
@@ -873,9 +793,11 @@ private theorem frame_in_chart {p q : M} (v : TangentSpace (𝓡∂ 2) p)
         rw [TangentBundle.continuousLinearMapAt_trivializationAt (mem_chart_source _ p),
           mfderiv_extChartAt_self]]
     rfl
+  have h := (Trivialization.symmL_apply (R := ℝ) c hq v).symm
+  rw [TangentBundle.symmL_trivializationAt hq, (extChartAt (𝓡∂ 2) p).right_inv hy] at h
   change c.symm q (c ⟨p,v⟩).2 = _
-  rw [hcoord, ← TangentBundle.symmL_trivializationAt hq]
-  exact (Trivialization.symmL_apply _ hq _).symm
+  rw [hcoord]
+  exact h
 
 private theorem chart_frame_constant {p : M} (v : TangentSpace (𝓡∂ 2) p) :
     let c := extChartAt (𝓡∂ 2) p
@@ -885,12 +807,7 @@ private theorem chart_frame_constant {p : M} (v : TangentSpace (𝓡∂ 2) p) :
   filter_upwards [extChartAt_target_mem_nhdsWithin (I := 𝓡∂ 2) p] with y hy
   change (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) c.symm (range (𝓡∂ 2)) y).inverse
     (FiberBundle.extend Material v (c.symm y)) = v
-  have hf := frame_in_chart v (show c.symm y ∈ (chartAt (EuclideanHalfSpace 2) p).source by
-    simpa only [c, extChartAt_source] using c.map_target hy)
-  change FiberBundle.extend Material v (c.symm y) =
-    mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) c.symm (range (𝓡∂ 2)) (c (c.symm y)) v at hf
-  rw [c.right_inv hy] at hf
-  rw [hf]
+  rw [frame_in_chart v hy]
   exact (isInvertible_mfderivWithin_extChartAt_symm hy).inverse_apply_self _
 
 private theorem bracket_frame_zero {p : M} (v w : TangentSpace (𝓡∂ 2) p) :
@@ -925,18 +842,12 @@ private theorem pushFrame_coordinate {F : M → Ambient} (hF : ContMDiff (𝓡�
       fderivWithin ℝ (F ∘ c.symm) (range (𝓡∂ 2)) y (v : Material) := by
   let c := extChartAt (𝓡∂ 2) p
   filter_upwards [extChartAt_target_mem_nhdsWithin (I := 𝓡∂ 2) p] with y hy
-  have hf := frame_in_chart v (show c.symm y ∈ (chartAt (EuclideanHalfSpace 2) p).source by
-    simpa only [c, extChartAt_source] using c.map_target hy)
-  change FiberBundle.extend Material v (c.symm y) =
-    mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) c.symm (range (𝓡∂ 2)) (c (c.symm y)) v at hf
-  rw [c.right_inv hy] at hf
-  have h := mvfderiv_comp_mfderivWithin y (hF.mdifferentiable (by simp) (c.symm y))
+  have h := fderivWithin_comp_coord (hF.mdifferentiable (by simp) (c.symm y))
     (mdifferentiableWithinAt_extChartAt_symm (I := 𝓡∂ 2) hy)
-    ((𝓡∂ 2).uniqueDiffOn y (extChartAt_target_subset_range p hy)).uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin] at h
+    ((𝓡∂ 2).uniqueDiffOn y (extChartAt_target_subset_range p hy)) v
   change mvfderiv (𝓡∂ 2) F (c.symm y) (FiberBundle.extend Material v (c.symm y)) = _
-  rw [hf]
-  exact (congrArg (fun A : TangentSpace 𝓘(ℝ, Material) y →L[ℝ] Ambient => A v) h).symm
+  rw [frame_in_chart v hy]
+  exact h.symm
 
 private theorem pushFrame_symm {F : M → Ambient} (hF : ContMDiff (𝓡∂ 2) 𝓘(ℝ, Ambient) ∞ F)
     {p : M} (u v : TangentSpace (𝓡∂ 2) p) :
@@ -1051,15 +962,8 @@ private theorem hessian_lift [RiemannianBundle (fun q : M => TangentSpace (𝓡�
     ((hf p).mvfderiv (FiberBundle.contMDiffAt_extend (𝓡∂ 2) Material v) (m :=
       1) (by decide)).mdifferentiableAt one_ne_zero
   have hP := (pushFrame_smooth hF v).mdifferentiableAt (by simp)
-  have hcomp (Q : M → Ambient) (hQ : MDifferentiableAt (𝓡∂ 2) 𝓘(ℝ, Ambient) Q p) :
-      fderivWithin ℝ (Q ∘ χ) S x u = mvfderiv (𝓡∂ 2) Q p (J u) := by
-    have h := mvfderiv_comp_mfderivWithin x hQ hχ hS.uniqueMDiffWithinAt
-    rw [mvfderivWithin_eq_fderivWithin] at h
-    exact congrArg (fun L : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] Ambient => L u) h
-  have hscalar := mvfderiv_comp_mfderivWithin x hα hχ hS.uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin] at hscalar
-  have hscalar' : fderivWithin ℝ (α ∘ χ) S x u = mvfderiv (𝓡∂ 2) α p (J u) :=
-    congrArg (fun L : TangentSpace 𝓘(ℝ, Material) x →L[ℝ] ℝ => L u) hscalar
+  have hcomp := fderivWithin_comp_coord hP hχ hS u
+  have hscalar := fderivWithin_comp_coord hα hχ hS u
   have hpair : (α ∘ χ) =ᶠ[𝓝[S] x] fun y => inner ℝ (W y) (P (χ y)) := by
     filter_upwards [heq] with y hy
     exact (Manifold.inner_riemannianGradient (𝓡∂ 2) f (χ y) _).symm.trans
@@ -1071,7 +975,10 @@ private theorem hessian_lift [RiemannianBundle (fun q : M => TangentSpace (𝓡�
   have hpv : P p = D v := by simp [P, D, pushFrame, p]
   have hfirst : mvfderiv (𝓡∂ 2) α p (J u) =
       inner ℝ (D G) (mvfderiv (𝓡∂ 2) P p (J u)) + inner ℝ (fderiv ℝ W x u) (D v) := by
-    rw [← hscalar', hpair.fderivWithin_eq_of_mem hx, ← hxW, ← hcomp P hP, ← hpv]
+    rw [← hpv, ← hxW]
+    refine hscalar.symm.trans ?_
+    rw [hpair.fderivWithin_eq_of_mem hx]
+    refine .trans ?_ (congrArg (fun z => inner ℝ (W x) z + _) hcomp)
     exact congrArg (fun L : Material →L[ℝ] ℝ => L u) hd
   let Γ := CovariantDerivative.leviCivitaConnection (𝓡∂ 2) M (FiberBundle.extend Material v) p (J u)
   have hΓ : mvfderiv (𝓡∂ 2) f p Γ = inner ℝ (D G) (mvfderiv (𝓡∂ 2) P p (J u)) := by
@@ -1114,6 +1021,12 @@ private theorem inverse_differentiable {X : ℝ → Material → Ambient} {t : �
   simp_rw [Matrix.adjugate_fin_two]
   fin_cases i <;> fin_cases j <;> first | exact hG _ _ | exact (hG _ _).neg
 
+/-- The coordinate derivatives of a `C²` function on the material plane are differentiable. -/
+private theorem spatial_differentiable {h : Material → ℝ} (hh : ContDiff ℝ 2 h) (i : Fin 2)
+    (x : Material) : DifferentiableAt ℝ (spatialDerivative h i) x :=
+  ((hh.fderiv_right (m := 1) (by decide)).differentiable (by decide) x).clm_apply
+    (differentiableAt_const _)
+
 private theorem grad_differentiable {X : ℝ → Material → Ambient} {h : Material →
     ℝ} {t : ℝ} {x : Material}
     (hX : ContDiff ℝ ∞ (X t)) (hh : ContDiff ℝ 2 h) (hx : (metricTensor X t x).det ≠ 0) :
@@ -1123,8 +1036,7 @@ private theorem grad_differentiable {X : ℝ → Material → Ambient} {h : Mate
   change DifferentiableAt ℝ (fun y => ∑ j : Fin 2, (metricTensor X t y)⁻¹ i j * spatialDerivative h
     j y) x
   exact DifferentiableAt.fun_sum fun j _ => (inverse_differentiable hX hx i j).mul
-    (((hh.fderiv_right (m := 1) (by decide)).differentiable (by decide) x).clm_apply
-      (differentiableAt_const _))
+    (spatial_differentiable hh j x)
 
 private theorem diffusion_split {X : ℝ → Material → Ambient} {h : Material →
     ℝ} {t : ℝ} {x : Material}
@@ -1140,9 +1052,7 @@ private theorem diffusion_split {X : ℝ → Material → Ambient} {h : Material
   have hA := area_differentiable hX hx
   have hZ := grad_differentiable hX hh hx
   have ht' (i j) : DifferentiableAt ℝ (term i j) x :=
-    (hA.mul (inverse_differentiable hX hx i j)).mul
-      (((hh.fderiv_right (m := 1) (by decide)).differentiable (by decide) x).clm_apply
-        (differentiableAt_const _))
+    (hA.mul (inverse_differentiable hX hx i j)).mul (spatial_differentiable hh j x)
   have hsum (i) : (fun y => A y * Z y i) = fun y => ∑ j, term i j y := by
     funext y
     change A y * (∑ j, (metricTensor X t y)⁻¹ i j * spatialDerivative h j y) = _
@@ -1160,11 +1070,9 @@ private theorem diffusion_split {X : ℝ → Material → Ambient} {h : Material
     (fderiv ℝ Z x (e i)) i := by
     rw [LinearMap.trace_eq_matrix_trace ℝ (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis]
     simp [Matrix.trace, LinearMap.toMatrix_apply, e]
-  have hexp : ∑ i, Z x i • e i = Z x := by
-    simpa [e] using (EuclideanSpace.basisFun (Fin 2) ℝ).sum_repr (Z x)
   have hz : ∑ i, Z x i * fderiv ℝ A x (e i) = fderiv ℝ A x (Z x) := by
-    conv_rhs => rw [← hexp, map_sum]
-    simp only [map_smul, smul_eq_mul]
+    conv_rhs => rw [← expand_material (Z x), map_sum]
+    simp only [map_smul, smul_eq_mul, e]
   have ha : A x ≠ 0 := (Real.sqrt_pos.mpr (abs_pos.mpr hx)).ne'
   change 1 / A x * (∑ i, ∑ j, fderiv ℝ (term i j) x (e i)) =
     fderiv ℝ A x (Z x) / A x + LinearMap.trace ℝ Material (fderiv ℝ Z x).toLinearMap
@@ -1173,8 +1081,6 @@ private theorem diffusion_split {X : ℝ → Material → Ambient} {h : Material
   field_simp [ha]
   ring
 
-set_option backward.isDefEq.respectTransparency false in
-open scoped Matrix.Norms.Elementwise in
 private theorem area_rate {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
     [FiniteDimensional ℝ T]
     {X : ℝ → Material → Ambient} {t : ℝ} {x : Material} (hX : ContDiff ℝ ∞ (X t))
@@ -1188,48 +1094,22 @@ private theorem area_rate {T : Type*} [NormedAddCommGroup T] [InnerProductSpace 
     simpa only [one_smul, id_eq] using (((hasDerivAt_id (0 : ℝ)).smul_const z).const_add x)
   have hline0 : line 0 = x := by simp [line]
   let e := fun i : Fin 2 => EuclideanSpace.single i (1 : ℝ)
-  let C := fun τ (i : Fin 2) => fderiv ℝ (X t) (line τ) (e i)
-  let H := fderiv ℝ (fderiv ℝ (X t)) x
-  have hD := (hX.fderiv_right (m := 1) (by simp)).differentiable (by decide) x
-  have hcol (i) : HasDerivAt (fun τ => C τ i) (H z (e i)) 0 := by
-    have h := ((ContinuousLinearMap.apply ℝ Ambient (e i)).hasFDerivAt.comp x
-      hD.hasFDerivAt).comp_hasDerivAt_of_eq 0 hline hline0.symm
-    exact h
-  let G := fun τ => metricTensor X t (line τ)
-  let V := (H z).comp J.symm.toContinuousLinearMap
+  let V := (fderiv ℝ (fderiv ℝ (X t)) x z).comp J.symm.toContinuousLinearMap
   let B := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.map J.toLinearEquiv
   have hB (i) : B i = J (e i) := by simp [B, e]
-  let G' : Matrix (Fin 2) (Fin 2) ℝ := fun i j => inner ℝ (V (B i)) (E (B j)) + inner ℝ (E (B i)) (V
-    (B j))
-  have hg : HasDerivAt G G' 0 := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    apply hasDerivAt_pi.mpr
-    intro j
-    have h := (hcol i).inner ℝ (hcol j)
-    change HasDerivAt (fun τ => inner ℝ (C τ i) (C τ j)) _ _
-    dsimp only [G']
-    simp only [hB, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      ContinuousLinearEquiv.symm_apply_apply, V]
-    rw [add_comm]
-    simpa only [C, hline0, hfac] using h
-  have hdet : (G 0).det ≠ 0 := by simpa [G, hline0] using hx
-  have hlog := hasDerivAt_log_area G 0 hg.differentiableAt hdet
-  have ha := area_differentiable hX hx
+  have hD := (hX.fderiv_right (m := 1) (by simp)).differentiable (by decide) x
+  have hcol (i) : HasDerivWithinAt (fun τ => fderiv ℝ (X t) (line τ) (e i)) (V (B i)) univ 0 := by
+    have h := ((ContinuousLinearMap.apply ℝ Ambient (e i)).hasFDerivAt.comp x
+      hD.hasFDerivAt).comp_hasDerivAt_of_eq 0 hline hline0.symm
+    simp only [hB, V, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      J.symm_apply_apply]
+    exact h.hasDerivWithinAt
+  have hlog := log_area_rate B E V his (C := fun τ i => fderiv ℝ (X t) (line τ) (e i))
+    (fun i => by rw [hline0, hB, hfac]) hcol
   have ha₀ : areaDensity X t x ≠ 0 := (Real.sqrt_pos.mpr (abs_pos.mpr hx)).ne'
-  have hn : (areaDensity X t ∘ line) 0 ≠ 0 := by simpa only [Function.comp_apply, hline0] using ha₀
-  have h := ((ha.hasFDerivAt.comp_hasDerivAt_of_eq 0 hline hline0.symm).log hn)
-  have hrate : fderiv ℝ (areaDensity X t) x z / areaDensity X t x = ( (G 0).adjugate * G').trace /
-    (2 * (G 0).det) := by
-    rw [hg.deriv] at hlog
-    simpa only [Function.comp_apply, hline0] using! h.unique hlog
-  have he (i j) : G 0 i j = inner ℝ (B i) (B j) := by
-    change inner ℝ (C 0 i) (C 0 j) = _
-    simp only [C, hline0, hfac, hB, his]
-  have halg := gram_variation_algebra B E V (G 0) G' he (fun _ _ => rfl)
-  rw [hrate, halg]
-  rw [trace_log_deform _ _ hdet]
-  exact trace_via_frame B E V
+  have h := ((area_differentiable hX hx).hasFDerivAt.comp_hasDerivAt_of_eq 0 hline hline0.symm).log
+    (by simpa only [Function.comp_apply, hline0] using ha₀)
+  simpa only [Function.comp_apply, hline0] using! h.unique (hasDerivWithinAt_univ.mp hlog)
 
 private theorem plane_trace {T : Type*} [NormedAddCommGroup T] [InnerProductSpace ℝ T]
     [FiniteDimensional ℝ T]
@@ -1265,15 +1145,8 @@ private theorem coordinate_laplacian_on (s : GrowingSurface M) {S : Set Material
   let Z := planeGrad X U t
   let W := fun y => F y (Z y)
   let b := stdOrthonormalBasis ℝ (TangentSpace (𝓡∂ 2) p)
-  let J₀ := (mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x) ∘L
-    (NormedSpace.fromTangentSpace x).symm.toContinuousLinearMap
   have hd := hX.differentiable (by simp)
-  have hfac := coordinate_factor s ht hx (hS x hx) (hχ x hx) (hd x) hpar
-  have hj : Function.Injective J₀ := fun z w h => hreg ((hfac z).trans ((congrArg E h).trans
-    (hfac w).symm))
-  let J := (LinearEquiv.ofBijective J₀.toLinearMap ⟨hj,
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-    (f := J₀.toLinearMap) rfl).mp hj⟩).toContinuousLinearEquiv
+  obtain ⟨J, hJ, hfac⟩ := coordinate_frame s ht hx (hS x hx) (hχ x hx) (hd x) hpar hreg
   have hE (u v : TangentSpace (𝓡∂ 2) p) : inner ℝ (E u) (E v) = inner ℝ u v :=
     (s.induced t ht p u v).symm
   have hdet := det_metric_ne hreg
@@ -1295,18 +1168,17 @@ private theorem coordinate_laplacian_on (s : GrowingSurface M) {S : Set Material
       inner ℝ (fderiv ℝ W x (J.symm (b i))) (E (b i)) := by
     have heq' := hessian_lift (embedding_space_smooth s t ht) (s.induced t ht) hf hχ' hx (hS x hx)
       (hF.clm_apply hZ) heq (J.symm (b i)) (b i)
-    change Manifold.hessian (𝓡∂ 2) (h t ∘ s.embedding t) p (J (J.symm (b i))) (b i) = _ at heq'
-    simpa only [ContinuousLinearEquiv.apply_symm_apply] using heq'
+    rwa [show mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) χ S x (J.symm (b i)) = b i from
+      (hJ _).symm.trans (J.apply_symm_apply _)] at heq'
   have hDW (u : Material) : fderiv ℝ W x u = F x (fderiv ℝ Z x u) + fderiv ℝ F x (Z x) u := by
     have hd' := congrArg (fun L : Material →L[ℝ] Ambient => L u) (fderiv_clm_apply hF hZ)
     change fderiv ℝ W x u = F x (fderiv ℝ Z x u) + fderiv ℝ F x u (Z x) at hd'
     have hs : fderiv ℝ F x u (Z x) = fderiv ℝ F x (Z x) u :=
       (hX.contDiffAt (x := x)).isSymmSndFDerivAt (by simp) u (Z x)
     rw [hd', hs]
-  have hdef (u : Material) : F x u = E (J u) := hfac u
-  have harea := area_rate hX hdet (Z x) J E hdef hE
+  have harea := area_rate hX hdet (Z x) J E hfac hE
   change (∑ i, Manifold.hessian (𝓡∂ 2) (h t ∘ s.embedding t) p (b i) (b i)) = _
-  simp_rw [hess, hDW, inner_add_left, hdef, hE]
+  simp_rw [hess, hDW, inner_add_left, show ∀ u, F x u = E (J u) from hfac, hE]
   rw [Finset.sum_add_distrib, plane_trace J (fderiv ℝ Z x), diffusion_split hX hU hdet]
   exact (add_comm ..).trans (congrArg (· + _) harea.symm)
 
@@ -1316,35 +1188,26 @@ private theorem ellipse_column (A B : ℝ → ℝ) (t : ℝ) (x w : Material) :
     fderiv ℝ (ellipse A B t) x w = WithLp.toLp 2
       ![A t * w 0 * Real.cos (x 1) - A t * x 0 * Real.sin (x 1) * w 1,
         B t * w 0 * Real.sin (x 1) + B t * x 0 * Real.cos (x 1) * w 1, 0] := by
-  have h0 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 x (0 : Fin 2)
-  have h1 := PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 x (1 : Fin 2)
-  have hc := (h0.const_mul (A t)).fun_mul (h1.cos)
-  have hs := (h0.const_mul (B t)).fun_mul (h1.sin)
-  have hdiff : DifferentiableAt ℝ (ellipse A B t) x := by
-    apply (differentiableAt_piLp 2).mpr
-    intro i
+  have h0 := PiLp.hasStrictFDerivAt_apply (𝕜 := ℝ) 2 x (0 : Fin 2)
+  have h1 := PiLp.hasStrictFDerivAt_apply (𝕜 := ℝ) 2 x (1 : Fin 2)
+  obtain ⟨L, hL, hLw⟩ : ∃ L : Material →L[ℝ] ℝ,
+      HasStrictFDerivAt (fun y => A t * y 0 * Real.cos (y 1)) L x ∧
+      L w = A t * w 0 * Real.cos (x 1) - A t * x 0 * Real.sin (x 1) * w 1 :=
+    ⟨_, (h0.const_mul (A t)).fun_mul h1.cos, by simp [PiLp.proj_apply]; ring⟩
+  obtain ⟨R, hR, hRw⟩ : ∃ R : Material →L[ℝ] ℝ,
+      HasStrictFDerivAt (fun y => B t * y 0 * Real.sin (y 1)) R x ∧
+      R w = B t * w 0 * Real.sin (x 1) + B t * x 0 * Real.cos (x 1) * w 1 :=
+    ⟨_, (h0.const_mul (B t)).fun_mul h1.sin, by simp [PiLp.proj_apply]; ring⟩
+  have h : HasStrictFDerivAt (ellipse A B t)
+      ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm.toContinuousLinearMap ∘L
+        ContinuousLinearMap.pi ![L, R, 0]) x := by
+    refine hasStrictFDerivAt_euclidean.mpr fun i => ?_
     fin_cases i
-    · exact hc.differentiableAt
-    · exact hs.differentiableAt
-    · exact differentiableAt_const _
-  have he (i : Fin 3) : (fderiv ℝ (ellipse A B t) x w) i =
-      fderiv ℝ (fun y => ellipse A B t y i) x w :=
-    (congrArg (fun L : Material →L[ℝ] ℝ => L w)
-      (((PiLp.hasFDerivAt_apply (𝕜 := ℝ) 2 (ellipse A B t x) i).comp x
-        hdiff.hasFDerivAt).fderiv)).symm
+    exacts [hL, hR, hasStrictFDerivAt_const _ _]
+  rw [h.hasFDerivAt.fderiv]
   ext i
-  rw [he]
   fin_cases i
-  · change fderiv ℝ (fun y : Material => A t * y 0 * Real.cos (y 1)) x w = _
-    rw [hc.fderiv]
-    simp [PiLp.proj_apply, sub_eq_add_neg]
-    ring
-  · change fderiv ℝ (fun y : Material => B t * y 0 * Real.sin (y 1)) x w = _
-    rw [hs.fderiv]
-    simp [PiLp.proj_apply]
-    ring
-  · change fderiv ℝ (fun _ : Material => (0 : ℝ)) x w = 0
-    simp
+  exacts [hLw, hRw, rfl]
 
 private theorem ellipse_det (A B : ℝ → ℝ) (t : ℝ) (x : Material) :
     (metricTensor (ellipse A B) t x).det = A t ^ 2 * B t ^ 2 * x 0 ^ 2 := by
@@ -1353,23 +1216,26 @@ private theorem ellipse_det (A B : ℝ → ℝ) (t : ℝ) (x : Material) :
   linear_combination (A t ^ 2 * B t ^ 2 * x 0 ^ 2 * (Real.sin (x 1) ^ 2 + Real.cos (x 1) ^ 2 +
     1)) * Real.sin_sq_add_cos_sq (x 1)
 
-private theorem cartesian_column (A B : ℝ → ℝ) (t : ℝ) (x w : Material) :
-    fderiv ℝ (cartesianEllipse A B t) x w = WithLp.toLp 2 ![A t * w 0, B t * w 1, 0] := by
-  let L : Material →L[ℝ] Ambient := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 =>
-    ℝ)).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.pi ![A t • EuclideanSpace.proj 0, B t • EuclideanSpace.proj 1, 0]
-  have he : cartesianEllipse A B t = L := by
-    funext z
-    ext i
-    fin_cases i <;> rfl
-  rw [he, L.fderiv]
+/-- The Cartesian ellipse map with axes `a` and `b` as a continuous linear map. -/
+private def cartesianMap (a b : ℝ) : Material →L[ℝ] Ambient :=
+  (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm.toContinuousLinearMap ∘L
+    ContinuousLinearMap.pi ![a • EuclideanSpace.proj 0, b • EuclideanSpace.proj 1, 0]
+
+/-- At each time the Cartesian ellipse map is the linear map given by its axes. -/
+private theorem cartesian_eq_map (A B : ℝ → ℝ) (t : ℝ) :
+    cartesianEllipse A B t = cartesianMap (A t) (B t) := by
+  funext z
   ext i
   fin_cases i <;> rfl
+
+private theorem cartesian_column (A B : ℝ → ℝ) (t : ℝ) (x w : Material) :
+    fderiv ℝ (cartesianEllipse A B t) x w = cartesianEllipse A B t w := by
+  rw [cartesian_eq_map, ContinuousLinearMap.fderiv]
 
 private theorem cartesian_metric (A B : ℝ → ℝ) (t : ℝ) (x : Material) :
     metricTensor (cartesianEllipse A B) t x = Matrix.diagonal ![A t ^ 2, B t ^ 2] := by
   ext i j
-  simp only [metricTensor, cartesian_column, PiLp.inner_apply, Real.inner_apply]
+  simp only [metricTensor, cartesian_column, cartesianEllipse, PiLp.inner_apply, Real.inner_apply]
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal, Fin.sum_univ_succ, sq]
 
 private theorem ellipse_axes_smooth {A B : ℝ → ℝ}
@@ -1383,29 +1249,29 @@ private theorem ellipse_axes_smooth {A B : ℝ → ℝ}
   · simpa [ellipse] using hw (WithLp.toLp 2 ![1,0]) 0
   · simpa [ellipse] using hw (WithLp.toLp 2 ![1,Real.pi / 2]) 1
 
-private theorem axes_area (A B : ℝ → ℝ) {t : ℝ}
+/-- For axes `A`, `B` positive and differentiable on `[0, ∞)`, a parametrization `X` whose area
+density at `x` is `A τ * B τ * C` for all `τ ≥ 0`, with `C > 0`, has dilution at `x` and `t ≥ 0`
+equal to the axis dilution. -/
+private theorem dilution_of_area {X : ℝ → Material → Ambient} {A B : ℝ → ℝ} {t C : ℝ} {x : Material}
     (hp : ∀ τ, 0 ≤ τ → 0 < A τ ∧ 0 < B τ) (ha : DifferentiableOn ℝ A (Ici 0))
-      (hb : DifferentiableOn ℝ B (Ici 0))
-    (ht : 0 ≤ t) (C : ℝ) (hC : 0 < C) :
-    derivWithin (fun τ => Real.log (A τ * B τ * C)) (Ici 0) t = axisDilution A B t := by
+    (hb : DifferentiableOn ℝ B (Ici 0)) (ht : 0 ≤ t) (hC : 0 < C)
+    (harea : ∀ τ, 0 ≤ τ → areaDensity X τ x = A τ * B τ * C) :
+    dilution X t x = axisDilution A B t := by
   have Hd := ((((ha t ht).hasDerivWithinAt.mul (hb t ht).hasDerivWithinAt).mul_const C).log
     (mul_ne_zero (mul_ne_zero (hp t ht).1.ne' (hp t ht).2.ne') hC.ne')).derivWithin
       (uniqueDiffOn_Ici 0 t ht)
   simp only [Pi.mul_apply] at Hd
-  rw [Hd, axisDilution]
+  rw [dilution, derivWithin_congr (fun τ hτ => congrArg Real.log (harea τ hτ))
+    (congrArg Real.log (harea t ht)), Hd, axisDilution]
   field_simp [(hp t ht).1.ne', (hp t ht).2.ne', hC.ne']
 
 private theorem ellipse_dilution (A B : ℝ → ℝ) {t : ℝ} (x : Material)
     (hp : ∀ τ, 0 ≤ τ → 0 < A τ ∧ 0 < B τ) (ha : DifferentiableOn ℝ A (Ici 0))
       (hb : DifferentiableOn ℝ B (Ici 0))
     (ht : 0 ≤ t) (hx : x 0 ≠ 0) : dilution (ellipse A B) t x = axisDilution A B t := by
-  have harea (τ : ℝ) (hτ : 0 ≤ τ) : areaDensity (ellipse A B) τ x = A τ * B τ * |x 0| := by
-    rw [areaDensity, ellipse_det, abs_of_nonneg (by positivity), ← mul_pow, ← mul_pow,
-      Real.sqrt_sq_eq_abs,
-      abs_mul, abs_of_pos (mul_pos (hp τ hτ).1 (hp τ hτ).2)]
-  exact (derivWithin_congr (fun τ hτ => congrArg Real.log (harea τ hτ)) (congrArg Real.log
-    (harea t ht))).trans
-    (axes_area A B hp ha hb ht _ (abs_pos.mpr hx))
+  refine dilution_of_area hp ha hb ht (abs_pos.mpr hx) fun τ hτ => ?_
+  rw [areaDensity, ellipse_det, abs_of_nonneg (by positivity), ← mul_pow, ← mul_pow,
+    Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos (mul_pos (hp τ hτ).1 (hp τ hτ).2)]
 
 private theorem cartesian_area {A B : ℝ → ℝ} {t : ℝ} (ha : 0 < A t) (hb : 0 < B t) (x : Material) :
     areaDensity (cartesianEllipse A B) t x = A t * B t := by
@@ -1415,11 +1281,9 @@ private theorem cartesian_area {A B : ℝ → ℝ} {t : ℝ} (ha : 0 < A t) (hb 
 private theorem cartesian_dilution (A B : ℝ → ℝ) {t : ℝ} (x : Material)
     (hp : ∀ τ, 0 ≤ τ → 0 < A τ ∧ 0 < B τ) (ha : DifferentiableOn ℝ A (Ici 0))
       (hb : DifferentiableOn ℝ B (Ici 0))
-    (ht : 0 ≤ t) : dilution (cartesianEllipse A B) t x = axisDilution A B t := by
-  have har (τ : ℝ) (hτ : 0 ≤ τ) := cartesian_area (hp τ hτ).1 (hp τ hτ).2 x
-  exact (derivWithin_congr (fun τ hτ => congrArg Real.log (har τ hτ)) (congrArg Real.log
-    (har t ht))).trans
-    (by simpa only [mul_one] using axes_area A B hp ha hb ht 1 one_pos)
+    (ht : 0 ≤ t) : dilution (cartesianEllipse A B) t x = axisDilution A B t :=
+  dilution_of_area hp ha hb ht one_pos fun τ hτ => by
+    rw [cartesian_area (hp τ hτ).1 (hp τ hτ).2, mul_one]
 
 private theorem cartesian_inverse {A B : ℝ → ℝ} {t : ℝ} (ha : 0 < A t) (hb : 0 < B t)
     (x : Material) :
@@ -1434,12 +1298,10 @@ private theorem cartesian_diffusion (A B : ℝ → ℝ) {t : ℝ} (ha : 0 < A t)
     coordinateDiffusion (cartesianEllipse A B) h t x =
       spatialDerivative (fun y => spatialDerivative h 0 y) 0 x / A t ^ 2 +
       spatialDerivative (fun y => spatialDerivative h 1 y) 1 x / B t ^ 2 := by
-  have hd (i : Fin 2) : DifferentiableAt ℝ (spatialDerivative h i) x :=
-    ((hh.fderiv_right (m := 1) (by decide)).differentiable (by decide) x).clm_apply
-      (differentiableAt_const _)
   have scaled (i : Fin 2) (c : ℝ) : spatialDerivative (fun y => c * spatialDerivative h i y) i x =
     c * spatialDerivative (spatialDerivative h i) i x :=
-    congrArg (fun L : Material →L[ℝ] ℝ => L (EuclideanSpace.single i 1)) (fderiv_const_mul (hd i) c)
+    congrArg (fun L : Material →L[ℝ] ℝ => L (EuclideanSpace.single i 1))
+      (fderiv_const_mul (spatial_differentiable hh i x) c)
   have zeroTerm (i : Fin 2) : spatialDerivative (fun _ => 0) i x = 0 := by simp [spatialDerivative]
   rw [coordinateDiffusion]
   simp only [cartesian_area ha hb, cartesian_inverse ha hb, Fin.sum_univ_two,
@@ -1483,6 +1345,12 @@ private theorem polar_sq (x : Material) : (fromPolar x) 0 ^ 2 + (fromPolar x) 1 
   change (x 0 * Real.cos (x 1)) ^ 2 + (x 0 * Real.sin (x 1)) ^ 2 = _
   linear_combination (x 0 ^ 2) * Real.sin_sq_add_cos_sq (x 1)
 
+/-- The Cartesian ellipse map in polar coordinates is the polar ellipse map. -/
+private theorem cartesian_fromPolar (A B : ℝ → ℝ) (t : ℝ) (x : Material) :
+    cartesianEllipse A B t (fromPolar x) = ellipse A B t x := by
+  ext i
+  fin_cases i <;> simp [cartesianEllipse, fromPolar, ellipse, mul_assoc]
+
 private theorem polar_range : fromPolar '' polarBox = unitDisk := by
   ext y
   constructor
@@ -1493,12 +1361,9 @@ private theorem polar_range : fromPolar '' polarBox = unitDisk := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hr.2) (by linarith : 0 ≤ 1 + x 0)]
   · intro hy
     let z : ℂ := ⟨y 0, y 1⟩
-    let θ := if z.arg < 0 then z.arg + 2 * Real.pi else z.arg
+    obtain ⟨θ, hθ, he⟩ := (show Function.Periodic (fun θ => (Real.cos θ, Real.sin θ)) (2 * Real.pi)
+      from fun θ => by simp).exists_mem_Ico₀ Real.two_pi_pos z.arg
     let w : Material := WithLp.toLp 2 ![‖z‖, θ]
-    have hθ : 0 ≤ θ ∧ θ ≤ 2 * Real.pi := by
-      dsimp only [θ]
-      split_ifs <;> constructor <;> linarith [Complex.neg_pi_lt_arg z, Complex.arg_le_pi z,
-        Real.pi_pos]
     have hz : ‖z‖ ^ 2 = y 0 ^ 2 + y 1 ^ 2 := by
       rw [Complex.sq_norm]
       change y 0 * y 0 + y 1 * y 1 = _
@@ -1510,15 +1375,14 @@ private theorem polar_range : fromPolar '' polarBox = unitDisk := by
     · intro i
       fin_cases i
       · exact ⟨norm_nonneg _, hr⟩
-      · exact hθ
-    · have hc : Real.cos θ = Real.cos z.arg := by simp [θ, apply_ite Real.cos]
-      have hs : Real.sin θ = Real.sin z.arg := by simp [θ, apply_ite Real.sin]
+      · exact ⟨hθ.1, hθ.2.le⟩
+    · obtain ⟨hc, hs⟩ := Prod.mk.inj he
       ext i
       fin_cases i
       · change ‖z‖ * Real.cos θ = y 0
-        rw [hc]; exact Complex.norm_mul_cos_arg _
+        rw [← hc]; exact Complex.norm_mul_cos_arg _
       · change ‖z‖ * Real.sin θ = y 1
-        rw [hs]; exact Complex.norm_mul_sin_arg _
+        rw [← hs]; exact Complex.norm_mul_sin_arg _
 
 private theorem disk_eq_ball : unitDisk = Metric.closedBall (0 : Material) 1 := by
   rw [EuclideanSpace.closedBall_zero_eq 1 zero_le_one]
@@ -1539,25 +1403,22 @@ private theorem cartesian_param (s : GrowingSurface M)
   have hs : ∀ y ∈ unitDisk, ∃ x ∈ polarBox, fromPolar x = y := by rw [← polar_range]; exact fun _ h
     => h
   let ψ := fun y => if h : y ∈ unitDisk then χ (hs y h).choose else χ 0
-  have he (t : ℝ) (x : Material) : cartesianEllipse A B t (fromPolar x) = ellipse A B t x := by
-    ext i
-    fin_cases i <;> simp [cartesianEllipse, fromPolar, ellipse, mul_assoc]
   have hψ (t : ℝ) (ht : 0 ≤ t) (y : Material) (hy : y ∈ unitDisk) :
       cartesianEllipse A B t y = s.embedding t (ψ y) := by
     simp only [ψ, dite_eq_left hy]
     obtain ⟨hw, hwy⟩ := (hs y hy).choose_spec
-    exact (congrArg (cartesianEllipse A B t) hwy.symm).trans ((he _ _).trans (hpar _ ht _ hw))
+    exact (congrArg (cartesianEllipse A B t) hwy.symm).trans
+      ((cartesian_fromPolar ..).trans (hpar _ ht _ hw))
   refine ⟨ψ, ?_, hψ, ?_⟩
   · have hc : Continuous (cartesianEllipse A B 0) := by
-      apply (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
-      apply continuous_pi
-      intro i
-      fin_cases i <;> dsimp [cartesianEllipse] <;> fun_prop
+      rw [cartesian_eq_map]
+      exact ContinuousLinearMap.continuous _
     apply (s.embedded 0 le_rfl).continuousOn_iff.mpr
     exact hc.continuousOn.congr fun y hy => (hψ 0 le_rfl y hy).symm
   · intro x hx
     apply (s.embedded 0 le_rfl).injective
-    rw [← hψ 0 le_rfl _ (polar_range ▸ mem_image_of_mem fromPolar hx), he, hpar _ le_rfl _ hx]
+    rw [← hψ 0 le_rfl _ (polar_range ▸ mem_image_of_mem fromPolar hx), cartesian_fromPolar,
+      hpar _ le_rfl _ hx]
 
 private def diskProjection (a b : ℝ) : Ambient →L[ℝ] Material :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 => ℝ)).symm.toContinuousLinearMap ∘L
@@ -1567,13 +1428,7 @@ private theorem diskProjection_left {A B : ℝ → ℝ} {t : ℝ} (ha : 0 < A t)
     (y : Material) :
     diskProjection (A t) (B t) (cartesianEllipse A B t y) = y := by
   ext i
-  fin_cases i
-  · change (A t)⁻¹ * (A t * y 0) = _
-    rw [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
-    rfl
-  · change (B t)⁻¹ * (B t * y 1) = _
-    rw [← mul_assoc, inv_mul_cancel₀ hb.ne', one_mul]
-    rfl
+  fin_cases i <;> simp [diskProjection, cartesianEllipse, ha.ne', hb.ne']
 
 private theorem cartesian_smooth_time {A B : ℝ → ℝ} (ha : ContDiffOn ℝ ∞ A (Ici 0))
     (hb : ContDiffOn ℝ ∞ B (Ici 0)) :
@@ -1607,11 +1462,10 @@ private theorem disk_boundary {ψ : Material → M} {P : M → Material}
   let p := ψ x
   let J := mfderivWithin 𝓘(ℝ, Material) (𝓡∂ 2) ψ unitDisk x
   let D := mvfderiv (𝓡∂ 2) P p
-  have hcomp := mvfderiv_comp_mfderivWithin x (hP p) hψ (disk_unique x hx).uniqueMDiffWithinAt
-  rw [mvfderivWithin_eq_fderivWithin, fderivWithin_congr hinv (hinv hx),
-    fderivWithin_id (disk_unique x hx)] at hcomp
-  have heq (w : Material) : w = D (J w) := congrArg (fun L : TangentSpace 𝓘(ℝ,
-    Material) x →L[ℝ] Material => L w) hcomp
+  have heq (w : Material) : w = D (J w) := by
+    have h := fderivWithin_comp_coord (hP p) hψ (disk_unique x hx) w
+    rw [fderivWithin_congr hinv (hinv hx), fderivWithin_id (disk_unique x hx)] at h
+    exact h
   have hJ : Function.Surjective J := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (f := J.toLinearMap) rfl).mp (fun u v h => (heq u).trans ((congrArg D h).trans (heq v).symm))
   have hD : Function.Surjective D := fun w => ⟨J w, (heq w).symm⟩
@@ -1719,12 +1573,11 @@ private theorem evolution_on (s : GrowingSurface M) {S : Set Material} (hs : Uni
         r) :
     derivWithin (fun τ => pullback X h τ x) (Ici 0) t = δ * coordinateDiffusion X
       (pullback X h t) t x -
-      dilution X t x * pullback X h t x + r := by
-  have hsX : ContDiff ℝ ∞ (X t) := hX.comp_contDiff (f := fun y : Material => (t,y))
-    (contDiff_const.prodMk contDiff_id) fun _ => ⟨ht,trivial⟩
-  exact evolution_from_laplacian s (fun τ hτ => hparam τ hτ x hx) ht h hh δ r hm
+      dilution X t x * pullback X h t x + r :=
+  evolution_from_laplacian s (fun τ hτ => hparam τ hτ x hx) ht h hh δ r hm
     (divergence_eq_dilution_on s hs hχ hparam hX ht hx hreg)
-    (coordinate_laplacian_on s hs hχ ht hsX (fun y hy => (hparam t ht y hy).symm) hx hreg h hh)
+    (coordinate_laplacian_on s hs hχ ht (slice_smooth hX ht)
+      (fun y hy => (hparam t ht y hy).symm) hx hreg h hh)
 
 private theorem disk_points (s : GrowingSurface M) {A B : ℝ → ℝ} (hp : ∀ t, 0 ≤ t → 0 < A t ∧
     0 < B t)
@@ -1745,12 +1598,9 @@ private theorem disk_points (s : GrowingSurface M) {A B : ℝ → ℝ} (hp : ∀
     exact diskProjection_left hp₀.1 hp₀.2 y
   have allP (p : M) : P p ∈ unitDisk := by
     obtain ⟨x, hx, rfl⟩ := (hcover ▸ mem_univ p : p ∈ χ '' polarBox)
-    have he : cartesianEllipse A B 0 (fromPolar x) = ellipse A B 0 x := by
-      ext i
-      fin_cases i <;> simp [fromPolar, cartesianEllipse, ellipse, mul_assoc]
     change L (s.embedding 0 (χ x)) ∈ unitDisk
-    rw [← hparam _ le_rfl _ hx, ← he, show L (cartesianEllipse A B 0 (fromPolar x)) =
-      fromPolar x from diskProjection_left hp₀.1 hp₀.2 _]
+    rw [← hparam _ le_rfl _ hx, ← cartesian_fromPolar, show L (cartesianEllipse A B 0
+      (fromPolar x)) = fromPolar x from diskProjection_left hp₀.1 hp₀.2 _]
     exact polar_range ▸ mem_image_of_mem fromPolar hx
   intro y hy
   exact disk_boundary hP allP inv hy (coord_mdifferentiable s (t := 0) le_rfl hy (hψ y hy)
@@ -1768,12 +1618,10 @@ private theorem polar_radial {A : ℝ → ℝ} {h : ℝ → Ambient → ℝ} (hh
   let y := fromPolar x
   let U := pullback (cartesianEllipse A A) h t
   let e : Material := EuclideanSpace.single 0 1
-  have he : cartesianEllipse A A t y = ellipse A A t x := by
-    ext i
-    fin_cases i <;> simp [cartesianEllipse, ellipse, fromPolar, y, mul_assoc]
+  have he : cartesianEllipse A A t y = ellipse A A t x := cartesian_fromPolar A A t x
   have hr : fderiv ℝ (ellipse A A t) x e = fderiv ℝ (cartesianEllipse A A t) y y := by
     rw [ellipse_column, cartesian_column]
-    simp [e, y, fromPolar, hx]
+    simp [e, y, fromPolar, cartesianEllipse, hx]
   have hs := (hh.2 t ht).differentiable (by decide)
   have hrad : spatialDerivative (pullback (ellipse A A) h t) 0 x = fderiv ℝ U y y := by
     change (fderiv ℝ (h t ∘ ellipse A A t) x) e = (fderiv ℝ (h t ∘ cartesianEllipse A A t) y) y
@@ -1915,8 +1763,7 @@ public theorem pullback_system {M : Type*} [TopologicalSpace M]
     let p := χ x
     have hline := fun τ hτ => hparam τ hτ x hx
     have hS := uniqueDiffOn_rectangle hab
-    have hsX : ContDiff ℝ ∞ (X t) := hX.comp_contDiff (f := fun y : Material => (t,y))
-      (contDiff_const.prodMk contDiff_id) fun _ => ⟨ht,trivial⟩
+    have hsX := slice_smooth hX ht
     have hpar : EqOn (s.embedding t ∘ χ) (X t) (rectangle a b) := fun y hy =>
       (hparam t ht y hy).symm
     have hdu := material_derivative s hline u hu ht
@@ -1941,9 +1788,7 @@ public theorem pullback_system {M : Type*} [TopologicalSpace M]
     obtain ⟨ψ,hψ,hyp,agree⟩ := cartesian_param s A B χ hparam
     let Y := cartesianEllipse A B
     have hY := cartesian_smooth_time ha hb
-    have hsY (t : ℝ) (ht : 0 ≤ t) : ContDiff ℝ ∞ (Y t) :=
-      hY.comp_contDiff (f := fun y : Material => (t,y)) (contDiff_const.prodMk contDiff_id) fun _ =>
-        ⟨ht,trivial⟩
+    have hsY (t : ℝ) (ht : 0 ≤ t) : ContDiff ℝ ∞ (Y t) := slice_smooth hY ht
     have boundary := disk_points s hpos hcover hψ hparam hyp (hsY 0 le_rfl)
     have hE (h : ℝ → Ambient → ℝ) (hh : ClassicalSpecies h) {t : ℝ} (ht : 0 ≤ t) {x : Material}
       (hx : x ∈ unitDisk)
@@ -2011,8 +1856,7 @@ public theorem pullback_system {M : Type*} [TopologicalSpace M]
         let y := fromPolar x
         have hy : y ∈ unitDisk := polar_range ▸ mem_image_of_mem fromPolar hx
         have hy₁ : y 0 ^ 2 + y 1 ^ 2 = 1 := by rw [polar_sq, hx₁, one_pow]
-        have hcX : ContDiff ℝ ∞ (ellipse A A t) := hX.comp_contDiff (f := fun y : Material => (t,y))
-          (contDiff_const.prodMk contDiff_id) fun _ => ⟨ht,trivial⟩
+        have hcX := slice_smooth hX ht
         have hrad (k : ℝ → Ambient → ℝ) (hk : ClassicalSpecies k) :=
           polar_radial hk ht (hpos t ht).1 x hx₁ (hcX.differentiable (by simp) x)
             ((hsY t ht).differentiable (by simp) y)

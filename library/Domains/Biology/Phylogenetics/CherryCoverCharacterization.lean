@@ -109,7 +109,6 @@ private def binaryExample : Finset (ℕ × ℕ) :=
    (4, 9), (4, 7), (5, 11), (5, 7), (8, 9), (9, 10), (7, 12)}
 
 private def firstContraction := contract binaryExample 2 4
-private def secondContraction := contract firstContraction 3 5
 private def contractedExample : Finset (ℕ × ℕ) :=
   {(0, 1), (1, 2), (1, 8), (2, 3), (2, 9), (3, 8), (3, 11), (3, 12), (8, 9), (9, 10)}
 

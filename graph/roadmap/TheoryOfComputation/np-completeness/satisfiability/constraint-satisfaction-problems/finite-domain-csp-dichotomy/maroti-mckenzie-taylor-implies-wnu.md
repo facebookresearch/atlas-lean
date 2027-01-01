@@ -9,8 +9,10 @@ The original proof uses tame congruence theory to construct weakly symmetric ter
 ## Depends on
 
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](wnu-taylor-siggers-cyclic-operations.md)
-- [Cores of finite relational structures](cores-of-finite-relational-structures.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Is Core](is-core.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
+- [Is Idempotent](is-idempotent.md)
 
 ## Sources
 

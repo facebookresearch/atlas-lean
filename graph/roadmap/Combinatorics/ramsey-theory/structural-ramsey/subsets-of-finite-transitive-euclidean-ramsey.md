@@ -21,3 +21,4 @@ Separate the transitive parent from inheritance by its nonempty subsets. Match t
 
 - [Claimed statement: `OAI.EuclideanRamsey.TransitiveConsequence.subset_of_finite_transitive_ramsey`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyTransitive.lean#L19-L26)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

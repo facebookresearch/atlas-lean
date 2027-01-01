@@ -283,9 +283,16 @@ private lemma r3leg_eps_norm (e : Quaternion ℤ)
   rcases h with rfl | rfl | rfl <;>
     simp [Quaternion.normSq_def', r3legEpsI, r3legEpsJ, r3legEpsK]
 
-private lemma r3leg_two_dvd_of_cast_eq_zero (z : ℤ) (h : (z : ZMod 2) = 0) :
-    (2 : ℤ) ∣ z := by
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd z 2).mp h
+private def r3legQuatRed (m : ℕ) (q : Quaternion ℤ) : Quaternion (ZMod m) :=
+  ⟨q.re, q.imI, q.imJ, q.imK⟩
+
+private lemma r3leg_quatRed_mul (m : ℕ) (q r : Quaternion ℤ) :
+    r3legQuatRed m (q * r) = r3legQuatRed m q * r3legQuatRed m r := by
+  apply Quaternion.ext <;> simp [r3legQuatRed, sub_eq_add_neg]
+
+private lemma r3leg_dvd_coords_iff (m : ℕ) (q : Quaternion ℤ) :
+    (↑m ∣ q.re ∧ ↑m ∣ q.imI ∧ ↑m ∣ q.imJ ∧ ↑m ∣ q.imK) ↔ r3legQuatRed m q = 0 := by
+  simp [Quaternion.ext_iff, r3legQuatRed, ZMod.intCast_zmod_eq_zero_iff_dvd]
 
 private lemma r3leg_even_right_factor (q : Quaternion ℤ)
     (h2 : (2 : ℤ) ∣ Quaternion.normSq q) :
@@ -299,76 +306,16 @@ private lemma r3leg_even_right_factor (q : Quaternion ℤ)
     rw [Quaternion.normSq_def'] at hn
     push_cast at hn
     simpa only [ZMod.pow_card] using hn
-  rcases r3leg_zmod_two_parity _ _ _ _ hsum with h | h | h
-  · refine ⟨r3legEpsI, r3leg_eps_norm _ (Or.inl rfl), ?_⟩
-    obtain ⟨h₁, h₂⟩ := h
-    simp only [Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul,
-      Quaternion.imK_mul, r3legEpsI]
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp [CharTwo.add_self_eq_zero]
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp [CharTwo.add_self_eq_zero]
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp [CharTwo.add_self_eq_zero]
-  · refine ⟨r3legEpsJ, r3leg_eps_norm _ (Or.inr (Or.inl rfl)), ?_⟩
-    obtain ⟨h₁, h₂⟩ := h
-    simp only [Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul,
-      Quaternion.imK_mul, r3legEpsJ]
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp [CharTwo.add_self_eq_zero]
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp [CharTwo.add_self_eq_zero]
-  · refine ⟨r3legEpsK, r3leg_eps_norm _ (Or.inr (Or.inr rfl)), ?_⟩
-    obtain ⟨h₁, h₂⟩ := h
-    simp only [Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul,
-      Quaternion.imK_mul, r3legEpsK]
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp [CharTwo.add_self_eq_zero]
-    constructor
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₂]
-      simp [CharTwo.add_self_eq_zero]
-    · apply r3leg_two_dvd_of_cast_eq_zero
-      push_cast
-      rw [h₁]
-      simp [CharTwo.add_self_eq_zero]
+  rcases r3leg_zmod_two_parity _ _ _ _ hsum with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · refine ⟨r3legEpsI, r3leg_eps_norm _ (Or.inl rfl), (r3leg_dvd_coords_iff 2 _).mpr ?_⟩
+    rw [r3leg_quatRed_mul]
+    apply Quaternion.ext <;> simp [r3legQuatRed, r3legEpsI, h₁, h₂, CharTwo.add_self_eq_zero]
+  · refine ⟨r3legEpsJ, r3leg_eps_norm _ (Or.inr (Or.inl rfl)), (r3leg_dvd_coords_iff 2 _).mpr ?_⟩
+    rw [r3leg_quatRed_mul]
+    apply Quaternion.ext <;> simp [r3legQuatRed, r3legEpsJ, h₁, h₂, CharTwo.add_self_eq_zero]
+  · refine ⟨r3legEpsK, r3leg_eps_norm _ (Or.inr (Or.inr rfl)), (r3leg_dvd_coords_iff 2 _).mpr ?_⟩
+    rw [r3leg_quatRed_mul]
+    apply Quaternion.ext <;> simp [r3legQuatRed, r3legEpsK, h₁, h₂, CharTwo.add_self_eq_zero]
 
 private def r3legQuatDiv (q : Quaternion ℤ) (c : ℤ) : Quaternion ℤ :=
   { re := q.re / c, imI := q.imI / c, imJ := q.imJ / c, imK := q.imK / c }
@@ -385,6 +332,15 @@ private lemma r3leg_smul_quatDiv (q : Quaternion ℤ) (c : ℤ)
     exact Int.mul_ediv_cancel' hJ
   · change c * (q.imK / c) = q.imK
     exact Int.mul_ediv_cancel' hK
+
+private lemma r3leg_cast_ne_zero {m p : ℕ} (hm : 0 < m) (hmp : m < p) :
+    ((m : ℤ) : ZMod p) ≠ 0 := by
+  rw [Int.cast_natCast, ne_eq, ZMod.natCast_eq_zero_iff]
+  exact Nat.not_dvd_of_pos_of_lt hm hmp
+
+private lemma r3leg_two_ne_zero {p : ℕ} (hp3 : 3 ≤ p) :
+    ((2 : ℤ) : ZMod p) ≠ 0 :=
+  r3leg_cast_ne_zero (m := 2) (by decide) hp3
 
 private lemma r3leg_descend_even {p m : ℕ} [Fact (Nat.Prime p)]
     (hp3 : 3 ≤ p) (q : Quaternion ℤ) (w : r3legModVec p)
@@ -413,14 +369,8 @@ private lemma r3leg_descend_even {p m : ℕ} [Fact (Nat.Prime p)]
     nlinarith
   have hmdivpos : 0 < m / 2 := Nat.div_pos (by omega) (by decide)
   have hmdivlt : m / 2 < m := Nat.div_lt_self hm (by decide)
-  have htwo : ((2 : ℤ) : ZMod p) ≠ 0 := by
-    intro h
-    have hnat : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-    have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp hnat
-    have hp_le : p ≤ 2 := Nat.le_of_dvd (by decide) hd
-    omega
   refine ⟨q', hnorm', hmdivpos, hmdivlt, ?_⟩
-  exact r3leg_aligned_transfer htwo hscale halign
+  exact r3leg_aligned_transfer (r3leg_two_ne_zero hp3) hscale halign
 
 private lemma r3leg_bmod_sq_le (z : ℤ) (k : ℕ) :
     (z.bmod (2 * k + 1)) ^ 2 ≤ (k : ℤ) ^ 2 := by
@@ -441,6 +391,10 @@ private lemma r3leg_bmod_cast (z : ℤ) (m : ℕ) :
     ((z.bmod m : ℤ) : ZMod m) = (z : ZMod m) := by
   apply (ZMod.intCast_eq_intCast_iff _ _ _).mpr
   exact Int.bmod_emod
+
+private lemma r3leg_quatRed_bmod (q : Quaternion ℤ) (m : ℕ) :
+    r3legQuatRed m (r3legQuatBmod q m) = r3legQuatRed m q := by
+  apply Quaternion.ext <;> simp only [r3legQuatRed, r3legQuatBmod, r3leg_bmod_cast]
 
 private lemma r3leg_norm_bmod_dvd (q : Quaternion ℤ) (m p : ℕ)
     (hnorm : Quaternion.normSq q = (m : ℤ) * p) :
@@ -474,26 +428,10 @@ private lemma r3leg_norm_bmod_ne_zero {p m : ℕ} [Fact (Nat.Prime p)]
     Quaternion.normSq (r3legQuatBmod q m) ≠ 0 := by
   intro hz
   have hqzero : r3legQuatBmod q m = 0 := Quaternion.normSq_eq_zero.mp hz
-  have hre0 : q.re.bmod m = 0 := congrArg (fun a : Quaternion ℤ => a.re) hqzero
-  have hI0 : q.imI.bmod m = 0 := congrArg (fun a : Quaternion ℤ => a.imI) hqzero
-  have hJ0 : q.imJ.bmod m = 0 := congrArg (fun a : Quaternion ℤ => a.imJ) hqzero
-  have hK0 : q.imK.bmod m = 0 := congrArg (fun a : Quaternion ℤ => a.imK) hqzero
-  have hre : (m : ℤ) ∣ q.re := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    rw [← r3leg_bmod_cast q.re m, hre0]
-    simp
-  have hI : (m : ℤ) ∣ q.imI := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    rw [← r3leg_bmod_cast q.imI m, hI0]
-    simp
-  have hJ : (m : ℤ) ∣ q.imJ := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    rw [← r3leg_bmod_cast q.imJ m, hJ0]
-    simp
-  have hK : (m : ℤ) ∣ q.imK := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    rw [← r3leg_bmod_cast q.imK m, hK0]
-    simp
+  have hred : r3legQuatRed m q = 0 := by
+    rw [← r3leg_quatRed_bmod, hqzero]
+    apply Quaternion.ext <;> simp [r3legQuatRed]
+  obtain ⟨hre, hI, hJ, hK⟩ := (r3leg_dvd_coords_iff m q).mpr hred
   have hmint : (m : ℤ) ∣ (p : ℤ) :=
     r3leg_dvd_of_dvd_coords (by exact_mod_cast (show m ≠ 0 by omega))
       hre hI hJ hK hnorm
@@ -508,42 +446,18 @@ private lemma r3leg_mul_star_bmod_dvd (q : Quaternion ℤ) (m : ℕ)
       (m : ℤ) ∣ (q * star (r3legQuatBmod q m)).imI ∧
       (m : ℤ) ∣ (q * star (r3legQuatBmod q m)).imJ ∧
       (m : ℤ) ∣ (q * star (r3legQuatBmod q m)).imK := by
-  let r := r3legQuatBmod q m
-  have hre : (r.re : ZMod m) = q.re := r3leg_bmod_cast q.re m
-  have hI : (r.imI : ZMod m) = q.imI := r3leg_bmod_cast q.imI m
-  have hJ : (r.imJ : ZMod m) = q.imJ := r3leg_bmod_cast q.imJ m
-  have hK : (r.imK : ZMod m) = q.imK := r3leg_bmod_cast q.imK m
-  have hrzero : ((Quaternion.normSq r : ℤ) : ZMod m) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hr
-  constructor
-  · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    simp only [Quaternion.re_mul, Quaternion.re_star, Quaternion.imI_star,
-      Quaternion.imJ_star, Quaternion.imK_star]
-    push_cast
-    rw [← hre, ← hI, ← hJ, ← hK]
-    rw [Quaternion.normSq_def'] at hrzero
-    push_cast at hrzero
-    linear_combination hrzero
-  constructor
-  · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    simp only [Quaternion.imI_mul, Quaternion.re_star, Quaternion.imI_star,
-      Quaternion.imJ_star, Quaternion.imK_star]
-    push_cast
-    rw [← hre, ← hI, ← hJ, ← hK]
-    ring
-  constructor
-  · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    simp only [Quaternion.imJ_mul, Quaternion.re_star, Quaternion.imI_star,
-      Quaternion.imJ_star, Quaternion.imK_star]
-    push_cast
-    rw [← hre, ← hI, ← hJ, ← hK]
-    ring
-  · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    simp only [Quaternion.imK_mul, Quaternion.re_star, Quaternion.imI_star,
-      Quaternion.imJ_star, Quaternion.imK_star]
-    push_cast
-    rw [← hre, ← hI, ← hJ, ← hK]
-    ring
+  rw [r3leg_dvd_coords_iff, r3leg_quatRed_mul, ← r3leg_quatRed_bmod q m,
+    ← r3leg_quatRed_mul, Quaternion.self_mul_star, ← r3leg_dvd_coords_iff]
+  simp [hr]
+
+private lemma r3leg_small_factor {m : ℕ} {a : ℤ} (hd : (m : ℤ) ∣ a)
+    (hpos : 0 < a) (hlt : a < (m : ℤ) ^ 2) :
+    ∃ t : ℕ, 0 < t ∧ t < m ∧ a = (m : ℤ) * t := by
+  obtain ⟨t, rfl⟩ := hd
+  have ht : 0 < t := pos_of_mul_pos_right hpos (Int.natCast_nonneg m)
+  rw [sq] at hlt
+  have htm := lt_of_mul_lt_mul_left hlt (Int.natCast_nonneg m)
+  exact ⟨t.toNat, by omega, by omega, by rw [Int.toNat_of_nonneg ht.le]⟩
 
 private lemma r3leg_descend_odd {p m : ℕ} [Fact (Nat.Prime p)]
     (q : Quaternion ℤ) (w : r3legModVec p)
@@ -558,9 +472,7 @@ private lemma r3leg_descend_odd {p m : ℕ} [Fact (Nat.Prime p)]
     simpa [r] using r3leg_norm_bmod_dvd q m p hnorm
   have hrne : Quaternion.normSq r ≠ 0 := by
     simpa [r] using r3leg_norm_bmod_ne_zero q hm3 hmp hnorm
-  have hrpos : 0 < Quaternion.normSq r := by
-    have hrnonneg : 0 ≤ Quaternion.normSq r := Quaternion.normSq_nonneg
-    omega
+  have hrpos : 0 < Quaternion.normSq r := lt_of_le_of_ne' Quaternion.normSq_nonneg hrne
   obtain ⟨k, hk⟩ := hodd.exists_bit1
   have hrlt : Quaternion.normSq r < (m : ℤ) ^ 2 := by
     have h₀ := r3leg_bmod_sq_le q.re k
@@ -573,22 +485,7 @@ private lemma r3leg_descend_odd {p m : ℕ} [Fact (Nat.Prime p)]
     push_cast
     nlinarith
   have hcoords := r3leg_mul_star_bmod_dvd q m (by simpa [r] using hrdiv)
-  obtain ⟨t, ht⟩ := hrdiv
-  have htpos : 0 < t := by
-    have hmpos : (0 : ℤ) < m := by exact_mod_cast (show 0 < m by omega)
-    nlinarith
-  let m' := t.natAbs
-  have htcast : (m' : ℤ) = t := by
-    exact Int.natAbs_of_nonneg (le_of_lt htpos)
-  have hm'pos : 0 < m' := Int.natAbs_pos.mpr (ne_of_gt htpos)
-  have htlt : t < (m : ℤ) := by
-    have hmpos : (0 : ℤ) < m := by exact_mod_cast (show 0 < m by omega)
-    nlinarith
-  have hm'lt : m' < m := by
-    have hm'lt' : (m' : ℤ) < (m : ℤ) := by rw [htcast]; exact htlt
-    exact_mod_cast hm'lt'
-  have hrnorm : Quaternion.normSq r = (m : ℤ) * m' := by
-    rw [ht, htcast]
+  obtain ⟨m', hm'pos, hm'lt, hrnorm⟩ := r3leg_small_factor hrdiv hrpos hrlt
   obtain ⟨hre, hI, hJ, hK⟩ := hcoords
   let q' := r3legQuatDiv (q * star r) m
   have hscale : (m : ℤ) • q' = q * star r := by
@@ -598,14 +495,8 @@ private lemma r3leg_descend_odd {p m : ℕ} [Fact (Nat.Prime p)]
   have hnorm' : Quaternion.normSq q' = (m' : ℤ) * p := by
     have hmpos : (0 : ℤ) < m := by exact_mod_cast (show 0 < m by omega)
     nlinarith
-  have hmcast : ((m : ℤ) : ZMod p) ≠ 0 := by
-    intro hz
-    have hnat : ((m : ℕ) : ZMod p) = 0 := by exact_mod_cast hz
-    have hd : p ∣ m := (ZMod.natCast_eq_zero_iff m p).mp hnat
-    have hple : p ≤ m := Nat.le_of_dvd (by omega) hd
-    omega
   refine ⟨m', q', hm'pos, hm'lt, hnorm', ?_⟩
-  exact r3leg_aligned_transfer hmcast hscale halign
+  exact r3leg_aligned_transfer (r3leg_cast_ne_zero (by omega) hmp) hscale halign
 
 private def r3legLift {p : ℕ} (w : r3legModVec p) : r3legIntVec :=
   ((w.1.1.valMinAbs, w.1.2.valMinAbs), w.2.valMinAbs)
@@ -666,18 +557,9 @@ private lemma r3leg_initial_aligned_factor {p : ℕ} [Fact (Nat.Prime p)]
     apply hwne
     rw [← hred, hu]
     simp [r3legRed]
-  have hqne : q ≠ 0 := by
-    intro hq
-    apply hune
-    have hI := congrArg (fun a : Quaternion ℤ => a.imI) hq
-    have hJ := congrArg (fun a : Quaternion ℤ => a.imJ) hq
-    have hK := congrArg (fun a : Quaternion ℤ => a.imK) hq
-    exact Prod.ext (Prod.ext (by simpa [q, r3legPure] using hI)
-      (by simpa [q, r3legPure] using hJ)) (by simpa [q, r3legPure] using hK)
-  have hnormpos : 0 < Quaternion.normSq q := by
-    have hnonneg : 0 ≤ Quaternion.normSq q := Quaternion.normSq_nonneg
-    have hne : Quaternion.normSq q ≠ 0 := mt Quaternion.normSq_eq_zero.mp hqne
-    omega
+  have hqne : q ≠ 0 := r3leg_pure_injective.ne hune
+  have hnormpos : 0 < Quaternion.normSq q :=
+    lt_of_le_of_ne' Quaternion.normSq_nonneg (Quaternion.normSq_ne_zero.mpr hqne)
   have hpdvd : (p : ℤ) ∣ Quaternion.normSq q := by
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
     rw [r3leg_normSq_pure]
@@ -694,24 +576,10 @@ private lemma r3leg_initial_aligned_factor {p : ℕ} [Fact (Nat.Prime p)]
     have hhalf' : (2 : ℤ) * (p / 2 : ℕ) ≤ p := by exact_mod_cast hhalf
     have hp' : (3 : ℤ) ≤ p := by exact_mod_cast hp3
     nlinarith
-  obtain ⟨t, ht⟩ := hpdvd
-  have htpos : 0 < t := by
-    have hp : (0 : ℤ) < p := by exact_mod_cast (show 0 < p by omega)
-    nlinarith
-  let m := t.natAbs
-  have htcast : (m : ℤ) = t := Int.natAbs_of_nonneg (le_of_lt htpos)
-  have hmpos : 0 < m := Int.natAbs_pos.mpr (ne_of_gt htpos)
-  have htlt : t < (p : ℤ) := by
-    have hp : (0 : ℤ) < p := by exact_mod_cast (show 0 < p by omega)
-    nlinarith
-  have hmlt : m < p := by
-    have : (m : ℤ) < (p : ℤ) := by rw [htcast]; exact htlt
-    exact_mod_cast this
-  refine ⟨m, q, hmpos, hmlt, ?_, ?_⟩
-  · rw [ht, htcast]
-    ring
-  · rw [← hred]
-    exact r3leg_pure_aligned u huq
+  obtain ⟨m, hmpos, hmlt, hnorm⟩ := r3leg_small_factor hpdvd hnormpos hnormlt
+  refine ⟨m, q, hmpos, hmlt, hnorm.trans (mul_comm _ _), ?_⟩
+  rw [← hred]
+  exact r3leg_pure_aligned u huq
 
 private lemma r3leg_descend_to_one {p m : ℕ} [Fact (Nat.Prime p)]
     (hp3 : 3 ≤ p) (w : r3legModVec p) (q : Quaternion ℤ)
@@ -749,14 +617,6 @@ private def r3legE₁ : r3legIntVec := ((1, 0), 0)
 private def r3legE₂ : r3legIntVec := ((0, 1), 0)
 
 private def r3legE₃ : r3legIntVec := ((0, 0), 1)
-
-private lemma r3leg_two_ne_zero {p : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
-    ((2 : ℤ) : ZMod p) ≠ 0 := by
-  intro h
-  have hnat : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp hnat
-  have hp_le : p ≤ 2 := Nat.le_of_dvd (by decide) hd
-  omega
 
 private lemma r3leg_nonzero_column {p : ℕ} [Fact (Nat.Prime p)]
     (hp3 : 3 ≤ p) (π : Quaternion ℤ) (hnorm : Quaternion.normSq π = p) :
@@ -817,14 +677,10 @@ private lemma r3leg_nonzero_column {p : ℕ} [Fact (Nat.Prime p)]
   have hB : (π.imI : ZMod p) ^ 2 = 0 := by linear_combination hAB - hA
   have hC : (π.imJ : ZMod p) ^ 2 = 0 := by linear_combination hAC - hA
   have hD : (π.imK : ZMod p) ^ 2 = 0 := by linear_combination hAD - hA
-  have ha0 : (π.re : ZMod p) = 0 := (sq_eq_zero_iff).mp hA
-  have hb0 : (π.imI : ZMod p) = 0 := (sq_eq_zero_iff).mp hB
-  have hc0 : (π.imJ : ZMod p) = 0 := (sq_eq_zero_iff).mp hC
-  have hd0 : (π.imK : ZMod p) = 0 := (sq_eq_zero_iff).mp hD
-  have ha : (p : ℤ) ∣ π.re := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ha0
-  have hb : (p : ℤ) ∣ π.imI := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hb0
-  have hc : (p : ℤ) ∣ π.imJ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hc0
-  have hd : (p : ℤ) ∣ π.imK := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hd0
+  have hred : r3legQuatRed p π = 0 :=
+    Quaternion.ext_iff.mpr ⟨sq_eq_zero_iff.mp hA, sq_eq_zero_iff.mp hB,
+      sq_eq_zero_iff.mp hC, sq_eq_zero_iff.mp hD⟩
+  obtain ⟨ha, hb, hc, hd⟩ := (r3leg_dvd_coords_iff p π).mpr hred
   have hpdiv : (p : ℤ) ∣ (1 : ℤ) :=
     r3leg_dvd_of_dvd_coords (by exact_mod_cast (show p ≠ 0 by omega))
       ha hb hc hd (by rw [hnorm, mul_one])
@@ -1026,44 +882,18 @@ private lemma r3leg_psi_red_eq_zero_iff {p : ℕ} [Fact (Nat.Prime p)]
 
 private lemma r3leg_vecDvd_iff_red_eq_zero (p : ℕ) (x : r3legIntVec) :
     r3legVecDvd (p : ℤ) x ↔ r3legRed p x = 0 := by
-  constructor
-  · intro h
-    obtain ⟨h₁, h₂, h₃⟩ := h
-    apply Prod.ext
-    · apply Prod.ext
-      · exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr h₁
-      · exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr h₂
-    · exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr h₃
-  · intro h
-    have h₁ := congrArg (fun z : r3legModVec p => z.1.1) h
-    have h₂ := congrArg (fun z : r3legModVec p => z.1.2) h
-    have h₃ := congrArg (fun z : r3legModVec p => z.2) h
-    exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h₁,
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h₂,
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h₃⟩
-
-private lemma r3leg_sq_dvd_mul_iff {p : ℕ} (hp : 0 < p) (a : ℤ) :
-    (p : ℤ) ^ 2 ∣ (p : ℤ) * a ↔ (p : ℤ) ∣ a := by
-  constructor
-  · intro h
-    apply Int.dvd_of_mul_dvd_mul_left (a := (p : ℤ)) (m := (p : ℤ))
-      (n := a) (by exact_mod_cast (show p ≠ 0 by omega))
-    simpa [pow_two] using h
-  · rintro ⟨k, rfl⟩
-    refine ⟨k, by ring⟩
+  simp [r3legVecDvd, r3legRed, Prod.ext_iff, ZMod.intCast_zmod_eq_zero_iff_dvd, and_assoc]
 
 private lemma r3leg_inc_scale_iff {p : ℕ} [Fact (Nat.Prime p)]
     (hp3 : 3 ≤ p) (w : r3legIso p) (x : r3legIntVec) :
     r3legInc hp3 w (r3legScale p x) ↔ r3legB (r3legRed p x) w = 0 := by
   rw [r3legInc, r3leg_phi_scale]
-  have hp : 0 < p := by omega
+  have hp : (p : ℤ) ≠ 0 := by omega
   have hdiv :
       r3legVecDvd ((p : ℤ) ^ 2)
           (r3legScale p (r3legPhi (star (r3legPi hp3 w)) x)) ↔
         r3legVecDvd (p : ℤ) (r3legPhi (star (r3legPi hp3 w)) x) := by
-    simp only [r3legVecDvd, r3legScale]
-    exact and_congr (r3leg_sq_dvd_mul_iff hp _)
-      (and_congr (r3leg_sq_dvd_mul_iff hp _) (r3leg_sq_dvd_mul_iff hp _))
+    simp only [r3legVecDvd, r3legScale, sq, mul_dvd_mul_iff_left hp]
   rw [hdiv, r3leg_vecDvd_iff_red_eq_zero,
     r3leg_psi_red_eq_zero_iff hp3 w x]
 

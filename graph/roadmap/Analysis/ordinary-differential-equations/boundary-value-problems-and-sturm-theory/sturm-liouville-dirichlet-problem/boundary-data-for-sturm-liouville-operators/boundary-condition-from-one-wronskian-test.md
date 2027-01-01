@@ -15,7 +15,7 @@ If $f,g\in D(\tau)$ both obey the test $W_a(v,f)=W_a(v,g)=0$, then $W_a(\overlin
 
 ## Proof depends on
 
-- [Plücker relation for modified Wronskians](plucker-relation-for-endpoint-wronskians.md)
+- [Plücker relation for interior and left endpoint Wronskians](plucker-relation-for-interior-and-left-endpoint-wronskians.md)
 
 ## Sources
 

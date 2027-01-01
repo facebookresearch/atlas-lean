@@ -15,7 +15,14 @@ is unique and is jointly analytic in $(z,v,\lambda)$.
 
 ## Proof depends on
 
+- [Continuous differentiability of holomorphic maps in several variables](../several-complex-variables/holomorphic-functions-of-several-variables-are-a/cont-diff-on-of-differentiable-on-of-is.md)
+- [Local Lipschitz continuity of $C^1$ maps on open sets](../../ordinary-differential-equations/dependence-on-initial-data/locally-lipschitz-on-of-is-open.md)
+- [ML estimate for contour integrals](../cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 - [Existence disc for a scalar analytic initial-value problem](existence-disc-for-an-analytic-initial-value-problem.md)
+- [Fundamental theorem of contour integration](../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
+- [Uniqueness of the fixed point of a contraction](../../fixed-point-theory/banach-contraction-principle/fixed-point-unique.md)
+- [Geometric error bound for iterates of a contraction in terms of the first displacement](../../fixed-point-theory/banach-contraction-principle/apriori-dist-iterate-fixed-point-le.md)
+- [Differentiation of a parameter integral under an integrable bound on the derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Weierstrass convergence theorem in several variables](../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
 
 ## Expansion

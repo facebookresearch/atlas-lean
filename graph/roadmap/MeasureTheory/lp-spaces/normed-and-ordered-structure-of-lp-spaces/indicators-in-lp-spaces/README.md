@@ -9,6 +9,7 @@ One description removes values of the function; the other removes mass from the 
 ## Statements
 
 - [Restricting the measure computes an indicator seminorm](restricting-the-measure-computes-an-indicator-se.md) — `MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict`.
+- [$L^p$ membership under truncation to a set](lp-membership-under-truncation-to-a-set.md): membership after setting the function to zero outside the set.
 
 ## In Mathlib
 

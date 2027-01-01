@@ -13,12 +13,13 @@ import all CSLibExt.Complexity.NPComplete.TatamibariMemNP
 /-!
 # TATAMIBARI verifier tests
 
-Exercise the frame checks, the compressed coverage test and the four-corner rule.
+Exercise the decoded rectangle checks, compressed coverage and the four-corner rule.
+Also check that the decision problem rejects an incomplete input frame.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.TatamibariMemNP
 
-open MetaMathlibExt.BitstringEncoding MetaMathlibExt.Complexity.NPComplete.Tatamibari
+open MetaMathlibExt.Complexity.NPComplete.Tatamibari
 
 example : tatamibariDec ∈ Cslib.Complexity.NP := tatamibari_mem_NP
 
@@ -26,19 +27,17 @@ private def board (n : ℕ) : TatamibariInstance := (2, n, [(0, 0, 0), (1, 2, 2)
 private def partition : List Entry := [(0, 0, 0, 2, 2), (1, 0, 2, 2, 1)]
 
 -- A square beside a vertical domino. Adding one column leaves a strip uncovered.
-example : verify (bitEncode (board 3), bitEncode partition) = true := by decide +kernel
-example : verify (bitEncode (board 4), bitEncode partition) = false := by decide +kernel
+example : check (board 3) partition = true := by decide
+example : check (board 4) partition = false := by decide
 
 -- A horizontal clue in a square and an incomplete input frame are both rejected.
-example : verify (bitEncode ((1, 1, [(0, 0, 1)]) : TatamibariInstance),
-    bitEncode ([(0, 0, 0, 1, 1)] : List Entry)) = false := by decide
-example : verify ([true], bitEncode partition) = false := by decide
+example : check (1, 1, [(0, 0, 1)]) [(0, 0, 0, 1, 1)] = false := by decide
+example : tatamibariDec [true] = false := by rfl
 
 -- Two occurrences of one clue cannot be certified by one rectangle, or by overlapping ones.
-private def repeated := bitEncode ((1, 1, [(0, 0, 0), (0, 0, 0)]) : TatamibariInstance)
-example : verify (repeated, bitEncode ([(0, 0, 0, 1, 1)] : List Entry)) = false := by decide
-example : verify (repeated, bitEncode ([(0, 0, 0, 1, 1), (1, 0, 0, 1, 1)] : List Entry)) =
-    false := by decide +kernel
+private def repeated : TatamibariInstance := (1, 1, [(0, 0, 0), (0, 0, 0)])
+example : check repeated [(0, 0, 0, 1, 1)] = false := by decide
+example : check repeated [(0, 0, 0, 1, 1), (1, 0, 0, 1, 1)] = false := by decide
 
 -- Four singletons meet at (1,1); counting one of them twice is not a violation.
 example : safe (0, 0, 0, 1, 1) (1, 0, 1, 1, 1) (2, 1, 0, 1, 1) (3, 1, 1, 1, 1) = false := by

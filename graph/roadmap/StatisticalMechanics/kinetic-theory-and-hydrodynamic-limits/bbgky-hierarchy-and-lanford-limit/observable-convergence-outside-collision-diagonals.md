@@ -17,7 +17,7 @@ locally uniformly in $X_s$ with pairwise distinct positions.
 
 ## Depends on
 
-- [Hard-sphere N-particle flow and s-particle marginals](hard-sphere-dynamics-and-marginals.md): domains $\mathcal D_s^\varepsilon$
+- [Hard-sphere phase space, collision law and pathological trajectories](recollision-geometry-and-pseudotrajectories/hard-sphere-phase-space-and-collision-dynamics.md): domains $\mathcal D_s^\varepsilon$
 
 ## Sources
 

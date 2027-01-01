@@ -1,8 +1,8 @@
 # Non-Archimedean Banach algebra
 
-A non-Archimedean Banach algebra over a complete non-Archimedean valued field $(k, |\cdot|)$ is a commutative unital $k$-algebra $A$ equipped with a complete ultrametric norm satisfying $\|fg\| \le \|f\|\|g\|$ and compatibility with scalar multiplication.
+A non-Archimedean Banach algebra over a valued field $(k, |\cdot|)$ is a commutative unital $k$-algebra $A$ equipped with a complete ultrametric norm satisfying $\|fg\| \le \|f\|\|g\|$ and compatibility with scalar multiplication.
 
-Let $(k, |\cdot|)$ be a complete non-Archimedean valued field, meaning a field equipped with a multiplicative absolute value $|\cdot| : k \to \mathbb{R}_{\ge 0}$ obeying the ultrametric inequality $|a + b| \le \max(|a|, |b|)$ for all $a, b \in k$ (including the trivially valued case $|a| = 1$ for $a \neq 0$) that is complete for the metric $d(a, b) = |a - b|$.
+Let $(k, |\cdot|)$ be a valued field, meaning a field equipped with a multiplicative absolute value $|\cdot| : k \to \mathbb{R}_{\ge 0}$ (including the trivially valued case $|a| = 1$ for $a \neq 0$); the definitions below need no further assumption on $k$. The setting of the sources, a complete non-Archimedean valued field (one obeying the ultrametric inequality $|a + b| \le \max(|a|, |b|)$ for all $a, b \in k$ that is complete for the metric $d(a, b) = |a - b|$), is the special case; over an Archimedean field only the zero algebra admits such a norm.
 
 A **non-Archimedean** $k$-**Banach algebra** is a commutative unital $k$-algebra $A$ together with a function $\|\cdot\| : A \to \mathbb{R}$ taking values in $\mathbb{R}_{\ge 0}$ such that for all $f, g \in A$ and $a \in k$:
 

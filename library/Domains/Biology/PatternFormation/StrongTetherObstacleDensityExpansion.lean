@@ -488,8 +488,11 @@ private lemma one_add_norm_le_mul (x y : Space n) : 1 + ‖x‖ ≤ (1 + ‖y‖
   nlinarith [norm_nonneg y, norm_nonneg (x - y)]
 
 /-- Schwartz functions have the decay needed for uniqueness. -/
-private lemma schwartz_decay (φ : SchwartzMap (Space n) ℝ) : ∃ C, ∀ x, (1 + ‖x‖) ^ (n + 2) *
-    (‖φ x‖ + ‖fderiv ℝ φ x‖ + ‖fderiv ℝ (fderiv ℝ φ) x‖) ≤ C := by
+private lemma schwartz_decay {f : Space n → ℝ}
+    (hf : ∃ φ : SchwartzMap (Space n) ℝ, ∀ x, φ x = f x) :
+    ∃ C, ∀ x, (1 + ‖x‖) ^ (n + 2) * (‖f x‖ + ‖fderiv ℝ f x‖ + ‖fderiv ℝ (fderiv ℝ f) x‖) ≤ C := by
+  obtain ⟨φ, hφ⟩ := hf
+  rw [← show ⇑φ = f from funext hφ]
   set S := (Finset.Iic ((n + 2, 2) : ℕ × ℕ)).sup
     (fun m => SchwartzMap.seminorm ℝ m.1 m.2) φ with hS
   refine ⟨3 * (2 ^ (n + 2) * S), fun x => ?_⟩
@@ -706,16 +709,8 @@ private lemma integrable_mx {δ : ℝ} (hδ : 0 < δ) (y : Space n) : Integrable
 private lemma lapB_sub {a b : Space n → ℝ} (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b)
     (x : Space n) :
     lapB (sb n) (fun z => a z - b z) x = lapB (sb n) a x - lapB (sb n) b x := by
-  unfold lapB
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have had := ha.differentiable (by norm_num)
-  have hbd := hb.differentiable (by norm_num)
-  have e : (fun z => fderiv ℝ (fun z => a z - b z) z (sb n i)) =
-      fun z => fderiv ℝ a z (sb n i) - fderiv ℝ b z (sb n i) := by
-    ext z; rw [fderiv_fun_sub (had z) (hbd z)]; rfl
-  rw [e, fderiv_fun_sub (differentiable_dir ha _ x) (differentiable_dir hb _ x)]
-  rfl
+  rw [← laplacian_eq_lapB (ha.sub hb), ← laplacian_eq_lapB ha, ← laplacian_eq_lapB hb]
+  exact ha.contDiffAt.laplacian_sub hb.contDiffAt
 
 /-- Two decaying solutions of the same tether equation with the same mass coincide. -/
 private lemma eq_of_ou {δ : ℝ} (y : Space n) {a b : Space n → ℝ} (ha : ContDiff ℝ 2 a)
@@ -792,9 +787,7 @@ private theorem coeff_zero_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   obtain ⟨hsm, hsx, -, hint, hpde⟩ := hcoeff δ hδ
   have ha : ContDiff ℝ 2 fun z => F δ 0 z y t := contDiff_infty.1 (contDiff_slice (hsm 0) y t) 2
   have hb : ContDiff ℝ 2 (mx δ y) := contDiff_infty.1 (contDiff_mx hδ y) 2
-  obtain ⟨φ, hφ⟩ := hsx 0 y t
-  have hφ' : (fun z => F δ 0 z y t) = ⇑φ := funext fun z => (hφ z).symm
-  obtain ⟨Ca, hda⟩ := schwartz_decay φ
+  obtain ⟨Ca, hda⟩ := schwartz_decay (hsx 0 y t)
   obtain ⟨Cb, hdb⟩ := decay_mx_mul hδ y (g := fun _ => (1 : ℝ)) contDiff_const (K := 1)
     (fun z => by rw [norm_one, one_mul]; linarith [norm_nonneg (z - y)])
     (fun z => by rw [fderiv_const_apply]; simp)
@@ -804,8 +797,7 @@ private theorem coeff_zero_eq {η : ℝ} {r : Space n → ℝ → ℝ}
         ContinuousLinearMap.opNorm_zero]
       norm_num)
   simp only [mul_one] at hdb
-  refine eq_of_ou (δ := δ) y ha hb (Ca := Ca) (Cb := Cb)
-    (fun x => by rw [hφ']; simpa only [hφ] using hda x) hdb (fun x => ?_) ?_
+  refine eq_of_ou (δ := δ) y ha hb hda hdb (fun x => ?_) ?_
   · have h1 := (hpde x y t).1
     rw [tetherOperator_eq ha x] at h1
     have h2 : (n : ℝ) * mx δ y x + fderiv ℝ (mx δ y) x (x - y) +
@@ -877,29 +869,14 @@ private lemma integral_mx_mul_anchor {δ : ℝ} (hδ : 0 < δ) (x : Space n) {k 
 
 private lemma lapB_const_mul (c : ℝ) {f : Space n → ℝ} (hf : ContDiff ℝ 2 f) (x : Space n) :
     lapB (sb n) (fun z => c * f z) x = c * lapB (sb n) f x := by
-  unfold lapB
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hd := hf.differentiable (by norm_num)
-  have e : (fun z => fderiv ℝ (fun z => c * f z) z (sb n i)) =
-      fun z => c * fderiv ℝ f z (sb n i) := by
-    ext z; rw [fderiv_const_mul (hd z)]; rfl
-  rw [e, fderiv_const_mul (differentiable_dir hf _ x)]
-  rfl
+  rw [← laplacian_eq_lapB (contDiff_const.mul hf), ← laplacian_eq_lapB hf]
+  exact InnerProductSpace.laplacian_smul c hf.contDiffAt
 
 private lemma lapB_add {a b : Space n → ℝ} (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b)
     (x : Space n) :
     lapB (sb n) (fun z => a z + b z) x = lapB (sb n) a x + lapB (sb n) b x := by
-  unfold lapB
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have had := ha.differentiable (by norm_num)
-  have hbd := hb.differentiable (by norm_num)
-  have e : (fun z => fderiv ℝ (fun z => a z + b z) z (sb n i)) =
-      fun z => fderiv ℝ a z (sb n i) + fderiv ℝ b z (sb n i) := by
-    ext z; rw [fderiv_fun_add (had z) (hbd z)]; rfl
-  rw [e, fderiv_fun_add (differentiable_dir ha _ x) (differentiable_dir hb _ x)]
-  rfl
+  rw [← laplacian_eq_lapB (ha.add hb), ← laplacian_eq_lapB ha, ← laplacian_eq_lapB hb]
+  exact ha.contDiffAt.laplacian_add hb.contDiffAt
 
 /-- Derivative bounds of a bounded-smooth function in the form used by `decay_mx_mul`. -/
 private lemma BddSmooth.decay_bounds {g : Space n → ℝ} (hg : BddSmooth g) (y : Space n) :
@@ -919,10 +896,6 @@ private lemma BddSmooth.decay_bounds {g : Space n → ℝ} (hg : BddSmooth g) (y
   · have := h2 z
     rw [← norm_iteratedFDeriv_fderiv (n := 1), norm_iteratedFDeriv_one] at this
     linarith [abs_nonneg C0, abs_nonneg C1, le_abs_self C2]
-
-private lemma inner_gradient_eq (f : Space n → ℝ) (x v : Space n) :
-    ⟪v, gradient f x⟫ = fderiv ℝ f x v := by
-  rw [real_inner_comm]; exact InnerProductSpace.toDual_symm_apply
 
 private lemma integrable_mx_mul {δ : ℝ} (hδ : 0 < δ) (y : Space n) {f : Space n → ℝ}
     (hf : Continuous f) {C : ℝ} (hC : ∀ z, ‖f z‖ ≤ C) : Integrable fun z => mx δ y z * f z :=
@@ -951,13 +924,10 @@ private theorem coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   have ha : ContDiff ℝ 2 fun z => F δ 1 z y t := contDiff_infty.1 (contDiff_slice (hsm 1) y t) 2
   have hm : ContDiff ℝ 2 (mx δ y) := contDiff_infty.1 (contDiff_mx hδ y) 2
   have hb : ContDiff ℝ 2 fun z => mx δ y z * g z := hm.mul hg2
-  obtain ⟨φ, hφ⟩ := hsx 1 y t
-  have hφ' : (fun z => F δ 1 z y t) = ⇑φ := funext fun z => (hφ z).symm
-  obtain ⟨Ca, hda⟩ := schwartz_decay φ
+  obtain ⟨Ca, hda⟩ := schwartz_decay (hsx 1 y t)
   obtain ⟨K, hK0, hK1, hK2⟩ := BddSmooth.decay_bounds hgs y
   obtain ⟨Cb, hdb⟩ := decay_mx_mul hδ y hg2 hK0 hK1 hK2
-  refine eq_of_ou (δ := δ) y ha hb (Ca := Ca) (Cb := Cb)
-    (fun x => by rw [hφ']; simpa only [hφ] using hda x) hdb (fun x => ?_) ?_
+  refine eq_of_ou (δ := δ) y ha hb hda hdb (fun x => ?_) ?_
   · -- the equation
     have h1 := (hpde x y t).2.1
     rw [tetherOperator_eq ha x] at h1
@@ -982,7 +952,8 @@ private theorem coeff_one_eq {η : ℝ} {r : Space n → ℝ → ℝ}
       ring
     have hv : fderiv ℝ (mx δ y) x (obstacleVelocity η r x t) =
         mx δ y x / δ * η⁻¹ * fderiv ℝ (fun z => r z t) x (x - y) := by
-      rw [fderiv_mx_apply hδ, obstacleVelocity, inner_smul_right, inner_gradient_eq]
+      rw [fderiv_mx_apply hδ, obstacleVelocity, inner_smul_right, real_inner_comm,
+        inner_gradient_left]
       ring
     rw [hgd.fderiv, hlap, hv]
     simp only [smul_apply, smul_eq_mul]
@@ -1363,7 +1334,8 @@ private lemma abs_mehlerQθ_le {f : Space n → ℝ} {C : ℝ} (hC : ∀ z, |f z
           mul_le_mul hθ.2 this (abs_nonneg _) zero_le_one
       _ = C := one_mul _
 
-private lemma fderiv_dir_apply {g : Space n → ℝ} (hg : ContDiff ℝ 2 g) (p v w : Space n) :
+private lemma fderiv_dir_apply {E : Type*} [instAdd : NormedAddCommGroup E]
+    [instSpace : NormedSpace ℝ E] {g : E → ℝ} (hg : ContDiff ℝ 2 g) (p v w : E) :
     fderiv ℝ (fun z => fderiv ℝ g z w) p v = fderiv ℝ (fderiv ℝ g) p v w := by
   have hfd : Differentiable ℝ (fderiv ℝ g) :=
     (hg.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
@@ -1450,23 +1422,12 @@ private lemma integrable_mx_mul_one_add (hδ : 0 < δ) (y : Space n) :
           Real.exp (-‖x - y‖ ^ 2 / (2 * δ))) := by ring
     _ ≤ _ := by gcongr
 
-private lemma aestronglyMeasurable_integral_Ioc {G : Space n → ℝ → ℝ}
-    (hG : ContinuousOn (Function.uncurry G) (Set.univ ×ˢ Set.Ioc (0 : ℝ) 1)) :
-    AEStronglyMeasurable (fun z => ∫ θ in Set.Ioc (0 : ℝ) 1, G z θ) := by
-  have hmeas : AEStronglyMeasurable (Function.uncurry G)
-      ((volume : Measure (Space n)).prod (volume.restrict (Set.Ioc (0 : ℝ) 1))) := by
-    rw [show (volume : Measure
-        (Space n)) = volume.restrict Set.univ from Measure.restrict_univ.symm,
-      Measure.prod_restrict]
-    exact hG.aestronglyMeasurable (MeasurableSet.univ.prod measurableSet_Ioc)
-  exact hmeas.integral_prod_right'
-
-/-- Swapping the Mehler parameter integral with a space integral. -/
-private lemma integral_swap_Ioc {G : Space n → ℝ → ℝ}
+/-- A space-integrable bound uniform in the Mehler parameter gives product integrability. -/
+private lemma integrable_prod_Ioc {G : Space n → ℝ → ℝ}
     (hG : ContinuousOn (Function.uncurry G) (Set.univ ×ˢ Set.Ioc (0 : ℝ) 1))
     {w : Space n → ℝ} (hw : Integrable w) (hb : ∀ z, ∀ θ ∈ Set.Ioc (0 : ℝ) 1, |G z θ| ≤ w z) :
-    ∫ z, ∫ θ in Set.Ioc (0 : ℝ) 1, G z θ = ∫ θ in Set.Ioc (0 : ℝ) 1, ∫ z, G z θ := by
-  refine integral_integral_swap ?_
+    Integrable (Function.uncurry G)
+      ((volume : Measure (Space n)).prod (volume.restrict (Set.Ioc (0 : ℝ) 1))) := by
   have hmeas : AEStronglyMeasurable (Function.uncurry G)
       ((volume : Measure (Space n)).prod (volume.restrict (Set.Ioc (0 : ℝ) 1))) := by
     rw [show (volume : Measure
@@ -1481,65 +1442,79 @@ private lemma integral_swap_Ioc {G : Space n → ℝ → ℝ}
   simp only [Function.uncurry_apply_pair, mul_one, Real.norm_eq_abs]
   exact hb z θ hθ
 
-/-- The Mehler solution has zero mass against the Maxwellian. -/
-private lemma integral_mx_mul_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) :
-    ∫ x, mx δ y x * mehlerP U δ y x = 0 := by
+/-- Integrate the weighted Mehler solution in either space variable by first integrating
+its kernel in that variable. The same product bound also gives absolute integrability. -/
+private lemma mx_mehlerP_fubini (hU : BddSmooth U) (hδ : 0 < δ) {X Y : Space n → Space n}
+    (hX : Continuous X) (hY : Continuous Y)
+    (hw : Integrable fun z => mx δ (Y z) (X z) * (1 + ‖X z - Y z‖)) :
+    Integrable (fun z => mx δ (Y z) (X z) * mehlerP U δ (Y z) (X z)) ∧
+      ∫ z, mx δ (Y z) (X z) * mehlerP U δ (Y z) (X z) =
+        -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, ∫ z, mx δ (Y z) (X z) * mehlerΨ U δ (Y z) θ (X z) := by
   obtain ⟨C₀, hC₀⟩ := hU.bound
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
   obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
-  have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
-  have e1 : (fun x => mx δ y x * mehlerP U δ y x) =
-      fun x => -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, mx δ y x * mehlerΨ U δ y θ x := by
-    ext x; unfold mehlerP; rw [integral_const_mul]; ring
-  rw [e1, integral_const_mul]
-  have hswap := integral_swap_Ioc (G := fun x θ => mx δ y x * mehlerΨ U δ y θ x)
-    (w := fun x => (C₁ + K / 2 * δ) * (mx δ y x * (1 + ‖x - y‖))) ?_
-    ((integrable_mx_mul_one_add hδ y).const_mul _) ?_
-  · rw [hswap]
-    have hinner : ∀ θ ∈ Set.Ioc (0 : ℝ) 1, ∫ x, mx δ y x * mehlerΨ U δ y θ x = 0 := by
-      intro θ hθ
-      have hc : Continuous fun x => heat (mvar δ θ) U (mpt y x θ) :=
-        (continuous_heat hU.continuous hC₀).comp (f := fun x => (mvar δ θ, mpt y x θ))
-          (by unfold mpt; fun_prop)
-      have e2 : (fun x => mx δ y x * mehlerΨ U δ y θ x) = fun x =>
-          θ⁻¹ * (mx δ y x * heat (mvar δ θ) U (mpt y x θ)) - θ⁻¹ * heat δ U y * mx δ y x := by
-        ext x; unfold mehlerΨ; ring
-      rw [e2, integral_sub ((integrable_mx_mul hδ y hc (C := C₀) fun z =>
-          norm_heat_le hC₀ _ _).const_mul _) ((integrable_mx hδ y).const_mul _),
-        integral_const_mul, integral_const_mul, integral_mx_mul hδ y hc, integral_mx hδ]
-      have h3 : heat δ (fun x => heat (mvar δ θ) U (mpt y x θ)) y = heat δ U y := by
-        unfold heat
-        have := integral_heat_affine (V := Space n) hU.continuous hC₀
-          (mvar_nonneg hδ hθ) y (θ * Real.sqrt δ)
-        rw [show (θ * Real.sqrt δ) ^ 2 + mvar δ θ = δ by
-          rw [mul_pow, Real.sq_sqrt hδ.le]; unfold mvar; ring] at this
-        unfold heat at this
-        rw [← this]
-        refine integral_congr_ae (ae_of_all _ fun w => ?_)
-        simp only [mpt, add_sub_cancel_left, smul_smul]
-      rw [h3]; ring
-    rw [setIntegral_congr_fun measurableSet_Ioc hinner]
-    simp
-  · refine ContinuousOn.mul ((contDiff_mx hδ y).continuous.comp continuous_fst).continuousOn ?_
-    obtain ⟨C₀, hC₀⟩ := hU.bound
-    have hc := (continuous_heat hU.continuous hC₀).comp
-      (f := fun p : Space n × ℝ => (mvar δ p.2, mpt y p.1 p.2)) (by unfold mvar mpt; fun_prop)
-    refine ((hc.sub continuous_const).continuousOn).div continuous_snd.continuousOn ?_
-    rintro ⟨x, θ⟩ ⟨-, hθ⟩
-    exact hθ.1.ne'
-  · intro x θ hθ
-    rw [abs_mul, abs_of_pos (mx_pos hδ y x)]
-    have hΨ := abs_mehlerΨ_le (y := y) hU hδ hC₁ hK' hθ x
-    have hm := mx_pos hδ y x
-    calc mx δ y x * |mehlerΨ U δ y θ x| ≤ mx δ y x * (C₁ * ‖x - y‖ + K / 2 * δ) := by gcongr
-      _ ≤ (C₁ + K / 2 * δ) * (mx δ y x * (1 + ‖x - y‖)) := by
-        have ha : 0 ≤ K / 2 * δ := by positivity
-        have h1 : 0 ≤ mx δ y x * C₁ := mul_nonneg hm.le hC₁0
-        have h2 : 0 ≤ mx δ y x * (K / 2 * δ) * ‖x - y‖ :=
-          mul_nonneg (mul_nonneg hm.le ha) (norm_nonneg _)
-        nlinarith
+  let G := fun z θ => mx δ (Y z) (X z) * mehlerΨ U δ (Y z) θ (X z)
+  have hG : Integrable (Function.uncurry G)
+      ((volume : Measure (Space n)).prod (volume.restrict (Set.Ioc (0 : ℝ) 1))) := by
+    refine integrable_prod_Ioc ?_ (hw.const_mul (C₁ + K / 2 * δ)) ?_
+    · have hm : Continuous fun z => mx δ (Y z) (X z) := by
+        simp_rw [mx_eq hδ]
+        fun_prop
+      refine ContinuousOn.mul (hm.comp continuous_fst).continuousOn ?_
+      have hc := (continuous_heat hU.continuous hC₀).comp
+        (f := fun p : Space n × ℝ => (mvar δ p.2, mpt (Y p.1) (X p.1) p.2))
+        (by unfold mvar mpt; fun_prop)
+      have hc' := (continuous_heat hU.continuous hC₀).comp
+        (f := fun p : Space n × ℝ => (δ, Y p.1)) (by fun_prop)
+      exact (hc.sub hc').continuousOn.div continuous_snd.continuousOn fun _ hp => hp.2.1.ne'
+    · intro z θ hθ
+      have hC₁0 := (norm_nonneg _).trans (hC₁ 0)
+      have hK0 := (norm_nonneg _).trans (hK 0)
+      have hK' : ∀ z, |lapB (sb n) U z| ≤ K := by simpa only [Real.norm_eq_abs] using hK
+      have hmz := mx_pos hδ (Y z) (X z)
+      unfold G
+      rw [abs_mul, abs_of_pos hmz, mul_left_comm]
+      refine mul_le_mul_of_nonneg_left ((abs_mehlerΨ_le hU hδ hC₁ hK' hθ _).trans ?_) hmz.le
+      nlinarith [show 0 ≤ K / 2 * δ * ‖X z - Y z‖ by positivity]
+  have e : (fun z => mx δ (Y z) (X z) * mehlerP U δ (Y z) (X z)) =
+      fun z => -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, G z θ := by
+    ext z; unfold G mehlerP; rw [integral_const_mul, mul_left_comm]
+  rw [e]
+  refine ⟨hG.integral_prod_left.const_mul _, ?_⟩
+  rw [integral_const_mul, integral_integral_swap hG]
+
+/-- The Mehler solution is integrable and has zero mass against the Maxwellian. -/
+private lemma integral_mx_mul_mehlerP (hU : BddSmooth U) (hδ : 0 < δ) :
+    Integrable (fun x => mx δ y x * mehlerP U δ y x) ∧ ∫ x, mx δ y x * mehlerP U δ y x = 0 := by
+  obtain ⟨hi, hswap⟩ := mx_mehlerP_fubini hU hδ (X := fun x => x) (Y := fun _ => y)
+    continuous_id continuous_const (integrable_mx_mul_one_add hδ y)
+  refine ⟨hi, ?_⟩
+  rw [hswap]
+  obtain ⟨C₀, hC₀⟩ := hU.bound
+  have hinner : ∀ θ ∈ Set.Ioc (0 : ℝ) 1, ∫ x, mx δ y x * mehlerΨ U δ y θ x = 0 := by
+    intro θ hθ
+    have hc : Continuous fun x => heat (mvar δ θ) U (mpt y x θ) :=
+      (continuous_heat hU.continuous hC₀).comp (f := fun x => (mvar δ θ, mpt y x θ))
+        (by unfold mpt; fun_prop)
+    have e2 : (fun x => mx δ y x * mehlerΨ U δ y θ x) = fun x =>
+        θ⁻¹ * (mx δ y x * heat (mvar δ θ) U (mpt y x θ)) - θ⁻¹ * heat δ U y * mx δ y x := by
+      ext x; unfold mehlerΨ; ring
+    rw [e2, integral_sub ((integrable_mx_mul hδ y hc (C := C₀) fun z =>
+        norm_heat_le hC₀ _ _).const_mul _) ((integrable_mx hδ y).const_mul _),
+      integral_const_mul, integral_const_mul, integral_mx_mul hδ y hc, integral_mx hδ]
+    have h3 : heat δ (fun x => heat (mvar δ θ) U (mpt y x θ)) y = heat δ U y := by
+      unfold heat
+      have := integral_heat_affine (V := Space n) hU.continuous hC₀
+        (mvar_nonneg hδ hθ) y (θ * Real.sqrt δ)
+      rw [show (θ * Real.sqrt δ) ^ 2 + mvar δ θ = δ by
+        rw [mul_pow, Real.sq_sqrt hδ.le]; unfold mvar; ring] at this
+      unfold heat at this
+      rw [← this]
+      refine integral_congr_ae (ae_of_all _ fun w => ?_)
+      simp only [mpt, add_sub_cancel_left, smul_smul]
+    rw [h3]; ring
+  rw [setIntegral_congr_fun measurableSet_Ioc hinner]
+  simp
 
 end Mehler
 
@@ -1669,7 +1644,7 @@ private lemma fderiv_mx_obstacleVelocity {r : Space n → ℝ → ℝ} (hr : Bou
     (hδ : 0 < δ) (y : Space n) (t : ℝ) (x : Space n) :
     fderiv ℝ (mx δ y) x (obstacleVelocity η r x t) =
       -(mx δ y x / δ) * fderiv ℝ (potV η r t) x (x - y) := by
-  rw [fderiv_mx_apply hδ, obstacleVelocity, inner_smul_right, inner_gradient_eq,
+  rw [fderiv_mx_apply hδ, obstacleVelocity, inner_smul_right, real_inner_comm, inner_gradient_left,
     fderiv_potV_apply hr]
 
 private lemma deriv_potV_time {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) (η : ℝ) (z : Space n)
@@ -1776,6 +1751,12 @@ private lemma fderiv_halfsq_sub {V : Space n → ℝ} (hV : Differentiable ℝ V
     add_apply, smul_eq_mul]
   ring
 
+private lemma BddSmooth.halfsq_sub {V : Space n → ℝ} (hV : BddSmooth V) (W : ℝ) :
+    BddSmooth fun z => V z ^ 2 / 2 - W * V z := by
+  have e : (fun z => V z ^ 2 / 2 - W * V z) = fun z => (1 / 2) * (V z * V z) + (-W) * V z := by
+    ext z; ring
+  rw [e]; exact ((hV.mul hV).const_mul _).add (hV.const_mul _)
+
 /-- The candidate solves the second-order tether equation. -/
 private lemma ou_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r) {δ : ℝ} (hδ : 0 < δ)
     (y : Space n) (t : ℝ) (x : Space n) :
@@ -1789,8 +1770,7 @@ private lemma ou_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bounded
   have hV := hr.potV η t
   have hU := hr.potU η t
   have hV2 : ContDiff ℝ 2 V := contDiff_infty.1 hV.1 2
-  have hp : ContDiff ℝ 2 fun z => V z ^ 2 / 2 - W * V z :=
-    ((hV2.pow 2).div_const 2).sub (contDiff_const.mul hV2)
+  have hp := contDiff_infty.1 (BddSmooth.halfsq_sub hV W).1 2
   have hP := contDiff_mehlerP (y := y) hU hδ
   have e : coeffTwo η r δ y t = fun z => (δ ^ 2)⁻¹ * ((fun z => V z ^ 2 / 2 - W * V z) z +
       mehlerP U δ y z + (W ^ 2 - heat δ (fun z => V z ^ 2) y / 2)) := rfl
@@ -1871,30 +1851,10 @@ private lemma integral_mx_mul_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} 
   have hV := hr.potV η t
   have hU := hr.potU η t
   obtain ⟨CV, hCV⟩ := hV.bound
-  have hpc : Continuous fun z => V z ^ 2 / 2 - W * V z := by
-    have := hV.continuous; fun_prop
-  obtain ⟨Cp, hCp⟩ := ((((hV.mul hV).const_mul (1 / 2)).add (hV.const_mul (-W)))).bound
-  have hpb : ∀ z, ‖V z ^ 2 / 2 - W * V z‖ ≤ Cp := fun z => by
-    have := hCp z; convert this using 2; ring
-  -- `P` is continuous and of linear growth
-  obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
-  have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
-  have hPc : Continuous (mehlerP U δ y) := (contDiff_mehlerP hU hδ).continuous
-  have hPint : Integrable fun x => mx δ y x * mehlerP U δ y x := by
-    refine (((integrable_mx_mul_one_add hδ y).const_mul (δ * (C₁ + K / 2 * δ)))).mono'
-      ((contDiff_mx hδ y).continuous.mul hPc).aestronglyMeasurable (ae_of_all _ fun x => ?_)
-    rw [norm_mul, Real.norm_of_nonneg (mx_pos hδ y x).le, Real.norm_eq_abs]
-    have h := abs_mehlerP_le (y := y) hU hδ hC₁ hK' x
-    have hm := mx_pos hδ y x
-    have : δ * (C₁ * ‖x - y‖ + K / 2 * δ) ≤ δ * (C₁ + K / 2 * δ) * (1 + ‖x - y‖) := by
-      have : 0 ≤ K / 2 * δ := by positivity
-      nlinarith [norm_nonneg (x - y), mul_nonneg hδ.le hC₁0, mul_nonneg hδ.le this]
-    calc mx δ y x * |mehlerP U δ y x| ≤ mx δ y x * (δ * (C₁ + K / 2 * δ) * (1 + ‖x - y‖)) := by
-          gcongr; exact h.trans this
-      _ = _ := by ring
+  have hp := BddSmooth.halfsq_sub hV W
+  have hpc := hp.continuous
+  obtain ⟨Cp, hpb⟩ := hp.bound
+  obtain ⟨hPint, hPzero⟩ := integral_mx_mul_mehlerP (y := y) hU hδ
   have e : (fun x => mx δ y x * coeffTwo η r δ y t x) = fun x =>
       (δ ^ 2)⁻¹ * (mx δ y x * (V x ^ 2 / 2 - W * V x)) + (δ ^ 2)⁻¹ *
         (mx δ y x * mehlerP U δ y x) +
@@ -1907,7 +1867,7 @@ private lemma integral_mx_mul_coeffTwo {η : ℝ} {r : Space n → ℝ → ℝ} 
       (δ ^ 2)⁻¹ * (mx δ y x * mehlerP U δ y x) := i1.add i2
   rw [e, integral_add i12 ((integrable_mx hδ y).const_mul _), integral_add i1 i2,
     integral_const_mul, integral_const_mul, integral_const_mul, integral_mx_mul hδ y hpc,
-    integral_mx_mul_mehlerP hU hδ, integral_mx hδ]
+    hPzero, integral_mx hδ]
   -- `heat δ (V²/2 - W V) y = heat δ (V²) y / 2 - W²`
   have hh : heat δ (fun z => V z ^ 2 / 2 - W * V z) y = heat δ
       (fun z => V z ^ 2) y / 2 - W * W := by
@@ -1936,25 +1896,17 @@ private theorem coeff_two_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   set V := potV η r t
   set U := potU η r t
   set W := heat δ V y
-  have hV := hr.potV η t
   have hU := hr.potU η t
-  have hV2 : ContDiff ℝ 2 V := contDiff_infty.1 hV.1 2
-  have hp : ContDiff ℝ 2 fun z => V z ^ 2 / 2 - W * V z :=
-    ((hV2.pow 2).div_const 2).sub (contDiff_const.mul hV2)
+  have hpB := BddSmooth.halfsq_sub (hr.potV η t) W
+  have hp := contDiff_infty.1 hpB.1 2
   have hP := contDiff_mehlerP (y := y) hU hδ
   have hg2 : ContDiff ℝ 2 (coeffTwo η r δ y t) := contDiff_const.mul
       ((hp.add hP).add contDiff_const)
   have ha : ContDiff ℝ 2 fun z => F δ 2 z y t := contDiff_infty.1 (contDiff_slice (hsm 2) y t) 2
   have hm : ContDiff ℝ 2 (mx δ y) := contDiff_infty.1 (contDiff_mx hδ y) 2
   have hb : ContDiff ℝ 2 fun z => mx δ y z * coeffTwo η r δ y t z := hm.mul hg2
-  obtain ⟨φ, hφ⟩ := hsx 2 y t
-  have hφ' : (fun z => F δ 2 z y t) = ⇑φ := funext fun z => (hφ z).symm
-  obtain ⟨Ca, hda⟩ := schwartz_decay φ
+  obtain ⟨Ca, hda⟩ := schwartz_decay (hsx 2 y t)
   -- bounds for the candidate
-  have hpB : BddSmooth fun z => V z ^ 2 / 2 - W * V z := by
-    have : (fun z => V z ^ 2 / 2 - W * V z) = fun z => (1 / 2) * (V z * V z) + (-W) * V z := by
-      ext z; ring
-    rw [this]; exact ((hV.mul hV).const_mul _).add (hV.const_mul _)
   obtain ⟨Kp, hKp0, hKp1, hKp2⟩ := BddSmooth.decay_bounds hpB y
   obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
   obtain ⟨C₂, hC₂⟩ := hU.fderiv2_bound
@@ -1992,8 +1944,7 @@ private theorem coeff_two_eq {η : ℝ} {r : Space n → ℝ → ℝ}
   obtain ⟨Kg, hKg0, hKg1, hKg2⟩ := aff_bounds y hp hP (δ ^ 2)⁻¹
     (W ^ 2 - heat δ (fun z => V z ^ 2) y / 2) hKp0 hKp1 hKp2 hq0 hq1 hq2
   obtain ⟨Cb, hdb⟩ := decay_mx_mul hδ y hg2 (K := Kg) hKg0 hKg1 hKg2
-  refine eq_of_ou (δ := δ) y ha hb (Ca := Ca) (Cb := Cb)
-    (fun x => by rw [hφ']; simpa only [hφ] using hda x) hdb (fun x => ?_) ?_
+  refine eq_of_ou (δ := δ) y ha hb hda hdb (fun x => ?_) ?_
   · rw [← tetherOperator_eq ha x, (hpde x y t).2.2, transport_coeff_one hr hcoeff hδ y t x,
       ouOp_mx_mul hδ y hg2 x, ou_coeffTwo hr hδ y t x]
   · rw [hint 2 y t, integral_mx_mul_coeffTwo hr hδ y t]
@@ -2025,77 +1976,49 @@ private lemma integrable_mx_anchor_one_add {δ : ℝ} (hδ : 0 < δ) (x : Space 
     ext y; rw [mx_symm, norm_sub_rev]
   rw [e]; exact integrable_mx_mul_one_add hδ x
 
-/-- The anchor integral of the Mehler term. -/
+/-- Integrability and the value of the anchor integral of the Mehler term. -/
 private lemma integral_mx_mehlerP_anchor {U : Space n → ℝ} (hU : BddSmooth U) {δ : ℝ} (hδ : 0 < δ)
     (x : Space n) :
-    ∫ y, mx δ y x * mehlerP U δ y x =
-      -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, θ⁻¹ * (heat (2 * δ * (1 - θ)) U x - heat (2 * δ) U x) := by
-  obtain ⟨C₀, hC₀⟩ := hU.bound
-  obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
-  have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
-  have e1 : (fun y => mx δ y x * mehlerP U δ y x) =
-      fun y => -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, mx δ y x * mehlerΨ U δ y θ x := by
-    ext y; unfold mehlerP; rw [integral_const_mul]; ring
-  rw [e1, integral_const_mul]
+    Integrable (fun y => mx δ y x * mehlerP U δ y x) ∧
+      ∫ y, mx δ y x * mehlerP U δ y x =
+        -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, θ⁻¹ * (heat (2 * δ * (1 - θ)) U x - heat (2 * δ) U x) := by
+  obtain ⟨hi, hswap⟩ := mx_mehlerP_fubini hU hδ (X := fun _ => x) (Y := fun y => y)
+    continuous_const continuous_id (integrable_mx_anchor_one_add hδ x)
+  refine ⟨hi, ?_⟩
+  rw [hswap]
   congr 1
-  have hswap := integral_swap_Ioc (G := fun y θ => mx δ y x * mehlerΨ U δ y θ x)
-    (w := fun y => (C₁ + K / 2 * δ) * (mx δ y x * (1 + ‖x - y‖))) ?_
-    ((integrable_mx_anchor_one_add hδ x).const_mul _) ?_
-  · rw [hswap]
-    refine setIntegral_congr_fun measurableSet_Ioc fun θ hθ => ?_
-    simp only
-    have hc : Continuous fun y => heat (mvar δ θ) U (mpt y x θ) :=
-      (continuous_heat hU.continuous hC₀).comp (f := fun y => (mvar δ θ, mpt y x θ))
-        (by unfold mpt; fun_prop)
-    have hc2 : Continuous fun y => heat δ U y :=
-      (continuous_heat hU.continuous hC₀).comp (f := fun y => (δ, y)) (by fun_prop)
-    have e2 : (fun y => mx δ y x * mehlerΨ U δ y θ x) = fun y =>
-        θ⁻¹ * (mx δ y x * heat (mvar δ θ) U (mpt y x θ)) - θ⁻¹ * (mx δ y x * heat δ U y) := by
-      ext y; unfold mehlerΨ; ring
-    rw [e2, integral_sub ((integrable_mx_anchor_mul hδ x hc (C := C₀) fun z =>
-        norm_heat_le hC₀ _ _).const_mul _) ((integrable_mx_anchor_mul hδ x hc2 (C := C₀) fun z =>
-        norm_heat_le hC₀ _ _).const_mul _),
-      integral_const_mul, integral_const_mul, integral_mx_mul_anchor hδ x hc,
-      integral_mx_mul_anchor hδ x hc2, heat_heat hU.continuous hC₀ hδ.le hδ.le]
-    have h3 : heat δ (fun y => heat (mvar δ θ) U (mpt y x θ)) x = heat (2 * δ * (1 - θ)) U x := by
-      unfold heat
-      have := integral_heat_affine (V := Space n) hU.continuous hC₀ (mvar_nonneg hδ hθ) x
-        ((1 - θ) * Real.sqrt δ)
-      rw [show ((1 - θ) * Real.sqrt δ) ^ 2 + mvar δ θ = 2 * δ * (1 - θ) by
-        rw [mul_pow, Real.sq_sqrt hδ.le]; unfold mvar; ring] at this
-      unfold heat at this
-      rw [← this]
-      refine integral_congr_ae (ae_of_all _ fun w => ?_)
-      simp only [mpt]
-      congr 1
-      ext w1
-      congr 1
-      module
-    rw [h3, show δ + δ = 2 * δ by ring]
-    ring
-  · refine ContinuousOn.mul ((contDiff_mx hδ x).continuous.comp continuous_fst |>.continuousOn
-      |>.congr fun p _ => mx_symm δ x p.1) ?_
-    have hc := (continuous_heat hU.continuous hC₀).comp
-      (f := fun p : Space n × ℝ => (mvar δ p.2, mpt p.1 x p.2)) (by unfold mvar mpt; fun_prop)
-    have hc2 := (continuous_heat hU.continuous hC₀).comp
-      (f := fun p : Space n × ℝ => (δ, p.1)) (by fun_prop)
-    refine ((hc.sub hc2).continuousOn).div continuous_snd.continuousOn ?_
-    rintro ⟨y, θ⟩ ⟨-, hθ⟩
-    exact hθ.1.ne'
-  · intro y θ hθ
-    rw [abs_mul, abs_of_pos (mx_pos hδ y x)]
-    have hΨ := abs_mehlerΨ_le (y := y) hU hδ hC₁ hK' hθ x
-    have hm := mx_pos hδ y x
-    calc mx δ y x * |mehlerΨ U δ y θ x| ≤ mx δ y x * (C₁ * ‖x - y‖ + K / 2 * δ) := by gcongr
-      _ ≤ (C₁ + K / 2 * δ) * (mx δ y x * (1 + ‖x - y‖)) := by
-        have ha : 0 ≤ K / 2 * δ := by positivity
-        have h1 : 0 ≤ mx δ y x * C₁ := mul_nonneg hm.le hC₁0
-        have h2 : 0 ≤ mx δ y x * (K / 2 * δ) * ‖x - y‖ :=
-          mul_nonneg (mul_nonneg hm.le ha) (norm_nonneg _)
-        nlinarith
+  obtain ⟨C₀, hC₀⟩ := hU.bound
+  refine setIntegral_congr_fun measurableSet_Ioc fun θ hθ => ?_
+  simp only
+  have hc : Continuous fun y => heat (mvar δ θ) U (mpt y x θ) :=
+    (continuous_heat hU.continuous hC₀).comp (f := fun y => (mvar δ θ, mpt y x θ))
+      (by unfold mpt; fun_prop)
+  have hc2 : Continuous fun y => heat δ U y :=
+    (continuous_heat hU.continuous hC₀).comp (f := fun y => (δ, y)) (by fun_prop)
+  have e2 : (fun y => mx δ y x * mehlerΨ U δ y θ x) = fun y =>
+      θ⁻¹ * (mx δ y x * heat (mvar δ θ) U (mpt y x θ)) - θ⁻¹ * (mx δ y x * heat δ U y) := by
+    ext y; unfold mehlerΨ; ring
+  rw [e2, integral_sub ((integrable_mx_anchor_mul hδ x hc (C := C₀) fun z =>
+      norm_heat_le hC₀ _ _).const_mul _) ((integrable_mx_anchor_mul hδ x hc2 (C := C₀) fun z =>
+      norm_heat_le hC₀ _ _).const_mul _),
+    integral_const_mul, integral_const_mul, integral_mx_mul_anchor hδ x hc,
+    integral_mx_mul_anchor hδ x hc2, heat_heat hU.continuous hC₀ hδ.le hδ.le]
+  have h3 : heat δ (fun y => heat (mvar δ θ) U (mpt y x θ)) x = heat (2 * δ * (1 - θ)) U x := by
+    unfold heat
+    have := integral_heat_affine (V := Space n) hU.continuous hC₀ (mvar_nonneg hδ hθ) x
+      ((1 - θ) * Real.sqrt δ)
+    rw [show ((1 - θ) * Real.sqrt δ) ^ 2 + mvar δ θ = 2 * δ * (1 - θ) by
+      rw [mul_pow, Real.sq_sqrt hδ.le]; unfold mvar; ring] at this
+    unfold heat at this
+    rw [← this]
+    refine integral_congr_ae (ae_of_all _ fun w => ?_)
+    simp only [mpt]
+    congr 1
+    ext w1
+    congr 1
+    module
+  rw [h3, show δ + δ = 2 * δ by ring]
+  ring
 
 /-- The quadratic part of `∫ f₂ dy`, times `δ²`. -/
 private noncomputable def sTerm (η : ℝ) (r : Space n → ℝ → ℝ) (δ t : ℝ) (x : Space n) : ℝ :=
@@ -2153,44 +2076,7 @@ private lemma integral_coeff_two {η : ℝ} {r : Space n → ℝ → ℝ}
   have hH : Continuous fun y => heat δ (fun z => V z ^ 2) y :=
     (continuous_heat (hV.continuous.pow 2) hV2b).comp (f := fun y => (δ, y)) (by fun_prop)
   have hHb : ∀ y, ‖heat δ (fun z => V z ^ 2) y‖ ≤ C ^ 2 := fun y => norm_heat_le hV2b _ _
-  -- the Mehler term is integrable in the anchor
-  obtain ⟨C₁, hC₁⟩ := hU.fderiv_bound
-  obtain ⟨K, hK⟩ := (bddSmooth_lapB hU).bound
-  have hK' : ∀ z, |lapB (sb n) U z| ≤ K := fun z => by rw [← Real.norm_eq_abs]; exact hK z
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
-  have hPint : Integrable fun y => mx δ y x * mehlerP U δ y x := by
-    refine ((integrable_mx_anchor_one_add hδ x).const_mul (δ * (C₁ + K / 2 * δ))).mono' ?_
-      (ae_of_all _ fun y => ?_)
-    · -- measurability: `P_y(x)` is the limit of continuous functions of `y`; use the swap form
-      have e1 : (fun y => mx δ y x * mehlerP U δ y x) =
-          fun y => -δ * ∫ θ in Set.Ioc (0 : ℝ) 1, mx δ y x * mehlerΨ U δ y θ x := by
-        ext y; unfold mehlerP; rw [integral_const_mul]; ring
-      rw [e1]
-      refine (aestronglyMeasurable_integral_Ioc ?_).const_mul _
-      obtain ⟨C₀, hC₀⟩ := hU.bound
-      refine ContinuousOn.mul ((contDiff_mx hδ x).continuous.comp continuous_fst |>.continuousOn
-        |>.congr fun p _ => mx_symm δ x p.1) ?_
-      have hc := (continuous_heat hU.continuous hC₀).comp
-        (f := fun p : Space n × ℝ => (mvar δ p.2, mpt p.1 x p.2)) (by unfold mvar mpt; fun_prop)
-      have hc2 := (continuous_heat hU.continuous hC₀).comp
-        (f := fun p : Space n × ℝ => (δ, p.1)) (by fun_prop)
-      refine ((hc.sub hc2).continuousOn).div continuous_snd.continuousOn ?_
-      rintro ⟨y, θ⟩ ⟨-, hθ⟩
-      exact hθ.1.ne'
-    · rw [norm_mul, Real.norm_of_nonneg (mx_pos hδ y x).le, Real.norm_eq_abs]
-      have h := abs_mehlerP_le (y := y) hU hδ hC₁ hK' x
-      have hm := mx_pos hδ y x
-      have : δ * (C₁ * ‖x - y‖ + K / 2 * δ) ≤ δ * (C₁ + K / 2 * δ) * (1 + ‖x - y‖) := by
-        have ha : 0 ≤ K / 2 * δ := by positivity
-        have : δ * (C₁ + K / 2 * δ) * (1 + ‖x - y‖) - δ * (C₁ * ‖x - y‖ + K / 2 * δ) =
-            δ * C₁ + δ * (K / 2 * δ) * ‖x - y‖ := by ring
-        have : 0 ≤ δ * (K / 2 * δ) * ‖x - y‖ := by positivity
-        have : 0 ≤ δ * C₁ := by positivity
-        linarith
-      calc mx δ y x * |mehlerP U δ y x| ≤ mx δ y x * (δ * (C₁ + K / 2 * δ) * (1 + ‖x - y‖)) := by
-            gcongr; exact h.trans this
-        _ = _ := by ring
+  obtain ⟨hPint, hPanchor⟩ := integral_mx_mehlerP_anchor hU hδ x
   have e : (fun y => F δ 2 x y t) = fun y =>
       (δ ^ 2)⁻¹ * (V x ^ 2 / 2) * mx δ y x - (δ ^ 2)⁻¹ * V x * (mx δ y x * heat δ V y) +
         (δ ^ 2)⁻¹ * (mx δ y x * mehlerP U δ y x) + (δ ^ 2)⁻¹ * (mx δ y x * heat δ V y ^ 2) -
@@ -2217,7 +2103,7 @@ private lemma integral_coeff_two {η : ℝ} {r : Space n → ℝ → ℝ}
   rw [e, integral_sub i1234 i5, integral_add i123 i4, integral_add i12 i3, integral_sub i1 i2]
   simp only [integral_const_mul]
   rw [integral_mx_anchor hδ, integral_mx_mul_anchor hδ x hW, integral_mx_mul_anchor hδ x hW2,
-    integral_mx_mul_anchor hδ x hH, integral_mx_mehlerP_anchor hU hδ x,
+    integral_mx_mul_anchor hδ x hH, hPanchor,
     heat_heat hV.continuous hC hδ.le hδ.le,
     heat_heat (f := fun z => V z ^ 2) (hV.continuous.pow 2) hV2b hδ.le hδ.le,
     show δ + δ = 2 * δ by ring]
@@ -2471,7 +2357,8 @@ private lemma abs_sTerm_sub_le {η : ℝ} {r : Space n → ℝ → ℝ} (hr : Bo
 /-! ### The quadratic correction in coordinates -/
 
 /-- Directional derivatives of a `C²` function commute. -/
-private lemma dir_comm {g : Space n → ℝ} (hg : ContDiff ℝ 2 g) (u w : Space n) :
+private lemma dir_comm {E : Type*} [instAdd : NormedAddCommGroup E]
+    [instSpace : NormedSpace ℝ E] {g : E → ℝ} (hg : ContDiff ℝ 2 g) (u w : E) :
     (fun z => fderiv ℝ (fun z => fderiv ℝ g z u) z w) =
       fun z => fderiv ℝ (fun z => fderiv ℝ g z w) z u := by
   ext z
@@ -2585,22 +2472,6 @@ section Commute
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private lemma fderiv_dir_apply' {g : E → ℝ} (hg : ContDiff ℝ 2 g) (p v w : E) :
-    fderiv ℝ (fun z => fderiv ℝ g z w) p v = fderiv ℝ (fderiv ℝ g) p v w := by
-  have hfd : Differentiable ℝ (fderiv ℝ g) :=
-    (hg.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
-  have h := (ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt.comp p (hfd p).hasFDerivAt
-  rw [show (fun z => fderiv ℝ g z w) = (ContinuousLinearMap.apply ℝ ℝ w) ∘ fderiv ℝ g from rfl,
-    h.fderiv]
-  rfl
-
-private lemma dir_comm' {g : E → ℝ} (hg : ContDiff ℝ 2 g) (u w : E) :
-    (fun z => fderiv ℝ (fun z => fderiv ℝ g z u) z w) =
-      fun z => fderiv ℝ (fun z => fderiv ℝ g z w) z u := by
-  ext z
-  rw [fderiv_dir_apply' hg, fderiv_dir_apply' hg]
-  exact (hg.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness_of_isRCLikeNormedField])) w u
-
 private lemma contDiff_dir' {g : E → ℝ} (hg : ContDiff ℝ ∞ g) (u : E) :
     ContDiff ℝ ∞ fun z => fderiv ℝ g z u :=
   (hg.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
@@ -2666,8 +2537,8 @@ private lemma lapB_timeDeriv {r : Space n → ℝ → ℝ} (hr : BoundedSmooth r
   have hRi2 : ContDiff ℝ 2 fun p => fderiv ℝ R p (sb n i, 0) :=
     contDiff_infty.1 (contDiff_dir' hR _) 2
   -- `∂ᵢ∂ᵢ∂ₜ R = ∂ᵢ∂ₜ∂ᵢ R = ∂ₜ∂ᵢ∂ᵢ R`
-  have c1 := dir_comm' hR2 (sb n i, 0) et
-  have c2 := dir_comm' hRi2 (sb n i, 0) et
+  have c1 := dir_comm hR2 (sb n i, 0) et
+  have c2 := dir_comm hRi2 (sb n i, 0) et
   simp only [Rt]
   rw [← c1]
   exact (congrFun c2 (x, t)).symm

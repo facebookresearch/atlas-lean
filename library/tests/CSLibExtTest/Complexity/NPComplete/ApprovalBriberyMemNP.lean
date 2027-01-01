@@ -15,8 +15,9 @@ import all CSLibExt.Complexity.NPComplete.ApprovalBriberyMemNP
 
 Three candidates and two voters: candidate `0` has one approval and candidate `1` two. Bribing
 the second voter into approving `0` alone makes `0` a winner. With no bribe allowed, `0` cannot
-win. A ballot with the wrong number of entries is malformed. The certificate of the bribe passes
-the check, and certificates with a missing column or columns out of order fail it. -/
+win. A ballot with the wrong number of entries is malformed. The new ballots of the bribe pass the
+check with one bribe and fail it with none; new ballots that leave `1` ahead, that skip a voter or
+that skip a candidate fail it. -/
 
 public section
 
@@ -57,22 +58,37 @@ example : approvalBriberyDec
   rintro ⟨⟨hV, -⟩, -⟩
   exact absurd (hV _ List.mem_cons_self) (by decide)
 
--- The certificate of the bribe: the rows, with the second one marked, two approvals of `0`, and
--- one column per candidate.
-example : check (3, [[true, true, false], [false, true, false]], 0, 1)
-    ([([true, true, false], false), ([true, false, false], true)], 2,
-      [(0, [true, true]), (1, [true, false]), (2, [false, false])]) = true := by
+-- The new ballots of the bribe pass the check: only the second one changes.
+example : check ((3, [[true, true, false], [false, true, false]], 0, 1),
+    [[true, true, false], [true, false, false]]) = true := by
   decide
 
--- Without the column of candidate `2`, or with the columns out of order, it fails.
-example : check (3, [[true, true, false], [false, true, false]], 0, 1)
-    ([([true, true, false], false), ([true, false, false], true)], 2,
-      [(0, [true, true]), (1, [true, false])]) = false := by
+-- With no bribe allowed, the same ballots fail.
+example : check ((3, [[true, true, false], [false, true, false]], 0, 0),
+    [[true, true, false], [true, false, false]]) = false := by
   decide
 
-example : check (3, [[true, true, false], [false, true, false]], 0, 1)
-    ([([true, true, false], false), ([true, false, false], true)], 2,
-      [(1, [true, false]), (0, [true, true]), (2, [false, false])]) = false := by
+-- The old ballots fail: `1` has more approvals than `0`.
+example : check ((3, [[true, true, false], [false, true, false]], 0, 1),
+    [[true, true, false], [false, true, false]]) = false := by
+  decide
+
+-- Without a ballot of the second voter, or without the entry for candidate `2` in a ballot, the
+-- check fails.
+example : check ((3, [[true, true, false], [false, true, false]], 0, 1),
+    [[true, true, false]]) = false := by
+  decide
+
+example : check ((3, [[true, true, false], [false, true, false]], 0, 1),
+    [[true, true, false], [true, false]]) = false := by
+  decide
+
+-- Without voters, the empty list of new ballots passes when `p` is a candidate and fails when `p`
+-- is not.
+example : check ((3, [], 0, 0), []) = true := by
+  decide
+
+example : check ((3, [], 3, 0), []) = false := by
   decide
 
 #print axioms approvalBribery_mem_NP

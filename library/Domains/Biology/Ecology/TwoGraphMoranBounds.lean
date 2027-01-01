@@ -78,7 +78,7 @@ namespace Domains.Biology.Ecology.TwoGraphMoranBounds
 open Domains.Biology.Ecology.TwoGraphMoran
 open Domains.Biology.Ecology.DeathBirthMoran (fitness)
 open MathlibExt.Probability.BirthDeathChain (rho scale rho_zero rho_succ scale_zero scale_one
-  scale_succ)
+  scale_succ rho_pos scale_pos scale_lt_scale)
 
 /-- **The star.** The matrix on `Fin n`, for $n \ge 1$, whose entry at $(i, j)$ is $0$ for
 $i = j$, $1 / (n - 1)$ for $i = 0$ and $j \ne 0$, $1$ for $i \ne 0$ and $j = 0$, and $0$
@@ -126,6 +126,15 @@ private theorem sum_ite_eq_zero_else (i : Fin n) (c : ℝ) :
 theorem cliqueWeights_apply (i j : Fin n) :
     cliqueWeights n i j = if i = j then 0 else 1 / ((n : ℝ) - 1) := rfl
 
+private theorem cliqueWeights_of_ne {x y : Fin n} (h : x ≠ y) :
+    cliqueWeights n x y = 1 / ((n : ℝ) - 1) := by
+  rw [cliqueWeights_apply, ite_eq_right h]
+
+private theorem mixed_card_bounds {S : Finset (Fin n)} (hS0 : S ≠ ∅) (hSU : S ≠ univ) :
+    1 ≤ #S ∧ #S + 1 ≤ n := by
+  refine ⟨card_pos.mpr (nonempty_iff_ne_empty.mpr hS0), ?_⟩
+  simpa using (card_lt_iff_ne_univ S).mpr hSU
+
 theorem cliqueWeights_mem_rowStochastic (hn : 2 ≤ n) :
     cliqueWeights n ∈ Matrix.rowStochastic ℝ (Fin n) := by
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
@@ -145,7 +154,7 @@ theorem cliqueWeights_irreducible (hn : 2 ≤ n) :
   by_cases hij : i = j
   · exact ⟨0, by simp [hij]⟩
   · refine ⟨1, ?_⟩
-    rw [pow_one, cliqueWeights_apply, ite_eq_right_iff.mpr fun h => absurd h hij]
+    rw [pow_one, cliqueWeights_of_ne hij]
     exact div_pos one_pos (by linarith)
 
 theorem cliqueWeights_diag (i : Fin n) : cliqueWeights n i i = 0 := by
@@ -241,20 +250,11 @@ private theorem rho_one_succ (γ : ℕ → ℝ) (k : ℕ) :
 
 private theorem rho_one_pos {γ : ℕ → ℝ} {n : ℕ} (hγ : ∀ m, 1 ≤ m → m < n → 0 < γ m) {k : ℕ}
     (hk : k < n) : 0 < rho (fun _ => 1) γ k := by
-  induction k with
-  | zero => rw [rho_zero]; exact one_pos
-  | succ k ih =>
-    rw [rho_one_succ]
-    exact mul_pos (ih (by omega)) (hγ (k + 1) (by omega) hk)
+  exact rho_pos (fun m hm hmn => ⟨one_pos, hγ m hm hmn⟩) hk
 
 private theorem scale_one_pos {γ : ℕ → ℝ} {n : ℕ} (hγ : ∀ m, 1 ≤ m → m < n → 0 < γ m) {k : ℕ}
     (hk0 : 0 < k) (hkn : k ≤ n) : 0 < scale (fun _ => 1) γ k := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [scale_succ]
-  have h0 : 0 ≤ scale (fun _ => 1) γ j := by
-    unfold scale
-    exact sum_nonneg fun i hi => (rho_one_pos hγ (by simp at hi; omega)).le
-  linarith [rho_one_pos hγ (show j < n by omega)]
+  exact scale_pos (fun m hm hmn => ⟨one_pos, hγ m hm hmn⟩) hk0 hkn
 
 private theorem hfun_zero (γ : ℕ → ℝ) (n : ℕ) : hfun γ n 0 = 0 := by
   simp [hfun, scale_zero]
@@ -274,19 +274,11 @@ private theorem hfun_succ_sub (γ : ℕ → ℝ) (n k : ℕ) :
 
 private theorem hfun_mono {γ : ℕ → ℝ} {n : ℕ} (hγ : ∀ m, 1 ≤ m → m < n → 0 < γ m) (hn : 0 < n)
     {k k' : ℕ} (hkk : k ≤ k') (hk' : k' ≤ n) : hfun γ n k ≤ hfun γ n k' := by
-  induction k' with
-  | zero =>
-    obtain rfl : k = 0 := by omega
-    exact le_rfl
-  | succ j ih =>
-    rcases Nat.lt_or_ge k (j + 1) with h | h
-    · have h1 := ih (by omega) (by omega)
-      have h2 := hfun_succ_sub γ n j
-      have h3 : 0 ≤ rho (fun _ => 1) γ j / scale (fun _ => 1) γ n :=
-        div_nonneg (rho_one_pos hγ (by omega)).le (scale_one_pos hγ hn le_rfl).le
-      linarith
-    · obtain rfl : k = j + 1 := by omega
-      exact le_rfl
+  rcases hkk.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  exact div_le_div_of_nonneg_right
+    (scale_lt_scale (fun m hm hmn => ⟨one_pos, hγ m hm hmn⟩) hlt hk').le
+    (scale_one_pos hγ hn le_rfl).le
 
 private theorem hfun_le_one {γ : ℕ → ℝ} {n : ℕ} (hγ : ∀ m, 1 ≤ m → m < n → 0 < γ m) (hn : 0 < n)
     {k : ℕ} (hk : k ≤ n) : hfun γ n k ≤ 1 := by
@@ -298,6 +290,11 @@ private theorem hfun_step (γ : ℕ → ℝ) (n k : ℕ) :
     hfun γ n (k + 2) - hfun γ n (k + 1) = γ (k + 1) * (hfun γ n (k + 1) - hfun γ n k) := by
   rw [hfun_succ_sub, hfun_succ_sub, rho_one_succ]
   ring
+
+private theorem hfun_step_of_pos (γ : ℕ → ℝ) (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
+    hfun γ n (k + 1) - hfun γ n k = γ k * (hfun γ n k - hfun γ n (k - 1)) := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+  exact hfun_step γ n j
 
 end BirthDeath
 
@@ -348,8 +345,6 @@ private theorem scFun_subharmonic (hn : 3 ≤ n) (hr : 0 < r) (S : Finset (Fin n
     linarith
   set H := hfun (scBias n r) n with hH
   have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have hc : ∀ x y : Fin n, x ≠ y → cliqueWeights n x y = 1 / ((n : ℝ) - 1) := fun x y h => by
-    rw [cliqueWeights_apply, ite_eq_right_iff.mpr fun h' => absurd h' h]
   have hcardn : ∀ T : Finset (Fin n), #T ≤ n := fun T => by
     simpa using card_le_univ T
   by_cases h0 : (0 : Fin n) ∈ S
@@ -378,18 +373,13 @@ private theorem scFun_subharmonic (hn : 3 ≤ n) (hr : 0 < r) (S : Finset (Fin n
         ring
       · simp only [hx0, ↓reduceIte]
         ring
-    rw [h2, add_zero, hc x y hxy]
+    rw [h2, add_zero, cliqueWeights_of_ne hxy]
     exact mul_nonneg (mul_nonneg hr.le (div_nonneg zero_le_one (by linarith))) (by linarith)
   · -- the center is a resident: the sum over `y` vanishes for each mutant `x`
     refine le_of_eq (Eq.symm (sum_eq_zero fun x hx => ?_))
     have hx0 : x ≠ 0 := fun h => h0 (h ▸ hx)
     set ℓ := #S with hℓ
-    have hℓ1 : 1 ≤ ℓ := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
-    have hℓn : ℓ + 1 ≤ n := by
-      have : S ⊆ univ.erase 0 := fun z hz => mem_erase.mpr ⟨fun h => h0 (h ▸ hz), mem_univ z⟩
-      have := card_le_card this
-      rw [card_erase_of_mem (mem_univ 0), card_univ, Fintype.card_fin] at this
-      omega
+    obtain ⟨hℓ1, hℓn⟩ := mixed_card_bounds hS0 hSU
     have huS : scFun n r S = H ℓ := by rw [scFun_of_ne hSU, erase_eq_of_notMem h0]
     have hdown : scFun n r (S.erase x) = H (ℓ - 1) := by
       have hne : S.erase x ≠ univ := fun h => h0 (mem_of_mem_erase (h ▸ mem_univ 0))
@@ -408,15 +398,14 @@ private theorem scFun_subharmonic (hn : 3 ≤ n) (hr : 0 < r) (S : Finset (Fin n
       intro y hy
       have hy0 : y ≠ 0 := ne_of_mem_erase hy
       have hxy : x ≠ y := fun h => (mem_compl.mp (mem_of_mem_erase hy)) (h ▸ hx)
-      rw [hc x y hxy, hup y hy, huS, starWeights_leaf hy0]
+      rw [cliqueWeights_of_ne hxy, hup y hy, huS, starWeights_leaf hy0]
       simp only [hx0, ↓reduceIte]
       ring
     rw [← add_sum_erase _ _ (mem_compl.mpr h0), sum_congr rfl hterm, sum_const,
       card_erase_of_mem (mem_compl.mpr h0), card_compl, Fintype.card_fin, nsmul_eq_mul,
-      hc x 0 hx0, starWeights_center, hdown, huS]
+      cliqueWeights_of_ne hx0, starWeights_center, hdown, huS]
     simp only [hx0, ↓reduceIte]
-    have hstep := hfun_step (scBias n r) n (ℓ - 1)
-    rw [show ℓ - 1 + 2 = ℓ + 1 by omega, show ℓ - 1 + 1 = ℓ by omega] at hstep
+    have hstep := hfun_step_of_pos (scBias n r) n hℓ1
     rcases Nat.lt_or_ge (ℓ + 1) n with hlt | hge
     · -- the center becomes a mutant without changing the number of mutant leaves
       have hne : insert 0 S ≠ univ := fun h => by
@@ -495,6 +484,21 @@ private theorem rho_scBias (hr : 0 < r) {k : ℕ} (hk : k + 2 ≤ n) :
     field_simp
     nlinarith [ih']
 
+-- The same factorial formula holds at the last index: the extra bias is `1 / r`
+-- and the truncated difference in the factorial stays zero.
+omit [NeZero n] in
+private theorem rho_scBias_of_lt (hr : 0 < r) {k : ℕ} (hk : k < n) :
+    rho (fun _ => 1) (scBias n r) k * r ^ k * ((n - 2).factorial : ℝ) =
+      ((n - 2 - k).factorial : ℝ) := by
+  by_cases h : k + 2 ≤ n
+  · exact rho_scBias hr h
+  cases k with
+  | zero => simp [rho_zero]
+  | succ j =>
+    have hb : scBias n r (j + 1) = 1 / r := ite_eq_right h
+    rw [rho_one_succ, hb, pow_succ, mul_mul_mul_comm, one_div, inv_mul_cancel₀ hr.ne',
+      mul_one, rho_scBias hr (by omega), show n - 2 - j = n - 2 - (j + 1) by omega]
+
 omit [NeZero n] in
 -- `t! r^t ≤ 1` when `r t ≤ 1`.
 private theorem factorial_mul_pow_le_one (hr : 0 < r) {t : ℕ} (ht : r * t ≤ 1) :
@@ -549,6 +553,19 @@ private theorem factorial_sub_le (hr : 0 < r) {M j : ℕ} (hj : j ≤ M)
         nlinarith
     exact key j le_rfl
 
+omit [NeZero n] in
+private theorem star_clique_hyp_iff (hn : 4 ≤ n) (hr : 0 < r) :
+    ((n - 4).factorial : ℝ) ^ (-(1 : ℝ) / ((n : ℝ) - 2)) < r ↔
+      1 < ((n - 4).factorial : ℝ) * r ^ (n - 2) := by
+  have hfac : (0 : ℝ) < (n - 4).factorial := by positivity
+  have hz : (0 : ℝ) < (n : ℝ) - 2 := by
+    have : (4 : ℝ) ≤ n := by exact_mod_cast hn
+    linarith
+  rw [← Real.rpow_lt_rpow_iff (Real.rpow_nonneg hfac.le _) hr.le hz,
+    ← Real.rpow_mul hfac.le, div_mul_cancel₀ _ hz.ne', Real.rpow_neg_one,
+    inv_lt_iff_one_lt_mul₀ hfac, mul_comm, ← Real.rpow_natCast,
+    Nat.cast_sub (by omega), Nat.cast_ofNat]
+
 /-- **Residents on the star, mutants on the clique.** For $n \ge 4$ vertices and a mutant fitness
 $r > 0$ with $r > ((n - 4)!)^{-1/(n-2)}$, the fixation probability of a single mutant
 (`fixationProb`) with the star $S_n$ as the resident graph (`starWeights`) and the clique $K_n$ as
@@ -593,27 +610,14 @@ theorem fixationProb_star_clique_ge (n : ℕ) [NeZero n] (hn : 4 ≤ n) {r : ℝ
           sum_le_sum fun v _ => scFun_le_fixationFrom hn3 hr {v}
   -- the hypothesis on `r`
   set M := n - 4 with hM
-  have hfacpos : (0 : ℝ) < (M.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos M
   have hfac1 : (1 : ℝ) ≤ (M.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos M
-  have hkey : 1 < r ^ (M + 2) * M.factorial := by
-    have hz : (0 : ℝ) < (n : ℝ) - 2 := by linarith
-    have h1 := Real.rpow_lt_rpow (Real.rpow_nonneg hfacpos.le _) hrn hz
-    rw [← Real.rpow_mul hfacpos.le, show -(1 : ℝ) / ((n : ℝ) - 2) * ((n : ℝ) - 2) = -1 by
-      field_simp, Real.rpow_neg_one, show (n : ℝ) - 2 = ((M + 2 : ℕ) : ℝ) by
-        rw [hM]; push_cast [Nat.cast_sub (show 4 ≤ n by omega)]; ring,
-      Real.rpow_natCast] at h1
-    rw [inv_lt_iff_one_lt_mul₀ hfacpos] at h1
-    linarith
-  have hM0 : 1 ≤ (M.factorial : ℝ) * r ^ M := by
+  have hkey := (star_clique_hyp_iff hn hr).mp hrn
+  have hMpow : ∀ j ≤ n - 2, 1 ≤ (M.factorial : ℝ) * r ^ j := by
+    intro j hj
     rcases le_or_gt 1 r with h | h
-    · nlinarith [one_le_pow₀ h (n := M)]
-    · have : r ^ (M + 2) ≤ r ^ M := pow_le_pow_of_le_one hr.le h.le (by omega)
-      nlinarith
-  have hM1 : 1 ≤ (M.factorial : ℝ) * r ^ (M + 1) := by
-    rcases le_or_gt 1 r with h | h
-    · nlinarith [one_le_pow₀ h (n := M + 1)]
-    · have : r ^ (M + 2) ≤ r ^ (M + 1) := pow_le_pow_of_le_one hr.le h.le (by omega)
-      nlinarith
+    · exact one_le_mul_of_one_le_of_one_le hfac1 (one_le_pow₀ h)
+    · exact hkey.le.trans (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr.le h.le hj)
+        (by positivity))
   -- the values of `ρ` at `1` and `2`
   have hb1 : scBias n r 1 = 1 / (r * ((n : ℝ) - 2)) := by
     unfold scBias
@@ -633,63 +637,25 @@ theorem fixationProb_star_clique_ge (n : ℕ) [NeZero n] (hn : 4 ≤ n) {r : ℝ
       1 / (r * ((n : ℝ) - 2)) * (1 / (r * ((n : ℝ) - 3))) := by
     rw [rho_one_succ, hrho1, hb2]
   -- every later `ρ` is at most `ρ 2`
-  have hFpos : (0 : ℝ) < ((n - 2).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos _
   have hle2 : ∀ k ∈ Ico 2 n, rho (fun _ => (1 : ℝ)) (scBias n r) k ≤
       rho (fun _ => (1 : ℝ)) (scBias n r) 2 := by
     intro k hk
     obtain ⟨hk2, hkn⟩ := mem_Ico.mp hk
-    have h2 := rho_scBias (n := n) hr (k := 2) (by omega)
+    have h2 := rho_scBias_of_lt (n := n) hr (k := 2) (by omega)
     rw [show n - 2 - 2 = M by omega] at h2
-    rcases Nat.lt_or_ge (k + 1) n with hlt | hge
-    · have hk' := rho_scBias (n := n) hr (k := k) (by omega)
-      have hfs := factorial_sub_le hr (M := M) (j := k - 2) (by omega) hM0
-      rw [show M - (k - 2) = n - 2 - k by omega] at hfs
-      have hrk : r ^ k = r ^ 2 * r ^ (k - 2) := by rw [← pow_add]; congr 1; omega
-      have hpk : 0 < r ^ k * ((n - 2).factorial : ℝ) := by positivity
-      have hp2 : 0 < r ^ 2 := by positivity
-      -- `ρ_k r^k F = (n-2-k)!` and `ρ_2 r^2 F = M!`
-      have : rho (fun _ => (1 : ℝ)) (scBias n r) k * (r ^ k * ((n - 2).factorial : ℝ)) ≤
-          rho (fun _ => (1 : ℝ)) (scBias n r) 2 * (r ^ k * ((n - 2).factorial : ℝ)) := by
-        have e1 : rho (fun _ => (1 : ℝ)) (scBias n r) k * (r ^ k * ((n - 2).factorial : ℝ)) =
-            ((n - 2 - k).factorial : ℝ) := by rw [← hk']; ring
-        have e2 : rho (fun _ => (1 : ℝ)) (scBias n r) 2 * (r ^ k * ((n - 2).factorial : ℝ)) =
-            M.factorial * r ^ (k - 2) := by
-          rw [hrk, ← h2]
-          ring
-        rw [e1, e2]
-        exact hfs
-      exact le_of_mul_le_mul_right this hpk
-    · obtain rfl : k = n - 1 := by omega
-      have hk' := rho_scBias (n := n) hr (k := n - 2) (by omega)
-      rw [show n - 2 - (n - 2) = 0 by omega, Nat.factorial_zero, Nat.cast_one] at hk'
-      have hbn : scBias n r (n - 2 + 1) = 1 / r := by
-        unfold scBias
-        simp only [show ¬ (n - 2 + 1 + 2 ≤ n) by omega, ↓reduceIte]
-      have hrn1 : rho (fun _ => (1 : ℝ)) (scBias n r) (n - 1) =
-          rho (fun _ => (1 : ℝ)) (scBias n r) (n - 2) / r := by
-        rw [show n - 1 = n - 2 + 1 by omega, rho_one_succ, hbn]
-        ring
-      rw [hrn1]
-      have hrpow : r ^ (n - 2) = r ^ 2 * r ^ M := by rw [← pow_add]; congr 1; omega
-      have hp : 0 < r ^ (n - 2) * ((n - 2).factorial : ℝ) * r := by positivity
-      have : rho (fun _ => (1 : ℝ)) (scBias n r) (n - 2) / r *
-          (r ^ (n - 2) * ((n - 2).factorial : ℝ) * r) ≤
-          rho (fun _ => (1 : ℝ)) (scBias n r) 2 * (r ^ (n - 2) * ((n - 2).factorial : ℝ) * r) := by
-        have e1 : rho (fun _ => (1 : ℝ)) (scBias n r) (n - 2) / r *
-            (r ^ (n - 2) * ((n - 2).factorial : ℝ) * r) = 1 := by
-          have : rho (fun _ => (1 : ℝ)) (scBias n r) (n - 2) / r *
-              (r ^ (n - 2) * ((n - 2).factorial : ℝ) * r) =
-              rho (fun _ => (1 : ℝ)) (scBias n r) (n - 2) * r ^ (n - 2) *
-                ((n - 2).factorial : ℝ) := by
-            field_simp
-          rw [this, hk']
-        have e2 : rho (fun _ => (1 : ℝ)) (scBias n r) 2 *
-            (r ^ (n - 2) * ((n - 2).factorial : ℝ) * r) = M.factorial * r ^ (M + 1) := by
-          rw [hrpow, ← h2]
-          ring
-        rw [e1, e2]
-        exact hM1
-      exact le_of_mul_le_mul_right this hp
+    have hfs : ((n - 2 - k).factorial : ℝ) ≤ M.factorial * r ^ (k - 2) := by
+      by_cases hj : k - 2 ≤ M
+      · rw [show n - 2 - k = M - (k - 2) by omega]
+        exact factorial_sub_le hr hj (hMpow M (by omega))
+      · rw [show n - 2 - k = 0 by omega, Nat.factorial_zero, Nat.cast_one]
+        exact hMpow _ (by omega)
+    apply le_of_mul_le_mul_right _ (show 0 < ((n - 2).factorial : ℝ) by positivity)
+    -- Compare both products with the same factor `r ^ k` before cancelling.
+    apply le_of_mul_le_mul_right _ (pow_pos hr k)
+    rw [mul_right_comm, rho_scBias_of_lt hr hkn]
+    refine hfs.trans_eq ?_
+    rw [show r ^ k = r ^ 2 * r ^ (k - 2) by rw [← pow_add, Nat.add_sub_cancel' hk2], ← h2]
+    ring
   -- the bound on `Z`
   have hZle : Z ≤ 1 + 1 / (r * ((n : ℝ) - 2)) + 1 / (r ^ 2 * ((n : ℝ) - 3)) := by
     rw [hZ, scale, range_eq_Ico, ← sum_Ico_consecutive _ (show 0 ≤ 2 by omega)
@@ -767,19 +733,23 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
     linarith
   set K := hfun (csBias r) n with hK
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hc : ∀ x y : Fin n, x ≠ y → cliqueWeights n x y = 1 / ((n : ℝ) - 1) := fun x y h => by
-    rw [cliqueWeights_apply, ite_eq_right_iff.mpr fun h' => absurd h' h]
-  have hcardn : ∀ T : Finset (Fin n), #T ≤ n := fun T => by simpa using card_le_univ T
   have hmono : ∀ a b, a ≤ b → b ≤ n → K a ≤ K b := fun a b hab hb => hfun_mono hγ hn0 hab hb
   set m := #S with hm
-  have hm1 : 1 ≤ m := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
-  have hmn : m + 1 ≤ n := by
-    have := (card_lt_iff_ne_univ S).mpr hSU
-    rw [Fintype.card_fin] at this
-    omega
-  -- the step relation of `K`
-  have hstep : ∀ j, K (j + 2) - K (j + 1) = csBias r (j + 1) * (K (j + 1) - K j) :=
-    fun j => hfun_step (csBias r) n j
+  obtain ⟨hm1, hmn⟩ := mixed_card_bounds hS0 hSU
+  -- The first increment balances the loss of a single mutant, center or leaf.
+  have hfirst : r * (K 2 - K 1) = K 1 := by
+    have h := hfun_step (csBias r) n 0
+    simp only [zero_add, hfun_zero, sub_zero, csBias, le_refl, ↓reduceIte] at h
+    rw [hK, h]
+    field_simp
+  have herase_one : m = 1 → ∀ x ∈ S, csFun n r (S.erase x) = 0 := by
+    intro hm1' x hx
+    simp [csFun, card_erase_of_mem hx, ← hm, hm1', hfun_zero]
+  -- Erasing a mutant leaves `m - 1` mutants, with a shift of at most one.
+  have herase : ∀ x ∈ S, csFun n r (S.erase x) ≤ K m := by
+    intro x hx
+    simp only [csFun, card_erase_of_mem hx, ← hm, ← hK]
+    split_ifs <;> exact hmono _ _ (by omega) (by omega)
   by_cases h0 : (0 : Fin n) ∈ S
   · -- the center is a mutant
     have huS : csFun n r S = K m := by simp [csFun, h0, ← hK, ← hm]
@@ -792,45 +762,23 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
       have h0' : (0 : Fin n) ∈ S.erase x := mem_erase.mpr ⟨Ne.symm hx0, h0⟩
       simp [csFun, h0', card_erase_of_mem hx, ← hK, ← hm]
     have hc0 : #(S.erase 0) = m - 1 := by rw [card_erase_of_mem h0]
-    have h0' : (0 : Fin n) ∉ S.erase 0 := by simp
     -- the bracket that each `y` multiplies
     have hbracket : r * (K (m + 1) - K m) + (csFun n r (S.erase 0) - K m) +
         ((m - 1 : ℕ) : ℝ) * (K (m - 1) - K m) ≤ 0 := by
       rcases Nat.lt_or_ge m 2 with hm2 | hm2
       · obtain hm1' : m = 1 := by omega
-        have hS1 : S.erase 0 = ∅ := by
-          rw [← card_eq_zero, hc0]
-          omega
-        have hce : csFun n r (S.erase 0) = 0 := by
-          rw [hS1]
-          simp [csFun, hfun_zero]
-        have h1 := hstep 0
-        have hb : csBias r (0 + 1) = 1 / r := by simp [csBias]
-        have hK0 : K 0 = 0 := hfun_zero _ _
-        rw [hb, hK0] at h1
-        rw [hce, hm1']
-        simp only [Nat.sub_self, Nat.cast_zero, zero_mul, add_zero, zero_add] at h1 ⊢
-        have : r * (K 2 - K 1) = K 1 := by
-          rw [h1]
-          field_simp
-          ring
-        linarith
-      · have h1 := hstep (m - 1)
-        rw [show m - 1 + 2 = m + 1 by omega, show m - 1 + 1 = m by omega] at h1
+        rw [herase_one hm1' 0 h0, hm1', hfirst]
+        simp
+      · have h1 := hfun_step_of_pos (csBias r) n (k := m) hm1
         have hb : csBias r m = ((m : ℝ) - 1) / r := by
           unfold csBias
           simp only [show ¬ (m ≤ 1) by omega, ↓reduceIte]
         rw [hb] at h1
         have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
           rw [Nat.cast_sub (by omega), Nat.cast_one]
-        have hd : csFun n r (S.erase 0) ≤ K m := by
-          unfold csFun
-          simp only [h0', ↓reduceIte, hc0]
-          split_ifs
-          · exact hmono _ _ (by omega) (by omega)
-          · exact hmono _ _ (by omega) (by omega)
+        have hd := herase 0 h0
         have : r * (K (m + 1) - K m) = ((m : ℝ) - 1) * (K m - K (m - 1)) := by
-          rw [h1]
+          rw [hK, h1]
           field_simp
         rw [hcast]
         nlinarith
@@ -847,11 +795,11 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
       have hx0 : x ≠ 0 := ne_of_mem_erase hx
       have hxS : x ∈ S := mem_of_mem_erase hx
       have hyx : y ≠ x := fun h => hy' (h ▸ hxS)
-      rw [starWeights_leaf hx0, hc y x hyx, hdownleaf x hxS hx0, huS]
+      rw [starWeights_leaf hx0, cliqueWeights_of_ne hyx, hdownleaf x hxS hx0, huS]
       simp only [hy0, ↓reduceIte]
       ring
-    rw [sum_congr rfl hrest, sum_const, hc0, nsmul_eq_mul, starWeights_center, hc y 0 hy0,
-      hup y hy, huS]
+    rw [sum_congr rfl hrest, sum_const, hc0, nsmul_eq_mul, starWeights_center,
+      cliqueWeights_of_ne hy0, hup y hy, huS]
     simp only [hy0, ↓reduceIte]
     have hpos : (0 : ℝ) ≤ 1 / ((n : ℝ) - 1) := div_nonneg zero_le_one (by linarith)
     have : r * (1 / ((n : ℝ) - 1)) * (K (m + 1) - K m) +
@@ -864,20 +812,15 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
   · -- the center is a resident
     refine sum_nonpos fun x hx => ?_
     have hx0 : x ≠ 0 := fun h => h0 (h ▸ hx)
-    have hmn' : m + 1 ≤ n := hmn
     have huS : csFun n r S = if m ≤ 1 then K m else K (m + 1) := by
       simp [csFun, h0, ← hK, ← hm]
     have hup0 : csFun n r (insert 0 S) = K (m + 1) := by
       simp [csFun, card_insert_of_notMem h0, ← hK, ← hm]
-    have h0x : (0 : Fin n) ∉ S.erase x := fun h => h0 (mem_of_mem_erase h)
-    have hdown : csFun n r (S.erase x) = if m - 1 ≤ 1 then K (m - 1) else K m := by
-      simp only [csFun, h0x, ↓reduceIte, card_erase_of_mem hx, ← hK, ← hm]
-      split_ifs <;> first | rfl | (congr 1; omega)
     have hterm0 : r * starWeights n x 0 * (csFun n r (insert 0 S) - csFun n r S) +
         cliqueWeights n 0 x * (csFun n r (S.erase x) - csFun n r S) =
         r * (K (m + 1) - csFun n r S) + 1 / ((n : ℝ) - 1) * (csFun n r (S.erase x) -
           csFun n r S) := by
-      rw [starWeights_leaf hx0, hc 0 x (Ne.symm hx0), hup0]
+      rw [starWeights_leaf hx0, cliqueWeights_of_ne (Ne.symm hx0), hup0]
       simp only [↓reduceIte]
       ring
     have hterm : ∀ y ∈ Sᶜ.erase 0, r * starWeights n x y * (csFun n r (insert y S) -
@@ -886,7 +829,7 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
       intro y hy
       have hy0 : y ≠ 0 := ne_of_mem_erase hy
       have hyx : y ≠ x := fun h => (mem_compl.mp (mem_of_mem_erase hy)) (h ▸ hx)
-      rw [starWeights_leaf hx0, hc y x hyx]
+      rw [starWeights_leaf hx0, cliqueWeights_of_ne hyx]
       simp only [hy0, ↓reduceIte]
       ring
     rw [← add_sum_erase _ _ (mem_compl.mpr h0), hterm0, sum_congr rfl hterm, sum_const,
@@ -895,35 +838,20 @@ private theorem csFun_superharmonic (hn : 2 ≤ n) (hr : 0 < r) (S : Finset (Fin
     have hcnt : (0 : ℝ) ≤ ((n - m - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
     rcases Nat.lt_or_ge m 2 with hm2 | hm2
     · obtain hm1' : m = 1 := by omega
-      have hS1 : #S = 1 := by rw [← hm]; exact hm1'
-      have hK0 : K 0 = 0 := hfun_zero _ _
-      rw [huS, hdown, hm1', hS1]
-      simp only [le_refl, ↓reduceIte, Nat.sub_self, zero_le_one, hK0,
-        show (1 : ℕ) + 1 = 2 by rfl]
-      have h1 := hstep 0
-      have hb : csBias r (0 + 1) = 1 / r := by simp [csBias]
-      rw [hb, hK0] at h1
-      simp only [zero_add] at h1
-      have hr2 : r * (K 2 - K 1) = K 1 := by
-        rw [h1]
-        field_simp
-        ring
+      rw [huS, herase_one hm1' x hx, ← hm, hm1']
+      simp only [le_refl, ↓reduceIte, show (1 : ℕ) + 1 = 2 by rfl]
       have hcast : ((n - 1 - 1 : ℕ) : ℝ) = (n : ℝ) - 2 := by
         rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
         push_cast
         ring
-      rw [hcast, hr2]
+      rw [hcast, hfirst]
       have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
       have : K 1 + 1 / ((n : ℝ) - 1) * (0 - K 1) + ((n : ℝ) - 2) * (1 / ((n : ℝ) - 1) * (0 - K 1)) =
           0 := by
         field_simp
         ring
       rw [this]
-    · have hle : csFun n r (S.erase x) ≤ K (m + 1) := by
-        rw [hdown]
-        split_ifs
-        · exact hmono _ _ (by omega) (by omega)
-        · exact hmono _ _ (by omega) (by omega)
+    · have hle := (herase x hx).trans (hmono m (m + 1) (Nat.le_succ m) hmn)
       rw [huS]
       simp only [show ¬ (m ≤ 1) by omega, ↓reduceIte, sub_self, mul_zero, zero_add]
       have : csFun n r (S.erase x) - K (m + 1) ≤ 0 := by linarith
@@ -1031,30 +959,13 @@ private theorem eventually_star_clique_hyp {r : ℝ} (hr : 0 < r) :
   simp only [Function.comp] at hn
   set m := n - 4 with hm
   have hfac : (0 : ℝ) < (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
-  -- `1 < r^{n-2} m!`
-  have h1 : 1 < r ^ (n - 2) * m.factorial := by
-    rw [div_lt_iff₀ hfac, inv_pow] at hn
-    have hpow : r ^ (n - 2) = r ^ 2 * r ^ m := by rw [← pow_add]; congr 1; omega
-    rw [hpow]
-    have hrm : 0 < r ^ m := pow_pos hr m
-    have : (r ^ m)⁻¹ * r ^ m = 1 := inv_mul_cancel₀ hrm.ne'
-    nlinarith
-  have hz : (0 : ℝ) < (n : ℝ) - 2 := by
-    have : (5 : ℝ) ≤ n := by exact_mod_cast hn5
-    linarith
-  have hcast : (n : ℝ) - 2 = ((n - 2 : ℕ) : ℝ) := by
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  -- take the `1/(n-2)`-th power of `(m!)⁻¹ < r^{n-2}`
-  have h2 : (m.factorial : ℝ)⁻¹ < r ^ (n - 2) := by
-    rw [inv_lt_iff_one_lt_mul₀ hfac]
-    linarith
-  have h3 := Real.rpow_lt_rpow (inv_nonneg.mpr hfac.le) h2 (one_div_pos.mpr hz)
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hr.le, ← hcast, mul_one_div_cancel hz.ne',
-    Real.rpow_one, Real.inv_rpow hfac.le, ← Real.rpow_neg hfac.le] at h3
-  convert h3 using 2
-  ring
+  rw [star_clique_hyp_iff (by omega) hr]
+  rw [div_lt_iff₀ hfac, inv_pow] at hn
+  have hpow : r ^ (n - 2) = r ^ 2 * r ^ m := by rw [← pow_add]; congr 1; omega
+  rw [hpow]
+  have hrm : 0 < r ^ m := pow_pos hr m
+  have : (r ^ m)⁻¹ * r ^ m = 1 := inv_mul_cancel₀ hrm.ne'
+  nlinarith
 
 /-- **Exponentially small and nearly certain fixation.** For every constant mutant fitness
 $r > 0$, with $n + 1$ vertices:
@@ -1230,6 +1141,28 @@ private theorem resident_flux_le {WR : Matrix (Fin n) (Fin n) ℝ}
       linarith
     nlinarith
 
+-- For a function of the mutant count, the clique contribution depends only on the
+-- size of the cut; the resident contribution depends on the flux across it.
+private theorem clique_card_drift (hn : 2 ≤ n) (hr : 0 < r) {WR : Matrix (Fin n) (Fin n) ℝ}
+    (hR : WR ∈ Matrix.rowStochastic ℝ (Fin n)) (S : Finset (Fin n)) (H : ℕ → ℝ) :
+    ∑ T, transitionMatrix WR (cliqueWeights n) r S T * H #T - H #S =
+      (r / ((n : ℝ) - 1) * ((#S : ℝ) * ((n : ℝ) - #S)) * (H (#S + 1) - H #S) +
+        (∑ x ∈ S, ∑ y ∈ Sᶜ, WR y x) * (H (#S - 1) - H #S)) / ∑ w, fitness r S w := by
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  rw [sum_transitionMatrix_mul_sub hR (cliqueWeights_mem_rowStochastic hn) hr S (fun T => H #T)]
+  congr 1
+  have hterm : ∀ x ∈ S, ∀ y ∈ Sᶜ, r * cliqueWeights n x y * (H #(insert y S) - H #S) +
+      WR y x * (H #(S.erase x) - H #S) =
+      r / ((n : ℝ) - 1) * (H (#S + 1) - H #S) + WR y x * (H (#S - 1) - H #S) := by
+    intro x hx y hy
+    have hy' := mem_compl.mp hy
+    rw [cliqueWeights_of_ne (show x ≠ y from fun h => hy' (h ▸ hx)), mul_one_div,
+      card_insert_of_notMem hy', card_erase_of_mem hx]
+  rw [sum_congr rfl fun x hx => sum_congr rfl fun y hy => hterm x hx y hy]
+  simp only [sum_add_distrib, sum_const, card_compl, Fintype.card_fin, nsmul_eq_mul, ← sum_mul]
+  rw [Nat.cast_sub (show #S ≤ n by simpa using card_le_univ S)]
+  ring
+
 -- The comparison function: the absorption probability of the comparison chain from the number
 -- of mutants.
 private noncomputable def ucFun (n : ℕ) (c r : ℝ) (S : Finset (Fin n)) : ℝ :=
@@ -1240,41 +1173,16 @@ private theorem ucFun_subharmonic (hn : 2 ≤ n) (hc1 : 1 ≤ c) (hr : 0 < r)
     (hratio : ∀ x y, WR x y ≤ c * WR y x) (S : Finset (Fin n)) (hS0 : S ≠ ∅) (hSU : S ≠ univ) :
     ucFun n c r S ≤ ∑ T, transitionMatrix WR (cliqueWeights n) r S T * ucFun n c r T := by
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hM := cliqueWeights_mem_rowStochastic hn
   have hc : 0 < c := by linarith
   have hγ : ∀ m, 1 ≤ m → m < n → 0 < ucBias n c r m := fun m hm _ => ucBias_pos hn hc hr hm
   have hn0 : 0 < n := by omega
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have key := sum_transitionMatrix_mul_sub hR hM hr S (ucFun n c r)
   have hF := sum_fitness_pos (V := Fin n) hr S
   set i := #S with hi
-  have hi1 : 1 ≤ i := card_pos.mpr (nonempty_iff_ne_empty.mpr hS0)
-  have hin : i + 1 ≤ n := by
-    have := (card_lt_iff_ne_univ S).mpr hSU
-    rw [Fintype.card_fin] at this
-    omega
-  set H := hfun (ucBias n c r) n with hH
-  have hterm : ∀ x ∈ S, ∀ y ∈ Sᶜ, r * cliqueWeights n x y * (ucFun n c r (insert y S) -
-      ucFun n c r S) + WR y x * (ucFun n c r (S.erase x) - ucFun n c r S) =
-      r / ((n : ℝ) - 1) * (H (i + 1) - H i) + WR y x * (H (i - 1) - H i) := by
-    intro x hx y hy
-    have hy' : y ∉ S := mem_compl.mp hy
-    have hxy : x ≠ y := fun h => hy' (h ▸ hx)
-    simp only [ucFun, cliqueWeights_apply, hxy, ↓reduceIte, card_insert_of_notMem hy',
-      card_erase_of_mem hx, ← hH, ← hi]
-    ring
-  have hsum : ∑ x ∈ S, ∑ y ∈ Sᶜ, (r * cliqueWeights n x y * (ucFun n c r (insert y S) -
-      ucFun n c r S) + WR y x * (ucFun n c r (S.erase x) - ucFun n c r S)) =
-      r / ((n : ℝ) - 1) * ((i : ℝ) * ((n : ℝ) - i)) * (H (i + 1) - H i) -
-        (∑ x ∈ S, ∑ y ∈ Sᶜ, WR y x) * (H i - H (i - 1)) := by
-    rw [sum_congr rfl fun x hx => sum_congr rfl fun y hy => hterm x hx y hy]
-    simp only [sum_add_distrib, sum_const, card_compl, Fintype.card_fin, nsmul_eq_mul, ← sum_mul,
-      ← hi]
-    rw [Nat.cast_sub (by omega)]
-    ring
+  obtain ⟨hi1, hin⟩ := mixed_card_bounds hS0 hSU
+  let H := hfun (ucBias n c r) n
   -- the step relation and the flux bound
-  have hstep := hfun_step (ucBias n c r) n (i - 1)
-  rw [show i - 1 + 2 = i + 1 by omega, show i - 1 + 1 = i by omega] at hstep
+  have hstep := hfun_step_of_pos (ucBias n c r) n hi1
   have hΔ : 0 ≤ H i - H (i - 1) := by
     have := hfun_mono hγ hn0 (show i - 1 ≤ i by omega) (by omega)
     linarith
@@ -1289,13 +1197,12 @@ private theorem ucFun_subharmonic (hn : 2 ≤ n) (hc1 : 1 ≤ c) (hr : 0 < r)
     rw [← min_mul_max (i : ℝ) ((n : ℝ) - i)]
     have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
     field_simp
-  have hnum : 0 ≤ r / ((n : ℝ) - 1) * ((i : ℝ) * ((n : ℝ) - i)) * (H (i + 1) - H i) -
-      (∑ x ∈ S, ∑ y ∈ Sᶜ, WR y x) * (H i - H (i - 1)) := by
-    rw [hstep, ← mul_assoc, hcoef]
-    nlinarith
-  rw [hsum] at key
-  have := div_nonneg hnum hF.le
-  linarith
+  unfold ucFun
+  rw [← sub_nonneg, clique_card_drift hn hr hR S H]
+  apply div_nonneg _ hF.le
+  rw [hstep, ← mul_assoc, hcoef, ← neg_sub (H i) (H (i - 1)), mul_neg, ← sub_eq_add_neg,
+    sub_nonneg]
+  exact mul_le_mul_of_nonneg_right hD hΔ
 
 -- The terms of the scale function of the comparison chain, extended by `0`.
 private noncomputable def ucTerm (c r : ℝ) (n k : ℕ) : ℝ :=
@@ -1588,13 +1495,14 @@ theorem absorptionTime_le {n : ℕ} (hn : 3 ≤ n) {c r : ℝ} {WR : Matrix (Fin
   have hκ0 : 0 < κ := div_pos (mul_pos hr0 (by linarith)) hrc
   set A := univ.filter (fun T : Finset (Fin n) => T ≠ ∅ ∧ T ≠ univ) with hA
   -- the potential: `κ (n - |T|)`, and `0` at `∅`
-  set φ : Finset (Fin n) → ℝ := fun T => if T = ∅ then 0 else κ * ((n : ℝ) - #T) with hφ
+  let H : ℕ → ℝ := fun i => if i = 0 then 0 else κ * ((n : ℝ) - i)
+  let φ : Finset (Fin n) → ℝ := fun T => H #T
   have hcard : ∀ T : Finset (Fin n), (#T : ℝ) ≤ n := fun T => by
     have := card_le_univ T
     rw [Fintype.card_fin] at this
     exact_mod_cast this
   have hφnn : ∀ T, 0 ≤ φ T := fun T => by
-    simp only [hφ]
+    simp only [φ, H]
     split_ifs
     · exact le_rfl
     · exact mul_nonneg hκ0.le (by linarith [hcard T])
@@ -1603,70 +1511,31 @@ theorem absorptionTime_le {n : ℕ} (hn : 3 ≤ n) {c r : ℝ} {WR : Matrix (Fin
     by_cases hT : T = ∅ ∨ T = univ
     · -- an absorbing state
       have hTA : T ∉ A := by simp [hA]; tauto
-      have habs : P T T = 1 := transitionMatrix_absorbing hR hM hr0 T (by
-        rcases hT with rfl | rfl <;> simp)
-      have hrow : ∀ T', T' ≠ T → P T T' = 0 := by
-        intro T' hT'
-        have hsum := Matrix.sum_row_of_mem_rowStochastic hPs T
-        rw [← add_sum_erase _ _ (mem_univ T), habs] at hsum
-        have hz : ∑ x ∈ univ.erase T, P T x = 0 := by linarith
-        exact (sum_eq_zero_iff_of_nonneg fun x _ => Matrix.nonneg_of_mem_rowStochastic hPs).mp
-          hz T' (mem_erase.mpr ⟨hT', mem_univ _⟩)
-      rw [sum_eq_single T (fun T' _ hT' => by rw [hrow T' hT', zero_mul])
-        (fun h => absurd (mem_univ T) h), habs, one_mul]
-      simp only [hTA, ↓reduceIte, sub_zero, le_refl]
+      rw [ite_eq_right hTA, sub_zero, ← sub_nonpos]
+      have key := sum_transitionMatrix_mul_sub hR hM hr0 T φ
+      rw [hP, key]
+      rcases hT with rfl | rfl <;> simp
     · -- a mixed state: the potential drops by at least `1`
       obtain ⟨hT0, hTU⟩ := not_or.mp hT
       have hTA : T ∈ A := by simp [hA, hT0, hTU]
-      simp only [hTA, ↓reduceIte]
-      have key := sum_transitionMatrix_mul_sub hR hM hr0 T φ
       set i := #T with hi
-      have hi1 : 1 ≤ i := card_pos.mpr (nonempty_iff_ne_empty.mpr hT0)
-      have hin : i + 1 ≤ n := by
-        have := (card_lt_iff_ne_univ T).mpr hTU
-        rw [Fintype.card_fin] at this
-        omega
-      have hφT : φ T = κ * ((n : ℝ) - i) := by simp [hφ, hT0, ← hi]
-      have hup : ∀ y ∈ Tᶜ, φ (insert y T) - φ T = -κ := by
-        intro y hy
-        have hy' : y ∉ T := mem_compl.mp hy
+      obtain ⟨hi1, hin⟩ := mixed_card_bounds hT0 hTU
+      have hφT : H i = κ * ((n : ℝ) - i) := ite_eq_right (by omega)
+      have hup : H (i + 1) - H i = -κ := by
         rw [hφT]
-        simp only [hφ, insert_ne_empty, ↓reduceIte, card_insert_of_notMem hy', ← hi]
-        push_cast
+        simp only [H, Nat.succ_ne_zero, ↓reduceIte, Nat.cast_add, Nat.cast_one]
         ring
-      have hdown : ∀ x ∈ T, φ (T.erase x) - φ T ≤ κ := by
-        intro x hx
+      have hdown : H (i - 1) - H i ≤ κ := by
         rw [hφT]
-        simp only [hφ]
-        split_ifs with h
+        unfold H
+        split_ifs
         · nlinarith [hcard T]
-        · rw [card_erase_of_mem hx, ← hi, Nat.cast_sub hi1]
-          push_cast
+        · rw [Nat.cast_sub hi1, Nat.cast_one]
           linarith
-      have hnum : ∑ x ∈ T, ∑ y ∈ Tᶜ, (r * cliqueWeights n x y * (φ (insert y T) - φ T) +
-          WR y x * (φ (T.erase x) - φ T)) ≤
-          -κ * (r / ((n : ℝ) - 1) * ((i : ℝ) * ((n : ℝ) - i)) - ∑ x ∈ T, ∑ y ∈ Tᶜ, WR y x) := by
-        have hle : ∀ x ∈ T, ∀ y ∈ Tᶜ, r * cliqueWeights n x y * (φ (insert y T) - φ T) +
-            WR y x * (φ (T.erase x) - φ T) ≤ -κ * (r / ((n : ℝ) - 1)) + κ * WR y x := by
-          intro x hx y hy
-          have hxy : x ≠ y := fun h => (mem_compl.mp hy) (h ▸ hx)
-          rw [hup y hy, cliqueWeights_apply, ite_eq_right_iff.mpr fun h => absurd h hxy]
-          have := mul_le_mul_of_nonneg_left (hdown x hx)
-            (Matrix.nonneg_of_mem_rowStochastic hR (i := y) (j := x))
-          have : r * (1 / ((n : ℝ) - 1)) * -κ = -κ * (r / ((n : ℝ) - 1)) := by ring
-          linarith
-        refine (sum_le_sum fun x hx => sum_le_sum fun y hy => hle x hx y hy).trans (le_of_eq ?_)
-        simp only [sum_add_distrib, sum_const, card_compl, Fintype.card_fin, nsmul_eq_mul,
-          ← mul_sum, ← hi]
-        rw [Nat.cast_sub (by omega)]
-        ring
       have hD := resident_flux_le hR hc1 hratio T
-      rw [← hi] at hD
+      have hD0 : 0 ≤ ∑ x ∈ T, ∑ y ∈ Tᶜ, WR y x :=
+        sum_nonneg fun _ _ => sum_nonneg fun _ _ => Matrix.nonneg_of_mem_rowStochastic hR
       have hclaim := drift_claim hn (by linarith) hr hi1 hin
-      have hnum' : ∑ x ∈ T, ∑ y ∈ Tᶜ, (r * cliqueWeights n x y * (φ (insert y T) - φ T) +
-          WR y x * (φ (T.erase x) - φ T)) ≤ -(κ * (r - c)) := by
-        refine hnum.trans ?_
-        nlinarith
       -- the total fitness is at most `r n`
       have hF : ∑ w, fitness r T w ≤ r * n := by
         calc ∑ w, fitness r T w ≤ ∑ _w : Fin n, r := sum_le_sum fun w _ => by
@@ -1679,18 +1548,17 @@ theorem absorptionTime_le {n : ℕ} (hn : 3 ≤ n) {c r : ℝ} {WR : Matrix (Fin
       have hκrc : κ * (r - c) = r * n := by
         rw [hκ]
         field_simp
-      rw [hκrc] at hnum'
-      have hq : (∑ x ∈ T, ∑ y ∈ Tᶜ, (r * cliqueWeights n x y * (φ (insert y T) - φ T) +
-          WR y x * (φ (T.erase x) - φ T))) / ∑ w, fitness r T w ≤ -1 := by
-        rw [div_le_iff₀ hFpos]
-        nlinarith
-      linarith
+      rw [ite_eq_left hTA, sub_eq_add_neg, add_comm (φ T), ← sub_le_iff_le_add,
+        clique_card_drift hn2 hr0 hR T H, div_le_iff₀ hFpos, hup]
+      have hflux := mul_le_mul_of_nonneg_left hdown hD0
+      linarith only [hflux, hκrc, hF, mul_le_mul_of_nonneg_left hclaim hκ0.le,
+        mul_le_mul_of_nonneg_left hD hκ0.le]
   -- the partial sums are at most `φ S ≤ κ n`
   have hpart : ∀ N, ∑ t ∈ range N, ∑ T ∈ A, (P ^ t) S T ≤ r / (r - c) * (n : ℝ) ^ 2 := by
     intro N
     refine (sum_pow_le_of_potential hPs A hφnn hdrop S N).trans ?_
     have : φ S ≤ κ * n := by
-      simp only [hφ]
+      simp only [φ, H]
       split_ifs
       · positivity
       · have := Nat.cast_nonneg (α := ℝ) #S

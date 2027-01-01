@@ -12,7 +12,9 @@ count operations, not bit operations; the polynomial bound above accounts for th
 
 ## Depends on
 
-- [Explicit encoding and size of finite games](explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
+- [Explicit finite game with rational payoffs](explicit-game.md)
+- [Payoff-table size of an explicit game](table-bit-length.md)
+- [Binary size of a rational number](rat-bit-length.md)
 - [Expected payoff of a mixed profile](nash-s-theorem/expected-payoff.md)
 - [Mixed Nash equilibrium](nash-s-theorem/is-mixed-nash.md)
 

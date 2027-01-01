@@ -84,6 +84,25 @@ private theorem incident_bound [Finite V] {M : G.Subgraph} (hM : M.IsMatching) (
   intro e he f hf
   exact (incident_eq hM he).trans (incident_eq hM hf).symm
 
+/-- Remove a matched edge and its endpoints. All other matched partners survive. -/
+theorem matching_peel [Finite V] (G : SimpleGraph V) {M : G.Subgraph} (hm : M.IsMatching)
+    {u v : V} (edge : M.Adj u v) :
+    M.edgeSet.ncard ≤ matchingNum (afterPair G u v) + 1 := by
+  classical
+  have subset : M.incidenceSet u ⊆ M.incidenceSet v := by
+    rintro e he
+    have eu := incident_eq hm he
+    have uv : s(u, v) ∈ M.incidenceSet u := ⟨Subgraph.mem_edgeSet.mpr edge, Sym2.mem_mk_left ..⟩
+    have uv' := incident_eq hm uv
+    have same : e = s(u, v) := eu.trans uv'.symm
+    exact ⟨he.1, same ▸ Sym2.mem_mk_right ..⟩
+  have bound := Set.ncard_le_ncard_sdiff_add_ncard M.edgeSet (M.incidenceSet u ∪ M.incidenceSet v)
+  rw [← remainder_edges] at bound
+  have left := ncard_le_matchingNum (matching_remainder (a := u) (b := v) hm)
+  have right := incident_bound hm v
+  rw [Set.union_eq_right.mpr subset] at bound
+  exact bound.trans (Nat.add_le_add left right)
+
 private theorem opt_le_residual_add [Finite V] {k : ℕ}
     (h : ∀ M : G.Subgraph, M.IsMatching → (M.incidenceSet a ∪ M.incidenceSet b).ncard ≤ k) :
     matchingNum G ≤ matchingNum (afterPair G a b) + k := by

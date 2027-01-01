@@ -121,11 +121,6 @@ private lemma sum_eval_bernsteinPolynomial_mul_div {M : ℕ} (hM : M ≠ 0) (p :
   simp_rw [mul_div_assoc', ← sum_div, sum_eval_bernsteinPolynomial_mul]
   exact mul_div_cancel_left₀ p (Nat.cast_ne_zero.mpr hM)
 
-/-- Summing a product weight over pairs factorizes. -/
-private lemma sum_prod_mul_mul {A B : ℕ} (F : Fin (A + 1) → ℝ) (G : Fin (B + 1) → ℝ) :
-    ∑ q : Fin (A + 1) × Fin (B + 1), F q.1 * G q.2 = (∑ a, F a) * ∑ b, G b := by
-  rw [Fintype.sum_prod_type, sum_mul_sum]
-
 /-- The binomial success probability of `X` in generation `t + 1`, given counts `q`. -/
 private noncomputable def parentX (MX MY : ℕ → ℕ) (mX : ℕ → ℝ) (u v : ℝ) (t : ℕ)
     (q : Fin (MX t + 1) × Fin (MY t + 1)) : ℝ :=

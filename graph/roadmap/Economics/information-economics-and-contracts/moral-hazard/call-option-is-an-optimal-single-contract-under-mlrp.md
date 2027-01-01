@@ -14,7 +14,10 @@ Assume the *monotone likelihood ratio property* of the source's Definition 2: wr
 
 ## Depends on
 
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), for the model and multiplicative separability.
+- [The screening model](screening-moral-hazard/screening-model.md)
+- [Mechanisms with limited liability](screening-moral-hazard/mechanisms-with-limited-liability.md)
+- [Mechanisms that offer a single contract](screening-moral-hazard/single-contract-mechanisms.md)
+- [Multiplicative separability](screening-moral-hazard/multiplicative-separability.md)
 - [An optimal single contract pays only at an extreme likelihood ratio](optimal-single-contract-pays-at-an-extreme-likelihood-ratio.md), for the type distribution, the induced probabilities $\bar p_i$ and the bound $\underline p$.
 
 ## Proof depends on

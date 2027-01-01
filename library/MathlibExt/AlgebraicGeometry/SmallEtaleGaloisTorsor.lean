@@ -13,17 +13,20 @@ public import MathlibExt.CategoryTheory.Sites.SheafTorsor
 /-!
 # A Galois covering is an étale torsor
 
-Let `X` be a scheme and `M` an abelian group. A Galois covering of `X` with group `M`
-(`AlgebraicGeometry.Scheme.Etale.GaloisCovering`) is an étale `X`-scheme `P`, surjective onto `X`,
-with a right action of `M` by automorphisms over `X` such that `P × M ⟶ P ×_X P`,
-`(p, m) ↦ (p, p · m)`, is an isomorphism.
+Let `X` be a scheme and `M` a type with a zero and an addition. A Galois covering of `X` with
+group `M` (`AlgebraicGeometry.Scheme.Etale.GaloisCovering`) is an étale `X`-scheme `P`, surjective
+onto `X`, with a right action of `M` by automorphisms over `X` such that `P × M ⟶ P ×_X P`,
+`(p, m) ↦ (p, p · m)`, is an isomorphism. The covering and the action lemmas use only the zero
+and the addition of `M`; the usual setting, `M` an abelian group, is the special case needed for
+the torsor below.
 
 * `AlgebraicGeometry.Scheme.Etale.GaloisCovering.smul`: a locally constant function `s : U → M`
   acts on a point `p : U ⟶ P` over `X`, by the action of `m` on the clopen piece where `s = m`.
-* `AlgebraicGeometry.Scheme.Etale.GaloisCovering.torsor`: **the sheaf `U ↦ Hom_X(U, P)` on the
-  small étale site is a torsor under the sheaf of locally constant `M`-valued functions**. For
-  every point `p` the map `s ↦ p · s` is bijective, by the isomorphism `P × M ≅ P ×_X P`, and `P`
-  has points locally, as `U ×_X P ⟶ U` is an étale covering with a point of `P`.
+* `AlgebraicGeometry.Scheme.Etale.GaloisCovering.torsor`: for `M` an abelian group and an
+  `R`-module, **the sheaf `U ↦ Hom_X(U, P)` on the small étale site is a torsor under the sheaf
+  of locally constant `M`-valued functions**. For every point `p` the map `s ↦ p · s` is
+  bijective, by the isomorphism `P × M ≅ P ×_X P`, and `P` has points locally, as `U ×_X P ⟶ U`
+  is an étale covering with a point of `P`.
 
 By `AlgebraicGeometry.Scheme.Etale.constantSheafIsoLocallyConstantModule`, the sheaf of locally
 constant functions is the constant sheaf on `M`.
@@ -54,11 +57,14 @@ lemma hom_ext_of_fiber {U V : X.Etale} (t : LocallyConstant U.left N) {a b : U �
   MorphismProperty.Over.Hom.ext
     (eq_of_fiber_ι (T := (Etale.forget X).obj U) t fun n ↦ congr_arg (fun f ↦ f.left) (h n))
 
-variable (X) (M : Type u) [AddCommGroup M]
+section
+
+variable (X) (M : Type u) [Zero M] [Add M]
 
 /-- A **Galois covering** of `X` with group `M`: an étale `X`-scheme `P`, surjective onto `X`,
 with a right action `m ↦ act m` of `M` by automorphisms over `X`, such that the morphism
-`P × M = ∐_{m ∈ M} P ⟶ P ×_X P` given by `(p, m) ↦ (p, p · m)` is an isomorphism. -/
+`P × M = ∐_{m ∈ M} P ⟶ P ×_X P` given by `(p, m) ↦ (p, p · m)` is an isomorphism. Only the zero
+and the addition of `M` are used; `M` an abelian group is the usual case. -/
 structure GaloisCovering where
   /-- The covering space. -/
   P : X.Etale
@@ -236,6 +242,13 @@ lemma exists_cover (U : X.Etale) :
   rw [Set.iUnion_const]
   exact Set.range_eq_univ.mpr (pullback.fst U.hom G.P.hom).surjective
 
+end GaloisCovering
+
+end
+
+namespace GaloisCovering
+
+variable {M : Type u} [AddCommGroup M] (G : GaloisCovering X M)
 variable (R : Type (u + 1)) [Ring R] [Module R M]
 
 /-- **The torsor of a Galois covering.** For a Galois covering `P` of `X` with group `M` and a ring

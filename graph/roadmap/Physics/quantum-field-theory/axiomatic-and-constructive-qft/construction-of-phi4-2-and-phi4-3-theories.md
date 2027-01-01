@@ -29,18 +29,25 @@ $$
 
 ## Depends on
 
+- [Cutoff $\phi^4$ measure in a box](cutoff-phi4-measure-in-a-box.md)
 - [Osterwalder–Schrader reconstruction theorem](osterwalder-schrader-reconstruction-theorem.md)
 - [Euclidean Gaussian free field measure and Wick ordering](gaussian-free-field-and-wick-ordering.md)
 - [Polymer cluster expansion and Kotecký–Preiss convergence criterion](polymer-cluster-expansion-convergence.md)
 
 ## Proof depends on
 
+- [Nelson's bound: the $\phi^4_2$ measure in a box](phi4-2-measure-in-a-box.md), for the measures in a box in dimension two
 - [Osterwalder–Schrader reconstruction theorem](osterwalder-schrader-reconstruction-theorem.md)
 - [Polymer cluster expansion and Kotecký–Preiss convergence criterion](polymer-cluster-expansion-convergence.md)
 
 ## Expansion
 
-Break this constructive-QFT milestone into: (1) Nelson's hypercontractive lower bound proving $\exp(-\lambda \int_\Lambda :\phi^4:_C) \in L^p(d\mu_C)$ in $d = 2$ (Glimm–Jaffe §8.6); (2) Dirichlet/Neumann covariance monotonicity and the Griffiths–Kelly–Sherman (GKS) / Lebowitz correlation inequalities giving the infinite-volume $\phi^4_2$ limit at arbitrary coupling (Glimm–Jaffe Ch. 11 & 19); (3) weak-coupling cluster expansion proving exponential clustering, OS0' linear growth, and mass gap for $\phi^4_2$ (Glimm–Jaffe–Spencer 1974); (4) $d = 3$ phase-space cell expansion and renormalization-group / Brydges–Fröhlich–Sokal counterterm cancellation proving uniform ultraviolet stability $\log Z_{\Lambda, \kappa} = O(|\Lambda|)$ (Glimm–Jaffe 1973); and (5) Feldman–Osterwalder (1976) weak-coupling cluster expansion verifying OS0'–OS4 and non-Gaussianity for $\phi^4_3$.
+The first step of this constructive-QFT milestone, Nelson's bound for a box in $d = 2$, has [its own page](phi4-2-measure-in-a-box.md). The other steps need pages whose hypotheses are taken from the cited theorems:
+
+- the infinite-volume $\phi^4_2$ limit at arbitrary coupling, by Dirichlet/Neumann covariance monotonicity and the Griffiths–Kelly–Sherman (GKS) / Lebowitz correlation inequalities (Glimm–Jaffe Ch. 11 & 19). First fix the boundary conditions: the measures in a box above have the covariance of the whole space, while monotonicity in $\Lambda$ by these inequalities is a statement for a Dirichlet covariance in the box with the Wick powers of the whole space. It has to be compared which of these measures the limit and the axioms OS0'–OS3 are stated for, and which infinite-volume state the theorem on the phase transition is about;
+- the weak-coupling cluster expansion proving exponential clustering, OS0' linear growth, and mass gap for $\phi^4_2$ (Glimm–Jaffe–Spencer 1974);
+- ultraviolet stability in $d = 3$. What does the theorem of Glimm and Jaffe (1973), which is about the Hamiltonian, imply for the partition functions $Z_{\Lambda, \kappa}$ of this page? For which cutoffs, which boxes and which normalization of $\delta m^2$ and $E$ does a bound of $\log Z_{\Lambda, \kappa}$ by a multiple of $|\Lambda|$ follow, and is it an upper bound, a lower bound or both? Which method gives it: a phase-space cell expansion, or a renormalization-group argument of the kind of Brydges, Fröhlich and Sokal?
+- weak coupling in $d = 3$. For which finite-volume measures is the theorem of Feldman and Osterwalder (1976) stated, and which limits does it take, in which order? Which of OS0'–OS4, the non-Gaussianity and the mass gap are part of the theorem, and which need a further argument?
 
 ## Sources
 

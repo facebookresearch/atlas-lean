@@ -939,9 +939,7 @@ Lecture 12, p. 75 (Voronoi dual and circumcircle property); Lecture 13, p. 80
 Source: Geometric Algorithms, Utrecht University, 2023, “Delaunay triangulations”,
 https://ics-websites.science.uu.nl/docs/vakken/ga/2023/slides/slides9.pdf, slide 22
 (further reading). -/
-@[nolint unusedArguments] -- `hncol` already forces at least three points
-public theorem exists_delaunayTriangulation (pts : List (ℝ × ℝ)) (n : ℕ)
-    (hcard : pts.toFinset.card = n) (hn : 3 ≤ n)
+public theorem exists_delaunayTriangulation (pts : List (ℝ × ℝ))
     (hncol : ¬ Collinear ℝ (↑pts.toFinset : Set (ℝ × ℝ)))
     (hgen3 : ∀ a ∈ pts.toFinset, ∀ b ∈ pts.toFinset, ∀ c ∈ pts.toFinset,
       a ≠ b → a ≠ c → b ≠ c → ¬ Collinear ℝ ({a, b, c} : Set (ℝ × ℝ)))

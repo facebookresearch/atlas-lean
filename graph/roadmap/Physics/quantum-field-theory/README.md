@@ -3,7 +3,12 @@
 Quantum fields, gauge charges, their symmetries and explicitly specified models of particle and string dynamics. Results internal to a model do not constitute experimental confirmation.
 
 - [Quantum field theory foundations: the free real scalar field in a box](free-scalar-field/README.md)
-- [Dirac quantization of magnetic charge](dirac-monopole-charge-quantization.md)
+- [Integer powers of the unit-circle phase](integer-powers-of-the-unit-circle-phase.md)
+- [North and south potentials for a magnetic monopole](north-and-south-monopole-potentials.md)
+- [Single-valued phase on the monopole overlap](single-valued-phase-on-the-monopole-overlap.md)
+- [Wave functions in the north and south monopole gauges](wave-functions-in-the-two-monopole-gauges.md)
+- [Dirac quantization condition for electric and magnetic charge](quantization-condition-for-electric-and-magnetic-charge.md)
+- [A Hermitian line bundle with the curvature of a magnetic monopole](line-bundles-with-monopole-curvature.md)
 - [Closed String Oscillators](closed-string-oscillators.md)
 - [Closed String Oscillator Degeneracy](closed-string-oscillator-degeneracy.md)
 - [Closed String Vector Oscillator](closed-string-vector-oscillator.md)
@@ -14,3 +19,8 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [Axiomatic and constructive quantum field theory](axiomatic-and-constructive-qft/README.md)
 - [Fusion and modular tensor categories](fusion-and-modular-tensor-categories/README.md)
 - [Module categories and Morita equivalence](module-categories-and-morita-equivalence/README.md)
+- [State-sum TQFTs and higher gauge theory](state-sum-tqfts-and-higher-gauge-theory/README.md)
+- [Lattice models of topological order](lattice-models-of-topological-order/README.md)
+- [Poincaré representations and relativistic particles](poincare-representations-and-particles/README.md)
+- [Electroweak symmetry breaking and topological defects](electroweak-breaking-and-topological-defects/README.md)
+- [Bogoliubov vacua and perturbative renormalization](bogoliubov-vacua-and-renormalization/README.md)

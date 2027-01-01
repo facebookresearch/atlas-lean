@@ -3,7 +3,16 @@
 Iteration of piecewise affine maps of the natural numbers and of Fractran programs, and the arithmetical complexity of deciding whether every orbit reaches 1 or halts.
 
 - [Collatz functions](problem-2.md)
+- [Conway functions](conway-functions.md)
+- [Stopping of Conway functions is undecidable](stopping-of-conway-functions-is-undecidable.md)
 - [Fractran programs](fractran-programs.md)
+- [Primitive recursive counter blocks that terminate from inside](counter-blocks-with-termination-from-inside.md)
+- [Bounded search from arbitrary counter configurations](bounded-search-from-arbitrary-counter-configurations.md)
+- [Binary tape simulation preserving halting from every configuration](binary-tape-simulation-from-every-configuration.md)
+- [Uniform halting from every configuration of a single-tape machine](all-configuration-halting-on-one-tape.md)
+- [The Fractran program of a Turing machine](fractran-program-of-a-turing-machine.md)
+- [The Fractran program of a Turing machine simulates its steps on codes, and from any positive integer halts or reaches a code](fractran-program-follows-the-turing-machine.md)
+- [Fractran simulation with halting from arbitrary starting values](fractran-simulation-from-arbitrary-inputs.md)
 - [Uniform halting of Fractran programs is Π⁰₂-complete](uniform-halting-of-fractran-programs-is-pi02.md)
 - [The generalized Collatz problem is Π⁰₂-complete](the-generalized-collatz-problem-is-pi02-complete.md)
 - [Table](table.md)

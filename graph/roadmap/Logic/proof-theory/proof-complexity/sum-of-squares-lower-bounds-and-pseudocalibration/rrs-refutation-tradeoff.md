@@ -15,7 +15,13 @@ Reduce strong refutation to bounding the injective norm of the random $k$-tensor
 ## Depends on
 
 - [Refutation of random constraint satisfaction problems](random-csp-refutation.md)
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
+- [Degree-$d$ sum-of-squares (Lasserre) relaxation](../lasserre-hierarchy/sos-value.md)
+- [Mixed derivation](../algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/mixed-derivation.md)
+
+## Proof depends on
+
+- [Fourier inversion on the Boolean cube](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-expansion.md)
+- [Matrix Chernoff inequality](../../../../Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-chernoff.md)
 
 ## Sources
 

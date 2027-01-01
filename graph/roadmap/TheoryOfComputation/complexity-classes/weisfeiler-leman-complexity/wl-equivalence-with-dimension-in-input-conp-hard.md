@@ -9,9 +9,12 @@ The problem of deciding, given finite simple uncolored graphs $G$ and $H$ and a 
 - [The class coNP](../the-classes-p-np-and-conp/co-np.md)
 - [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
-## Expansion
+## Proof depends on
 
-A good expansion gives pages to the reduction both sources use. It starts from deciding whether a graph of bounded maximum degree has treewidth at most $k$, which is NP-complete: Seppelt uses graphs of maximum degree at most $9$, made connected with maximum degree at most $10$, and Lichter, Raßmann and Schweitzer use cubic graphs. It maps a base graph and $k$ to the even and odd CFI graphs of the base graph with the same $k$. For a connected base graph these two graphs are equivalent in dimension $k$ exactly when its treewidth is at least $k+1$, and for bounded degree they have size polynomial in the base graph (Seppelt, proof of Theorem 5, Section 8).
+- [TREEWIDTH ON CUBIC GRAPHS is NP-complete](../../np-completeness/graph-coloring-and-partitioning/width-parameters-linear-layouts-and-grid-embeddings/treewidth/treewidth-cubic-np-complete.md): the reduction starts from deciding whether a graph of bounded maximum degree has treewidth at most $k$, which is NP-complete: Seppelt uses graphs of maximum degree at most $9$, made connected with maximum degree at most $10$, and Lichter, Raßmann and Schweitzer use cubic graphs.
+- [Even and odd CFI graphs of a base graph](conp-hardness-reduction/even-and-odd-cfi-graphs.md)
+- [CFI graphs are equivalent exactly when the base graph has large treewidth](conp-hardness-reduction/cfi-graphs-equivalent-iff-treewidth-large.md)
+- [CFI graphs of a bounded-degree base graph have polynomial size](conp-hardness-reduction/cfi-graphs-have-polynomial-size.md)
 
 ## Remarks
 

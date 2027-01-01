@@ -28,19 +28,15 @@ In particular, the discrepancies $p^n\mathcal L[u](p)-\mathcal L[u^{(n)}](p)$ at
 
 ## Proof depends on
 
-- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
-- [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
-- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): absolute convergence for $\operatorname{Re}p>a$.
+- [Laplace transform of a derivative](laplace-transform-of-a-derivative.md): applied to $u,u',\dots,u^{(n-1)}$.
+- [Boundary atom in the derivative of a zero extension](../../../distributions/distributional-derivatives/boundary-atom-in-the-derivative-of-a-zero-extension.md): $D(Ev)=E(v')+v(0+)\,\delta_0$, applied to $v=u,\dots,u^{(n-1)}$.
+- [The distributions $\delta_a,D\delta_a,\ldots,D^{n-1}\delta_a$ on $\mathbb R$ are linearly independent](../../../distributions/distributional-derivatives/linear-independence-of-dirac-derivatives.md): linear independence of the Dirac derivatives at zero.
+- [Lagrange interpolation over a field](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): uniqueness of the degree-less-than-$n$ interpolant.
 
 ## Expansion
 
-A good expansion links:
-
-- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md) and [Laplace transform of a derivative](laplace-transform-of-a-derivative.md), iterated $n$ times for the transform identity;
-- the jump formula $D(Ev)=E(v')+v(0)\,\delta_0$ for $v$ continuously differentiable on $[0,\infty)$ (no page yet);
-- linear independence of $\delta_0,D\delta_0,\ldots,D^{n-1}\delta_0$ as distributions on $\mathbb R$ (no page yet);
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), for recovering $B_n$ from its values at $n$ distinct points.
+- Formalize the initial jets in the unilateral Laplace transform.
 
 ## Sources
 

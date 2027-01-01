@@ -11,21 +11,15 @@ Let $k$ be an algebraically closed field, $\ell$ a prime different from $\operat
 
 ## Proof depends on
 
-
+- [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](../isogenies-of-elliptic-curves/frobenius-factorization-of-an-isogeny.md)
 - [Degrees of isogenies multiply under composition](../isogenies-of-elliptic-curves/degree-is-multiplicative.md)
 - [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [A separable isogeny of prime degree is cyclic](prime-degree-separable-isogeny-is-cyclic.md)
 - [Lifting a kernel generator through two non-backtracking steps](two-step-isogeny-kernel-generator-lift.md)
 - [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
-
-## Expansion
-
-Multiplicativity gives degree $\ell^m$. Each factor is separable because its degree is prime to the characteristic, and separability is preserved by composition. Thus the kernel has order $\ell^m$. Prime-degree cyclicity handles $m=1$, and the two-step generator lift handles $m=2$.
-
-For $m\ge3$, the suffix $\psi=\varphi_m\circ\cdots\circ\varphi_2$ still has no backtracking. Inductively its kernel is cyclic of order $\ell^{m-1}$. If $R_1$ generates this kernel, then $\ell^{m-2}R_1$ generates its unique order-$\ell$ subgroup, which is $\ker\varphi_2$. Use surjectivity of multiplication by $\ell$ on $E_1(k)$ to choose $Q$ with $\ell Q=R_1$, and set $R_0=\hat\varphi_1(Q)$. The dual identity gives $\varphi_1(R_0)=R_1$, so $R_0$ belongs to $\ker(\psi\circ\varphi_1)$. If $\ell^{m-1}R_0=\hat\varphi_1(\ell^{m-2}R_1)$ were zero, the order-$\ell$ kernels of $\hat\varphi_1$ and $\varphi_2$ would coincide. Separable isogenies with the same source and kernel differ by an isomorphism of their targets, so this equality would be backtracking. Hence $R_0$ has order $\ell^m$ and generates the full kernel.
-
-The proof of Proposition 1 by Charles, Goren and Lauter takes the contrapositive route: the first prefix whose kernel is not cyclic ends at a backtracking step.
+- [Finite subgroups of a cyclic group are determined by their orders](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md)
+- [Divisibility of points](../function-field-pullbacks-on-a-weierstrass-curve/exists-zsmul-eq-of-is-alg-closed.md)
 
 ## Sources
 

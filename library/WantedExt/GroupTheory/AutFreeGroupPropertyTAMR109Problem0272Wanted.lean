@@ -27,11 +27,12 @@ Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006
 Bridson and K. Vogtmann), Question 2.4. UnsolvedMath record UM-11000272 (`AMR-109-0272`), dataset
 ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-`Aut(F_n)` is `MulAut (FreeGroup (Fin n))`. Property (T) is the predicate `PropertyT` of the
-existing entry `WantedExt/GroupTheory/OnPropertyTWanted.lean`: a finite symmetric generating set `S`
+`Aut(F_n)` is `MulAut (FreeGroup (Fin n))`. Property (T) is the predicate `PropertyT` of
+`MathlibExt/GroupTheory/OnPropertyT.lean`: a finite symmetric generating set `S`
 and `λ > 0` with `Δ² - λΔ` a sum of hermitian squares in `ℝG`, `Δ = |S| - ∑ s` (Ozawa's
-characterization of (T) for finitely generated groups, used by all three resolving papers). That
-entry states the case `n ≥ 6`; this one adds `n = 5`. The case `n = 4` rests only on M. Nitsche's
+characterization of (T) for finitely generated groups, used by all three resolving papers).
+`MathlibExt/GroupTheory/AutFreeGroupPropertyT.lean` proves the case `n ≥ 6`; this entry adds
+`n = 5`. The case `n = 4` rests only on M. Nitsche's
 computer proof (arXiv:2009.05134), which has no journal record (no Crossref entry, no arXiv
 journal-ref, checked 2026-10-24), so it is not stated here: it is the open entry
 `OpenConjectures/GroupTheory/AutF4PropertyT`.
@@ -39,7 +40,7 @@ journal-ref, checked 2026-10-24), so it is not stated here: it is the open entry
 
 /-- Bridson–Vogtmann's question (Farb (ed.), Problems on Mapping Class Groups, Ch. 20, Question
 2.4), answered for `n ≥ 5`: `Aut(F_n)` has Kazhdan's property (T) for every `n > 4`. Property (T)
-is the predicate `PropertyT` of `WantedExt.GroupTheory.OnPropertyTWanted` (Ozawa's
+is the predicate `PropertyT` of `MathlibExt.GroupTheory.OnPropertyT` (Ozawa's
 characterization used in Kaluba–Kielak–Nowak, equation (2)). -/
 def autFreeGroupPropertyT : Prop :=
   ∀ n : ℕ, 4 < n →

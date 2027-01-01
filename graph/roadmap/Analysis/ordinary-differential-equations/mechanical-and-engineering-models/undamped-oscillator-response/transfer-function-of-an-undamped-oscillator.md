@@ -25,11 +25,7 @@ Thus at real $s$ in the domain of the transformed equation, the one-sided Laplac
 
 ## Proof depends on
 
-- [Laplace transform of a derivative](../../../harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md)
-
-## Expansion
-
-Attach the second-derivative transform with its two initial terms (Lebl, §6.2.1, Table 6.2, p. 300) and transform linearity (Theorem 6.1.1, p. 295).
+- [Laplace identity throughout the open convergence half plane](laplace-identity-throughout-the-open-convergence-half-plane.md)
 
 ## Sources
 

@@ -17,10 +17,17 @@ where the right-hand side is identified with its image in $G/\Phi(G)$.
 - [Fitting's theorem: products of normal nilpotent subgroups](fitting-theorem.md)
 - [Nilpotence modulo the Frattini subgroup lifts](nilpotent-modulo-frattini-is-nilpotent.md)
 - [Nilpotence of the Frattini subgroup](p-cores-and-frattini-generators/nilpotence-of-the-frattini-subgroup.md) — Craven uses this in Corollary 2.21 for the inclusion of the Frattini subgroup in the Fitting subgroup.
+- [Correspondence theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
+- [Quotients of nilpotent groups are nilpotent](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/quotients-of-nilpotent-groups-are-nilpotent.md)
 
 ## Expansion
 
-Prerequisite to attach: the correspondence for normal subgroups of a quotient (Craven, proof of Corollary 2.23, p. 11).
+- Prove that the Frattini subgroup $\Phi(G)$ is a normal subgroup of $G$ (used without proof in Craven, 2008, Section 2.2, proof of Corollary 2.21, p. 11).
+- Prove that the Frattini subgroup $\Phi(G)$ of a finite group $G$ is nilpotent ([Nilpotence of the Frattini subgroup](p-cores-and-frattini-generators/nilpotence-of-the-frattini-subgroup.md)).
+- Prove that under the quotient map $\pi \colon G \to G/\Phi(G)$, subgroups of $G/\Phi(G)$ correspond bijectively and inclusion-preservingly to subgroups of $G$ containing $\Phi(G)$ ([Correspondence theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)).
+- Prove that under the quotient map $\pi \colon G \to G/\Phi(G)$, a subgroup $\bar{N} \le G/\Phi(G)$ is normal in $G/\Phi(G)$ if and only if its preimage $N = \pi^{-1}(\bar{N})$ is normal in $G$ (used without proof in Craven, 2008, Section 2.2, proof of Corollary 2.23, p. 11).
+- Prove that if $N$ is a normal subgroup of $G$ containing $\Phi(G)$ such that $N/\Phi(G)$ is nilpotent, then $N$ is nilpotent ([Nilpotence modulo the Frattini subgroup lifts](nilpotent-modulo-frattini-is-nilpotent.md)).
+- Prove that the quotient $F(G)/\Phi(G)$ of the nilpotent Fitting subgroup $F(G)$ by $\Phi(G)$ is nilpotent ([Quotients of nilpotent groups are nilpotent](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/quotients-of-nilpotent-groups-are-nilpotent.md)).
 
 ## Sources
 

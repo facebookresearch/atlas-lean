@@ -1585,4 +1585,26 @@ public theorem satDec_polyManyOneRed_pathwidthChordalGraphs :
   exact ⟨reducePathwidth ∘ f, hf.comp polyReducePathwidth,
     fun x => (he x).trans (reducePathwidth_correct (f x))⟩
 
+open BitstringEncoding Cslib.Complexity.Karp
+open Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect
+
+public theorem satDec_polyManyOneRed_of_chordal_agreement {L : ComplexityTheory.DecisionProblem}
+    (blank : L [] = false)
+    (agree : ∀ i, WellFormed i → pathwidthChordalGraphsDec (bitEncode i) = L (bitEncode i)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec L := by
+  refine satDec_polyManyOneRed_cliqueDec.trans ⟨reducePathwidth, polyReducePathwidth, fun x => ?_⟩
+  rw [reducePathwidth_correct, reducePathwidth, cliqueToDensest]
+  split
+  next k n bits hx =>
+    split
+    · rw [emitInstance_encode]
+      refine agree _ (instance_wf ?_)
+      have bounds : n ≤ x.length ∧ k ≤ x.length := by
+        rw [decodeKG_eq_some_iff.mp hx]
+        simp [encodeKG]
+        omega
+      simpa [reserveCounter] using counter_big bounds.1 bounds.2
+    · exact blank.symm
+  next => exact blank.symm
+
 end MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs

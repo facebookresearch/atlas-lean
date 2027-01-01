@@ -16,7 +16,7 @@ The isomorphisms $E_\infty^{s,t}\cong F^sH^{s+t}/F^{s+1}H^{s+t}$ identify the li
 
 ## Depends on
 
-- [Products on the Serre pages and the sign on the second page](signed-product-on-the-serre-second-page.md)
+- [Filtered cup products on the cohomological Serre pages](filtered-cup-products-on-the-cohomological-serre-pages.md)
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md)
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md)
 - [Cup product](../homology-cohomology/cup-product.md)

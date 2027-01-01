@@ -14,20 +14,26 @@ reversal-bounded counter).
 
 ## Depends on
 
-- [Checking stack automata with reversal-bounded counters](checking-stack-automata-with-reversal-bounded.md)
+- [One-way checking stack machines and reversal bounds](checking-stack-automata-with-reversal-bounded.md)
+- [The deterministic machine class](dcsacm.md)
+- [Emptiness of the accepted language](emptiness-problem.md)
+- [Letter-bounded languages](../is-letter-bounded.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Membership for nondeterministic checking stack automata with two counters is undecidable](membership-for-nondeterministic-checking-stack.md)
+- [Empty-word membership for nondeterministic checking stack automata with two counters is undecidable](empty-word-membership-for-nondeterministic-checking-stack-automata-with-two-counters.md)
+- [Emptiness is undecidable for letter-bounded two-way deterministic two-counter machines](emptiness-for-two-way-deterministic-two-counter-machines-over-letter-bounded-languages.md)
+- [Equivalence of nondeterministic membership and deterministic emptiness as decidability questions](store-machine-membership-and-emptiness.md)
 
 ## Expansion
 
-For any complete class of machines given by store types, decidability of membership for the nondeterministic machines is
-equivalent to decidability of emptiness for the deterministic machines. The undecidability of membership for
-$\mathrm{NCSACM}(2)$ therefore transfers. Directly, a deterministic machine copies its one-way input onto the checking stack and
-then simulates a two-way deterministic machine with two reversal-bounded counters on it, so its language is empty iff that
-machine's language is.
+Two results remain for the no-read/no-counter restriction:
+
+- Emptiness is undecidable for deterministic two-way automata with two reversal-bounded counters, even for
+  letter-bounded languages.
+- Every such letter-bounded language is accepted by a one-way deterministic checking stack automaton with two
+  reversal-bounded counters under the no-read/no-counter restriction, effectively given the two-way automaton.
 
 ## Sources
 

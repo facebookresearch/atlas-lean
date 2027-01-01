@@ -28,7 +28,7 @@ For the torus $T^2$ ($\chi = 0$), the same trichotomy corresponds to periodic/el
 
 - [Teichmüller displacement of a mapping class](teichmuller-displacement-of-a-mapping-class.md)
 - [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
-- [An invariant Teichmüller line at a positive displacement minimum](invariant-line-at-minimal-displacement.md)
+- [Translation along a line through a displacement minimizer](translation-along-a-line-through-a-displacement-minimizer.md)
 - [Dehn twist about a simple closed curve](dehn-twist.md)
 - [Brouwer's fixed-point theorem for the standard simplex](../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point.md)
 

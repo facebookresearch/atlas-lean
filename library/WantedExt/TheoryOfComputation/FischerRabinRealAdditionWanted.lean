@@ -12,7 +12,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.TheoryOfComputation.FischerRabinWanted
+public import CSLibExt.TheoryOfComputation.PresburgerLowerBoundDefs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 @[expose] public section
 

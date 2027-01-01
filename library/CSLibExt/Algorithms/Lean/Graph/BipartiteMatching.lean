@@ -330,12 +330,6 @@ private theorem AltPath.mono {k : ℕ} {j : Fin b} {P : List (Fin a × Fin b)}
   ⟨h.head, h.edge, fun p hp => ⟨layers_fst_mono (Nat.le_succ k) (h.layer p hp).1,
     layers_snd_mono (Nat.le_succ _) (h.layer p hp).2⟩, h.nodup_fst, h.nodup_snd, h.chain, h.last⟩
 
-private theorem mem_layers_fst_of_mate {k : ℕ} {i : Fin a} {j : Fin b}
-    (hj : j ∈ (layers adj mate k).2) (hm : mate j = some i) : i ∈ (layers adj mate k).1 := by
-  cases k with
-  | zero => simp [layers_zero_snd] at hj
-  | succ k => exact mem_layers_succ_fst.2 (Or.inr ⟨j, hj, hm⟩)
-
 private theorem find?_some_of_exists {α : Type*} {l : List α} {q : α → Bool}
     (h : ∃ x ∈ l, q x = true) : ∃ x, l.find? q = some x := by
   cases hf : l.find? q with
@@ -343,6 +337,34 @@ private theorem find?_some_of_exists {α : Type*} {l : List α} {q : α → Bool
       obtain ⟨x, hx, hq⟩ := h
       exact absurd hq (by simpa using List.find?_eq_none.1 hf x hx)
   | some x => exact ⟨x, rfl⟩
+
+/-- Let `P` be an alternating path from `j'` within round `k`. Let `i` be a left vertex reached
+within `k + 1` rounds but not within `k`, and `j` a right vertex reached within `k + 2` rounds but
+not within `k + 1`. If `i` is the partner of `j'`, and `j` is a neighbour of `i` whose partner is
+not `i`, then putting `(i, j)` in front of `P` gives an alternating path from `j` within round
+`k + 1`. -/
+private theorem AltPath.cons {k : ℕ} {i : Fin a} {j j' : Fin b} {P : List (Fin a × Fin b)}
+    (hP : AltPath adj mate k j' P) (hi : i ∈ (layers adj mate (k + 1)).1)
+    (hj : j ∈ (layers adj mate (k + 2)).2) (hadj : j ∈ adj i) (hm : mate j ≠ some i)
+    (hj' : mate j' = some i) (hik : i ∉ (layers adj mate k).1)
+    (hjk : j ∉ (layers adj mate (k + 1)).2) : AltPath adj mate (k + 1) j ((i, j) :: P) := by
+  obtain ⟨hh, he, hl, hn1, hn2, hc, hlast⟩ := hP
+  refine ⟨rfl, List.forall_mem_cons.2 ⟨⟨hadj, hm⟩, he⟩,
+    List.forall_mem_cons.2 ⟨⟨hi, hj⟩, fun p hp => ⟨layers_fst_mono (Nat.le_succ k) (hl p hp).1,
+      layers_snd_mono (Nat.le_succ _) (hl p hp).2⟩⟩, ?_, ?_, ?_, ?_⟩
+  · refine List.nodup_cons.2 ⟨fun h => ?_, hn1⟩
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.1 h
+    exact hik (hl p hp).1
+  · refine List.nodup_cons.2 ⟨fun h => ?_, hn2⟩
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.1 h
+    exact hjk (hl p hp).2
+  · refine List.isChain_cons.2 ⟨fun q hq => ?_, hc⟩
+    obtain rfl : q.2 = j' := by simpa [Option.mem_def.mp hq] using hh
+    exact hj'
+  · intro p hp
+    cases P with
+    | nil => simp at hh
+    | cons q P => exact hlast p (by simpa using hp)
 
 /-- **The walk back is an alternating path.** Let $\mathrm{mate}$ be a valid partner assignment.
 For every level $k$ and every right vertex $j$ reached within $k + 1$ rounds of the alternating
@@ -388,45 +410,8 @@ theorem pathTo_spec (hv : Valid adj mate) : ∀ (k : ℕ) (j : Fin b),
         have hj'm : mate j' = some i' := by simpa using List.find?_some hf'
         have hj'eq : j' = j'' := hv.inj i' j' j'' hj'm hj''m
         subst hj'eq
-        have ih := pathTo_spec hv k j' hj''R
         simp only [pathTo, hjk, ite_false, hf, hf']
-        obtain ⟨hh, he, hl, hn1, hn2, hc, hlast⟩ := ih
-        have hne : pathTo adj mate k j' ≠ [] := by
-          intro h; rw [h] at hh; simp at hh
-        refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
-        · intro p hp
-          rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨hi'adj, hi'm⟩
-          · exact he p hp
-        · intro p hp
-          rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨hi'Z, hj⟩
-          · exact ⟨layers_fst_mono (Nat.le_succ k) (hl p hp).1,
-              layers_snd_mono (Nat.le_succ _) (hl p hp).2⟩
-        · rw [List.map_cons, List.nodup_cons]
-          refine ⟨fun hmem => ?_, hn1⟩
-          obtain ⟨p, hp, hpi⟩ := List.mem_map.1 hmem
-          have := (hl p hp).1
-          rw [hpi] at this
-          exact hnot this
-        · rw [List.map_cons, List.nodup_cons]
-          refine ⟨fun hmem => ?_, hn2⟩
-          obtain ⟨p, hp, hpj⟩ := List.mem_map.1 hmem
-          have := (hl p hp).2
-          rw [hpj] at this
-          exact hjk this
-        · rw [List.isChain_cons]
-          refine ⟨fun q hq => ?_, hc⟩
-          obtain ⟨q', hq', rfl⟩ : ∃ q', (pathTo adj mate k j').head? = some q' ∧ q' = q :=
-            ⟨q, hq, rfl⟩
-          have : q'.2 = j' := by simpa [hq'] using hh
-          simp only [this, hj'm]
-        · intro p hp
-          rw [List.getLast?_cons, Option.mem_def] at hp
-          obtain ⟨x, hx⟩ := Option.ne_none_iff_exists'.1 (List.getLast?_eq_none_iff.not.2 hne)
-          rw [hx] at hp
-          simp only [Option.getD_some, Option.some.injEq] at hp
-          exact hlast p (by rw [Option.mem_def, hx, hp])
+        exact (pathTo_spec hv k j' hj''R).cons hi'Z hj hi'adj hi'm hj'm hnot hjk
 
 private theorem flip_eq_some {P : List (Fin a × Fin b)} (hn : (P.map Prod.snd).Nodup)
     {i : Fin a} {j : Fin b} :
@@ -480,29 +465,45 @@ private theorem head_or_pred {R : Fin a × Fin b → Fin a × Fin b → Prop} :
         · exact Or.inr ⟨x, by simp, hc.1 q h⟩
         · exact Or.inr ⟨p, List.mem_cons_of_mem _ hp, hpq⟩
 
+/-- **Flipping disjoint alternating paths at once keeps a matching.** Let $\mu$ be a valid partner
+array (partners are neighbours and no left vertex is the partner of two right vertices), $k$ a
+natural number, and $P_1, \dots, P_r$ paths each of which is an alternating path for $\mu$, with
+round bound $k$, from some right vertex. Suppose no left vertex and no right vertex occurs twice in
+the concatenation $P_1 \cdots P_r$. Then the partner array obtained from $\mu$ by matching each
+pair of the concatenation and keeping the other partners is valid. -/
+theorem valid_flip_flatten (hv : Valid adj mate) {k : ℕ} {Ps : List (List (Fin a × Fin b))}
+    (hPs : ∀ P ∈ Ps, ∃ j, AltPath adj mate k j P) (h1 : (Ps.flatten.map Prod.fst).Nodup)
+    (h2 : (Ps.flatten.map Prod.snd).Nodup) : Valid adj (flip mate Ps.flatten) := by
+  refine ⟨fun i j' h => ?_, fun i j₁ j₂ h₁ h₂ => ?_⟩
+  · rcases (flip_eq_some h2).1 h with h | ⟨-, h⟩
+    · obtain ⟨P, hP, hp⟩ := List.mem_flatten.1 h
+      obtain ⟨j, hPj⟩ := hPs P hP
+      exact (hPj.edge _ hp).1
+    · exact hv.edge i j' h
+  · have key : ∀ j₁ j₂, (i, j₁) ∈ Ps.flatten → (∀ p ∈ Ps.flatten, p.2 ≠ j₂) →
+        mate j₂ = some i → False := by
+      intro j₁ j₂ hp hall hm
+      obtain ⟨P, hP, hp⟩ := List.mem_flatten.1 hp
+      obtain ⟨j, hPj⟩ := hPs P hP
+      rcases last_or_succ hPj.chain _ hp with hl | ⟨q, hq, hqm⟩
+      · exact hPj.last _ hl j₂ hm
+      · exact hall q (List.mem_flatten.2 ⟨P, hP, hq⟩) (hv.inj i q.2 j₂ hqm hm)
+    rcases (flip_eq_some h2).1 h₁ with h₁ | ⟨hall₁, h₁⟩ <;>
+      rcases (flip_eq_some h2).1 h₂ with h₂ | ⟨hall₂, h₂⟩
+    · have := List.inj_on_of_nodup_map h1 h₁ h₂ rfl
+      simpa using congrArg Prod.snd this
+    · exact (key _ _ h₁ hall₂ h₂).elim
+    · exact (key _ _ h₂ hall₁ h₁).elim
+    · exact hv.inj i j₁ j₂ h₁ h₂
+
 /-- **Flipping an alternating path keeps a matching.** Let $\mu$ be a valid partner array (partners
 are neighbours and no left vertex is the partner of two right vertices), and let $P$ be an
 alternating path for $\mu$ from a right vertex $j$ with round bound $k$. Then the partner array
 obtained from $\mu$ by matching each pair of $P$ and keeping the other partners is valid. -/
 theorem valid_flip (hv : Valid adj mate) {k : ℕ} {j : Fin b} {P : List (Fin a × Fin b)}
     (hP : AltPath adj mate k j P) : Valid adj (flip mate P) := by
-  refine ⟨fun i j' h => ?_, fun i j₁ j₂ h₁ h₂ => ?_⟩
-  · rcases (flip_eq_some hP.nodup_snd).1 h with h | ⟨-, h⟩
-    · exact (hP.edge _ h).1
-    · exact hv.edge i j' h
-  · -- a left vertex of the path keeps exactly its new partner
-    have key : ∀ j₁ j₂, (i, j₁) ∈ P → (∀ p ∈ P, p.2 ≠ j₂) → mate j₂ = some i → False := by
-      intro j₁ j₂ hp hall hm
-      rcases last_or_succ hP.chain _ hp with hl | ⟨q, hq, hqm⟩
-      · exact hP.last _ hl j₂ hm
-      · exact hall q hq (hv.inj i q.2 j₂ hqm hm)
-    rcases (flip_eq_some hP.nodup_snd).1 h₁ with h₁ | ⟨hall₁, h₁⟩ <;>
-      rcases (flip_eq_some hP.nodup_snd).1 h₂ with h₂ | ⟨hall₂, h₂⟩
-    · have := List.inj_on_of_nodup_map hP.nodup_fst h₁ h₂ rfl
-      simpa using congrArg Prod.snd this
-    · exact (key _ _ h₁ hall₂ h₂).elim
-    · exact (key _ _ h₂ hall₁ h₁).elim
-    · exact hv.inj i j₁ j₂ h₁ h₂
+  simpa using valid_flip_flatten (Ps := [P]) hv (by simpa using ⟨j, hP⟩)
+    (by simpa using hP.nodup_fst) (by simpa using hP.nodup_snd)
 
 /-- **Matched right vertices.** Let $\mu$ give each right vertex $j$ of a bipartite graph at
 most one partner $\mu(j)$ among the left vertices. The matched right vertices of $\mu$ are the
@@ -662,28 +663,35 @@ theorem augment_none (h : augment adj mate = none) :
       simpa [hj, hR] using List.find?_eq_none.1 hf j (List.mem_finRange j)
   | some j' => rw [hf] at h; exact absurd h (by simp)
 
-/-- **Kőnig's certificate.** Let $\mu$ be a partner array on a bipartite graph with $a$ left
-vertices that describes a matching. If no unmatched right vertex is reached within $a + 1$ rounds
-of the alternating search from the unmatched left vertices, then no matching has more edges than
-the matching of $\mu$: the unreached left vertices and the reached right vertices cover every
-edge, and each of them is matched, to distinct matching edges. -/
-theorem card_le_of_no_free (hv : Valid adj mate)
-    (h : ∀ j, mate j = none → j ∉ (layers adj mate (a + 1)).2) {M : Finset (Fin a × Fin b)}
-    (hM : IsMatching adj M) : M.card ≤ (pairs mate).card := by
+/-- **A matched right vertex is reached no later than its partner.** Let $\mu$ be a valid partner
+array (partners are neighbours, and no left vertex is the partner of two right vertices), let $j$
+be a right vertex with partner $\mu(j) = i$, and let $k \in \mathbb{N}$. If $i$ is among the left
+vertices reached within $k$ rounds of the alternating layered search for $\mu$, then $j$ is among
+the right vertices reached within $k$ rounds. -/
+theorem mem_layers_snd_of_mate (hv : Valid adj mate) {k : ℕ} {i : Fin a} {j : Fin b}
+    (hm : mate j = some i) (hi : i ∈ (layers adj mate k).1) : j ∈ (layers adj mate k).2 := by
+  obtain ⟨j'', hj'', hm''⟩ := exists_mate_of_mem_layers hi (fun hf => hf j hm)
+  rw [hv.inj i j j'' hm hm'']; exact hj''
+
+/-- **One round of the layered search bounds the deficit.** If no unmatched right vertex is reached
+by round `k + 1`, every matching has at most as many edges as the current one plus the right
+vertices first reached in round `k + 1`: the unreached left vertices and the right vertices reached
+by round `k + 1` cover every edge. -/
+theorem card_le_card_pairs_add (hv : Valid adj mate) {M : Finset (Fin a × Fin b)}
+    (hM : IsMatching adj M) {k : ℕ}
+    (hk : ∀ j, mate j = none → j ∉ (layers adj mate (k + 1)).2) :
+    M.card ≤ (pairs mate).card +
+      ((layers adj mate (k + 1)).2 \ (layers adj mate k).2).card := by
   classical
-  set Z := (layers adj mate a).1 with hZ
-  set R := (layers adj mate (a + 1)).2 with hR
-  have hstable : (layers adj mate (a + 1)).1 = Z := layers_fst_stable
-  -- the cover
+  set Z := (layers adj mate k).1 with hZ
+  set R := (layers adj mate (k + 1)).2 with hR
+  set R₀ := (layers adj mate k).2 with hR₀
+  have hR₀R : R₀ ⊆ R := layers_snd_mono (Nat.le_succ k)
   have hcover : ∀ p ∈ M, p.1 ∈ Z → p.2 ∈ R := by
     intro p hp hpZ
     by_cases hm : mate p.2 = some p.1
-    · have hnf : ¬ Free mate p.1 := fun hf => hf p.2 hm
-      obtain ⟨j, hjR, hjm⟩ := exists_mate_of_mem_layers hpZ hnf
-      rw [hv.inj p.1 p.2 j hm hjm]
-      exact layers_snd_mono (Nat.le_succ a) hjR
+    · exact layers_snd_mono (Nat.le_succ k) (mem_layers_snd_of_mate hv hm hpZ)
     · exact mem_layers_succ_snd.2 ⟨p.1, hpZ, hM.edge p hp, hm⟩
-  -- every matching is at most the cover
   have h1 : M.card ≤ (Finset.univ \ Z).card + R.card := by
     rw [← Finset.card_filter_add_card_filter_not (s := M) (p := fun p => p.1 ∉ Z)]
     refine Nat.add_le_add (Finset.card_le_card_of_injOn Prod.fst (fun p hp => ?_)
@@ -697,8 +705,7 @@ theorem card_le_of_no_free (hv : Valid adj mate)
       exact Finset.mem_coe.2 (hcover p hp.1 hp.2)
     · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hp hq
       exact hM.right p hp.1 q hq.1 hpq
-  -- the cover is at most the matching found
-  have h2 : (Finset.univ \ Z).card + R.card ≤ (pairs mate).card := by
+  have h2 : (Finset.univ \ Z).card + R₀.card ≤ (pairs mate).card := by
     rw [← Finset.card_filter_add_card_filter_not (s := pairs mate) (p := fun p => p.1 ∉ Z)]
     refine Nat.add_le_add ((Finset.card_le_card
       (t := ((pairs mate).filter fun p => p.1 ∉ Z).image Prod.fst) fun i hi => ?_).trans
@@ -707,15 +714,31 @@ theorem card_le_of_no_free (hv : Valid adj mate)
         fun j hj => ?_).trans Finset.card_image_le)
     · simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hi
       have hnf : ¬ Free mate i := fun hf =>
-        hi (layers_fst_mono (Nat.zero_le a) (mem_layers_zero_fst.2 hf))
+        hi (layers_fst_mono (Nat.zero_le k) (mem_layers_zero_fst.2 hf))
       simp only [Free, not_forall, not_not] at hnf
       obtain ⟨j, hj⟩ := hnf
       exact Finset.mem_image.2 ⟨(i, j), by simp [pairs, hj, hi], rfl⟩
-    · obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.1 fun hn => h j hn hj
+    · obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.1 fun hn => hk j hn (hR₀R hj)
       have hiZ : i ∈ Z := by
-        rw [← hstable]; exact mem_layers_succ_fst.2 (Or.inr ⟨j, hj, hi⟩)
+        cases k with
+        | zero => rw [hR₀, layers_zero_snd] at hj; simp at hj
+        | succ k' => exact mem_layers_succ_fst.2 (Or.inr ⟨j, hj, hi⟩)
       exact Finset.mem_image.2 ⟨(i, j), by simp [pairs, hi, hiZ], rfl⟩
-  exact h1.trans h2
+  have h3 : R.card = (R \ R₀).card + R₀.card := (Finset.card_sdiff_add_card_eq_card hR₀R).symm
+  omega
+
+/-- **Kőnig's certificate.** Let $\mu$ be a partner array on a bipartite graph with $a$ left
+vertices that describes a matching. If no unmatched right vertex is reached within $a + 1$ rounds
+of the alternating search from the unmatched left vertices, then no matching has more edges than
+the matching of $\mu$: the unreached left vertices and the reached right vertices cover every
+edge, and each of them is matched, to distinct matching edges. -/
+theorem card_le_of_no_free (hv : Valid adj mate)
+    (h : ∀ j, mate j = none → j ∉ (layers adj mate (a + 1)).2) {M : Finset (Fin a × Fin b)}
+    (hM : IsMatching adj M) : M.card ≤ (pairs mate).card := by
+  have hR : (layers adj mate (a + 2)).2 = (layers adj mate (a + 1)).2 := by
+    ext j
+    simp only [mem_layers_succ_snd, layers_fst_stable]
+  simpa [hR] using card_le_card_pairs_add hv hM (k := a + 1) fun j hj => hR ▸ h j hj
 
 /-- **Enough augmentations reach a maximum matching.** In a bipartite graph with right vertices
 $0, \dots, b-1$, let $\mu$ be a valid partner array (it assigns to each right vertex at most one
@@ -1026,51 +1049,15 @@ theorem searchPath_spec (hv : Valid adj mate) (usedL : Fin a → Bool) :
         have hj'm : mate j' = some i := partnerOf_eq_some hp
         have hj'eq : j' = j'' := hv.inj i j' j'' hj'm hj''m
         subst hj'eq
-        obtain ⟨⟨hh, he, hl, hn1, hn2, hc, hlast⟩, hused⟩ :=
-          searchPath_spec hv usedL k j' d₀ P' hj''R hsr
-        have hne : P' ≠ [] := by
-          intro h; rw [h] at hh; simp at hh
-        refine ⟨⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
-        · intro p hp
-          rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨hiadj, him⟩
-          · exact he p hp
-        · intro p hp
-          rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨hiZ, hj⟩
-          · exact ⟨layers_fst_mono (Nat.le_succ k) (hl p hp).1,
-              layers_snd_mono (Nat.le_succ _) (hl p hp).2⟩
-        · rw [List.map_cons, List.nodup_cons]
-          refine ⟨fun hmem => ?_, hn1⟩
-          obtain ⟨p, hp, hpi⟩ := List.mem_map.1 hmem
-          have := (hl p hp).1
-          rw [hpi] at this
-          exact hnot this
-        · rw [List.map_cons, List.nodup_cons]
-          refine ⟨fun hmem => ?_, hn2⟩
-          obtain ⟨p, hp, hpj⟩ := List.mem_map.1 hmem
-          have := (hl p hp).2
-          rw [hpj] at this
-          exact hjk this
-        · rw [List.isChain_cons]
-          refine ⟨fun q hq => ?_, hc⟩
-          rw [Option.mem_def] at hq
-          have : q.2 = j' := by simpa [hq] using hh
-          simp only [this, hj'm]
-        · intro p hp
-          rw [List.getLast?_cons, Option.mem_def] at hp
-          obtain ⟨x, hx⟩ := Option.ne_none_iff_exists'.1 (List.getLast?_eq_none_iff.not.2 hne)
-          rw [hx] at hp
-          simp only [Option.getD_some, Option.some.injEq] at hp
-          exact hlast p (by rw [Option.mem_def, hx, hp])
-        · intro p hp
-          rcases List.mem_cons.1 hp with rfl | hp
-          · exact ⟨hiu, by simpa using hu⟩
-          · obtain ⟨h1, h2⟩ := hused p hp
-            refine ⟨h1, ?_⟩
-            cases hdp : dead p.2
-            · rfl
-            · exact absurd (hd₀ _ hdp) (by rw [h2]; simp)
+        obtain ⟨hP, hused⟩ := searchPath_spec hv usedL k j' d₀ P' hj''R hsr
+        refine ⟨hP.cons hiZ hj hiadj him hj'm hnot hjk, fun p hp => ?_⟩
+        rcases List.mem_cons.1 hp with rfl | hp
+        · exact ⟨hiu, by simpa using hu⟩
+        · obtain ⟨h1, h2⟩ := hused p hp
+          refine ⟨h1, ?_⟩
+          cases hdp : dead p.2
+          · rfl
+          · exact absurd (hd₀ _ hdp) (by rw [h2]; simp)
 
 /-- **Searches from reached vertices succeed when nothing is used or dead.** If the partner array
 describes a matching, then for every $k$ and every right vertex $j$ reached within $k + 1$ rounds
@@ -1282,37 +1269,6 @@ theorem phaseAux_spec (hv : Valid adj mate) (k : ℕ) : ∀ (js : List (Fin b))
               simp only [markL, markR, Bool.or_eq_false_iff] at h
               refine ⟨h.1.1, hback dead ?_ _ h.2.1⟩
               intro x hx; have := hmono x hx; rwa [hs] at this
-
-/-- **Flipping disjoint alternating paths at once keeps a matching.** Let $\mu$ be a valid partner
-array (partners are neighbours and no left vertex is the partner of two right vertices), $k$ a
-natural number, and $P_1, \dots, P_r$ paths each of which is an alternating path for $\mu$, with
-round bound $k$, from some right vertex. Suppose no left vertex and no right vertex occurs twice in
-the concatenation $P_1 \cdots P_r$. Then the partner array obtained from $\mu$ by matching each
-pair of the concatenation and keeping the other partners is valid. -/
-theorem valid_flip_flatten (hv : Valid adj mate) {k : ℕ} {Ps : List (List (Fin a × Fin b))}
-    (hPs : ∀ P ∈ Ps, ∃ j, AltPath adj mate k j P) (h1 : (Ps.flatten.map Prod.fst).Nodup)
-    (h2 : (Ps.flatten.map Prod.snd).Nodup) : Valid adj (flip mate Ps.flatten) := by
-  refine ⟨fun i j' h => ?_, fun i j₁ j₂ h₁ h₂ => ?_⟩
-  · rcases (flip_eq_some h2).1 h with h | ⟨-, h⟩
-    · obtain ⟨P, hP, hp⟩ := List.mem_flatten.1 h
-      obtain ⟨j, hPj⟩ := hPs P hP
-      exact (hPj.edge _ hp).1
-    · exact hv.edge i j' h
-  · have key : ∀ j₁ j₂, (i, j₁) ∈ Ps.flatten → (∀ p ∈ Ps.flatten, p.2 ≠ j₂) →
-        mate j₂ = some i → False := by
-      intro j₁ j₂ hp hall hm
-      obtain ⟨P, hP, hp⟩ := List.mem_flatten.1 hp
-      obtain ⟨j, hPj⟩ := hPs P hP
-      rcases last_or_succ hPj.chain _ hp with hl | ⟨q, hq, hqm⟩
-      · exact hPj.last _ hl j₂ hm
-      · exact hall q (List.mem_flatten.2 ⟨P, hP, hq⟩) (hv.inj i q.2 j₂ hqm hm)
-    rcases (flip_eq_some h2).1 h₁ with h₁ | ⟨hall₁, h₁⟩ <;>
-      rcases (flip_eq_some h2).1 h₂ with h₂ | ⟨hall₂, h₂⟩
-    · have := List.inj_on_of_nodup_map h1 h₁ h₂ rfl
-      simpa using congrArg Prod.snd this
-    · exact (key _ _ h₁ hall₂ h₂).elim
-    · exact (key _ _ h₂ hall₁ h₁).elim
-    · exact hv.inj i j₁ j₂ h₁ h₂
 
 /-- **Flipping disjoint augmenting paths matches at least one more vertex.** Let $\mu$ be a
 partner array and let $P_1, \dots, P_n$, with $n \ge 1$, be augmenting paths for $\mu$, all for
@@ -2078,16 +2034,6 @@ section Monotone
 
 variable {adj} {mate : Fin b → Option (Fin a)}
 
-/-- **A matched right vertex is reached no later than its partner.** Let $\mu$ be a valid partner
-array (partners are neighbours, and no left vertex is the partner of two right vertices), let $j$
-be a right vertex with partner $\mu(j) = i$, and let $k \in \mathbb{N}$. If $i$ is among the left
-vertices reached within $k$ rounds of the alternating layered search for $\mu$, then $j$ is among
-the right vertices reached within $k$ rounds. -/
-theorem mem_layers_snd_of_mate (hv : Valid adj mate) {k : ℕ} {i : Fin a} {j : Fin b}
-    (hm : mate j = some i) (hi : i ∈ (layers adj mate k).1) : j ∈ (layers adj mate k).2 := by
-  obtain ⟨j'', hj'', hm''⟩ := exists_mate_of_mem_layers hi (fun hf => hf j hm)
-  rw [hv.inj i j j'' hm hm'']; exact hj''
-
 /-- **Levels along a shortest alternating chain.** Let $\mu$ be a partner array, let
 $m \in \mathbb{N}$, let $z$ be a right vertex first reached in round $m + 1$ of the alternating
 layered search for $\mu$, and let $S$ be an alternating chain from $z$ with $m + 1$ pairs. Then
@@ -2440,60 +2386,6 @@ end Monotone
 section Sqrt
 
 variable {adj} {mate : Fin b → Option (Fin a)}
-
-/-- **One round of the layered search bounds the deficit.** If no unmatched right vertex is reached
-by round `k + 1`, every matching has at most as many edges as the current one plus the right
-vertices first reached in round `k + 1`: the unreached left vertices and the right vertices reached
-by round `k + 1` cover every edge. -/
-theorem card_le_card_pairs_add (hv : Valid adj mate) {M : Finset (Fin a × Fin b)}
-    (hM : IsMatching adj M) {k : ℕ}
-    (hk : ∀ j, mate j = none → j ∉ (layers adj mate (k + 1)).2) :
-    M.card ≤ (pairs mate).card +
-      ((layers adj mate (k + 1)).2 \ (layers adj mate k).2).card := by
-  classical
-  set Z := (layers adj mate k).1 with hZ
-  set R := (layers adj mate (k + 1)).2 with hR
-  set R₀ := (layers adj mate k).2 with hR₀
-  have hR₀R : R₀ ⊆ R := layers_snd_mono (Nat.le_succ k)
-  have hcover : ∀ p ∈ M, p.1 ∈ Z → p.2 ∈ R := by
-    intro p hp hpZ
-    by_cases hm : mate p.2 = some p.1
-    · exact layers_snd_mono (Nat.le_succ k) (mem_layers_snd_of_mate hv hm hpZ)
-    · exact mem_layers_succ_snd.2 ⟨p.1, hpZ, hM.edge p hp, hm⟩
-  have h1 : M.card ≤ (Finset.univ \ Z).card + R.card := by
-    rw [← Finset.card_filter_add_card_filter_not (s := M) (p := fun p => p.1 ∉ Z)]
-    refine Nat.add_le_add (Finset.card_le_card_of_injOn Prod.fst (fun p hp => ?_)
-      (fun p hp q hq hpq => ?_)) (Finset.card_le_card_of_injOn Prod.snd (fun p hp => ?_)
-      (fun p hp q hq hpq => ?_))
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hp
-      simp [hp.2]
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hp hq
-      exact hM.left p hp.1 q hq.1 hpq
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq, not_not] at hp
-      exact Finset.mem_coe.2 (hcover p hp.1 hp.2)
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hp hq
-      exact hM.right p hp.1 q hq.1 hpq
-  have h2 : (Finset.univ \ Z).card + R₀.card ≤ (pairs mate).card := by
-    rw [← Finset.card_filter_add_card_filter_not (s := pairs mate) (p := fun p => p.1 ∉ Z)]
-    refine Nat.add_le_add ((Finset.card_le_card
-      (t := ((pairs mate).filter fun p => p.1 ∉ Z).image Prod.fst) fun i hi => ?_).trans
-        Finset.card_image_le)
-      ((Finset.card_le_card (t := ((pairs mate).filter fun p => ¬ p.1 ∉ Z).image Prod.snd)
-        fun j hj => ?_).trans Finset.card_image_le)
-    · simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hi
-      have hnf : ¬ Free mate i := fun hf =>
-        hi (layers_fst_mono (Nat.zero_le k) (mem_layers_zero_fst.2 hf))
-      simp only [Free, not_forall, not_not] at hnf
-      obtain ⟨j, hj⟩ := hnf
-      exact Finset.mem_image.2 ⟨(i, j), by simp [pairs, hj, hi], rfl⟩
-    · obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.1 fun hn => hk j hn (hR₀R hj)
-      have hiZ : i ∈ Z := by
-        cases k with
-        | zero => rw [hR₀, layers_zero_snd] at hj; simp at hj
-        | succ k' => exact mem_layers_succ_fst.2 (Or.inr ⟨j, hj, hi⟩)
-      exact Finset.mem_image.2 ⟨(i, j), by simp [pairs, hi, hiZ], rfl⟩
-  have h3 : R.card = (R \ R₀).card + R₀.card := (Finset.card_sdiff_add_card_eq_card hR₀R).symm
-  omega
 
 /-- **The deficit is at most $b / d$.** In a bipartite graph with right vertices $0, \dots, b-1$,
 let $\mu$ be a valid partner array (partners are neighbours, and no left vertex is the partner of

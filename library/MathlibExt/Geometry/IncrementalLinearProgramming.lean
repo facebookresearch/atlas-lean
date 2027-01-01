@@ -65,7 +65,7 @@ Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryla
 Lecture 7, p. 45 ("Feasible" and "Unbounded") and the unnumbered lemma on p. 47. -/
 theorem dot_product_eq_of_violated_constraint {d n : ℕ}
     (A : Matrix (Fin n) (Fin d) ℝ) (b : Fin n → ℝ) (c : Fin d → ℝ)
-    {i : Fin n} (hi : d ≤ i.val) (_hnormal : ∀ j, A j ≠ 0) (old : Fin d → ℝ) :
+    {i : Fin n} (hi : d ≤ i.val) (old : Fin d → ℝ) :
     let P (s : Set (Fin n)) : Set (Fin d → ℝ) := ⋂ j ∈ s, {x | A j ⬝ᵥ x ≤ b j}
     (∀ s : Set (Fin n), {j | j.val < d} ⊆ s →
       BddAbove (dotProduct c '' P s) ∧

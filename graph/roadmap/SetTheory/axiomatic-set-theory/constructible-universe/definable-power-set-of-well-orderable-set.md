@@ -1,27 +1,35 @@
 # The definable power set of a well-orderable set is well-orderable
 
-Work in ZF, without the axiom of choice. If a set $X$ can be well-ordered, then $\mathrm{Def}(X)$
-can be well-ordered. Moreover there is a functional relation, defined in ZF, that assigns to every
-set $X$ with a well-ordering $\le_X$ a well-ordering $\le_{\mathrm{Def}(X)}$ of $\mathrm{Def}(X)$:
-order the triples $(n, f, (x_1, \dots, x_n))$ with $f$ a code of a formula in $n + 1$ free
-variables and $x_i \in X$ by $n$, then by a fixed well-ordering of the countable set of codes, then
-lexicographically by $\le_X$; and order each $Y \in \mathrm{Def}(X)$ by the least triple that
-defines it over $X$.
+ZF proves, without the axiom of choice, that if a set $X$ can be well-ordered, then so can
+$\mathrm{Def}(X)$, the set of subsets of $X$ definable over $(X,\in)$ with parameters from $X$.
+Moreover, a single formula of set theory defines a functional relation that assigns to each
+pair $(X,\le_X)$, where $\le_X$ well-orders $X$, the following well-order on $\mathrm{Def}(X)$.
+
+A triple $(n,f,a)$ consists of a natural number $n$, a formula code $f$ with free variables
+among $x_0,\ldots,x_n$, and a tuple $a=(a_1,\ldots,a_n)\in X^n$. It defines the subset
+
+$$
+\{x\in X : X\models f(x,a_1,\ldots,a_n)\}.
+$$
+
+Compare triples first by $n$, then by a fixed definable well-order of the countable set of
+formula codes, then lexicographically by $\le_X$ on the tuple. For each $Y\in\mathrm{Def}(X)$,
+let $t_Y$ be the least triple defining $Y$. For $Y,Z\in\mathrm{Def}(X)$, one has
+$Y\le_{\mathrm{Def}(X)} Z$ exactly when $t_Y$ precedes or equals $t_Z$. The case $n=0$ allows
+definitions without parameters, including the definition of the empty subset when $X=\emptyset$.
 
 ## Depends on
 
+- [Codes of formulas and internal satisfaction](../transitive-models-and-absoluteness/codes-of-formulas-and-satisfaction.md)
 - [Definable power set](definable-power-set.md)
 
 ## Proof depends on
 
-The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set.
-
-## Expansion
-
-The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+- [A fixed well-order on formula codes in ZF](well-order-on-formula-codes.md)
+- [Lexicographic well-orders on finite powers in ZF](lexicographic-well-orders-on-finite-powers.md)
 
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
-  Universidad de la República, Montevideo, 2014, Chapter 2, Proposition 2.13 and its proof,
-  <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>.
+  Universidad de la República, Montevideo, 2014, Chapter 2, Proposition 2.13 and its proof
+  (not read; unverified), <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>.

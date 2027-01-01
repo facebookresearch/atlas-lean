@@ -119,7 +119,9 @@ def restrictionPointValueIso {R₀ : Type u} [CommRing R₀]
   eqToIso (by rw [R.object_eq]; dsimp only [restrictModule, value, EnrichedFunctor.comp,
     EnrichedFunctor.op]; rw [hc])
 
-/-- Generic enriched scalar extension is fixed by a displayed actual source cochain map. -/
+/-- An enriched scalar-extension comparison whose unit at the displayed object `c` is the source
+augmentation followed by the displayed cochain map `g`. At other objects of `C` the unit is not
+prescribed, and `map` is prescribed only after the target augmentation. -/
 structure EnrichedModuleBaseChangeModel {R₀ : Type u} [CommRing R₀]
     (C D₀ : DGCat R₀) (c : C) (d : D₀) (f : C ⟶ D₀)
     (hc : f.obj c = d) {P₀ : RightModule R₀ C} {Z₀ : RightModule R₀ D₀}

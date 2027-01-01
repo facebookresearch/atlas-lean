@@ -11,6 +11,7 @@ module
 public import QuantumInfo.ForMathlib.HayataGroup.TraceInequality.LiebAndoTrace
 public import MathlibExt.LinearAlgebra.Matrix.TraceRpowConcave
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QuantumInfo.ForMathlib.HermitianMat.LiebConcavity
 
 /-!
 # Lieb's concavity theorem for complex matrices, from Physlib
@@ -60,56 +61,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-! ## A. Transfer lemmas -/
 
-/-- The `⋆`-algebra isomorphism between complex matrices and operators on Euclidean space. -/
-local notation "Φ" => (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ))
-
-private lemma continuous_toEuclideanCLM : Continuous (Φ : Matrix n n ℂ → _) :=
-  LinearMap.continuous_of_finiteDimensional
-    (Φ : Matrix n n ℂ ≃⋆ₐ[ℂ] _).toAlgEquiv.toLinearEquiv.toLinearMap
-
-private lemma spectrum_toEuclideanCLM (A : Matrix n n ℂ) : spectrum ℝ (Φ A) = spectrum ℝ A :=
-  AlgEquiv.spectrum_eq ((Φ : Matrix n n ℂ ≃⋆ₐ[ℂ] _).toAlgEquiv.restrictScalars ℝ) A
-
-private lemma mem_pdSet_toEuclideanCLM {A : Matrix n n ℂ} (hA : A.PosDef) :
-    Φ A ∈ GeneralizedPerspectiveFunction.pdSet (ℋ := EuclideanSpace ℂ n) := by
-  refine ⟨?_, ?_⟩
-  · exact (IsSelfAdjoint.map Φ hA.isHermitian)
-  · intro x hx
-    rw [spectrum_toEuclideanCLM] at hx
-    exact hA.isStrictlyPositive.spectrum_pos hx
-
-private lemma toEuclideanCLM_cfc_rpow {A : Matrix n n ℂ} (hA : A.PosDef) (q : ℝ) :
-    Φ (cfc (· ^ q : ℝ → ℝ) A) = (Φ A) ^ q := by
-  have hpos : IsStrictlyPositive (Φ A) := by
-    rw [StarOrderedRing.isStrictlyPositive_iff_spectrum_pos (R := ℝ) (Φ A)
-      (IsSelfAdjoint.map Φ hA.isHermitian)]
-    intro x hx
-    rw [spectrum_toEuclideanCLM] at hx
-    exact hA.isStrictlyPositive.spectrum_pos hx
-  rw [CFC.rpow_eq_cfc_real hpos.nonneg]
-  refine StarAlgHomClass.map_cfc Φ _ A ?_ continuous_toEuclideanCLM hA.isHermitian
-    (IsSelfAdjoint.map Φ hA.isHermitian)
-  intro x hx
-  have hx0 : 0 < x := hA.isStrictlyPositive.spectrum_pos hx
-  exact (Real.continuousAt_rpow_const x q (Or.inl hx0.ne')).continuousWithinAt
-
-private lemma traceRe_toEuclideanCLM (M : Matrix n n ℂ) :
-    LiebAndoTrace.traceRe (ℋ := EuclideanSpace ℂ n) (Φ M) = RCLike.re M.trace := by
-  unfold LiebAndoTrace.traceRe
-  rw [Matrix.coe_toEuclideanCLM_eq_toEuclideanLin, Matrix.toEuclideanLin_eq_toLin_orthonormal,
-    LinearMap.trace_eq_matrix_trace ℂ (EuclideanSpace.basisFun n ℂ).toBasis,
-    LinearMap.toMatrix_toLin]
-  rfl
-
-omit [Fintype n] [DecidableEq n] in
-/-- Positive-definite matrices form a convex set. -/
-private lemma convex_posDef : Convex ℝ {A : Matrix n n ℂ | A.PosDef} := by
-  intro A hA B hB a b ha hb hab
-  rcases ha.eq_or_lt with rfl | ha'
-  · simp only [zero_add] at hab
-    simpa [hab] using hB
-  · exact (hA.smul (by exact_mod_cast ha')).add_posSemidef
-      (hB.posSemidef.smul (by exact_mod_cast hb))
+open HermitianMatBridge (Φ Φ_rpow Φ_mem_pdSet traceRe_Φ_general)
 
 /-- The real-scalar combination commutes with `Φ`. -/
 private lemma toEuclideanCLM_combo (a b : ℝ) (X Y : Matrix n n ℂ) :
@@ -124,11 +76,11 @@ private lemma liebExtensionTraceMap_toEuclideanCLM
     LiebAndoTrace.liebExtensionTraceMap (ℋ := EuclideanSpace ℂ n) r q (Φ K) (Φ B) (Φ A) =
       RCLike.re (K.conjTranspose * cfc (· ^ q : ℝ → ℝ) A * K * cfc (· ^ r : ℝ → ℝ) B).trace := by
   unfold LiebAndoTrace.liebExtensionTraceMap
-  rw [← toEuclideanCLM_cfc_rpow hB, ← toEuclideanCLM_cfc_rpow hA, ← map_star, ← map_mul, ← map_mul,
-    ← map_mul, traceRe_toEuclideanCLM, Matrix.star_eq_conjTranspose]
-  congr 1
-  rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc]
-  simp only [Matrix.mul_assoc]
+  erw [← Φ_rpow ⟨B, hB.isHermitian⟩ (HermitianMat.zero_le_iff.mpr hB.posSemidef) r,
+    ← Φ_rpow ⟨A, hA.isHermitian⟩ (HermitianMat.zero_le_iff.mpr hA.posSemidef) q]
+  rw [← map_star, ← map_mul, ← map_mul, ← map_mul, traceRe_Φ_general, Matrix.star_eq_conjTranspose]
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
+  rfl
 
 /-! ## B. Lieb's concavity theorem -/
 
@@ -154,9 +106,8 @@ theorem lieb_concavity_trace_rpow (K : Matrix n n ℂ) {q r : ℝ} (hq : 0 ≤ q
   · exact
       MathlibExt.LinearAlgebra.Matrix.TraceRpowConcave.lieb_concavity_trace_rpow_of_right_eq_zero
       K hq (by linarith)
-  have hconv : Convex ℝ {p : Matrix n n ℂ × Matrix n n ℂ | p.1.PosDef ∧ p.2.PosDef} := by
-    intro x hx y hy a b ha hb hab
-    exact ⟨convex_posDef hx.1 hy.1 ha hb hab, convex_posDef hx.2 hy.2 ha hb hab⟩
+  have hconv : Convex ℝ {p : Matrix n n ℂ × Matrix n n ℂ | p.1.PosDef ∧ p.2.PosDef} :=
+    Matrix.PosDef.Convex.prod Matrix.PosDef.Convex
   rcases isEmpty_or_nonempty n with hn | hn
   · refine ⟨hconv, fun x _ y _ a b _ _ hab => ?_⟩
     simp [Matrix.trace, Finset.univ_eq_empty]
@@ -166,10 +117,11 @@ theorem lieb_concavity_trace_rpow (K : Matrix n n ℂ) {q r : ℝ} (hq : 0 ≤ q
   refine ⟨hconv, fun x hx y hy a b ha hb hab => ?_⟩
   have ha' : a = 1 - b := by linarith
   have key := hL (A₁ := Φ x.2) (A₂ := Φ y.2) (B₁ := Φ x.1) (B₂ := Φ y.1) (θ := b)
-    (mem_pdSet_toEuclideanCLM hx.2) (mem_pdSet_toEuclideanCLM hy.2)
-    (mem_pdSet_toEuclideanCLM hx.1) (mem_pdSet_toEuclideanCLM hy.1) hb (by linarith)
-  have h1 : (a • x.1 + b • y.1).PosDef := convex_posDef hx.1 hy.1 ha hb hab
-  have h2 : (a • x.2 + b • y.2).PosDef := convex_posDef hx.2 hy.2 ha hb hab
+    (Φ_mem_pdSet ⟨x.2, hx.2.isHermitian⟩ hx.2) (Φ_mem_pdSet ⟨y.2, hy.2.isHermitian⟩ hy.2)
+    (Φ_mem_pdSet ⟨x.1, hx.1.isHermitian⟩ hx.1) (Φ_mem_pdSet ⟨y.1, hy.1.isHermitian⟩ hy.1)
+    hb (by linarith)
+  have h1 : (a • x.1 + b • y.1).PosDef := Matrix.PosDef.Convex hx.1 hy.1 ha hb hab
+  have h2 : (a • x.2 + b • y.2).PosDef := Matrix.PosDef.Convex hx.2 hy.2 ha hb hab
   rw [← ha', ← toEuclideanCLM_combo, ← toEuclideanCLM_combo,
     liebExtensionTraceMap_toEuclideanCLM K hx.1 hx.2,
     liebExtensionTraceMap_toEuclideanCLM K hy.1 hy.2,

@@ -21,6 +21,20 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
 - [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Operator-norm control for perturbed Gaussian matrices](operator-norm-control-for-perturbed-gaussian-matrices.md)
+- [Integer-power product integral for perturbed Gaussian mixtures](integer-power-perturbed-gaussian-product-integral.md)
+- [Gaussian-weighted probability measure for a perturbed mixture](gaussian-weighted-probability-measure.md)
+- [Completion of the square for perturbed Gaussian products](square-completion-for-perturbed-gaussian-products.md)
+- [Comparison of determinant-weighted and ordinary Gaussian mixture mass](determinant-weighted-gaussian-mass-comparison.md)
+- [Moment polynomial for the determinant-weighted Gaussian variance](determinant-weighted-gaussian-variance-moment-polynomial.md)
+- [Frozen-matrix formula for the Gaussian variance moment polynomial](frozen-matrix-gaussian-variance-moment-identity.md)
+- [Nonnegativity of the centered perturbed Gaussian variance polynomial](centered-perturbed-gaussian-variance-nonnegativity.md)
+- [Uniform matrix comparison for perturbed Gaussian mixtures](perturbed-gaussian-matrix-absorption.md)
+- [Time-zero Gaussian envelope for perturbed mixtures](perturbed-gaussian-time-zero-envelope.md)
+- [Thickened-surface formulation of multilinear restriction](thickened-surface-multilinear-restriction.md)
+- [Finite-measure formulation of multilinear Kakeya](finite-measure-multilinear-kakeya.md)
+- [Small-ball averaging of multilinear restriction](small-ball-averaging-multilinear-restriction.md)
+- [Local Fourier energy bound for a single restriction cap](restriction-cap-local-fourier-energy.md)
 
 ## Sources
 

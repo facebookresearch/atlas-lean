@@ -171,6 +171,29 @@ private theorem contract_val (K : ProperFlat (M ／ G.1)) :
 private theorem contract_disjoint (K : ProperFlat (M ／ G.1)) : Disjoint K.1 G.1 :=
   Set.disjoint_left.2 fun _ hx => ((K.2.1.subset_ground : K.1 ⊆ M.E \ G.1) hx).2
 
+/-- **Splitting a sum at $G$.** For a nonempty proper flat $G$ of a matroid $M$ such that $M$,
+$M \restriction G$ and $M / G$ have finitely many nonempty proper flats (the `Fintype` instances),
+the sum of a function `g` with values in a commutative additive monoid over the nonempty proper
+flats of $M$, where `g` vanishes on the flats incomparable with $G$ (`hg`), is its value at $G$,
+plus the sum of its values at $K$ over the nonempty proper flats $K$ of $M \restriction G$, plus the
+sum of its values at $K \cup G$ over the nonempty proper flats $K$ of $M / G$. -/
+private theorem sum_eq_add_restrict_add_contract {β : Type*} [AddCommMonoid β]
+    [Fintype (ProperFlat M)] [Fintype (ProperFlat (M ↾ G.1))] [Fintype (ProperFlat (M ／ G.1))]
+    (g : ProperFlat M → β) (hg : ∀ K : ProperFlat M, ¬ K.1 ⊆ G.1 → ¬ G.1 ⊆ K.1 → g K = 0) :
+    ∑ K, g K = g G + ∑ K, g (properFlatRestrictEquiv G.2.1 K).1 +
+      ∑ K, g (properFlatContractEquiv G.2.1 K).1 := by
+  classical
+  rw [sum_equiv_subtype (properFlatRestrictEquiv G.2.1) g,
+    sum_equiv_subtype (properFlatContractEquiv G.2.1) g,
+    show g G = ∑ K, if K = G then g K else 0 by simp, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun K _ => ?_
+  rcases properFlat_cases M G K with rfl | hK | hK | ⟨hK1, hK2⟩
+  · simp
+  · simp [hK, hK.not_gt, show K ≠ G from fun e => hK.ne (congrArg Subtype.val e)]
+  · simp [hK, hK.not_gt, show K ≠ G from fun e => hK.ne' (congrArg Subtype.val e)]
+  · simp [hg K hK1 hK2]
+
 private theorem gen_mul_gen_eq_zero {K L : ProperFlat M} (hKL : ¬ K.1 ⊆ L.1)
     (hLK : ¬ L.1 ⊆ K.1) : starPullbackGen M G K * starPullbackGen M G L = 0 := by
   rcases properFlat_cases M G K with hK | hK | hK | ⟨hK1, hK2⟩
@@ -260,23 +283,12 @@ private theorem aeval_gen_alpha_of_notMem {j : α} (hj : j ∈ M.E \ G.1) :
   classical
   let _ := Fintype.ofFinite (ProperFlat M)
   let _ := Fintype.ofFinite (ProperFlat (M ／ G.1))
-  rw [aeval_finsum_X (starPullbackGen M G) (fun K => j ∈ K.1), alphaClass_eq_sum, sum_tmul]
-  have e1 : ∀ K : ProperFlat (M ／ G.1), (if j ∈ K.1 then x (M ／ G.1) K else 0) ⊗ₜ[ℝ]
-      (1 : ChowRing (M ↾ G.1)) = (fun K : ProperFlat M =>
-        if j ∈ K.1 then starPullbackGen M G K else 0) (properFlatContractEquiv G.2.1 K).1 := by
-    intro K
-    simp only [contract_val, Set.mem_union, hj.2, or_false, gen_contract, ite_tmul_one]
-  simp only [e1]
-  rw [sum_equiv_subtype (properFlatContractEquiv G.2.1)
-    (fun K : ProperFlat M => if j ∈ K.1 then starPullbackGen M G K else 0)]
-  refine Finset.sum_congr rfl fun K _ => ?_
-  rcases properFlat_cases M G K with hK | hK | hK | ⟨hK1, hK2⟩
-  · subst hK
-    simp [hj.2]
-  · have : j ∉ K.1 := fun h => hj.2 (hK.subset h)
-    simp [this]
-  · simp [hK]
-  · simp [gen_of_incomparable hK1 hK2]
+  let _ := Fintype.ofFinite (ProperFlat (M ↾ G.1))
+  rw [aeval_finsum_X (starPullbackGen M G) (fun K => j ∈ K.1),
+    sum_eq_add_restrict_add_contract (G := G) _ fun K h₁ h₂ => by
+      rw [gen_of_incomparable h₁ h₂, ite_self], alphaClass_eq_sum, sum_tmul]
+  have h : ∀ K : ProperFlat (M ↾ G.1), j ∉ K.1 := fun K hK => hj.2 (K.2.1.subset_ground hK)
+  simp [hj.2, h, gen_contract, ite_tmul_one]
 
 /-- The pullback of $\alpha_{M,j}$ for $j \in G$: for a nonempty proper flat $G$ of a finite matroid
 $M$ with ground set $E$, `aeval (starPullbackGen M G)` sends the sum of the variables `X K` over the
@@ -291,34 +303,11 @@ private theorem aeval_gen_alpha_of_mem {j : α} (hj : j ∈ G.1) :
   let _ := Fintype.ofFinite (ProperFlat M)
   let _ := Fintype.ofFinite (ProperFlat (M ／ G.1))
   let _ := Fintype.ofFinite (ProperFlat (M ↾ G.1))
-  rw [aeval_finsum_X (starPullbackGen M G) (fun K => j ∈ K.1)]
-  have e1 : ∀ K : ProperFlat M, (if j ∈ K.1 then starPullbackGen M G K else 0) =
-      ((if K = G then starPullbackGen M G G else 0) +
-        if K.1 ⊂ G.1 then (if j ∈ K.1 then starPullbackGen M G K else 0) else 0) +
-        if G.1 ⊂ K.1 then starPullbackGen M G K else 0 := by
-    intro K
-    rcases properFlat_cases M G K with hK | hK | hK | ⟨hK1, hK2⟩
-    · subst hK
-      simp [hj]
-    · have h1 : K ≠ G := fun e => hK.ne (congrArg Subtype.val e)
-      have h2 : ¬ G.1 ⊂ K.1 := fun h => hK.not_subset h.subset
-      rw [ite_eq_right h1, ite_eq_left hK, ite_eq_right h2, add_zero, zero_add]
-    · have h1 : K ≠ G := fun e => hK.ne (congrArg Subtype.val e).symm
-      have h2 : ¬ K.1 ⊂ G.1 := fun h => hK.not_subset h.subset
-      rw [ite_eq_left (hK.subset hj), ite_eq_right h1, ite_eq_right h2, ite_eq_left hK, zero_add,
-        zero_add]
-    · have h1 : K ≠ G := fun e => hK1 (e ▸ subset_rfl)
-      have h2 : ¬ K.1 ⊂ G.1 := fun h => hK1 h.subset
-      have h3 : ¬ G.1 ⊂ K.1 := fun h => hK2 h.subset
-      rw [gen_of_incomparable hK1 hK2, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_self,
-        zero_add, zero_add]
-  rw [Finset.sum_congr rfl fun K _ => e1 K]
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rw [← sum_equiv_subtype (properFlatRestrictEquiv G.2.1)
-      (fun K : ProperFlat M => if j ∈ K.1 then starPullbackGen M G K else 0),
-    ← sum_equiv_subtype (properFlatContractEquiv G.2.1) (starPullbackGen M G)]
-  simp only [properFlatRestrictEquiv_apply_val, gen_restrict, gen_contract, ← one_tmul_ite,
-    ← tmul_sum, ← sum_tmul, ← alphaClass_eq_sum]
+  rw [aeval_finsum_X (starPullbackGen M G) (fun K => j ∈ K.1),
+    sum_eq_add_restrict_add_contract (G := G) _ fun K h₁ h₂ => by
+      rw [gen_of_incomparable h₁ h₂, ite_self]]
+  simp only [properFlatRestrictEquiv_apply_val, contract_val, Set.mem_union, hj, or_true, ite_true,
+    gen_restrict, gen_contract, ← one_tmul_ite, ← tmul_sum, ← sum_tmul, ← alphaClass_eq_sum]
   rw [← mk_finsum_X_eq_sum, ← alphaClass_add_betaClass _ (G.sdiff_nonempty M).some, gen_self,
     alphaClass_eq (M ↾ G.1) (j := G.2.2.1.some) hj G.2.2.1.some_mem, add_tmul]
   abel
@@ -349,23 +338,14 @@ private theorem aeval_gen_beta {i : α} (hi : i ∈ G.1) :
       1 ⊗ₜ betaClass (M ↾ G.1) i := by
   classical
   let _ := Fintype.ofFinite (ProperFlat M)
+  let _ := Fintype.ofFinite (ProperFlat (M ／ G.1))
   let _ := Fintype.ofFinite (ProperFlat (M ↾ G.1))
-  rw [aeval_finsum_X (starPullbackGen M G) (fun K => i ∉ K.1), betaClass_eq_sum', tmul_sum]
-  have e1 : ∀ K : ProperFlat (M ↾ G.1), (1 : ChowRing (M ／ G.1)) ⊗ₜ[ℝ]
-      (if i ∉ K.1 then x (M ↾ G.1) K else 0) = (fun K : ProperFlat M =>
-        if i ∉ K.1 then starPullbackGen M G K else 0) (properFlatRestrictEquiv G.2.1 K).1 := by
-    intro K
-    simp only [properFlatRestrictEquiv_apply_val, gen_restrict, one_tmul_ite]
-  simp only [e1]
-  rw [sum_equiv_subtype (properFlatRestrictEquiv G.2.1)
-    (fun K : ProperFlat M => if i ∉ K.1 then starPullbackGen M G K else 0)]
-  refine Finset.sum_congr rfl fun K _ => ?_
-  rcases properFlat_cases M G K with hK | hK | hK | ⟨hK1, hK2⟩
-  · subst hK
-    simp [hi]
-  · simp [hK]
-  · simp [hK.subset hi]
-  · simp [gen_of_incomparable hK1 hK2]
+  rw [aeval_finsum_X (starPullbackGen M G) (fun K => i ∉ K.1),
+    sum_eq_add_restrict_add_contract (G := G) _ fun K h₁ h₂ => by
+      rw [gen_of_incomparable h₁ h₂, ite_self], betaClass_eq_sum', tmul_sum]
+  simp only [hi, not_true_eq_false, ite_false, contract_val, Set.mem_union, or_true,
+    Finset.sum_const_zero, zero_add, add_zero, properFlatRestrictEquiv_apply_val, gen_restrict,
+    one_tmul_ite]
 
 /-- **Well-definedness of the pullback.** For a nonempty proper flat $G$ of a finite matroid $M$,
 the algebra map `aeval (starPullbackGen M G)` from $\mathbb{R}[x_K]$
@@ -601,33 +581,29 @@ private theorem starContractLift_finsum (P : Set α → Prop) :
   classical
   let _ := Fintype.ofFinite (ProperFlat M)
   let _ := Fintype.ofFinite (ProperFlat (M ／ G.1))
-  rw [starContractLift, aeval_finsum_X, finsum_eq_sum_ite]
-  have e1 : ∀ K : ProperFlat (M ／ G.1), (if P K.1 then x M (properFlatContractEquiv G.2.1 K).1
-      else 0) = (fun K : ProperFlat M => if P (K.1 \ G.1) then x M K else 0)
-        (properFlatContractEquiv G.2.1 K).1 := by
-    intro K
-    simp only [contract_val, Set.union_sdiff_right, (contract_disjoint K).sdiff_eq_left]
-  simp only [e1]
-  rw [sum_equiv_subtype (properFlatContractEquiv G.2.1)
-    (fun K : ProperFlat M => if P (K.1 \ G.1) then x M K else 0)]
-  refine Finset.sum_congr rfl fun K _ => ?_
-  rw [← ite_and]
+  let _ := Fintype.ofFinite (ProperFlat (M ↾ G.1))
+  rw [starContractLift, aeval_finsum_X, finsum_eq_sum_ite,
+    sum_eq_add_restrict_add_contract (G := G) _ fun K _ h₂ => ite_eq_right fun h => h₂ h.1.subset]
+  have h₁ (K : ProperFlat (M ↾ G.1)) : ¬ G.1 ⊂ K.1 := (properFlatRestrictEquiv G.2.1 K).2.not_gt
+  have h₂ (K : ProperFlat (M ／ G.1)) : G.1 ⊂ K.1 ∪ G.1 := (properFlatContractEquiv G.2.1 K).2
+  simp only [h₁, h₂, ssubset_irrefl, false_and, true_and, ite_false, Finset.sum_const_zero,
+    zero_add, properFlatRestrictEquiv_apply_val, contract_val, Set.union_sdiff_right,
+    (contract_disjoint _).sdiff_eq_left]
 
 private theorem starRestrictLift_finsum (P : Set α → Prop) :
     starRestrictLift M G (∑ᶠ (K : ProperFlat (M ↾ G.1)) (_ : P K.1), X K) =
       ∑ᶠ (K : ProperFlat M) (_ : K.1 ⊂ G.1 ∧ P K.1), x M K := by
   classical
   let _ := Fintype.ofFinite (ProperFlat M)
+  let _ := Fintype.ofFinite (ProperFlat (M ／ G.1))
   let _ := Fintype.ofFinite (ProperFlat (M ↾ G.1))
-  rw [starRestrictLift, aeval_finsum_X, finsum_eq_sum_ite]
-  have e1 : ∀ K : ProperFlat (M ↾ G.1), (if P K.1 then x M (properFlatRestrictEquiv G.2.1 K).1
-      else 0) = (fun K : ProperFlat M => if P K.1 then x M K else 0)
-        (properFlatRestrictEquiv G.2.1 K).1 := fun K => rfl
-  simp only [e1]
-  rw [sum_equiv_subtype (properFlatRestrictEquiv G.2.1)
-    (fun K : ProperFlat M => if P K.1 then x M K else 0)]
-  refine Finset.sum_congr rfl fun K _ => ?_
-  rw [← ite_and]
+  rw [starRestrictLift, aeval_finsum_X, finsum_eq_sum_ite,
+    sum_eq_add_restrict_add_contract (G := G) _ fun K h₁ _ => ite_eq_right fun h => h₁ h.1.subset]
+  have h₁ (K : ProperFlat (M ↾ G.1)) : K.1 ⊂ G.1 := (properFlatRestrictEquiv G.2.1 K).2
+  have h₂ (K : ProperFlat (M ／ G.1)) : ¬ K.1 ∪ G.1 ⊂ G.1 :=
+    (properFlatContractEquiv G.2.1 K).2.not_gt
+  simp only [h₁, h₂, ssubset_irrefl, false_and, true_and, ite_false, Finset.sum_const_zero,
+    zero_add, add_zero, properFlatRestrictEquiv_apply_val, contract_val]
 
 /-- $x_G \alpha_{M,j}$ only sees the flats comparable with $G$: for a nonempty proper flat $G$ of a
 finite matroid $M$ and any `j`, $x_G \alpha_{M,j}$ is $x_G$ times the sum of the $x_K$ over the
@@ -711,24 +687,11 @@ private theorem starRestrictLift_mem_annX {p : MvPolynomial (ProperFlat (M ↾ G
         congr 1
         rw [finsum_eq_sum_ite, finsum_eq_sum_ite, finsum_eq_sum_ite, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun K _ => ?_
-        by_cases h1 : G.1 ⊆ K.1
-        · have h2 : ¬ (K.1 ⊂ G.1 ∧ k ∈ K.1) := fun h => h.1.not_subset h1
-          rw [ite_eq_right h2, ite_eq_left h1,
-            ite_eq_left (show k ∈ K.1 ∧ (K.1 ⊆ G.1 ∨ G.1 ⊆ K.1) from ⟨h1 hk, Or.inr h1⟩), zero_add]
-        by_cases h3 : K.1 ⊆ G.1
-        · have h4 : K.1 ⊂ G.1 := h3.ssubset_of_ne fun e => h1 (e ▸ subset_rfl)
-          by_cases hkK : k ∈ K.1
-          · rw [ite_eq_left (show K.1 ⊂ G.1 ∧ k ∈ K.1 from ⟨h4, hkK⟩), ite_eq_right h1,
-              ite_eq_left (show k ∈ K.1 ∧ (K.1 ⊆ G.1 ∨ G.1 ⊆ K.1) from ⟨hkK, Or.inl h3⟩),
-              add_zero]
-          · rw [ite_eq_right (show ¬ (K.1 ⊂ G.1 ∧ k ∈ K.1) from fun h => hkK h.2),
-              ite_eq_right h1,
-              ite_eq_right (show ¬ (k ∈ K.1 ∧ (K.1 ⊆ G.1 ∨ G.1 ⊆ K.1)) from fun h => hkK h.1),
-              add_zero]
-        · rw [ite_eq_right (show ¬ (K.1 ⊂ G.1 ∧ k ∈ K.1) from fun h => h3 h.1.subset),
-            ite_eq_right h1,
-            ite_eq_right (show ¬ (k ∈ K.1 ∧ (K.1 ⊆ G.1 ∨ G.1 ⊆ K.1)) from
-              fun h => h.2.elim h3 h1), add_zero]
+        rcases properFlat_cases M G K with rfl | hK | hK | ⟨hK1, hK2⟩
+        · simp [hk]
+        · simp [hK, hK.subset, hK.not_subset]
+        · simp [hK.not_gt, hK.subset, hK.subset hk]
+        · simp [hK1, hK2, show ¬ K.1 ⊂ G.1 from fun h => hK1 h.subset]
       rw [SetLike.mem_coe, Ideal.mem_comap, mem_annX, map_sub, mul_sub, e i hi', e j hj',
         alphaClass_eq M (G.2.1.subset_ground hi') (G.2.1.subset_ground hj'), sub_self]
   exact h hp
@@ -1419,33 +1382,10 @@ theorem starPullback_ellClass (c : Set α → ℝ) {i j : α} (hi : i ∈ G.1) (
     · simp [hiK, sub_smul, tmul_sub]
     · simp [hiK]
   -- The left-hand side.
-  rw [ellClass_eq_sum, map_sum]
+  rw [ellClass_eq_sum, map_sum, r₁, r₂]
   simp only [map_smul, starPullback_x]
-  have e1 : ∀ K : ProperFlat M, c K.1 • starPullbackGen M G K =
-      ((if G.1 ⊂ K.1 then c K.1 • starPullbackGen M G K else 0) +
-        if K.1 ⊂ G.1 then c K.1 • starPullbackGen M G K else 0) +
-        if K = G then c G.1 • starPullbackGen M G G else 0 := by
-    intro K
-    rcases properFlat_cases M G K with hK | hK | hK | ⟨hK1, hK2⟩
-    · subst hK
-      simp
-    · have h1 : K ≠ G := fun e => hK.ne (congrArg Subtype.val e)
-      have h2 : ¬ G.1 ⊂ K.1 := fun h => hK.not_subset h.subset
-      rw [ite_eq_right h1, ite_eq_left hK, ite_eq_right h2, add_zero, zero_add]
-    · have h1 : K ≠ G := fun e => hK.ne (congrArg Subtype.val e).symm
-      have h2 : ¬ K.1 ⊂ G.1 := fun h => hK.not_subset h.subset
-      rw [ite_eq_right h1, ite_eq_left hK, ite_eq_right h2, add_zero, add_zero]
-    · have h1 : K ≠ G := fun e => hK1 (e ▸ subset_rfl)
-      have h2 : ¬ K.1 ⊂ G.1 := fun h => hK1 h.subset
-      have h3 : ¬ G.1 ⊂ K.1 := fun h => hK2 h.subset
-      rw [gen_of_incomparable hK1 hK2, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-        smul_zero, add_zero, add_zero]
-  rw [Finset.sum_congr rfl fun K _ => e1 K, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ G),
-    ← sum_equiv_subtype (properFlatContractEquiv G.2.1)
-      (fun K : ProperFlat M => c K.1 • starPullbackGen M G K),
-    ← sum_equiv_subtype (properFlatRestrictEquiv G.2.1)
-      (fun K : ProperFlat M => c K.1 • starPullbackGen M G K), r₁, r₂]
+  rw [sum_eq_add_restrict_add_contract (G := G) _ fun K h₁ h₂ => by
+    rw [gen_of_incomparable h₁ h₂, smul_zero]]
   simp only [contract_val, gen_contract, properFlatRestrictEquiv_apply_val, gen_restrict]
   rw [← starPullback_x, starPullback_x_self hi hj, smul_sub, smul_neg]
   abel

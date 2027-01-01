@@ -17,7 +17,7 @@ example : threeSquareRepresentationCount 0 = 1 := by decide
 example : threeSquareRepresentationCount 1 = 6 := by decide
 
 example : threeSquareRepresentationCount 7 = 0 :=
-  threeSquareRepresentationCount_eq_zero_of_mod_eight_eq_seven 7 (by decide) (by decide)
+  threeSquareRepresentationCount_eq_zero_of_mod_eight_eq_seven 7 (by decide)
 
 example : threeSquareRepresentationCount 4 = threeSquareRepresentationCount 1 :=
   threeSquareRepresentationCount_eq_threeSquareRepresentationCount_div_four 4

@@ -36,13 +36,8 @@ example : ¬ HasWeightedZeroSumSubseq (squareSet 4) (fun _ : Fin 3 => 1) := by
 -- Distinct lifts of one modulo four, where nonunit square weights are also possible.
 example : ¬ HasWeightedZeroSumSubseq (squareSet 16) (![1, 5, 13] : Fin 3 → ZMod 16) := by
   apply no_squareWeightedSubseq_three_units_twoPower 4 (by decide) (by decide)
-  · intro i
-    fin_cases i
-    · exact (ZMod.isUnit_iff_coprime 1 16).mpr (by decide)
-    · exact (ZMod.isUnit_iff_coprime 5 16).mpr (by decide)
-    · exact (ZMod.isUnit_iff_coprime 13 16).mpr (by decide)
-  · intro i
-    fin_cases i <;> decide
+  intro i
+  fin_cases i <;> decide
 
 -- The triple (1, 1, 21) reduces to (1, 1, 1) modulo four and (1, 1, 3) modulo nine.
 -- Squaring 0 through 18 gives these residues (the remaining inputs are their negatives).

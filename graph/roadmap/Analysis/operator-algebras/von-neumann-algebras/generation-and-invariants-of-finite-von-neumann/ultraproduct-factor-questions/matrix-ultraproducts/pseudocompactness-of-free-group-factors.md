@@ -18,6 +18,9 @@ Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.m
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Finite-set property Gamma and non-Gamma factors](../property-gamma.md)
+- [The free group $\mathbb F_n$ on $n$ generators](../../../../../../GroupTheory/free-groups/free-group.md)
+- [The group von Neumann algebra $L(\mathbb F_n)$ and its trace](../../tracial-group-factor-rigidity/tracial-group-factor-and-isomorphism.md)
 
 ## Proof depends on
 
@@ -26,6 +29,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 ## Expansion
 
 Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+- The continuous first-order language of tracial von Neumann algebras and the definition of elementary equivalence in that language.
 
 ## Sources
 

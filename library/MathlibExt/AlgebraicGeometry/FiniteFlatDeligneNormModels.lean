@@ -50,12 +50,29 @@ local instance sectionOverBase : Module K (SectionModule Z L) :=
 local instance sectionTower : IsScalarTower K (FibreAlgebra Z) (SectionModule Z L) :=
   IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
 
-/-- Actual finite-fibre and rank-one inputs remain in every norm source. -/
+/-- Actual finite-fibre and rank-one inputs remain in every norm source: the fibre scheme is
+finite and the section module has a rank-one algebra frame. Finite dimensionality of the
+algebra and of the sections follows (`Sources.finiteAlgebra`, `Sources.finiteSections`). -/
 structure Sources where
   [finiteScheme : IsFinite Z.hom]
-  [finiteAlgebra : FiniteDimensional K (FibreAlgebra Z)]
-  [finiteSections : FiniteDimensional K (SectionModule Z L)]
   frame : Basis Unit (FibreAlgebra Z) (SectionModule Z L)
+
+/-- The fibre algebra of a finite fibre scheme is finite-dimensional. -/
+theorem Sources.finiteAlgebra {Z : Over (Spec (.of K))} {L : Z.left.Modules} (S : Sources Z L) :
+    FiniteDimensional K (FibreAlgebra Z) := by
+  have := S.finiteScheme
+  have h₁ : RingHom.Finite Z.hom.appTop.hom := Z.hom.finite_app ⊤ (isAffineOpen_top _)
+  have h₂ : RingHom.Finite (Scheme.ΓSpecIso (.of K)).inv.hom :=
+    RingHom.Finite.of_surjective _
+      (Scheme.ΓSpecIso (.of K)).commRingCatIsoToRingEquiv.symm.surjective
+  exact h₁.comp h₂
+
+/-- The sections are finite-dimensional, being free of rank one over the fibre algebra. -/
+theorem Sources.finiteSections {Z : Over (Spec (.of K))} {L : Z.left.Modules} (S : Sources Z L) :
+    FiniteDimensional K (SectionModule Z L) := by
+  have := S.finiteAlgebra
+  have : Module.Finite (FibreAlgebra Z) (SectionModule Z L) := Module.Finite.of_basis S.frame
+  exact Module.Finite.trans (FibreAlgebra Z) (SectionModule Z L)
 
 variable (S : Sources Z L)
 

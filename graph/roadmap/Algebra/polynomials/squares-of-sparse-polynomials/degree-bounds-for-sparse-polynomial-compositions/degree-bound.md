@@ -15,14 +15,13 @@ $$
 
 ## Proof depends on
 
-- Zannier works over an algebraic closure without loss of generality (p. 159). The reductions at the start of §3 (pp. 161–162) reduce to an inner polynomial that is not a polynomial in $x^n$ for any $n>1$, then to an indecomposable one.
-- Zannier, Lemmas 1–2 and the corollary to Lemma 1 (pp. 159–160), for the multiplicity bound of Hajós, its affine-symmetry consequence, and the bound on the least positive exponent of a composite.
-- Zannier, Lemma 3 (pp. 160–161), for a distinct conjugate $y$ of $x$ over $k(h(x))$, its degree and genus bounds and the common simple poles of $x$ and $y$. [Elements of least positive height generate their intermediate field](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/minimum-height.md) supplies the Lüroth generator for the field intersection in §3 (pp. 162–163).
-- Zannier, Lemma 4 (p. 161), the function-field bound deduced there from Brownawell–Masser: §3 applies it to a minimal vanishing subsum of $f(x)-f(y)$ containing the term of largest degree in $x$. The estimates on the zeros, poles and genus give the degree inequality on pp. 163–164.
+Places in Zannier's article are given in parentheses.
 
-## Expansion
-
-Follow the two cases for the intermediate field in §3, keeping track of the least exponent in the selected subsum as well as the largest exponent of $f$.
+- [Algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md) and [Complete functional decomposition over a coefficient field](../../univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/complete.md), for the reduction to an algebraically closed field (p. 159) and to an indecomposable inner polynomial that is not a polynomial in $x^n$ for any $n>1$ (§3, pp. 161–162)
+- [The least positive exponent of a sparse composite polynomial](least-positive-exponent-of-a-composite.md) (Lemmas 1–2 and the corollary to Lemma 1, pp. 159–160)
+- [Conjugates of the variable over an indecomposable inner polynomial](conjugates-of-the-variable-over-an-inner-polynomial.md), for a conjugate $y$ of $x$ over $k(h(x))$ and the degree of a power of $x$ in $k(x,y)$ (Lemma 3, pp. 160–161; §3, pp. 162–163)
+- [Brownawell–Masser bound for a minimal vanishing sum](../sparse-rational-compositions/function-field-unit-bound.md), for a minimal vanishing subsum of $f(x)-f(y)$ that contains the term of largest degree in $x$ (Lemma 4, p. 161; pp. 163–164)
+- [Hajós’s multiplicity bound at a nonzero point](../sparse-rational-compositions/multiplicity-at-a-nonzero-point.md), for the case that $y$ is a linear polynomial in $x$ (Lemma 1, p. 159)
 
 ## Related results
 

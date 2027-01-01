@@ -15,7 +15,11 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Combinatorics.SimpleGraph.Paths
@@ -28,10 +32,15 @@ has a distance label: either it is a new facility or a step to another listed cu
 exactly the drop in the label. Positivity forces termination. A second table, zero at existing
 facilities and increasing by at most the edge length across each edge, bounds *all* walks to
 an existing facility from below. A strict gap between the two labels certifies capture.
+The weights of the listed customers must add up to at least the target.
 
 For completeness use shortest walks and cap distances at a common bound larger than the
-length of any simple path. This handles components with no existing facility. Auxiliary sums
-allow numerical checks using only binary addition relations and comparisons.
+length of any simple path. This handles components with no existing facility. For a well-formed,
+feasible instance whose encoding has length `N`, this gives an accepted certificate whose encoding
+has length at most `20 * (N + 1) ^ 2`.
+
+The check is a test on the decoded instance and certificate, and
+`Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` turns it into membership in NP.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CompetitiveLocationMedianoid
@@ -39,11 +48,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.CompetitiveLocationMedianoid
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (frames_of_decode polyNatAdd size_decodeNat_le
-  length_encode_list_le)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open MaximumWeightConnectedSubgraph (frames_of_decode polyNatAdd)
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 /-! ### Polynomial-time checks on decoded data
 
@@ -55,42 +63,29 @@ section Checks
 
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
-private def Reads (f : A → B) : Prop :=
+@[expose] public def Reads (f : A → B) : Prop :=
   ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → bitDecode (g s) = some (f a)
 
-private def Tests (p : A → Prop) : Prop :=
+@[expose] public def Tests (p : A → Prop) : Prop :=
   ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → (g s = true ↔ p a)
 
-private theorem pack_ok {x y : Bits} {a : A} {b : B} (hx : bitDecode x = some a)
+public theorem pack_ok {x y : Bits} {a : A} {b : B} (hx : bitDecode x = some a)
     (hy : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
   simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hx, hy]
 
-private theorem selfRead : Reads (fun x : A => x) :=
+public theorem selfRead : Reads (fun x : A => x) :=
   ⟨fun s => s, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
-private theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
+public theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
   ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode _⟩
 
-private theorem Reads.fst {f : A → B × C} (h : Reads f) : Reads fun a => (f a).1 := by
+public theorem Reads.fst {f : A → B × C} (h : Reads f) : Reads fun a => (f a).1 := by
   obtain ⟨g, hg, e⟩ := h
   exact ⟨_, hg.comp polyFirstFrame, fun s a hs => (decode_pair_fields (e s a hs)).1⟩
 
-private theorem Reads.snd {f : A → B × C} (h : Reads f) : Reads fun a => (f a).2 := by
+public theorem Reads.snd {f : A → B × C} (h : Reads f) : Reads fun a => (f a).2 := by
   obtain ⟨g, hg, e⟩ := h
   exact ⟨_, hg.comp polyAfterFrame, fun s a hs => (decode_pair_fields (e s a hs)).2⟩
-
-private theorem Reads.pair {f : A → B} {g : A → C} (h : Reads f) (k : Reads g) :
-    Reads fun a => (f a, g a) := by
-  obtain ⟨u, hu, e⟩ := h
-  obtain ⟨v, hv, d⟩ := k
-  exact ⟨_, polyPack hu hv, fun s a hs => pack_ok (e s a hs) (d s a hs)⟩
-
-private theorem Reads.cons {f : A → B} {l : A → List B} (h : Reads f) (k : Reads l) :
-    Reads fun a => f a :: l a := by
-  obtain ⟨u, hu, e⟩ := h
-  obtain ⟨v, hv, d⟩ := k
-  refine ⟨_, polyPack hu hv, fun s a hs => ?_⟩
-  simp [decode_list_delimit, e s a hs, d s a hs]
 
 private theorem frames_decode {ps : List Bits} {l : List A}
     (h : List.Forall₂ (fun b a => bitDecode b = some a) ps l) :
@@ -99,16 +94,7 @@ private theorem frames_decode {ps : List Bits} {l : List A}
   | nil => rfl
   | cons h _ ih => simp [decode_list_delimit, h, ih]
 
-private theorem Reads.snoc {l : A → List B} {f : A → B} (h : Reads l) (k : Reads f) :
-    Reads fun a => l a ++ [f a] := by
-  obtain ⟨u, hu, e⟩ := h
-  obtain ⟨v, hv, d⟩ := k
-  refine ⟨_, StreamScan.polyAppend hu (hv.comp StreamScan.polyDelimit), fun s a hs => ?_⟩
-  obtain ⟨ps, hp, hps⟩ := frames_of_decode (e s a hs)
-  have hh := frames_decode (List.rel_append hps (.cons (d s a hs) .nil))
-  simpa [hp, Function.comp_def] using hh
-
-private theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k : Reads j) :
+public theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k : Reads j) :
     Reads fun a => (l a).getD (j a) 0 := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
@@ -123,44 +109,44 @@ private theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k 
       List.getD_eq_default _ _ (not_lt.mp hj)]
     rfl
 
-private theorem Tests.both {p q : A → Prop} (h : Tests p) (k : Tests q) :
+public theorem Tests.both {p q : A → Prop} (h : Tests p) (k : Tests q) :
     Tests fun a => p a ∧ q a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, combine Bool.and hu hv, fun s a hs => by rw [Bool.and_eq_true, e s a hs, d s a hs]⟩
 
-private theorem Tests.either {p q : A → Prop} (h : Tests p) (k : Tests q) :
+public theorem Tests.either {p q : A → Prop} (h : Tests p) (k : Tests q) :
     Tests fun a => p a ∨ q a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, combine Bool.or hu hv, fun s a hs => by rw [Bool.or_eq_true, e s a hs, d s a hs]⟩
 
-private theorem Tests.neg {p : A → Prop} (h : Tests p) : Tests fun a => ¬ p a := by
+public theorem Tests.neg {p : A → Prop} (h : Tests p) : Tests fun a => ¬ p a := by
   obtain ⟨u, hu, e⟩ := h
   exact ⟨_, polyNotB hu, fun s a hs => by simp [← e s a hs]⟩
 
-private theorem Tests.iff {p q : A → Prop} (h : Tests p) (k : ∀ a, p a ↔ q a) : Tests q := by
+public theorem Tests.iff {p q : A → Prop} (h : Tests p) (k : ∀ a, p a ↔ q a) : Tests q := by
   obtain ⟨u, hu, e⟩ := h
   exact ⟨u, hu, fun s a hs => (e s a hs).trans (k a)⟩
 
-private theorem Reads.eq {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.eq {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a = g a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyNatEq hu hv, fun s a hs => by
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.lt {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.lt {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a < g a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyNatLt hu hv, fun s a hs => by
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.le {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.le {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a ≤ g a := (k.lt h).neg.iff fun _ => not_lt
 
-private theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m : Reads r) :
+public theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m : Reads r) :
     Tests fun a => f a + g a = r a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
@@ -169,14 +155,14 @@ private theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m :
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs),
       Option.some.inj (c s a hs)]⟩
 
-private theorem Reads.count {l : A → List B} {n : A → ℕ} (h : Reads l) (k : Reads n) :
+public theorem Reads.count {l : A → List B} {n : A → ℕ} (h : Reads l) (k : Reads n) :
     Tests fun a => (l a).length = n a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyFrameCountEq hv hu, fun s a hs => by
     rw [frameCountEq_decode (e s a hs), decide_eq_true_iff, Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l)
+public theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l)
     (k : Tests fun q : A × B => p q.1 q.2) : Tests fun a => ∀ b ∈ l a, p a b := by
   classical
   obtain ⟨u, hu, e⟩ := h
@@ -189,25 +175,9 @@ private theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l
     Bool.eq_iff_iff.mpr ((d _ _ (pack_ok hs ht)).trans decide_eq_true_iff.symm)]
   simp
 
-private theorem Reads.any {l : A → List B} {p : A → B → Prop} (h : Reads l)
+public theorem Reads.any {l : A → List B} {p : A → B → Prop} (h : Reads l)
     (k : Tests fun q : A × B => p q.1 q.2) : Tests fun a => ∃ b ∈ l a, p a b := by
   exact (h.all (p := fun a b => ¬ p a b) k.neg).neg.iff fun _ => by simp
-
-private theorem Reads.zip {l : A → List B} {r : A → List C} {p : A → B → C → Prop}
-    (h : Reads l) (k : Reads r) (m : Tests fun q : A × B × C => p q.1 q.2.1 q.2.2) :
-    Tests fun a => List.Forall₂ (p a) (l a) (r a) := by
-  classical
-  obtain ⟨u, hu, e⟩ := h
-  obtain ⟨v, hv, d⟩ := k
-  obtain ⟨w, hw, c⟩ := m
-  let P := fun (s t z : Bits) => w (delimit s ++ (delimit t ++ z))
-  have hi : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  have hp := polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyAfterFrame))
-  refine ⟨_, polyAll2 (P := P) (hp.comp hw) hi hu hv, fun s a hs => ?_⟩
-  rw [all2_decode (e s a hs) (d s a hs) (Q := fun b z => decide (p a b z)) fun t z b y ht hz =>
-    Bool.eq_iff_iff.mpr ((c _ _ (pack_ok hs (pack_ok ht hz))).trans decide_eq_true_iff.symm)]
-  simp [List.forall₂_iff_zip, Prod.forall]
 
 -- Carry one Boolean through the suffixes of the input. Each pass checks the current head
 -- against all later entries and consumes its frame. This compares *decoded* endpoints, not
@@ -241,7 +211,7 @@ private theorem suffixRun {R : B → B → Prop} {u : Bits → Bool}
           Bool.eq_iff_iff.mpr ((e _ _ (pack_ok hx ht)).trans decide_eq_true_iff.symm)]
       simp [List.pairwise_cons, and_assoc]
 
-private theorem Reads.pairwise {l : A → List B} {R : B → B → Prop} (h : Reads l)
+public theorem Reads.pairwise {l : A → List B} {R : B → B → Prop} (h : Reads l)
     (k : Tests fun q : B × B => R q.1 q.2) : Tests fun a => (l a).Pairwise R := by
   obtain ⟨w, hw, d⟩ := h
   obtain ⟨u, hu, e⟩ := k
@@ -273,130 +243,44 @@ end Checks
 /-! ### The certificate and its local constraints -/
 
 private abbrev Input := CompetitiveLocationMedianoidInstance
-private abbrev Triple := ℕ × ℕ × ℕ
 
--- Facilities, lower potentials, auxiliary sums, customer records (vertex, distance, running
--- weight), and final weight.
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List Triple × ℕ
+-- Facilities, lower potentials, and customer records (vertex, distance label).
+private abbrev Cert := List ℕ × List ℕ × List (ℕ × ℕ)
 
-private def joins (e : Triple) (u v : ℕ) : Prop :=
+private def joins (e : ℕ × ℕ × ℕ) (u v : ℕ) : Prop :=
   (u = e.1 ∧ v = e.2.1) ∨ (u = e.2.1 ∧ v = e.1)
 
-private def slope (D sums : List ℕ) (u v w : ℕ) : Prop :=
-  ∃ z ∈ sums, w + D.getD v 0 = z ∧ D.getD u 0 ≤ z
+private def potential (i : Input) (D : List ℕ) : Prop :=
+  (∀ x ∈ i.2.2.2.1, D.getD x 0 = 0) ∧ ∀ e ∈ i.2.1,
+    D.getD e.1 0 ≤ e.2.2 + D.getD e.2.1 0 ∧ D.getD e.2.1 0 ≤ e.2.2 + D.getD e.1 0
 
-private def potential (i : Input) (D sums : List ℕ) : Prop :=
-  (∀ x ∈ i.2.2.2.1, D.getD x 0 = 0) ∧
-    ∀ e ∈ i.2.1, slope D sums e.1 e.2.1 e.2.2 ∧ slope D sums e.2.1 e.1 e.2.2
-
-private def customers (i : Input) (Y D : List ℕ) (L : List Triple) : Prop :=
-  (L.map Prod.fst).Nodup ∧ ∀ a ∈ L, a.1 < i.1 ∧ a.2.1 < D.getD a.1 0 ∧
-    (a.1 ∈ Y ∨ ∃ b ∈ L, ∃ e ∈ i.2.1, joins e a.1 b.1 ∧ e.2.2 + b.2.1 = a.2.1)
-
-private def running (i : Input) (a b : Triple) : Prop :=
-  a.2.2 + i.2.2.1.getD b.1 0 = b.2.2
+private def customers (i : Input) (Y D : List ℕ) (L : List (ℕ × ℕ)) : Prop :=
+  (L.map Prod.fst).Nodup ∧ ∀ a ∈ L, a.1 < i.1 ∧ a.2 < D.getD a.1 0 ∧
+    (a.1 ∈ Y ∨ ∃ b ∈ L, ∃ e ∈ i.2.1, joins e a.1 b.1 ∧ e.2.2 + b.2 = a.2)
 
 private def check (i : Input) (c : Cert) : Prop :=
   WellFormed i ∧ c.1.Nodup ∧ c.1.length = i.2.2.2.2.1 ∧ (∀ y ∈ c.1, y < i.1) ∧
-    potential i c.2.1 c.2.2.1 ∧ customers i c.1 c.2.1 c.2.2.2.1 ∧
-    List.Forall₂ (running i) ((0, 0, 0) :: c.2.2.2.1)
-      (c.2.2.2.1 ++ [(i.1, 0, c.2.2.2.2)]) ∧ i.2.2.2.2.2 ≤ c.2.2.2.2
+    potential i c.2.1 ∧ customers i c.1 c.2.1 c.2.2 ∧
+    i.2.2.2.2.2 ≤ ((c.2.2.map Prod.fst).map fun v => i.2.2.1.getD v 0).sum
 
-private abbrev Query := Input × Cert
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-private theorem testWellFormed : Tests fun q : Query => WellFormed q.1 := by
-  let i := (selfRead (A := Query)).fst
-  refine Tests.both (Tests.both ?_ ?_) (Tests.both (i.snd.snd.fst.count i.fst) ?_)
-  · simp only [endpoints, List.Nodup, List.pairwise_map, ne_eq, Prod.mk.injEq]
-    apply i.snd.fst.pairwise
-    have e := selfRead (A := Triple × Triple)
-    exact ((e.fst.fst.eq e.snd.fst).both (e.fst.snd.fst.eq e.snd.snd.fst)).neg
-  · apply i.snd.fst.all
-    have q := selfRead (A := Query × Triple)
-    have e := q.snd
-    have n := q.fst.fst.fst
-    refine (e.fst.lt n).both ((e.snd.fst.lt n).both ((e.fst.eq e.snd.fst).neg.both
-      (Tests.both ?_ ((Reads.const 0).lt e.snd.snd))))
-    simp only [endpoints, List.mem_map, Prod.mk.injEq]
-    apply Tests.neg
-    apply q.fst.fst.snd.fst.any
-    have t := selfRead (A := (Query × Triple) × Triple)
-    exact (t.snd.fst.eq t.fst.snd.snd.fst).both (t.snd.snd.fst.eq t.fst.snd.fst)
-  · apply i.snd.snd.snd.fst.all
-    have q := selfRead (A := Query × ℕ)
-    exact q.snd.lt q.fst.fst.fst
-
-private theorem testSlope {u v : Triple → ℕ} (hu : Reads u) (hv : Reads v) :
-    Tests fun q : Query × Triple => slope q.1.2.2.1 q.1.2.2.2.1 (u q.2) (v q.2) q.2.2.2 := by
-  have r := selfRead (A := Query × Triple)
-  apply r.fst.snd.snd.snd.fst.any
-  have t := selfRead (A := (Query × Triple) × ℕ)
-  have D := t.fst.fst.snd.snd.fst
-  have lift {f : Triple → ℕ} (hf : Reads f) : Reads fun a : (Query × Triple) × ℕ => f a.1.2 := by
-    obtain ⟨g, hg, e⟩ := hf
-    obtain ⟨z, hz, d⟩ := t.fst.snd
-    exact ⟨_, hz.comp hg, fun s a hs => e _ _ (d s a hs)⟩
-  exact (t.fst.snd.snd.snd.addEq (D.get (lift hv)) t.snd).both ((D.get (lift hu)).le t.snd)
-
-private theorem testCustomers : Tests fun q : Query =>
-    customers q.1 q.2.1 q.2.2.1 q.2.2.2.2.1 := by
-  have L := (selfRead (A := Query)).snd.snd.snd.snd.fst
-  refine Tests.both ?_ ?_
-  · simp only [List.Nodup, List.pairwise_map]
-    apply L.pairwise
-    have q := selfRead (A := Triple × Triple)
-    exact (q.fst.fst.eq q.snd.fst).neg
-  apply L.all
-  have q := selfRead (A := Query × Triple)
-  refine (q.snd.fst.lt q.fst.fst.fst).both
-    ((q.snd.snd.fst.lt (q.fst.snd.snd.fst.get q.snd.fst)).both (Tests.either ?_ ?_))
-  · have t := selfRead (A := (Query × Triple) × ℕ)
-    exact (q.fst.snd.fst.any (p := fun z y => y = z.2.1) (t.snd.eq t.fst.snd.fst)).iff
-      fun _ => by simp
-  · apply q.fst.snd.snd.snd.snd.fst.any
-    apply (selfRead (A := (Query × Triple) × Triple)).fst.fst.fst.snd.fst.any
-    have t := selfRead (A := ((Query × Triple) × Triple) × Triple)
-    have a := t.fst.fst.snd
-    have b := t.fst.snd
-    have e := t.snd
-    exact (((a.fst.eq e.fst).both (b.fst.eq e.snd.fst)).either
-      ((a.fst.eq e.snd.fst).both (b.fst.eq e.fst))).both (e.snd.snd.addEq b.snd.fst a.snd.fst)
-
-private theorem testCheck : Tests fun q : Query => check q.1 q.2 := by
-  have q := selfRead (A := Query)
-  have Y := q.snd.fst
-  have L := q.snd.snd.snd.snd.fst
-  have T := q.snd.snd.snd.snd.snd
-  refine testWellFormed.both (Tests.both ?_ ((Y.count q.fst.snd.snd.snd.snd.fst).both
-    (Tests.both ?_ (Tests.both ?_ (testCustomers.both (Tests.both ?_
-      (q.fst.snd.snd.snd.snd.snd.le T)))))))
-  · apply Y.pairwise
-    have t := selfRead (A := ℕ × ℕ)
-    exact (t.fst.eq t.snd).neg
-  · apply Y.all
-    have t := selfRead (A := Query × ℕ)
-    exact t.snd.lt t.fst.fst.fst
-  · refine Tests.both ?_ ?_
-    · apply q.fst.snd.snd.snd.fst.all
-      have t := selfRead (A := Query × ℕ)
-      exact (t.fst.snd.snd.fst.get t.snd).eq (Reads.const 0)
-    · apply q.fst.snd.fst.all
-      have e := selfRead (A := Triple)
-      exact (testSlope e.fst e.snd.fst).both (testSlope e.snd.fst e.fst)
-  · apply ((Reads.const (0, 0, 0)).cons L).zip
-      (L.snoc (q.fst.fst.pair ((Reads.const 0).pair T)))
-    have t := selfRead (A := Query × Triple × Triple)
-    exact t.snd.fst.snd.snd.addEq (t.fst.fst.snd.snd.fst.get t.snd.snd.fst) t.snd.snd.snd.snd
+open Classical in
+private theorem polyRaw_check : PolyRaw fun z : Input × Cert => decide (check z.1 z.2) := by
+  unfold check WellFormed endpoints potential customers joins
+  simp only [← List.dedup_eq_self, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.decide_and, Bool.decide_or, decide_not, ne_eq]
+  fun_prop
 
 /-! ### Edges, walks and soundness -/
 
 variable {i : Input} {u v : Fin i.1}
 
-private theorem edge_spec (hw : WellFormed i) {e : Triple} (he : e ∈ i.2.1)
+private theorem edge_spec (hw : WellFormed i) {e : ℕ × ℕ × ℕ} (he : e ∈ i.2.1)
     (hj : joins e u v) : (Graph i).Adj u v ∧ edgeLength i s(u, v) = e.2.2 := by
   have hn := (hw.1.2 e he).2.2.1
-  have hm : (e.1, e.2.1) ∈ endpoints i := List.mem_map_of_mem (f := fun a : Triple =>
-    (a.1, a.2.1)) he
+  have hm : (e.1, e.2.1) ∈ endpoints i := List.mem_map_of_mem
+    (f := fun a : ℕ × ℕ × ℕ => (a.1, a.2.1)) he
   have hp : s(u.val, v.val) = s(e.1, e.2.1) := Sym2.eq_iff.mpr hj
   constructor
   · change u ≠ v ∧ ((u.val, v.val) ∈ endpoints i ∨ (v.val, u.val) ∈ endpoints i)
@@ -433,23 +317,22 @@ private theorem length_cons {x : Fin i.1} (h : (Graph i).Adj u v) (p : (Graph i)
     walkLength i (.cons h p) = edgeLength i s(u, v) + walkLength i p := by
   simp [walkLength]
 
-private theorem potential_le (hw : WellFormed i) {D sums : List ℕ} (hd : potential i D sums)
+private theorem potential_le (hw : WellFormed i) {D : List ℕ} (hd : potential i D)
     (p : (Graph i).Walk u v) (hv : v.val ∈ i.2.2.2.1) : D.getD u 0 ≤ walkLength i p := by
   induction p with
   | nil => rw [hd.1 _ hv]; exact Nat.zero_le _
   | @cons a b x h p ih =>
     obtain ⟨e, he, hj⟩ := adj_entry h
-    have hs : slope D sums a b e.2.2 := by
+    have hle : D.getD a 0 ≤ e.2.2 + D.getD b 0 := by
       rcases hj with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · rw [h₁, h₂]; exact (hd.2 e he).1
       · rw [h₁, h₂]; exact (hd.2 e he).2
-    obtain ⟨z, -, hz, hle⟩ := hs
     rw [length_cons, (edge_spec hw he hj).2]
-    exact hle.trans (hz ▸ Nat.add_le_add_left (ih hv) _)
+    exact hle.trans (Nat.add_le_add_left (ih hv) _)
 
-private theorem walk_of_record {u : Fin i.1} (hw : WellFormed i) {Y D : List ℕ} {L : List Triple}
-    (hc : customers i Y D L) (a : Triple) (ha : a ∈ L) (hu : u.val = a.1) :
-    ∃ y : Fin i.1, y.val ∈ Y ∧ ∃ p : (Graph i).Walk u y, walkLength i p ≤ a.2.1 := by
+private theorem walk_of_record {u : Fin i.1} (hw : WellFormed i) {Y D : List ℕ}
+    {L : List (ℕ × ℕ)} (hc : customers i Y D L) (a : ℕ × ℕ) (ha : a ∈ L) (hu : u.val = a.1) :
+    ∃ y : Fin i.1, y.val ∈ Y ∧ ∃ p : (Graph i).Walk u y, walkLength i p ≤ a.2 := by
   obtain ⟨-, -, h⟩ := hc.2 a ha
   rcases h with hy | ⟨b, hb, e, he, hj, hsum⟩
   · exact ⟨u, hu.symm ▸ hy, .nil, Nat.zero_le _⟩
@@ -459,24 +342,10 @@ private theorem walk_of_record {u : Fin i.1} (hw : WellFormed i) {Y D : List ℕ
   have hpos := (hw.1.2 e he).2.2.2.2
   obtain ⟨y, hy, p, hp⟩ := walk_of_record (u := t) hw hc b hb rfl
   exact ⟨y, hy, .cons hadj p, by rw [length_cons, hlen, ← hsum]; exact Nat.add_le_add_left hp _⟩
-termination_by a.2.1
+termination_by a.2
 decreasing_by omega
 
-private theorem running_sum (hw : WellFormed i) (a : Triple) (L : List Triple) (T : ℕ)
-    (h : List.Forall₂ (running i) (a :: L) (L ++ [(i.1, 0, T)])) :
-    a.2.2 + ((L.map Prod.fst).map (fun v => i.2.2.1.getD v 0)).sum = T := by
-  induction L generalizing a with
-  | nil =>
-    have ha := (List.forall₂_cons.mp h).1
-    simp only [running, List.getD_eq_default _ _ hw.2.1.le] at ha
-    exact ha
-  | cons b L ih =>
-    obtain ⟨hab, htail⟩ := List.forall₂_cons.mp h
-    rw [List.map_cons, List.map_cons, List.sum_cons, ← Nat.add_assoc, show
-      a.2.2 + i.2.2.1.getD b.1 0 = b.2.2 from hab]
-    exact ih b htail
-
-private theorem image_vertices (n : ℕ) (l : List ℕ) (h : ∀ y ∈ l, y < n) :
+public theorem image_vertices (n : ℕ) (l : List ℕ) (h : ∀ y ∈ l, y < n) :
     (Finset.univ.filter (fun y : Fin n => y.val ∈ l)).image Fin.val = l.toFinset := by
   ext y
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset]
@@ -485,8 +354,8 @@ private theorem image_vertices (n : ℕ) (l : List ℕ) (h : ∀ y ∈ l, y < n)
 private theorem sound {c : Cert} (h : check i c) :
     WellFormed i ∧ CompetitiveLocationMedianoidFeasible i := by
   classical
-  obtain ⟨Y, D, sums, L, T⟩ := c
-  obtain ⟨hw, hY, hcard, hy, hd, hc, hr, ht⟩ := h
+  obtain ⟨Y, D, L⟩ := c
+  obtain ⟨hw, hY, hcard, hy, hd, hc, ht⟩ := h
   let F := Finset.univ.filter fun y : Fin i.1 => y.val ∈ Y
   let S := Finset.univ.filter fun v : Fin i.1 => v.val ∈ L.map Prod.fst
   refine ⟨hw, F, ?_, ?_⟩
@@ -506,10 +375,8 @@ private theorem sound {c : Cert} (h : check i c) :
     intro v hv
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
     exact (hc.2 a ha).1
-  have hsum := running_sum hw (0, 0, 0) L T hr
-  simp only [Nat.zero_add] at hsum
   refine le_trans ht (le_trans (le_of_eq ?_) (Finset.sum_le_sum_of_subset hs))
-  rw [← hsum, ← List.sum_toFinset _ hc.1, ← image_vertices _ _ hl,
+  rw [← List.sum_toFinset _ hc.1, ← image_vertices _ _ hl,
     Finset.sum_image (Fin.val_injective.injOn)]
   rfl
 
@@ -608,147 +475,107 @@ private theorem next_customer (hw : WellFormed i) {B : ℕ} (hB : ∀ e ∈ i.2.
     · exact Nat.lt_of_add_lt_add_left (heq.symm.trans_lt hlt)
     · rw [← (edge_spec hw he hj).2]; exact heq.symm
 
-private def totals (i : Input) (D : List ℕ) : List ℕ :=
-  (i.2.1.map fun e => e.2.2 + D.getD e.1 0) ++ (i.2.1.map fun e => e.2.2 + D.getD e.2.1 0)
-
 private theorem lookup_distance (P : Fin i.1 → Prop) (M : ℕ) (v : Fin i.1) :
     (List.ofFn (distance (i := i) P M)).getD v 0 = distance (i := i) P M v := by
   rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
 
 private theorem make_potential (hw : WellFormed i) (M : ℕ) :
-    let D := List.ofFn (distance (i := i) (existing i) M)
-    potential i D (totals i D) := by
-  intro D
+    potential i (List.ofFn (distance (i := i) (existing i) M)) := by
   constructor
   · intro x hx
     let a : Fin i.1 := ⟨x, hw.2.2 x hx⟩
-    change D.getD a 0 = 0
-    rw [show D.getD a 0 = _ from lookup_distance (existing i) M a]
+    refine (lookup_distance (existing i) M a).trans ?_
     exact Nat.eq_zero_of_le_zero (distance_walk i (existing i) M (.nil (u := a)) hx)
   intro e he
-  let a : Fin i.1 := ⟨e.1, (hw.1.2 e he).1⟩
-  let b : Fin i.1 := ⟨e.2.1, (hw.1.2 e he).2.1⟩
-  have step (u v : Fin i.1) (hj : joins e u v) (hm : e.2.2 + D.getD v 0 ∈ totals i D) :
-      slope D (totals i D) u v e.2.2 := by
+  have step (u v : Fin i.1) (hj : joins e u v) :
+      (List.ofFn (distance (i := i) (existing i) M)).getD u 0 ≤
+        e.2.2 + (List.ofFn (distance (i := i) (existing i) M)).getD v 0 := by
     obtain ⟨h, hl⟩ := edge_spec hw he hj
-    refine ⟨_, hm, rfl, ?_⟩
-    unfold D
     rw [lookup_distance, lookup_distance, ← hl]
     exact distance_edge i (existing i) M h
-  exact ⟨step a b (.inl ⟨rfl, rfl⟩) (List.mem_append_right _ (List.mem_map.mpr ⟨e, he, rfl⟩)),
-    step b a (.inr ⟨rfl, rfl⟩) (List.mem_append_left _ (List.mem_map.mpr ⟨e, he, rfl⟩))⟩
+  obtain ⟨ha, hb, -⟩ := hw.1.2 e he
+  exact ⟨step ⟨_, ha⟩ ⟨_, hb⟩ (.inl ⟨rfl, rfl⟩), step ⟨_, hb⟩ ⟨_, ha⟩ (.inr ⟨rfl, rfl⟩)⟩
 
-/-! ### Producing a short certificate -/
-
-private theorem make_records (hw : WellFormed i) (U : Fin i.1 → ℕ) (vs : List (Fin i.1))
-    (a : Triple) (T : ℕ) (hT : a.2.2 + (vs.map (weight i)).sum = T) :
-    ∃ L : List Triple, L.map Prod.fst = vs.map Fin.val ∧
-      (∀ b ∈ L, ∃ v ∈ vs, b.1 = v.val ∧ b.2.1 = U v ∧ b.2.2 ≤ T) ∧
-      List.Forall₂ (running i) (a :: L) (L ++ [(i.1, 0, T)]) := by
-  induction vs generalizing a with
-  | nil =>
-    refine ⟨[], rfl, by simp, .cons ?_ .nil⟩
-    simp only [running, List.getD_eq_default _ _ hw.2.1.le]
-    exact hT
-  | cons v vs ih =>
-    let b : Triple := (v.val, U v, a.2.2 + weight i v)
-    rw [List.map_cons, List.sum_cons, ← Nat.add_assoc] at hT
-    obtain ⟨L, hl, hm, hr⟩ := ih b hT
-    refine ⟨b :: L, by simp only [List.map_cons, hl, b], ?_, .cons (show running i a b from rfl) hr⟩
-    intro f hf
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact ⟨v, List.mem_cons_self, rfl, rfl, Nat.le.intro hT⟩
-    · obtain ⟨w, hw', hf'⟩ := hm f hf
-      exact ⟨w, List.mem_cons_of_mem _ hw', hf'⟩
+/-! ### Producing a certificate -/
 
 private theorem make_customers (hw : WellFormed i) {B : ℕ} (hB : ∀ e ∈ i.2.1, e.2.2 ≤ B)
-    (F S : Finset (Fin i.1)) (hs : ∀ v, v ∈ S ↔ Captured i F v)
-    (L : List Triple) (hl : L.map Prod.fst = S.toList.map Fin.val)
-    (hm : ∀ a ∈ L, ∃ v ∈ S.toList, a.1 = v.val ∧
-      a.2.1 = distance (i := i) (· ∈ F) (i.1 * B + 1) v ∧ a.2.2 ≤ (S.toList.map (weight i)).sum) :
+    (F S : Finset (Fin i.1)) (hs : ∀ v, v ∈ S ↔ Captured i F v) :
     customers i (F.toList.map Fin.val)
-      (List.ofFn (distance (i := i) (existing i) (i.1 * B + 1))) L := by
-  refine ⟨hl.symm ▸ (S.nodup_toList.map Fin.val_injective), fun a ha => ?_⟩
-  obtain ⟨v, hv, h₁, h₂, -⟩ := hm a ha
+      (List.ofFn (distance (i := i) (existing i) (i.1 * B + 1)))
+      (S.toList.map fun v => (v.val, distance (i := i) (· ∈ F) (i.1 * B + 1) v)) := by
+  refine ⟨?_, fun a ha => ?_⟩
+  · rw [List.map_map]
+    exact S.nodup_toList.map Fin.val_injective
+  obtain ⟨v, hv, rfl⟩ := List.mem_map.mp ha
   have hcap := (hs v).mp (Finset.mem_toList.mp hv)
-  rw [h₁, h₂, lookup_distance]
-  refine ⟨v.isLt, (gap_iff hB F v).mpr hcap, ?_⟩
+  refine ⟨v.isLt, ((gap_iff hB F v).mpr hcap).trans_eq (lookup_distance _ _ v).symm, ?_⟩
   rcases next_customer hw hB F v hcap with h | ⟨w, hw', e, he, hj, heq⟩
   · exact Or.inl (List.mem_map.mpr ⟨v, Finset.mem_toList.mpr h, rfl⟩)
-  have hvw : w.val ∈ L.map Prod.fst := by
-    rw [hl]
-    exact List.mem_map.mpr ⟨w, Finset.mem_toList.mpr ((hs w).mpr hw'), rfl⟩
-  obtain ⟨b, hb, hb'⟩ := List.mem_map.mp hvw
-  obtain ⟨z, -, hz, hz', -⟩ := hm b hb
-  have hzw : z = w := Fin.ext (hz.symm.trans hb')
-  refine Or.inr ⟨b, hb, e, he, ?_, ?_⟩
-  · rw [hb']; exact hj
-  · rw [hz', hzw]; exact heq
+  · exact Or.inr ⟨_, List.mem_map.mpr ⟨w, Finset.mem_toList.mpr ((hs w).mpr hw'), rfl⟩,
+      e, he, hj, heq⟩
 
--- Bounds on field lengths and on the individual natural numbers, before encoding.
-private def short (n m K : ℕ) (c : Cert) : Prop :=
-  c.1.length ≤ n ∧ (∀ v ∈ c.1, v < n) ∧ c.2.1.length ≤ n ∧ (∀ d ∈ c.2.1, d ≤ K) ∧
-    c.2.2.1.length ≤ 2 * m ∧ (∀ z ∈ c.2.2.1, z ≤ K) ∧ c.2.2.2.1.length ≤ n ∧
-    (∀ a ∈ c.2.2.2.1, a.1 < n ∧ a.2.1 ≤ K ∧ a.2.2 ≤ K) ∧ c.2.2.2.2 ≤ K
-
-private theorem complete (hw : WellFormed i) (hf : CompetitiveLocationMedianoidFeasible i)
-    {B : ℕ} (he : ∀ e ∈ i.2.1, e.2.2 ≤ B) (hwgt : ∀ a ∈ i.2.2.1, a ≤ B) :
-    ∃ c, check i c ∧ short i.1 i.2.1.length (i.1 * B + 1 + B) c := by
+private theorem complete (hw : WellFormed i) (hf : CompetitiveLocationMedianoidFeasible i) :
+    ∃ c, check i c ∧ (bitEncode c).length ≤ 20 * ((bitEncode i).length + 1) ^ 2 := by
   classical
   obtain ⟨F, hF, hsum⟩ := hf
-  let M := i.1 * B + 1
+  let N := (bitEncode i).length
+  let M := i.1 * 2 ^ N + 1
   let S := Finset.univ.filter (Captured i F)
-  let Y := F.toList.map Fin.val
-  let U := distance (i := i) (· ∈ F) M
-  let D := List.ofFn (distance (i := i) (existing i) M)
-  let T := (S.toList.map (weight i)).sum
-  have hY : ∀ y ∈ Y, y < i.1 := by
-    intro y hy
+  have hn : i.1 ≤ N := by
+    have := PolyRaw.length_le_encode_list i.2.2.1
+    rw [hw.2.1] at this
+    simp only [N, PolyRaw.length_encode_prod]
+    omega
+  have hB (e) (he : e ∈ i.2.1) : e.2.2 ≤ 2 ^ N := by
+    have := PolyRaw.length_encode_mem_le he
+    refine (Nat.size_le.mp ?_).le
+    simp only [N, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at this ⊢
+    omega
+  have hM {d : ℕ} (hd : d ≤ M) : (bitEncode d).length ≤ 2 * N + 1 := by
+    have := Nat.mul_le_mul_right (2 ^ N) (hn.trans_lt N.lt_two_pow_self)
+    rw [BinaryNatEncoding.length_bitEncode, Nat.size_le, pow_succ, two_mul, pow_add]
+    unfold M at hd
+    rw [Nat.succ_mul] at this
+    have := N.one_le_two_pow
+    omega
+  have hv (v : Fin i.1) : (bitEncode v.val).length ≤ N := by
+    rw [BinaryNatEncoding.length_bitEncode, Nat.size_le]
+    exact (v.isLt.trans_le hn).trans N.lt_two_pow_self
+  refine ⟨(F.toList.map Fin.val, List.ofFn (distance (i := i) (existing i) M),
+    S.toList.map fun v => (v.val, distance (i := i) (· ∈ F) M v)),
+    ⟨hw, F.nodup_toList.map Fin.val_injective, by simpa using hF, ?_, make_potential hw M,
+      make_customers hw hB F S (by simp [S]), ?_⟩, ?_⟩
+  · intro y hy
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp hy
     exact v.isLt
-  have hD (d : ℕ) (hd : d ∈ D) : d ≤ M := by
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hd
-    exact distance_cap i _ M v
-  have hget (x : ℕ) : D.getD x 0 ≤ M := by
-    by_cases hx : x < D.length
-    · rw [List.getD_eq_getElem _ _ hx]
-      exact hD _ (List.getElem_mem hx)
-    · rw [List.getD_eq_default _ _ (not_lt.mp hx)]; exact Nat.zero_le _
-  have hS : S.card ≤ i.1 := by simpa using Finset.card_le_univ S
-  have hT : T ≤ i.1 * B := by
-    refine (List.sum_le_length_nsmul _ B ?_).trans ?_
-    · intro d hd
-      obtain ⟨v, -, rfl⟩ := List.mem_map.mp hd
-      have hv : v.val < i.2.2.1.length := hw.2.1.symm ▸ v.isLt
-      rw [weight, List.getD_eq_getElem _ _ hv]
-      exact hwgt _ (List.getElem_mem hv)
-    · simpa using Nat.mul_le_mul_right B hS
-  obtain ⟨L, hl, hm, hr⟩ := make_records hw U S.toList (0, 0, 0) T (Nat.zero_add _)
-  refine ⟨(Y, D, totals i D, L, T), ⟨hw, F.nodup_toList.map Fin.val_injective,
-    by simpa [Y] using hF, hY, make_potential hw M,
-    make_customers hw he F S (by simp [S]) L hl hm, hr, ?_⟩, ?_⟩
-  · simpa [T, S] using hsum
-  refine ⟨by simpa [Y] using Finset.card_le_univ F, hY, by simp [D],
-    fun d hd => (hD d hd).trans (Nat.le_add_right _ _), by simp [totals, two_mul],
-    ?_, ?_, ?_, hT.trans (by omega)⟩
-  · intro z hz
-    rcases List.mem_append.mp hz with hz | hz
-    · obtain ⟨e, he', rfl⟩ := List.mem_map.mp hz
-      exact (Nat.add_le_add (he e he') (hget _)).trans_eq (Nat.add_comm _ _)
-    · obtain ⟨e, he', rfl⟩ := List.mem_map.mp hz
-      exact (Nat.add_le_add (he e he') (hget _)).trans_eq (Nat.add_comm _ _)
-  · have hlen := congrArg List.length hl
-    simp only [List.length_map, Finset.length_toList] at hlen
-    exact hlen.trans_le hS
-  · intro a ha
-    obtain ⟨v, -, h₁, h₂, h₃⟩ := hm a ha
-    rw [h₁, h₂]
-    exact ⟨v.isLt, (distance_cap i (· ∈ F) M v).trans (Nat.le_add_right _ _),
-      h₃.trans (hT.trans (by omega))⟩
+  · simpa [S, Function.comp_def, weight] using hsum
+  have h₁ := PolyRaw.length_encode_list_le (F.toList.map Fin.val) N fun y hy => by
+    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hy
+    exact hv v
+  have h₂ := PolyRaw.length_encode_list_le (List.ofFn (distance (i := i) (existing i) M))
+    (2 * N + 1) fun d hd => by
+      obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hd
+      exact hM (distance_cap i _ M v)
+  have h₃ := PolyRaw.length_encode_list_le
+    (S.toList.map fun v => (v.val, distance (i := i) (· ∈ F) M v)) (4 * N + 2) fun a ha => by
+      obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
+      have := hv v
+      have := hM (distance_cap i (· ∈ F) M v)
+      simp only [PolyRaw.length_encode_prod]
+      omega
+  have hc (A : Finset (Fin i.1)) : A.card ≤ N := (by simpa using A.card_le_univ : _ ≤ i.1).trans hn
+  rw [List.length_map, Finset.length_toList] at h₁ h₃
+  rw [List.length_ofFn] at h₂
+  have k₁ := h₁.trans (Nat.mul_le_mul_right _ (hc F))
+  have k₂ := h₂.trans (Nat.mul_le_mul_right _ hn)
+  have k₃ := h₃.trans (Nat.mul_le_mul_right _ (hc S))
+  change _ ≤ 20 * (N + 1) ^ 2
+  simp only [PolyRaw.length_encode_prod]
+  nlinarith
 
 -- A decoded list entry can use at most one more bit than its entire raw list. This applies
 -- to a weight directly and to an edge length after projecting twice.
-private theorem entry_bound {A : Type} [BitstringEncoding A] (f : A → ℕ)
+public theorem entry_bound {A : Type} [BitstringEncoding A] (f : A → ℕ)
     (hf : ∀ s a, bitDecode s = some a → (f a).size ≤ s.length + 1)
     {r : Bits} {l : List A} (hr : bitDecode r = some l) {x : Bits} (hx : r.length ≤ x.length)
     (a : A) (ha : a ∈ l) : f a ≤ 2 ^ (x.length + 1) := by
@@ -758,114 +585,29 @@ private theorem entry_bound {A : Type} [BitstringEncoding A] (f : A → ℕ)
     (List.mem_map_of_mem (f := fun b => (f b).size - 1) ha)).trans hsum
   exact (Nat.size_le.mp (show (f a).size ≤ x.length + 1 by omega)).le
 
-private theorem length_short {n m N : ℕ} (hn : n ≤ N) (hm : m ≤ N) {c : Cert}
-    (hc : short n m (n * 2 ^ (N + 1) + 1 + 2 ^ (N + 1)) c) :
-    (bitEncode c).length ≤ 256 * (N + 1) ^ 2 := by
-  let B := 2 ^ (N + 1)
-  let d := 2 * (N + 1) + 2
-  have hsize (v : ℕ) (hv : v ≤ n * B + 1 + B) : v.size ≤ d := by
-    have hb : N + 1 < B := Nat.lt_two_pow_self
-    have hpos : 0 < B := by omega
-    have hmul := Nat.mul_le_mul_right B (show n + 1 ≤ B by omega)
-    apply Nat.size_le.mpr
-    rw [show d = (N + 1) + (N + 1) + 2 by unfold d; omega, pow_add, pow_add]
-    change v < B * B * 4
-    nlinarith
-  obtain ⟨Y, D, sums, L, T⟩ := c
-  obtain ⟨hy, hyv, hd, hdv, hs, hsv, hl, hlv, ht⟩ := hc
-  dsimp only at hy hyv hd hdv hs hsv hl hlv ht
-  have h₁ := (bounded_nat_list_encode_length_le Y n hy hyv).trans
-    (Nat.mul_le_mul hn (show 2 * n + 1 ≤ 2 * N + 1 by omega))
-  have h₂ := (list_nat_encode_length_le D d (fun a ha => hsize a (hdv a ha))).trans
-    (Nat.mul_le_mul_right _ (hd.trans hn))
-  have h₃ := (list_nat_encode_length_le sums d (fun a ha => hsize a (hsv a ha))).trans
-    (Nat.mul_le_mul_right _ (hs.trans (Nat.mul_le_mul_left 2 hm)))
-  have h₄ : (bitEncode L).length ≤ N * (2 * (5 * d + 2) + 1) := by
-    refine (length_encode_list_le (5 * d + 2) L ?_).trans (Nat.mul_le_mul_right _ (hl.trans hn))
-    intro a ha
-    obtain ⟨ha₁, ha₂, ha₃⟩ := hlv a ha
-    have hv : a.1.size ≤ N := Nat.size_le.mpr ((ha₁.trans_le hn).trans Nat.lt_two_pow_self)
-    have hu := hsize _ ha₂
-    have ht' := hsize _ ha₃
-    change (delimit (bitEncode a.1) ++ bitEncode a.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
-    unfold d at *
-    omega
-  have h₅ := hsize T ht
-  change (delimit (bitEncode Y) ++ (delimit (bitEncode D) ++ (delimit (bitEncode sums) ++
-    (delimit (bitEncode L) ++ bitEncode T)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  unfold d at *
-  nlinarith
-
-private theorem bounded_complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : CompetitiveLocationMedianoidFeasible i) :
-    ∃ c, check i c ∧ (bitEncode c).length ≤ 256 * (x.length + 1) ^ 2 := by
-  have he := (decode_pair_fields (decode_pair_fields hx).2).1
-  have hw' := (decode_pair_fields (decode_pair_fields (decode_pair_fields hx).2).2).1
-  have h₁ := length_frames x
-  have h₂ := length_frames (afterFrame x)
-  have h₃ := length_frames (afterFrame (afterFrame x))
-  have eb := entry_bound (fun e : Triple => e.2.2) (fun s e h => by
-    have hl := size_decodeNat_le (afterFrame (afterFrame s))
-    rw [Option.some.inj (decode_pair_fields (decode_pair_fields h).2).2] at hl
-    exact hl.trans (Nat.add_le_add_right ((length_afterFrame_le _).trans
-      (length_afterFrame_le _)) 1)) he (x := x) (by omega)
-  have wb := entry_bound (fun a : ℕ => a) (fun s a h => by
-    have hl := size_decodeNat_le s
-    rw [Option.some.inj h] at hl
-    exact hl) hw' (x := x) (by omega)
-  obtain ⟨c, hc, hs⟩ := complete hw hf eb wb
-  have hn : i.1 ≤ x.length := hw.2.1.symm.trans_le ((decoded_list_length_le hw').trans (by omega))
-  exact ⟨c, hc, length_short hn ((decoded_list_length_le he).trans (by omega)) hs⟩
-
-/-! ### The verifier on bit strings -/
-
-private def verify (g : Bits → Bool) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := Input) q.1).isSome && (bitDecode (α := Cert) q.2).isSome &&
-    g (delimit q.1 ++ q.2)
-
-private theorem polyVerify {g : Bits → Bool} (hg : IsPolyTime g) : IsPolyTime (verify g) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have ht := polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn))
-  have hi : PolyDecodable Input := polyDecodable_prod hn (polyDecodable_prod ht
-    (polyDecodable_prod hl (polyDecodable_prod hl (polyDecodable_prod hn hn))))
-  have hc : PolyDecodable Cert := polyDecodable_prod hl (polyDecodable_prod hl
-    (polyDecodable_prod hl (polyDecodable_prod ht hn)))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) ((polyPack hx hw).comp hg)
-  refine polyFromRaw h fun q => ?_
-  have he : bitEncode q = delimit (bitEncode q.1) ++ bitEncode q.2 := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
 /-- **DISCRETE (r|X_p)-MEDIANOID belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem competitiveLocationMedianoid_mem_NP :
     competitiveLocationMedianoidDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨g, hg, hcheck⟩ := testCheck
-  refine ⟨Polynomial.C 256 * (Polynomial.X + 1) ^ 2, verify g, polyVerify hg, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [competitiveLocationMedianoidDec, hx, verify]
-  | some i =>
-    simp only [competitiveLocationMedianoidDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hs⟩ := bounded_complete hx hw hf
-      refine ⟨bitEncode c, by simpa using hs, ?_⟩
-      have hd := bitDecode_bitEncode c
-      simp only [verify, hx, hd, Option.isSome_some, Bool.true_and]
-      exact (hcheck _ _ (pack_ok hx hd)).mpr hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, Bool.and_eq_true] at hv
-        exact sound ((hcheck _ _ (pack_ok hx hw)).mp hv.2)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cl := polyCanonical_list cn
+  have dl := polyDecodable_list dn
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CompetitiveLocationMedianoidFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn
+      (polyCanonical_prod cn cn))) (polyCanonical_prod cl (polyCanonical_prod cl
+        (polyCanonical_prod cn cn)))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn
+      (polyDecodable_prod dn dn))) (polyDecodable_prod dl (polyDecodable_prod dl
+        (polyDecodable_prod dn dn)))))
+    (polyCanonical_prod cl (polyCanonical_prod cl (polyCanonical_list (polyCanonical_prod cn cn))))
+    (polyDecodable_prod dl (polyDecodable_prod dl (polyDecodable_list (polyDecodable_prod dn dn))))
+    (fun x => ?_) polyRaw_check (fun _ _ h => sound (of_decide_eq_true h))
+    (20 * (.X + 1) ^ 2) fun i ⟨hw, hf⟩ => ?_
+  · unfold competitiveLocationMedianoidDec
+    cases bitDecode (α := Input) x <;> simp
+  · obtain ⟨c, hc, hl⟩ := complete hw hf
+    exact ⟨c, decide_eq_true hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CompetitiveLocationMedianoid

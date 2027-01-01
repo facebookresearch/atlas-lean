@@ -310,15 +310,6 @@ private theorem two_le_length_of_isReducible (h : IsPath (IsSPM R) r t p) (hne :
     simp only [List.length_cons]
     omega
 
-private theorem IsPath.forall_mem (h : IsPath A x y p) : ∀ a ∈ p, A a.1 a.2.1 a.2.2 := by
-  induction h with
-  | single h => simpa using h
-  | cons h _ ih =>
-    intro a ha
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact h
-    · exact ih a ha
-
 -- The last arc of a path.
 private theorem IsPath.exists_eq_append (h : IsPath A x y p) :
     ∃ q s ℓ, p = q ++ [(s, y, ℓ)] ∧ A s y ℓ ∧ (q = [] ∧ s = x ∨ IsPath A x s q) := by
@@ -463,22 +454,15 @@ private theorem isTransitiveSPM_of_rdrop_suffix_ne (hR : SubstringFree R) (h : I
       (fun a ha b hb hab => hR a ha b hb hab.isInfix) h h' hlt hsuf
   · -- With `ℓ' ≤ ℓ`, the read `s` would sit strictly inside `r`.
     exfalso
-    obtain ⟨u, hu⟩ := hsuf
-    have hu0 : u ≠ [] := by rintro rfl; exact hne (by simpa using hu)
-    have htk : t.take ℓ = t.take ℓ' ++ (t.drop ℓ').take (ℓ - ℓ') := by
-      rw [← List.take_add]
-      congr 1
-      omega
-    have hr : u ++ s ++ (t.drop ℓ').take (ℓ - ℓ') = r := by
-      conv_rhs => rw [← IsSPM.rdrop_append_take h, ← hu, htk]
-      conv_lhs => rw [← IsSPM.rdrop_append_take h']
-      simp only [List.append_assoc]
-    have hsr := hR s (IsSPM.left_mem h') r (IsSPM.left_mem h) ⟨u, _, hr⟩
-    have hl := congrArg List.length hr
-    rw [hsr] at hl
-    simp only [List.length_append] at hl
-    have := List.length_pos_iff.2 hu0
-    omega
+    have hs : s <:+ r.rdrop ℓ ++ t.take ℓ' := by
+      rwa [← h'.rdrop_append_take, List.suffix_append_self_iff]
+    have hr := (List.prefix_append_right_inj (r.rdrop ℓ)).2
+      (List.take_prefix_take_left (l := t) hle)
+    rw [h.rdrop_append_take] at hr
+    have hsr := hR s h'.left_mem r h.left_mem (List.infix_iff_suffix_prefix.2 ⟨_, hs, hr⟩)
+    refine hne (hsuf.eq_of_length_le ?_)
+    rw [hsr, length_rdrop, length_rdrop]
+    exact Nat.sub_le_sub_left hle _
 
 /-- **Reducible arcs are the transitive matches.** For a substring-free set of reads, an arc is
 reducible exactly when it is a transitive suffix–prefix match.
@@ -675,28 +659,11 @@ private theorem pending_cons_false (e : β) (S : List (β × Bool)) :
     pending ((e, false) :: S) = e :: pending S := by
   simp [pending]
 
-private theorem pending_map_markFlag [DecidableEq β] (red : β → β → Bool) (C : List β) :
-    ∀ S : List (β × Bool), pending (S.map (markFlag red C)) =
-      (pending S).filter fun x => !(decide (x ∈ C) || C.any fun c => red c x)
-  | [] => rfl
-  | (e, b) :: S => by
-    have ih := pending_map_markFlag red C S
-    cases b with
-    | true =>
-      have h' : markFlag red C (e, true) = (e, true) := by simp [markFlag]
-      rw [List.map_cons, h', pending_cons_true, pending_cons_true, ih]
-    | false =>
-      by_cases h : (decide (e ∈ C) || C.any fun c => red c e) = true
-      · have h' : markFlag red C (e, false) = (e, true) := by
-          simp only [markFlag, Bool.false_or, h]
-        rw [List.map_cons, h', pending_cons_true, pending_cons_false, List.filter_cons, h]
-        simpa using ih
-      · have h'' : (decide (e ∈ C) || C.any fun c => red c e) = false := by simpa using h
-        have h' : markFlag red C (e, false) = (e, false) := by
-          simp only [markFlag, Bool.false_or, h'']
-        rw [List.map_cons, h', pending_cons_false, pending_cons_false, List.filter_cons, h'',
-          ih]
-        rfl
+private theorem pending_map_markFlag [DecidableEq β] (red : β → β → Bool) (C : List β)
+    (S : List (β × Bool)) : pending (S.map (markFlag red C)) =
+      (pending S).filter fun x => !(decide (x ∈ C) || C.any fun c => red c x) := by
+  simp only [pending, List.filter_map, List.map_map, List.filter_filter, Function.comp_def,
+    markFlag, Bool.or_assoc, Bool.not_or, Bool.and_comm]
 
 private theorem filter_not_mem_take [DecidableEq β] :
     ∀ (l : List β) (M : ℕ), l.Nodup → (l.filter fun x => !decide (x ∈ l.take M)) = l.drop M
@@ -812,21 +779,14 @@ private theorem exists_irr_red {red : β → β → Bool} {E : List β} (f : β 
     (hlt : ∀ a b, red a b = true → f a < f b)
     (htrans : ∀ a b c, red a b = true → red b c = true → red a c = true) (e : β)
     (he : ∃ b ∈ E, red b e = true) : ∃ c ∈ E, irr red E c = true ∧ red c e = true := by
-  suffices H : ∀ n e, f e ≤ n → (∃ b ∈ E, red b e = true) →
-      ∃ c ∈ E, irr red E c = true ∧ red c e = true from H _ e le_rfl he
-  intro n
-  induction n with
-  | zero =>
-    rintro e hn ⟨b, -, hb⟩
-    have := hlt b e hb
-    omega
-  | succ n ih =>
-    rintro e hn ⟨b, hbE, hb⟩
-    by_cases hirr : irr red E b = true
-    · exact ⟨b, hbE, hirr, hb⟩
-    · have hb' : ∃ b' ∈ E, red b' b = true := by simpa [irr] using hirr
-      obtain ⟨c, hcE, hc, hcb⟩ := ih b (by have := hlt b e hb; omega) hb'
-      exact ⟨c, hcE, hc, htrans c b e hcb hb⟩
+  classical
+  obtain ⟨b, hb, hbe⟩ := he
+  have hex : ∃ n, ∃ c ∈ E, red c e = true ∧ f c = n := ⟨_, b, hb, hbe, rfl⟩
+  obtain ⟨c, hc, hce, hfc⟩ := Nat.find_spec hex
+  refine ⟨c, hc, irr_eq_true.2 ?_, hce⟩
+  intro a ha
+  exact Bool.eq_false_iff.2 fun hac =>
+    Nat.find_min hex ((hlt a c hac).trans_eq hfc) ⟨a, ha, htrans a c e hac hce, rfl⟩
 
 private theorem chunks_div {k M : ℕ} (hM : 0 < M) (hk : 0 < k) :
     (k - M + M - 1) / M + 1 = (k + M - 1) / M := by

@@ -12,12 +12,10 @@ for all finite cycles $(i_1, \dots, i_k)$ in $I$. Similarly, exact interpolation
 
 ## Expansion
 
-To break this frontier node into self-contained leaves, expand into:
-
-- Rockafellar's theorem characterizing subdifferentials of proper lower semicontinuous convex functions via maximal cyclic monotonicity (constructing potential values $f_i$ from shortest-path cycle-free sums).
-- Exact interpolation conditions for indicator functions of closed convex sets and support functions of bounded convex sets (Taylor–Hendrickx–Glineur 2017, Section 3.2).
-- Exact interpolation conditions for $M$-Lipschitz continuous convex functions (bounded subgradients $\|g_i\| \le M$) and convex functions on bounded-diameter domains.
-- Exact interpolation for Bregman relatively smooth convex functions and jointly $\mu$-strongly monotone $L$-Lipschitz non-gradient operators (where pairwise conditions fail to be sufficient).
+- State and prove Rockafellar’s characterization of subdifferentials of proper lower semicontinuous convex functions by maximal cyclic monotonicity. For finite samples without function values, give the shortest-path construction of potential values from the cycle inequalities and explain why the path sums are well defined.
+- Give the exact finite-data interpolation criterion for support functions of nonempty bounded closed convex sets, using Fenchel conjugation of the indicator criterion (Taylor–Hendrickx–Glineur, Section 3.3, Corollary 3.7).
+- Give exact interpolation conditions for Bregman relatively smooth convex functions.
+- Give exact finite-sample interpolation conditions for jointly $\mu$-strongly monotone and $L$-Lipschitz operators without assuming a gradient representation or shifted cocoercivity. Distinguish the two-point criterion from the general case, where the separate pairwise bounds need not yield a common interpolant.
 
 ## Depends on
 
@@ -27,9 +25,14 @@ To break this frontier node into self-contained leaves, expand into:
 
 ## Proof depends on
 
+
 - [Convex interpolability via piecewise-linear extension](convex-interpolability-via-piecewise-linear-extension.md)
 - [Taylor–Hendrickx–Glineur interpolation theorem for smooth strongly convex functions](smooth-strongly-convex-interpolation-conditions.md)
 - [Exact interpolation conditions for maximally monotone operators](monotone-operator-interpolation-conditions.md)
+- [Strongly convex interpolation on a radius-bounded domain](convex-interpolation-bounded-radius.md)
+- [Strongly convex interpolation on a diameter-bounded domain](convex-interpolation-bounded-diameter.md)
+- [Nonsmooth Lipschitz convex interpolation](lipschitz-convex-interpolation.md)
+- [Interpolation by a closed convex set indicator](convex-indicator-interpolation.md)
 
 ## Sources
 

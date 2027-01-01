@@ -1,6 +1,6 @@
 # Over-the-counter steady state and fast-search limits with a large asset supply
 
-In the [investor-type mass dynamics](investor-type-mass-dynamics.md) with $\lambda, \rho, \lambda_u, \lambda_d > 0$, let $y = \lambda_u/(\lambda_u + \lambda_d) \le s < 1$. Then there is exactly one steady state in $[0, 1]^4$, and in it $\mu_{hn} \le \mu_{lo}$. With interdealer price $M = V_l$ if $s > y$ and $M = \tilde q V_h + (1 - \tilde q) V_l$ for a fixed $\tilde q \in [0, 1]$ if $s = y$, the steady-state reservation values are given by the formulas of the [price page](steady-state-reservation-values-and-prices.md) with
+In the [investor-type mass dynamics](investor-type-masses.md) with $\lambda, \rho, \lambda_u, \lambda_d > 0$, let $y = \lambda_u/(\lambda_u + \lambda_d) \le s < 1$. Then there is exactly one [steady state](steady-state-investor-type-masses.md) in $[0, 1]^4$, and in it $\mu_{hn} \le \mu_{lo}$. With interdealer price $M = V_l$ if $s > y$ and $M = \tilde q V_h + (1 - \tilde q) V_l$ for a fixed $\tilde q \in [0, 1]$ if $s = y$, the steady-state reservation values are given by the formulas of the [price page](steady-state-reservation-values-and-prices.md) with
 
 $$\psi_d = \lambda_d + 2\lambda\mu_{lo}(1 - q) + (1 - \tilde q)\rho(1 - z)$$
 
@@ -8,7 +8,7 @@ and $\psi_u = \lambda_u + 2\lambda\mu_{hn} q + \tilde q \rho(1 - z)$, where $\ti
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 - [Steady-state reservation values and prices in the over-the-counter market](steady-state-reservation-values-and-prices.md)
 
 ## Proof depends on

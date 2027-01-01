@@ -123,9 +123,8 @@ public theorem tsum_fibPoly_even_pow_odd_index {x : ℝ} (hx : 0 < x) {k m : ℕ
       have hm' : 0 < 2 * m := Nat.mul_pos (by decide) hm
       by_cases ho : Odd k
       · simpa only [d, ite_eq_left ho, F] using
-          tsum_inv_pow_gibonacciPoly_succ_sub_odd (g := 𝔣) hx (Or.inl rfl) ho hm'
+          tsum_inv_pow_gibonacciPoly_succ_sub_odd (g := 𝔣) hx (Or.inl rfl) hm'
       · simpa only [d, ite_eq_right ho, F] using
-          tsum_inv_pow_gibonacciPoly_succ_sub_even (g := 𝔣) hx (Or.inl rfl)
-            (Nat.not_odd_iff_even.mp ho) hm'
+          tsum_inv_pow_gibonacciPoly_succ_sub_even (g := 𝔣) hx (Or.inl rfl) hm'
 
 end MetaMathlibExt

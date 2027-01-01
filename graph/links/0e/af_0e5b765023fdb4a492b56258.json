@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/commitments-from-oblivious-transfer/input-private-evaluation.md"}], "id": "af_0e5b765023fdb4a492b56258", "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.TwoMessageProtocol.IsInputPrivateEvaluation"}}]}

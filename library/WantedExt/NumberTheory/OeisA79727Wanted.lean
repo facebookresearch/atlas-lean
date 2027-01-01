@@ -30,7 +30,9 @@ website or paper prose. Exact source excerpts are kept in private review evidenc
 
 module
 
-public import WantedExt.NumberTheory.OeisA3625Wanted
+public import MathlibExt.NumberTheory.OeisA3625Defs
+public import MathlibExt.NumberTheory.OeisA79727Defs
+public import MathlibExt.NumberTheory.CentralBinomialCube.Supercongruence
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -61,10 +63,6 @@ namespace MathlibExt.NumberTheory.OeisA79727Wanted
 
 open MathlibExt.NumberTheory.OeisA3625Wanted
 
-/-- Σ_{k=0}^{n} C(2k,k)³. -/
-def centralBinomialCubeSum (n : ℕ) : ℕ :=
-  ∑ k ∈ Finset.range (n + 1), ((2 * k).choose k) ^ 3
-
 /-- Bala's conjecture 1 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a(p²) ≡ 8 + p² (mod
 p³). -/
 def central_binomial_cube_prime_square_congruence : Prop :=
@@ -76,18 +74,6 @@ p³).
 
 Moved from `OpenConjectures/NumberTheory/OeisA79727`. -/
 public theorem_wanted central_binomial_cube_prime_square_congruence_holds : central_binomial_cube_prime_square_congruence
-
-/-- Bala's conjecture 2 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a(p(p − 1)) ≡ p²
-(mod p³). -/
-def central_binomial_cube_prime_predecessor_congruence : Prop :=
-  ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →
-    Nat.ModEq (p ^ 3) (centralBinomialCubeSum (p * (p - 1))) (p ^ 2)
-
-/-- Bala's conjecture 2 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a(p(p − 1)) ≡ p²
-(mod p³).
-
-Moved from `OpenConjectures/NumberTheory/OeisA79727`. -/
-public theorem_wanted central_binomial_cube_prime_predecessor_congruence_holds : central_binomial_cube_prime_predecessor_congruence
 
 /-- Bala's conjecture 3 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a((p² − 1)/2) ≡ p²
 (mod p⁴). -/

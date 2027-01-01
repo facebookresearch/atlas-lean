@@ -251,26 +251,6 @@ private theorem all_mono {α : Type u} {p q : α → Prop}
   rw [all_iff_forall_mem] at ht ⊢
   exact fun y hy => h y (ht y hy)
 
-private theorem mem_left_of_lt {α : Type u} [LinearOrder α]
-    {x k : α} {l r : BinaryTree α}
-    (hOrd : Ordered (.node k l r))
-    (hx : x ∈ BinaryTree.node k l r) (hlt : x < k) : x ∈ l := by
-  rcases hOrd with ⟨_, _, _, hAllRight⟩
-  rcases hx with hx | hx | hx
-  · exact hx
-  · exact absurd (hx ▸ hlt) (lt_irrefl k)
-  · exact (lt_asymm hlt ((all_iff_forall_mem.mp hAllRight) x hx)).elim
-
-private theorem mem_right_of_gt {α : Type u} [LinearOrder α]
-    {x k : α} {l r : BinaryTree α}
-    (hOrd : Ordered (.node k l r))
-    (hx : x ∈ BinaryTree.node k l r) (hgt : k < x) : x ∈ r := by
-  rcases hOrd with ⟨_, _, hAllLeft, _⟩
-  rcases hx with hx | hx | hx
-  · exact (lt_asymm hgt ((all_iff_forall_mem.mp hAllLeft) x hx)).elim
-  · exact absurd (hx ▸ hgt) (lt_irrefl k)
-  · exact hx
-
 private theorem mem_of_root?_eq_some {α : Type u} {x : α}
     {t : BinaryTree α} (h : root? t = some x) : x ∈ t := by
   cases t with
@@ -450,143 +430,20 @@ public theorem ordered_splay {α : Type u} [LinearOrder α] {x : α}
     rw [inorder_splay]
     exact ordered_inorder h)
 
-private theorem splay_eq_node_aux {α : Type u} [LinearOrder α] {x : α}
-    (n : Nat) (t : BinaryTree α) (h : t.numNodes ≤ n)
-    (hOrd : Ordered t) (hx : x ∈ t) :
-    ∃ l r, splay x t = .node x l r := by
-  induction n generalizing t with
-  | zero =>
-      cases t with
-      | nil => simp at hx
-      | node k l r =>
-          simp only [BinaryTree.numNodes] at h
-          omega
-  | succ n ih =>
-      cases t with
-      | nil => simp at hx
-      | node k l r =>
-          rcases hOrd with ⟨hOrdL, hOrdR, hAllL, hAllR⟩
-          by_cases hxk : x = k
-          · obtain rfl : k = x := hxk.symm
-            rw [splay_node_self rfl]
-            exact ⟨l, r, rfl⟩
-          · by_cases hlt : x < k
-            · have hxL : x ∈ l :=
-                mem_left_of_lt ⟨hOrdL, hOrdR, hAllL, hAllR⟩ hx hlt
-              cases l with
-              | nil => simp at hxL
-              | node lk ll lr =>
-                  rcases hOrdL with ⟨hOrdLL, hOrdLR, hAllLL, hAllLR⟩
-                  by_cases hxl : x = lk
-                  · rw [splay_zig_left hxk hlt hxl]
-                    exact ⟨ll, .node k lr r, by rw [hxl]⟩
-                  · by_cases hllt : x < lk
-                    · have hxLL : x ∈ ll :=
-                        mem_left_of_lt ⟨hOrdLL, hOrdLR, hAllLL, hAllLR⟩
-                          hxL hllt
-                      have hb : ll.numNodes ≤ n := by
-                        simp only [BinaryTree.numNodes] at h
-                        omega
-                      obtain ⟨l', r', hs⟩ := ih ll hb hOrdLL hxLL
-                      cases hs' : splay x ll with
-                      | nil =>
-                          rw [hs'] at hs
-                          cases hs
-                      | node d lll llr =>
-                          rw [hs'] at hs
-                          obtain ⟨hd, -, -⟩ := BinaryTree.node.inj hs
-                          rw [splay_zigzig_left_node hxk hlt hxl hllt hs']
-                          exact ⟨lll, .node lk llr (.node k lr r),
-                            by rw [hd]⟩
-                    · have hgt : lk < x :=
-                        lt_of_le_of_ne (le_of_not_gt hllt)
-                          (fun hh => hxl hh.symm)
-                      have hxLR : x ∈ lr :=
-                        mem_right_of_gt ⟨hOrdLL, hOrdLR, hAllLL, hAllLR⟩
-                          hxL hgt
-                      have hb : lr.numNodes ≤ n := by
-                        simp only [BinaryTree.numNodes] at h
-                        omega
-                      obtain ⟨l', r', hs⟩ := ih lr hb hOrdLR hxLR
-                      cases hs' : splay x lr with
-                      | nil =>
-                          rw [hs'] at hs
-                          cases hs
-                      | node d lrl lrr =>
-                          rw [hs'] at hs
-                          obtain ⟨hd, -, -⟩ := BinaryTree.node.inj hs
-                          rw [splay_zigzag_left_node hxk hlt hxl hllt hs']
-                          exact ⟨.node lk ll lrl, .node k lrr r,
-                            by rw [hd]⟩
-            · have hgt : k < x :=
-                lt_of_le_of_ne (le_of_not_gt hlt) (fun hh => hxk hh.symm)
-              have hxR : x ∈ r :=
-                mem_right_of_gt ⟨hOrdL, hOrdR, hAllL, hAllR⟩ hx hgt
-              cases r with
-              | nil => simp at hxR
-              | node rk rl rr =>
-                  rcases hOrdR with ⟨hOrdRL, hOrdRR, hAllRL, hAllRR⟩
-                  by_cases hxr : x = rk
-                  · rw [splay_zig_right hxk hlt hxr]
-                    exact ⟨.node k l rl, rr, by rw [hxr]⟩
-                  · by_cases hrrt : rk < x
-                    · have hxRR : x ∈ rr :=
-                        mem_right_of_gt ⟨hOrdRL, hOrdRR, hAllRL, hAllRR⟩
-                          hxR hrrt
-                      have hb : rr.numNodes ≤ n := by
-                        simp only [BinaryTree.numNodes] at h
-                        omega
-                      obtain ⟨l', r', hs⟩ := ih rr hb hOrdRR hxRR
-                      cases hs' : splay x rr with
-                      | nil =>
-                          rw [hs'] at hs
-                          cases hs
-                      | node d rrl rrr =>
-                          rw [hs'] at hs
-                          obtain ⟨hd, -, -⟩ := BinaryTree.node.inj hs
-                          rw [splay_zigzig_right_node hxk hlt hxr hrrt hs']
-                          exact ⟨.node rk (.node k l rl) rrl, rrr,
-                            by rw [hd]⟩
-                    · have hxlt : x < rk :=
-                        lt_of_le_of_ne (le_of_not_gt hrrt) hxr
-                      have hxRL : x ∈ rl :=
-                        mem_left_of_lt ⟨hOrdRL, hOrdRR, hAllRL, hAllRR⟩
-                          hxR hxlt
-                      have hb : rl.numNodes ≤ n := by
-                        simp only [BinaryTree.numNodes] at h
-                        omega
-                      obtain ⟨l', r', hs⟩ := ih rl hb hOrdRL hxRL
-                      cases hs' : splay x rl with
-                      | nil =>
-                          rw [hs'] at hs
-                          cases hs
-                      | node d rll rlr =>
-                          rw [hs'] at hs
-                          obtain ⟨hd, -, -⟩ := BinaryTree.node.inj hs
-                          rw [splay_zigzag_right_node hxk hlt hxr hrrt hs']
-                          exact ⟨.node k l rll, .node rk rlr rr,
-                            by rw [hd]⟩
-
-/-- **Splaying a present key brings it to the root.** Let $t$ be a binary search tree with keys in
-a linearly ordered type (at every node, every key of the left subtree is strictly smaller and
-every key of the right subtree strictly larger than the key of the node), and let $x$ be a key
-that occurs in $t$. Then there are binary trees $l$ and $r$ such that splaying $x$ in $t$ gives
-the tree whose root holds $x$, with left subtree $l$ and right subtree $r$. -/
-public theorem root_splay_of_mem {α : Type u} [LinearOrder α] {x : α}
-    {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
-    ∃ l r, splay x t = .node x l r :=
-  splay_eq_node_aux t.numNodes t (by omega) hOrd hx
-
-/-- **Root key after splaying a present key.** Let $t$ be a binary search tree with keys in a
-linearly ordered type (at every node, every key of the left subtree is strictly smaller and every
-key of the right subtree strictly larger than the key of the node), and let $x$ be a key that
-occurs in $t$. Then the tree obtained by splaying $x$ in $t$ is nonempty and its root key is $x$. -/
-public theorem root?_splay_of_mem {α : Type u} [LinearOrder α] {x : α}
-    {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
-    root? (splay x t) = some x := by
-  obtain ⟨l, r, h⟩ := root_splay_of_mem hOrd hx
-  rw [h]
-  rfl
+/-- Splaying the empty tree gives the empty tree, and vice versa. -/
+public theorem splay_eq_nil {α : Type u} [LinearOrder α] {x : α} {t : BinaryTree α} :
+    splay x t = .nil ↔ t = .nil := by
+  constructor
+  · intro h
+    cases t with
+    | nil => rfl
+    | node k l r =>
+      have hnum := numNodes_splay (x := x) (t := .node k l r)
+      rw [h] at hnum
+      simp only [BinaryTree.numNodes] at hnum
+      omega
+  · rintro rfl
+    rfl
 
 /--
 **Search-path split at a key.** Let $\alpha$ be a linearly ordered type, let $x \in \alpha$, and
@@ -779,6 +636,176 @@ public theorem ordered_split {α : Type u} [LinearOrder α] {x : α}
           exact fun y hy => hAllR y (mem_of_mem_split (Or.inl hy))
         · rw [split_fst_eq h1 h2, split_snd_eq h1 h2]
           exact ⟨hOrdL, hOrdR⟩
+
+private theorem split_of_splay_eq_node_aux {α : Type u} [LinearOrder α] {x : α} (n : Nat)
+    (t : BinaryTree α) (h : t.numNodes ≤ n) :
+    ∀ {l : BinaryTree α} {a : α} {r : BinaryTree α}, splay x t = .node a l r →
+      (x < a → split x l = (l, .nil)) ∧ (a < x → split x r = (.nil, r)) := by
+  induction n generalizing t with
+  | zero =>
+      cases t with
+      | nil =>
+        intro l' a' r' hsp
+        simp at hsp
+      | node k l r =>
+        simp only [BinaryTree.numNodes] at h
+        omega
+  | succ n ih =>
+      cases t with
+      | nil =>
+        intro l' a' r' hsp
+        simp at hsp
+      | node k l r =>
+        intro l' a' r' hsp
+        by_cases hxk : x = k
+        · subst hxk
+          rw [splay_node_self rfl] at hsp
+          obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+          exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
+        · by_cases hlt : x < k
+          · cases l with
+            | nil =>
+              rw [splay_node_left_nil hxk hlt] at hsp
+              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+              exact ⟨fun _ => rfl, fun hkx => absurd hlt (lt_asymm hkx)⟩
+            | node lk ll lr =>
+              by_cases hxl : x = lk
+              · subst hxl
+                rw [splay_zig_left hxk hlt rfl] at hsp
+                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
+              · by_cases hllt : x < lk
+                · cases hs : splay x ll with
+                  | nil =>
+                    rw [splay_zigzig_left_nil hxk hlt hxl hllt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hll : ll = .nil := splay_eq_nil.mp hs
+                    subst hll
+                    exact ⟨fun _ => rfl, fun hkx => absurd hllt (lt_asymm hkx)⟩
+                  | node d lll llr =>
+                    rw [splay_zigzig_left_node hxk hlt hxl hllt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hb : ll.numNodes ≤ n := by
+                      simp only [BinaryTree.numNodes] at h
+                      omega
+                    obtain ⟨h1, h2⟩ := ih ll hb hs
+                    exact ⟨h1, fun hdx => by rw [split_node_lt hllt, h2 hdx]⟩
+                · have hgt : lk < x :=
+                    lt_of_le_of_ne (le_of_not_gt hllt) (fun hh => hxl hh.symm)
+                  cases hs : splay x lr with
+                  | nil =>
+                    rw [splay_zigzag_left_nil hxk hlt hxl hllt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hlr : lr = .nil := splay_eq_nil.mp hs
+                    subst hlr
+                    exact ⟨fun hxl' => absurd hgt (lt_asymm hxl'), fun _ => split_node_lt hlt⟩
+                  | node d lrl lrr =>
+                    rw [splay_zigzag_left_node hxk hlt hxl hllt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hb : lr.numNodes ≤ n := by
+                      simp only [BinaryTree.numNodes] at h
+                      omega
+                    obtain ⟨h1, h2⟩ := ih lr hb hs
+                    exact ⟨fun hxd => by rw [split_node_gt hllt hgt, h1 hxd],
+                      fun hdx => by rw [split_node_lt hlt, h2 hdx]⟩
+          · have hgt : k < x :=
+              lt_of_le_of_ne (le_of_not_gt hlt) (fun hh => hxk hh.symm)
+            cases r with
+            | nil =>
+              rw [splay_node_right_nil hxk hlt] at hsp
+              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+              exact ⟨fun hxk' => absurd hxk' hlt, fun _ => rfl⟩
+            | node rk rl rr =>
+              by_cases hxr : x = rk
+              · subst hxr
+                rw [splay_zig_right hxk hlt rfl] at hsp
+                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
+              · by_cases hrrt : rk < x
+                · cases hs : splay x rr with
+                  | nil =>
+                    rw [splay_zigzig_right_nil hxk hlt hxr hrrt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hrr : rr = .nil := splay_eq_nil.mp hs
+                    subst hrr
+                    exact ⟨fun hxr' => absurd hrrt (lt_asymm hxr'), fun _ => rfl⟩
+                  | node d rrl rrr =>
+                    rw [splay_zigzig_right_node hxk hlt hxr hrrt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hb : rr.numNodes ≤ n := by
+                      simp only [BinaryTree.numNodes] at h
+                      omega
+                    obtain ⟨h1, h2⟩ := ih rr hb hs
+                    exact ⟨fun hxd => by rw [split_node_gt (lt_asymm hrrt) hrrt, h1 hxd], h2⟩
+                · have hxlt : x < rk := lt_of_le_of_ne (le_of_not_gt hrrt) hxr
+                  cases hs : splay x rl with
+                  | nil =>
+                    rw [splay_zigzag_right_nil hxk hlt hxr hrrt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hrl : rl = .nil := splay_eq_nil.mp hs
+                    subst hrl
+                    exact ⟨fun _ => split_node_gt hlt hgt,
+                      fun hrx => absurd hxlt (lt_asymm hrx)⟩
+                  | node d rll rlr =>
+                    rw [splay_zigzag_right_node hxk hlt hxr hrrt hs] at hsp
+                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
+                    have hb : rl.numNodes ≤ n := by
+                      simp only [BinaryTree.numNodes] at h
+                      omega
+                    obtain ⟨h1, h2⟩ := ih rl hb hs
+                    exact ⟨fun hxd => by rw [split_node_gt hlt hgt, h1 hxd],
+                      fun hdx => by rw [split_node_lt hxlt, h2 hdx]⟩
+
+/-- **Splay bounds.** In an ordered tree, every key in the left subtree
+of `splay x t` is `< x` and every key in the right subtree is `> x`.
+It is used for `inorder_nipkowInsert_of_not_mem`, which splices an absent
+key into the inorder traversal at its sorted position. -/
+public theorem splay_bounds {α : Type u} [LinearOrder α] {x : α} {t : BinaryTree α}
+    {l : BinaryTree α} {a : α} {r : BinaryTree α} (hOrd : Ordered t)
+    (hsp : splay x t = .node a l r) : All (· < x) l ∧ All (x < ·) r := by
+  -- Splitting the splayed tree at x keeps l on the left and r on the right.
+  have h := all_split (x := x) (ordered_splay (x := x) hOrd)
+  rw [hsp] at h
+  obtain ⟨hl, hr⟩ := split_of_splay_eq_node_aux t.numNodes t (Nat.le_refl _) hsp
+  rcases lt_trichotomy x a with hxa | rfl | hax
+  · rw [split_node_lt hxa, hl hxa] at h
+    obtain ⟨hleft, _, _, hright⟩ := h
+    exact ⟨hleft, hright⟩
+  · rw [split_node_eq (lt_irrefl _) (lt_irrefl _)] at h
+    exact h
+  · rw [split_node_gt (lt_asymm hax) hax, hr hax] at h
+    obtain ⟨⟨hleft, _, _⟩, hright⟩ := h
+    exact ⟨hleft, hright⟩
+
+/-- **Splaying a present key brings it to the root.** Let $t$ be a binary search tree with keys in
+a linearly ordered type (at every node, every key of the left subtree is strictly smaller and
+every key of the right subtree strictly larger than the key of the node), and let $x$ be a key
+that occurs in $t$. Then there are binary trees $l$ and $r$ such that splaying $x$ in $t$ gives
+the tree whose root holds $x$, with left subtree $l$ and right subtree $r$. -/
+public theorem root_splay_of_mem {α : Type u} [LinearOrder α] {x : α}
+    {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
+    ∃ l r, splay x t = .node x l r := by
+  have hmem : x ∈ splay x t := mem_splay.mpr hx
+  cases hsp : splay x t with
+  | nil => simp [hsp] at hmem
+  | node a l r =>
+    obtain ⟨hl, hr⟩ := splay_bounds hOrd hsp
+    rw [hsp, mem_node] at hmem
+    rcases hmem with h | rfl | h
+    · exact (lt_irrefl x (all_iff_forall_mem.mp hl x h)).elim
+    · exact ⟨l, r, rfl⟩
+    · exact (lt_irrefl x (all_iff_forall_mem.mp hr x h)).elim
+
+/-- **Root key after splaying a present key.** Let $t$ be a binary search tree with keys in a
+linearly ordered type (at every node, every key of the left subtree is strictly smaller and every
+key of the right subtree strictly larger than the key of the node), and let $x$ be a key that
+occurs in $t$. Then the tree obtained by splaying $x$ in $t$ is nonempty and its root key is $x$. -/
+public theorem root?_splay_of_mem {α : Type u} [LinearOrder α] {x : α}
+    {t : BinaryTree α} (hOrd : Ordered t) (hx : x ∈ t) :
+    root? (splay x t) = some x := by
+  obtain ⟨l, r, h⟩ := root_splay_of_mem hOrd hx
+  rw [h]
+  rfl
 
 /--
 **Splay-tree insertion.** For a key $x$ and a binary tree $t$ over a linearly ordered type,
@@ -987,21 +1014,6 @@ public theorem splayMax_ne_nil {α : Type u} {t : BinaryTree α} (ht : t ≠ .ni
       simp only [BinaryTree.numNodes] at h
       exact absurd h (by omega))
 
-/-- Splaying the empty tree gives the empty tree, and vice versa. -/
-public theorem splay_eq_nil {α : Type u} [LinearOrder α] {x : α} {t : BinaryTree α} :
-    splay x t = .nil ↔ t = .nil := by
-  constructor
-  · intro h
-    cases t with
-    | nil => rfl
-    | node k l r =>
-      have hnum := numNodes_splay (x := x) (t := .node k l r)
-      rw [h] at hnum
-      simp only [BinaryTree.numNodes] at hnum
-      omega
-  · rintro rfl
-    rfl
-
 /-- Splaying the maximum of the empty tree gives the empty tree, and vice versa. -/
 public theorem splayMax_eq_nil {α : Type u} {t : BinaryTree α} :
     splayMax t = .nil ↔ t = .nil := by
@@ -1016,146 +1028,6 @@ public theorem splayMax_eq_nil {α : Type u} {t : BinaryTree α} :
       omega
   · rintro rfl
     rfl
-
-private theorem splay_bounds_aux {α : Type u} [LinearOrder α] {x : α} (n : Nat)
-    (t : BinaryTree α) (h : t.numNodes ≤ n) (hOrd : Ordered t) :
-    ∀ {l : BinaryTree α} {a : α} {r : BinaryTree α},
-    splay x t = .node a l r → All (· < x) l ∧ All (x < ·) r := by
-  induction n generalizing t with
-  | zero =>
-      cases t with
-      | nil =>
-        intro l' a' r' hsp
-        simp at hsp
-      | node k l r =>
-        simp only [BinaryTree.numNodes] at h
-        omega
-  | succ n ih =>
-      cases t with
-      | nil =>
-        intro l' a' r' hsp
-        simp at hsp
-      | node k l r =>
-        rcases hOrd with ⟨hOrdL, hOrdR, hAllL, hAllR⟩
-        intro l' a' r' hsp
-        by_cases hxk : x = k
-        · subst hxk
-          rw [splay_node_self rfl] at hsp
-          obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-          exact ⟨hAllL, hAllR⟩
-        · by_cases hlt : x < k
-          · cases l with
-            | nil =>
-              rw [splay_node_left_nil hxk hlt] at hsp
-              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-              exact ⟨trivial, all_mono (fun y hy => lt_trans hlt hy) hAllR⟩
-            | node lk ll lr =>
-              rcases hOrdL with ⟨hOrdLL, hOrdLR, hAllLL, hAllLR⟩
-              by_cases hxl : x = lk
-              · subst hxl
-                rw [splay_zig_left hxk hlt rfl] at hsp
-                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                exact ⟨hAllLL,
-                  ⟨hAllLR, hlt, all_mono (fun y hy => lt_trans hlt hy) hAllR⟩⟩
-              · by_cases hllt : x < lk
-                · cases hs : splay x ll with
-                  | nil =>
-                    rw [splay_zigzig_left_nil hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hll : ll = .nil := splay_eq_nil.mp hs
-                    subst hll
-                    exact ⟨trivial,
-                      ⟨all_mono (fun y hy => lt_trans hllt hy) hAllLR, hlt,
-                        all_mono (fun y hy => lt_trans hlt hy) hAllR⟩⟩
-                  | node d lll llr =>
-                    rw [splay_zigzig_left_node hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : ll.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih ll hb hOrdLL hs
-                    exact ⟨h1, h2, hllt,
-                      ⟨all_mono (fun y hy => lt_trans hllt hy) hAllLR, hlt,
-                        all_mono (fun y hy => lt_trans hlt hy) hAllR⟩⟩
-                · have hgt : lk < x :=
-                    lt_of_le_of_ne (le_of_not_gt hllt) (fun hh => hxl hh.symm)
-                  cases hs : splay x lr with
-                  | nil =>
-                    rw [splay_zigzag_left_nil hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hlr : lr = .nil := splay_eq_nil.mp hs
-                    subst hlr
-                    exact ⟨all_mono (fun y hy => lt_trans hy hgt) hAllLL,
-                      ⟨trivial, hlt, all_mono (fun y hy => lt_trans hlt hy) hAllR⟩⟩
-                  | node d lrl lrr =>
-                    rw [splay_zigzag_left_node hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : lr.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih lr hb hOrdLR hs
-                    exact ⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllLL, hgt, h1⟩,
-                      ⟨h2, hlt, all_mono (fun y hy => lt_trans hlt hy) hAllR⟩⟩
-          · have hgt : k < x :=
-              lt_of_le_of_ne (le_of_not_gt hlt) (fun hh => hxk hh.symm)
-            cases r with
-            | nil =>
-              rw [splay_node_right_nil hxk hlt] at hsp
-              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-              exact ⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, trivial⟩
-            | node rk rl rr =>
-              rcases hOrdR with ⟨hOrdRL, hOrdRR, hAllRL, hAllRR⟩
-              by_cases hxr : x = rk
-              · subst hxr
-                rw [splay_zig_right hxk hlt rfl] at hsp
-                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                exact ⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, hgt, hAllRL⟩,
-                  hAllRR⟩
-              · by_cases hrrt : rk < x
-                · cases hs : splay x rr with
-                  | nil =>
-                    rw [splay_zigzig_right_nil hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hrr : rr = .nil := splay_eq_nil.mp hs
-                    subst hrr
-                    exact ⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, hgt,
-                      all_mono (fun y hy => lt_trans hy hrrt) hAllRL⟩, trivial⟩
-                  | node d rrl rrr =>
-                    rw [splay_zigzig_right_node hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : rr.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih rr hb hOrdRR hs
-                    exact ⟨⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, hgt,
-                      all_mono (fun y hy => lt_trans hy hrrt) hAllRL⟩, hrrt, h1⟩, h2⟩
-                · have hxlt : x < rk := lt_of_le_of_ne (le_of_not_gt hrrt) hxr
-                  cases hs : splay x rl with
-                  | nil =>
-                    rw [splay_zigzag_right_nil hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hrl : rl = .nil := splay_eq_nil.mp hs
-                    subst hrl
-                    exact ⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, hgt, trivial⟩,
-                      all_mono (fun y hy => lt_trans hxlt hy) hAllRR⟩
-                  | node d rll rlr =>
-                    rw [splay_zigzag_right_node hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : rl.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih rl hb hOrdRL hs
-                    exact ⟨⟨all_mono (fun y hy => lt_trans hy hgt) hAllL, hgt, h1⟩,
-                      ⟨h2, hxlt, all_mono (fun y hy => lt_trans hxlt hy) hAllRR⟩⟩
-
-/-- **Splay bounds.** In an ordered tree, every key in the left subtree
-of `splay x t` is `< x` and every key in the right subtree is `> x`.
-It is used for `inorder_nipkowInsert_of_not_mem`, which splices an absent
-key into the inorder traversal at its sorted position. -/
-public theorem splay_bounds {α : Type u} [LinearOrder α] {x : α} {t : BinaryTree α}
-    {l : BinaryTree α} {a : α} {r : BinaryTree α} (hOrd : Ordered t)
-    (hsp : splay x t = .node a l r) : All (· < x) l ∧ All (x < ·) r :=
-  splay_bounds_aux t.numNodes t (by omega) hOrd hsp
 
 private theorem splayMax_eq_node_aux {α : Type u} (n : Nat) (t : BinaryTree α)
     (h : t.numNodes ≤ n) :
@@ -1644,125 +1516,6 @@ public theorem nipkowInsert_eq_of_gt {α : Type u} [LinearOrder α] {x a : α}
   unfold nipkowInsert
   rw [hsp]
   simp [ne_of_gt hxa, not_lt.mpr (le_of_lt hxa)]
-
-private theorem split_of_splay_eq_node_aux {α : Type u} [LinearOrder α] {x : α} (n : Nat)
-    (t : BinaryTree α) (h : t.numNodes ≤ n) :
-    ∀ {l : BinaryTree α} {a : α} {r : BinaryTree α}, splay x t = .node a l r →
-      (x < a → split x l = (l, .nil)) ∧ (a < x → split x r = (.nil, r)) := by
-  induction n generalizing t with
-  | zero =>
-      cases t with
-      | nil =>
-        intro l' a' r' hsp
-        simp at hsp
-      | node k l r =>
-        simp only [BinaryTree.numNodes] at h
-        omega
-  | succ n ih =>
-      cases t with
-      | nil =>
-        intro l' a' r' hsp
-        simp at hsp
-      | node k l r =>
-        intro l' a' r' hsp
-        by_cases hxk : x = k
-        · subst hxk
-          rw [splay_node_self rfl] at hsp
-          obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-          exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
-        · by_cases hlt : x < k
-          · cases l with
-            | nil =>
-              rw [splay_node_left_nil hxk hlt] at hsp
-              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-              exact ⟨fun _ => rfl, fun hkx => absurd hlt (lt_asymm hkx)⟩
-            | node lk ll lr =>
-              by_cases hxl : x = lk
-              · subst hxl
-                rw [splay_zig_left hxk hlt rfl] at hsp
-                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
-              · by_cases hllt : x < lk
-                · cases hs : splay x ll with
-                  | nil =>
-                    rw [splay_zigzig_left_nil hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hll : ll = .nil := splay_eq_nil.mp hs
-                    subst hll
-                    exact ⟨fun _ => rfl, fun hkx => absurd hllt (lt_asymm hkx)⟩
-                  | node d lll llr =>
-                    rw [splay_zigzig_left_node hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : ll.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih ll hb hs
-                    exact ⟨h1, fun hdx => by rw [split_node_lt hllt, h2 hdx]⟩
-                · have hgt : lk < x :=
-                    lt_of_le_of_ne (le_of_not_gt hllt) (fun hh => hxl hh.symm)
-                  cases hs : splay x lr with
-                  | nil =>
-                    rw [splay_zigzag_left_nil hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hlr : lr = .nil := splay_eq_nil.mp hs
-                    subst hlr
-                    exact ⟨fun hxl' => absurd hgt (lt_asymm hxl'), fun _ => split_node_lt hlt⟩
-                  | node d lrl lrr =>
-                    rw [splay_zigzag_left_node hxk hlt hxl hllt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : lr.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih lr hb hs
-                    exact ⟨fun hxd => by rw [split_node_gt hllt hgt, h1 hxd],
-                      fun hdx => by rw [split_node_lt hlt, h2 hdx]⟩
-          · have hgt : k < x :=
-              lt_of_le_of_ne (le_of_not_gt hlt) (fun hh => hxk hh.symm)
-            cases r with
-            | nil =>
-              rw [splay_node_right_nil hxk hlt] at hsp
-              obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-              exact ⟨fun hxk' => absurd hxk' hlt, fun _ => rfl⟩
-            | node rk rl rr =>
-              by_cases hxr : x = rk
-              · subst hxr
-                rw [splay_zig_right hxk hlt rfl] at hsp
-                obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                exact ⟨fun hx => absurd hx (lt_irrefl _), fun hx => absurd hx (lt_irrefl _)⟩
-              · by_cases hrrt : rk < x
-                · cases hs : splay x rr with
-                  | nil =>
-                    rw [splay_zigzig_right_nil hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hrr : rr = .nil := splay_eq_nil.mp hs
-                    subst hrr
-                    exact ⟨fun hxr' => absurd hrrt (lt_asymm hxr'), fun _ => rfl⟩
-                  | node d rrl rrr =>
-                    rw [splay_zigzig_right_node hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : rr.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih rr hb hs
-                    exact ⟨fun hxd => by rw [split_node_gt (lt_asymm hrrt) hrrt, h1 hxd], h2⟩
-                · have hxlt : x < rk := lt_of_le_of_ne (le_of_not_gt hrrt) hxr
-                  cases hs : splay x rl with
-                  | nil =>
-                    rw [splay_zigzag_right_nil hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hrl : rl = .nil := splay_eq_nil.mp hs
-                    subst hrl
-                    exact ⟨fun _ => split_node_gt hlt hgt,
-                      fun hrx => absurd hxlt (lt_asymm hrx)⟩
-                  | node d rll rlr =>
-                    rw [splay_zigzag_right_node hxk hlt hxr hrrt hs] at hsp
-                    obtain ⟨rfl, rfl, rfl⟩ := BinaryTree.node.inj hsp
-                    have hb : rl.numNodes ≤ n := by
-                      simp only [BinaryTree.numNodes] at h
-                      omega
-                    obtain ⟨h1, h2⟩ := ih rl hb hs
-                    exact ⟨fun hxd => by rw [split_node_gt hlt hgt, h1 hxd],
-                      fun hdx => by rw [split_node_lt hxlt, h2 hdx]⟩
 
 /-- **Splay-tree insertion and the book's insertion agree.** For every key $x$ and every binary
 tree $t$ over a linearly ordered type, the splay-tree insertion of $x$ into $t$ (splay, then

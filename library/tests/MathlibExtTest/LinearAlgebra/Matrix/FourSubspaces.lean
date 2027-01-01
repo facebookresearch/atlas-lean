@@ -192,7 +192,7 @@ private theorem test_main :
               (Set.Icc 0 T) t) →
           ∀ t ∈ Set.Icc 0 T, c ⬝ᵥ x t = c ⬝ᵥ x 0 ∧
             x t - x 0 ∈ LinearMap.range testS.mulVecLin :=
-  stoichiometricFourSubspace_conservationPools 2 2 (by norm_num) (by norm_num)
+  stoichiometricFourSubspace_conservationPools 2 2
     testS
 
 /-- The steady-state flux subspace of the test matrix is one-dimensional. -/
@@ -404,7 +404,7 @@ private theorem test_main2 :
               (Set.Icc 0 T) t) →
           ∀ t ∈ Set.Icc 0 T, c ⬝ᵥ x t = c ⬝ᵥ x 0 ∧
             x t - x 0 ∈ LinearMap.range testS2.mulVecLin :=
-  stoichiometricFourSubspace_conservationPools 2 3 (by norm_num) (by norm_num)
+  stoichiometricFourSubspace_conservationPools 2 3
     testS2
 
 /-- The steady-state flux subspace of the non-square instance is two-dimensional. -/

@@ -208,7 +208,7 @@ theorem recombinator_insert {p : (∀ i, X i) → ℝ} (hp : ∑ y, p y = 1) (k 
 
 theorem recombinator_nonneg {p : (∀ i, X i) → ℝ} (hp : ∀ y, 0 ≤ p y) (G : Finset (Fin n))
     (x : ∀ i, X i) : 0 ≤ recombinator G p x :=
-  prod_nonneg fun B _ => marginalAt_nonneg hp B x
+  prod_nonneg fun _ _ => Finset.sum_nonneg fun y _ => hp y
 
 theorem sum_recombinator {p : (∀ i, X i) → ℝ} (hp : ∑ y, p y = 1) (G : Finset (Fin n)) :
     ∑ x, recombinator G p x = 1 := by

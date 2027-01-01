@@ -15,7 +15,7 @@ the choice of the $s_i$ and is the image of $P$.
 
 - [Torsors and first cohomology](torsors-and-first-cohomology.md), for the bijection between
   torsors and $H^1$
-- [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md), for
+- [Morphisms of torsors and trivial torsors](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/is-iso-and-nonempty-iso-trivial-iff.md), for
   trivial torsors as torsors with a section
 
 ## Sources

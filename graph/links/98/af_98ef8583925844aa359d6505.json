@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/knuth-yao-quadrangle-inequality-speedup/knuth-weight.md"}], "id": "af_98ef8583925844aa359d6505", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KnuthYao.knuthWeight"}}]}

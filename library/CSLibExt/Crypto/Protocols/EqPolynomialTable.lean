@@ -60,7 +60,18 @@ namespace Cslib.Crypto.Protocols.EqPolynomialTable
 
 open Cslib.Algorithms.Lean TimeM MvPolynomial
 
--- The points of `{0, 1}^s` in lexicographic order, the coordinate `0` most significant.
+/-- **The points of the Boolean hypercube in lexicographic order.** For a natural number $s$,
+`cube s` lists the points $b$ of $\{0, 1\}^s$, as maps `Fin s → Bool`, in lexicographic order with
+the coordinate $b_0$ most significant: the list for $s + 1$ replaces each point $b$ of the list for
+$s$, in order, by $b$ extended by a last coordinate $0$ and then by $b$ extended by a last
+coordinate $1$.
+
+Source: as defined on the repository page `eq-table-spec.md` in the folder
+`plonkish-polynomial-iops/` of
+`graph/roadmap/ComputerScience/cryptography/signatures-and-protocols/`, which credits
+J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, Foundations and Trends in Privacy and
+Security 4 (2022) 117–660 (numbering of the manuscript of 18 July 2023 on the author's homepage:
+proof of Lemma 3.8, p. 31) (not read; unverified). -/
 def cube : (s : ℕ) → List (Fin s → Bool)
   | 0 => [Fin.elim0]
   | s + 1 => (cube s).flatMap fun b => [Fin.snoc b false, Fin.snoc b true]

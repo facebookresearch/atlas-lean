@@ -19,7 +19,13 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Standard translation of modal logic](standard-translation-of-modal-logic/README.md)
 
 - [Intuitionistic modal logics CK and IK](intuitionistic-modal-logic/README.md)
-- [ALC as multimodal K_m](alc-as-multimodal-k-m.md)
+- [Raw terms of multimodal logic](multimodal-terms.md)
+- [Truth of a multimodal term at a world](truth-of-a-multimodal-term.md)
+- [Expansion of raw multimodal terms preserves truth](multimodal-term-expansion.md)
+- [Satisfiable multimodal terms](satisfiable-multimodal-terms.md)
+- [Multimodal $K_m$ as the set of valid terms](valid-multimodal-terms.md)
+- [Raw multimodal trees and ALC concepts as inverse translations](raw-multimodal-trees-and-alc-concepts-as-inverse-translations.md)
+- [Pointed truth equivalence and countermodels for ALC reasoning](pointed-truth-equivalence-and-countermodels-for-alc-reasoning.md)
 - [Description logics](description-logics/README.md)
 
 - [Quantified modal logics](quantified-modal-logics/README.md)

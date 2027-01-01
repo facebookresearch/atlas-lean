@@ -21,146 +21,6 @@ namespace Cslib.Algorithms.Lean.BellmanFord
 
 namespace Internal
 
-def followPredecessorsAux {n : Nat} (source : Fin n)
-    (predecessor : Vector (Option (Edge n)) n) :
-    Nat → Fin n → List (Edge n) → Option (List (Edge n))
-  | 0, current, suffix => if current = source then some suffix else none
-  | fuel + 1, current, suffix =>
-      if current = source then
-        some suffix
-      else
-        match predecessor.get current with
-        | none => none
-        | some edge => followPredecessorsAux source predecessor fuel edge.source (edge :: suffix)
-
-def followPredecessors {n : Nat} (source : Fin n)
-    (predecessor : Vector (Option (Edge n)) n) (fuel : Nat) (current : Fin n) :
-    Option (List (Edge n)) :=
-  followPredecessorsAux source predecessor fuel current []
-
-theorem followPredecessorsAux_eq {n : Nat} (source : Fin n)
-    (predecessor : Vector (Option (Edge n)) n) :
-    ∀ (fuel : Nat) (current : Fin n) (suffix : List (Edge n)),
-      followPredecessorsAux source predecessor fuel current suffix =
-        (followPredecessors source predecessor fuel current).map (· ++ suffix) := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro current suffix
-      by_cases current_source : current = source
-      · simp [followPredecessors, followPredecessorsAux, current_source]
-      · simp [followPredecessors, followPredecessorsAux, current_source]
-  | succ fuel induction =>
-      intro current suffix
-      by_cases current_source : current = source
-      · simp [followPredecessors, followPredecessorsAux, current_source]
-      · cases predecessor_eq : predecessor.get current with
-        | none => simp [followPredecessors, followPredecessorsAux, current_source,
-            predecessor_eq]
-        | some edge =>
-            have e1 : followPredecessors source predecessor (fuel + 1) current =
-                followPredecessorsAux source predecessor fuel edge.source [edge] := by
-              simp [followPredecessors, followPredecessorsAux, current_source,
-                predecessor_eq]
-            have e2 : followPredecessorsAux source predecessor (fuel + 1) current suffix =
-                followPredecessorsAux source predecessor fuel edge.source
-                  (edge :: suffix) := by
-              simp [followPredecessorsAux, current_source, predecessor_eq]
-            rw [e2, e1, induction edge.source [edge],
-              induction edge.source (edge :: suffix)]
-            cases tail : followPredecessors source predecessor fuel edge.source with
-            | none => rfl
-            | some path => simp [List.append_assoc]
-
-theorem followPredecessors_succ_of_ne {n : Nat} {source current : Fin n}
-    (predecessor : Vector (Option (Edge n)) n) (fuel : Nat)
-    (current_source : current ≠ source) {edge : Edge n}
-    (predecessor_eq : predecessor.get current = some edge) :
-    followPredecessors source predecessor (fuel + 1) current =
-      (followPredecessors source predecessor fuel edge.source).map (· ++ [edge]) := by
-  have e1 : followPredecessors source predecessor (fuel + 1) current =
-      followPredecessorsAux source predecessor fuel edge.source [edge] := by
-    simp [followPredecessors, followPredecessorsAux, current_source, predecessor_eq]
-  rw [e1, followPredecessorsAux_eq]
-
-@[simp]
-theorem followPredecessors_source {n : Nat} (source : Fin n)
-    (predecessor : Vector (Option (Edge n)) n) (fuel : Nat) :
-    followPredecessors source predecessor fuel source = some [] := by
-  cases fuel <;> simp [followPredecessors, followPredecessorsAux]
-
-theorem pathTo?_eq_followPredecessors {n : Nat} (result : Distances n) (target : Fin n) :
-    result.pathTo? target =
-      followPredecessors result.source result.predecessor n target := by
-  unfold Distances.pathTo?
-  have equal : ∀ (fuel : Nat) (current : Fin n) (suffix : List (Edge n)),
-      Distances.pathTo?.follow result current fuel suffix =
-        (followPredecessors result.source result.predecessor fuel current).map
-          (· ++ suffix) := by
-    intro fuel
-    induction fuel with
-    | zero =>
-        intro current suffix
-        by_cases current_source : current = result.source
-        · subst current
-          simp [Distances.pathTo?.follow, followPredecessors, followPredecessorsAux]
-        · simp [Distances.pathTo?.follow, followPredecessors, followPredecessorsAux,
-            current_source]
-    | succ fuel induction =>
-        intro current suffix
-        by_cases current_source : current = result.source
-        · subst current
-          simp [Distances.pathTo?.follow, followPredecessors, followPredecessorsAux]
-        · cases predecessor_eq : result.predecessor.get current with
-          | none => simp [Distances.pathTo?.follow, followPredecessors,
-              followPredecessorsAux, current_source, predecessor_eq]
-          | some edge =>
-              have step := followPredecessors_succ_of_ne result.predecessor fuel
-                current_source predecessor_eq
-              have unfold : Distances.pathTo?.follow result current (fuel + 1) suffix =
-                  Distances.pathTo?.follow result edge.source fuel (edge :: suffix) := by
-                simp [Distances.pathTo?.follow, current_source, predecessor_eq]
-              rw [step, unfold, induction edge.source (edge :: suffix)]
-              cases tail : followPredecessors result.source result.predecessor fuel
-                  edge.source with
-              | none => rfl
-              | some path => simp [List.append_assoc]
-  have final := equal n target []
-  simpa using final
-
-theorem finish_distances_distance_eq {n : Nat} (edges : List (Edge n))
-    (source : Fin n) (state : State n) (result : Distances n)
-    (returns : (finish edges source state).ret = Result.distances result) :
-    result.distance = state.distance := by
-  let distanceOf : Result edges source → Vector (Option Int) n
-    | .distances distances => distances.distance
-    | .negativeCycle _ => state.distance
-  have mapped := congrArg distanceOf returns
-  cases updated_eq : state.lastUpdated with
-  | none => simpa [finish, updated_eq, distanceOf, State.toDistances] using mapped.symm
-  | some updated =>
-      cases base_eq : (localizeCycle state.predecessor n updated).ret with
-      | none =>
-          simpa [finish, updated_eq, base_eq, distanceOf, State.toDistances] using mapped.symm
-      | some base =>
-          cases cycle_eq : (collectCycle state.predecessor base n base []).ret with
-          | none =>
-              simpa [finish, updated_eq, base_eq, cycle_eq, distanceOf,
-                State.toDistances] using mapped.symm
-          | some cycle =>
-              cases prefix_eq :
-                  (collectPrefix state.discoveryPredecessor source (n - 1) base []).ret with
-              | none =>
-                  simpa [finish, updated_eq, base_eq, cycle_eq, prefix_eq, distanceOf,
-                    State.toDistances] using mapped.symm
-              | some «prefix» =>
-                  cases make_eq : makeWitness? edges source base «prefix» cycle with
-                  | none =>
-                      simpa [finish, updated_eq, base_eq, cycle_eq, prefix_eq, make_eq,
-                        distanceOf, State.toDistances] using mapped.symm
-                  | some witness =>
-                      simp [finish, updated_eq, base_eq, cycle_eq, prefix_eq, make_eq] at returns
-
 def beforeFinal {n : Nat} (edges : List (Edge n)) (source : Fin n) : State n :=
   { (runPasses edges (n - 1) (initialState source)).ret with lastUpdated := none }
 
@@ -245,88 +105,38 @@ theorem afterFinal_localizeCycle_some {n : Nat} (edges : List (Edge n))
           simpa only [Int.sub_zero] using path_le
         omega
 
-theorem afterFinal_collectCycle_some {n : Nat} (edges : List (Edge n))
-    (source updated base : Fin n)
-    (localizes :
-      (localizeCycle (afterFinal edges source).predecessor n updated).ret = some base) :
-    ∃ cycle,
-      (collectCycle (afterFinal edges source).predecessor base n base []).ret =
-        some cycle := by
-  obtain ⟨period, period_pos, period_le, periodic, reads⟩ :=
-    localizeCycle_periodic_of_ret_some
-      (afterFinal edges source).predecessor updated base localizes
-  exact collectCycle_some_of_reaches (afterFinal edges source).predecessor
-    base base period n [] period_pos period_le periodic reads
-
-theorem afterFinal_cycle_spec {n : Nat} (edges : List (Edge n))
-    (source base : Fin n) (cycle : List (Edge n))
-    (cycle_eq :
-      (collectCycle (afterFinal edges source).predecessor base n base []).ret =
-        some cycle) :
-    IsWeightedPath edges base base cycle ∧ cycle ≠ [] ∧
-      (cycle.map Edge.source).Nodup ∧ pathWeight cycle < 0 := by
-  obtain ⟨cycle_valid, cycle_nonempty, cycle_predecessors⟩ :=
-    collectCycle_spec (afterFinal_currentSnapshotsValid edges source)
-      (afterFinal_predecessorsFrom edges source) base n base [] cycle
-      (by simp [IsWeightedPath]) (by simp) cycle_eq
-  exact ⟨cycle_valid, cycle_nonempty,
-    collectCycle_sources_nodup (afterFinal edges source).predecessor base n cycle cycle_eq,
-    predecessor_cycle_negative (afterFinal_currentSnapshotsValid edges source)
-      (afterFinal_predecessorsFrom edges source) cycle_valid cycle_nonempty
-      cycle_predecessors⟩
-
-theorem afterFinal_collectPrefix_some {n : Nat} (edges : List (Edge n))
-    (source updated base : Fin n)
-    (final_updated : (afterFinal edges source).lastUpdated = some updated)
-    (localizes :
-      (localizeCycle (afterFinal edges source).predecessor n updated).ret = some base) :
-    ∃ path,
-      (collectPrefix (afterFinal edges source).discoveryPredecessor source (n - 1) base []).ret =
-        some path := by
-  obtain ⟨updatedDistance, updated_distance, _⟩ :=
-    afterFinal_lastUpdatedImproved edges source updated final_updated
-  obtain ⟨baseDistance, base_distance⟩ :=
-    localizeCycle_finite_of_ret_some (afterFinal_currentSnapshotsValid edges source)
-      (afterFinal_predecessorsFrom edges source) n updated base updatedDistance
-      updated_distance localizes
-  exact collectPrefix_some_of_finite (afterFinal_discoveryValid edges source)
-    base baseDistance base_distance
-
-theorem afterFinal_prefix_spec {n : Nat} (edges : List (Edge n))
-    (source base : Fin n) (path : List (Edge n))
-    (path_eq :
-      (collectPrefix (afterFinal edges source).discoveryPredecessor source (n - 1) base []).ret =
-        some path) :
-    IsWeightedPath edges source base path ∧ (pathVertices source path).Nodup ∧
-      path.length < n := by
-  obtain ⟨path_valid, path_predecessors⟩ :=
-    collectPrefix_spec (target := base) (afterFinal_discoveryValid edges source)
-      (n - 1) base [] path
-      (by simp [IsWeightedPath]) (by simp) path_eq
-  have path_nodup := discovery_path_nodup (afterFinal_discoveryValid edges source)
-    path_valid path_predecessors
-  have length_le := path_nodup.length_le_card
-  simp [pathVertices] at length_le
-  exact ⟨path_valid, path_nodup, by omega⟩
-
 theorem afterFinal_finish_negativeCycle_of_updated {n : Nat}
     (edges : List (Edge n)) (source updated : Fin n)
     (final_updated : (afterFinal edges source).lastUpdated = some updated) :
     ∃ witness,
       (finish edges source (afterFinal edges source)).ret =
         Result.negativeCycle witness := by
+  have snapshots := afterFinal_currentSnapshotsValid edges source
+  have from_edges := afterFinal_predecessorsFrom edges source
+  have discovery := afterFinal_discoveryValid edges source
   obtain ⟨base, localizes⟩ :=
     afterFinal_localizeCycle_some edges source updated final_updated
-  obtain ⟨cycle, cycle_eq⟩ := afterFinal_collectCycle_some edges source updated base localizes
-  obtain ⟨path, path_eq⟩ :=
-    afterFinal_collectPrefix_some edges source updated base final_updated localizes
-  obtain ⟨cycle_valid, cycle_nonempty, cycle_simple, cycle_negative⟩ :=
-    afterFinal_cycle_spec edges source base cycle cycle_eq
-  obtain ⟨path_valid, path_simple, _⟩ :=
-    afterFinal_prefix_spec edges source base path path_eq
+  obtain ⟨period, period_pos, period_le, periodic, reads⟩ :=
+    localizeCycle_periodic_of_ret_some _ updated base localizes
+  obtain ⟨cycle, cycle_eq⟩ :=
+    collectCycle_some_of_reaches _ base base period n [] period_pos period_le periodic reads
+  obtain ⟨cycle_valid, cycle_nonempty, cycle_predecessors⟩ :=
+    collectCycle_spec snapshots from_edges base n base [] cycle
+      (by simp [IsWeightedPath]) (by simp) cycle_eq
+  obtain ⟨updatedDistance, updated_distance, _⟩ :=
+    afterFinal_lastUpdatedImproved edges source updated final_updated
+  obtain ⟨baseDistance, base_distance⟩ := localizeCycle_finite_of_ret_some snapshots from_edges
+    n updated base updatedDistance updated_distance localizes
+  obtain ⟨path, path_eq⟩ := collectPrefix_some_of_finite discovery base baseDistance base_distance
+  obtain ⟨path_valid, path_predecessors⟩ :=
+    collectPrefix_spec (target := base) discovery (n - 1) base [] path
+      (by simp [IsWeightedPath]) (by simp) path_eq
   obtain ⟨witness, witness_eq⟩ :=
-    makeWitness_some_of_spec edges source base path cycle path_valid path_simple
-      cycle_valid cycle_nonempty cycle_simple cycle_negative
+    makeWitness_some_of_spec edges source base path cycle path_valid
+      (discovery_path_nodup discovery path_valid path_predecessors) cycle_valid cycle_nonempty
+      (collectCycle_sources_nodup _ base n cycle cycle_eq)
+      (predecessor_cycle_negative snapshots from_edges cycle_valid cycle_nonempty
+        cycle_predecessors)
   exact ⟨witness, by
     simp [finish, final_updated, localizes, cycle_eq, path_eq, witness_eq]⟩
 
@@ -416,406 +226,61 @@ theorem afterFinal_no_negativeCycle_of_none {n : Nat}
       witness.cycle_valid base_distance
   exact (not_lt_of_ge cycle_nonnegative) witness.cycle_negative
 
+/-- The rank of `vertex` in `state`: one more than its predecessor update ordinal, or `0` if it
+has none. -/
+private def ordinalRank {n : Nat} (state : State n) (vertex : Fin n) : Nat :=
+  (state.predecessorUpdateOrdinal.get vertex).elim 0 (· + 1)
+
 /-- If the final pass of Bellman-Ford changes no distance and the predecessor edge of `target`
 is `edge`, then `edge` belongs to `edges`, ends at `target`, and `edge.source` and `target` both
-have finite distances with `d(target) = d(edge.source) + edge.weight`. -/
+have finite distances with `d(target) = d(edge.source) + edge.weight`, and `edge.source` has a
+smaller `ordinalRank` than `target`. -/
 private theorem afterFinal_predecessor_tight_of_none {n : Nat}
     {edges : List (Edge n)} {source target : Fin n} {edge : Edge n}
     (final_none : (afterFinal edges source).lastUpdated = none)
     (predecessor_eq : (afterFinal edges source).predecessor.get target = some edge) :
-    edge ∈ edges ∧ edge.target = target ∧
-      ∃ sourceDistance targetDistance,
-        (afterFinal edges source).distance.get edge.source = some sourceDistance ∧
-          (afterFinal edges source).distance.get target = some targetDistance ∧
-          targetDistance = sourceDistance + edge.weight := by
-  obtain ⟨edge_mem, edge_target, sourceDistance, targetDistance,
-      source_eq, target_eq, lower⟩ :=
-    (afterFinal edges source).predecessor_step
-      (afterFinal_currentSnapshotsValid edges source)
-      (afterFinal_predecessorsFrom edges source) predecessor_eq
-  obtain ⟨stableTarget, stable_target_eq, upper⟩ :=
-    afterFinal_stable_of_none edges source final_none edge edge_mem sourceDistance source_eq
-  have target_value : stableTarget = targetDistance :=
-    Option.some.inj (stable_target_eq.symm.trans (edge_target ▸ target_eq))
-  subst stableTarget
-  exact ⟨edge_mem, edge_target, sourceDistance, targetDistance, source_eq,
-    target_eq, by omega⟩
-
-theorem afterFinal_predecessor_not_strict_of_none {n : Nat}
-    {edges : List (Edge n)} {source target : Fin n} {edge : Edge n}
-    (final_none : (afterFinal edges source).lastUpdated = none)
-    (predecessor_eq : (afterFinal edges source).predecessor.get target = some edge) :
-    ¬(afterFinal edges source).PredecessorStrict edge := by
-  rintro ⟨sourceDistance, targetDistance, source_eq, target_eq, strict⟩
-  obtain ⟨_, edge_target, tightSource, tightTarget, tight_source_eq, tight_target_eq, tight⟩ :=
-    afterFinal_predecessor_tight_of_none final_none predecessor_eq
-  have source_value : tightSource = sourceDistance :=
-    Option.some.inj (tight_source_eq.symm.trans source_eq)
-  have target_value : tightTarget = targetDistance :=
-    Option.some.inj (tight_target_eq.symm.trans (edge_target ▸ target_eq))
-  subst tightSource tightTarget
-  omega
-
-theorem afterFinal_predecessor_of_finite {n : Nat}
-    {edges : List (Edge n)} {source current : Fin n} {sourceEdge : Edge n}
-    (source_predecessor :
-      (afterFinal edges source).predecessor.get source = some sourceEdge)
-    (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance) :
-    ∃ edge, (afterFinal edges source).predecessor.get current = some edge := by
-  cases predecessor_eq : (afterFinal edges source).predecessor.get current with
-  | some edge => exact ⟨edge, rfl⟩
-  | none =>
-      obtain ⟨current_source, _⟩ :=
-        afterFinal_rooted edges source current distance current_distance predecessor_eq
-      subst current
-      rw [source_predecessor] at predecessor_eq
-      contradiction
-
-/-- Suppose the final pass of Bellman-Ford changes no distance, and `ok : Nat → Fin n → Prop` is
-such that every vertex `v` with `ok fuel v` and finite distance has a predecessor edge, and the
-predecessor edge of a vertex `v` with `ok (fuel + 1) v` starts at a vertex `u` with `ok fuel u`.
-Then every vertex `current` with `ok fuel current` and finite distance has a predecessor update
-ordinal, and the `fuel + 1` vertices met by following predecessor edges back from `current`
-(starting with `current` itself) are pairwise distinct and have update ordinals at most that of
-`current`. -/
-private theorem afterFinal_predecessor_trace_of_ok {n : Nat} {edges : List (Edge n)}
-    {source : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    (ok : Nat → Fin n → Prop)
-    (ok_predecessor : ∀ fuel current distance,
-      (afterFinal edges source).distance.get current = some distance → ok fuel current →
-        ∃ edge, (afterFinal edges source).predecessor.get current = some edge)
-    (ok_step : ∀ fuel current edge, ok (fuel + 1) current →
-      (afterFinal edges source).predecessor.get current = some edge → ok fuel edge.source)
-    (fuel : Nat) (current : Fin n) (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance)
-    (current_ok : ok fuel current) :
-    ∃ ordinal,
-      (afterFinal edges source).predecessorUpdateOrdinal.get current = some ordinal ∧
-        let vertices := current ::
-          vertexTrace (predecessorVertex (afterFinal edges source).predecessor) fuel current
-        vertices.Nodup ∧
-          ∀ vertex ∈ vertices,
-            ∃ vertexOrdinal,
-              (afterFinal edges source).predecessorUpdateOrdinal.get vertex =
-                some vertexOrdinal ∧ vertexOrdinal ≤ ordinal := by
-  induction fuel generalizing current distance with
-  | zero =>
-      obtain ⟨edge, predecessor_eq⟩ :=
-        ok_predecessor 0 current distance current_distance current_ok
-      obtain ⟨_, _, ordinal, _, _, _, ordinal_eq, _, _, _, _, _, _, _⟩ :=
-        afterFinal_currentSnapshotsValid edges source current edge predecessor_eq
-      refine ⟨ordinal, ordinal_eq, ?_⟩
-      dsimp [vertexTrace]
-      exact ⟨by simp, by
-        intro vertex vertex_mem
-        simp only [List.mem_singleton] at vertex_mem
-        subst vertex
-        exact ⟨ordinal, ordinal_eq, le_rfl⟩⟩
-  | succ fuel induction =>
-      obtain ⟨edge, predecessor_eq⟩ :=
-        ok_predecessor (fuel + 1) current distance current_distance current_ok
-      have source_ok := ok_step fuel current edge current_ok predecessor_eq
-      obtain ⟨_, _, sourceDistance, _, source_distance, _, _⟩ :=
-        (afterFinal edges source).predecessor_step
-          (afterFinal_currentSnapshotsValid edges source)
-          (afterFinal_predecessorsFrom edges source) predecessor_eq
-      obtain ⟨sourcePredecessor, source_predecessor_eq⟩ :=
-        ok_predecessor fuel edge.source sourceDistance source_distance source_ok
-      obtain ⟨sourceOrdinal, currentOrdinal, source_ordinal_eq, current_ordinal_eq,
-          ordinal_lt⟩ :=
-        (afterFinal edges source).predecessor_ordinal_lt_of_not_strict
-          (afterFinal_currentSnapshotsValid edges source) predecessor_eq
-          source_predecessor_eq
-          (afterFinal_predecessor_not_strict_of_none final_none predecessor_eq)
-      obtain ⟨tailOrdinal, tail_ordinal_eq, tail_nodup, tail_bound⟩ :=
-        induction edge.source sourceDistance source_distance source_ok
-      have tail_ordinal_value : tailOrdinal = sourceOrdinal :=
-        Option.some.inj (tail_ordinal_eq.symm.trans source_ordinal_eq)
-      subst tailOrdinal
-      let tailVertices := edge.source ::
-        vertexTrace (predecessorVertex (afterFinal edges source).predecessor) fuel edge.source
-      have current_not_tail : current ∉ tailVertices := by
-        intro current_mem
-        obtain ⟨vertexOrdinal, vertex_ordinal_eq, vertex_ordinal_le⟩ :=
-          tail_bound current current_mem
-        have vertex_value : vertexOrdinal = currentOrdinal :=
-          Option.some.inj (vertex_ordinal_eq.symm.trans current_ordinal_eq)
-        subst vertexOrdinal
-        omega
-      refine ⟨currentOrdinal, current_ordinal_eq, ?_⟩
-      dsimp only
-      rw [vertexTrace, predecessorVertex, predecessor_eq]
-      change (current :: tailVertices).Nodup ∧ _
-      refine ⟨List.nodup_cons.mpr ⟨current_not_tail, tail_nodup⟩, ?_⟩
-      intro vertex vertex_mem
-      simp only [List.mem_cons] at vertex_mem
-      rcases vertex_mem with rfl | vertex_mem
-      · exact ⟨currentOrdinal, current_ordinal_eq, le_rfl⟩
-      · obtain ⟨vertexOrdinal, vertex_ordinal_eq, vertex_ordinal_le⟩ :=
-          tail_bound vertex (by simpa [tailVertices] using vertex_mem)
-        exact ⟨vertexOrdinal, vertex_ordinal_eq, vertex_ordinal_le.trans ordinal_lt.le⟩
-
-theorem afterFinal_predecessor_trace {n : Nat} {edges : List (Edge n)}
-    {source : Fin n} {sourceEdge : Edge n}
-    (final_none : (afterFinal edges source).lastUpdated = none)
-    (source_predecessor :
-      (afterFinal edges source).predecessor.get source = some sourceEdge)
-    (fuel : Nat) (current : Fin n) (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance) :
-    ∃ ordinal,
-      (afterFinal edges source).predecessorUpdateOrdinal.get current = some ordinal ∧
-        let vertices := current ::
-          vertexTrace (predecessorVertex (afterFinal edges source).predecessor) fuel current
-        vertices.Nodup ∧
-          ∀ vertex ∈ vertices,
-            ∃ vertexOrdinal,
-              (afterFinal edges source).predecessorUpdateOrdinal.get vertex =
-                some vertexOrdinal ∧ vertexOrdinal ≤ ordinal :=
-  afterFinal_predecessor_trace_of_ok final_none (fun _ _ => True)
-    (fun _ _ distance current_distance _ =>
-      afterFinal_predecessor_of_finite source_predecessor distance current_distance)
-    (fun _ _ _ _ _ => trivial) fuel current distance current_distance trivial
+    edge ∈ edges ∧ edge.target = target ∧ ∃ sourceDistance,
+      (afterFinal edges source).distance.get edge.source = some sourceDistance ∧
+        (afterFinal edges source).distance.get target = some (sourceDistance + edge.weight) ∧
+        ordinalRank (afterFinal edges source) edge.source <
+          ordinalRank (afterFinal edges source) target := by
+  obtain ⟨sourceDistance, _, ordinal, sourceOrdinal, _, _, ordinal_eq, _, edge_target, target_eq,
+      rfl, ⟨current, source_eq, le⟩, same, ordinal_lt⟩ :=
+    afterFinal_currentSnapshotsValid edges source target edge predecessor_eq
+  have edge_mem := afterFinal_predecessorsFrom edges source target edge predecessor_eq
+  obtain ⟨_, stable_eq, upper⟩ :=
+    afterFinal_stable_of_none edges source final_none edge edge_mem current source_eq
+  rw [edge_target, target_eq, Option.some.injEq] at stable_eq
+  obtain rfl : current = sourceDistance := by omega
+  refine ⟨edge_mem, edge_target, current, source_eq, target_eq, ?_⟩
+  rw [ordinalRank, ordinalRank, ordinal_eq, same source_eq]
+  cases sourceOrdinal with
+  | none => exact Nat.succ_pos _
+  | some value => exact Nat.succ_lt_succ (ordinal_lt value rfl)
 
 theorem afterFinal_source_predecessor_none_of_none {n : Nat}
     (edges : List (Edge n)) (source : Fin n)
     (final_none : (afterFinal edges source).lastUpdated = none) :
     (afterFinal edges source).predecessor.get source = none := by
-  cases source_predecessor : (afterFinal edges source).predecessor.get source with
-  | none => rfl
-  | some sourceEdge =>
-      have source_distance := afterFinal_source_distance_zero_of_none edges source final_none
-      obtain ⟨_, _, vertices_nodup, _⟩ :=
-        afterFinal_predecessor_trace final_none source_predecessor n source 0 source_distance
-      have length_le := vertices_nodup.length_le_card
-      rw [vertexTrace_eq_ofFn] at length_le
-      simp only [List.length_cons, List.length_ofFn, Fintype.card_fin] at length_le
-      omega
-
-def predecessorOrdinalValue {n : Nat} (state : State n) (vertex : Fin n) : Nat :=
-  (state.predecessorUpdateOrdinal.get vertex).getD 0
-
-theorem afterFinal_path_target_rank_chain {n : Nat} {edges : List (Edge n)}
-    {root start target : Fin n} (final_none : (afterFinal edges root).lastUpdated = none)
-    {path : List (Edge n)} (path_valid : IsWeightedPath edges start target path)
-    (path_predecessors : ∀ edge ∈ path,
-      (afterFinal edges root).predecessor.get edge.target = some edge) :
-    ((path.map Edge.target).map (predecessorOrdinalValue (afterFinal edges root))).IsChain
-      (fun left right => left < right) := by
-  induction path generalizing start with
-  | nil => simp
-  | cons first rest induction =>
-      cases rest with
-      | nil => simp
-      | cons second tail =>
-          have first_predecessor := path_predecessors first (by simp)
-          have second_predecessor := path_predecessors second (by simp)
-          have connects : first.target = second.source := path_valid.2.1.rel
-          obtain ⟨firstOrdinal, secondOrdinal, first_ordinal_eq, second_ordinal_eq,
-              ordinal_lt⟩ :=
-            (afterFinal edges root).predecessor_ordinal_lt_of_not_strict
-              (afterFinal_currentSnapshotsValid edges root) second_predecessor
-              (connects ▸ first_predecessor)
-              (afterFinal_predecessor_not_strict_of_none final_none second_predecessor)
-          have tail_chain := induction (isWeightedPath_tail path_valid)
-            (fun item item_mem => path_predecessors item (by simp [item_mem]))
-          change List.IsChain (fun left right : Nat => left < right)
-            (predecessorOrdinalValue (afterFinal edges root) first.target ::
-              (List.map Edge.target (second :: tail)).map
-                (predecessorOrdinalValue (afterFinal edges root)))
-          apply List.IsChain.cons tail_chain
-          intro value value_head
-          have value_eq :
-              value = predecessorOrdinalValue (afterFinal edges root) second.target := by
-            simpa using value_head.symm
-          subst value
-          simp only [predecessorOrdinalValue]
-          rw [connects, first_ordinal_eq, second_ordinal_eq]
-          exact ordinal_lt
-
-theorem afterFinal_predecessor_path_nodup {n : Nat} {edges : List (Edge n)}
-    {source target : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    {path : List (Edge n)} (path_valid : IsWeightedPath edges source target path)
-    (path_predecessors : ∀ edge ∈ path,
-      (afterFinal edges source).predecessor.get edge.target = some edge) :
-    (pathVertices source path).Nodup := by
-  have chain := afterFinal_path_target_rank_chain final_none path_valid path_predecessors
-  rw [List.isChain_iff_pairwise] at chain
-  have rank_nodup : ((path.map Edge.target).map
-      (predecessorOrdinalValue (afterFinal edges source))).Nodup :=
-    chain.imp (fun less => Nat.ne_of_lt less)
-  have targets_nodup : (path.map Edge.target).Nodup := rank_nodup.of_map _
-  have source_not_targets : source ∉ path.map Edge.target := by
-    intro source_mem
-    obtain ⟨edge, edge_mem, edge_target⟩ := List.mem_map.mp source_mem
-    have predecessor_eq := path_predecessors edge edge_mem
-    have source_none := afterFinal_source_predecessor_none_of_none edges source final_none
-    rw [edge_target, source_none] at predecessor_eq
-    contradiction
-  exact List.nodup_cons.mpr ⟨source_not_targets, targets_nodup⟩
-
-theorem followPredecessors_core_spec {n : Nat} {edges : List (Edge n)}
-    {source current : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    (fuel : Nat) (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance)
-    (path : List (Edge n))
-    (returns : followPredecessors source (afterFinal edges source).predecessor fuel current =
-      some path) :
-    IsWeightedPath edges source current path ∧
-      (afterFinal edges source).distance.get current = some (pathWeight path) ∧
-      ∀ edge ∈ path, (afterFinal edges source).predecessor.get edge.target = some edge := by
-  induction fuel generalizing current distance path with
-  | zero =>
-      by_cases current_source : current = source
-      · have path_nil : path = [] := by
-          simpa [followPredecessors, followPredecessorsAux, current_source] using returns.symm
-        subst path
-        subst current
-        exact ⟨by simp [IsWeightedPath], by
-          simpa [pathWeight] using
-            afterFinal_source_distance_zero_of_none edges source final_none, by simp⟩
-      · simp [followPredecessors, followPredecessorsAux, current_source] at returns
-  | succ fuel induction =>
-      by_cases current_source : current = source
-      · have path_nil : path = [] := by
-          simpa [followPredecessors, followPredecessorsAux, current_source] using returns.symm
-        subst path
-        subst current
-        exact ⟨by simp [IsWeightedPath], by
-          simpa [pathWeight] using
-            afterFinal_source_distance_zero_of_none edges source final_none, by simp⟩
-      · cases predecessor_eq : (afterFinal edges source).predecessor.get current with
-        | none => simp [followPredecessors, followPredecessorsAux, current_source, predecessor_eq] at returns
-        | some edge =>
-            cases tail_eq : followPredecessors source (afterFinal edges source).predecessor
-                fuel edge.source with
-            | none =>
-                have step := followPredecessors_succ_of_ne
-                  (afterFinal edges source).predecessor fuel current_source predecessor_eq
-                rw [step, tail_eq] at returns
-                simp at returns
-            | some tail =>
-                have path_eq : path = tail ++ [edge] := by
-                  have step := followPredecessors_succ_of_ne
-                    (afterFinal edges source).predecessor fuel current_source predecessor_eq
-                  rw [step, tail_eq] at returns
-                  simpa using returns.symm
-                subst path
-                obtain ⟨edge_mem, edge_target, sourceDistance, targetDistance,
-                    source_eq, target_eq, tight⟩ :=
-                  afterFinal_predecessor_tight_of_none final_none predecessor_eq
-                obtain ⟨tail_valid, tail_distance, tail_predecessors⟩ :=
-                  induction sourceDistance source_eq tail tail_eq
-                have target_value : targetDistance = distance :=
-                  Option.some.inj (target_eq.symm.trans current_distance)
-                have source_value : sourceDistance = pathWeight tail :=
-                  Option.some.inj (source_eq.symm.trans tail_distance)
-                subst targetDistance
-                subst sourceDistance
-                refine ⟨isWeightedPath_append_edge tail_valid edge_mem rfl edge_target,
-                  ?_, ?_⟩
-                · rw [pathWeight_append_edge]
-                  exact current_distance.trans (by congr 1; omega)
-                · intro item item_mem
-                  simp only [List.mem_append, List.mem_singleton] at item_mem
-                  rcases item_mem with item_mem | rfl
-                  · exact tail_predecessors item item_mem
-                  · simpa [edge_target] using predecessor_eq
-
-theorem followPredecessors_spec {n : Nat} {edges : List (Edge n)}
-    {source current : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance)
-    (path : List (Edge n))
-    (returns : followPredecessors source (afterFinal edges source).predecessor n current =
-      some path) :
-    IsWeightedPath edges source current path ∧
-      (afterFinal edges source).distance.get current = some (pathWeight path) ∧
-      (pathVertices source path).Nodup ∧ path.length < n := by
-  obtain ⟨path_valid, path_distance, path_predecessors⟩ :=
-    followPredecessors_core_spec final_none n distance current_distance path returns
-  have path_nodup := afterFinal_predecessor_path_nodup final_none path_valid path_predecessors
-  have length_le := path_nodup.length_le_card
-  simp [pathVertices] at length_le
-  exact ⟨path_valid, path_distance, path_nodup, by omega⟩
-
-theorem followPredecessors_none_trace {n : Nat} {edges : List (Edge n)}
-    {source current : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    (fuel : Nat) (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance)
-    (returns :
-      followPredecessors source (afterFinal edges source).predecessor fuel current = none) :
-    ∃ ordinal,
-      (afterFinal edges source).predecessorUpdateOrdinal.get current = some ordinal ∧
-        let vertices := current ::
-          vertexTrace (predecessorVertex (afterFinal edges source).predecessor) fuel current
-        vertices.Nodup ∧
-          ∀ vertex ∈ vertices,
-            ∃ vertexOrdinal,
-              (afterFinal edges source).predecessorUpdateOrdinal.get vertex =
-                some vertexOrdinal ∧ vertexOrdinal ≤ ordinal := by
-  have ne_source_of_none {fuel : Nat} {vertex : Fin n}
-      (vertex_none :
-        followPredecessors source (afterFinal edges source).predecessor fuel vertex = none) :
-      vertex ≠ source := by
-    intro vertex_source
-    rw [vertex_source, followPredecessors_source] at vertex_none
-    contradiction
-  refine afterFinal_predecessor_trace_of_ok final_none
-    (fun fuel vertex =>
-      followPredecessors source (afterFinal edges source).predecessor fuel vertex = none)
-    ?_ ?_ fuel current distance current_distance returns
-  · intro fuel vertex vertexDistance vertex_distance vertex_none
-    cases predecessor_eq : (afterFinal edges source).predecessor.get vertex with
-    | some edge => exact ⟨edge, rfl⟩
-    | none =>
-        obtain ⟨vertex_source, _⟩ :=
-          afterFinal_rooted edges source vertex vertexDistance vertex_distance predecessor_eq
-        exact absurd vertex_source (ne_source_of_none vertex_none)
-  · intro fuel vertex edge vertex_none predecessor_eq
-    rw [followPredecessors_succ_of_ne (afterFinal edges source).predecessor fuel
-      (ne_source_of_none vertex_none) predecessor_eq] at vertex_none
-    exact Option.map_eq_none_iff.mp vertex_none
-
-theorem followPredecessors_some_of_finite {n : Nat} {edges : List (Edge n)}
-    {source current : Fin n} (final_none : (afterFinal edges source).lastUpdated = none)
-    (distance : Int)
-    (current_distance : (afterFinal edges source).distance.get current = some distance) :
-    ∃ path,
-      followPredecessors source (afterFinal edges source).predecessor n current = some path := by
-  cases path_eq : followPredecessors source (afterFinal edges source).predecessor n current with
-  | some path => exact ⟨path, rfl⟩
-  | none =>
-      obtain ⟨_, _, vertices_nodup, _⟩ :=
-        followPredecessors_none_trace final_none n distance current_distance path_eq
-      have length_le := vertices_nodup.length_le_card
-      rw [vertexTrace_eq_ofFn] at length_le
-      simp only [List.length_cons, List.length_ofFn, Fintype.card_fin] at length_le
-      omega
-
-theorem followPredecessors_none_of_distance_none {n : Nat}
-    {edges : List (Edge n)} {source current : Fin n}
-    (final_none : (afterFinal edges source).lastUpdated = none)
-    (distance_none : (afterFinal edges source).distance.get current = none) :
-    followPredecessors source (afterFinal edges source).predecessor n current = none := by
-  have current_ne_source : current ≠ source := by
-    intro current_source
-    subst current
-    rw [afterFinal_source_distance_zero_of_none edges source final_none] at distance_none
-    contradiction
-  have predecessor_none : (afterFinal edges source).predecessor.get current = none := by
-    cases predecessor_eq : (afterFinal edges source).predecessor.get current with
-    | none => rfl
-    | some edge =>
-        obtain ⟨_, _, _, targetDistance, _, target_eq, _⟩ :=
-          (afterFinal edges source).predecessor_step
-            (afterFinal_currentSnapshotsValid edges source)
-            (afterFinal_predecessorsFrom edges source) predecessor_eq
-        rw [distance_none] at target_eq
-        contradiction
-  cases n with
-  | zero => exact Fin.elim0 source
-  | succ n => simp [followPredecessors, followPredecessorsAux, current_ne_source, predecessor_none]
+  by_contra source_predecessor
+  -- Otherwise every vertex of finite distance has a predecessor edge from a vertex of finite
+  -- distance and smaller rank, so no vertex has a finite distance; but `source` has one.
+  have descent : ∀ rank vertex distance, ordinalRank (afterFinal edges source) vertex = rank →
+      (afterFinal edges source).distance.get vertex = some distance → False := by
+    intro rank
+    induction rank using Nat.strong_induction_on with
+    | _ rank induction =>
+      rintro vertex distance rfl vertex_distance
+      cases predecessor_eq : (afterFinal edges source).predecessor.get vertex with
+      | none =>
+          exact source_predecessor
+            ((afterFinal_rooted edges source vertex distance vertex_distance predecessor_eq).1 ▸
+              predecessor_eq)
+      | some edge =>
+          obtain ⟨_, _, _, source_eq, _, rank_lt⟩ :=
+            afterFinal_predecessor_tight_of_none final_none predecessor_eq
+          exact induction _ rank_lt _ _ rfl source_eq
+  exact descent _ source 0 rfl (afterFinal_source_distance_zero_of_none edges source final_none)
 
 theorem afterFinal_lastUpdated_none_iff {n : Nat}
     (edges : List (Edge n)) (source : Fin n) :
@@ -858,32 +323,26 @@ theorem afterFinal_none_of_bellmanFord_distances {n : Nat}
 theorem bellmanFord_distances_eq_afterFinal {n : Nat}
     {edges : List (Edge n)} {source : Fin n} {result : Distances n}
     (hRun : (bellmanFord edges source).ret = Result.distances result) :
-    result = (afterFinal edges source).toDistances source := by
+    (afterFinal edges source).lastUpdated = none ∧
+      result = (afterFinal edges source).toDistances source := by
   have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  rw [bellmanFord_eq_finish_afterFinal] at hRun
-  have result_eq :
-      (Result.distances ((afterFinal edges source).toDistances source) : Result edges source) =
-        (Result.distances result : Result edges source) := by
-    simpa [finish, final_none] using hRun
-  exact (Result.distances.inj result_eq).symm
+  refine ⟨final_none, Result.distances.inj (hRun.symm.trans ?_)⟩
+  rw [bellmanFord_eq_finish_afterFinal]
+  simp [finish, final_none]
 
 attribute [simp] initialState State.install relaxOne relaxEdges runPasses localizeCycle
   collectCycle collectPrefix allMemDecidable isWeightedPathDecidable
   State.toDistances finish Internal.bellmanFord
 
-private lemma ranked_source_path {n : Nat} (result : Distances n)
-    (edges : List (Edge n)) (rank : Fin n → Nat)
-    (source_zero : result.distance.get result.source = some 0)
-    (fuel : Nat) (distance : Int)
-    (current_distance : result.distance.get result.source = some distance) :
-    ∃ path, followPredecessors result.source result.predecessor fuel result.source = some path ∧
-      IsWeightedPath edges result.source result.source path ∧
-      pathWeight path = distance ∧ path.length ≤ rank result.source := by
-  have distance_zero : distance = 0 := Option.some.inj (current_distance.symm.trans source_zero)
-  subst distance
-  exact ⟨[], followPredecessors_source _ _ _, by simp [IsWeightedPath],
-    by simp [pathWeight], by simp⟩
-
+/-- Let `rank` assign a natural number to each vertex, and let `d` be the distance in `result`.
+Suppose that the source of `result` has distance `0`, that every other vertex of finite distance
+has a predecessor edge, and that whenever `edge` is the predecessor edge of a vertex `v`, it
+belongs to `edges`, ends at `v`, and starts at a vertex `u` of finite distance and smaller rank
+than `v` with `d(v) = d(u) + edge.weight`. Then for every vertex `current` of finite distance
+there is a path along `edges` from the source to `current` whose weight is `d(current)`, with at
+most `rank current` edges and with pairwise distinct vertices of rank at most `rank current`, and
+following predecessor edges back from `current` for at most `fuel` steps returns this path,
+followed by `suffix`, whenever `fuel` is at least its number of edges. -/
 private lemma ranked_finite_path {n : Nat} (result : Distances n)
     (edges : List (Edge n)) (rank : Fin n → Nat)
     (source_zero : result.distance.get result.source = some 0)
@@ -894,41 +353,125 @@ private lemma ranked_finite_path {n : Nat} (result : Distances n)
         result.distance.get edge.source = some sourceDistance ∧
         result.distance.get vertex = some (sourceDistance + edge.weight) ∧
         rank edge.source < rank vertex)
-    (fuel : Nat) (current : Fin n) (distance : Int)
-    (current_distance : result.distance.get current = some distance)
-    (rank_le : rank current ≤ fuel) :
-    ∃ path, followPredecessors result.source result.predecessor fuel current = some path ∧
+    (current : Fin n) (distance : Int)
+    (current_distance : result.distance.get current = some distance) :
+    ∃ path, (∀ fuel suffix, path.length ≤ fuel →
+        Distances.pathTo?.follow result current fuel suffix = some (path ++ suffix)) ∧
       IsWeightedPath edges result.source current path ∧
-      pathWeight path = distance ∧ path.length ≤ rank current := by
-  induction fuel generalizing current distance with
-  | zero =>
-      have current_source : current = result.source := by
-        by_contra different
-        obtain ⟨edge, predecessor_eq⟩ :=
-          finite_predecessor current distance current_distance different
-        obtain ⟨_, _, _, _, _, rank_lt⟩ := predecessor_step current edge predecessor_eq
+      pathWeight path = distance ∧ path.length ≤ rank current ∧
+      (pathVertices result.source path).Nodup ∧
+      ∀ vertex ∈ pathVertices result.source path, rank vertex ≤ rank current := by
+  induction rank_eq : rank current using Nat.strong_induction_on generalizing current distance with
+  | _ _ induction =>
+    subst rank_eq
+    by_cases current_source : current = result.source
+    · subst current
+      refine ⟨[], fun fuel suffix _ => by cases fuel <;> simp [Distances.pathTo?.follow],
+        by simp [IsWeightedPath], ?_, by simp, by simp [pathVertices], by simp [pathVertices]⟩
+      simpa [pathWeight, source_zero] using current_distance
+    · obtain ⟨edge, predecessor_eq⟩ :=
+        finite_predecessor current distance current_distance current_source
+      obtain ⟨edge_mem, edge_target, sourceDistance, source_eq, target_eq, rank_lt⟩ :=
+        predecessor_step current edge predecessor_eq
+      obtain ⟨tail, follows, valid, weight, length_le, nodup, bound⟩ :=
+        induction _ rank_lt edge.source sourceDistance source_eq rfl
+      have vertices : pathVertices result.source (tail ++ [edge]) =
+          pathVertices result.source tail ++ [current] := by
+        simp [pathVertices, edge_target]
+      refine ⟨tail ++ [edge], ?_, isWeightedPath_append_edge valid edge_mem rfl edge_target,
+        ?_, ?_, ?_, ?_⟩
+      · intro fuel suffix le
+        cases fuel with
+        | zero => simp at le
+        | succ fuel =>
+          simp [Distances.pathTo?.follow, current_source, predecessor_eq,
+            follows fuel _ (by simpa using le)]
+      · rw [pathWeight_append_edge, weight]
+        exact Option.some.inj (target_eq.symm.trans current_distance)
+      · simp only [List.length_append, List.length_singleton]
         omega
-      subst current
-      exact ranked_source_path result edges rank source_zero 0 distance current_distance
-  | succ fuel induction =>
-      by_cases current_source : current = result.source
-      · subst current
-        exact ranked_source_path result edges rank source_zero (fuel + 1) distance current_distance
-      · obtain ⟨edge, predecessor_eq⟩ :=
-          finite_predecessor current distance current_distance current_source
-        obtain ⟨edge_mem, edge_target, sourceDistance, source_eq, target_eq, rank_lt⟩ :=
-          predecessor_step current edge predecessor_eq
-        obtain ⟨tail, tail_eq, tail_valid, tail_weight, tail_length⟩ :=
-          induction edge.source sourceDistance source_eq (by omega)
-        refine ⟨tail ++ [edge], ?_,
-          isWeightedPath_append_edge tail_valid edge_mem rfl edge_target, ?_, ?_⟩
-        · rw [followPredecessors_succ_of_ne result.predecessor fuel current_source
-            predecessor_eq, tail_eq]
-          rfl
-        · rw [pathWeight_append_edge, tail_weight]
-          exact Option.some.inj (target_eq.symm.trans current_distance)
-        · simp only [List.length_append, List.length_singleton]
-          omega
+      · rw [vertices, List.nodup_append]
+        refine ⟨nodup, List.nodup_singleton _, fun vertex vertex_mem other other_mem equal => ?_⟩
+        have := bound vertex vertex_mem
+        rw [equal, List.mem_singleton.mp other_mem] at this
+        omega
+      · intro vertex vertex_mem
+        rw [vertices] at vertex_mem
+        rcases List.mem_append.mp vertex_mem with vertex_mem | vertex_mem
+        · exact (bound vertex vertex_mem).trans rank_lt.le
+        · rw [List.mem_singleton.mp vertex_mem]
+
+/-- Let `rank` assign a natural number to each vertex, and let `d` be the distance in `result`.
+Suppose that the source of `result` has distance `0`, that no vertex of infinite distance has a
+predecessor edge, that every vertex of finite distance other than the source has one, and that
+whenever `edge` is the predecessor edge of a vertex `v`, it belongs to `edges`, ends at `v`, and
+starts at a vertex `u` of finite distance and smaller rank than `v` with
+`d(v) = d(u) + edge.weight`. Then path reconstruction to `target` fails exactly when `d(target)`
+is infinite, and every path it returns is a path along `edges` from the source to `target` whose
+weight is `d(target)`, with pairwise distinct vertices, fewer than `n` edges and at most
+`rank target` edges. -/
+private lemma pathTo?_ranked {n : Nat} (result : Distances n)
+    (edges : List (Edge n)) (rank : Fin n → Nat)
+    (source_zero : result.distance.get result.source = some 0)
+    (infinite_predecessor : ∀ vertex, result.distance.get vertex = none →
+      result.predecessor.get vertex = none)
+    (finite_predecessor : ∀ vertex distance, result.distance.get vertex = some distance →
+      vertex ≠ result.source → ∃ edge, result.predecessor.get vertex = some edge)
+    (predecessor_step : ∀ vertex edge, result.predecessor.get vertex = some edge →
+      edge ∈ edges ∧ edge.target = vertex ∧ ∃ sourceDistance,
+        result.distance.get edge.source = some sourceDistance ∧
+        result.distance.get vertex = some (sourceDistance + edge.weight) ∧
+        rank edge.source < rank vertex) (target : Fin n) :
+    (result.pathTo? target = none ↔ result.distance.get target = none) ∧
+      ∀ path, result.pathTo? target = some path →
+        (IsWeightedPath edges result.source target path ∧
+          result.distance.get target = some (pathWeight path) ∧
+          (pathVertices result.source path).Nodup ∧ path.length < n) ∧
+          path.length ≤ rank target := by
+  cases target_distance : result.distance.get target with
+  | none =>
+      have target_ne_source : target ≠ result.source := by
+        rintro rfl
+        simp [source_zero] at target_distance
+      have failed : result.pathTo? target = none := by
+        cases n <;> simp [Distances.pathTo?, Distances.pathTo?.follow, target_ne_source,
+          infinite_predecessor target target_distance]
+      simp [failed]
+  | some distance =>
+      obtain ⟨path, follows, valid, weight, length_le, nodup, _⟩ := ranked_finite_path result
+        edges rank source_zero finite_predecessor predecessor_step target distance target_distance
+      have length_lt : path.length < n := by
+        simpa [pathVertices, Nat.succ_le_iff] using nodup.length_le_card
+      have returns : result.pathTo? target = some path :=
+        (follows n [] length_lt.le).trans (by rw [List.append_nil])
+      simp only [returns, reduceCtorEq, Option.some.injEq, true_and]
+      rintro _ rfl
+      exact ⟨⟨valid, weight.symm, nodup, length_lt⟩, length_le⟩
+
+/-- If Bellman-Ford run on `edges` from `source` returns the distances `result`, then path
+reconstruction to `target` fails exactly when `target` has infinite distance, and every path it
+returns is a path along `edges` from `source` to `target` whose weight is the distance of
+`target`, with pairwise distinct vertices and fewer than `n` edges. -/
+private lemma bellmanFord_pathTo? {n : Nat} {edges : List (Edge n)} {source : Fin n}
+    {result : Distances n} (hRun : (bellmanFord edges source).ret = Result.distances result)
+    (target : Fin n) :
+    (result.pathTo? target = none ↔ result.distance.get target = none) ∧
+      ∀ path, result.pathTo? target = some path →
+        IsWeightedPath edges source target path ∧
+          result.distance.get target = some (pathWeight path) ∧
+          (pathVertices source path).Nodup ∧ path.length < n := by
+  obtain ⟨final_none, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
+  have step {vertex : Fin n} {edge : Edge n} :=
+    afterFinal_predecessor_tight_of_none (target := vertex) (edge := edge) final_none
+  refine And.imp_right (fun returned path returns => (returned path returns).1)
+    (pathTo?_ranked _ edges (ordinalRank (afterFinal edges source))
+      (afterFinal_source_distance_zero_of_none edges source final_none) (fun vertex infinite => ?_)
+      (fun vertex distance vertex_distance vertex_source => ?_) (fun _ _ => step) target)
+  · refine Option.eq_none_iff_forall_ne_some.mpr fun edge predecessor_eq => ?_
+    obtain ⟨_, _, _, _, target_eq, _⟩ := step predecessor_eq
+    exact Option.some_ne_none _ (target_eq.symm.trans infinite)
+  · exact Option.ne_none_iff_exists'.mp fun predecessor_none => vertex_source
+      (afterFinal_rooted edges source vertex distance vertex_distance predecessor_none).1
 
 end Internal
 
@@ -1012,21 +555,8 @@ public theorem bellmanFord_distance_realized {n : Nat} {edges : List (Edge n)}
     (hRun : (bellmanFord edges source).ret = Result.distances result)
     (hDistance : result.distance.get target = some distance) :
     ∃ path, IsWeightedPath edges source target path ∧ pathWeight path = distance := by
-  let ordinary := (runPasses edges (n - 1) (initialState source)).ret
-  let finalState := (relaxEdges edges { ordinary with lastUpdated := none }).ret
-  have ordinary_realizes : ordinary.Realizes edges source := by
-    exact runPasses_realizes edges source (n - 1) (initialState source)
-      (initialState_realizes edges source)
-  have reset_realizes : ({ ordinary with lastUpdated := none }).Realizes edges source :=
-    ordinary_realizes
-  have final_realizes : finalState.Realizes edges source := by
-    exact relaxEdges_realizes edges { ordinary with lastUpdated := none } reset_realizes
-      (fun _ => id)
-  have finish_returns : (finish edges source finalState).ret = Result.distances result := by
-    simpa only [bellmanFord, Internal.bellmanFord, TimeM.ret_bind, ordinary, finalState] using hRun
-  have distance_vector := finish_distances_distance_eq edges source finalState result finish_returns
-  apply final_realizes target distance
-  rwa [← distance_vector]
+  obtain ⟨-, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
+  exact afterFinal_realizes edges source target distance hDistance
 
 /-- **Bellman-Ford distances are lower bounds on walk weights.** Let $E$ be a list of
 integer-weighted directed edges on the vertices $\{0, \dots, n-1\}$ and let $s$ be a vertex.
@@ -1040,9 +570,7 @@ public theorem bellmanFord_distance_minimal {n : Nat} {edges : List (Edge n)}
     (hDistance : result.distance.get target = some distance)
     (hPath : IsWeightedPath edges source target path) :
     distance ≤ pathWeight path := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
+  obtain ⟨final_none, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
   exact afterFinal_minimal_of_none final_none hDistance hPath
 
 /-- **Bellman-Ford leaves exactly the unreachable vertices at infinite distance.** Let $E$ be a
@@ -1055,9 +583,7 @@ public theorem bellmanFord_distance_eq_none_iff {n : Nat} {edges : List (Edge n)
     (hRun : (bellmanFord edges source).ret = Result.distances result) :
     result.distance.get target = none ↔
       ¬(toDirectedAdjacency edges).Reachable source target := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
+  obtain ⟨final_none, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
   exact afterFinal_distance_eq_none_iff_of_none final_none
 
 /-- **Bellman-Ford predecessor edges are tight.** Let $E$ be a list of integer-weighted directed
@@ -1074,10 +600,10 @@ public theorem bellmanFord_predecessor_spec {n : Nat} {edges : List (Edge n)}
         result.distance.get edge.source = some sourceDistance ∧
           result.distance.get target = some targetDistance ∧
           targetDistance = sourceDistance + edge.weight := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
-  exact afterFinal_predecessor_tight_of_none final_none hPredecessor
+  obtain ⟨final_none, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
+  obtain ⟨edge_mem, edge_target, sourceDistance, source_eq, target_eq, _⟩ :=
+    afterFinal_predecessor_tight_of_none final_none hPredecessor
+  exact ⟨edge_mem, edge_target, sourceDistance, _, source_eq, target_eq, rfl⟩
 
 /-- **Bellman-Ford gives the source no predecessor.** Let $E$ be a list of integer-weighted
 directed edges on the vertices $\{0, \dots, n-1\}$ and let $s$ be a vertex. If Bellman-Ford run
@@ -1087,9 +613,7 @@ public theorem bellmanFord_source_predecessor_eq_none {n : Nat} {edges : List (E
     {source : Fin n} {result : Distances n}
     (hRun : (bellmanFord edges source).ret = Result.distances result) :
     result.predecessor.get source = none := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
+  obtain ⟨final_none, rfl⟩ := bellmanFord_distances_eq_afterFinal hRun
   exact afterFinal_source_predecessor_none_of_none edges source final_none
 
 /-- **Bellman-Ford path reconstruction fails exactly at infinite distances.** Let $E$ be a list of
@@ -1101,23 +625,8 @@ reached) fails if and only if $d(t) = \infty$. -/
 public theorem bellmanFord_pathTo?_eq_none_iff {n : Nat} {edges : List (Edge n)}
     {source target : Fin n} {result : Distances n}
     (hRun : (bellmanFord edges source).ret = Result.distances result) :
-    result.pathTo? target = none ↔ result.distance.get target = none := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
-  rw [pathTo?_eq_followPredecessors]
-  change followPredecessors source (afterFinal edges source).predecessor n target = none ↔
-    (afterFinal edges source).distance.get target = none
-  constructor
-  · intro follow_none
-    cases distance_eq : (afterFinal edges source).distance.get target with
-    | none => rfl
-    | some distance =>
-        obtain ⟨path, path_eq⟩ :=
-          followPredecessors_some_of_finite final_none distance distance_eq
-        rw [path_eq] at follow_none
-        contradiction
-  · exact followPredecessors_none_of_distance_none final_none
+    result.pathTo? target = none ↔ result.distance.get target = none :=
+  (bellmanFord_pathTo? hRun target).1
 
 /-- **Bellman-Ford reconstructed paths are simple and realize the distances.** Let $E$ be a list
 of integer-weighted directed edges on the vertices $\{0, \dots, n-1\}$ and let $s$ be a vertex.
@@ -1132,20 +641,8 @@ public theorem bellmanFord_pathTo?_spec {n : Nat} {edges : List (Edge n)}
     (hPath : result.pathTo? target = some path) :
     IsWeightedPath edges source target path ∧
       result.distance.get target = some (pathWeight path) ∧
-      (pathVertices source path).Nodup ∧ path.length < n := by
-  have result_eq := bellmanFord_distances_eq_afterFinal hRun
-  have final_none := afterFinal_none_of_bellmanFord_distances hRun
-  subst result
-  rw [pathTo?_eq_followPredecessors] at hPath
-  change followPredecessors source (afterFinal edges source).predecessor n target =
-    some path at hPath
-  cases distance_eq : (afterFinal edges source).distance.get target with
-  | none =>
-      have follow_none := followPredecessors_none_of_distance_none final_none distance_eq
-      rw [hPath] at follow_none
-      contradiction
-  | some distance =>
-      exact followPredecessors_spec final_none distance distance_eq path hPath
+      (pathVertices source path).Nodup ∧ path.length < n :=
+  (bellmanFord_pathTo? hRun target).2 path hPath
 
 /-- **Predecessor paths realize the distances under a decreasing rank.** Let $R$ be a
 distances record on $n$ vertices with source $s$, distance table $d$ (each $d(v)$ is an integer
@@ -1177,38 +674,10 @@ public theorem Distances.pathTo?_spec_of_rank {n : Nat} (result : Distances n)
         IsWeightedPath edges result.source target path ∧
         pathWeight path = distance ∧ path.length < n := by
   intro target
-  have finite_path (distance : Int) (saved : result.distance.get target = some distance) :
-      ∃ path, result.pathTo? target = some path ∧
-        IsWeightedPath edges result.source target path ∧
-        pathWeight path = distance ∧ path.length < n := by
-    obtain ⟨path, follows, valid, weight, length_le⟩ :=
-      ranked_finite_path result edges rank source_zero finite_predecessor predecessor_step
-        n target distance saved (rank_bound target).le
-    exact ⟨path, (pathTo?_eq_followPredecessors result target).trans follows,
-      valid, weight, length_le.trans_lt (rank_bound target)⟩
-  refine ⟨?_, ?_⟩
-  · constructor
-    · intro failed
-      cases saved : result.distance.get target with
-      | none => rfl
-      | some distance =>
-          obtain ⟨path, returns, _⟩ := finite_path distance saved
-          rw [returns] at failed
-          contradiction
-    · intro infinite
-      have target_ne_source : target ≠ result.source := by
-        intro equal
-        subst target
-        rw [source_zero] at infinite
-        contradiction
-      have predecessor_none := infinite_predecessor target infinite
-      rw [pathTo?_eq_followPredecessors]
-      cases n <;> simp [followPredecessors, followPredecessorsAux,
-        target_ne_source, predecessor_none]
-  · intro path distance returns saved
-    obtain ⟨output, output_eq, valid, weight, length_lt⟩ := finite_path distance saved
-    have output_path : output = path := Option.some.inj (output_eq.symm.trans returns)
-    subst output
-    exact ⟨valid, weight, length_lt⟩
+  obtain ⟨failed, returned⟩ := pathTo?_ranked result edges rank source_zero infinite_predecessor
+    finite_predecessor predecessor_step target
+  refine ⟨failed, fun path distance returns saved => ?_⟩
+  obtain ⟨⟨valid, weight, _⟩, length_le⟩ := returned path returns
+  exact ⟨valid, Option.some.inj (weight.symm.trans saved), length_le.trans_lt (rank_bound target)⟩
 
 end Cslib.Algorithms.Lean.BellmanFord

@@ -4,14 +4,6 @@ Let $n\ge3$ be an integer, write $[n]=\{1,\ldots,n\}$, and let $G$ be the symmet
 
 $$\left|\{b^{-1}yb' : b,b'\in B,\ y\in Y\}\cap H^-\right|\ge |B|^{1/r}.$$
 
-## Depends on
-
-- [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. A. Helfgott and Á. Seress, On the diameter of permutation groups, Ann. of Math. 179(2) (2014), 611–658, doi:10.4007/annals.2014.179.2.4, arXiv:1109.3550v5, Section 6, Lemma 6.1, with the orbit size restricted to at least three as required by the centralizer argument.

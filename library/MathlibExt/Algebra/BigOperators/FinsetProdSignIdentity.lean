@@ -33,77 +33,19 @@ theorem mul_eq_neg_one_pow_card_inter_mul_symmDiff {A : Type*} [CommRing A] {n :
     (K H : Finset (Fin n)) :
     b K * b H =
       (-1 : A) ^ (K ∩ H).card * b ((K \ H) ∪ (H \ K)) := by
-  classical
-  have hKdis : Disjoint (K \ H) (K ∩ H) := by
-    rw [Finset.disjoint_left]
-    intro i hi₁ hi₂
-    exact (Finset.mem_sdiff.mp hi₁).2 (Finset.mem_inter.mp hi₂).2
-  have hHdis : Disjoint (H \ K) (K ∩ H) := by
-    rw [Finset.disjoint_left]
-    intro i hi₁ hi₂
-    exact (Finset.mem_sdiff.mp hi₁).2 (Finset.mem_inter.mp hi₂).1
+  have hsplit (s t : Finset (Fin n)) :
+      b s = (∏ i ∈ s \ t, b {i}) * (∏ i ∈ s ∩ t, b {i}) := by
+    rw [hprod s, ← sdiff_inter_self_left s t, prod_sdiff inter_subset_left]
   have hDdis : Disjoint (K \ H) (H \ K) := by
     rw [Finset.disjoint_left]
     intro i hi₁ hi₂
     exact (Finset.mem_sdiff.mp hi₁).2 (Finset.mem_sdiff.mp hi₂).1
-  have hKunion : (K \ H) ∪ (K ∩ H) = K := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hHunion : (H \ K) ∪ (K ∩ H) = H := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hKprod :
-      K.prod (fun i => b {i}) =
-        (K \ H).prod (fun i => b {i}) *
-          (K ∩ H).prod (fun i => b {i}) := by
-    rw [← Finset.prod_union hKdis, hKunion]
-  have hHprod :
-      H.prod (fun i => b {i}) =
-        (H \ K).prod (fun i => b {i}) *
-          (K ∩ H).prod (fun i => b {i}) := by
-    rw [← Finset.prod_union hHdis, hHunion]
-  have hDprod :
-      ((K \ H) ∪ (H \ K)).prod (fun i => b {i}) =
-        (K \ H).prod (fun i => b {i}) *
-          (H \ K).prod (fun i => b {i}) := by
-    rw [Finset.prod_union hDdis]
-  have hIprod :
-      (K ∩ H).prod (fun i => b {i}) *
-          (K ∩ H).prod (fun i => b {i}) =
-        (-1 : A) ^ (K ∩ H).card := by
-    rw [← Finset.prod_mul_distrib]
-    calc
-      (K ∩ H).prod (fun i => b {i} * b {i}) =
-          (K ∩ H).prod (fun _ => (-1 : A)) := by
-            apply Finset.prod_congr rfl
-            intro i hi
-            exact hsq i
-      _ = (-1 : A) ^ (K ∩ H).card := by
-            simp
-  calc
-    b K * b H =
-        K.prod (fun i => b {i}) * H.prod (fun i => b {i}) := by
-          rw [hprod K, hprod H]
-    _ =
-        ((K ∩ H).prod (fun i => b {i}) *
-            (K ∩ H).prod (fun i => b {i})) *
-          ((K \ H).prod (fun i => b {i}) *
-            (H \ K).prod (fun i => b {i})) := by
-          rw [hKprod, hHprod]
-          ac_rfl
-    _ =
-        (-1 : A) ^ (K ∩ H).card *
-          ((K \ H).prod (fun i => b {i}) *
-            (H \ K).prod (fun i => b {i})) := by
-          rw [hIprod]
-    _ =
-        (-1 : A) ^ (K ∩ H).card *
-          ((K \ H) ∪ (H \ K)).prod (fun i => b {i}) := by
-          rw [hDprod]
-    _ =
-        (-1 : A) ^ (K ∩ H).card * b ((K \ H) ∪ (H \ K)) := by
-          rw [hprod ((K \ H) ∪ (H \ K))]
+  have hIprod : (∏ i ∈ K ∩ H, b {i}) * (∏ i ∈ K ∩ H, b {i}) =
+      (-1 : A) ^ (K ∩ H).card := by
+    rw [← prod_mul_distrib]
+    simp only [hsq, prod_const]
+  rw [hsplit K H, hsplit H K, inter_comm H K, hprod ((K \ H) ∪ (H \ K)),
+    prod_union hDdis, ← hIprod]
+  ac_rfl
 
 end Finset

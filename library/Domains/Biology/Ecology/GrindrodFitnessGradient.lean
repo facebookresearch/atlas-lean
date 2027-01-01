@@ -67,12 +67,19 @@ abbrev Plane := EuclideanSpace ℝ (Fin 2)
 $r_i$, $\delta_i$, $\varepsilon_i$, the resource $A_i(x)$, the hazard $d_i(x)$, and the
 coefficients $a_i$ of $u_1$ and $b_i$ of $u_2$ in the fecundity. -/
 structure Parameters where
+  /-- The coefficient $r_i$ of each species' growth term $r_i u_i E_i$. -/
   r : Fin 2 → ℝ
+  /-- The diffusion coefficient $\delta_i$ of each species. -/
   δ : Fin 2 → ℝ
+  /-- The smoothing coefficient $\varepsilon_i$ of each species' fecundity. -/
   ε : Fin 2 → ℝ
+  /-- The resource $A_i(x)$ of each species at each point. -/
   A : Fin 2 → Plane → ℝ
+  /-- The hazard $d_i(x)$ of each species at each point. -/
   d : Fin 2 → Plane → ℝ
+  /-- The coefficient $a_i$ of $u_1$ in each species' fecundity. -/
   a : Fin 2 → ℝ
+  /-- The coefficient $b_i$ of $u_2$ in each species' fecundity. -/
   b : Fin 2 → ℝ
 
 /-- For each $i$: $r_i \ge 0$, $0 < \delta_i < 1$, $\varepsilon_i \ge 0$, and $A_i(x) \ge 0$,

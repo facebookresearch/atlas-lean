@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.LocallyConstantCochains
 public import Mathlib.Algebra.Colimit.Module
+import MathlibExt.Algebra.Category.ModuleCat.Topology.Homology
 
 /-!
 # Cohomology as a direct limit over finite quotients
@@ -42,7 +43,7 @@ set_option autoImplicit false
 
 universe u v w
 
-open CategoryTheory Limits HomologicalComplex
+open CategoryTheory HomologicalComplex
 
 namespace ContinuousCohomology
 
@@ -50,65 +51,7 @@ variable {k : Type u} [CommRing k] [TopologicalSpace k]
 
 section Elementwise
 
--- Element-level facts about the cycles and homology of a cochain complex of topological modules,
--- through the explicit kernels and cokernels of `TopModuleCat`.
-variable (K L : CochainComplex (TopModuleCat.{w} k) ℕ) (n : ℕ)
-
-private lemma homologyπ_surjective : Function.Surjective (K.homologyπ n).hom := by
-  let P := K.homologyIsCokernel _ n rfl
-  let e := P.coconePointUniqueUpToIso (TopModuleCat.isColimitCoker (K.toCycles _ n))
-  have he : K.homologyπ n ≫ e.hom = TopModuleCat.cokerπ (K.toCycles _ n) :=
-    P.comp_coconePointUniqueUpToIso_hom (TopModuleCat.isColimitCoker _) WalkingParallelPair.one
-  intro h
-  obtain ⟨x, hx⟩ := TopModuleCat.cokerπ_surjective (K.toCycles _ n) (e.hom.hom h)
-  have h1 : e.hom.hom ((K.homologyπ n).hom x) = (TopModuleCat.cokerπ (K.toCycles _ n)).hom x :=
-    congrArg (fun f ↦ f.hom x) he
-  have h2 : ∀ y, e.inv.hom (e.hom.hom y) = y := fun y ↦ congrArg (fun f ↦ f.hom y) e.hom_inv_id
-  exact ⟨x, (h2 _).symm.trans (by rw [h1, hx, h2])⟩
-
-private lemma exists_toCycles_eq (z : K.cycles n) (hz : (K.homologyπ n).hom z = 0) :
-    ∃ y, (K.toCycles ((ComplexShape.up ℕ).prev n) n).hom y = z := by
-  let P := K.homologyIsCokernel _ n rfl
-  let e := P.coconePointUniqueUpToIso (TopModuleCat.isColimitCoker (K.toCycles _ n))
-  have he : K.homologyπ n ≫ e.hom = TopModuleCat.cokerπ (K.toCycles _ n) :=
-    P.comp_coconePointUniqueUpToIso_hom (TopModuleCat.isColimitCoker _) WalkingParallelPair.one
-  have h1 : e.hom.hom ((K.homologyπ n).hom z) = (TopModuleCat.cokerπ (K.toCycles _ n)).hom z :=
-    congrArg (fun f ↦ f.hom z) he
-  rw [hz, map_zero, TopModuleCat.hom_cokerπ, eq_comm, Submodule.mkQ_apply,
-    Submodule.Quotient.mk_eq_zero, LinearMap.mem_range] at h1
-  exact h1
-
-private lemma iCycles_injective : Function.Injective (K.iCycles n).hom := by
-  let P := K.cyclesIsKernel n (n + 1) (by simp)
-  let e := P.conePointUniqueUpToIso (TopModuleCat.isLimitKer (K.d n (n + 1)))
-  have he : e.hom ≫ TopModuleCat.kerι (K.d n (n + 1)) = K.iCycles n :=
-    P.conePointUniqueUpToIso_hom_comp (TopModuleCat.isLimitKer _) WalkingParallelPair.zero
-  have h1 : ∀ z, (e.hom.hom z).1 = (K.iCycles n).hom z := fun z ↦ congrArg (fun f ↦ f.hom z) he
-  have h2 : ∀ z, e.inv.hom (e.hom.hom z) = z := fun z ↦ congrArg (fun f ↦ f.hom z) e.hom_inv_id
-  intro z₁ z₂ h
-  rw [← h2 z₁, ← h2 z₂, Subtype.ext ((h1 z₁).trans (h.trans (h1 z₂).symm))]
-
-private lemma exists_iCycles_eq (x : K.X n) (hx : (K.d n (n + 1)).hom x = 0) :
-    ∃ z, (K.iCycles n).hom z = x := by
-  let P := K.cyclesIsKernel n (n + 1) (by simp)
-  let e := P.conePointUniqueUpToIso (TopModuleCat.isLimitKer (K.d n (n + 1)))
-  have he : e.hom ≫ TopModuleCat.kerι (K.d n (n + 1)) = K.iCycles n :=
-    P.conePointUniqueUpToIso_hom_comp (TopModuleCat.isLimitKer _) WalkingParallelPair.zero
-  refine ⟨e.inv.hom ⟨x, hx⟩, ?_⟩
-  have h1 := congrArg (fun f ↦ f.hom (e.inv.hom ⟨x, hx⟩)) he
-  have h2 : e.hom.hom (e.inv.hom ⟨x, hx⟩) = ⟨x, hx⟩ :=
-    congrArg (fun f ↦ f.hom ⟨x, hx⟩) e.inv_hom_id
-  exact h1.symm.trans (congrArg Subtype.val h2)
-
-private lemma toCycles_i_apply (i : ℕ) (x : K.X i) :
-    (K.iCycles n).hom ((K.toCycles i n).hom x) = (K.d i n).hom x :=
-  congrArg (fun f ↦ f.hom x) (K.toCycles_i i n)
-
-private lemma toCycles_π_apply (i : ℕ) (x : K.X i) :
-    (K.homologyπ n).hom ((K.toCycles i n).hom x) = 0 :=
-  congrArg (fun f ↦ f.hom x) (K.toCycles_comp_homologyπ i n)
-
-variable {K L}
+variable {K L : CochainComplex (TopModuleCat.{w} k) ℕ} (n : ℕ)
 
 private lemma π_naturality_apply (φ : K ⟶ L) (z : K.cycles n) :
     (homologyMap φ n).hom ((K.homologyπ n).hom z) = (L.homologyπ n).hom ((cyclesMap φ n).hom z) :=
@@ -188,22 +131,27 @@ private lemma directLimitInflation_surjective [CompactSpace G] [ZeroDimensionalS
     (A : TopRep k G) [DiscreteTopology A] (hA : ∀ a : A, IsOpen {g : G | A.ρ g a = a}) (n : ℕ) :
     Function.Surjective (directLimitInflation A n) := by
   intro c
-  obtain ⟨z, rfl⟩ := homologyπ_surjective A.homogeneousCochains n c
+  obtain ⟨z, rfl⟩ := A.homogeneousCochains.homologyπ_surjective _ n rfl c
   obtain ⟨U, y, hy⟩ := exists_inflationCochains_eq A hA n ((A.homogeneousCochains.iCycles n).hom z)
-  have hdy : ((A.quotientToInvariants U.toSubgroup).homogeneousCochains.d n (n + 1)).hom y = 0 := by
+  let K := (A.quotientToInvariants U.toSubgroup).homogeneousCochains
+  have hdy : (K.d n (n + 1)).hom y = 0 := by
     apply inflationCochains_injective U.toSubgroup A (n + 1)
     have h2 : (A.homogeneousCochains.d n (n + 1)).hom ((A.homogeneousCochains.iCycles n).hom z) =
         0 := congrArg (fun f ↦ f.hom z) (A.homogeneousCochains.iCycles_d n (n + 1))
     rw [← comm_apply, hy, h2, map_zero]
-  obtain ⟨z', hz'⟩ := exists_iCycles_eq _ n y hdy
-  refine ⟨Module.DirectLimit.of k _ _ _ (OrderDual.toDual U)
-    (((A.quotientToInvariants U.toSubgroup).homogeneousCochains.homologyπ n).hom z'), ?_⟩
+  obtain ⟨z', hz'⟩ : ∃ z' : K.cycles n, (K.iCycles n).hom z' = y :=
+    ⟨_, ConcreteCategory.congr_hom (K.liftCycles_i (TopModuleCat.kerι (K.d n (n + 1)))
+      (n + 1) (by simp) (TopModuleCat.kerι_comp _)) ⟨y, hdy⟩⟩
+  refine ⟨Module.DirectLimit.of k _ _ _ (OrderDual.toDual U) ((K.homologyπ n).hom z'), ?_⟩
   refine (directLimitInflation_of A n _ _).trans ?_
-  change (homologyMap (inflationCochains U.toSubgroup A) n).hom
-    (((A.quotientToInvariants U.toSubgroup).homogeneousCochains.homologyπ n).hom z') = _
+  change (homologyMap (inflationCochains U.toSubgroup A) n).hom ((K.homologyπ n).hom z') =
+    (A.homogeneousCochains.homologyπ n).hom z
   rw [π_naturality_apply]
   congr 1
-  apply iCycles_injective _ n
+  have hinj : Function.Injective (A.homogeneousCochains.iCycles n).hom :=
+    (ModuleCat.mono_iff_injective ((forget₂ (TopModuleCat k) (ModuleCat k)).map
+      (A.homogeneousCochains.iCycles n))).mp inferInstance
+  apply hinj
   rw [cyclesMap_i_apply, hz', hy]
 
 open scoped Classical in
@@ -214,47 +162,38 @@ private lemma directLimitInflation_injective [CompactSpace G] [ZeroDimensionalSp
   rw [injective_iff_map_eq_zero]
   intro w hw
   obtain ⟨U, c, rfl⟩ := Module.DirectLimit.exists_of w
-  obtain ⟨z, rfl⟩ := homologyπ_surjective _ n c
+  let K := (A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains
+  obtain ⟨z, rfl⟩ := K.homologyπ_surjective _ n rfl c
   replace hw := (directLimitInflation_of A n _ _).symm.trans hw
   change (homologyMap (inflationCochains (OrderDual.ofDual U).toSubgroup A) n).hom
-    (((A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains.homologyπ
-      n).hom z) = 0 at hw
+    ((K.homologyπ n).hom z) = 0 at hw
   rw [π_naturality_apply] at hw
-  obtain ⟨w', hw'⟩ := exists_toCycles_eq _ n _ hw
-  obtain ⟨V, y, hy⟩ := exists_inflationCochains_eq A hA _ w'
+  let p := (ComplexShape.up ℕ).prev n
+  obtain ⟨w', hw'⟩ := (A.homogeneousCochains.homologyπ_eq_zero_iff_exists_boundary p n rfl _).mp hw
+  obtain ⟨V, y, hy⟩ := exists_inflationCochains_eq A hA p w'
   let W : OpenNormalSubgroup G := OrderDual.ofDual U ⊓ V
   have hWU : W.toSubgroup ≤ (OrderDual.ofDual U).toSubgroup := fun _ hg ↦
     (inf_le_left : W ≤ OrderDual.ofDual U) hg
   have hWV : W.toSubgroup ≤ V.toSubgroup := fun _ hg ↦ (inf_le_right : W ≤ V) hg
-  let p := (ComplexShape.up ℕ).prev n
-  have key : (cyclesMap (inflationCochainsTransition A hWU) n).hom z =
-      ((A.quotientToInvariants W.toSubgroup).homogeneousCochains.toCycles p n).hom
-        (((inflationCochainsTransition A hWV).f p).hom y) := by
-    apply iCycles_injective _ n
+  let L := (A.quotientToInvariants W.toSubgroup).homogeneousCochains
+  have hinner : (inflationTransition A hWU n).hom ((K.homologyπ n).hom z) = 0 := by
+    change (homologyMap (inflationCochainsTransition A hWU) n).hom _ = 0
+    rw [π_naturality_apply]
+    apply (L.homologyπ_eq_zero_iff_exists_boundary p n rfl _).mpr
+    refine ⟨((inflationCochainsTransition A hWV).f p).hom y, ?_⟩
     apply inflationCochains_injective W.toSubgroup A n
     have hU : ((inflationCochains W.toSubgroup A).f n).hom
-        (((inflationCochainsTransition A hWU).f n).hom
-          (((A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains.iCycles
-            n).hom z)) =
-        ((inflationCochains (OrderDual.ofDual U).toSubgroup A).f n).hom
-          (((A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains.iCycles
-            n).hom z) :=
-      congrArg (fun f ↦ (f.f n).hom
-        (((A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains.iCycles
-          n).hom z))
-      (inflationCochainsTransition_comp_inflationCochains A hWU)
+        (((inflationCochainsTransition A hWU).f n).hom ((K.iCycles n).hom z)) =
+        ((inflationCochains (OrderDual.ofDual U).toSubgroup A).f n).hom ((K.iCycles n).hom z) :=
+      congrArg (fun f ↦ (f.f n).hom ((K.iCycles n).hom z))
+        (inflationCochainsTransition_comp_inflationCochains A hWU)
     have hV : ((inflationCochains W.toSubgroup A).f p).hom
         (((inflationCochainsTransition A hWV).f p).hom y) =
         ((inflationCochains V.toSubgroup A).f p).hom y :=
       congrArg (fun f ↦ (f.f p).hom y)
       (inflationCochainsTransition_comp_inflationCochains A hWV)
-    rw [cyclesMap_i_apply, hU, ← cyclesMap_i_apply, ← hw', toCycles_i_apply, toCycles_i_apply,
+    rw [cyclesMap_i_apply, hU, ← cyclesMap_i_apply, hw',
       ← comm_apply (inflationCochains W.toSubgroup A), hV, hy]
-  have hinner : (inflationTransition A hWU n).hom
-      (((A.quotientToInvariants (OrderDual.ofDual U).toSubgroup).homogeneousCochains.homologyπ
-        n).hom z) = 0 := by
-    change (homologyMap (inflationCochainsTransition A hWU) n).hom _ = 0
-    rw [π_naturality_apply, key, toCycles_π_apply]
   exact (Module.DirectLimit.of_f (hij := show U ≤ OrderDual.toDual W from
     (inf_le_left : W ≤ OrderDual.ofDual U))).symm.trans ((congrArg _ hinner).trans (map_zero _))
 

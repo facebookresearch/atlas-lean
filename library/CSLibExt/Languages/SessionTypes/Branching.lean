@@ -521,18 +521,11 @@ theorem BranchingType.Branches.PermEquiv.of_perm {S L : Type}
     exact BranchingType.Branches.PermEquiv.trans hcons_equiv
       (BranchingType.Branches.PermEquiv.symm hcs)
 
-/-- For well-formed lists, PermEquiv iff labels permute and lookups agree. -/
-theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
-    [DecidableEq L] {bs cs : BranchingType.Branches S L} :
-    bs.WellFormed → cs.WellFormed →
-      (BranchingType.Branches.PermEquiv bs cs ↔
-        List.Perm bs.labels cs.labels ∧
-          ∀ label : L, Option.Rel BranchingType.PermEquiv
-            (bs.lookup label) (cs.lookup label)) := by
-  have labels_perm_local : ∀ {bs cs : BranchingType.Branches S L},
-      BranchingType.Branches.PermEquiv bs cs →
-        List.Perm bs.labels cs.labels := by
-    intro bs cs h
+/-- PermEquiv branch lists have permuted labels. -/
+theorem BranchingType.Branches.PermEquiv.labels_perm {S L : Type}
+    {bs cs : BranchingType.Branches S L} :
+    BranchingType.Branches.PermEquiv bs cs →
+      List.Perm bs.labels cs.labels := by
     have step_labels : ∀ {bs cs : BranchingType.Branches S L},
         BranchingType.Branches.SwapStep bs cs →
           List.Perm bs.labels cs.labels := by
@@ -554,75 +547,80 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
       · intro lb hd tail tail' _h ih
         change List.Perm (lb :: tail.labels) (lb :: tail'.labels)
         exact List.Perm.cons _ ih
+    intro h
     induction h with
     | rel x y hstep => exact step_labels hstep
     | refl x => exact List.Perm.refl _
     | symm x y _ ih => exact ih.symm
     | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
-  have lookup_rel_local : ∀ {bs cs : BranchingType.Branches S L} (l : L),
-      BranchingType.Branches.PermEquiv bs cs →
-        Option.Rel BranchingType.PermEquiv (bs.lookup l)
-          (cs.lookup l) := by
-    intro bs cs l h
+
+/-- PermEquiv branch lists have related lookups at every label. -/
+theorem BranchingType.Branches.PermEquiv.lookup_rel {S L : Type}
+    [DecidableEq L] {bs cs : BranchingType.Branches S L}
+    {label : L} :
+    BranchingType.Branches.PermEquiv bs cs →
+      Option.Rel BranchingType.PermEquiv (bs.lookup label)
+        (cs.lookup label) := by
     have step_lookup : ∀ {bs cs : BranchingType.Branches S L},
         BranchingType.Branches.SwapStep bs cs →
-          Option.Rel BranchingType.PermEquiv (bs.lookup l)
-            (cs.lookup l) := by
+          Option.Rel BranchingType.PermEquiv (bs.lookup label)
+            (cs.lookup label) := by
       intro bs cs hstep
       refine BranchingType.Branches.SwapStep.rec
         (motive_1 := fun _ _ _ => True)
         (motive_2 := fun bs cs _ => Option.Rel BranchingType.PermEquiv
-          (bs.lookup l) (cs.lookup l)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hstep
+          (bs.lookup label) (cs.lookup label)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hstep
       · intro _ _ _ _ _; trivial
       · intro _ _ _ _ _; trivial
       · intro _ _ _ _; trivial
       · intro _ _ _ _; trivial
       · intro l1 l2 h1 h2 t hne
-        by_cases e1 : l = l1
-        · by_cases e2 : l = l2
+        by_cases e1 : label = l1
+        · by_cases e2 : label = l2
           · exact absurd (e1.symm.trans e2) hne
           · simp only [BranchingType.Branches.lookup, ite_eq_left e1, ite_eq_right e2]
             exact Option.Rel.some (BranchingType.PermEquiv.refl h1)
-        · by_cases e2 : l = l2
+        · by_cases e2 : label = l2
           · simp only [BranchingType.Branches.lookup, ite_eq_right e1, ite_eq_left e2]
             exact Option.Rel.some (BranchingType.PermEquiv.refl h2)
           · simp only [BranchingType.Branches.lookup, ite_eq_right e1, ite_eq_right e2]
-            cases ht : t.lookup l with
+            cases ht : t.lookup label with
             | none => exact Option.Rel.none
             | some v =>
               exact Option.Rel.some (BranchingType.PermEquiv.refl v)
       · intro lb hd hd' tail h _ih
-        by_cases e : l = lb
+        by_cases e : label = lb
         · simp only [BranchingType.Branches.lookup, ite_eq_left e]
           exact Option.Rel.some (Relation.EqvGen.rel _ _ h)
         · simp only [BranchingType.Branches.lookup, ite_eq_right e]
-          cases ht : tail.lookup l with
+          cases ht : tail.lookup label with
           | none => exact Option.Rel.none
           | some v =>
             exact Option.Rel.some (BranchingType.PermEquiv.refl v)
       · intro lb hd tail tail' _h ih
-        by_cases e : l = lb
+        by_cases e : label = lb
         · simp only [BranchingType.Branches.lookup, ite_eq_left e]
           exact Option.Rel.some (BranchingType.PermEquiv.refl hd)
         · simp only [BranchingType.Branches.lookup, ite_eq_right e]
           exact ih
+    intro h
     induction h with
     | rel x y hstep => exact step_lookup hstep
     | refl x =>
-      cases hx : x.lookup l with
+      cases hx : x.lookup label with
       | none => exact Option.Rel.none
       | some v => exact Option.Rel.some (BranchingType.PermEquiv.refl v)
     | symm x y _ ih =>
-      cases hx : x.lookup l with
+      cases hx : x.lookup label with
       | none =>
-        cases hy : y.lookup l with
+        cases hy : y.lookup label with
         | none => exact Option.Rel.none
         | some t =>
           have hr := ih
           rw [hx, hy] at hr
           cases hr
       | some s =>
-        cases hy : y.lookup l with
+        cases hy : y.lookup label with
         | none =>
           have hr := ih
           rw [hx, hy] at hr
@@ -634,11 +632,11 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
           | some hinner =>
             exact Option.Rel.some (BranchingType.PermEquiv.symm hinner)
     | trans x y z _ _ ih1 ih2 =>
-      cases hx : x.lookup l with
+      cases hx : x.lookup label with
       | none =>
-        cases hy : y.lookup l with
+        cases hy : y.lookup label with
         | none =>
-          cases hz : z.lookup l with
+          cases hz : z.lookup label with
           | none => exact Option.Rel.none
           | some u =>
             have hr := ih2
@@ -649,13 +647,13 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
           rw [hx, hy] at hr
           cases hr
       | some s =>
-        cases hy : y.lookup l with
+        cases hy : y.lookup label with
         | none =>
           have hr := ih1
           rw [hx, hy] at hr
           cases hr
         | some v =>
-          cases hz : z.lookup l with
+          cases hz : z.lookup label with
           | none =>
             have hr := ih2
             rw [hy, hz] at hr
@@ -671,6 +669,15 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
               | some hinner2 =>
                 exact Option.Rel.some
                   (BranchingType.PermEquiv.trans hinner1 hinner2)
+
+/-- For well-formed lists, PermEquiv iff labels permute and lookups agree. -/
+theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
+    [DecidableEq L] {bs cs : BranchingType.Branches S L} :
+    bs.WellFormed → cs.WellFormed →
+      (BranchingType.Branches.PermEquiv bs cs ↔
+        List.Perm bs.labels cs.labels ∧
+          ∀ label : L, Option.Rel BranchingType.PermEquiv
+            (bs.lookup label) (cs.lookup label)) := by
   have lookup_mem : ∀ (cs : BranchingType.Branches S L) (l : L)
       (x : BranchingType S L),
       cs.lookup l = some x → (l, x) ∈ cs.entries := by
@@ -726,17 +733,13 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
       (x : BranchingType S L),
       cs.WellFormed → (l, x) ∈ cs.entries →
         ∃ cs', BranchingType.Branches.PermEquiv cs
-          (BranchingType.Branches.cons l x cs') ∧
-          List.Perm cs.entries ((l, x) :: cs'.entries) ∧
-          cs'.WellFormed := by
+          (BranchingType.Branches.cons l x cs') ∧ cs'.WellFormed := by
     intro cs
     refine BranchingType.Branches.rec (motive_1 := fun _ => True)
       (motive_2 := fun cs => ∀ (l : L) (x : BranchingType S L),
         cs.WellFormed → (l, x) ∈ cs.entries →
           ∃ cs', BranchingType.Branches.PermEquiv cs
-            (BranchingType.Branches.cons l x cs') ∧
-            List.Perm cs.entries ((l, x) :: cs'.entries) ∧
-            cs'.WellFormed)
+            (BranchingType.Branches.cons l x cs') ∧ cs'.WellFormed)
       ?_ ?_ ?_ ?_ ?_ ?_ ?_ cs
     · exact True.intro
     · intro _ _ _; exact True.intro
@@ -753,10 +756,9 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
         cases hmem with
         | inl heq =>
           obtain ⟨rfl, rfl⟩ := heq
-          exact ⟨t', BranchingType.Branches.PermEquiv.refl _,
-            List.Perm.refl _, hwtail⟩
+          exact ⟨t', BranchingType.Branches.PermEquiv.refl _, hwtail⟩
         | inr hmem2 =>
-          obtain ⟨u, hu, hup, hwu⟩ := ih l x hwtail hmem2
+          obtain ⟨u, hu, hwu⟩ := ih l x hwtail hmem2
           have hmem_lbl : l ∈ t'.labels :=
             List.mem_map_of_mem (f := Prod.fst) hmem2
           have hne : l' ≠ l := by
@@ -772,13 +774,7 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
                 (BranchingType.PermEquiv.refl x') hu)
               (Relation.EqvGen.rel _ _
                 (BranchingType.Branches.SwapStep.swap hne))
-          have hentries : List.Perm
-              (BranchingType.Branches.cons l' x' t').entries
-              ((l, x) ::
-                (BranchingType.Branches.cons l' x' u).entries) :=
-            (List.Perm.cons _ hup).trans (List.Perm.swap _ _ _)
-          have hmap_u : List.Perm t'.labels (l :: u.labels) :=
-            List.Perm.map Prod.fst hup
+          have hmap_u : List.Perm t'.labels (l :: u.labels) := hu.labels_perm
           have hnot : l' ∉ u.labels := by
             intro hlu
             have hmc : l' ∈ l :: u.labels :=
@@ -786,11 +782,9 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
             exact hnotin (hmap_u.symm.subset hmc)
           have hwcs' : (BranchingType.Branches.cons l' x' u).WellFormed :=
             BranchingType.Branches.WellFormed.cons hnot hwhead hwu
-          exact ⟨BranchingType.Branches.cons l' x' u, hperm, hentries,
-            hwcs'⟩
+          exact ⟨BranchingType.Branches.cons l' x' u, hperm, hwcs'⟩
   intro hw hwc
-  refine ⟨fun h => ⟨labels_perm_local h,
-    fun label => lookup_rel_local label h⟩, ?_⟩
+  refine ⟨fun h => ⟨h.labels_perm, fun label => h.lookup_rel (label := label)⟩, ?_⟩
   intro hback
   obtain ⟨hlab, hlook⟩ := hback
   refine BranchingType.Branches.rec (motive_1 := fun _ => True)
@@ -836,10 +830,8 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
           | some hhead => exact ⟨head', rfl, hhead⟩
       have hmem_cs : (label, head') ∈ cs.entries :=
         lookup_mem cs label head' hcs_lookup
-      obtain ⟨cs', hcs, hup, hwcs'⟩ :=
-        bubble_wf cs label head' hwc hmem_cs
-      have hplab : List.Perm cs.labels (label :: cs'.labels) :=
-        List.Perm.map Prod.fst hup
+      obtain ⟨cs', hcs, hwcs'⟩ := bubble_wf cs label head' hwc hmem_cs
+      have hplab : List.Perm cs.labels (label :: cs'.labels) := hcs.labels_perm
       have hlab_cons : (BranchingType.Branches.cons label head tail).labels =
         label :: tail.labels := rfl
       rw [hlab_cons] at hlab
@@ -870,7 +862,7 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
             simp only [BranchingType.Branches.lookup, ite_eq_right e]
           have r1 := hlook l
           rw [e1] at r1
-          have r2 := lookup_rel_local l hcs
+          have r2 := hcs.lookup_rel (label := l)
           rw [e2] at r2
           cases ht : tail.lookup l with
           | none =>
@@ -912,39 +904,6 @@ theorem BranchingType.Branches.PermEquiv.iff_lookup {S L : Type}
         BranchingType.Branches.PermEquiv.cons hhead htail_equiv
       exact BranchingType.Branches.PermEquiv.trans hcons_equiv
         (BranchingType.Branches.PermEquiv.symm hcs)
-
-/-- PermEquiv branch lists have permuted labels. -/
-theorem BranchingType.Branches.PermEquiv.labels_perm {S L : Type}
-    {bs cs : BranchingType.Branches S L} :
-    BranchingType.Branches.PermEquiv bs cs →
-      List.Perm bs.labels cs.labels := by
-    have step_labels : ∀ {bs cs : BranchingType.Branches S L},
-        BranchingType.Branches.SwapStep bs cs →
-          List.Perm bs.labels cs.labels := by
-      intro bs cs hstep
-      refine BranchingType.Branches.SwapStep.rec
-        (motive_1 := fun _ _ _ => True)
-        (motive_2 := fun bs cs _ => List.Perm bs.labels cs.labels)
-        ?_ ?_ ?_ ?_ ?_ ?_ ?_ hstep
-      · intro _ _ _ _ _; trivial
-      · intro _ _ _ _ _; trivial
-      · intro _ _ _ _; trivial
-      · intro _ _ _ _; trivial
-      · intro l1 l2 h1 h2 t _hne
-        show List.Perm (l1 :: l2 :: t.labels) (l2 :: l1 :: t.labels)
-        exact List.Perm.swap _ _ _
-      · intro lb hd hd' tail _h _ih
-        show List.Perm (lb :: tail.labels) (lb :: tail.labels)
-        exact List.Perm.refl _
-      · intro lb hd tail tail' _h ih
-        show List.Perm (lb :: tail.labels) (lb :: tail'.labels)
-        exact List.Perm.cons _ ih
-    intro h
-    induction h with
-    | rel x y hstep => exact step_labels hstep
-    | refl x => exact List.Perm.refl _
-    | symm x y _ ih => exact ih.symm
-    | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
 
 /-- Each entry has a same-label PermEquiv entry in the other list. -/
 theorem BranchingType.Branches.PermEquiv.exists_mem {S L : Type}
@@ -1082,122 +1041,6 @@ theorem BranchingType.Branches.PermEquiv.exists_mem {S L : Type}
           exact ⟨m2, hm3, BranchingType.PermEquiv.trans r1 r2⟩
     intro h hmem
     exact (key h).1 label head hmem
-
-/-- PermEquiv branch lists have related lookups at every label. -/
-theorem BranchingType.Branches.PermEquiv.lookup_rel {S L : Type}
-    [DecidableEq L] {bs cs : BranchingType.Branches S L}
-    {label : L} :
-    BranchingType.Branches.PermEquiv bs cs →
-      Option.Rel BranchingType.PermEquiv (bs.lookup label)
-        (cs.lookup label) := by
-    have step_lookup : ∀ {bs cs : BranchingType.Branches S L},
-        BranchingType.Branches.SwapStep bs cs →
-          Option.Rel BranchingType.PermEquiv (bs.lookup label)
-            (cs.lookup label) := by
-      intro bs cs hstep
-      refine BranchingType.Branches.SwapStep.rec
-        (motive_1 := fun _ _ _ => True)
-        (motive_2 := fun bs cs _ => Option.Rel BranchingType.PermEquiv
-          (bs.lookup label) (cs.lookup label)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hstep
-      · intro _ _ _ _ _; trivial
-      · intro _ _ _ _ _; trivial
-      · intro _ _ _ _; trivial
-      · intro _ _ _ _; trivial
-      · intro l1 l2 h1 h2 t hne
-        by_cases e1 : label = l1
-        · by_cases e2 : label = l2
-          · exact absurd (e1.symm.trans e2) hne
-          · simp only [BranchingType.Branches.lookup, ite_eq_left e1, ite_eq_right e2]
-            exact Option.Rel.some (BranchingType.PermEquiv.refl h1)
-        · by_cases e2 : label = l2
-          · simp only [BranchingType.Branches.lookup, ite_eq_right e1, ite_eq_left e2]
-            exact Option.Rel.some (BranchingType.PermEquiv.refl h2)
-          · simp only [BranchingType.Branches.lookup, ite_eq_right e1, ite_eq_right e2]
-            cases ht : t.lookup label with
-            | none => exact Option.Rel.none
-            | some v =>
-              exact Option.Rel.some (BranchingType.PermEquiv.refl v)
-      · intro lb hd hd' tail h _ih
-        by_cases e : label = lb
-        · simp only [BranchingType.Branches.lookup, ite_eq_left e]
-          exact Option.Rel.some (Relation.EqvGen.rel _ _ h)
-        · simp only [BranchingType.Branches.lookup, ite_eq_right e]
-          cases ht : tail.lookup label with
-          | none => exact Option.Rel.none
-          | some v =>
-            exact Option.Rel.some (BranchingType.PermEquiv.refl v)
-      · intro lb hd tail tail' _h ih
-        by_cases e : label = lb
-        · simp only [BranchingType.Branches.lookup, ite_eq_left e]
-          exact Option.Rel.some (BranchingType.PermEquiv.refl hd)
-        · simp only [BranchingType.Branches.lookup, ite_eq_right e]
-          exact ih
-    intro h
-    induction h with
-    | rel x y hstep => exact step_lookup hstep
-    | refl x =>
-      cases hx : x.lookup label with
-      | none => exact Option.Rel.none
-      | some v => exact Option.Rel.some (BranchingType.PermEquiv.refl v)
-    | symm x y _ ih =>
-      cases hx : x.lookup label with
-      | none =>
-        cases hy : y.lookup label with
-        | none => exact Option.Rel.none
-        | some t =>
-          have hr := ih
-          rw [hx, hy] at hr
-          cases hr
-      | some s =>
-        cases hy : y.lookup label with
-        | none =>
-          have hr := ih
-          rw [hx, hy] at hr
-          cases hr
-        | some t =>
-          have hr := ih
-          rw [hx, hy] at hr
-          cases hr with
-          | some hinner =>
-            exact Option.Rel.some (BranchingType.PermEquiv.symm hinner)
-    | trans x y z _ _ ih1 ih2 =>
-      cases hx : x.lookup label with
-      | none =>
-        cases hy : y.lookup label with
-        | none =>
-          cases hz : z.lookup label with
-          | none => exact Option.Rel.none
-          | some u =>
-            have hr := ih2
-            rw [hy, hz] at hr
-            cases hr
-        | some v =>
-          have hr := ih1
-          rw [hx, hy] at hr
-          cases hr
-      | some s =>
-        cases hy : y.lookup label with
-        | none =>
-          have hr := ih1
-          rw [hx, hy] at hr
-          cases hr
-        | some v =>
-          cases hz : z.lookup label with
-          | none =>
-            have hr := ih2
-            rw [hy, hz] at hr
-            cases hr
-          | some u =>
-            have hr1 := ih1
-            rw [hx, hy] at hr1
-            have hr2 := ih2
-            rw [hy, hz] at hr2
-            cases hr1 with
-            | some hinner1 =>
-              cases hr2 with
-              | some hinner2 =>
-                exact Option.Rel.some
-                  (BranchingType.PermEquiv.trans hinner1 hinner2)
 
 /-- PermEquiv on types is preserved by duality. -/
 theorem BranchingType.PermEquiv.dual {S L : Type}

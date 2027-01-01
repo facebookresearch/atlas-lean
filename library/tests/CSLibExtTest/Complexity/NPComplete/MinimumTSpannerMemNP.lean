@@ -71,7 +71,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     (∃ w, List.length w ≤ p.eval (bitEncode triangle).length ∧ R (bitEncode triangle, w)) ∧
     ∀ x ∈ [[true], bitEncode ((1, [], 0) : MinimumTSpannerInstance)],
       ∀ w, List.length w ≤ p.eval x.length → R (x, w) = false := by
-  obtain ⟨p, R, hr, h⟩ := minimumTSpanner_mem_NP 2 le_rfl
+  obtain ⟨p, R, hr, h⟩ := minimumTSpanner_mem_NP 2
   refine ⟨p, R, hr, (h _).mp triangle_yes, fun x hx w hw => ?_⟩
   have hno : minimumTSpannerDec 2 x = false := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx

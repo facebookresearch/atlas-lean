@@ -8,10 +8,6 @@ If the dual class shatters $2^{k}$ concepts indexed by $\{0,1\}^k$, choose for e
 
 For the last sentence: if $w \ne w'$ in $W$, some $g \circ \varphi$ takes the value $1$ at $w$ and $0$ at $w'$, so $\varphi(w) \ne \varphi(w')$. For $U \subseteq W$, pick $g \in G$ with $g \circ \varphi$ equal to $1$ exactly on $U$ within $W$; by injectivity $g$ is $1$ exactly on $\varphi(U)$ within $\varphi(W)$, so $G$ shatters $\varphi(W)$.
 
-## Depends on
-
-- [The VC dimension is at most the size of the ground set](../../../../../../Combinatorics/extremal-set-theory/vc-dim-le-card.md)
-
 ## Sources
 
 - P. Assouad, "Densite et dimension", Annales de l'Institut Fourier, 1983.

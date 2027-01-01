@@ -326,118 +326,24 @@ private theorem sum_hit_fiber {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC 
 /-- Horizon zero: hit exactly when starting in `B`. -/
 theorem hitProb_zero (s : S) :
     D.hitProb A B 0 s = if s ∈ B then 1 else 0 := by
-  unfold DTMC.hitProb
-  have h1 : ∀ p : Fin (0 + 1) → S,
-      (if p 0 = s ∧ FirstHit A B p then D.pathWeight p else 0)
-      = (if p 0 = s ∧ p 0 ∈ B then (1 : ℚ) else 0) := by
-    intro p
-    have hw : D.pathWeight (n := 0) p = 1 := by
-      unfold DTMC.pathWeight
-      simp
-    have hf : FirstHit A B p ↔ p 0 ∈ B := firstHit_zero_iff A B p
-    by_cases h2 : (p 0 = s ∧ p 0 ∈ B)
-    · have h : (p 0 = s ∧ FirstHit A B p) := ⟨h2.1, hf.mpr h2.2⟩
-      rw [ite_eq_left h, ite_eq_left h2, hw]
-    · have h : ¬ (p 0 = s ∧ FirstHit A B p) :=
-        fun h => h2 ⟨h.1, hf.mp h.2⟩
-      rw [ite_eq_right h, ite_eq_right h2]
-  rw [Finset.sum_congr rfl (fun p _ => h1 p)]
-  by_cases hs : s ∈ B
-  · rw [ite_eq_left hs]
-    have hsum : (∑ p : Fin (0 + 1) → S, (if p 0 = s ∧ p 0 ∈ B then (1 : ℚ) else 0))
-        = ∑ p : Fin (0 + 1) → S, (if p 0 = s then (1 : ℚ) else 0) := by
-      apply Finset.sum_congr rfl
-      intro p _
-      by_cases hp : p 0 = s
-      · have h2 : (p 0 = s ∧ p 0 ∈ B) := ⟨hp, by rw [hp]; exact hs⟩
-        rw [ite_eq_left h2, ite_eq_left hp]
-      · have h2 : ¬ (p 0 = s ∧ p 0 ∈ B) := fun h => hp h.1
-        rw [ite_eq_right h2, ite_eq_right hp]
-    rw [hsum]
-    rw [Fintype.sum_eq_single (fun _ => s)]
-    · simp
-    · intro p hp
-      have hne : p 0 ≠ s := fun heq => hp (funext fun i => by
-        have hi : i = 0 := fin_one_eq_zero i
-        rw [hi, heq])
-      rw [ite_eq_right hne]
-  · rw [ite_eq_right hs]
-    apply Finset.sum_eq_zero
-    intro p _
-    have h2 : ¬ (p 0 = s ∧ p 0 ∈ B) := by
-      intro h
-      rw [h.1] at h
-      exact hs h.2
-    rw [ite_eq_right h2]
+  rw [DTMC.hitProb, ← sum_pathWeight_eq_one D 0 s, Finset.ite_sum_zero]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  by_cases hp : p 0 = s <;> simp [firstHit_zero_iff, hp]
 
 /-- The path-sum probabilities satisfy the Bellman recursion. -/
 theorem hitProb_succ (n : ℕ) (s : S) :
     D.hitProb A B (n + 1) s =
       if s ∈ B then 1 else if s ∉ A then 0
         else ∑ t, D.P s t * D.hitProb A B n t := by
+  rw [hitProb_succ_unfold]
   by_cases hsB : s ∈ B
-  · simp [hsB]
-    rw [hitProb_succ_unfold D A B n s]
-    have hterm : ∀ tail : Fin (n + 1) → S,
-        (if FirstHit A B (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-          then D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail) else (0 : ℚ))
-        = D.P s (tail 0) * D.pathWeight tail := by
-      intro tail
-      have hFH : FirstHit A B (Fin.cons (n := n + 1)
-        (α := fun _ : Fin (n + 1 + 1) => S) s tail) :=
-        firstHit_cons_of_mem A B n s tail hsB
-      rw [ite_eq_left hFH, pathWeight_cons D n s tail]
-    rw [Finset.sum_congr rfl (fun tail _ => hterm tail)]
-    rw [sum_weight_fiber D n (fun t => D.P s t)]
-    have hW : ∀ t : S, (∑ tail : Fin (n + 1) → S,
-        if tail 0 = t then D.pathWeight tail else 0) = 1 :=
-      fun t => sum_pathWeight_eq_one D n t
-    rw [Finset.sum_congr rfl (fun t _ => by rw [hW t, mul_one])]
-    exact Matrix.sum_row_of_mem_rowStochastic D.2 s
-  · by_cases hsA : s ∈ A
-    · simp [hsB, hsA]
-      rw [hitProb_succ_unfold D A B n s]
-      have hterm : ∀ tail : Fin (n + 1) → S,
-          (if FirstHit A B (Fin.cons (n := n + 1)
-              (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-            then D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-              (α := fun _ : Fin (n + 1 + 1) => S) s tail) else (0 : ℚ))
-          = (if FirstHit A B tail then D.P s (tail 0) * D.pathWeight tail
-            else 0) := by
-        intro tail
-        have hiff : FirstHit A B (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-            ↔ (s ∈ A ∧ FirstHit A B tail) :=
-          firstHit_cons_iff A B n s tail hsB
-        have hw : D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-            = D.P s (tail 0) * D.pathWeight tail :=
-          pathWeight_cons D n s tail
-        by_cases hFH : FirstHit A B tail
-        · have h : FirstHit A B (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail) :=
-            hiff.mpr ⟨hsA, hFH⟩
-          rw [ite_eq_left h, ite_eq_left hFH, hw]
-        · have h : ¬ FirstHit A B (Fin.cons (n := n + 1)
-            (α := fun _ : Fin (n + 1 + 1) => S) s tail) :=
-            fun h => hFH (hiff.mp h).2
-          rw [ite_eq_right h, ite_eq_right hFH]
-      rw [Finset.sum_congr rfl (fun tail _ => hterm tail)]
-      exact sum_hit_fiber D A B n (fun t => D.P s t)
-    · simp [hsB, hsA]
-      rw [hitProb_succ_unfold D A B n s]
-      apply Finset.sum_eq_zero
-      intro tail _
-      have hiff : FirstHit A B (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-          ↔ (s ∈ A ∧ FirstHit A B tail) :=
-        firstHit_cons_iff A B n s tail hsB
-      have h : ¬ FirstHit A B (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s tail) :=
-        fun h => hsA (hiff.mp h).1
-      rw [ite_eq_right h]
+  · rw [ite_eq_left hsB, ← sum_pathWeight_eq_one D (n + 1) s, sum_weight_succ_unfold]
+    exact Finset.sum_congr rfl fun tail _ => ite_eq_left (firstHit_cons_of_mem A B n s tail hsB)
+  · rw [ite_eq_right hsB]
+    simp_rw [fun tail => firstHit_cons_iff A B n s tail hsB]
+    by_cases hsA : s ∈ A
+    · simpa [hsA, pathWeight_cons] using sum_hit_fiber D A B n (D.P s)
+    · simp [hsA]
 
 /-- Horizon probabilities increase with the horizon. -/
 theorem hitProb_mono (s : S) : Monotone (D.hitProb A B · s) := by
@@ -469,28 +375,9 @@ theorem hitProb_mono (s : S) : Monotone (D.hitProb A B · s) := by
 
 /-- Horizon probabilities are at most one. -/
 theorem hitProb_le_one (n : ℕ) (s : S) : D.hitProb A B n s ≤ 1 := by
-  induction n generalizing s with
-  | zero =>
-    rw [hitProb_zero]
-    by_cases hs : s ∈ B
-    · simp [hs]
-    · simp [hs]
-  | succ n IH =>
-    rw [hitProb_succ]
-    by_cases hsB : s ∈ B
-    · simp [hsB]
-    · by_cases hsA : s ∈ A
-      · simp [hsB, hsA]
-        calc ∑ t, D.P s t * D.hitProb A B n t
-            ≤ ∑ t, D.P s t * 1 := by
-              apply Finset.sum_le_sum
-              intro t _
-              exact mul_le_mul_of_nonneg_left (IH t) (Matrix.nonneg_of_mem_rowStochastic D.2)
-          _ = ∑ t, D.P s t := by simp [mul_one]
-          _ = 1 := Matrix.sum_row_of_mem_rowStochastic D.2 s
-      · simp [hsB, hsA]
-
-
+  rw [DTMC.hitProb, ← sum_pathWeight_eq_one D n s, ← Finset.sum_filter, ← Finset.sum_filter]
+  apply Finset.sum_mono_set_of_nonneg (pathWeight_nonneg D)
+  exact Finset.monotone_filter_right _ fun _ _ h => h.1
 
 /-- Horizon probabilities are nonnegative. -/
 theorem hitProb_nonneg (n : ℕ) (s : S) : 0 ≤ D.hitProb A B n s := by

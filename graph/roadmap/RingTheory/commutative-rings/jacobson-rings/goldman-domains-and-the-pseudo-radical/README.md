@@ -10,6 +10,10 @@ When does inverting one element of a domain yield its entire fraction field? The
 
 ## Extensions and prime ideals
 
+- [A Krull dimension bound on the prime spectrum](krull-dimension-bound.md)
+- [Nonzero prime ideals in dimension at most one](nonzero-primes-maximal.md)
+- [A field has Krull dimension zero](field-dimension-zero.md)
+- [Maximal ideals in a semiring that is not a semifield](maximal-ideals-nonzero.md)
 - [The pseudo-radical in dimension one](dimension-one.md)
 - [Ascent of a nonzero pseudo-radical along a subring inclusion](ascent.md)
 - [Contraction of the pseudo-radical under an integral extension of domains](integral-contraction.md)
@@ -29,6 +33,11 @@ When does inverting one element of a domain yield its entire fraction field? The
 ## Related results
 
 For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson ring](../jacobson-ring.md). For the existence of a witness in a non-Jacobson ring, see [Non-Jacobson rings have an isolated non-closed point](../exists-is-prime-not-is-maximal-is-field.md).
+- [The polynomial quotient adjoining an inverse](polynomial-quotient-adjoining-an-inverse.md)
+- [Primes strictly below the inverse-relation ideal are zero](primes-below-the-inverse-relation-ideal.md)
+- [Scaling a ring generator of a field to an integral element](scaling-a-ring-generator-to-an-integral-element.md)
+- [A product of generator denominators gives the fraction field](product-of-generator-denominators.md)
+- [Minimal primes over a nonzero pseudo-radical element](minimal-primes-over-pseudo-radical-element.md)
 
 ## Sources
 

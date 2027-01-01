@@ -16,4 +16,8 @@ Hardness of multivariate quadratic systems over finite fields, Hidden Field Equa
 - [MAYO whipped Oil-and-Vinegar signature scheme](mayo-whipped-uov-construction.md)
 - [Reconciliation attack on Unbalanced Oil and Vinegar](reconciliation-attack-on-uov.md)
 - [Beullens's intersection attack on UOV](intersection-attack-on-uov.md)
+- [Two-layer Rainbow public map and its secret subspace flag](rainbow-two-layer-central-map.md)
+- [Rectangular MinRank attack on two-layer Rainbow](rainbow-rectangular-minrank-attack.md)
+- [Beullens's simple attack on two-layer Rainbow](rainbow-simple-attack.md)
+- [Recovering an equivalent Rainbow key from the second oil subspace](rainbow-key-recovery-from-the-second-oil-subspace.md)
 - [Multilayer Rainbow signatures and Beullens's key-recovery attacks](rainbow-multilayer-uov-and-beullens-breaks.md)

@@ -13,7 +13,8 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: the isomorphism of $A$ onto its spatial tensor product with the specified Jiang–Su limit when $A$ has a tracial state, and when it has none.
+
+- In the case with a tracial state, the [single-projection criterion for uniform property Gamma](single-fixed-fraction-projection-gives-all-order-trace-splitting.md) isolates one way to supply the extra hypothesis in the settled tracial absorption criterion. Add the arguments from the cited OpenAI preprint for the isomorphism onto the specified spatial tensor product, treating the cases with and without tracial states separately. If the tracial argument uses this criterion, identify the step that supplies its trace-scaling projection.
 
 ## Sources
 
@@ -21,3 +22,4 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - J. Castillejos, S. Evington, A. Tikuisis and S. White, *Uniform property Gamma*, Int. Math. Res. Not. IMRN 2022, no. 13, 9864–9908, <https://doi.org/10.1093/imrn/rnaa282>: abstract and Section 1; read in [arXiv:1912.04207v3](https://arxiv.org/abs/1912.04207v3).
 - H. Thiel, *Ranks of operators and pureness of C\*-algebras*, [arXiv:2610.06761](https://arxiv.org/abs/2610.06761) (5 October 2026): abstract. The source is a preprint; no published version is listed.
 - OpenAI, *Tracial projection methods and uniform property Γ* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Tracial-projection-methods-and-uniform-property-Gamma-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

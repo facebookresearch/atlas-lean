@@ -5,4 +5,4 @@ gate returns $x_0 \oplus x_1$.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of this XOR signature is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The interpretation of this XOR signature is defined here.

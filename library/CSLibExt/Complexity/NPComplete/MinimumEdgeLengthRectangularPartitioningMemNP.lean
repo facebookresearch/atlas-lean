@@ -10,14 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumEdgeLengthRectangularPartitioningDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PairProjection
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNatPair
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.Perm.Subperm
 
 /-!
@@ -31,151 +31,15 @@ The cut list need only contain every separated pair: duplicate or extra entries 
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumEdgeLengthRectangularPartitioning
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 private abbrev Cell := ℕ × ℕ
 private abbrev Box := Cell × Cell
 private abbrev Cert := List Box × List (Cell × Cell)
 private abbrev Input := MinimumEdgeLengthRectangularPartitioningInstance
-private abbrev Raw := List Bool
-
-/-! ### Composing tests on decoded data
-
-A term produces a payload, not necessarily canonical. A test only needs to agree on successful
-parses; decodability of both the instance and the certificate is checked separately. Extending
-the context by a bound variable amounts to packing a pair of raw payloads.
--/
-
-section
-
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private def Term (f : A → B) : Prop :=
-  ∃ t : Raw → Raw, IsPolyTime t ∧ ∀ s a, bitDecode s = some a → bitDecode (t s) = some (f a)
-
-private def Test (P : A → Prop) : Prop :=
-  ∃ t : Raw → Bool, IsPolyTime t ∧ ∀ s a, bitDecode s = some a → (t s = true ↔ P a)
-
-private theorem varTerm : Term (fun a : A => a) :=
-  ⟨_, isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst, fun _ _ h => h⟩
-
-private theorem Term.fst {f : A → B × C} (h : Term f) : Term (fun a => (f a).1) := by
-  obtain ⟨t, ht, e⟩ := h
-  exact ⟨_, ht.comp polyFirstFrame, fun s a hs => (decode_pair_fields (e s a hs)).1⟩
-
-private theorem Term.snd {f : A → B × C} (h : Term f) : Term (fun a => (f a).2) := by
-  obtain ⟨t, ht, e⟩ := h
-  exact ⟨_, ht.comp polyAfterFrame, fun s a hs => (decode_pair_fields (e s a hs)).2⟩
-
-private theorem Term.pair {f : A → B} {g : A → C} (h : Term f) (k : Term g) :
-    Term (fun a => (f a, g a)) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyPack ht hu, fun s a hs => ?_⟩
-  simp [bitDecode_prod_eq, undelimit_delimit, e s a hs, d s a hs]
-
-private theorem Term.lift {f : A → B} (h : Term f) : Term (fun a : A × C => f a.1) := by
-  obtain ⟨t, ht, e⟩ := h
-  exact ⟨_, polyFirstFrame.comp ht, fun s a hs => e _ _ (decode_pair_fields hs).1⟩
-
-private theorem Test.and {P Q : A → Prop} (h : Test P) (k : Test Q) :
-    Test (fun a => P a ∧ Q a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, combine Bool.and ht hu, fun s a hs => ?_⟩
-  simp only [Bool.and_eq_true, e s a hs, d s a hs]
-
-private theorem Test.or {P Q : A → Prop} (h : Test P) (k : Test Q) :
-    Test (fun a => P a ∨ Q a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, combine Bool.or ht hu, fun s a hs => ?_⟩
-  simp only [Bool.or_eq_true, e s a hs, d s a hs]
-
-private theorem Test.neg {P : A → Prop} (h : Test P) : Test (fun a => ¬P a) := by
-  obtain ⟨t, ht, e⟩ := h
-  refine ⟨_, polyNotB ht, fun s a hs => ?_⟩
-  simp [← e s a hs]
-
-private theorem Test.imp {P Q : A → Prop} (h : Test P) (k : Test Q) :
-    Test (fun a => P a → Q a) := by
-  simpa only [← imp_iff_not_or] using h.neg.or k
-
-private theorem Term.each {f : A → List B} {P : A → B → Prop} (h : Term f)
-    (k : Test (fun z : A × B => P z.1 z.2)) : Test (fun a => ∀ b ∈ f a, P a b) := by
-  classical
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  have hi := isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-  let p := fun s b => u (delimit s ++ b)
-  refine ⟨fun s => allF p s (t s), polyAllF (P := p)
-    ((polyPack polyFirstFrame polyAfterFrame).comp hu) hi ht, fun s a hs => ?_⟩
-  dsimp only
-  rw [allF_decode (Q := fun b => decide (P a b)) (e s a hs)]
-  · simp
-  · intro r b hr
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]
-    exact d (delimit s ++ r) (a, b) (by simp [bitDecode_prod_eq, undelimit_delimit, hs, hr])
-
-private theorem Term.some {f : A → List B} {P : A → B → Prop} (h : Term f)
-    (k : Test (fun z : A × B => P z.1 z.2)) : Test (fun a => ∃ b ∈ f a, P a b) := by
-  simpa only [not_forall, exists_prop, not_not] using (h.each (P := fun a b => ¬P a b) k.neg).neg
-
-private theorem Term.eqNat {f g : A → ℕ} (h : Term f) (k : Term g) :
-    Test (fun a => f a = g a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyNatEq ht hu, fun s a hs => ?_⟩
-  simp only [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]
-
-private theorem Term.lt {f g : A → ℕ} (h : Term f) (k : Term g) :
-    Test (fun a => f a < g a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyNatLt ht hu, fun s a hs => ?_⟩
-  simp only [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]
-
-private theorem Term.le {f g : A → ℕ} (h : Term f) (k : Term g) :
-    Test (fun a => f a ≤ g a) := by
-  simpa only [not_lt] using (k.lt h).neg
-
-private theorem Term.next {f g : A → ℕ} (h : Term f) (k : Term g) :
-    Test (fun a => f a + 1 = g a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, MaximumWeightConnectedSubgraph.polyNatAdd ht (polyConst [true]) hu, fun s a hs => ?_⟩
-  simp only [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs),
-    show decodeNat [true] = 1 from rfl]
-
-private theorem Term.eqCell {f g : A → Cell} (h : Term f) (k : Term g) :
-    Test (fun a => f a = g a) := by
-  simpa only [Prod.ext_iff] using (h.fst.eqNat k.fst).and (h.snd.eqNat k.snd)
-
-private theorem Term.eqBox {f g : A → Box} (h : Term f) (k : Term g) :
-    Test (fun a => f a = g a) := by
-  simpa only [Prod.ext_iff] using (h.fst.eqCell k.fst).and (h.snd.eqCell k.snd)
-
-private theorem Term.mem {f : A → Cell} {g : A → List Cell} (h : Term f) (k : Term g) :
-    Test (fun a => f a ∈ g a) := by
-  simpa using k.some (P := fun a c => f a = c) (h.lift.eqCell varTerm.snd)
-
-private theorem Term.nodup {f : A → List Cell} (h : Term f) : Test (fun a => (f a).Nodup) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := MinimumEquivalentDigraph.exists_polyNodupPairs
-  exact ⟨_, ht.comp hu, fun s a hs => d _ _ (e s a hs)⟩
-
-private theorem Term.budget {f : A → List B} {g : A → ℕ} (h : Term f) (k : Term g) :
-    Test (fun a => (f a).length ≤ g a) := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyNotB (polyFrameLt hu ht), fun s a hs => ?_⟩
-  simp [frameLt_decode (e s a hs), Option.some.inj (d s a hs)]
-
-end
 
 /-! ### A bounded predicate on the certificate -/
 
@@ -220,77 +84,92 @@ section
 
 variable {A : Type} [BitstringEncoding A]
 
-private theorem Term.inside {f : A → Box} {g : A → Cell} (b : Term f) (c : Term g) :
-    Test (fun a => Inside (f a) (g a)) :=
-  (b.fst.fst.le c.fst).and ((c.fst.le b.snd.fst).and
-    ((b.fst.snd.le c.snd).and (c.snd.le b.snd.snd)))
+private theorem Checks.eqBox {f g : A → Box} (b : Reads f) (d : Reads g) :
+    Checks (fun a => f a = g a) := by
+  simpa only [Prod.ext_iff] using
+    ((Checks.eq b.fst.fst d.fst.fst).and (Checks.eq b.fst.snd d.fst.snd)).and
+      ((Checks.eq b.snd.fst d.snd.fst).and (Checks.eq b.snd.snd d.snd.snd))
 
-private theorem Term.east {f g : A → Cell} (c : Term f) (d : Term g) :
-    Test (fun a => East (f a) (g a)) :=
-  (c.fst.next d.fst).and (c.snd.eqNat d.snd)
+private theorem Checks.inside {f : A → Box} {g : A → Cell} (b : Reads f) (c : Reads g) :
+    Checks (fun a => Inside (f a) (g a)) :=
+  Checks.and (Decoded.Test.le b.fst.fst c.fst) (Checks.and (Decoded.Test.le c.fst b.snd.fst)
+    (Checks.and (Decoded.Test.le b.fst.snd c.snd) (Decoded.Test.le c.snd b.snd.snd)))
 
-private theorem Term.north {f g : A → Cell} (c : Term f) (d : Term g) :
-    Test (fun a => North (f a) (g a)) :=
-  (c.fst.eqNat d.fst).and (c.snd.next d.snd)
+private theorem Checks.east {f g : A → Cell} (c : Reads f) (d : Reads g) :
+    Checks (fun a => East (f a) (g a)) :=
+  (Checks.eq (Decoded.Readable.add c.fst (Reads.const 1)) d.fst).and (Checks.eq c.snd d.snd)
 
-private theorem Term.corners {p : A → List Cell} (P : Term p) :
-    Test (fun a => NoCornerContact (p a)) := by
+private theorem Checks.north {f g : A → Cell} (c : Reads f) (d : Reads g) :
+    Checks (fun a => North (f a) (g a)) :=
+  (Checks.eq c.fst d.fst).and (Checks.eq (Decoded.Readable.add c.snd (Reads.const 1)) d.snd)
+
+private theorem Checks.corners {p : A → List Cell} (P : Reads p) :
+    Checks (fun a => NoCornerContact (p a)) := by
   simp only [corner_iff]
-  apply P.each
-  apply P.lift.each
-  have c := (varTerm (A := (A × Cell) × Cell)).fst.snd
-  have d := (varTerm (A := (A × Cell) × Cell)).snd
-  exact (c.fst.next d.fst).imp (((c.snd.next d.snd).or (d.snd.next c.snd)).imp
-    (((c.fst.pair d.snd).mem P.lift.lift).or ((d.fst.pair c.snd).mem P.lift.lift)))
+  apply Checks.all P
+  apply Checks.all P.lift
+  have c := (Reads.self (α := (A × Cell) × Cell)).fst.snd
+  have d := (Reads.self (α := (A × Cell) × Cell)).snd
+  apply Checks.imp (Checks.eq (Decoded.Readable.add c.fst (Reads.const 1)) d.fst)
+  apply Checks.imp ((Checks.eq (Decoded.Readable.add c.snd (Reads.const 1)) d.snd).or
+    (Checks.eq (Decoded.Readable.add d.snd (Reads.const 1)) c.snd))
+  exact (Checks.edge P.lift.lift c.fst d.snd).or (Checks.edge P.lift.lift d.fst c.snd)
 
-private theorem Term.closedBox {p : A → List Cell} {f : A → Box} (P : Term p) (b : Term f) :
-    Test (fun a => ClosedBox (p a) (f a)) := by
+private theorem Checks.closedBox {p : A → List Cell} {f : A → Box} (P : Reads p) (b : Reads f) :
+    Checks (fun a => ClosedBox (p a) (f a)) := by
   unfold ClosedBox
-  refine (b.fst.mem P).and ?_
-  apply P.each
-  have c := (varTerm (A := A × Cell)).snd
-  refine (b.lift.inside c).imp (Test.and ((c.fst.lt b.lift.snd.fst).imp ?_)
-    ((c.snd.lt b.lift.snd.snd).imp ?_))
-  · apply P.lift.some
-    exact c.lift.east varTerm.snd
-  · apply P.lift.some
-    exact c.lift.north varTerm.snd
+  apply Checks.and (Checks.edge P b.fst.fst b.fst.snd)
+  apply Checks.all P
+  have c := (Reads.self (α := A × Cell)).snd
+  apply Checks.imp (Checks.inside b.lift c)
+  refine Checks.and ((Checks.lt c.fst b.lift.snd.fst).imp (Checks.any P.lift ?_))
+    ((Checks.lt c.snd b.lift.snd.snd).imp (Checks.any P.lift ?_))
+  · exact Checks.east c.lift Reads.self.snd
+  · exact Checks.north c.lift Reads.self.snd
 
-private theorem Term.valid {p : A → List Cell} {f : A → List Box} (P : Term p) (bs : Term f) :
-    Test (fun a => Valid (p a) (f a)) := by
+private theorem Checks.valid {p : A → List Cell} {f : A → List Box} (P : Reads p) (bs : Reads f) :
+    Checks (fun a => Valid (p a) (f a)) := by
   unfold Valid
-  refine Test.and ?_ (Test.and ?_ ?_)
-  · apply bs.each
-    exact P.lift.closedBox varTerm.snd
-  · apply P.each
-    apply bs.lift.some
-    exact varTerm.snd.inside varTerm.fst.snd
-  · apply P.each
-    apply bs.lift.each
-    apply bs.lift.lift.each
-    have z := varTerm (A := ((A × Cell) × Box) × Box)
-    exact (z.fst.snd.inside z.fst.fst.snd).imp ((z.snd.inside z.fst.fst.snd).imp
-      (z.fst.snd.eqBox z.snd))
+  refine Checks.and ?_ (Checks.and ?_ ?_)
+  · apply Checks.all bs
+    exact Checks.closedBox P.lift Reads.self.snd
+  · apply Checks.all P
+    apply Checks.any bs.lift
+    exact Checks.inside Reads.self.snd Reads.self.fst.snd
+  · apply Checks.all P
+    apply Checks.all bs.lift
+    apply Checks.all bs.lift.lift
+    have z := Reads.self (α := ((A × Cell) × Box) × Box)
+    exact (Checks.inside z.fst.snd z.fst.fst.snd).imp ((Checks.inside z.snd z.fst.fst.snd).imp
+      (Checks.eqBox z.fst.snd z.snd))
 
-private theorem Term.accounted {p : A → List Cell} {f g : A → List Box} (P : Term p)
-    (bs : Term f) (cuts : Term g) : Test (fun a => Accounted (p a) (f a) (g a)) := by
+private theorem Checks.accounted {p : A → List Cell} {f g : A → List Box} (P : Reads p)
+    (bs : Reads f) (cuts : Reads g) : Checks (fun a => Accounted (p a) (f a) (g a)) := by
   unfold Accounted
-  apply P.each
-  apply P.lift.each
-  have z := varTerm (A := (A × Cell) × Cell)
-  refine ((z.fst.snd.east z.snd).or (z.fst.snd.north z.snd)).imp (Test.or ?_ ?_)
-  · apply bs.lift.lift.some
-    exact (varTerm.snd.inside z.fst.snd.lift).and (varTerm.snd.inside z.snd.lift)
-  · simpa using cuts.lift.lift.some (P := fun a b => (a.1.2, a.2) = b)
-      ((z.fst.snd.pair z.snd).lift.eqBox varTerm.snd)
+  apply Checks.all P
+  apply Checks.all P.lift
+  have z := Reads.self (α := (A × Cell) × Cell)
+  apply Checks.imp ((Checks.east z.fst.snd z.snd).or (Checks.north z.fst.snd z.snd))
+  apply Checks.or
+  · apply Checks.any bs.lift.lift
+    exact (Checks.inside Reads.self.snd z.fst.snd.lift).and
+      (Checks.inside Reads.self.snd z.snd.lift)
+  · simpa using Checks.any cuts.lift.lift (p := fun a b => (a.1.2, a.2) = b)
+      (Checks.eqBox (z.fst.snd.pair z.snd).lift Reads.self.snd)
 
 end
 
-private theorem testAccept : Test (fun a : Input × Cert => Accept a.1 a.2) := by
-  have z := varTerm (A := Input × Cert)
+private theorem testAccept : Checks (fun a : Input × Cert => Accept a.1 a.2) := by
+  have z := Reads.self (α := Input × Cert)
   have p := z.fst.fst
-  exact (p.nodup.and p.corners).and ((p.valid z.snd.fst).and
-    ((p.accounted z.snd.fst z.snd.snd).and (z.snd.snd.budget z.fst.snd)))
+  refine Checks.and (Checks.and ?_ (Checks.corners p)) ((Checks.valid p z.snd.fst).and
+    ((Checks.accounted p z.snd.fst z.snd.snd).and (Checks.lengthLe z.snd.snd z.fst.snd)))
+  -- Distinct frames test distinct cells only after canonicalizing both coordinates.
+  obtain ⟨_, hp, h⟩ := p
+  obtain ⟨_, hC, hc⟩ := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  refine ⟨_, polyDistinctFrames (hp.comp hC), fun hs => ?_⟩
+  rw [Function.comp_apply, hc _ _ (h hs), distinctFrames, FrameRows.countCheck_bitEncode,
+    decide_eq_true_eq]
 
 /-! ### Geometry of the two representations -/
 
@@ -483,26 +362,15 @@ private theorem box_count {P : List Cell} {rs : List Rect} (h : IsRectPartition 
   obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hc
   exact (corners_mem h (List.mem_dedup.mp hb)).1
 
--- Dividing the canonical length by four absorbs the extra bits of two noncanonical naturals.
-private theorem cell_size {s : Raw} {P : List Cell} (h : bitDecode s = some P) {c : Cell}
-    (hc : c ∈ P) : (bitEncode c).length ≤ 4 * s.length + 3 := by
-  let cost := fun a : Cell => (bitEncode a).length / 4
-  have hs : (P.map cost).sum ≤ s.length := by
-    apply sum_le_of_decode cost _ h
-    intro q a ha
-    obtain ⟨u, v, rfl, hu, hv⟩ := decoded_pair_parts ha
-    have hx := MinimumEquivalentDigraph.size_decodeNat_le u
-    have hy := MinimumEquivalentDigraph.size_decodeNat_le v
-    rw [Option.some.inj hu] at hx
-    rw [Option.some.inj hv] at hy
-    simp only [cost, BinaryNatEncoding.bitEncode_pair_nat_length, List.length_append,
-      length_delimit]
-    omega
-  have hl : cost c ≤ s.length := (List.le_sum_of_mem (List.mem_map_of_mem hc)).trans hs
-  unfold cost at hl
+private theorem cell_size {s : List Bool} {P : List Cell} (h : bitDecode s = some P) {c : Cell}
+    (hc : c ∈ P) : (bitEncode c).length ≤ 4 * s.length := by
+  have hl := ListNatPair.projection_length_le h
+  have hx := length_bitEncode_le_of_mem (List.mem_map_of_mem (f := Prod.fst) hc)
+  have hy := length_bitEncode_le_of_mem (List.mem_map_of_mem (f := Prod.snd) hc)
+  rw [length_bitEncode_prod]
   omega
 
-private theorem short_witness {x : Raw} {i : Input} {rs : List Rect}
+private theorem short_witness {x : List Bool} {i : Input} {rs : List Rect}
     (hx : bitDecode x = some i) (hp : IsRectPartition i.1 rs) :
     (bitEncode (witness i.1 rs)).length ≤ 100 * (x.length + 1) ^ 2 := by
   obtain ⟨s, k, rfl, hs, -⟩ := decoded_pair_parts hx
@@ -510,80 +378,42 @@ private theorem short_witness {x : Raw} {i : Input} {rs : List Rect}
   have hl : s.length ≤ n := by simp [n, length_delimit]; omega
   have hP := (decoded_list_length_le hs).trans hl
   have bound (b : Box) (hc : b.1 ∈ i.1 ∧ b.2 ∈ i.1) :
-      (bitEncode b).length ≤ 12 * n + 10 := by
+      (bitEncode b).length ≤ 12 * n + 1 := by
     have h₁ := cell_size hs hc.1
     have h₂ := cell_size hs hc.2
-    change (delimit (bitEncode b.1) ++ bitEncode b.2).length ≤ _
-    rw [List.length_append, length_delimit]
+    rw [length_bitEncode_prod]
     omega
-  have hb := MinimumEquivalentDigraph.length_encode_list_le (boxes rs).dedup (12 * n + 10)
-    (fun b hm => bound b (by
-      obtain ⟨h₁, h₂, -⟩ := corners_mem hp (List.mem_dedup.mp hm)
-      exact ⟨h₁, h₂⟩))
-  have hc := MinimumEquivalentDigraph.length_encode_list_le (cutsOf i.1 rs) (12 * n + 10)
-    (fun b hm => bound b (by
-      obtain ⟨-, h₁, h₂, -⟩ := (mem_cuts _ _ b.1 b.2).mp hm
-      exact ⟨h₁, h₂⟩))
+  have hb := length_bitEncode_list_le (l := (boxes rs).dedup) fun b hm => bound b (by
+    obtain ⟨h₁, h₂, -⟩ := corners_mem hp (List.mem_dedup.mp hm)
+    exact ⟨h₁, h₂⟩)
+  have hc := length_bitEncode_list_le (l := cutsOf i.1 rs) fun b hm => bound b (by
+    obtain ⟨-, h₁, h₂, -⟩ := (mem_cuts _ _ b.1 b.2).mp hm
+    exact ⟨h₁, h₂⟩)
   have ht : (cutsOf i.1 rs).length ≤ 2 * n := by
     rw [cuts_length, edgeLength, two_mul]
     exact Nat.add_le_add (List.length_filter_le _ _ |>.trans hP)
       (List.length_filter_le _ _ |>.trans hP)
   have h₁ := hb.trans (Nat.mul_le_mul_right _ ((box_count hp).trans hP))
   have h₂ := hc.trans (Nat.mul_le_mul_right _ ht)
-  change (delimit (bitEncode (boxes rs).dedup) ++ bitEncode (cutsOf i.1 rs)).length ≤
-    100 * (n + 1) ^ 2
-  rw [List.length_append, length_delimit]
+  simp only [witness, length_bitEncode_prod]
   nlinarith
 
 /-! ### The polynomial-time verifier and the decision problem -/
-
-private theorem verifier : ∃ v : Raw × Raw → Bool, IsPolyTime v ∧ ∀ x w,
-    v (x, w) = true ↔ ∃ (i : Input) (c : Cert), bitDecode x = some i ∧ bitDecode w = some c ∧
-      Accept i c := by
-  obtain ⟨t, ht, hspec⟩ := testAccept
-  have cell := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have boxesDec := polyDecodable_list (polyDecodable_prod cell cell)
-  have parse : PolyDecodable (Input × Cert) := polyDecodable_prod
-    (polyDecodable_prod (polyDecodable_list cell) polyDecodable_nat)
-    (polyDecodable_prod boxesDec boxesDec)
-  let check := fun s => (bitDecode (α := Input × Cert) s).isSome && t s
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have packed := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  refine ⟨fun q => check (delimit q.1 ++ q.2), polyFromRaw
-    (combine Bool.and (parse _ packed) (packed.comp ht)) ?_, fun x w => ?_⟩
-  · rintro ⟨x, w⟩
-    change check (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-    simp only [firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  · have hd := bitDecode_prod_eq (α := Input) (β := Cert) (delimit x ++ w)
-    rw [undelimit_delimit] at hd
-    cases hx : bitDecode (α := Input) x with
-    | none => simp [check, hd, hx]
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [check, hd, hx, hw]
-      | some c =>
-        simp only [Option.bind_some, hx, hw, Option.map_some] at hd
-        simp [check, hd, hspec _ _ hd]
 
 /-- **MINIMUM EDGE LENGTH RECTANGULAR PARTITIONING belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem minimumEdgeLengthRectangularPartitioning_mem_NP :
     minimumEdgeLengthRectangularPartitioningDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨v, hv, hs⟩ := verifier
-  refine ⟨Polynomial.C 100 * (Polynomial.X + 1) ^ 2, v, hv, fun x => ?_⟩
-  constructor
-  · intro ha
-    cases hx : bitDecode (α := Input) x with
-    | none => simp [minimumEdgeLengthRectangularPartitioningDec, hx] at ha
-    | some i =>
-      simp only [minimumEdgeLengthRectangularPartitioningDec, hx, decide_eq_true_eq] at ha
-      obtain ⟨hw, rs, hp, hk⟩ := ha
-      refine ⟨bitEncode (witness i.1 rs), ?_, (hs _ _).mpr
-        ⟨i, _, hx, bitDecode_bitEncode _, complete hw hp hk⟩⟩
-      simpa using short_witness hx hp
-  · rintro ⟨w, -, hw⟩
-    obtain ⟨i, c, hx, -, ha⟩ := (hs x w).mp hw
-    simpa only [minimumEdgeLengthRectangularPartitioningDec, hx, decide_eq_true_eq] using sound ha
+  have cell := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have boxesDec := polyDecodable_list (polyDecodable_prod cell cell)
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ MinimumEdgeLengthRectangularPartitioningFeasible i)
+    (check := Accept) (polyDecodable_prod (polyDecodable_list cell) polyDecodable_nat)
+    (polyDecodable_prod boxesDec boxesDec) (Polynomial.C 100 * (Polynomial.X + 1) ^ 2)
+    ?_ testAccept (fun _ _ => sound) ?_
+  · intro x
+    cases hx : bitDecode (α := Input) x <;> simp [minimumEdgeLengthRectangularPartitioningDec, hx]
+  · rintro x i hx ⟨hw, rs, hp, hk⟩
+    exact ⟨witness i.1 rs, complete hw hp hk, by simpa using short_witness hx hp⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeLengthRectangularPartitioning

@@ -52,8 +52,7 @@ example :
     (evalWithCost generator key ![false, false]).2.1 = 0 ∧
     (evalWithCost generator key ![false, false]).2.1 ≤ 2 ∧
     (evalWithCost generator key ![false, false]).2.2 = 1 := by
-  have h := (evaluation (q := 5) (by decide) generator generator_generates
-    (by simp) 2 2).1 key ![false, false]
+  have h := (evaluation (q := 5) generator 2 2).1 key ![false, false]
   rw [eval_eq_pow] at h
   convert h using 1 <;>
     simp only [Fin.isValue, Finset.univ_fin2, and_congr_left_iff, and_imp] <;> decide
@@ -63,8 +62,7 @@ example :
     (evalWithCost generator key ![true, false]).2.1 = 1 ∧
     (evalWithCost generator key ![true, false]).2.1 ≤ 2 ∧
     (evalWithCost generator key ![true, false]).2.2 = 1 := by
-  have h := (evaluation (q := 5) (by decide) generator generator_generates
-    (by simp) 2 2).1 key ![true, false]
+  have h := (evaluation (q := 5) generator 2 2).1 key ![true, false]
   rw [eval_eq_pow] at h
   convert h using 1 <;>
     simp only [Fin.isValue, Finset.univ_fin2, and_congr_left_iff, and_imp] <;> decide
@@ -74,8 +72,7 @@ example :
     (evalWithCost generator key ![false, true]).2.1 = 1 ∧
     (evalWithCost generator key ![false, true]).2.1 ≤ 2 ∧
     (evalWithCost generator key ![false, true]).2.2 = 1 := by
-  have h := (evaluation (q := 5) (by decide) generator generator_generates
-    (by simp) 2 2).1 key ![false, true]
+  have h := (evaluation (q := 5) generator 2 2).1 key ![false, true]
   rw [eval_eq_pow] at h
   convert h using 1 <;>
     simp only [Fin.isValue, Finset.univ_fin2, and_congr_left_iff, and_imp] <;> decide
@@ -85,8 +82,7 @@ example :
     (evalWithCost generator key ![true, true]).2.1 = 2 ∧
     (evalWithCost generator key ![true, true]).2.1 ≤ 2 ∧
     (evalWithCost generator key ![true, true]).2.2 = 1 := by
-  have h := (evaluation (q := 5) (by decide) generator generator_generates
-    (by simp) 2 2).1 key ![true, true]
+  have h := (evaluation (q := 5) generator 2 2).1 key ![true, true]
   rw [eval_eq_pow] at h
   convert h using 1 <;>
     simp only [Fin.isValue, Finset.univ_fin2, and_congr_left_iff, and_imp] <;> decide
@@ -98,8 +94,7 @@ example :
       (fun (h : Multiplicative (ZMod 5) → Fin 2 → Bool) y => h y)
       (ofAdd 1) (ofAdd 2) ≤ 1 / (2 : ℝ) ^ 2 := by
   let : DecidableEq (Multiplicative (ZMod 5)) := Classical.decEq _
-  apply (evaluation (q := 5) (by decide) generator generator_generates
-    (by simp) 2 2).2.2.2 (ofAdd 1) (ofAdd 2)
+  apply (evaluation (q := 5) generator 2 2).2.2.2 (ofAdd 1) (ofAdd 2)
   change (1 : ZMod 5) ≠ 2
   decide
 

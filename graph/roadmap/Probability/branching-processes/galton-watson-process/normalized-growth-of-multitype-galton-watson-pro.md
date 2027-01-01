@@ -25,6 +25,7 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 ## Proof depends on
 
 - [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md)
+- [The $L^p$ martingale convergence theorem](../../martingales/martingale-convergence-theorems/tendsto-e-lp-norm-limit-process-of-e-lp.md)
 
 ## Sources
 

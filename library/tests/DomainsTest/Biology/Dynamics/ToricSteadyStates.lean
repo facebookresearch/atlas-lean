@@ -73,9 +73,7 @@ private theorem reversible_steadyState :
 example (b : Module.Basis Unit ℝ (LinearMap.ker (sigmaMap reversibleY reversibleRates)))
     (h31 : Condition31 reversibleY reversibleRates b (fun _ => ())) :
     Condition34 b (fun _ => ()) ∧ Condition36 reversibleY b (fun _ => ()) := by
-  have hκ (c c' : Fin 2) : 0 ≤ reversibleRates c c' := by
-    fin_cases c <;> fin_cases c' <;> norm_num [reversibleRates]
-  exact (exists_pos_steadyState_iff reversibleY hκ b (fun _ => ()) h31).mp reversible_steadyState
+  exact (exists_pos_steadyState_iff reversibleY b (fun _ => ()) h31).mp reversible_steadyState
 
 private def chainY (c : Fin 3) (_ : Fin 1) : ℕ := ![0, 1, 2] c
 
@@ -271,14 +269,12 @@ example : ∃ t : Unit → ℝ, (∀ w, 0 < t w) ∧
   have h31 : Condition31 productY productRates productBasis (fun _ => ()) := by
     apply product_condition31
     simp [productBasis_apply]
-  have hκ (c c' : Fin 2) : 0 ≤ productRates c c' := by
-    fin_cases c <;> fin_cases c' <;> norm_num [productRates]
   have hbase : massActionField productY productRates (fun _ => 1) = 0 := by
     rw [massActionField_eq_sigmaMap]
     funext s
     rw [product_sigma]
     simp
-  obtain ⟨h34, h36⟩ := (exists_pos_steadyState_iff productY hκ productBasis
+  have _ := (exists_pos_steadyState_iff productY productBasis
     (fun _ => ()) h31).mp ⟨fun _ => 1, fun _ => zero_lt_one, hbase⟩
   have hA : LinearIndependent ℝ fun w s => (productA w s : ℝ) := by
     rw [linearIndependent_unique_iff]
@@ -294,7 +290,7 @@ example : ∃ t : Unit → ℝ, (∀ w, 0 < t w) ∧
   have hs : SolvesBinomials productY productBasis (fun _ => ()) ![2, 1 / 2] := by
     rw [product_binomial _ hp]
     norm_num
-  simpa only [one_mul] using ((pos_solutions_eq_monomial_image productY hκ productBasis
-    (fun _ => ()) h31 h34 h36 productA hA hker (fun _ => zero_lt_one) hbase).1 _ hp).mp hs
+  simpa only [one_mul] using ((pos_solutions_eq_monomial_image productY productBasis
+    (fun _ => ()) h31 productA hA hker (fun _ => zero_lt_one) hbase).1 _ hp).mp hs
 
 end DomainsTest.Biology.Dynamics.ToricSteadyStates

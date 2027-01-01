@@ -28,8 +28,6 @@ $$
 
 with $G_S$, $E_{\mathrm{elas}}$, the bulk dissipation $I_p$, the passive membrane dissipation $J_p$ and the active term $J_a$ defined exactly as in the uncharged identity. The same identity holds for an area-incompressible membrane ($Q\equiv1$) if the capacitive force is replaced by a surface pressure $\lambda\kappa_\Gamma\mathbf n-\nabla_\Gamma\lambda$ with Lagrange multiplier $\lambda$. Without active fluxes the total free energy is nonincreasing.
 
-**Limiting energy laws.** After nondimensionalization, the zero-Péclet limit (no flow, fixed membrane) satisfies $\frac{d}{dt}(G_S+E_{\mathrm{elec}})=-F_c-J_a$, with $F_c$ the resulting chemical dissipation, and the electroneutral limit satisfies $\frac{d}{dt}(G_S+E_{\mathrm{elas}})=-I_p-J_p-J_a$.
-
 ## Expansion
 
 Compared with the uncharged calculation, testing the Nernst–Planck equations with $\mu_k$ produces the extra term $\int qz_k\phi\,\partial_tc_k$, which the time derivative of the Poisson equation converts into $\frac{d}{dt}$ of the bulk field energy plus membrane terms. Because the membrane moves and stretches, the capacitor energy $\frac12C_m[\phi]^2$ changes with geometry; the capacitive force is exactly the surface tension of strength $-\tau_{\mathrm{cap}}$ needed to absorb that change, so the proof doubles as a variational derivation of $\mathbf F_{\mathrm{cap}}$. The Maxwell stress in the force balance accounts for the electrostatic body force on the fluid. The resulting thermodynamically consistent framework underlies cell-volume and membrane-potential models in which pumps (the $a_k$) maintain a nonequilibrium steady state.
@@ -38,6 +36,12 @@ Compared with the uncharged calculation, testing the Nernst–Planck equations w
 
 - [Free energy identity for solute diffusion and osmotic water flow across a moving membrane](free-energy-identity-for-solute-diffusion-and-osmotic-water-flow.md)
 - [One-dimensional Nernst–Planck flux](../../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+**Limiting energy laws.** After nondimensionalization, the zero-Péclet limit (no flow, fixed membrane) satisfies $\frac{d}{dt}(G_S+E_{\mathrm{elec}})=-F_c-J_a$, with $F_c$ the resulting chemical dissipation, and the electroneutral limit satisfies $\frac{d}{dt}(G_S+E_{\mathrm{elas}})=-I_p-J_p-J_a$ (Mori, Liu and Eisenberg, Section 4, the two energy-equality propositions, 4.1 and 4.2).
 
 ## Sources
 

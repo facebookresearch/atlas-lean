@@ -13,13 +13,14 @@ The dot differentiates the **first** solution in the spectral parameter. The int
 
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [First-slot difference quotient at the two endpoints](first-slot-wronskian-difference-quotient.md)
+- [The punctured slope criterion](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-as-limits-of-divided-differences/the-punctured-slope-criterion.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Expansion
 
-Attach the two-parameter identity $W_x(u(z_0),v(z))\,{}^{\prime}=(z_0-z)ru(z_0)v(z)$ and the subtraction of the constant same-parameter Wronskian before taking the quotient in (5.124), p. 178.
+Check the regularity assumptions in Lemma 5.30 and the order of the two solutions in (5.124). Specify the local uniform bound on $u$ over a period and the parameter derivatives of its endpoint Cauchy data.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=189), AMS Graduate Studies in Mathematics 140, §5.6, Lemma 5.30, p. 178, identity (5.124) and its preceding difference quotient.
+- Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, AMS Graduate Studies in Mathematics 140, §5.6, Lemma 5.30, p. 178, (5.124) and the preceding difference quotient.

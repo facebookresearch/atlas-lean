@@ -515,48 +515,30 @@ private abbrev sGrp4 (k : ℕ) : Finset ℤ :=
 
 private abbrev missS0 (k : ℕ) : Finset ℤ := sGrp1 k ∪ sGrp2 k ∪ sGrp3 k ∪ sGrp4 k
 
-private theorem card_missS0 (k : ℕ) (hk : 0 < k) : (missS0 k).card ≤ 4 * k - 2 := by
-  have inj1 : Function.Injective (fun i : ℕ => (12 : ℤ) + 4 * (i : ℤ)) := by
-    intro i j hij
-    have hij' : (12 : ℤ) + 4 * (i : ℤ) = 12 + 4 * (j : ℤ) := hij
-    have h : (i : ℤ) = (j : ℤ) := by omega
-    exact Int.ofNat_inj.mp h
-  have inj2 : Function.Injective (fun i : ℕ => 4 * (k : ℤ) + 16 + 4 * (i : ℤ)) := by
-    intro i j hij
-    have hij' : 4 * (k : ℤ) + 16 + 4 * (i : ℤ) = 4 * (k : ℤ) + 16 + 4 * (j : ℤ) := hij
-    have h : (i : ℤ) = (j : ℤ) := by omega
-    exact Int.ofNat_inj.mp h
-  have inj3 : Function.Injective (fun i : ℕ => 8 * (k : ℤ) + 28 + 4 * (i : ℤ)) := by
-    intro i j hij
-    have hij' : 8 * (k : ℤ) + 28 + 4 * (i : ℤ) = 8 * (k : ℤ) + 28 + 4 * (j : ℤ) := hij
-    have h : (i : ℤ) = (j : ℤ) := by omega
-    exact Int.ofNat_inj.mp h
-  have inj4 : Function.Injective (fun i : ℕ => 12 * (k : ℤ) + 32 + 4 * (i : ℤ)) := by
-    intro i j hij
-    have hij' : 12 * (k : ℤ) + 32 + 4 * (i : ℤ) = 12 * (k : ℤ) + 32 + 4 * (j : ℤ) := hij
-    have h : (i : ℤ) = (j : ℤ) := by omega
-    exact Int.ofNat_inj.mp h
-  have c1 : (sGrp1 k).card = k - 1 := by
-    rw [show sGrp1 k
-        = (Finset.range (k - 1)).image (fun i : ℕ => (12 : ℤ) + 4 * (i : ℤ)) from rfl,
-      Finset.card_image_of_injective _ inj1, Finset.card_range]
-  have c2 : (sGrp2 k).card = k := by
-    rw [show sGrp2 k
-        = (Finset.range k).image (fun i : ℕ => 4 * (k : ℤ) + 16 + 4 * (i : ℤ)) from rfl,
-      Finset.card_image_of_injective _ inj2, Finset.card_range]
-  have c3 : (sGrp3 k).card = k - 1 := by
-    rw [show sGrp3 k
-        = (Finset.range (k - 1)).image (fun i : ℕ => 8 * (k : ℤ) + 28 + 4 * (i : ℤ))
-      from rfl, Finset.card_image_of_injective _ inj3, Finset.card_range]
-  have c4 : (sGrp4 k).card = k := by
-    rw [show sGrp4 k
-        = (Finset.range k).image (fun i : ℕ => 12 * (k : ℤ) + 32 + 4 * (i : ℤ)) from rfl,
-      Finset.card_image_of_injective _ inj4, Finset.card_range]
-  simp only [missS0]
-  have h1 := Finset.card_union_le ((sGrp1 k ∪ sGrp2 k) ∪ sGrp3 k) (sGrp4 k)
-  have h2 := Finset.card_union_le (sGrp1 k ∪ sGrp2 k) (sGrp3 k)
-  have h3 := Finset.card_union_le (sGrp1 k) (sGrp2 k)
-  omega
+private theorem card_missS0 (k : ℕ) : (missS0 k).card ≤ 4 * k - 2 := by
+  have hcard (n : ℕ) (f : ℕ → ℤ) : ((Finset.range n).image f).card ≤ n :=
+    Finset.card_image_le.trans_eq (Finset.card_range n)
+  have hunion {s t : Finset ℤ} {m n : ℕ} (hs : s.card ≤ m) (ht : t.card ≤ n) :
+      (s ∪ t).card ≤ m + n :=
+    (Finset.card_union_le s t).trans (Nat.add_le_add hs ht)
+  calc (missS0 k).card ≤ k - 1 + k + (k - 1) + k :=
+        hunion (hunion (hunion (hcard _ _) (hcard _ _)) (hcard _ _)) (hcard _ _)
+    _ = 4 * k - 2 := by omega
+
+/-- A multiple of `4` lying in one of the intervals `[12, 4k + 4]`, `[4k + 16, 8k + 12]`,
+`[8k + 28, 12k + 20]` and `[12k + 32, 16k + 28]` belongs to `missS0 k`. -/
+private theorem mem_missS0_of_mem_intervals (k : ℕ) (s : ℤ) (hs : s % 4 = 0)
+    (h : (12 ≤ s ∧ s ≤ 4 * (k : ℤ) + 4) ∨ (4 * (k : ℤ) + 16 ≤ s ∧ s ≤ 8 * (k : ℤ) + 12) ∨
+      (8 * (k : ℤ) + 28 ≤ s ∧ s ≤ 12 * (k : ℤ) + 20) ∨
+      (12 * (k : ℤ) + 32 ≤ s ∧ s ≤ 16 * (k : ℤ) + 28)) :
+    s ∈ missS0 k := by
+  simp only [missS0, sGrp1, sGrp2, sGrp3, sGrp4, Finset.mem_union, Finset.mem_image,
+    Finset.mem_range, or_assoc]
+  rcases h with h | h | h | h
+  · exact Or.inl ⟨((s - 12) / 4).toNat, by omega, by omega⟩
+  · exact Or.inr (Or.inl ⟨((s - (4 * k + 16)) / 4).toNat, by omega, by omega⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨((s - (8 * k + 28)) / 4).toNat, by omega, by omega⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨((s - (12 * k + 32)) / 4).toNat, by omega, by omega⟩))
 
 private theorem missD_subset_short (k : ℕ) (hk : 0 < k) :
     missD k ⊆ Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) \
@@ -588,15 +570,6 @@ private theorem sub_subset_Icc_long (k : ℕ) (hk : 0 < k) :
   rw [Finset.mem_Icc]
   omega
 
-private theorem add_subset_Icc_short (k : ℕ) (hk : 0 < k) :
-    Ashort k + Ashort k ⊆ Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) := by
-  intro s hs
-  obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hs
-  have h1 := Ashort_bounds k hk a ha
-  have h2 := Ashort_bounds k hk b hb
-  rw [Finset.mem_Icc]
-  omega
-
 private theorem add_subset_Icc_long (k : ℕ) (hk : 0 < k) :
     Along k + Along k ⊆ Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) := by
   intro s hs
@@ -606,7 +579,7 @@ private theorem add_subset_Icc_long (k : ℕ) (hk : 0 < k) :
   rw [Finset.mem_Icc]
   omega
 
-private theorem cover_common (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
+private theorem cover_common (k : ℕ) (A : Finset ℤ)
     (h0 : (0 : ℤ) ∈ A) (h1 : (1 : ℤ) ∈ A) (h2 : (2 : ℤ) ∈ A) (h4 : (4 : ℤ) ∈ A)
     (hA1a : ∀ i : ℤ, 0 ≤ i → i ≤ (k : ℤ) → 5 + 4 * i ∈ A)
     (hK8 : 4 * (k : ℤ) + 8 ∈ A)
@@ -618,227 +591,54 @@ private theorem cover_common (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
     s ∈ A + A := by
   have add_mem {a b : ℤ} (ha : a ∈ A) (hb : b ∈ A) (h : a + b = s) : s ∈ A + A :=
     h ▸ Finset.add_mem_add ha hb
+  -- every `x ≡ 1 (mod 4)` with `1 ≤ x ≤ 8k + 17` lies in `A`
+  have hA1 (x : ℤ) (hx : x % 4 = 1) (hx1 : 1 ≤ x) (hx2 : x ≤ 8 * (k : ℤ) + 17) : x ∈ A := by
+    obtain rfl | rfl | h | h : x = 1 ∨ x = 8 * (k : ℤ) + 17 ∨ (5 ≤ x ∧ x ≤ 4 * (k : ℤ) + 5) ∨
+        (4 * (k : ℤ) + 9 ≤ x ∧ x ≤ 8 * (k : ℤ) + 13) := by omega
+    · exact h1
+    · exact h17
+    · convert hA1a ((x - 5) / 4) (by omega) (by omega) using 1
+      omega
+    · convert hA1b ((x - (4 * k + 9)) / 4) (by omega) (by omega) using 1
+      omega
   have hmod : s % 4 = 0 ∨ s % 4 = 1 ∨ s % 4 = 2 ∨ s % 4 = 3 := by omega
   rcases hmod with hR0 | hR1 | hR2 | hR3
-  · -- residue 0
-    have hdvd : (4 : ℤ) ∣ s := by omega
-    obtain ⟨t, ht⟩ := hdvd
-    have ht0 : 0 ≤ t := by omega
-    have ht1 : t ≤ 4 * (k : ℤ) + 10 := by omega
-    have hG1 : ∀ i : ℕ, i < k - 1 → (12 : ℤ) + 4 * (i : ℤ) ≠ s := by
-      intro i hi heq
-      apply hsM
-      simp only [missS0, Finset.mem_union, sGrp1, sGrp2, sGrp3, sGrp4,
-        Finset.mem_image, Finset.mem_range]
-      exact Or.inl (Or.inl (Or.inl ⟨i, hi, heq⟩))
-    have hG2 : ∀ i : ℕ, i < k → 4 * (k : ℤ) + 16 + 4 * (i : ℤ) ≠ s := by
-      intro i hi heq
-      apply hsM
-      simp only [missS0, Finset.mem_union, sGrp1, sGrp2, sGrp3, sGrp4,
-        Finset.mem_image, Finset.mem_range]
-      exact Or.inl (Or.inl (Or.inr ⟨i, hi, heq⟩))
-    have hG3 : ∀ i : ℕ, i < k - 1 → 8 * (k : ℤ) + 28 + 4 * (i : ℤ) ≠ s := by
-      intro i hi heq
-      apply hsM
-      simp only [missS0, Finset.mem_union, sGrp1, sGrp2, sGrp3, sGrp4,
-        Finset.mem_image, Finset.mem_range]
-      exact Or.inl (Or.inr ⟨i, hi, heq⟩)
-    have hG4 : ∀ i : ℕ, i < k → 12 * (k : ℤ) + 32 + 4 * (i : ℤ) ≠ s := by
-      intro i hi heq
-      apply hsM
-      simp only [missS0, Finset.mem_union, sGrp1, sGrp2, sGrp3, sGrp4,
-        Finset.mem_image, Finset.mem_range]
-      exact Or.inr ⟨i, hi, heq⟩
-    have E1 : t < 3 ∨ (k : ℤ) + 1 < t := by
-      by_contra hcon
-      have hlo : 3 ≤ t := by omega
-      have hhi : t ≤ (k : ℤ) + 1 := by omega
-      have hi1 : ((t - 3).toNat : ℤ) = t - 3 := Int.toNat_of_nonneg (by omega)
-      have hik : (t - 3).toNat < k - 1 := by omega
-      exact hG1 _ hik (by omega)
-    have E2 : t < (k : ℤ) + 4 ∨ 2 * (k : ℤ) + 3 < t := by
-      by_contra hcon
-      have hlo : (k : ℤ) + 4 ≤ t := by omega
-      have hhi : t ≤ 2 * (k : ℤ) + 3 := by omega
-      have hi1 : ((t - (k : ℤ) - 4).toNat : ℤ) = t - (k : ℤ) - 4 :=
-        Int.toNat_of_nonneg (by omega)
-      have hik : (t - (k : ℤ) - 4).toNat < k := by omega
-      exact hG2 _ hik (by omega)
-    have E3 : t < 2 * (k : ℤ) + 7 ∨ 3 * (k : ℤ) + 5 < t := by
-      by_contra hcon
-      have hlo : 2 * (k : ℤ) + 7 ≤ t := by omega
-      have hhi : t ≤ 3 * (k : ℤ) + 5 := by omega
-      have hi1 : ((t - 2 * (k : ℤ) - 7).toNat : ℤ) = t - 2 * (k : ℤ) - 7 :=
-        Int.toNat_of_nonneg (by omega)
-      have hik : (t - 2 * (k : ℤ) - 7).toNat < k - 1 := by omega
-      exact hG3 _ hik (by omega)
-    have E4 : t < 3 * (k : ℤ) + 8 ∨ 4 * (k : ℤ) + 7 < t := by
-      by_contra hcon
-      have hlo : 3 * (k : ℤ) + 8 ≤ t := by omega
-      have hhi : t ≤ 4 * (k : ℤ) + 7 := by omega
-      have hi1 : ((t - 3 * (k : ℤ) - 8).toNat : ℤ) = t - 3 * (k : ℤ) - 8 :=
-        Int.toNat_of_nonneg (by omega)
-      have hik : (t - 3 * (k : ℤ) - 8).toNat < k := by omega
-      exact hG4 _ hik (by omega)
-    have hsplit : t ≤ 2 ∨ ((k : ℤ) + 2 ≤ t ∧ t ≤ (k : ℤ) + 3) ∨
-        (2 * (k : ℤ) + 4 ≤ t ∧ t ≤ 2 * (k : ℤ) + 6) ∨ (t = 3 * (k : ℤ) + 6 ∨
-          t = 3 * (k : ℤ) + 7) ∨ (4 * (k : ℤ) + 8 ≤ t ∧ t ≤ 4 * (k : ℤ) + 10) := by
-      omega
-    rcases hsplit with h | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | (h | h) | ⟨hlo, hhi⟩
-    · have hs3 : s = 0 ∨ s = 4 ∨ s = 8 := by omega
-      rcases hs3 with rfl | rfl | rfl
-      · exact add_mem h0 h0 (by omega)
-      · exact add_mem h0 h4 (by omega)
-      · exact add_mem h4 h4 (by omega)
-    · have hs2 : 4 * (k : ℤ) + 8 + 0 = s ∨ 4 * (k : ℤ) + 8 + 4 = s := by omega
-      rcases hs2 with h | h
-      · exact add_mem hK8 h0 h
-      · exact add_mem hK8 h4 h
-    · have hs3 : 8 * (k : ℤ) + 16 + 0 = s ∨ 8 * (k : ℤ) + 20 + 0 = s ∨
-        8 * (k : ℤ) + 20 + 4 = s := by omega
-      rcases hs3 with h | h | h
-      · exact add_mem h16 h0 h
-      · exact add_mem h20 h0 h
-      · exact add_mem h20 h4 h
-    · have hs1 : (4 * (k : ℤ) + 8) + (8 * (k : ℤ) + 16) = s := by omega
-      exact add_mem hK8 h16 hs1
-    · have hs1 : (4 * (k : ℤ) + 8) + (8 * (k : ℤ) + 20) = s := by omega
-      exact add_mem hK8 h20 hs1
-    · have hs3 : (8 * (k : ℤ) + 16) + (8 * (k : ℤ) + 16) = s ∨
-        (8 * (k : ℤ) + 16) + (8 * (k : ℤ) + 20) = s ∨
-        (8 * (k : ℤ) + 20) + (8 * (k : ℤ) + 20) = s := by omega
-      rcases hs3 with h | h | h
-      · exact add_mem h16 h16 h
-      · exact add_mem h16 h20 h
-      · exact add_mem h20 h20 h
+  · -- residue 0: only thirteen values avoid the intervals of `missS0 k`
+    have hout := mt (mem_missS0_of_mem_intervals k s hR0) hsM
+    obtain h | h | h | h | h | h | h | h | h | h | h | h | h :
+        0 + 0 = s ∨ 0 + 4 = s ∨ 4 + 4 = s ∨
+        4 * (k : ℤ) + 8 + 0 = s ∨ 4 * (k : ℤ) + 8 + 4 = s ∨
+        8 * (k : ℤ) + 16 + 0 = s ∨ 8 * (k : ℤ) + 20 + 0 = s ∨ 8 * (k : ℤ) + 20 + 4 = s ∨
+        4 * (k : ℤ) + 8 + (8 * (k : ℤ) + 16) = s ∨ 4 * (k : ℤ) + 8 + (8 * (k : ℤ) + 20) = s ∨
+        8 * (k : ℤ) + 16 + (8 * (k : ℤ) + 16) = s ∨ 8 * (k : ℤ) + 16 + (8 * (k : ℤ) + 20) = s ∨
+        8 * (k : ℤ) + 20 + (8 * (k : ℤ) + 20) = s := by omega
+    · exact add_mem h0 h0 h
+    · exact add_mem h0 h4 h
+    · exact add_mem h4 h4 h
+    · exact add_mem hK8 h0 h
+    · exact add_mem hK8 h4 h
+    · exact add_mem h16 h0 h
+    · exact add_mem h20 h0 h
+    · exact add_mem h20 h4 h
+    · exact add_mem hK8 h16 h
+    · exact add_mem hK8 h20 h
+    · exact add_mem h16 h16 h
+    · exact add_mem h16 h20 h
+    · exact add_mem h20 h20 h
   · -- residue 1
-    have hsplit : s ≤ 4 * (k : ℤ) + 5 ∨
-        (4 * (k : ℤ) + 9 ≤ s ∧ s ≤ 8 * (k : ℤ) + 13) ∨
-        (4 * (k : ℤ) + 13 ≤ s ∧ s ≤ 8 * (k : ℤ) + 17) ∨
-        (8 * (k : ℤ) + 21 ≤ s ∧ s ≤ 12 * (k : ℤ) + 25) ∨
-        (12 * (k : ℤ) + 29 ≤ s ∧ s ≤ 16 * (k : ℤ) + 37) := by omega
-    rcases hsplit with h | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
-    · have hs2 : s = 1 ∨ 5 ≤ s := by omega
-      rcases hs2 with rfl | hlo5
-      · exact add_mem h0 h1 (by omega)
-      · have hdvd2 : (4 : ℤ) ∣ s - 5 := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) := by omega
-        exact add_mem h0 (hA1a i hi0 hik) (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (4 * (k : ℤ) + 9) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem h0 (hA1b i hi0 hik) (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (4 * (k : ℤ) + 13) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem h4 (hA1b i hi0 hik) (by omega)
-    · have hsub : s ≤ 12 * (k : ℤ) + 21 ∨ 12 * (k : ℤ) + 25 ≤ s := by omega
-      rcases hsub with hle | hge
-      · have hdvd2 : (4 : ℤ) ∣ s - (8 * (k : ℤ) + 21) := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) := by omega
-        exact add_mem h16 (hA1a i hi0 hik) (by omega)
-      · have hseq : s = 12 * (k : ℤ) + 25 := by omega
-        have h5K : 5 + 4 * (k : ℤ) ∈ A := hA1a (k : ℤ) (by omega) le_rfl
-        exact add_mem h20 h5K (by omega)
-    · have hsub : s ≤ 16 * (k : ℤ) + 33 ∨ 16 * (k : ℤ) + 37 ≤ s := by omega
-      rcases hsub with hle | hge
-      · have hdvd2 : (4 : ℤ) ∣ s - (12 * (k : ℤ) + 29) := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) + 1 := by omega
-        exact add_mem h20 (hA1b i hi0 hik) (by omega)
-      · have hseq : s = 16 * (k : ℤ) + 37 := by omega
-        exact add_mem h20 h17 (by omega)
+    rcases le_or_gt s (8 * (k : ℤ) + 17) with h | h
+    · exact add_mem h0 (hA1 s hR1 (by omega) h) (by omega)
+    · exact add_mem h20 (hA1 (s - (8 * k + 20)) (by omega) (by omega) (by omega)) (by omega)
   · -- residue 2
-    have h813 : 8 * (k : ℤ) + 13 ∈ A := by
-      have h := hA1b ((k : ℤ) + 1) (by omega) (by omega)
-      rwa [show 4 * (k : ℤ) + 9 + 4 * ((k : ℤ) + 1) = 8 * (k : ℤ) + 13 by omega] at h
-    have hsplit : s ≤ 4 * (k : ℤ) + 6 ∨
-        (4 * (k : ℤ) + 10 ≤ s ∧ s ≤ 8 * (k : ℤ) + 14) ∨
-        (4 * (k : ℤ) + 14 ≤ s ∧ s ≤ 12 * (k : ℤ) + 18) ∨
-        (12 * (k : ℤ) + 22 ≤ s ∧ s ≤ 16 * (k : ℤ) + 26) ∨
-        (16 * (k : ℤ) + 30 ≤ s ∧ s ≤ 16 * (k : ℤ) + 38) := by omega
-    rcases hsplit with h | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
-    · have hs2 : s = 2 ∨ 6 ≤ s := by omega
-      rcases hs2 with rfl | hlo6
-      · exact add_mem h1 h1 (by omega)
-      · have hdvd2 : (4 : ℤ) ∣ s - 6 := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) := by omega
-        exact add_mem h1 (hA1a i hi0 hik) (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (4 * (k : ℤ) + 10) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem h1 (hA1b i hi0 hik) (by omega)
-    · have hsub : s ≤ 8 * (k : ℤ) + 18 ∨ 8 * (k : ℤ) + 18 ≤ s := le_total _ _
-      rcases hsub with hle | hge
-      · have hdvd2 : (4 : ℤ) ∣ s - (4 * (k : ℤ) + 14) := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) + 1 := by omega
-        have h5 : 5 + 4 * (0 : ℤ) ∈ A := hA1a 0 (by omega) (by omega)
-        exact add_mem (hA1b i hi0 hik) h5 (by omega)
-      · have hdvd2 : (4 : ℤ) ∣ s - (8 * (k : ℤ) + 18) := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) + 1 := by omega
-        have h49 : 4 * (k : ℤ) + 9 + 4 * (0 : ℤ) ∈ A := hA1b 0 (by omega) (by omega)
-        exact add_mem (hA1b i hi0 hik) h49 (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (12 * (k : ℤ) + 22) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem (hA1b i hi0 hik) h813 (by omega)
-    · have hs3 : s = 16 * (k : ℤ) + 30 ∨ s = 16 * (k : ℤ) + 34 ∨
-        s = 16 * (k : ℤ) + 38 := by omega
-      rcases hs3 with rfl | rfl | rfl
-      · exact add_mem h17 h813 (by omega)
-      · exact add_mem h17 h17 (by omega)
-      · exact add_mem h20 h18 (by omega)
+    obtain h | h | h : s ≤ 8 * (k : ℤ) + 18 ∨
+        (8 * (k : ℤ) + 22 ≤ s ∧ s ≤ 16 * (k : ℤ) + 34) ∨ s = 16 * (k : ℤ) + 38 := by omega
+    · exact add_mem h1 (hA1 (s - 1) (by omega) (by omega) (by omega)) (by omega)
+    · exact add_mem h17 (hA1 (s - (8 * k + 17)) (by omega) (by omega) (by omega)) (by omega)
+    · exact add_mem h20 h18 (by omega)
   · -- residue 3
-    have hsplit : s ≤ 4 * (k : ℤ) + 7 ∨
-        (4 * (k : ℤ) + 11 ≤ s ∧ s ≤ 8 * (k : ℤ) + 15) ∨
-        (8 * (k : ℤ) + 19 ≤ s ∧ s ≤ 12 * (k : ℤ) + 23) ∨
-        (12 * (k : ℤ) + 27 ≤ s ∧ s ≤ 16 * (k : ℤ) + 31) ∨
-        16 * (k : ℤ) + 35 ≤ s := by omega
-    rcases hsplit with h | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | hge
-    · have hs2 : s = 3 ∨ 7 ≤ s := by omega
-      rcases hs2 with rfl | hlo7
-      · exact add_mem h1 h2 (by omega)
-      · have hdvd2 : (4 : ℤ) ∣ s - 7 := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) := by omega
-        exact add_mem h2 (hA1a i hi0 hik) (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (4 * (k : ℤ) + 11) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem h2 (hA1b i hi0 hik) (by omega)
-    · have hsub : s = 8 * (k : ℤ) + 19 ∨ 8 * (k : ℤ) + 23 ≤ s := by omega
-      rcases hsub with rfl | hge23
-      · exact add_mem h1 h18 (by omega)
-      · have hdvd2 : (4 : ℤ) ∣ s - (8 * (k : ℤ) + 23) := by omega
-        obtain ⟨i, hi⟩ := hdvd2
-        have hi0 : 0 ≤ i := by omega
-        have hik : i ≤ (k : ℤ) := by omega
-        exact add_mem (hA1a i hi0 hik) h18 (by omega)
-    · have hdvd2 : (4 : ℤ) ∣ s - (12 * (k : ℤ) + 27) := by omega
-      obtain ⟨i, hi⟩ := hdvd2
-      have hi0 : 0 ≤ i := by omega
-      have hik : i ≤ (k : ℤ) + 1 := by omega
-      exact add_mem (hA1b i hi0 hik) h18 (by omega)
-    · have hseq : s = 16 * (k : ℤ) + 35 := by omega
-      subst hseq
-      exact add_mem h17 h18 (by omega)
+    rcases le_or_gt s (8 * (k : ℤ) + 19) with h | h
+    · exact add_mem h2 (hA1 (s - 2) (by omega) (by omega) (by omega)) (by omega)
+    · exact add_mem h18 (hA1 (s - (8 * k + 18)) (by omega) (by omega) (by omega)) (by omega)
 
 /-- Let `A - A ⊆ [-N, N]`, and let `M` be a set of integers of `[-N, N]` that are not in `A - A`.
 If fewer than `|M|` integers of `[0, 2N]` are missing from `A + A`, then `|A - A| < |A + A|`;
@@ -870,7 +670,7 @@ private theorem assembly_short (k : ℕ) (hk : 0 < k) :
     · by_cases h2 : s = 16 * (k : ℤ) + 39
       · exact Finset.mem_union.mpr (Or.inr (Finset.mem_singleton.mpr h2))
       · exfalso
-        exact hsS (cover_common k hk (Ashort k) (Ashort_mem0 k) (Ashort_mem1 k)
+        exact hsS (cover_common k (Ashort k) (Ashort_mem0 k) (Ashort_mem1 k)
           (Ashort_mem2 k) (Ashort_mem4 k) (Ashort_mem5pZ k) (Ashort_memK8 k)
           (Ashort_mem49pZ k) (Ashort_mem16 k) (Ashort_mem17 k) (Ashort_mem18 k)
           (Ashort_mem20 k) s hs0 hs1 h1 h2)
@@ -878,7 +678,7 @@ private theorem assembly_short (k : ℕ) (hk : 0 < k) :
       (Ashort k + Ashort k)).card ≤ 4 * k - 1 := by
     have h := Finset.card_le_card hSM
     have hu := Finset.card_union_le (missS0 k) ({16 * (k : ℤ) + 39} : Finset ℤ)
-    have hc := card_missS0 k hk
+    have hc := card_missS0 k
     rw [Finset.card_singleton] at hu
     omega
   exact card_sub_lt_card_add_of_missing (Ashort k) (missD k) (8 * (k : ℤ) + 20)
@@ -907,7 +707,7 @@ private theorem assembly_long (k : ℕ) (hk : 0 < k) :
               = 16 * (k : ℤ) + 39 := by omega
           rw [heq] at hmem
           exact hsS hmem
-        · exact hsS (cover_common k hk (Along k) (Along_mem0 k) (Along_mem1 k)
+        · exact hsS (cover_common k (Along k) (Along_mem0 k) (Along_mem1 k)
             (Along_mem2 k) (Along_mem4 k) (Along_mem5pZ k) (Along_memK8 k)
             (Along_mem49pZ k) (Along_mem16 k) (Along_mem17 k) (Along_mem18 k)
             (Along_mem20 k) s hs0 hle h1 h2)
@@ -926,7 +726,7 @@ private theorem assembly_long (k : ℕ) (hk : 0 < k) :
   have hSle : (Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) \
       (Along k + Along k)).card ≤ 4 * k - 2 := by
     have h := Finset.card_le_card hSM
-    have hc := card_missS0 k hk
+    have hc := card_missS0 k
     omega
   exact card_sub_lt_card_add_of_missing (Along k) (missD k) (8 * (k : ℤ) + 21)
     (sub_subset_Icc_long k hk) (missD_subset_long k hk) (by rw [card_missD]; omega)

@@ -7,6 +7,7 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 - [Purely inseparable algebra](purely-inseparable-algebra.md)
 - [The elementwise power test for pure inseparability](power-test.md)
 - [Pure inseparability tested by the shape of every minimal polynomial](minimal-polynomial-test.md)
+- [Elementwise and uniform inseparability exponents](elementwise-and-uniform-inseparability-exponents/README.md)
 - [The purely inseparable elements form an intermediate field](relative-pure-closure.md)
 
 ## Intermediate fields and finite degree
@@ -16,6 +17,8 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 - [Transitivity of pure inseparability](transitivity.md)
 - [The unique separable intermediate field with purely inseparable top extension](separable-intermediate-field.md)
 - [Degree of a finite purely inseparable extension](degree.md)
+- [Irreducibility of $x^p - t$ when $t$ has no $p$th root](irreducibility-of-xp-minus-t.md)
+- [Uniqueness of $p$th roots in a field of characteristic $p$](uniqueness-of-pth-roots.md)
 - [Building a finite purely inseparable extension by adjoining successive prime roots](tower-of-prime-degree-steps.md)
 
 ## Extending field maps

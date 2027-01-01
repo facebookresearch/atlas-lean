@@ -70,131 +70,31 @@ theorem linearReservoirStorage_eq_amount {I k : ℝ} (hk : k ≠ 0)
 
 /-! ## B. Transported envelope results -/
 
-/-- Transported reservoir nonnegativity. The equality and the
-amount nonnegativity fact are supplied at Atlas integration from
-the canonical compartment-amount definition and theorem; this
-lemma performs only the parameter transport `amount k I S0 t`. -/
-private lemma linearReservoirStorage_nonneg_of_amount
-    {amount : ℝ → ℝ → ℝ → ℝ → ℝ}
-    (hEq : ∀ {I k S0 t : ℝ}, k ≠ 0 →
-      linearReservoirStorage I k S0 t = amount k I S0 t)
-    (hamount_nonneg : ∀ {k R A0 t : ℝ},
-      0 ≤ k → 0 ≤ R → 0 ≤ A0 → 0 ≤ t → 0 ≤ amount k R A0 t)
-    {I k S0 t : ℝ} (hk : 0 < k) (hI : 0 ≤ I) (hS0 : 0 ≤ S0)
-    (ht : 0 ≤ t) :
-    0 ≤ linearReservoirStorage I k S0 t := by
-  have hk' : k ≠ 0 := ne_of_gt hk
-  rw [hEq hk']
-  exact hamount_nonneg hk.le hI hS0 ht
-
-/-- Transported upper steady-storage bound. The steady-amount
-equality and amount bound are supplied at Atlas integration;
-`steadyAmount k I` is the same scalar as `I / k`. -/
-private lemma linearReservoirStorage_le_steady_of_amount
-    {amount : ℝ → ℝ → ℝ → ℝ → ℝ}
-    {steady : ℝ → ℝ → ℝ}
-    (hEq : ∀ {I k S0 t : ℝ}, k ≠ 0 →
-      linearReservoirStorage I k S0 t = amount k I S0 t)
-    (hsteady : ∀ k R : ℝ, steady k R = R / k)
-    (hamount_le_steady : ∀ {k R A0 t : ℝ},
-      0 < k → A0 ≤ steady k R → amount k R A0 t ≤ steady k R)
-    {I k S0 t : ℝ} (hk : 0 < k) (h : S0 ≤ I / k) :
-    linearReservoirStorage I k S0 t ≤ I / k := by
-  have hk' : k ≠ 0 := ne_of_gt hk
-  have hle : S0 ≤ steady k I := by rwa [hsteady k I]
-  have hbound : amount k I S0 t ≤ steady k I := hamount_le_steady hk hle
-  rw [hsteady k I] at hbound
-  rwa [hEq hk']
-
-/-- Transported lower steady-storage bound. The steady-amount
-equality and amount bound are supplied at Atlas integration;
-`steadyAmount k I` is the same scalar as `I / k`. -/
-private lemma steady_le_linearReservoirStorage_of_amount
-    {amount : ℝ → ℝ → ℝ → ℝ → ℝ}
-    {steady : ℝ → ℝ → ℝ}
-    (hEq : ∀ {I k S0 t : ℝ}, k ≠ 0 →
-      linearReservoirStorage I k S0 t = amount k I S0 t)
-    (hsteady : ∀ k R : ℝ, steady k R = R / k)
-    (hsteady_le_amount : ∀ {k R A0 t : ℝ},
-      0 < k → steady k R ≤ A0 → steady k R ≤ amount k R A0 t)
-    {I k S0 t : ℝ} (hk : 0 < k) (h : I / k ≤ S0) :
-    I / k ≤ linearReservoirStorage I k S0 t := by
-  have hk' : k ≠ 0 := ne_of_gt hk
-  have hge : steady k I ≤ S0 := by rwa [hsteady k I]
-  have hbound : steady k I ≤ amount k I S0 t := hsteady_le_amount hk hge
-  rw [hsteady k I] at hbound
-  rwa [hEq hk']
-
-/-- Transported operating-envelope capacity corollary. Below
-the steady storage it uses the supplied amount steady bound;
-above the steady storage it uses supplied amount antitonicity
-and the amount initial value. `Smax` is a supplied envelope,
-not a controller. -/
-private lemma linearReservoirStorage_le_capacity_of_amount
-    {amount : ℝ → ℝ → ℝ → ℝ → ℝ}
-    {steady : ℝ → ℝ → ℝ}
-    (hEq : ∀ {I k S0 t : ℝ}, k ≠ 0 →
-      linearReservoirStorage I k S0 t = amount k I S0 t)
-    (hsteady : ∀ k R : ℝ, steady k R = R / k)
-    (hamount_le_steady : ∀ {k R A0 t : ℝ},
-      0 < k → A0 ≤ steady k R → amount k R A0 t ≤ steady k R)
-    (hamount_antitone : ∀ {k R A0 : ℝ},
-      0 < k → steady k R ≤ A0 → Antitone (amount k R A0))
-    (hamount_zero : ∀ {k R A0 : ℝ}, amount k R A0 0 = A0)
-    {I k S0 Smax t : ℝ} (hk : 0 < k) (ht : 0 ≤ t)
-    (hS0 : S0 ≤ Smax) (hcap : I / k ≤ Smax) :
-    linearReservoirStorage I k S0 t ≤ Smax := by
-  by_cases hle : S0 ≤ I / k
-  · exact le_trans
-      (linearReservoirStorage_le_steady_of_amount hEq hsteady hamount_le_steady hk hle) hcap
-  · have hlt : I / k < S0 := lt_of_not_ge hle
-    have hge : steady k I ≤ S0 := by
-      rw [hsteady k I]
-      exact le_of_lt hlt
-    have hanti := hamount_antitone hk hge
-    have hmono : amount k I S0 t ≤ amount k I S0 0 := hanti ht
-    rw [hamount_zero] at hmono
-    rw [hEq (ne_of_gt hk)]
-    exact le_trans hmono hS0
+open MathlibExt.Biology.Biophysics.CompartmentKinetics
 
 /-- Nonnegative inflow and initial storage give nonnegative
 storage at every nonnegative time in the decay regime. -/
 theorem linearReservoirStorage_nonneg {I k S0 t : ℝ}
     (hk : 0 < k) (hI : 0 ≤ I) (hS0 : 0 ≤ S0) (ht : 0 ≤ t) :
-    0 ≤ linearReservoirStorage I k S0 t :=
-  linearReservoirStorage_nonneg_of_amount
-    (amount := MathlibExt.Biology.Biophysics.CompartmentKinetics.amount)
-    (fun hk => linearReservoirStorage_eq_amount hk _ _)
-    MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_nonneg
-    hk hI hS0 ht
+    0 ≤ linearReservoirStorage I k S0 t := by
+  rw [linearReservoirStorage_eq_amount hk.ne']
+  exact amount_nonneg hk.le hI hS0 ht
 
 /-- For `k > 0`, starting at or below the steady storage `I / k`, the
 profile never exceeds that steady storage. -/
 theorem linearReservoirStorage_le_steady {I k S0 t : ℝ}
     (hk : 0 < k) (h : S0 ≤ I / k) :
-    linearReservoirStorage I k S0 t ≤ I / k :=
-  linearReservoirStorage_le_steady_of_amount
-    (amount := MathlibExt.Biology.Biophysics.CompartmentKinetics.amount)
-    (steady := MathlibExt.Biology.Biophysics.CompartmentKinetics.steadyAmount)
-    (fun hk => linearReservoirStorage_eq_amount hk _ _)
-    (fun _ _ => rfl)
-    (fun hk h =>
-      MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_le_steadyAmount hk h _)
-    hk h
+    linearReservoirStorage I k S0 t ≤ I / k := by
+  rw [linearReservoirStorage_eq_amount hk.ne']
+  exact amount_le_steadyAmount hk h t
 
 /-- For `k > 0`, starting at or above the steady storage `I / k`, the
 profile never falls below that steady storage. -/
 theorem steady_le_linearReservoirStorage {I k S0 t : ℝ}
     (hk : 0 < k) (h : I / k ≤ S0) :
-    I / k ≤ linearReservoirStorage I k S0 t :=
-  steady_le_linearReservoirStorage_of_amount
-    (amount := MathlibExt.Biology.Biophysics.CompartmentKinetics.amount)
-    (steady := MathlibExt.Biology.Biophysics.CompartmentKinetics.steadyAmount)
-    (fun hk => linearReservoirStorage_eq_amount hk _ _)
-    (fun _ _ => rfl)
-    (fun hk h =>
-      MathlibExt.Biology.Biophysics.CompartmentKinetics.steadyAmount_le_amount hk h _)
-    hk h
+    I / k ≤ linearReservoirStorage I k S0 t := by
+  rw [linearReservoirStorage_eq_amount hk.ne']
+  exact steadyAmount_le_amount hk h t
 
 /-- Operating-envelope capacity form: for `k > 0` and at nonnegative times, if
 both the initial storage and the steady storage are at most
@@ -203,17 +103,13 @@ both the initial storage and the steady storage are at most
 theorem linearReservoirStorage_le_capacity {I k S0 Smax t : ℝ}
     (hk : 0 < k) (ht : 0 ≤ t) (hS0 : S0 ≤ Smax)
     (hsteady : I / k ≤ Smax) :
-    linearReservoirStorage I k S0 t ≤ Smax :=
-  linearReservoirStorage_le_capacity_of_amount
-    (amount := MathlibExt.Biology.Biophysics.CompartmentKinetics.amount)
-    (steady := MathlibExt.Biology.Biophysics.CompartmentKinetics.steadyAmount)
-    (fun hk => linearReservoirStorage_eq_amount hk _ _)
-    (fun _ _ => rfl)
-    (fun hk h =>
-      MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_le_steadyAmount hk h _)
-    MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_antitone
-    (fun {k R A0} =>
-      MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_zero k R A0)
-    hk ht hS0 hsteady
+    linearReservoirStorage I k S0 t ≤ Smax := by
+  rcases le_total S0 (I / k) with h | h
+  · exact (linearReservoirStorage_le_steady hk h).trans hsteady
+  · rw [linearReservoirStorage_eq_amount hk.ne']
+    calc
+      _ ≤ amount k I S0 0 := amount_antitone hk h ht
+      _ = S0 := amount_zero k I S0
+      _ ≤ Smax := hS0
 
 end EarthScience

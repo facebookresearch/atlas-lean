@@ -9,3 +9,4 @@ This formulation does not require a chosen greatest common divisor.
 ## Statements
 
 - [Relative primality in a monoid](statement.md) — `IsRelPrime`.
+- [Multiplying relatively prime divisors](multiplying-relatively-prime-divisors.md)

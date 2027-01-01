@@ -95,18 +95,22 @@ private lemma into_core {V} [Fintype V] (f : V → V) (x : V) : ∃ i : ℕ, f^[
   change f^[j - i] (f^[i] x) = _
   rw [← iterate_add_apply, Nat.sub_add_cancel lt.le, e]
 
-private inductive Route {V : Type*} (R : Finset V) (f : V → V) : V → V → Prop where
-  | stop {v} : v ∈ R → Route R f v v
-  | step {v z} : v ∉ R → Route R f (f v) z → Route R f v z
+/-- **First entry of an orbit into a set.** For a set $R$ and a map $f$, the relation holds between
+$x$ and $z$ when the orbit $x, f(x), f(f(x)), \ldots$ meets $R$ and $z$ is its first point in $R$:
+either $x \in R$ and $z = x$, or $x \notin R$ and the relation holds between $f(x)$ and $z$. -/
+public inductive FirstHit {V : Type*} (R : Finset V) (f : V → V) : V → V → Prop where
+  | stop {v} : v ∈ R → FirstHit R f v v
+  | step {v z} : v ∉ R → FirstHit R f (f v) z → FirstHit R f v z
 
-private lemma terminal {V R f} {x z : V} (h : Route R f x z) : z ∈ R := by
+private lemma terminal {V R f} {x z : V} (h : FirstHit R f x z) : z ∈ R := by
   induction h with
   | stop hx =>
     exact hx
   | step _ _ ih =>
     exact ih
 
-private lemma unique_end {V R f} {x z w : V} (a : Route R f x z) (b : Route R f x w) : z = w := by
+private lemma unique_end {V R f} {x z w : V} (a : FirstHit R f x z) (b : FirstHit R f x w) :
+    z = w := by
   induction a with
   | stop h =>
     cases b with
@@ -122,7 +126,7 @@ private lemma unique_end {V R f} {x z w : V} (a : Route R f x z) (b : Route R f 
            exact ih s
 
 private lemma terminates {V} (R : Finset V) (f : V → V) (x : V) :
-    (∃ i : ℕ, f^[i] x ∈ R) ↔ ∃ z, Route R f x z := by
+    (∃ i : ℕ, f^[i] x ∈ R) ↔ ∃ z, FirstHit R f x z := by
   classical
   constructor
   · rintro ⟨k, h⟩
@@ -142,18 +146,24 @@ private lemma terminates {V} (R : Finset V) (f : V → V) (x : V) :
       obtain ⟨k, hk⟩ := ih
       exact ⟨k + 1, by simpa only [iterate_succ_apply] using hk⟩
 
-private abbrev All {V} (R : Finset V) (f : V → V) := ∀ x, ∃ z, Route R f x z
+private abbrev All {V} (R : Finset V) (f : V → V) := ∀ x, ∃ z, FirstHit R f x z
 
-private lemma route_map {V W} {R : Finset V} {S : Finset W} {f g} (e : V → W) (pres : ∀ x, e x ∈ S ↔
-    x ∈ R) (comm : ∀ x, x ∉ R → e (f x) = g (e x)) {x z} (path :
-    Route R f x z) : Route S g (e x) (e z) := by
+/-- **Transport of first entries.** Let $e : V \to W$ satisfy $e(x) \in S \iff x \in R$ for every
+$x$ and $e(f(x)) = g(e(x))$ for every $x \notin R$. If the $f$-orbit of $x$ first meets $R$ at $z$,
+then the $g$-orbit of $e(x)$ first meets $S$ at $e(z)$. -/
+public theorem FirstHit.map {V W} {R : Finset V} {S : Finset W} {f g} (e : V → W)
+    (pres : ∀ x, e x ∈ S ↔ x ∈ R) (comm : ∀ x, x ∉ R → e (f x) = g (e x)) {x z}
+    (path : FirstHit R f x z) : FirstHit S g (e x) (e z) := by
   induction path with
   | stop h =>
     exact .stop ((pres _).mpr h)
   | step h _ ih =>
     exact .step (mt (pres _).mp h) (comm _ h ▸ ih)
 
-private lemma route_iter {V R f} {x z : V} (p : Route R f x z) : ∃ k : ℕ, f^[k] x ∈ R := by
+/-- **A first entry is reached by an iterate.** If the orbit $x, f(x), f(f(x)), \ldots$ first
+meets $R$ at $z$, then $f^{k}(x) \in R$ for some natural number $k$. -/
+public theorem FirstHit.exists_iterate_mem {V R f} {x z : V} (p : FirstHit R f x z) :
+    ∃ k : ℕ, f^[k] x ∈ R := by
   induction p with
   | stop h =>
     exact ⟨0, h⟩
@@ -162,10 +172,10 @@ private lemma route_iter {V R f} {x z : V} (p : Route R f x z) : ∃ k : ℕ, f^
     exact ⟨k + 1, by simpa only [iterate_succ_apply] using hk⟩
 
 private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh : a ∉ R) (f : V →
-    V) : All R f ↔ All (insert a R) f ∧ ¬ Route (insert a R) f (f a) a := by
+    V) : All R f ↔ All (insert a R) f ∧ ¬ FirstHit (insert a R) f (f a) a := by
   classical
   let S := insert a R
-  have trunc {x z} (p : Route R f x z) : ∃ w, Route S f x w := by
+  have trunc {x z} (p : FirstHit R f x z) : ∃ w, FirstHit S f x w := by
     induction p with
     | stop h =>
       exact ⟨_, .stop (mem_insert_of_mem h)⟩
@@ -179,7 +189,7 @@ private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh :
   · intro all
     refine ⟨fun x ↦ (all x).elim (fun _ p ↦ trunc p), ?_⟩
     intro loop
-    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := route_iter (all y).choose_spec
+    have hits (y : V) : ∃ k : ℕ, f^[k] y ∈ R := FirstHit.exists_iterate_mem (all y).choose_spec
     let D (y : V) := Nat.find (hits y)
     have drop (y) (hy : y ∉ R) : D (f y) < D y := by
       have spec : f^[D y] y ∈ R := Nat.find_spec (hits y)
@@ -190,7 +200,7 @@ private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh :
       | succ t =>
         rw [e, iterate_succ_apply] at spec
         exact Nat.lt_succ_of_le (Nat.find_min' _ spec)
-    have decrease {v t} (w : Route S f v t) : D t ≤ D v := by
+    have decrease {v t} (w : FirstHit S f v t) : D t ≤ D v := by
       induction w with
       | stop =>
         rfl
@@ -199,14 +209,14 @@ private lemma change_targets {V} [DecidableEq V] (R : Finset V) (a : V) (fresh :
     exact (not_le_of_gt (drop a fresh)) (decrease loop)
   · rintro ⟨all, good⟩
     obtain ⟨t, pt⟩ := all (f a)
-    have lift {x y} (p : Route S f x y) (endOK : y ≠ a) : Route R f x y := by
+    have lift {x y} (p : FirstHit S f x y) (endOK : y ≠ a) : FirstHit R f x y := by
       induction p with
       | stop h =>
         exact .stop ((mem_insert.mp h).resolve_left endOK)
       | step h _ ih =>
         exact .step (fun hy ↦ h (mem_insert_of_mem hy)) (ih endOK)
-    have fromA := Route.step fresh (lift pt (fun eq ↦ good (eq ▸ pt)))
-    have extend {x y} (q : Route S f x y) : ∃ z, Route R f x z := by
+    have fromA := FirstHit.step fresh (lift pt (fun eq ↦ good (eq ▸ pt)))
+    have extend {x y} (q : FirstHit S f x y) : ∃ z, FirstHit R f x z := by
       induction q with
       | @stop y h =>
         rcases mem_insert.mp h with e | e
@@ -230,7 +240,7 @@ private lemma count_step {V} [Fintype V] [DecidableEq V] (R : Finset V) (a : V) 
   let S := insert a R
   have ha : a ∈ S := mem_insert_self ..
   let dest (f : V → V) := if h : All S f then (h (f a)).choose else a
-  have endp (f : V → V) (h : All S f) : Route S f (f a) (dest f) := by
+  have endp (f : V → V) (h : All S f) : FirstHit S f (f a) (dest f) := by
     simpa only [dest, dite_eq_left h] using (h (f a)).choose_spec
   let U := univ.filter (fun f : V → V ↦ All S f)
   let B (j : V) := (U.filter (fun f ↦ dest f = j)).card
@@ -243,8 +253,8 @@ private lemma count_step {V} [Fintype V] [DecidableEq V] (R : Finset V) (a : V) 
       intro f
       funext x
       by_cases h : x ∈ S <;> simp [F, h, pres, e]
-    have rm (f : V → V) {x z} (p : Route S f x z) : Route S (F f) (e x) (e z) :=
-        route_map e pres (fun v hv ↦ by simp [F, pres, hv, e]) p
+    have rm (f : V → V) {x z} (p : FirstHit S f x z) : FirstHit S (F f) (e x) (e z) :=
+        FirstHit.map e pres (fun v hv ↦ by simp [F, pres, hv, e]) p
     have fw (f : V → V) (h : All S f) : All S (F f) := by
       intro y
       obtain ⟨x, rfl⟩ := e.surjective y
@@ -322,16 +332,20 @@ private lemma count_all {V} [Fintype V] [DecidableEq V] (R : Finset V) :
         rw [z]
         ring
 
-private abbrev Forest {V} (R : Finset V) := {g : V → V // (∀ x ∈ R, g x = x) ∧ All R g}
+/-- **Rooted forests with a prescribed root set.** For a finite set $R$ of labels, the maps $g$ that
+fix every point of $R$ and whose every orbit meets $R$, so that iterating $g$ from any label leads
+to its root in $R$. -/
+public abbrev RootedForest {V} (R : Finset V) :=
+  {g : V → V // (∀ x ∈ R, g x = x) ∧ ∀ x, ∃ z, FirstHit R g x z}
 
 private def freeze {V} [DecidableEq V] (R : Finset V) (f : V → V) :=
     fun x ↦ if x ∈ R then x else f x
 
 private lemma modify {V} {R : Finset V} {f g : V → V} (eq : ∀ x, x ∉ R → f x = g x) :
-    All R f → All R g := fun h x ↦ ⟨_, route_map id (fun _ ↦ Iff.rfl) eq (h x).choose_spec⟩
+    All R f → All R g := fun h x ↦ ⟨_, FirstHit.map id (fun _ ↦ Iff.rfl) eq (h x).choose_spec⟩
 
 private def freezeEq {V} [DecidableEq V] (R : Finset V) :
-    {f : V → V // All R f} ≃ Forest R × (R → V) where
+    {f : V → V // All R f} ≃ RootedForest R × (R → V) where
   toFun f := (⟨freeze R f.val, fun x h ↦ by simp [freeze, h], modify (fun x h ↦ by simp [freeze,
       h]) f.2⟩, fun x ↦ f.val x)
   invFun z := ⟨fun x ↦ if h : x ∈ R then z.2 ⟨x, h⟩ else z.1.val x, modify (fun x h ↦
@@ -349,9 +363,13 @@ private def freezeEq {V} [DecidableEq V] (R : Finset V) :
     · funext x
       simp [x.2]
 
-private lemma forest_law {V} [Fintype V] (R : Finset V) (pos : 0 < Fintype.card V) :
-    (Nat.card (Forest R) : ℝ) * (Fintype.card V : ℝ) = (R.card : ℝ) * (Fintype.card V : ℝ) ^
-    (Fintype.card V - R.card) := by
+/-- **Number of rooted forests with a prescribed root set.** On a nonempty finite set of $n$
+labels, the number $N$ of rooted forests whose root set is a given set of $r$ labels satisfies
+$N n = r\, n^{n-r}$. -/
+public theorem card_rootedForest_mul_card {V} [Fintype V] (R : Finset V)
+    (pos : 0 < Fintype.card V) :
+    (Nat.card (RootedForest R) : ℝ) * (Fintype.card V : ℝ) =
+      (R.card : ℝ) * (Fintype.card V : ℝ) ^ (Fintype.card V - R.card) := by
   classical
   have count : Nat.card {f : V → V // All R f} = counts R := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -360,7 +378,8 @@ private lemma forest_law {V} [Fintype V] (R : Finset V) (pos : 0 < Fintype.card 
     Nat.card_eq_fintype_card (α := R), Fintype.card_coe] at count
   have z := count_all R
   rw [← count] at z
-  have e : ((Nat.card (Forest R) : ℝ) * (Fintype.card V : ℝ) ^ R.card) * (Fintype.card V : ℝ) =
+  have e : ((Nat.card (RootedForest R) : ℝ) * (Fintype.card V : ℝ) ^ R.card) *
+      (Fintype.card V : ℝ) =
       (R.card : ℝ) * (Fintype.card V : ℝ) ^ (Fintype.card V) := by
     exact_mod_cast z
   have pow : (Fintype.card V : ℝ) ^ (Fintype.card V) = (Fintype.card V : ℝ) ^
@@ -389,10 +408,11 @@ private def perm {V} [Fintype V] {C : Finset V} (f : Fiber C) : Equiv.Perm C :=
       obtain ⟨x, hx, e⟩ := (invariant f).surjOn y.2
       exact ⟨⟨x, hx⟩, Subtype.ext e⟩⟩
 
-private def join {V} [DecidableEq V] {C : Finset V} (g : Forest C) (p : Equiv.Perm C) (x : V) :=
+private def join {V} [DecidableEq V] {C : Finset V} (g : RootedForest C) (p : Equiv.Perm C)
+    (x : V) :=
     if h : x ∈ C then (p ⟨x, h⟩).val else g.val x
 
-private lemma join_ok {V} [Fintype V] [DecidableEq V] {C : Finset V} (g : Forest C)
+private lemma join_ok {V} [Fintype V] [DecidableEq V] {C : Finset V} (g : RootedForest C)
     (p : Equiv.Perm C) : core (join g p) = C := by
   let f := join g p
   have comm : Semiconj (Subtype.val : C → V) p f := fun x ↦ by simp [f, join, x.2]
@@ -405,7 +425,7 @@ private lemma join_ok {V} [Fintype V] [DecidableEq V] {C : Finset V} (g : Forest
   rw [inCore]
   constructor
   · intro cyc
-    have cap := route_iter (all x).choose_spec
+    have cap := FirstHit.exists_iterate_mem (all x).choose_spec
     obtain ⟨j, hj⟩ := cap
     obtain ⟨d, dp, ret⟩ := mem_periodicPts.mp cyc
     have hit := (closed.iterate (j * d - j)) hj
@@ -417,7 +437,7 @@ private lemma join_ok {V} [Fintype V] [DecidableEq V] {C : Finset V} (g : Forest
     exact comm.mapsTo_periodicPts (p.injective.mem_periodicPts (x := y))
 
 private def coreEq {V} [Fintype V] [DecidableEq V] (C : Finset V) :
-    Fiber C ≃ Forest C × Equiv.Perm C where
+    Fiber C ≃ RootedForest C × Equiv.Perm C where
   toFun f := by
     have hits (x : V) : ∃ i, f.val^[i] x ∈ C := by
       obtain ⟨j, hj⟩ := into_core f.val x
@@ -449,7 +469,7 @@ private lemma core_count {V} [Fintype V] (C : Finset V) (n0 : 0 < Fintype.card V
   classical
   rw [Nat.card_congr (coreEq C), Nat.card_prod, Nat.card_eq_fintype_card (α := Equiv.Perm C),
     Fintype.card_perm, Fintype.card_coe, Nat.cast_mul]
-  linear_combination (C.card.factorial : ℝ) * forest_law C n0
+  linear_combination (C.card.factorial : ℝ) * card_rootedForest_mul_card C n0
 
 private def onSet {V} [DecidableEq V] (C S : Finset V) := S.attach.filter (fun x ↦ x.val ∈ C)
 
@@ -545,9 +565,6 @@ private def cnt {X : Type*} (P : X → Prop) := Nat.card {x // P x}
 private lemma card_cnt {X} [Fintype X] (P : X → Prop) [DecidablePred P] :
     cnt P = (univ.filter P).card := by
   rw [cnt, Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-private lemma cnt_congr {X} {P Q : X → Prop} (e : ∀ x, P x ↔ Q x) : cnt P = cnt Q :=
-    Nat.card_congr (Equiv.subtypeEquivRight e)
 -- Count simultaneous constraints by dropping the forbidden targets, then attaching each
 -- removed source to any remaining vertex. Multiplying through also covers an empty word.
 
@@ -1164,23 +1181,30 @@ private lemma Dlim {k : ℕ → ℕ} {x : ℝ} (h : Tendsto (fun n ↦ (k n : �
   exact div_pos (Nat.cast_pos.mpr (Nat.descFactorial_pos.mpr l.le)) (pow_pos (Nat.cast_pos.mpr
       (by omega)) _)
 
-private def grid (s x : ℝ) := ⌊s * x⌋₊
+/-- **Grid index.** For real numbers $s$ and $x$, the natural number $\lfloor s x \rfloor$, taken to
+be $0$ when $s x < 0$. When $s > 0$ and $x \ge 0$, it is the index $j$ of the cell
+$[j/s, (j+1)/s)$ containing $x$. -/
+@[expose] public def gridIndex (s x : ℝ) := ⌊s * x⌋₊
 
-private lemma integral_step (s : ℝ) (pos : 0 < s) (M : ℕ) (f : ℕ → ℝ) (cut : ∀ j, M ≤ j → f j = 0) :
-    (∫ y in Set.Ici (0 : ℝ), f (grid s y)) = (∑ j ∈ range M, f j) / s := by
+/-- **Integral of a step function on a grid.** Let $s > 0$ and let $f$ be a real sequence with
+$f(j) = 0$ for all $j \ge M$. Then
+$\int_0^\infty f(\lfloor s y \rfloor)\,dy = \frac{1}{s} \sum_{j < M} f(j)$. -/
+public theorem integral_gridIndex (s : ℝ) (pos : 0 < s) (M : ℕ) (f : ℕ → ℝ)
+    (cut : ∀ j, M ≤ j → f j = 0) :
+    (∫ y in Set.Ici (0 : ℝ), f (gridIndex s y)) = (∑ j ∈ range M, f j) / s := by
   let I (j : ℕ) := Set.Ico ((j : ℝ) / s) ((j + 1 : ℝ) / s)
   let F (j : ℕ) := (I j).indicator (fun _ : ℝ ↦ f j)
   let μ := volume.restrict (Set.Ici (0 : ℝ))
-  have char (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : y ∈ I j ↔ grid s y = j := by
-    rw [grid, Nat.floor_eq_iff (mul_nonneg pos.le hy)]
+  have char (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : y ∈ I j ↔ gridIndex s y = j := by
+    rw [gridIndex, Nat.floor_eq_iff (mul_nonneg pos.le hy)]
     dsimp [I]
     rw [Set.mem_Ico, div_le_iff₀ pos, lt_div_iff₀ pos, mul_comm s y]
-  have eq : (fun y : ℝ ↦ f (grid s y)) =ᵐ[μ] (fun y ↦ ∑ j ∈ range M, F j y) := by
+  have eq : (fun y : ℝ ↦ f (gridIndex s y)) =ᵐ[μ] (fun y ↦ ∑ j ∈ range M, F j y) := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ici] with y hy
-    have row (j : ℕ) : F j y = if j = grid s y then f j else 0 := by
+    have row (j : ℕ) : F j y = if j = gridIndex s y then f j else 0 := by
       simp [F, Set.indicator_apply, char y hy, eq_comm]
     simp_rw [row]
-    by_cases h : grid s y < M
+    by_cases h : gridIndex s y < M
     · simp [mem_range, h]
     · simp [mem_range, h, cut _ (Nat.le_of_not_gt h)]
   have subset (j : ℕ) : I j ⊆ Set.Ici (0 : ℝ) :=
@@ -1203,7 +1227,7 @@ private lemma integral_step (s : ℝ) (pos : 0 < s) (M : ℕ) (f : ℕ → ℝ) 
 
 
 private lemma gridlim (x : ℝ) (hx : 0 ≤ x) :
-    Tendsto (fun n ↦ ((grid (scale n) x + 1 : ℕ) : ℝ) / scale n) atTop (𝓝 x) := by
+    Tendsto (fun n ↦ ((gridIndex (scale n) x + 1 : ℕ) : ℝ) / scale n) atTop (𝓝 x) := by
   have up := (tendsto_const_nhds (x := x)).add (tendsto_const_nhds.div_atTop (a :=
       (1 : ℝ)) scale_inf)
   rw [add_zero] at up
@@ -1216,15 +1240,15 @@ private lemma gridlim (x : ℝ) (hx : 0 ≤ x) :
     rw [div_le_iff₀ hn, add_mul, div_mul_cancel₀ _ hn.ne']
     push_cast
     apply add_le_add_left
-    simpa only [grid, mul_comm x (scale n)] using Nat.floor_le (mul_nonneg hn.le hx)
+    simpa only [gridIndex, mul_comm x (scale n)] using Nat.floor_le (mul_nonneg hn.le hx)
 
-private def curve (n : ℕ) (x : ℝ) := D n (grid (scale n) x + 1)
+private def curve (n : ℕ) (x : ℝ) := D n (gridIndex (scale n) x + 1)
 
 private lemma rayleigh_mean : Tendsto (fun n : ℕ ↦ U n / scale n) atTop (𝓝 (Real.sqrt (Real.pi /
     2))) := by
   let μ := volume.restrict (Set.Ici (0 : ℝ))
   have area (n : ℕ) (hn : 1 ≤ n) : (∫ x, curve n x ∂μ) = U n / scale n :=
-      integral_step (scale n) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)) n (fun i ↦ D n (i +
+      integral_gridIndex (scale n) (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)) n (fun i ↦ D n (i +
       1)) (fun i hi ↦ Dhi (by omega))
   let g (x : ℝ) := Real.exp 1 * Real.exp (-(1 / 4 : ℝ) * x ^ 2)
   have bd : Integrable g μ := ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 /
@@ -1232,7 +1256,7 @@ private lemma rayleigh_mean : Tendsto (fun n : ℕ ↦ U n / scale n) atTop (�
   have dom : ∀ᶠ n in atTop, ∀ᵐ x ∂μ, ‖curve n x‖≤g x := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ici] with x hx
-    let j := grid (scale n) x
+    let j := gridIndex (scale n) x
     have j0 : 0 ≤ (j : ℝ) := Nat.cast_nonneg _
     have sp : (0 : ℝ) < scale n := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)
     change ‖D n (j + 1)‖≤_

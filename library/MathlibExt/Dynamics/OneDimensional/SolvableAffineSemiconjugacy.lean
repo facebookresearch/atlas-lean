@@ -179,18 +179,6 @@ private lemma endpointDerivative_mul (f k : ClosedUnitInterval ≃o ClosedUnitIn
     ⟨zero_le_one, le_rfl⟩).derivWithin
     (uniqueDiffOn_Icc zero_lt_one 1 ⟨zero_le_one, le_rfl⟩)
 
-private lemma endpointDerivative_nonneg (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    0 ≤ endpointDerivative f :=
-  ((extend_mono f).monotoneOn (Set.Icc (0 : ℝ) 1)).derivWithin_nonneg
-
-private lemma endpointDerivative_pos {G : Type*} [Group G]
-    (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
-    (hC1 : ∀ g : G, ContDiffOn ℝ 1 (extend (φ g)) (Set.Icc (0 : ℝ) 1)) (g : G) :
-    0 < endpointDerivative (φ g) := by
-  have he := endpointDerivative_mul (φ g) (φ g⁻¹) (hC1 g) (hC1 g⁻¹)
-  rw [← φ.map_mul, mul_inv_cancel, φ.map_one, endpointDerivative_one] at he
-  exact lt_of_le_of_ne (endpointDerivative_nonneg _) (fun hz => by simp [← hz] at he)
-
 private noncomputable def endpointHom {G : Type*} [Group G]
     (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
     (hC1 : ∀ g : G, ContDiffOn ℝ 1 (extend (φ g)) (Set.Icc (0 : ℝ) 1)) : G →* ℝ where
@@ -210,37 +198,6 @@ private lemma endpointDerivative_commutator {G : Type*} [Group G]
       ring
     _ = d (g * g⁻¹) * d (k * k⁻¹) := by rw [map_mul, map_mul]
     _ = 1 := by simp
-
-private lemma local_lower_length_bound (f : ClosedUnitInterval ≃o ClosedUnitInterval)
-    (hf : ContDiffOn ℝ 1 (extend f) (Set.Icc (0 : ℝ) 1))
-    (c : ℝ) (hc : c < endpointDerivative f) :
-    ∃ σ : ℝ, 0 < σ ∧ σ < 1 ∧
-      ∀ x y : ClosedUnitInterval, σ < (x : ℝ) → x ≤ y →
-        c * ((y : ℝ) - x) ≤ (f y : ℝ) - f x := by
-  have hd := hf.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl
-  have he := (tendsto_order.mp (hd 1 ⟨zero_le_one, le_rfl⟩)).1 c hc
-  obtain ⟨U, hU, hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp he
-  obtain ⟨σ₀, hσ₀, hσU⟩ :=
-    exists_Ioc_subset_of_mem_nhds' hU (show (0 : ℝ) < 1 from zero_lt_one)
-  obtain ⟨σ, hσ, hσ₁⟩ := exists_between hσ₀.2
-  refine ⟨σ, hσ₀.1.trans_lt hσ, hσ₁, ?_⟩
-  intro x y hσx hxy
-  rcases eq_or_lt_of_le hxy with h | h
-  · subst y
-    simp
-  have hsubI : Set.Icc (x : ℝ) y ⊆ Set.Icc (0 : ℝ) 1 :=
-    Set.Icc_subset_Icc x.property.1 y.property.2
-  obtain ⟨z, hz, heq⟩ := exists_hasDerivAt_eq_slope (extend f)
-    (derivWithin (extend f) (Set.Icc (0 : ℝ) 1)) h
-    (hf.continuousOn.mono hsubI) (fun z hz =>
-      ((hf.differentiableOn one_ne_zero z
-        ⟨x.property.1.trans hz.1.le, hz.2.le.trans y.property.2⟩).hasDerivWithinAt).hasDerivAt
-          (Icc_mem_nhds (x.property.1.trans_lt hz.1) (hz.2.trans_le y.property.2)))
-  have hzD : c < derivWithin (extend f) (Set.Icc (0 : ℝ) 1) z :=
-    hsub ⟨hσU ⟨hσ.trans (hσx.trans hz.1), hz.2.le.trans y.property.2⟩,
-      x.property.1.trans hz.1.le, hz.2.le.trans y.property.2⟩
-  rw [heq, extend_coe, extend_coe] at hzD
-  exact ((lt_div_iff₀ (sub_pos.mpr (show (x : ℝ) < y from h))).mp hzD).le
 
 private noncomputable def derivative (f : ClosedUnitInterval ≃o ClosedUnitInterval)
     (R : ClosedUnitInterval) : ℝ := derivWithin (extend f) (Set.Icc (0 : ℝ) 1) R
@@ -1025,23 +982,24 @@ private lemma free_evaluation_injective {A : Type*} [Group A] (φ : A →* (ℝ 
     rw [← hab, RelIso.inv_apply_self]
   exact inv_mul_eq_one.mp h
 
+/-- If the forward orbit of $x$ under an order automorphism $f$ of the real line is bounded
+above, its supremum $s$ satisfies $f(s) \le s$. -/
+private lemma map_orbit_sup_le (f : ℝ ≃o ℝ) (x : ℝ)
+    (hb : BddAbove (Set.range (fun n : ℕ => (f ^ n) x))) :
+    f (⨆ n : ℕ, (f ^ n) x) ≤ ⨆ n : ℕ, (f ^ n) x := by
+  rw [f.map_ciSup hb]
+  apply ciSup_le
+  intro n
+  simpa only [pow_succ', RelIso.mul_apply] using le_ciSup hb (n + 1)
+
 private lemma pow_cofinal (f : ℝ ≃o ℝ) (hf : ∀ x : ℝ, x < f x) (x y : ℝ) :
     ∃ n : ℕ, y < (f ^ n) x := by
   by_contra hn
   let S := Set.range (fun n : ℕ => (f ^ n) x)
-  have hSn : S.Nonempty := Set.range_nonempty _
   have hSb : BddAbove S := ⟨y, by
     rintro z ⟨n, rfl⟩
     exact le_of_not_gt (fun h => hn ⟨n, h⟩)⟩
-  have hlub := f.isLUB_image'.mpr (isLUB_csSup hSn hSb)
-  have hbound : sSup S ∈ upperBounds (f '' S) := by
-    rintro z ⟨w, ⟨n, rfl⟩, rfl⟩
-    apply le_csSup hSb
-    refine ⟨n + 1, ?_⟩
-    change (f ^ (n + 1)) x = f ((f ^ n) x)
-    rw [pow_succ']
-    rfl
-  exact (hf (sSup S)).not_ge (hlub.2 hbound)
+  exact (hf (sSup S)).not_ge (map_orbit_sup_le f x hSb)
 
 private lemma free_abelian_translation_coordinate {A : Type*} [CommGroup A]
     (φ : A →* (ℝ ≃o ℝ)) (hfree : ∀ a : A, (∃ x : ℝ, φ a x = x) → a = 1) :
@@ -1077,40 +1035,6 @@ private lemma countable_group (G : Type*) [Group G] [Group.FG G] : Countable G :
   let : Countable S := hS.countable.to_subtype
   exact Function.Surjective.countable hf
 
-private lemma fixed_sSup {G : Type*} [Group G] (φ : G →* (ℝ ≃o ℝ))
-    {s : Set ℝ} (hne : s.Nonempty) (hbdd : BddAbove s)
-    (hinv : ∀ (g : G) (x : ℝ), x ∈ s → φ g x ∈ s) :
-    ∀ g : G, φ g (sSup s) = sSup s := by
-  have hle (g : G) : sSup s ≤ φ g (sSup s) := by
-    apply csSup_le hne
-    intro x hx
-    have h := (φ g).monotone (le_csSup hbdd (hinv g⁻¹ x hx))
-    rw [φ.map_inv, RelIso.apply_inv_self] at h
-    exact h
-  intro g
-  apply le_antisymm
-  · have h := (φ g).monotone (hle g⁻¹)
-    rw [φ.map_inv, RelIso.apply_inv_self] at h
-    exact h
-  · exact hle g
-
-private lemma fixed_sInf {G : Type*} [Group G] (φ : G →* (ℝ ≃o ℝ))
-    {s : Set ℝ} (hne : s.Nonempty) (hbdd : BddBelow s)
-    (hinv : ∀ (g : G) (x : ℝ), x ∈ s → φ g x ∈ s) :
-    ∀ g : G, φ g (sInf s) = sInf s := by
-  have hle (g : G) : φ g (sInf s) ≤ sInf s := by
-    apply le_csInf hne
-    intro x hx
-    have h := (φ g).monotone (csInf_le hbdd (hinv g⁻¹ x hx))
-    rw [φ.map_inv, RelIso.apply_inv_self] at h
-    exact h
-  intro g
-  apply le_antisymm
-  · exact hle g
-  · have h := (φ g).monotone (hle g⁻¹)
-    rw [φ.map_inv, RelIso.apply_inv_self] at h
-    exact h
-
 private lemma orbit_invariant {G : Type*} [Group G] (φ : G →* (ℝ ≃o ℝ))
     (x : ℝ) (g : G) (y : ℝ) (hy : y ∈ Set.range (fun k : G => φ k x)) :
     φ g y ∈ Set.range (fun k : G => φ k x) := by
@@ -1128,19 +1052,19 @@ private lemma orbit_cofinal {G : Type*} [Group G] (φ : G →* (ℝ ≃o ℝ))
     refine ⟨y, ?_⟩
     rintro z ⟨g, rfl⟩
     exact le_of_not_gt (fun h => hn ⟨g, h⟩)
-  obtain ⟨g, hg⟩ := hirr (sSup (Set.range (fun g : G => φ g x)))
-  exact hg (fixed_sSup φ (Set.range_nonempty _) hbdd (orbit_invariant φ x) g)
+  obtain ⟨g, hg⟩ := hirr (⨆ k : G, φ k x)
+  apply hg
+  rw [(φ g).map_ciSup hbdd]
+  calc
+    _ = ⨆ k : G, φ (g * k) x := by simp only [map_mul, RelIso.mul_apply]
+    _ = _ := (Equiv.mulLeft g).iSup_comp (g := fun k => φ k x)
 
 private lemma orbit_coinitial {G : Type*} [Group G] (φ : G →* (ℝ ≃o ℝ))
     (hirr : ∀ x : ℝ, ∃ g : G, φ g x ≠ x) (x y : ℝ) :
     ∃ g : G, φ g x < y := by
-  by_contra hn
-  have hbdd : BddBelow (Set.range (fun g : G => φ g x)) := by
-    refine ⟨y, ?_⟩
-    rintro z ⟨g, rfl⟩
-    exact le_of_not_gt (fun h => hn ⟨g, h⟩)
-  obtain ⟨g, hg⟩ := hirr (sInf (Set.range (fun g : G => φ g x)))
-  exact hg (fixed_sInf φ (Set.range_nonempty _) hbdd (orbit_invariant φ x) g)
+  obtain ⟨g, hg⟩ := orbit_cofinal φ hirr y x
+  refine ⟨g⁻¹, ?_⟩
+  simpa only [map_inv, RelIso.inv_apply_self] using (φ g)⁻¹.strictMono hg
 
 private lemma finite_generators_move_right {G : Type*} [Group G] [Group.FG G]
     (φ : G →* (ℝ ≃o ℝ)) (hirr : ∀ x : ℝ, ∃ g : G, φ g x ≠ x) :
@@ -1779,6 +1703,11 @@ private lemma free_normal_dense_affine {G : Type*} [Group G] (φ : G →* (ℝ �
 
 end NormalTranslation
 
+/-- On a preorder, the $n$th power of an order automorphism acts by $n$ iterations. -/
+private lemma coe_orderIso_pow {α : Type*} [ord : Preorder α] (f : α ≃o α) (n : ℕ) :
+    ⇑(f ^ n) = f^[n] :=
+  hom_coe_pow _ rfl (fun _ _ => rfl) f n
+
 namespace SupportIntervals
 
 private structure Moving (f : ℝ ≃o ℝ) (l r : ℝ) : Prop where
@@ -1855,11 +1784,8 @@ private lemma conjugate (f k : ℝ ≃o ℝ) (l r : ℝ) (h : Moving f l r) :
 
 private lemma pow_below (f : ℝ ≃o ℝ) (r x : ℝ) (hfr : f r = r) (hx : x < r) (n : ℕ) :
     (f ^ n) x < r := by
-  induction n with
-  | zero => exact hx
-  | succ n ih =>
-    rw [pow_succ']
-    exact (f.strictMono ih).trans_eq hfr
+  have hr : (f ^ n) r = r := by rw [coe_orderIso_pow, Function.iterate_fixed hfr]
+  exact ((f ^ n).strictMono hx).trans_eq hr
 
 private lemma supremum_orbit (f : ℝ ≃o ℝ) (l r : ℝ) (h : Moving f l r)
     (hpos : ∀ x : ℝ, l < x → x < r → x < f x)
@@ -1867,24 +1793,17 @@ private lemma supremum_orbit (f : ℝ ≃o ℝ) (l r : ℝ) (h : Moving f l r)
     sSup (Set.range (fun n : ℕ => (f ^ n) x)) = r := by
   let S := Set.range (fun n : ℕ => (f ^ n) x)
   have hn : S.Nonempty := Set.range_nonempty _
-  have hb : BddAbove S := ⟨r, by rintro _ ⟨n, rfl⟩; exact (pow_below f r x h.right_fixed hxr n).le⟩
-  have hp₀ : x ≤ sSup S := le_csSup hb ⟨0, rfl⟩
-  have hp₁ : sSup S ≤ r := csSup_le hn (by
+  have hub : r ∈ upperBounds S := by
     rintro _ ⟨n, rfl⟩
-    exact (pow_below f r x h.right_fixed hxr n).le)
+    exact (pow_below f r x h.right_fixed hxr n).le
+  have hb : BddAbove S := ⟨r, hub⟩
+  have hp₀ : x ≤ sSup S := le_csSup hb ⟨0, rfl⟩
+  have hp₁ : sSup S ≤ r := csSup_le hn hub
   apply le_antisymm hp₁
   by_contra ht
   have hpr : sSup S < r := lt_of_not_ge ht
   have hfp := hpos (sSup S) (hlx.trans_le hp₀) hpr
-  have hL := f.isLUB_image'.mpr (isLUB_csSup hn hb)
-  have hU : sSup S ∈ upperBounds (f '' S) := by
-    rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
-    apply le_csSup hb
-    refine ⟨n + 1, ?_⟩
-    change (f ^ (n + 1)) x = f ((f ^ n) x)
-    rw [pow_succ']
-    rfl
-  exact hfp.not_ge (hL.2 hU)
+  exact hfp.not_ge (LineAction.map_orbit_sup_le f x hb)
 
 private lemma commute_fixed_endpoint (f k : ℝ ≃o ℝ) (hcomm : Commute f k)
     (l r : ℝ) (hf : Moving f l r) (x : ℝ) (hlx : l < x) (hxr : x < r)
@@ -2022,16 +1941,10 @@ private lemma crossfree_of_sets (l r u v : ℝ) (hlr : l < r) (huv : u < v)
   rcases h with h | h | h
   · exact Or.inl ((Set.Ioo_subset_Ioo_iff hlr).mp h)
   · exact Or.inr (Or.inl ((Set.Ioo_subset_Ioo_iff huv).mp h))
-  · by_cases hru : r ≤ u
-    · exact Or.inr (Or.inr (Or.inl hru))
-    · right; right; right
-      by_contra hvl
-      have hmax : max l u < min r v := by
-        exact max_lt (lt_min hlr (lt_of_not_ge hvl)) (lt_min (lt_of_not_ge hru) huv)
-      obtain ⟨x, hx₀, hx₁⟩ := exists_between hmax
-      exact Set.disjoint_left.mp h
-        ⟨(le_max_left _ _).trans_lt hx₀, hx₁.trans_le (min_le_left _ _)⟩
-        ⟨(le_max_right _ _).trans_lt hx₀, hx₁.trans_le (min_le_right _ _)⟩
+  · right; right
+    rw [Set.Ioo_disjoint_Ioo, min_le_iff, le_max_iff, le_max_iff] at h
+    exact h.elim (fun hr => Or.inl (hr.resolve_left hlr.not_ge))
+      (fun hv => Or.inr (hv.resolve_right huv.not_ge))
 
 private lemma sets_of_crossfree (l r u v : ℝ) (h : CrossFree l r u v) :
     (Set.Ioo l r ⊆ Set.Ioo u v) ∨ (Set.Ioo u v ⊆ Set.Ioo l r) ∨
@@ -2595,9 +2508,8 @@ private lemma word_above {α : Type*} [LinearOrder α] (f k : α ≃o α)
     (hk : ∀ x, x ≤ k x) (N n : ℕ) (w : Digits N n) (x : α) :
     x ≤ word f k N n w x := by
   have hpow (m : ℕ) (x : α) : x ≤ (k ^ m) x := by
-    induction m with
-    | zero => exact le_rfl
-    | succ m ih => rw [pow_succ']; exact (hk x).trans (k.monotone ih)
+    rw [coe_orderIso_pow]
+    exact k.monotone.monotone_iterate_of_le_map (hk x) (Nat.zero_le m)
   induction n generalizing x with
   | zero => exact le_rfl
   | succ n ih =>
@@ -2611,12 +2523,7 @@ private lemma word_fixed {α : Type*} [LinearOrder α] (f k : α ≃o α)
     (R : α) (hf : f R = R) (hk : k R = R) (N n : ℕ) (w : Digits N n) :
     word f k N n w R = R := by
   have hkp (m : ℕ) : (k ^ m) R = R := by
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [pow_succ']
-      change k ((k ^ m) R) = R
-      rw [ih, hk]
+    rw [coe_orderIso_pow, Function.iterate_fixed hk]
   have hi : f⁻¹ R = R := by
     apply f.injective
     rw [RelIso.apply_inv_self, hf]
@@ -2630,18 +2537,13 @@ private lemma word_equivariant {α β : Type*} [LinearOrder α] [LinearOrder β]
     (i : α ↪o β) (f k : α ≃o α) (F K : β ≃o β)
     (hf : ∀ x, F (i x) = i (f x)) (hk : ∀ x, K (i x) = i (k x)) :
     ∀ N n (w : Digits N n) x, word F K N n w (i x) = i (word f k N n w x) := by
-  have hi : ∀ x, F⁻¹ (i x) = i (f⁻¹ x) := by
-    intro x
-    apply F.injective
-    rw [RelIso.apply_inv_self, hf, RelIso.apply_inv_self]
-  have hp : ∀ m x, (K ^ m) (i x) = i ((k ^ m) x) := by
-    intro m x
-    induction m generalizing x with
-    | zero => rfl
-    | succ m ih =>
-      rw [pow_succ', pow_succ']
-      change K ((K ^ m) (i x)) = i (k ((k ^ m) x))
-      rw [ih, hk]
+  have hif : Function.Semiconj i f F := fun x => (hf x).symm
+  have hik : Function.Semiconj i k K := fun x => (hk x).symm
+  have hi (x : α) : F⁻¹ (i x) = i (f⁻¹ x) :=
+    (hif.inverses_right (RelIso.apply_inv_self f) (RelIso.inv_apply_self F) x).symm
+  have hp (m : ℕ) (x : α) : (K ^ m) (i x) = i ((k ^ m) x) := by
+    rw [coe_orderIso_pow, coe_orderIso_pow]
+    exact (hik.iterate_right m x).symm
   intro N n
   induction n with
   | zero => exact fun _ _ => rfl
@@ -2724,6 +2626,14 @@ private lemma recursive_lower_bound (f k : ClosedUnitInterval ≃o ClosedUnitInt
       _ ≤ ((k ^ a.val) (f⁻¹ Y) : ℝ) - (k ^ a.val) (f⁻¹ X) := hpower
       _ = (word f k N (n + 1) (a, w) y : ℝ) - word f k N (n + 1) (a, w) x := rfl
 
+/-- Applying a monotone real function to the endpoints of two disjoint open intervals
+preserves disjointness. -/
+private lemma disjoint_Ioo_map {a b c d : ℝ} {g : ℝ → ℝ} (hg : Monotone g)
+    (hd : Disjoint (Set.Ioo a b) (Set.Ioo c d)) :
+    Disjoint (Set.Ioo (g a) (g b)) (Set.Ioo (g c) (g d)) := by
+  rw [Set.Ioo_disjoint_Ioo, ← hg.map_min, ← hg.map_max]
+  exact hg (Set.Ioo_disjoint_Ioo.mp hd)
+
 private lemma support_packing (f k : ℝ ≃o ℝ) (l r : ℝ)
     (hk : ∀ x : ℝ, x ≤ k x) (hkl : k l = l) (hkr : k r = r)
     (hfl : l < f⁻¹ l) (hfr : f⁻¹ r < r)
@@ -2735,18 +2645,12 @@ private lemma support_packing (f k : ℝ ≃o ℝ) (l r : ℝ)
         Disjoint (Set.Ioo (word f k N n u ((f⁻¹ ^ n) l)) (word f k N n u ((f⁻¹ ^ n) r)))
           (Set.Ioo (word f k N n v ((f⁻¹ ^ n) l)) (word f k N n v ((f⁻¹ ^ n) r)))) := by
   have hklp (m : ℕ) : (k ^ m) l = l := by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [pow_succ']; change k ((k ^ m) l) = l; rw [ih, hkl]
+    rw [coe_orderIso_pow, Function.iterate_fixed hkl]
   have hkrp (m : ℕ) : (k ^ m) r = r := by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [pow_succ']; change k ((k ^ m) r) = r; rw [ih, hkr]
+    rw [coe_orderIso_pow, Function.iterate_fixed hkr]
   have hpowmono (x : ℝ) : Monotone (fun n : ℕ => (k ^ n) x) := by
-    apply monotone_nat_of_le_succ
-    intro n
-    rw [pow_succ']
-    exact hk _
+    simp only [coe_orderIso_pow]
+    exact k.monotone.monotone_iterate_of_le_map (hk x)
   intro N n
   induction n with
   | zero =>
@@ -2766,55 +2670,23 @@ private lemma support_packing (f k : ℝ ≃o ℝ) (l r : ℝ)
         ((k ^ d.val).monotone ((hb w).2.trans hfr.le)).trans_eq (hkrp d.val)⟩
     · rintro ⟨d, u⟩ ⟨e, v⟩ hne
       simp only [word, RelIso.coe_mul, Function.comp_apply, he]
+      have gap (i j : ℕ) (hij : i < j) (u v : Digits N n) :
+          (k ^ i) (f⁻¹ (word f k N n u ((f⁻¹ ^ n) r))) ≤
+            (k ^ j) (f⁻¹ (word f k N n v ((f⁻¹ ^ n) l))) := by
+        have hs : (k ^ i) (f⁻¹ r) ≤ (k ^ (i + 1)) (f⁻¹ l) := by
+          rw [pow_succ]
+          exact (k ^ i).monotone hsep
+        exact ((k ^ i).monotone (hb u).2).trans
+          ((hs.trans (hpowmono _ hij)).trans ((k ^ j).monotone (hb v).1))
       rcases lt_trichotomy d.val e.val with hlt | heq | hgt
-      · apply Set.disjoint_left.mpr
-        intro x hxu hxv
-        have h₁ := (k ^ d.val).monotone (hb u).2
-        have h₂ := (k ^ e.val).monotone (hb v).1
-        have hs : (k ^ d.val) (f⁻¹ r) ≤ (k ^ e.val) (f⁻¹ l) := by
-          have ht := (k ^ d.val).monotone hsep
-          have hp : (k ^ d.val) (k (f⁻¹ l)) = (k ^ (d.val + 1)) (f⁻¹ l) := by rw [pow_succ]; rfl
-          rw [hp] at ht
-          exact ht.trans (hpowmono _ (Nat.succ_le_of_lt hlt))
-        exact (hxu.2.trans_le (h₁.trans (hs.trans h₂))).not_ge hxv.1.le
+      · exact Set.Ioo_disjoint_Ioo.mpr
+          ((min_le_left _ _).trans ((gap _ _ hlt u v).trans (le_max_right _ _)))
       · have hde : d = e := Fin.ext heq
         subst e
         have huv : u ≠ v := fun h => hne (congrArg (fun w => (d, w)) h)
-        apply Set.disjoint_left.mpr
-        intro x hx₁ hx₂
-        have h₁ : f ((k ^ d.val)⁻¹ x) ∈
-            Set.Ioo (word f k N n u ((f⁻¹ ^ n) l)) (word f k N n u ((f⁻¹ ^ n) r)) := by
-          constructor
-          · have ht := ((k ^ d.val)⁻¹).strictMono hx₁.1
-            simp only [RelIso.inv_apply_self] at ht
-            have hh := f.strictMono ht
-            simpa using hh
-          · have ht := ((k ^ d.val)⁻¹).strictMono hx₁.2
-            simp only [RelIso.inv_apply_self] at ht
-            have hh := f.strictMono ht
-            simpa using hh
-        have h₂ : f ((k ^ d.val)⁻¹ x) ∈
-            Set.Ioo (word f k N n v ((f⁻¹ ^ n) l)) (word f k N n v ((f⁻¹ ^ n) r)) := by
-          constructor
-          · have ht := ((k ^ d.val)⁻¹).strictMono hx₂.1
-            simp only [RelIso.inv_apply_self] at ht
-            have hh := f.strictMono ht
-            simpa using hh
-          · have ht := ((k ^ d.val)⁻¹).strictMono hx₂.2
-            simp only [RelIso.inv_apply_self] at ht
-            have hh := f.strictMono ht
-            simpa using hh
-        exact Set.disjoint_left.mp (ih.2 huv) h₁ h₂
-      · apply Set.disjoint_left.mpr
-        intro x hxu hxv
-        have h₁ := (k ^ e.val).monotone (hb v).2
-        have h₂ := (k ^ d.val).monotone (hb u).1
-        have hs : (k ^ e.val) (f⁻¹ r) ≤ (k ^ d.val) (f⁻¹ l) := by
-          have ht := (k ^ e.val).monotone hsep
-          have hp : (k ^ e.val) (k (f⁻¹ l)) = (k ^ (e.val + 1)) (f⁻¹ l) := by rw [pow_succ]; rfl
-          rw [hp] at ht
-          exact ht.trans (hpowmono _ (Nat.succ_le_of_lt hgt))
-        exact (hxv.2.trans_le (h₁.trans (hs.trans h₂))).not_ge hxu.1.le
+        exact disjoint_Ioo_map (k ^ d.val).monotone (disjoint_Ioo_map f⁻¹.monotone (ih.2 huv))
+      · exact Set.Ioo_disjoint_Ioo.mpr
+          ((min_le_right _ _).trans ((gap _ _ hgt v u).trans (le_max_left _ _)))
 
 private lemma commute_word_of {α : Type*} [LinearOrder α] (f k a : α ≃o α)
     (hcomm : ∀ j : ℕ, Commute a (f⁻¹ ^ j * k * f ^ j)) :
@@ -2894,26 +2766,6 @@ private lemma exponential_length_obstruction (L q : ℝ) (hL : 0 < L) (hq : 1 < 
     have := (div_lt_iff₀ hL).mp hn
     rwa [mul_comm] at this
   exact (h n).not_gt hn'
-
-private lemma embedding_interval_disjoint (i : ℝ ↪o ClosedUnitInterval) (a b c d : ℝ)
-    (hab : a < b) (hcd : c < d) (hd : Disjoint (Set.Ioo a b) (Set.Ioo c d)) :
-    Disjoint (Set.Ioo (i a : ℝ) (i b : ℝ)) (Set.Ioo (i c : ℝ) (i d : ℝ)) := by
-  have hcf := LineLamination.crossfree_of_sets a b c d hab hcd (Or.inr (Or.inr hd))
-  have hsep : b ≤ c ∨ d ≤ a := by
-    by_cases hbc : b ≤ c
-    · exact Or.inl hbc
-    · right
-      by_contra hda
-      obtain ⟨x, hx, hx'⟩ := exists_between (max_lt (lt_min hab (lt_of_not_ge hda))
-        (lt_min (lt_of_not_ge hbc) hcd))
-      exact Set.disjoint_left.mp hd
-        ⟨(le_max_left _ _).trans_lt hx, hx'.trans_le (min_le_left _ _)⟩
-        ⟨(le_max_right _ _).trans_lt hx, hx'.trans_le (min_le_right _ _)⟩
-  apply Set.disjoint_left.mpr
-  intro x hx hy
-  rcases hsep with h | h
-  · exact (hx.2.trans_le (i.monotone h)).not_ge hy.1.le
-  · exact (hy.2.trans_le (i.monotone h)).not_ge hx.1.le
 
 private lemma powers_lower (f : ClosedUnitInterval ≃o ClosedUnitInterval) (c : ℝ) (hc : 0 ≤ c)
     (hbound : ∀ x y : ClosedUnitInterval, x ≤ y → c * ((y : ℝ) - x) ≤ (f y : ℝ) - f x)
@@ -3012,23 +2864,19 @@ private lemma expanding_support_c1_obstruction
     apply PositivePart.lower_bound B d hd₁.le p R
     intro x y hpx hxy hyR
     exact hσB x y (((le_max_right _ _).trans (le_max_right _ _)).trans_lt (hσa.trans_le hpx)) hxy hyR
-  have hci : ∀ n x, (F⁻¹ ^ n) (i x) = i ((f⁻¹ ^ n) x) := by
-    have hi (x : ℝ) : F⁻¹ (i x) = i (f⁻¹ x) := by
-      apply F.injective
-      rw [RelIso.apply_inv_self, hfi, RelIso.apply_inv_self]
-    intro n x
-    induction n generalizing x with
-    | zero => rfl
-    | succ n ih => rw [pow_succ', pow_succ']; change F⁻¹ ((F⁻¹ ^ n) (i x)) = _; rw [ih, hi]; rfl
+  have hif : Function.Semiconj i f F := fun x => (hfi x).symm
+  have hi : Function.Semiconj i ⇑(f⁻¹) ⇑(F⁻¹) :=
+    hif.inverses_right (RelIso.apply_inv_self f) (RelIso.inv_apply_self F)
+  have hci (n : ℕ) (x : ℝ) : (F⁻¹ ^ n) (i x) = i ((f⁻¹ ^ n) x) := by
+    rw [coe_orderIso_pow, coe_orderIso_pow]
+    exact (hi.iterate_right n x).symm
   have hwt : ∀ n (w : PackingWords.Digits N n) x,
       PackingWords.word F K N n w (i x) = i (PackingWords.word f k N n w x) :=
     fun n w x => PackingWords.word_equivariant i f k F K hfi hki N n w x
   have hbd (n : ℕ) : l ≤ (f⁻¹ ^ n) l ∧ (f⁻¹ ^ n) r ≤ r := by
-    induction n with
-    | zero => exact ⟨le_rfl, le_rfl⟩
-    | succ n ih =>
-      rw [pow_succ']
-      exact ⟨hil.le.trans (f⁻¹.monotone ih.1), (f⁻¹.monotone ih.2).trans hir.le⟩
+    rw [coe_orderIso_pow]
+    exact ⟨f⁻¹.monotone.monotone_iterate_of_le_map hil.le (Nat.zero_le n),
+      f⁻¹.monotone.antitone_iterate_of_map_le hir.le (Nat.zero_le n)⟩
   have hconst : d * D * d ^ N * (d * E) = d ^ (N + 2) := by
     calc
       d * D * d ^ N * (d * E) = d ^ N * d ^ 2 * (D * E) := by ring
@@ -3069,11 +2917,8 @@ private lemma expanding_support_c1_obstruction
         PackingWords.word f k N n w (a x) = a (PackingWords.word f k N n w x) :=
       (congrArg (fun f : ℝ ≃o ℝ => f x) (PackingWords.commute_word_of f k a hacom N n w)).symm
     rw [hX, hY, hwt, hwt, hwt, hwt, hcom, hcom, hcom, hcom]
-    let ia : ℝ ↪o ClosedUnitInterval := a.toOrderEmbedding.trans i
-    exact embedding_interval_disjoint ia _ _ _ _
-      ((PackingWords.word f k N n u).strictMono ((f⁻¹ ^ n).strictMono hbr.lt))
-      ((PackingWords.word f k N n v).strictMono ((f⁻¹ ^ n).strictMono hbr.lt))
-      ((hpack N n).2 huv)
+    have hia : Monotone (fun x => (i (a x) : ℝ)) := fun _ _ h => i.monotone (a.monotone h)
+    exact PackingWords.disjoint_Ioo_map hia ((hpack N n).2 huv)
   have hsum := finite_length_bound
     (fun w : PackingWords.Digits N n => (PackingWords.word F K N n w X : ℝ))
     (fun w => (PackingWords.word F K N n w Y : ℝ))
@@ -3097,23 +2942,11 @@ namespace ExpandingSupport
 private lemma expanding_endpoints (f : ℝ ≃o ℝ) (l r : ℝ) (hl : f l < l) (hr : r < f r) :
     (∀ n : ℕ, (f ^ n) l ≤ l ∧ r ≤ (f ^ n) r) ∧
       (∀ n : ℕ, (f ^ (n + 1)) l < l) ∧ StrictMono (fun n : ℕ => (f ^ n) r) := by
-  have hlp : ∀ n : ℕ, (f ^ n) l ≤ l := by
-    intro n
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih => rw [pow_succ']; exact (f.monotone ih).trans hl.le
-  have hrp : ∀ n : ℕ, r ≤ (f ^ n) r := by
-    intro n
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih => rw [pow_succ']; exact hr.le.trans (f.monotone ih)
-  refine ⟨fun n => ⟨hlp n, hrp n⟩, fun n => ?_, ?_⟩
-  · rw [pow_succ']
-    exact (f.monotone (hlp n)).trans_lt hl
-  · apply strictMono_nat_of_lt_succ
-    intro n
-    rw [pow_succ]
-    exact (f ^ n).strictMono hr
+  simp only [coe_orderIso_pow]
+  have hl' := f.strictMono.strictAnti_iterate_of_map_lt hl
+  have hr' := f.strictMono.strictMono_iterate_of_lt_map hr
+  exact ⟨fun n => ⟨hl'.antitone (Nat.zero_le n), hr'.monotone (Nat.zero_le n)⟩,
+    fun n => hl' (Nat.succ_pos n), hr'⟩
 
 private lemma lamp_fixed_outer (f b : ℝ ≃o ℝ) (l r : ℝ) (hb : SupportIntervals.Moving b l r)
     (hfl : f l < l) (hfr : r < f r)
@@ -3170,23 +3003,12 @@ private lemma c1_exclusion {G : Type*} [Group G]
     change φ b (i ((f ^ n) r)) = i ((f ^ n) r)
     rw [hei, hkseq]
   have hFR : F R = R := by
-    apply le_antisymm
-    · apply (F.isLUB_image'.mpr (isLUB_sSup (Set.range s))).2
-      rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
-      rw [hFseq]
-      exact hsn _
-    · apply sSup_le
-      rintro _ ⟨n, rfl⟩
-      exact (hsm (Nat.lt_succ_self n)).le.trans ((hFseq n).symm.trans_le (F.monotone (hsn n)))
+    change F (⨆ n, s n) = ⨆ n, s n
+    simp_rw [F.map_iSup, hFseq]
+    exact hsm.monotone.iSup_nat_add 1
   have hBR : B R = R := by
-    apply le_antisymm
-    · apply (B.isLUB_image'.mpr (isLUB_sSup (Set.range s))).2
-      rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
-      rw [hBseq]
-      exact hsn _
-    · apply sSup_le
-      rintro _ ⟨n, rfl⟩
-      exact (hBseq n).symm.trans_le (B.monotone (hsn n))
+    change B (⨆ n, s n) = ⨆ n, s n
+    simp_rw [B.map_iSup, hBseq]
   have hsR (n : ℕ) : s n < R := (hsm (Nat.lt_succ_self n)).trans_le (hsn (n + 1))
   have hR₀ : 0 < (R : ℝ) := (s 0).property.1.trans_lt (hsR 0)
   have hcofinal (σ : ℝ) (hσ : σ < (R : ℝ)) : ∃ n : ℕ, σ < (s n : ℝ) := by
@@ -3195,10 +3017,7 @@ private lemma c1_exclusion {G : Type*} [Group G]
       rw [Set.Icc.coe_sSup zero_le_one (Set.range_nonempty _), ← Set.range_comp]
       rfl
     rw [hRn] at hσ
-    by_contra hn
-    have ht : sSup (Set.range (fun n => (s n : ℝ))) ≤ σ :=
-      csSup_le (Set.range_nonempty _) (by rintro _ ⟨n, rfl⟩; exact le_of_not_gt (fun h => hn ⟨n, h⟩))
-    exact hσ.not_ge ht
+    exact exists_lt_of_lt_ciSup (f := fun n => (s n : ℝ)) hσ
   have hdb : IntervalAction.derivative B R = 1 :=
     IntervalAction.derivative_fixed_accumulation B R (hC1 b) hBR (fun σ hσ => by
       obtain ⟨n, hn⟩ := hcofinal σ hσ
@@ -3263,20 +3082,14 @@ private lemma c1_exclusion {G : Type*} [Group G]
     rw [map_pow]
     exact hp.pow_left q
   have hAR : A R = R := by
-    have hFp (n : ℕ) : (F ^ n) R = R := by
-      induction n with
-      | zero => rfl
-      | succ n ih => rw [pow_succ']; change F ((F ^ n) R) = R; rw [ih, hFR]
+    have hFp : (F ^ m) R = R := by rw [coe_orderIso_pow, Function.iterate_fixed hFR]
     have hFip : (F ^ m)⁻¹ R = R := by apply (F ^ m).injective; rw [RelIso.apply_inv_self, hFp]
-    have htR : φ t R = R := by simp [t, map_mul, map_pow, hFp, hFip, hBR, F, B] at *
-    change (φ (t ^ q)) R = R
-    rw [map_pow]
-    have hp : ∀ z : ℕ, (φ t ^ z) R = R := by
-      intro z
-      induction z with
-      | zero => rfl
-      | succ z ih => rw [pow_succ']; change φ t ((φ t ^ z) R) = R; rw [ih, htR]
-    exact hp q
+    have htR : φ t R = R := by
+      simp only [t, map_mul, map_inv, map_pow]
+      change (F ^ m) (B ((F ^ m)⁻¹ R)) = R
+      rw [hFip, hBR, hFp]
+    change φ (t ^ q) R = R
+    rw [map_pow, coe_orderIso_pow, Function.iterate_fixed htR]
   refine ⟨a, A, hei (t ^ q), IntervalAction.positive_lower_length_bound φ hC1 (t ^ q),
     hacomm, hn.trans (i.strictMono haseq), ?_, ?_⟩
   · exact ((hsm.monotone (Nat.zero_le n)).trans (i.monotone haseq.le))
@@ -3657,14 +3470,6 @@ end DigitWords
 
 namespace IntervalAction
 
-private lemma pow_above {α : Type*} [LinearOrder α] (f : α ≃o α)
-    (x : α) (hx : x ≤ f x) (n : ℕ) : x ≤ (f ^ n) x := by
-  induction n with
-  | zero => exact le_rfl
-  | succ n ih =>
-    rw [pow_succ']
-    exact hx.trans (f.monotone ih)
-
 private lemma word_lower_bound (f k : ClosedUnitInterval ≃o ClosedUnitInterval)
     (p : ClosedUnitInterval) (hf : ∀ x, p ≤ x → x ≤ f x) (hk : ∀ x, x ≤ k x)
     (c d : ℝ) (hc : 0 ≤ c) (hd : 0 ≤ d) (hd₁ : d ≤ 1)
@@ -3720,7 +3525,9 @@ private lemma inverse_pow_lower_bound (f : ClosedUnitInterval ≃o ClosedUnitInt
       have h := (f⁻¹).monotone hpx
       simpa only [pow_succ', RelIso.coe_mul, Function.comp_apply,
         RelIso.inv_apply_self] using h
-    have hxp : p ≤ x := (pow_above f p hp (n + 1)).trans hpx
+    have hxp : p ≤ x := by
+      rw [coe_orderIso_pow] at hpx
+      exact (f.monotone.monotone_iterate_of_le_map hp (Nat.zero_le (n + 1))).trans hpx
     calc
       c ^ (n + 1) * ((y : ℝ) - x) = c ^ n * (c * ((y : ℝ) - x)) := by
         rw [pow_succ, mul_assoc]
@@ -3829,20 +3636,21 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     Set.InjOn h (Set.Ioo (0 : ℝ) 1) := by
   have hR : (4 / 5 : ℝ) < 1 := by norm_num
   have hR₀ : (0 : ℝ) < 4 / 5 := by norm_num
-  let d := endpointDerivative (φ a)
-  let e := endpointDerivative (φ a⁻¹)
-  have hd : 0 < d := endpointDerivative_pos φ hC1 a
-  have he : 0 < e := endpointDerivative_pos φ hC1 a⁻¹
-  have hde : d * e = 1 := by
-    have ht := endpointDerivative_mul (φ a) (φ a⁻¹) (hC1 a) (hC1 a⁻¹)
-    rw [← φ.map_mul, mul_inv_cancel, φ.map_one, endpointDerivative_one] at ht
-    exact ht.symm
-  obtain ⟨σa, hσa₀, hσa₁, hσa⟩ := local_lower_length_bound (φ a) (hC1 a)
+  let R : ClosedUnitInterval := ⟨1, zero_le_one, le_rfl⟩
+  have haR : φ a R = R := OrderIso.map_top (φ a)
+  have hai := hC1 a⁻¹
+  rw [φ.map_inv] at hai
+  let d := derivative (φ a) R
+  let e := derivative (φ a)⁻¹ R
+  have hd : 0 < d := derivative_positive (φ a) R (hC1 a) hai haR
+  have he : 0 < e := derivative_positive (φ a)⁻¹ R hai (by simpa using hC1 a) (OrderIso.map_top _)
+  have hde : d * e = 1 := derivative_reciprocal (φ a) R (hC1 a) hai haR
+  obtain ⟨σa, hσa₀, hσa₁, hσa⟩ := local_lower_at (φ a) R zero_lt_one (hC1 a)
     ((4 / 5) * d) ((mul_lt_mul_of_pos_right hR hd).trans_eq (one_mul d))
-  obtain ⟨σi, hσi₀, hσi₁, hσi⟩ := local_lower_length_bound (φ a⁻¹) (hC1 a⁻¹)
+  obtain ⟨σi, hσi₀, hσi₁, hσi⟩ := local_lower_at (φ a)⁻¹ R zero_lt_one hai
     ((4 / 5) * e) ((mul_lt_mul_of_pos_right hR he).trans_eq (one_mul e))
-  obtain ⟨σb, hσb₀, hσb₁, hσb⟩ := local_lower_length_bound (φ b) (hC1 b)
-    (4 / 5) (by rw [hdb]; exact hR)
+  obtain ⟨σb, hσb₀, hσb₁, hσb⟩ := local_lower_at (φ b) R zero_lt_one (hC1 b)
+    (4 / 5) (hR.trans_eq hdb.symm)
   let σ := max σa (max σi σb)
   have hσ₀ : 0 < σ := hσa₀.trans_le (le_max_left _ _)
   have hσ₁ : σ < 1 := max_lt hσa₁ (max_lt hσi₁ hσb₁)
@@ -3854,11 +3662,9 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     exact (lt_of_le_of_lt (le_max_right _ _) hpH).not_ge ht
   have hpa : ∀ x : ClosedUnitInterval, p ≤ x → x ≤ φ a x := by
     intro x hpx
-    have htop : φ a ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
-      OrderIso.map_top (φ a)
     rcases eq_or_lt_of_le x.property.2 with hx₁ | hx₁
-    · have heq1 : x = ⟨1, zero_le_one, le_rfl⟩ := Subtype.ext hx₁
-      rw [heq1, htop]
+    · have heq1 : x = R := Subtype.ext hx₁
+      rw [heq1, haR]
     · have hx₀ : 0 < (x : ℝ) := hp₀.trans_le hpx
       have hpos : 0 < h x :=
         (lt_of_le_of_lt (le_max_left _ _) hpH).trans_le (hm ⟨hp₀, hp₁⟩ ⟨hx₀, hx₁⟩ hpx)
@@ -3888,18 +3694,17 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     have hf' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         ((4 / 5) * d) * ((v : ℝ) - u) ≤ (φ a v : ℝ) - φ a u := by
       intro u v hpu huv
-      apply hσa u v _ huv
+      apply hσa u v _ huv v.property.2
       exact (le_max_left σa (max σi σb)).trans_lt (hpσ.trans_le hpu)
     have hi' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         ((4 / 5) * e) * ((v : ℝ) - u) ≤ ((φ a)⁻¹ v : ℝ) - (φ a)⁻¹ u := by
       intro u v hpu huv
-      rw [← φ.map_inv]
-      apply hσi u v _ huv
+      apply hσi u v _ huv v.property.2
       exact ((le_max_left σi σb).trans (le_max_right σa _)).trans_lt (hpσ.trans_le hpu)
     have hb' : ∀ u v : ClosedUnitInterval, p ≤ u → u ≤ v →
         (4 / 5) * ((v : ℝ) - u) ≤ (φ b v : ℝ) - φ b u := by
       intro u v hpu huv
-      apply hσb u v _ huv
+      apply hσb u v _ huv v.property.2
       exact ((le_max_right σi σb).trans (le_max_right σa _)).trans_lt (hpσ.trans_le hpu)
     have hconst : ((4 / 5) * d) * (4 / 5) * ((4 / 5) * e) = (4 / 5 : ℝ) ^ 3 := by
       calc

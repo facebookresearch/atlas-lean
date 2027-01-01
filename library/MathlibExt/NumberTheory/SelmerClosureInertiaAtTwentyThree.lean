@@ -78,54 +78,73 @@ private lemma two_dvd {F : Type*} [Field F] [NumberField F] (x : F) (n : ℕ) (h
 
 private instance selmerTwentyThreePrime : Fact (Nat.Prime 23) := ⟨by decide⟩
 
-private def f (R : Type*) [CommRing R] : R[X] := X ^ 3 - X - 1
-
-private lemma selmer_action {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
-    (r : Fin 3 → 𝓞 K) (su : r 0 + r 1 + r 2 = 0) (pa : r 0 * r 1 + r 0 * r 2 + r 1 * r 2 = -1)
-    (pr : r 0 * r 1 * r 2 = 1) (gen : Algebra.adjoin ℚ (Set.range (fun i ↦ (r i : K))) = ⊤) :
+/-- **Galois group of a depressed cubic with odd coefficients.** Let $K$ be a Galois number field
+and let $p, q$ be odd integers with $4p^3 + 27q^2 > 0$. Suppose the algebraic integers
+$r_0, r_1, r_2$ of $K$ satisfy $r_0 + r_1 + r_2 = 0$, $r_0 r_1 + r_0 r_2 + r_1 r_2 = p$ and
+$r_0 r_1 r_2 = -q$, so that they are the roots of $X^3 + pX + q$, and that they generate $K$ over
+$\mathbb{Q}$. Then some isomorphism $\rho$ from the Galois group of $K$ over $\mathbb{Q}$ onto the
+group of permutations of $\{0, 1, 2\}$ satisfies $r_{\rho(\sigma)(i)} = \sigma(r_i)$ for every
+automorphism $\sigma$ and every index $i$. -/
+public theorem exists_mulEquiv_perm_of_cubic_roots {K : Type*} [Field K] [NumberField K]
+    [IsGalois ℚ K] {p q : ℤ} (hp : Odd p) (hq : Odd q) (hd : 0 < 4 * p ^ 3 + 27 * q ^ 2)
+    (r : Fin 3 → 𝓞 K) (su : r 0 + r 1 + r 2 = 0) (pa : r 0 * r 1 + r 0 * r 2 + r 1 * r 2 = p)
+    (pr : r 0 * r 1 * r 2 = -q) (gen : Algebra.adjoin ℚ (Set.range (fun i ↦ (r i : K))) = ⊤) :
     ∃ ρ : Gal(K/ℚ) ≃* Equiv.Perm (Fin 3), ∀ σ i, r (ρ σ i) = σ • r i := by
   let v (i : Fin 3) := (r i : K)
   have s : v 0 + v 1 + v 2 = 0 := congrArg Subtype.val su
-  have a : v 0 * v 1 + v 0 * v 2 + v 1 * v 2 = -1 := congrArg Subtype.val pa
-  have b : v 0 * v 1 * v 2 = 1 := congrArg Subtype.val pr
+  have a : v 0 * v 1 + v 0 * v 2 + v 1 * v 2 = p := by exact_mod_cast congrArg Subtype.val pa
+  have b : v 0 * v 1 * v 2 = -q := by exact_mod_cast congrArg Subtype.val pr
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, (n : ℤ) = 4 * p ^ 3 + 27 * q ^ 2 := ⟨_, Int.toNat_of_nonneg hd.le⟩
+  have npos : 0 < n := by omega
   let Δ := (v 0 - v 1) * (v 0 - v 2) * (v 1 - v 2)
-  have disc : Δ ^ 2 = -(23:K) := by
+  have disc : Δ ^ 2 = -(n : K) := by
+    have hnK : (n : K) = 4 * (p : K) ^ 3 + 27 * (q : K) ^ 2 := by exact_mod_cast hn
     calc _ = (v 0 + v 1 + v 2) ^ 2 * (v 0 * v 1 + v 0 * v 2 + v 1 * v 2) ^ 2 -
                4 * (v 0 * v 1 + v 0 * v 2 + v 1 * v 2) ^ 3 - 4 * (v 0 + v 1 + v 2) ^ 3 * (v 0
                  * v 1 * v 2) -
                27 * (v 0 * v 1 * v 2) ^ 2 + 18 * (v 0 + v 1 + v 2) * (v 0 * v 1 + v 0 * v 2
                  + v 1 * v 2) * (v 0 * v 1 * v 2) := by dsimp [Δ]; ring
-         _ = _ := by rw [s, a, b]; norm_num
-  have dif : Δ ≠ 0 := by intro e; rw [e] at disc; norm_num at disc
+         _ = _ := by rw [s, a, b, hnK]; ring
+  have dif : Δ ≠ 0 := by
+    intro e; rw [e] at disc
+    exact npos.ne' (by exact_mod_cast (by linear_combination disc : (n : K) = 0))
   have inj : Function.Injective v := by
     intro i j he
     fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; apply dif; dsimp [Δ]; simp_all)
-  have eq (x : K) : x ^ 3 - x - 1 = (x - v 0) * (x - v 1) * (x - v 2) := by
+  have eq (x : K) : x ^ 3 + p * x + q = (x - v 0) * (x - v 1) * (x - v 2) := by
     linear_combination x ^ 2 * s - x * a + b
-  have root (i) : v i ^ 3 - v i - 1 = 0 := by rw [eq]; fin_cases i <;> simp
+  have root (i) : v i ^ 3 + p * v i + q = 0 := by rw [eq]; fin_cases i <;> simp
   have stable (σ : Gal(K/ℚ)) (i) : ∃ j, v j = σ (v i) := by
     have h := congrArg σ (root i)
-    simp only [map_sub, map_pow, map_one, map_zero] at h; rw [eq] at h
+    simp only [map_add, map_mul, map_pow, map_intCast, map_zero] at h; rw [eq] at h
     rcases mul_eq_zero.mp h with h|h
     · rcases mul_eq_zero.mp h with h|h; exacts [⟨0, (sub_eq_zero.mp h).symm⟩, ⟨1,
       (sub_eq_zero.mp h).symm⟩]
     · exact ⟨2, (sub_eq_zero.mp h).symm⟩
-  have mon : (f ℤ).Monic := by dsimp [f]; monicity!
-  have modIrr : Irreducible (f (ZMod 2)) := irreducible_of_degree_le_three_of_not_isRoot
-    (by have d : (f (ZMod 2)).natDegree = 3 := by dsimp [f]; compute_degree!
-        simp [d]) (by intro t; simpa [f, IsRoot] using (by decide : ∀ x : ZMod 2,
-          x ^ 3 - x - 1 ≠ 0) t)
-  have intIrr := mon.irreducible_of_irreducible_map (Int.castRingHom (ZMod 2)) _ (by simpa [f]
-    using modIrr)
-  have ratIrr : Irreducible (f ℚ) := by
-    simpa [f] using (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast
-      mon.isPrimitive).mp intIrr
-  have van : aeval (v 0) (f ℚ) = 0 := by simpa [f] using root 0
-  have m := minpoly.eq_of_irreducible_of_monic ratIrr van (show (f ℚ).Monic by dsimp [f]; monicity!)
-  have deg : (f ℚ).natDegree = 3 := by dsimp [f]; compute_degree!
+  let g : ℤ[X] := X ^ 3 + C p * X + C q
+  have mon : g.Monic := by dsimp [g]; monicity!
+  have odd (m : ℤ) (hm : Odd m) : Int.castRingHom (ZMod 2) m = 1 := by
+    rw [eq_intCast]; obtain ⟨k, rfl⟩ := hm; push_cast; simp [show (2 : ZMod 2) = 0 by decide]
+  have modIrr : Irreducible (g.map (Int.castRingHom (ZMod 2))) := by
+    have e : g.map (Int.castRingHom (ZMod 2)) = X ^ 3 + X + 1 := by
+      simp only [g, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_mul, Polynomial.map_X,
+        Polynomial.map_C, odd p hp, odd q hq, map_one, one_mul]
+    rw [e]
+    exact irreducible_of_degree_le_three_of_not_isRoot
+      (by have d : (X ^ 3 + X + 1 : (ZMod 2)[X]).natDegree = 3 := by compute_degree!
+          simp [d]) (by intro t; simpa [IsRoot] using (by decide : ∀ x : ZMod 2,
+            x ^ 3 + x + 1 ≠ 0) t)
+  have ratIrr : Irreducible (g.map (Int.castRingHom ℚ)) :=
+    (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast mon.isPrimitive).mp
+      (mon.irreducible_of_irreducible_map (Int.castRingHom (ZMod 2)) _ modIrr)
+  have van : aeval (v 0) (g.map (Int.castRingHom ℚ)) = 0 := by
+    rw [← algebraMap_int_eq, aeval_map_algebraMap]; simpa [g] using root 0
+  have m := minpoly.eq_of_irreducible_of_monic ratIrr van (mon.map _)
+  have deg : (g.map (Int.castRingHom ℚ)).natDegree = 3 := by
+    rw [mon.natDegree_map]; dsimp [g]; compute_degree!
   have th : 3 ∣ finrank ℚ K := by
     rw [←deg, m]; exact minpoly.degree_dvd (Algebra.IsIntegral.isIntegral _)
-  obtain ⟨ρ, H⟩ := fullAction v inj stable gen (two_dvd Δ 23 (by decide) disc) th
+  obtain ⟨ρ, H⟩ := fullAction v inj stable gen (two_dvd Δ n npos disc) th
   exact ⟨ρ, fun σ i ↦ RingOfIntegers.ext (H σ i)⟩
 
 private lemma selmer_fiber {K : Type*} [Field K] [NumberField K] (r : Fin 3 → 𝓞 K)
@@ -231,7 +250,8 @@ public theorem selmer_closure_inertia_at_twenty_three {K : Type*} [Field K] [Num
         (∀ σ : Gal(K/ℚ), σ ∈ MulAction.stabilizer Gal(K/ℚ) P.val ↔ ρ σ i = i) ∧
         ¬(P.val.inertia Gal(K/ℚ)).Normal := by
   classical
-  obtain ⟨ρ, hρ⟩ := selmer_action r su pa pr gen
+  obtain ⟨ρ, hρ⟩ := exists_mulEquiv_perm_of_cubic_roots (p := -1) (q := -1) (by decide) (by decide)
+    (by norm_num) r su (by simpa using pa) (by simpa using pr) gen
   let p : Ideal ℤ := span {(23 : ℤ)}
   have pmax : p.IsMaximal := Int.ideal_span_isMaximal_of_prime 23
   have Gsize : Nat.card Gal(K/ℚ) = 6 :=

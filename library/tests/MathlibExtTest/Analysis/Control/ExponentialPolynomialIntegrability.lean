@@ -23,7 +23,7 @@ example (a : ℂ) :
     Summable (fun n : ℕ => ‖∑ i : Unit,
       (0 : Polynomial ℂ).eval (n : ℂ) * (fun _ : Unit => a) i ^ n‖) := by
   have hinj : Function.Injective (fun _ : Unit => a) := fun _ _ _ => Subsingleton.elim _ _
-  have h := exponential_polynomial_integrability_criteria _ (fun _ => 0) hinj
+  have h := exponential_polynomial_integrability_criteria _ (fun _ => 0) hinj.injOn
   exact ⟨h.1.mpr (by simp), h.2.mpr (by simp)⟩
 
 -- A zero base with nonzero constant coefficient contributes at index zero.
@@ -32,7 +32,7 @@ example :
     Summable f ∧ f 0 = 1 ∧ ∀ n : ℕ, f (n + 1) = 0 := by
   dsimp only
   have hinj : Function.Injective (fun _ : Unit => (0 : ℂ)) := fun _ _ _ => Subsingleton.elim _ _
-  exact ⟨(exponential_polynomial_integrability_criteria _ (fun _ => 1) hinj).2.mpr (by simp),
+  exact ⟨(exponential_polynomial_integrability_criteria _ (fun _ => 1) hinj.injOn).2.mpr (by simp),
     by simp, fun n => by simp⟩
 
 private noncomputable def decayingBase : ℂ := (-1 / 2 : ℂ)
@@ -43,7 +43,7 @@ example :
       Summable (fun n : ℕ => ‖(n : ℂ) * decayingBase ^ n‖) := by
   have hinj : Function.Injective (fun _ : Unit => decayingBase) :=
     fun _ _ _ => Subsingleton.elim _ _
-  have h := exponential_polynomial_integrability_criteria _ (fun _ => X) hinj
+  have h := exponential_polynomial_integrability_criteria _ (fun _ => X) hinj.injOn
   have hr : decayingBase.re < 0 := by norm_num [decayingBase, Complex.div_re]
   have hn : ‖decayingBase‖ < 1 := by norm_num [decayingBase, norm_div]
   simpa using And.intro (h.1.mpr (fun _ _ => hr)) (h.2.mpr (fun _ _ => hn))
@@ -60,7 +60,7 @@ example :
     cases i <;> cases j <;>
       simp_all [oscillatoryExponent, Complex.I_ne_zero, Ne.symm Complex.I_ne_zero]
   intro h
-  have hneg := (exponential_polynomial_integrability_criteria _ (fun _ => X) hinj).1.mp h
+  have hneg := (exponential_polynomial_integrability_criteria _ (fun _ => X) hinj.injOn).1.mp h
     false X_ne_zero
   simp [oscillatoryExponent] at hneg
 
@@ -73,7 +73,7 @@ example : ¬ Summable (fun n : ℕ => ‖∑ i : Bool,
     intro i j h
     cases i <;> cases j <;> norm_num [alternatingBase] at *
   intro h
-  have hsmall := (exponential_polynomial_integrability_criteria _ (fun _ => 1) hinj).2.mp h
+  have hsmall := (exponential_polynomial_integrability_criteria _ (fun _ => 1) hinj.injOn).2.mp h
     false one_ne_zero
   simp [alternatingBase] at hsmall
 

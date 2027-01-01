@@ -112,61 +112,34 @@ private theorem mem_nussinov_alternatives {B : Type u} (pair : B → B → Prop)
   refine (TreeGrammar.mem_alternatives (adpGrammar pair m) (bpmax B)
     ((adpGrammar pair m).solve (bpmax B) n) () u b).trans ?_
   constructor
-  · rintro ⟨p, hp, ys, hl, hf, hg, ws, hw, xs, hxs, rfl⟩
+  · rintro ⟨p, hp, ys, hl, rfl, hg, ws, hw, xs, hxs, rfl⟩
     rcases List.mem_cons.mp hp with rfl | hp
-    · obtain ⟨y0, rfl⟩ := List.length_eq_one_iff.mp (hl.trans rfl)
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      simp only [TreeGrammar.termWords] at hw
-      by_cases h0 : y0.isEmpty = true
-      · simp only [List.isEmpty_iff] at h0
-        subst h0
-        exact Or.inl ⟨rfl, rfl⟩
-      · simp [h0] at hw
+    · obtain ⟨y, rfl⟩ := List.length_eq_one_iff.mp (hl.trans rfl)
+      obtain ⟨rfl, -⟩ : y = [] ∧ [y] = ws := by
+        simpa [TreeGrammar.termWords, ite_eq_iff] using hw
+      exact Or.inl ⟨rfl, rfl⟩
     rcases List.mem_cons.mp hp with rfl | hp
-    · obtain ⟨y0, y1, rfl⟩ := List.length_eq_two.mp (hl.trans rfl)
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      by_cases h0 : single y0 = true
-      · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
-        simp only [TreeGrammar.termWords, h0, ↓reduceIte, Option.map_some,
-          Option.some.injEq] at hw
-        subst hw
-        have hlen : y1.length < n := by simp at hu; omega
-        simp only [TreeGrammar.ntCalls, ih y1 hlen] at hxs
-        simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
-          List.append_nil, List.mem_singleton] at hxs
-        subst hxs
-        exact Or.inr (Or.inl ⟨a, y1, rfl, rfl⟩)
-      · simp [TreeGrammar.termWords, h0] at hw
-    rcases List.mem_cons.mp hp with rfl | hp
-    · have hl4 : ys.length = 4 := hl
-      obtain ⟨y0, y1, y2, y3, rfl⟩ : ∃ y0 y1 y2 y3, ys = [y0, y1, y2, y3] := by
-        rcases ys with _ | ⟨y0, _ | ⟨y1, _ | ⟨y2, _ | ⟨y3, _ | ⟨y4, ys⟩⟩⟩⟩⟩ <;>
-          simp only [List.length_cons, List.length_nil] at hl4 <;> try omega
-        exact ⟨y0, y1, y2, y3, rfl⟩
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      by_cases h0 : single y0 = true
-      · by_cases h2 : single y2 = true
-        · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
-          obtain ⟨c, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h2)
-          simp only [TreeGrammar.termWords, h0, h2, ↓reduceIte, Option.map_some,
-            Option.some.injEq] at hw
-          subst hw
-          simp only [pairGuard, Bool.and_eq_true, decide_eq_true_eq] at hg
-          have hlen1 : y1.length < n := by simp at hu; omega
-          have hlen3 : y3.length < n := by simp at hu; omega
-          simp only [TreeGrammar.ntCalls, ih y1 hlen1, ih y3 hlen3] at hxs
-          simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
-            List.append_nil, List.mem_singleton] at hxs
-          subst hxs
-          refine Or.inr (Or.inr ⟨a, y1 ++ c :: y3, ⟨y1.length, by simp⟩, rfl, hg.2, ?_, ?_⟩)
-          · simpa using hg.1
-          · simp [bpmax, EvalAlgebra.maximize]
-        · simp [TreeGrammar.termWords, h0, h2] at hw
-      · simp [TreeGrammar.termWords, h0] at hw
-    cases hp
+    · obtain ⟨y, rest, rfl⟩ := List.length_eq_two.mp (hl.trans rfl)
+      obtain ⟨hy, -⟩ : y.length = 1 ∧ [y] = ws := by
+        simpa [TreeGrammar.termWords, single, ite_eq_iff] using hw
+      obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hy
+      simp only [TreeGrammar.ntCalls, ih rest (by simpa using hu)] at hxs
+      obtain rfl := List.mem_singleton.mp hxs
+      exact Or.inr (Or.inl ⟨a, rest, by simp, rfl⟩)
+    · obtain rfl := List.mem_singleton.mp hp
+      change pairGuard pair m ys = true at hg
+      unfold pairGuard at hg
+      split at hg
+      · rename_i a inside c outside
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hg
+        simp at hu
+        simp only [TreeGrammar.ntCalls, ih inside (by omega), ih outside (by omega)] at hxs
+        obtain rfl := List.mem_singleton.mp hxs
+        refine Or.inr (Or.inr ⟨a, inside ++ c :: outside, ⟨inside.length, by simp⟩,
+          by simp, hg.2, ?_, ?_⟩)
+        · simpa using hg.1
+        · simp [bpmax, EvalAlgebra.maximize]
+      · contradiction
   · rintro (⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hpk, rfl⟩)
     · exact ⟨_, List.mem_cons_self .., [[]], rfl, rfl, rfl, [[]], rfl, [], by simp [cart,
         TreeGrammar.ntCalls], rfl⟩
@@ -205,33 +178,17 @@ private theorem solve_nussinov_lt {B : Type u} (pair : B → B → Prop) [Decida
       | nil => exact Or.inl ⟨rfl, by simp [nussinov]⟩
       | cons a rest =>
         rw [nussinov]
-        set M := listMax ((List.finRange rest.length).map fun k =>
-          if m ≤ k.val ∧ pair a rest[k] then
-            1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))
-          else 0) with hM
-        by_cases hle : M ≤ nussinov pair m rest
-        · exact Or.inr (Or.inl ⟨a, rest, rfl, by rw [max_eq_left hle]⟩)
-        · have hne : ((List.finRange rest.length).map fun k =>
-              if m ≤ k.val ∧ pair a rest[k] then
-                1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))
-              else 0) ≠ [] := by
-            intro h0
-            rw [h0] at hM
-            simp only [listMax, List.foldr_nil] at hM
-            omega
-          have hin : M ∈ ((List.finRange rest.length).map fun k =>
-              if m ≤ k.val ∧ pair a rest[k] then
-                1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))
-              else 0) := by
-            rw [hM]
-            exact List.maximum_mem (List.foldr_max_of_ne_nil hne).symm
-          obtain ⟨k, -, hk⟩ := List.mem_map.mp hin
-          by_cases hc : m ≤ k.val ∧ pair a rest[k]
-          · simp only [hc, and_self, ↓reduceIte] at hk
-            refine Or.inr (Or.inr ⟨a, rest, k, rfl, hc.1, hc.2, ?_⟩)
-            rw [max_eq_right (by omega), ← hk]
-          · simp only [hc, ↓reduceIte] at hk
-            omega
+        set scores := (List.finRange rest.length).map _
+        have hin : max (nussinov pair m rest) (listMax scores) ∈ nussinov pair m rest :: scores :=
+          List.maximum_mem (List.foldr_max_of_ne_nil (List.cons_ne_nil _ _)).symm
+        rcases List.mem_cons.mp hin with hskip | hpair
+        · exact Or.inr (Or.inl ⟨a, rest, rfl, hskip⟩)
+        obtain ⟨k, -, hk⟩ := List.mem_map.mp hpair
+        split at hk
+        · rename_i hc
+          exact Or.inr (Or.inr ⟨a, rest, k, rfl, hc.1, hc.2, hk.symm⟩)
+        · -- If a rejected pair's zero score is maximal, skipping also attains it.
+          exact Or.inr (Or.inl ⟨a, rest, rfl, by omega⟩)
     · rcases (hmem b).mp hb with ⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hp, rfl⟩
       · exact Nat.zero_le _
       · rw [nussinov]

@@ -12,6 +12,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.MockSeriesWalk
 
 namespace MetaMathlibExt
 namespace OnoPlane
@@ -29,41 +30,7 @@ when it multiplies, and its inverse when it divides. -/
 public def walk (ops : ℕ → Op) : ℕ → S
   | 0 => 1
   | k+1 => let q:=ops k; walk ops k * (if q.2.2 then (lin q).invOfUnit 1 else lin q)
-private def shifted (f : ℕ → ℤ) (d n : ℕ) := if d≤n then f (n-d) else 0
-private def spec (q : Op) (v w : ℕ → ℤ) (n : ℕ) := if q.2.2 then
-  w n+q.2.1*shifted w q.1 n=v n else v n+q.2.1*shifted v q.1 n=w n
-private lemma coeffLin (v : S) (q : Op) (n : ℕ) : coeff n (v*lin q)=
-    coeff n v+q.2.1*shifted (fun i => coeff i v) q.1 n := by
-  rw [lin,mul_add,mul_one,map_add,←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
-  exact congrArg (_+·) (mul_comm ..)
-private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
-    (init : ∀ n ≤ H, t 0 n = if n = 0 then 1 else 0)
-    (good : ∀ k < K, 0 < (ops k).1 ∧ ∀ n ≤ H, spec (ops k) (t k) (t (k + 1)) n) :
-    ∀ k≤K,∀ n≤H,coeff n (walk ops k)=t k n := by
-  intro k; induction k with
-  | zero => intro _ n hh; rw [walk,coeff_one,init n hh]
-  | succ k ih =>
-    intro hk n hn; have old:=ih (by omega); obtain ⟨hd,law⟩:=good k (by omega)
-    cases flag:(ops k).2.2 with
-    | false =>
-      rw [walk,flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
-      have e:=law n hn; simp only [spec,flag,Bool.false_eq_true,ite_false] at e
-      rw [old _ hn]; unfold shifted at *; split <;> rename_i hv
-      · dsimp only; rw [old (n-(ops k).1) (by omega)]; simpa only [hv,ite_true] using e
-      · simpa only [hv,ite_false] using e
-    | true =>
-      have oneC : constantCoeff (lin (ops k))=1 := by
-        simp [lin,map_add,map_mul,map_pow,zero_pow (Nat.ne_of_gt hd)]
-      have back : walk ops (k+1)*lin (ops k)=walk ops k := by
-        rw [walk,flag]; simp only [ite_true]; rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
-      induction n using Nat.strong_induction_on with
-      | ind n inat =>
-        have z:=congrArg (coeff n) back; rw [coeffLin,old _ hn] at z
-        have e:=law n hn; simp only [spec,flag,ite_true] at e; unfold shifted at e z
-        split at z <;> rename_i hz
-        · rw [ite_eq_left hz] at e; dsimp only at z
-          rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
-        · rw [ite_eq_right hz] at e; linarith
+open MockSeriesWalk (spec walkEqOfChecks)
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
 /-- The operators of `B`: operator $j$ has size $2\lfloor j/3\rfloor+1$; it multiplies by
 $1-q^d$ when $j\equiv2\pmod3$ and divides by $1+q^d$ otherwise. So `walk signedFOp (3m-1)`
@@ -1280,23 +1247,10 @@ private lemma signedFCheck2 : ∀ (a : Fin 11) (b : Fin 161), let k:=24+a.val
   unfold spec; decide +kernel
 private lemma signedFSound (k n : ℕ) (hk : k ≤ 35) (hn : n ≤ 160) : coeff n (walk signedFOp
     k)=signedFT k n := by
-  apply walkEq 160 35 signedFOp signedFT _ _ k hk n hn
-  · intro z hz; exact signedFInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 161) : 0<(signedFOp j).1 ∧ spec (signedFOp j) (signedFT j) (signedFT
-      (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(signedFOp k).1 ∧ spec (signedFOp k) (signedFT k)
-          (signedFT (k+1)) x.val) d) (signedFCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(signedFOp k).1 ∧ spec (signedFOp k) (signedFT k)
-          (signedFT (k+1)) x.val) d) (signedFCheck1 ⟨j-12,by omega⟩ x)
-      have d : j=24+(j-24) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(signedFOp k).1 ∧ spec (signedFOp k) (signedFT k)
-        (signedFT (k+1)) x.val) d) (signedFCheck2 ⟨j-24,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  set_option smartUnfolding false in
+  exact walkEqOfChecks lin (fun _ => rfl) walk (fun _ => rfl) (fun _ _ => rfl)
+    160 35 signedFOp signedFT signedFInit
+    signedFCheck0 signedFCheck1 signedFCheck2 k hk n hn
 /-- The companion operators: operator $j$ has size $d=2\lfloor j/3\rfloor+1$; it multiplies by
 $1+q^d$ when $j\equiv2\pmod3$ and divides by $1-q^d$ otherwise. -/
 public def colorFOp (j : ℕ) : Op := (2*(j/3)+1,(if j%3=2 then 1 else -1),decide (j%3≠2))
@@ -2510,23 +2464,10 @@ private lemma colorFCheck2 : ∀ (a : Fin 11) (b : Fin 161), let k:=24+a.val
   unfold spec; decide +kernel
 private lemma colorFSound (k n : ℕ) (hk : k ≤ 35) (hn : n ≤ 160) : coeff n
     (walk colorFOp k)=colorFT k n := by
-  apply walkEq 160 35 colorFOp colorFT _ _ k hk n hn
-  · intro z hz; exact colorFInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 161) : 0<(colorFOp j).1 ∧ spec (colorFOp j) (colorFT j) (colorFT
-      (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(colorFOp k).1 ∧ spec (colorFOp k) (colorFT k)
-          (colorFT (k+1)) x.val) d) (colorFCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(colorFOp k).1 ∧ spec (colorFOp k) (colorFT k)
-          (colorFT (k+1)) x.val) d) (colorFCheck1 ⟨j-12,by omega⟩ x)
-      have d : j=24+(j-24) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(colorFOp k).1 ∧ spec (colorFOp k) (colorFT k)
-        (colorFT (k+1)) x.val) d) (colorFCheck2 ⟨j-24,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  set_option smartUnfolding false in
+  exact walkEqOfChecks lin (fun _ => rfl) walk (fun _ => rfl) (fun _ _ => rfl)
+    160 35 colorFOp colorFT colorFInit
+    colorFCheck0 colorFCheck1 colorFCheck2 k hk n hn
 /-- The series $B=\sum_{m\ge1}(-1)^m q^{m^2}\,$`walk signedFOp (3m-1)`. Written out, this is
 $q^{1/8}M(q)$ for the series $M$ in Ono's account of the projective plane. -/
 public def B : S := PowerSeries.mk fun n => ∑ j∈Finset.range n.sqrt,let m:=j+1

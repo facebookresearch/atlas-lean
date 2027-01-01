@@ -33,6 +33,8 @@ universe v u
 
 namespace AlgebraicTopology.BisimplicialEilenbergZilber
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {A : Type u} [Category.{v} A] [Preadditive A]
   (B : SimplicialObject (SimplicialObject A))
 

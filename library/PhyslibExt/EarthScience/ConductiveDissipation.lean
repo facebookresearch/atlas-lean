@@ -49,13 +49,11 @@ namespace EarthScience
 
 /-! ## A. Nonnegative conductive dissipation -/
 
-set_option linter.unusedVariables false in
 /-- With nonnegative conductivity `k`, the conductive dissipation is
 nonnegative: pointwise, `0 ≤ k * (T'(z))^2`, and integrated over
 `[a, b]`, `0 ≤ ∫ z in a..b, k * (T'(z))^2`. -/
 theorem conductive_dissipation_nonneg
-    {k : ℝ} (hk : 0 ≤ k) {T : ℝ → ℝ} {a b z : ℝ} (hab : a ≤ b)
-    (hInt : IntervalIntegrable (fun z => k * (deriv T z) ^ 2) volume a b) :
+    {k : ℝ} (hk : 0 ≤ k) {T : ℝ → ℝ} {a b z : ℝ} (hab : a ≤ b) :
     0 ≤ k * (deriv T z) ^ 2 ∧
     0 ≤ ∫ z in a..b, k * (deriv T z) ^ 2 := by
   exact ⟨mul_nonneg hk (sq_nonneg _),

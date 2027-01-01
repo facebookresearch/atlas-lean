@@ -3,8 +3,8 @@
 Kitaev's toric code places qubits on the edges of a square lattice on the torus, with four-qubit check operators on
 vertices and faces. It encodes two qubits, its logical operators are products along homologically nontrivial loops, and
 its distance is the linear size $L$ of the lattice. The planar surface code replaces the torus by a square with two kinds
-of boundary and encodes one qubit with distance $L$. Minimum-weight matching of the defects decodes bit flips, with a
-threshold error rate below which decoding succeeds with probability tending to one.
+of boundary and encodes one qubit with distance $L$. Under independent edge flips and perfect syndrome readout,
+minimum-weight matching of the defects decodes bit flips with probability tending to one below the error threshold.
 
 - [Toric code](toric-code.md)
 - [The toric code check operators commute](toric-code-check-operators-commute.md)
@@ -21,8 +21,11 @@ threshold error rate below which decoding succeeds with probability tending to o
 - [The probability that a fixed cycle lies in the error plus the correction](probability-that-a-fixed-cycle-lies-in-the-error-plus-the-correction.md)
 - [Counting self-avoiding walks on the square lattice](counting-self-avoiding-walks-on-the-square-lattice.md)
 - [Minimum-weight decoding fails only on a homologically nontrivial cycle](minimum-weight-decoding-fails-only-on-a-nontrivial-cycle.md)
-- [Color code](color-code.md)
+- [Color codes](color-codes/README.md)
 - [Triangular color codes have transversal Clifford gates](triangular-color-codes-have-transversal-clifford-gates.md)
+- [Merging two planar surface code patches measures a joint logical Pauli operator](merging-planar-surface-code-patches.md)
+- [Splitting a planar surface code patch](splitting-a-planar-surface-code-patch.md)
+- [CNOT by lattice surgery](cnot-by-lattice-surgery.md)
 - [Lattice surgery](lattice-surgery.md)
 
 ## Related topics

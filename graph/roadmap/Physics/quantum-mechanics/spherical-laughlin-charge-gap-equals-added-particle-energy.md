@@ -21,3 +21,4 @@ Transport the nonzero Laughlin polynomial vector into normalized occupation coor
 - [Ground-sector zero energies](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/LaughlinGround.lean#L85-L103)
 - [Zero energy in the predecessor sector](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/Recursion.lean#L71-L100)
 - [Equality from the two zero energies](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/Comparison.lean#L23-L30)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

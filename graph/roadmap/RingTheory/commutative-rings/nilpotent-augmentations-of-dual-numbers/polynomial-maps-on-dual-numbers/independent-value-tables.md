@@ -20,7 +20,7 @@ is a well-defined bijection from $\mathcal F(D)$ onto the set of **all** ordered
 
 ## Proof depends on
 
-- [Three value tables determine a polynomial function on dual numbers](equality-of-functions.md), for well-definedness and injectivity.
+- [Three value tables determine a polynomial function on dual numbers](three-value-tables.md), for well-definedness and injectivity.
 - [Interpolating values and first derivatives over a finite field](value-and-derivative-interpolation.md), for surjectivity.
 
 ## Sources

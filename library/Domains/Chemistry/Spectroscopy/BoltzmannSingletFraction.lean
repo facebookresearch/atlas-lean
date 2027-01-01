@@ -132,6 +132,42 @@ theorem tendsto_singletFraction_gap_atBot {k_B T : ℝ} (hk : 0 < k_B) (hT : 0 <
   have hx := Real.tendsto_exp_atBot.comp (tendsto_id.atBot_div_const (mul_pos hk hT))
   simpa [singletFraction] using tendsto_weight_of_exp hx (by norm_num)
 
+/-- For positive Boltzmann constant `k_B` and temperature `T`, suppose the populations `n` of
+one singlet at energy `E_S` and three triplet sublevels at `E_T` are a common positive multiple
+of their Boltzmann weights. Their sum is positive and the singlet's share of that sum is
+`1 / (1 + 3 exp(ΔE / (k_B T)))`, where `ΔE = E_S − E_T`. No population outside these four
+sublevels enters the conditioning.
+
+For every real gap the denominator exceeds one. The fraction strictly decreases with the gap,
+equals `1 / 4` at zero gap and tends to zero and one as the gap tends to `+∞` and `−∞`,
+respectively. For each positive gap it strictly increases with temperature on `T > 0`.
+These properties, including the inverted-gap extension, are derived here from the formula.
+
+Source: [R. Gómez-Bombarelli et al., *Design of efficient molecular organic light-emitting diodes
+by a high-throughput virtual screening and experimental approach* (p. 1122, Eq. 1 and the
+pre-equilibrium paragraph)][gomezbombarelli2016design] (not read; unverified).
+
+Source: [LibreTexts, *Physical Chemistry* (§17.2, canonical state probability)][libretextsBoltzmann]
+(not read; unverified). -/
+theorem equilibrium_singletFraction {k_B T : ℝ} (hk : 0 < k_B) (hT : 0 < T) :
+    (∀ (E_S E_T : ℝ) (n : Fin 4 → ℝ),
+      (∃ c : ℝ, 0 < c ∧ ∀ i, n i = c * Real.exp (-(1 / (k_B * T)) * ![E_S, E_T, E_T, E_T] i)) →
+      0 < ∑ i, n i ∧ n 0 / (∑ i, n i) = singletFraction (E_S - E_T) k_B T) ∧
+    (∀ ΔE : ℝ, 1 < 1 + 3 * Real.exp (ΔE / (k_B * T))) ∧
+    StrictAnti (fun ΔE => singletFraction ΔE k_B T) ∧
+    (∀ ΔE : ℝ, 0 < ΔE → StrictMonoOn (singletFraction ΔE k_B) (Set.Ioi 0)) ∧
+    singletFraction 0 k_B T = 1 / 4 ∧
+    Tendsto (fun ΔE => singletFraction ΔE k_B T) atTop (𝓝 0) ∧
+    Tendsto (fun ΔE => singletFraction ΔE k_B T) atBot (𝓝 1) := by
+  refine ⟨?_, fun _ => lt_add_of_pos_right _ (by positivity), singletFraction_strictAnti_gap hk hT,
+    fun _ hΔ => singletFraction_strictMonoOn_temperature hΔ hk, singletFraction_zero_gap k_B T,
+    tendsto_singletFraction_gap_atTop hk hT, tendsto_singletFraction_gap_atBot hk hT⟩
+  rintro E_S E_T n ⟨c, hc, hn⟩
+  simp_rw [hn, ← Finset.mul_sum]
+  refine ⟨mul_pos hc (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty), ?_⟩
+  rw [mul_div_mul_left _ _ hc.ne']
+  exact boltzmannProb_singlet E_S E_T k_B T (mul_pos hk hT).ne'
+
 /-- At any fixed real gap and nonzero `k_B`, the fraction tends to `1 / 4` as `T → +∞`.
 For positive `k_B`, this is equipartition among one singlet and three triplet sublevels. -/
 theorem tendsto_singletFraction_temperature_atTop (ΔE : ℝ) {k_B : ℝ} (hk : k_B ≠ 0) :

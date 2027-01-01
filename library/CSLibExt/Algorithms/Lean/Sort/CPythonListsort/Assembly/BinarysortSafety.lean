@@ -120,137 +120,104 @@ def binarysortTraced? (state : MergeState κ ν) (slice : SortSlice κ ν)
   else
     TraceResult.failure
 
-/-! ## Merge-memory event freedom -/
+/-! ## Merge-memory and logical-policy event freedom -/
 
-private theorem binarysortSearchTraced_memoryEvents_eq_nil
+private theorem bind_events_eq_nil {α β} {current : TraceResult α} {next : α → TraceResult β}
+    (hcurrent : current.trace.memoryEvents = [] ∧ current.trace.policyEvents = [])
+    (hnext : ∀ value, (next value).trace.memoryEvents = [] ∧ (next value).trace.policyEvents = []) :
+    (current.bind next).trace.memoryEvents = [] ∧ (current.bind next).trace.policyEvents = [] :=
+  ⟨TraceResult.memoryEvents_bind_eq_nil current next hcurrent.1 (fun x => (hnext x).1),
+    TraceResult.policyEvents_bind_eq_nil current next hcurrent.2 (fun x => (hnext x).2)⟩
+
+private theorem binarysortSearchTraced_events_eq_nil
     (fuel : Nat) (lt : BoolComparator κ) (slice : SortSlice κ ν)
     (base : Int) (pivot : SortSliceEntry κ ν) (left right : Nat) :
-    (binarysortSearchTraced? fuel lt slice base pivot left
-      right).trace.memoryEvents = [] := by
+    let trace := (binarysortSearchTraced? fuel lt slice base pivot left right).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
   induction fuel generalizing left right with
   | zero =>
-      by_cases hactive : left < right
-      · simp [binarysortSearchTraced?, hactive,
-          TraceResult.markFuelExhausted, TraceResult.pure,
-          AccessTrace.empty, AccessTrace.compose, AccessTrace.exhausted]
-      · simp [binarysortSearchTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
+      rw [binarysortSearchTraced?]
+      split <;> exact ⟨rfl, rfl⟩
   | succ fuel ih =>
       rw [binarysortSearchTraced?]
-      by_cases hactive : left < right
-      · rw [if_pos hactive]
-        apply TraceResult.memoryEvents_bind_eq_nil
-        · rfl
+      split
+      · apply bind_events_eq_nil
+        · exact ⟨rfl, rfl⟩
         · intro entry
-          by_cases hcomparison : iflt lt pivot.key entry.key = true
-          · rw [if_pos hcomparison]
-            exact ih left ((left + right) / 2)
-          · rw [if_neg hcomparison]
-            exact ih (((left + right) / 2) + 1) right
-      · rw [if_neg hactive]
-        rfl
+          split <;> exact ih _ _
+      · exact ⟨rfl, rfl⟩
 
-private theorem copyKeysFromTraced_memoryEvents_eq_nil
-    (destination source : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.copyKeysFromTraced? destination source dst
-      src).trace.memoryEvents = [] := by
-  unfold SortSlice.copyKeysFromTraced?
-  apply TraceResult.memoryEvents_bind_eq_nil
-  · rfl
-  · intro entry
-    rfl
-
-private theorem copyValuesFromTraced_memoryEvents_eq_nil
-    (destination source : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.copyValuesFromTraced? destination source dst
-      src).trace.memoryEvents = [] := by
-  unfold SortSlice.copyValuesFromTraced?
-  apply TraceResult.memoryEvents_bind_eq_nil
-  · rfl
-  · intro entry
-    rfl
-
-private theorem memmoveBackwardKeysTraced_memoryEvents_eq_nil
+private theorem memmoveBackwardKeysTraced_events_eq_nil
     (count : Nat) (slice : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.memmoveBackwardKeysTraced? count slice dst
-      src).trace.memoryEvents = [] := by
+    let trace := (SortSlice.memmoveBackwardKeysTraced? count slice dst src).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
   induction count generalizing slice with
-  | zero => rfl
+  | zero => exact ⟨rfl, rfl⟩
   | succ count ih =>
       rw [SortSlice.memmoveBackwardKeysTraced?]
-      apply TraceResult.memoryEvents_bind_eq_nil
-      · exact copyKeysFromTraced_memoryEvents_eq_nil _ _ _ _
-      · intro updated
-        exact ih updated
+      refine bind_events_eq_nil ?_ ih
+      unfold SortSlice.copyKeysFromTraced?
+      exact bind_events_eq_nil ⟨rfl, rfl⟩ (fun _ => ⟨rfl, rfl⟩)
 
-private theorem memmoveBackwardValuesTraced_memoryEvents_eq_nil
+private theorem memmoveBackwardValuesTraced_events_eq_nil
     (count : Nat) (slice : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.memmoveBackwardValuesTraced? count slice dst
-      src).trace.memoryEvents = [] := by
+    let trace := (SortSlice.memmoveBackwardValuesTraced? count slice dst src).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
   induction count generalizing slice with
-  | zero => rfl
+  | zero => exact ⟨rfl, rfl⟩
   | succ count ih =>
       rw [SortSlice.memmoveBackwardValuesTraced?]
-      apply TraceResult.memoryEvents_bind_eq_nil
-      · exact copyValuesFromTraced_memoryEvents_eq_nil _ _ _ _
-      · intro updated
-        exact ih updated
+      refine bind_events_eq_nil ?_ ih
+      unfold SortSlice.copyValuesFromTraced?
+      exact bind_events_eq_nil ⟨rfl, rfl⟩ (fun _ => ⟨rfl, rfl⟩)
 
-private theorem binarysortShiftInsertTraced_memoryEvents_eq_nil
+private theorem binarysortShiftInsertTraced_events_eq_nil
     (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int)
     (ok position : Nat) (pivot : SortSliceEntry κ ν) :
-    (binarysortShiftInsertTraced? valuesPresent slice base ok position
-      pivot).trace.memoryEvents = [] := by
+    let trace := (binarysortShiftInsertTraced? valuesPresent slice base ok position pivot).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
   unfold binarysortShiftInsertTraced?
-  apply TraceResult.memoryEvents_bind_eq_nil
-  · exact memmoveBackwardKeysTraced_memoryEvents_eq_nil _ _ _ _
-  · intro keyShifted
-    apply TraceResult.memoryEvents_bind_eq_nil
-    · rfl
-    · intro keyResult
-      cases valuesPresent
-      · rfl
-      · apply TraceResult.memoryEvents_bind_eq_nil
-        · rfl
-        · intro valuePivot
-          apply TraceResult.memoryEvents_bind_eq_nil
-          · exact memmoveBackwardValuesTraced_memoryEvents_eq_nil _ _ _ _
-          · intro valueShifted
-            rfl
+  refine bind_events_eq_nil (memmoveBackwardKeysTraced_events_eq_nil _ _ _ _) ?_
+  intro keyShifted
+  refine bind_events_eq_nil ⟨rfl, rfl⟩ ?_
+  intro keyResult
+  cases valuesPresent
+  · exact ⟨rfl, rfl⟩
+  · refine bind_events_eq_nil ⟨rfl, rfl⟩ ?_
+    intro valuePivot
+    exact bind_events_eq_nil (memmoveBackwardValuesTraced_events_eq_nil _ _ _ _)
+      (fun _ => ⟨rfl, rfl⟩)
 
-private theorem binarysortLoopTraced_memoryEvents_eq_nil
+private theorem binarysortLoopTraced_events_eq_nil
     (fuel : Nat) (state : MergeState κ ν) (slice : SortSlice κ ν)
     (base : Int) (n ok : Nat) :
-    (binarysortLoopTraced? fuel state slice base n ok).trace.memoryEvents =
-      [] := by
+    let trace := (binarysortLoopTraced? fuel state slice base n ok).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
   induction fuel generalizing slice ok with
   | zero =>
-      by_cases hactive : ok < n
-      · simp [binarysortLoopTraced?, hactive, TraceResult.markFuelExhausted,
-          TraceResult.pure, AccessTrace.empty, AccessTrace.compose,
-          AccessTrace.exhausted]
-      · simp [binarysortLoopTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
+      rw [binarysortLoopTraced?]
+      split <;> exact ⟨rfl, rfl⟩
   | succ fuel ih =>
       rw [binarysortLoopTraced?]
-      by_cases hactive : ok < n
-      · rw [if_pos hactive]
-        apply TraceResult.memoryEvents_bind_eq_nil
-        · rfl
-        · intro pivot
-          apply TraceResult.memoryEvents_bind_eq_nil
-          · exact binarysortSearchTraced_memoryEvents_eq_nil _ _ _ _ _ _ _
-          · intro search
-            by_cases hexhausted : search.fuelExhausted = true
-            · rw [if_pos hexhausted]
-              rfl
-            · rw [if_neg hexhausted]
-              apply TraceResult.memoryEvents_bind_eq_nil
-              · exact binarysortShiftInsertTraced_memoryEvents_eq_nil _ _ _ _ _ _
-              · intro updated
-                exact ih updated (ok + 1)
-      · rw [if_neg hactive]
-        rfl
+      split
+      · refine bind_events_eq_nil ⟨rfl, rfl⟩ ?_
+        intro pivot
+        refine bind_events_eq_nil (binarysortSearchTraced_events_eq_nil _ _ _ _ _ _ _) ?_
+        intro search
+        split
+        · exact ⟨rfl, rfl⟩
+        · exact bind_events_eq_nil (binarysortShiftInsertTraced_events_eq_nil _ _ _ _ _ _)
+            (fun updated => ih updated (ok + 1))
+      · exact ⟨rfl, rfl⟩
+
+private theorem binarysortTraced_events_eq_nil
+    (state : MergeState κ ν) (slice : SortSlice κ ν) (base : Int) (n ok : Nat) :
+    let trace := (binarysortTraced? state slice base n ok).trace
+    trace.memoryEvents = [] ∧ trace.policyEvents = [] := by
+  unfold binarysortTraced?
+  split
+  · exact binarysortLoopTraced_events_eq_nil _ _ _ _ _ _
+  · exact ⟨rfl, rfl⟩
 
 /-- The complete `binarysort` wrapper cannot emit a merge-memory boundary on
 any admitted, rejected, comparator-selected, or fuel-exhaustion path. -/
@@ -258,126 +225,7 @@ theorem binarysortTraced_memoryEvents_eq_nil
     (state : MergeState κ ν) (slice : SortSlice κ ν) (base : Int)
     (n ok : Nat) :
     (binarysortTraced? state slice base n ok).trace.memoryEvents = [] := by
-  unfold binarysortTraced?
-  by_cases hadmitted : 1 ≤ n ∧ ok ≤ n ∧ n ≤ MAX_MINRUN.toNat
-  · rw [if_pos hadmitted]
-    exact binarysortLoopTraced_memoryEvents_eq_nil _ _ _ _ _ _
-  · rw [if_neg hadmitted]
-    rfl
-
-/-! ## Logical-policy event freedom -/
-
-private theorem binarysortSearchTraced_policyEvents_eq_nil
-    (fuel : Nat) (lt : BoolComparator κ) (slice : SortSlice κ ν)
-    (base : Int) (pivot : SortSliceEntry κ ν) (left right : Nat) :
-    (binarysortSearchTraced? fuel lt slice base pivot left
-      right).trace.policyEvents = [] := by
-  induction fuel generalizing left right with
-  | zero =>
-      by_cases hactive : left < right
-      · simp [binarysortSearchTraced?, hactive,
-          TraceResult.markFuelExhausted, TraceResult.pure,
-          AccessTrace.empty, AccessTrace.compose, AccessTrace.exhausted]
-      · simp [binarysortSearchTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
-  | succ fuel ih =>
-      rw [binarysortSearchTraced?]
-      by_cases hactive : left < right
-      · rw [if_pos hactive]
-        apply TraceResult.policyEvents_bind_eq_nil
-        · rfl
-        · intro entry
-          by_cases hcomparison : iflt lt pivot.key entry.key = true
-          · rw [if_pos hcomparison]
-            exact ih left ((left + right) / 2)
-          · rw [if_neg hcomparison]
-            exact ih (((left + right) / 2) + 1) right
-      · rw [if_neg hactive]
-        rfl
-
-private theorem memmoveBackwardKeysTraced_policyEvents_eq_nil
-    (count : Nat) (slice : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.memmoveBackwardKeysTraced? count slice dst
-      src).trace.policyEvents = [] := by
-  induction count generalizing slice with
-  | zero => rfl
-  | succ count ih =>
-      rw [SortSlice.memmoveBackwardKeysTraced?]
-      apply TraceResult.policyEvents_bind_eq_nil
-      · unfold SortSlice.copyKeysFromTraced?
-        apply TraceResult.policyEvents_bind_eq_nil <;> intros <;> rfl
-      · intro updated
-        exact ih updated
-
-private theorem memmoveBackwardValuesTraced_policyEvents_eq_nil
-    (count : Nat) (slice : SortSlice κ ν) (dst src : Int) :
-    (SortSlice.memmoveBackwardValuesTraced? count slice dst
-      src).trace.policyEvents = [] := by
-  induction count generalizing slice with
-  | zero => rfl
-  | succ count ih =>
-      rw [SortSlice.memmoveBackwardValuesTraced?]
-      apply TraceResult.policyEvents_bind_eq_nil
-      · unfold SortSlice.copyValuesFromTraced?
-        apply TraceResult.policyEvents_bind_eq_nil <;> intros <;> rfl
-      · intro updated
-        exact ih updated
-
-private theorem binarysortShiftInsertTraced_policyEvents_eq_nil
-    (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int)
-    (ok position : Nat) (pivot : SortSliceEntry κ ν) :
-    (binarysortShiftInsertTraced? valuesPresent slice base ok position
-      pivot).trace.policyEvents = [] := by
-  unfold binarysortShiftInsertTraced?
-  apply TraceResult.policyEvents_bind_eq_nil
-  · exact memmoveBackwardKeysTraced_policyEvents_eq_nil _ _ _ _
-  · intro keyShifted
-    apply TraceResult.policyEvents_bind_eq_nil
-    · rfl
-    · intro keyResult
-      cases valuesPresent
-      · rfl
-      · apply TraceResult.policyEvents_bind_eq_nil
-        · rfl
-        · intro valuePivot
-          apply TraceResult.policyEvents_bind_eq_nil
-          · exact memmoveBackwardValuesTraced_policyEvents_eq_nil _ _ _ _
-          · intro valueShifted
-            rfl
-
-private theorem binarysortLoopTraced_policyEvents_eq_nil
-    (fuel : Nat) (state : MergeState κ ν) (slice : SortSlice κ ν)
-    (base : Int) (n ok : Nat) :
-    (binarysortLoopTraced? fuel state slice base n ok).trace.policyEvents =
-      [] := by
-  induction fuel generalizing slice ok with
-  | zero =>
-      by_cases hactive : ok < n
-      · simp [binarysortLoopTraced?, hactive, TraceResult.markFuelExhausted,
-          TraceResult.pure, AccessTrace.empty, AccessTrace.compose,
-          AccessTrace.exhausted]
-      · simp [binarysortLoopTraced?, hactive, TraceResult.pure,
-          AccessTrace.empty]
-  | succ fuel ih =>
-      rw [binarysortLoopTraced?]
-      by_cases hactive : ok < n
-      · rw [if_pos hactive]
-        apply TraceResult.policyEvents_bind_eq_nil
-        · rfl
-        · intro pivot
-          apply TraceResult.policyEvents_bind_eq_nil
-          · exact binarysortSearchTraced_policyEvents_eq_nil _ _ _ _ _ _ _
-          · intro search
-            by_cases hexhausted : search.fuelExhausted = true
-            · rw [if_pos hexhausted]
-              rfl
-            · rw [if_neg hexhausted]
-              apply TraceResult.policyEvents_bind_eq_nil
-              · exact binarysortShiftInsertTraced_policyEvents_eq_nil _ _ _ _ _ _
-              · intro updated
-                exact ih updated (ok + 1)
-      · rw [if_neg hactive]
-        rfl
+  exact (binarysortTraced_events_eq_nil state slice base n ok).1
 
 /-- The complete binary-insertion helper cannot emit a formed-run or
 logical-merge event on any admitted or rejected branch. -/
@@ -385,12 +233,7 @@ theorem binarysortTraced_policyEvents_eq_nil
     (state : MergeState κ ν) (slice : SortSlice κ ν) (base : Int)
     (n ok : Nat) :
     (binarysortTraced? state slice base n ok).trace.policyEvents = [] := by
-  unfold binarysortTraced?
-  by_cases hadmitted : 1 ≤ n ∧ ok ≤ n ∧ n ≤ MAX_MINRUN.toNat
-  · rw [if_pos hadmitted]
-    exact binarysortLoopTraced_policyEvents_eq_nil _ _ _ _ _ _
-  · rw [if_neg hadmitted]
-    rfl
+  exact (binarysortTraced_events_eq_nil state slice base n ok).2
 
 /-! ## Exact erasure -/
 
@@ -558,6 +401,14 @@ theorem bind {α β} (current : TraceResult α) (next : α → TraceResult β)
   · rw [TraceResult.trace_bind, hresult,
       AccessTrace.tempPayloadAccessesLive_compose]
     exact ⟨hcurrent.tempLive, hnext.tempLive⟩
+
+private theorem bind_success {α β} {current : TraceResult α} {next : α → TraceResult β}
+    {value : α} {result : β} (hresult : current.result = some value)
+    (hsafe : BinarysortTraceSafe current)
+    (hnext : (next value).result = some result ∧ BinarysortTraceSafe (next value)) :
+    (current.bind next).result = some result ∧ BinarysortTraceSafe (current.bind next) :=
+  ⟨(bind_result_of_eq_some current next value hresult).trans hnext.1,
+    bind current next value hresult hsafe hnext.2⟩
 
 end BinarysortTraceSafe
 
@@ -803,6 +654,17 @@ structure BinarysortSearchSafetyPost
   positionLower : left ≤ result.position
   positionUpper : result.position ≤ right
 
+private theorem binarysortSearchTraced_safe_done
+    (fuel : Nat) (lt : BoolComparator κ) (slice : SortSlice κ ν)
+    (base : Int) (pivot : SortSliceEntry κ ν) (left : Nat) :
+    ∃ result, BinarysortSearchSafetyPost fuel lt slice base pivot left left result := by
+  let result : BinarySearchResult := { position := left, fuelExhausted := false }
+  have hdone : binarysortSearchTraced? fuel lt slice base pivot left left =
+      TraceResult.pure result := by
+    cases fuel <;> simp [binarysortSearchTraced?, result]
+  exact ⟨result, by rw [hdone]; rfl, rfl, hdone.symm ▸ BinarysortTraceSafe.pure result,
+    Nat.le_refl _, Nat.le_refl _⟩
+
 /-- Interval width is a sufficient fuel measure: every active comparison
 strictly shrinks the unknown interval, so `right - left` units suffice. -/
 theorem binarysortSearchTraced_safe
@@ -817,109 +679,34 @@ theorem binarysortSearchTraced_safe
   | zero =>
       have heq : left = right := by omega
       subst right
-      let result : BinarySearchResult :=
-        { position := left, fuelExhausted := false }
-      refine ⟨result, ?_⟩
-      exact
-        { resultEq := by
-            simp [binarysortSearchTraced?, TraceResult.pure, result]
-          resultFuel := rfl
-          traceSafe := by
-            simpa [binarysortSearchTraced?, result] using
-              (BinarysortTraceSafe.pure result)
-          positionLower := Nat.le_refl _
-          positionUpper := Nat.le_refl _ }
+      exact binarysortSearchTraced_safe_done _ _ _ _ _ _
   | succ fuel ih =>
       by_cases hactive : left < right
       · let middle := (left + right) / 2
-        have hmiddleLower : left ≤ middle := by
+        have hmiddleN : middle < n := by
           dsimp [middle]
           omega
-        have hmiddleUpper : middle < right := by
-          dsimp [middle]
-          omega
-        have hmiddleN : middle < n := lt_of_lt_of_le hmiddleUpper hright
-        have hindex :=
-          indexInBounds_of_range_offset slice base n middle hrange hmiddleN
-        rcases read_result_of_indexInBounds slice (base + Int.ofNat middle)
-            hindex with ⟨entry, hreadResult, hread⟩
-        have hreadSafe := keysRead_safe slice (base + Int.ofNat middle) hindex
-        by_cases hlt : lt pivot.key entry.key = true
-        · have hnextWidth : middle - left ≤ fuel := by
-            dsimp [middle]
-            omega
-          rcases ih left middle hmiddleLower (Nat.le_trans
-              hmiddleUpper.le hright) hnextWidth with ⟨result, hpost⟩
-          have htrace : BinarysortTraceSafe
-              ((TraceResult.sortSliceKeysRead? slice
-                (base + Int.ofNat middle)).bind fun current =>
-                  if iflt lt pivot.key current.key then
-                    binarysortSearchTraced? fuel lt slice base pivot left middle
-                  else
-                    binarysortSearchTraced? fuel lt slice base pivot
-                      (middle + 1) right) :=
-            BinarysortTraceSafe.bind _ _ entry hreadResult hreadSafe
-              (by simpa [iflt, hlt] using hpost.traceSafe)
-          refine ⟨result, ?_⟩
-          exact
-            { resultEq := by
-                unfold binarysortSearchTraced?
-                rw [if_pos hactive]
-                dsimp only
-                rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ entry
-                  hreadResult]
-                simpa [middle, iflt, hlt] using hpost.resultEq
-              resultFuel := hpost.resultFuel
-              traceSafe := by
-                simpa [binarysortSearchTraced?, hactive, middle, iflt, hlt]
-                  using htrace
-              positionLower := hpost.positionLower
-              positionUpper := Nat.le_trans hpost.positionUpper hmiddleUpper.le }
-        · have hnextWidth : right - (middle + 1) ≤ fuel := by
-            dsimp [middle]
-            omega
-          rcases ih (middle + 1) right (Nat.succ_le_of_lt hmiddleUpper)
-              hright hnextWidth with ⟨result, hpost⟩
-          have htrace : BinarysortTraceSafe
-              ((TraceResult.sortSliceKeysRead? slice
-                (base + Int.ofNat middle)).bind fun current =>
-                  if iflt lt pivot.key current.key then
-                    binarysortSearchTraced? fuel lt slice base pivot left middle
-                  else
-                    binarysortSearchTraced? fuel lt slice base pivot
-                      (middle + 1) right) :=
-            BinarysortTraceSafe.bind _ _ entry hreadResult hreadSafe
-              (by simpa [iflt, hlt] using hpost.traceSafe)
-          refine ⟨result, ?_⟩
-          exact
-            { resultEq := by
-                unfold binarysortSearchTraced?
-                rw [if_pos hactive]
-                dsimp only
-                rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ entry
-                  hreadResult]
-                simpa [middle, iflt, hlt] using hpost.resultEq
-              resultFuel := hpost.resultFuel
-              traceSafe := by
-                simpa [binarysortSearchTraced?, hactive, middle, iflt, hlt]
-                  using htrace
-              positionLower := Nat.le_trans hmiddleLower
-                (Nat.le_trans (Nat.le_succ middle) hpost.positionLower)
-              positionUpper := hpost.positionUpper }
+        have hindex := indexInBounds_of_range_offset slice base n middle hrange hmiddleN
+        obtain ⟨entry, hread, _⟩ := read_result_of_indexInBounds slice _ hindex
+        let lo := if iflt lt pivot.key entry.key then left else middle + 1
+        let hi := if iflt lt pivot.key entry.key then middle else right
+        have hbounds : left ≤ lo ∧ lo ≤ hi ∧ hi ≤ right ∧ hi - lo ≤ fuel := by
+          dsimp only [lo, hi, middle]
+          split <;> omega
+        obtain ⟨hlower, hle', hupper, hwidth'⟩ := hbounds
+        obtain ⟨result, hpost⟩ := ih lo hi hle' (hupper.trans hright) hwidth'
+        have hstep :
+            let run := binarysortSearchTraced? (fuel + 1) lt slice base pivot left right
+            run.result = some result ∧ BinarysortTraceSafe run := by
+          rw [binarysortSearchTraced?, ite_eq_left hactive]
+          apply BinarysortTraceSafe.bind_success hread (keysRead_safe slice _ hindex)
+          by_cases hlt : lt pivot.key entry.key = true <;>
+            simpa [lo, hi, middle, hlt] using And.intro hpost.resultEq hpost.traceSafe
+        exact ⟨result, hstep.1, hpost.resultFuel, hstep.2,
+          hlower.trans hpost.positionLower, hpost.positionUpper.trans hupper⟩
       · have heq : left = right := Nat.le_antisymm hle (Nat.le_of_not_gt hactive)
         subst right
-        let result : BinarySearchResult :=
-          { position := left, fuelExhausted := false }
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simp [binarysortSearchTraced?, TraceResult.pure, result]
-            resultFuel := rfl
-            traceSafe := by
-              simpa [binarysortSearchTraced?, result] using
-                (BinarysortTraceSafe.pure result)
-            positionLower := Nat.le_refl _
-            positionUpper := Nat.le_refl _ }
+        exact binarysortSearchTraced_safe_done _ _ _ _ _ _
 
 /-! ## Shift-and-insert safety -/
 
@@ -1036,18 +823,6 @@ theorem binarysortShiftInsertTraced_safe
       some keyResult
     simpa using hkeyWriteRaw
   have hkeyWriteSafe := keysWrite_safe keyShifted insertIndex pivot hinsertShifted
-  have hkeyPhaseSafe : BinarysortTraceSafe
-      ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-        fun shifted =>
-          TraceResult.sortSliceKeysWrite? shifted insertIndex pivot) :=
-    BinarysortTraceSafe.bind _ _ keyShifted hkeyShift hkeyShiftSafe hkeyWriteSafe
-  have hkeyPhaseResult :
-      ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-        fun shifted =>
-          TraceResult.sortSliceKeysWrite? shifted insertIndex pivot).result =
-        some keyResult :=
-    (BinarysortTraceSafe.bind_result_of_eq_some _ _ keyShifted hkeyShift).trans
-      hkeyWrite
   have hkeyResultMode :
       SortSlice.ValuesModeInvariant valuesPresent keyResult :=
     hkeyShiftMode.write_preserved_of_eq_some hpivotMode hkeyWriteRaw
@@ -1056,165 +831,55 @@ theorem binarysortShiftInsertTraced_safe
       hkeyWriteRaw).trans hkeyShiftSize
   have hkeyResultRange : SortSlice.RangeInBounds keyResult base n :=
     hrange.of_size_eq hkeyResultSize
-  cases valuesPresent with
-  | false =>
-      have hfalseAfterWriteSafe : BinarysortTraceSafe
-          ((TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-            fun keyResult => TraceResult.pure keyResult) :=
-        BinarysortTraceSafe.bind _ _ keyResult hkeyWrite hkeyWriteSafe
-          (BinarysortTraceSafe.pure keyResult)
-      have hfalseAfterWriteResult :
-          ((TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-            fun keyResult => TraceResult.pure keyResult).result =
+  have hstep :
+      let run := binarysortShiftInsertTraced? valuesPresent slice base ok position pivot
+      run.result = some keyResult ∧ BinarysortTraceSafe run := by
+    unfold binarysortShiftInsertTraced?
+    apply BinarysortTraceSafe.bind_success hkeyShift hkeyShiftSafe
+    apply BinarysortTraceSafe.bind_success hkeyWrite hkeyWriteSafe
+    cases valuesPresent with
+    | false => exact ⟨rfl, BinarysortTraceSafe.pure keyResult⟩
+    | true =>
+        have hpivotIndex : SortSlice.IndexInBounds slice
+            (base + Int.ofNat ok) :=
+          indexInBounds_of_range_offset slice base n ok hrange hok
+        have hvalueRead :
+            (TraceResult.sortSliceValuesRead? slice
+              (base + Int.ofNat ok)).result = some pivot := by
+          change (TraceResult.sortSliceValuesRead? slice
+            (base + Int.ofNat ok)).erase = some pivot
+          simpa using hpivot
+        have hvalueReadSafe := valuesRead_safe slice
+          (base + Int.ofNat ok) hpivotIndex
+        have hvalueShift :
+            (SortSlice.memmoveBackwardValuesTraced? count slice dst src).result =
+              some keyShifted := by
+          change
+            (SortSlice.memmoveBackwardValuesTraced? count slice dst src).erase =
+              some keyShifted
+          rw [SortSlice.erase_memmoveBackwardValuesTraced]
+          exact hkeyMove
+        rcases memmoveBackwardValuesTraced_traceSafe count slice dst src hdst hsrc with
+          ⟨valueShifted, hvalueShift', hvalueShiftSafe', hvalueShiftSize⟩
+        have hvalueShiftedEq : valueShifted = keyShifted := by
+          rw [hvalueShift] at hvalueShift'
+          exact Option.some.inj hvalueShift'.symm
+        subst valueShifted
+        have hvalueWrite :
+            (TraceResult.sortSliceValuesWrite? keyShifted insertIndex pivot).result =
               some keyResult := by
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ keyResult hkeyWrite]
-        rfl
-      have hfalseSafe : BinarysortTraceSafe
-          ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-            fun shifted =>
-              (TraceResult.sortSliceKeysWrite? shifted insertIndex pivot).bind
-                fun keyResult => TraceResult.pure keyResult) :=
-        BinarysortTraceSafe.bind _ _ keyShifted hkeyShift hkeyShiftSafe
-          hfalseAfterWriteSafe
-      have hfalseResult :
-          ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-            fun shifted =>
-              (TraceResult.sortSliceKeysWrite? shifted insertIndex pivot).bind
-                fun keyResult => TraceResult.pure keyResult).result =
-            some keyResult := by
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ keyShifted hkeyShift]
-        exact hfalseAfterWriteResult
-      refine ⟨keyResult, ?_⟩
-      exact
-        { resultEq := by
-            simpa [binarysortShiftInsertTraced?, count, dst, src, insertIndex]
-              using hfalseResult
-          traceSafe := by
-            simpa [binarysortShiftInsertTraced?, count, dst, src, insertIndex]
-              using hfalseSafe
-          exactErasure :=
-            erase_binarysortShiftInsertTraced_of_pivot false slice base ok position
-              pivot hpivot
-          valuesMode := hkeyResultMode
-          entriesSize := hkeyResultSize
-          range := hkeyResultRange }
-  | true =>
-      have hpivotIndex : SortSlice.IndexInBounds slice
-          (base + Int.ofNat ok) :=
-        indexInBounds_of_range_offset slice base n ok hrange hok
-      have hvalueRead :
-          (TraceResult.sortSliceValuesRead? slice
-            (base + Int.ofNat ok)).result = some pivot := by
-        change (TraceResult.sortSliceValuesRead? slice
-          (base + Int.ofNat ok)).erase = some pivot
-        simpa using hpivot
-      have hvalueReadSafe := valuesRead_safe slice
-        (base + Int.ofNat ok) hpivotIndex
-      have hvalueShift :
-          (SortSlice.memmoveBackwardValuesTraced? count slice dst src).result =
-            some keyShifted := by
-        change
-          (SortSlice.memmoveBackwardValuesTraced? count slice dst src).erase =
-            some keyShifted
-        rw [SortSlice.erase_memmoveBackwardValuesTraced]
-        exact hkeyMove
-      rcases memmoveBackwardValuesTraced_traceSafe count slice dst src hdst hsrc with
-        ⟨valueShifted, hvalueShift', hvalueShiftSafe', hvalueShiftSize⟩
-      have hvalueShiftedEq : valueShifted = keyShifted := by
-        rw [hvalueShift] at hvalueShift'
-        exact Option.some.inj hvalueShift'.symm
-      subst valueShifted
-      have hvalueWrite :
-          (TraceResult.sortSliceValuesWrite? keyShifted insertIndex pivot).result =
-            some keyResult := by
-        change
-          (TraceResult.sortSliceValuesWrite? keyShifted insertIndex pivot).erase =
-            some keyResult
-        simpa using hkeyWriteRaw
-      have hvalueWriteSafe :=
-        valuesWrite_safe keyShifted insertIndex pivot hinsertShifted
-      have hvalueTailSafe : BinarysortTraceSafe
-          ((TraceResult.sortSliceValuesRead? slice
-            (base + Int.ofNat ok)).bind fun valuePivot =>
-              (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                fun shifted =>
-                  TraceResult.sortSliceValuesWrite? shifted insertIndex
-                    valuePivot) := by
-        apply BinarysortTraceSafe.bind _ _ pivot hvalueRead hvalueReadSafe
-        exact BinarysortTraceSafe.bind _ _ keyShifted hvalueShift
-          hvalueShiftSafe' hvalueWriteSafe
-      have hvalueTailResult :
-          ((TraceResult.sortSliceValuesRead? slice
-            (base + Int.ofNat ok)).bind fun valuePivot =>
-              (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                fun shifted =>
-                  TraceResult.sortSliceValuesWrite? shifted insertIndex
-                    valuePivot).result = some keyResult := by
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ pivot hvalueRead]
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ keyShifted hvalueShift]
-        exact hvalueWrite
-      have hafterKeyWriteSafe : BinarysortTraceSafe
-          ((TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-            fun _ =>
-              (TraceResult.sortSliceValuesRead? slice
-                (base + Int.ofNat ok)).bind fun valuePivot =>
-                  (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                    fun shifted =>
-                      TraceResult.sortSliceValuesWrite? shifted insertIndex
-                        valuePivot) :=
-        BinarysortTraceSafe.bind _ _ keyResult hkeyWrite hkeyWriteSafe
-          hvalueTailSafe
-      have hafterKeyWriteResult :
-          ((TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-            fun _ =>
-              (TraceResult.sortSliceValuesRead? slice
-                (base + Int.ofNat ok)).bind fun valuePivot =>
-                  (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                    fun shifted =>
-                      TraceResult.sortSliceValuesWrite? shifted insertIndex
-                        valuePivot).result = some keyResult := by
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ keyResult hkeyWrite]
-        exact hvalueTailResult
-      have hfullSafe : BinarysortTraceSafe
-          ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-            fun keyShifted =>
-              (TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-                fun _ =>
-                  (TraceResult.sortSliceValuesRead? slice
-                    (base + Int.ofNat ok)).bind fun valuePivot =>
-                      (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                        fun valueShifted =>
-                          TraceResult.sortSliceValuesWrite? valueShifted
-                            insertIndex valuePivot) :=
-        BinarysortTraceSafe.bind _ _ keyShifted hkeyShift hkeyShiftSafe
-          hafterKeyWriteSafe
-      have hfullResult :
-          ((SortSlice.memmoveBackwardKeysTraced? count slice dst src).bind
-            fun keyShifted =>
-              (TraceResult.sortSliceKeysWrite? keyShifted insertIndex pivot).bind
-                fun _ =>
-                  (TraceResult.sortSliceValuesRead? slice
-                    (base + Int.ofNat ok)).bind fun valuePivot =>
-                      (SortSlice.memmoveBackwardValuesTraced? count slice dst src).bind
-                        fun valueShifted =>
-                          TraceResult.sortSliceValuesWrite? valueShifted
-                            insertIndex valuePivot).result = some keyResult := by
-        rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ keyShifted hkeyShift]
-        exact hafterKeyWriteResult
-      refine ⟨keyResult, ?_⟩
-      exact
-        { resultEq := by
-            simpa [binarysortShiftInsertTraced?, count, dst, src, insertIndex]
-              using hfullResult
-          traceSafe := by
-            simpa [binarysortShiftInsertTraced?, count, dst, src, insertIndex]
-              using hfullSafe
-          exactErasure :=
-            erase_binarysortShiftInsertTraced_of_pivot true slice base ok position
-              pivot hpivot
-          valuesMode := hkeyResultMode
-          entriesSize := hkeyResultSize
-          range := hkeyResultRange }
+          change
+            (TraceResult.sortSliceValuesWrite? keyShifted insertIndex pivot).erase =
+              some keyResult
+          simpa using hkeyWriteRaw
+        have hvalueWriteSafe :=
+          valuesWrite_safe keyShifted insertIndex pivot hinsertShifted
+        apply BinarysortTraceSafe.bind_success hvalueRead hvalueReadSafe
+        apply BinarysortTraceSafe.bind_success hvalueShift hvalueShiftSafe'
+        exact ⟨hvalueWrite, hvalueWriteSafe⟩
+  exact ⟨keyResult, hstep.1, hstep.2,
+    erase_binarysortShiftInsertTraced_of_pivot valuesPresent slice base ok position pivot hpivot,
+    hkeyResultMode, hkeyResultSize, hkeyResultRange⟩
 
 /-! ## Outer-loop and public safety -/
 
@@ -1231,6 +896,17 @@ private structure BinarysortLoopSafetyPost
   sizeEq : result.slice.entries.size = before.entries.size
   range : SortSlice.RangeInBounds result.slice base n
 
+private theorem binarysortLoopTraced_safe_done
+    (fuel : Nat) (state : MergeState κ ν) (slice : SortSlice κ ν) (base : Int) (n : Nat)
+    (hrange : SortSlice.RangeInBounds slice base n)
+    (hmode : SortSlice.ValuesModeInvariant state.a.hasValues slice) :
+    ∃ result, BinarysortLoopSafetyPost fuel state slice base n n result := by
+  let result : BinarysortResult κ ν := { slice := slice, fuelExhausted := false }
+  have hdone : binarysortLoopTraced? fuel state slice base n n = TraceResult.pure result := by
+    cases fuel <;> simp [binarysortLoopTraced?, result]
+  exact ⟨result, by rw [hdone]; rfl, rfl, hdone.symm ▸ BinarysortTraceSafe.pure result,
+    hmode, rfl, hrange⟩
+
 private theorem binarysortLoopTraced_safe
     (fuel : Nat) (state : MergeState κ ν) (slice : SortSlice κ ν)
     (base : Int) (n ok : Nat)
@@ -1243,19 +919,7 @@ private theorem binarysortLoopTraced_safe
   | zero =>
       have heq : ok = n := by omega
       subst ok
-      let result : BinarysortResult κ ν :=
-        { slice := slice, fuelExhausted := false }
-      refine ⟨result, ?_⟩
-      exact
-        { resultEq := by
-            simp [binarysortLoopTraced?, TraceResult.pure, result]
-          resultFuel := rfl
-          traceSafe := by
-            simpa [binarysortLoopTraced?, result] using
-              (BinarysortTraceSafe.pure result)
-          valuesMode := hmode
-          sizeEq := rfl
-          range := hrange }
+      exact binarysortLoopTraced_safe_done _ _ _ _ _ hrange hmode
   | succ fuel ih =>
       by_cases hactive : ok < n
       · have hpivotIndex : SortSlice.IndexInBounds slice
@@ -1274,105 +938,20 @@ private theorem binarysortLoopTraced_safe
         have hnextRemaining : n - (ok + 1) ≤ fuel := by omega
         rcases ih updated (ok + 1) hnextOk hnextRemaining hshift.range
             hshift.valuesMode with ⟨result, hrest⟩
-        have hshiftRestSafe : BinarysortTraceSafe
-            ((binarysortShiftInsertTraced? state.a.hasValues slice base ok
-              search.position pivot).bind fun updated =>
-                binarysortLoopTraced? fuel state updated base n (ok + 1)) :=
-          BinarysortTraceSafe.bind _ _ updated hshift.resultEq hshift.traceSafe
-            hrest.traceSafe
-        have hafterSearchSafe : BinarysortTraceSafe
-            ((binarysortSearchTraced? (ok + 1) state.key_compare slice base pivot
-              0 ok).bind fun current =>
-                if current.fuelExhausted then
-                  TraceResult.pure
-                    ({ slice := slice, fuelExhausted := true } :
-                      BinarysortResult κ ν)
-                else
-                  (binarysortShiftInsertTraced? state.a.hasValues slice base ok
-                    current.position pivot).bind fun updated =>
-                      binarysortLoopTraced? fuel state updated base n (ok + 1)) :=
-          BinarysortTraceSafe.bind _ _ search hsearch.resultEq hsearch.traceSafe
-            (by simpa [hsearch.resultFuel] using hshiftRestSafe)
-        have hfullSafe : BinarysortTraceSafe
-            ((TraceResult.sortSliceKeysRead? slice
-              (base + Int.ofNat ok)).bind fun pivot =>
-                (binarysortSearchTraced? (ok + 1) state.key_compare slice base
-                  pivot 0 ok).bind fun search =>
-                    if search.fuelExhausted then
-                      TraceResult.pure
-                        ({ slice := slice, fuelExhausted := true } :
-                          BinarysortResult κ ν)
-                    else
-                      (binarysortShiftInsertTraced? state.a.hasValues slice base
-                        ok search.position pivot).bind fun updated =>
-                          binarysortLoopTraced? fuel state updated base n
-                            (ok + 1)) :=
-          BinarysortTraceSafe.bind _ _ pivot hpivotResult hpivotSafe
-            hafterSearchSafe
-        have hshiftRestResult :
-            ((binarysortShiftInsertTraced? state.a.hasValues slice base ok
-              search.position pivot).bind fun updated =>
-                binarysortLoopTraced? fuel state updated base n
-                  (ok + 1)).result = some result := by
-          rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ updated
-            hshift.resultEq]
-          exact hrest.resultEq
-        have hafterSearchResult :
-            ((binarysortSearchTraced? (ok + 1) state.key_compare slice base pivot
-              0 ok).bind fun current =>
-                if current.fuelExhausted then
-                  TraceResult.pure
-                    ({ slice := slice, fuelExhausted := true } :
-                      BinarysortResult κ ν)
-                else
-                  (binarysortShiftInsertTraced? state.a.hasValues slice base ok
-                    current.position pivot).bind fun updated =>
-                      binarysortLoopTraced? fuel state updated base n
-                        (ok + 1)).result = some result := by
-          rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ search
-            hsearch.resultEq]
-          simpa [hsearch.resultFuel] using hshiftRestResult
-        have hfullResult :
-            ((TraceResult.sortSliceKeysRead? slice
-              (base + Int.ofNat ok)).bind fun pivot =>
-                (binarysortSearchTraced? (ok + 1) state.key_compare slice base
-                  pivot 0 ok).bind fun search =>
-                    if search.fuelExhausted then
-                      TraceResult.pure
-                        ({ slice := slice, fuelExhausted := true } :
-                          BinarysortResult κ ν)
-                    else
-                      (binarysortShiftInsertTraced? state.a.hasValues slice base
-                        ok search.position pivot).bind fun updated =>
-                          binarysortLoopTraced? fuel state updated base n
-                            (ok + 1)).result = some result := by
-          rw [BinarysortTraceSafe.bind_result_of_eq_some _ _ pivot hpivotResult]
-          exact hafterSearchResult
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simpa [binarysortLoopTraced?, hactive] using hfullResult
-            resultFuel := hrest.resultFuel
-            traceSafe := by
-              simpa [binarysortLoopTraced?, hactive] using hfullSafe
-            valuesMode := hrest.valuesMode
-            sizeEq := hrest.sizeEq.trans hshift.entriesSize
-            range := hrest.range }
+        have hstep :
+            let run := binarysortLoopTraced? (fuel + 1) state slice base n ok
+            run.result = some result ∧ BinarysortTraceSafe run := by
+          rw [binarysortLoopTraced?, ite_eq_left hactive]
+          apply BinarysortTraceSafe.bind_success hpivotResult hpivotSafe
+          apply BinarysortTraceSafe.bind_success hsearch.resultEq hsearch.traceSafe
+          simp only [hsearch.resultFuel, Bool.false_eq_true, ite_false]
+          apply BinarysortTraceSafe.bind_success hshift.resultEq hshift.traceSafe
+          exact ⟨hrest.resultEq, hrest.traceSafe⟩
+        exact ⟨result, hstep.1, hrest.resultFuel, hstep.2, hrest.valuesMode,
+          hrest.sizeEq.trans hshift.entriesSize, hrest.range⟩
       · have heq : ok = n := Nat.le_antisymm hok (Nat.le_of_not_gt hactive)
         subst ok
-        let result : BinarysortResult κ ν :=
-          { slice := slice, fuelExhausted := false }
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simp [binarysortLoopTraced?, TraceResult.pure, result]
-            resultFuel := rfl
-            traceSafe := by
-              simpa [binarysortLoopTraced?, result] using
-                (BinarysortTraceSafe.pure result)
-            valuesMode := hmode
-            sizeEq := rfl
-            range := hrange }
+        exact binarysortLoopTraced_safe_done _ _ _ _ _ hrange hmode
 
 /-- Public binarysort safety certificate consumed by the top-level scan. -/
 structure BinarysortSafetyPost

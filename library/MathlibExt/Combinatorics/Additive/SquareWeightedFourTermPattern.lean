@@ -48,8 +48,7 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Lemma 25. -/
 public theorem no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
     (hp : p.Prime) (hr0 : r ≠ 0) (hrEven : Even r)
-    (w₁ w₂ u : ZMod (p ^ r)) (hw₁ : IsUnit w₁) (hw₂ : IsUnit w₂)
-    (hu : IsUnit u)
+    (w₁ w₂ u : ZMod (p ^ r)) (hu : IsUnit u)
     (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
       (fun i : Fin 2 => (ZMod.cast (![w₁, w₂] i) : ZMod p))) :
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))

@@ -209,35 +209,29 @@ private lemma dense_compl_badSet (n k : ℕ) : Dense (badSet n k)ᶜ := by
       mul_le_mul_of_nonneg_left hcase hδ.le
     linarith [hS2]
 
-/-- A function differentiable at `x` lies in some `badSet`: differentiability
-gives a local Lipschitz bound, boundedness handles the far-field. -/
+/-- A function that is locally Lipschitz at `x`, in the sense
+`f y - f x = O(y - x)` as `y → x`, lies in some `badSet`: the `O` bound gives a
+local Lipschitz bound, boundedness handles the far-field. Differentiability at
+`x` is the special case used below (`HasFDerivAt.isBigO_sub`). -/
 private lemma mem_badSet_of_differentiable (f : BoundedContinuousFunction ℝ ℝ) (x : ℝ)
-    (h : DifferentiableAt ℝ (⇑f) x) :
+    (h : (fun y => f y - f x) =O[nhds x] fun y => y - x) :
     ∃ m : ℕ, f ∈ badSet m.unpair.1 m.unpair.2 := by
-  obtain ⟨f', hf'⟩ := h
-  have hloc := Asymptotics.isLittleO_iff.mp hf'.isLittleO one_pos
-  obtain ⟨r, hrpos, hr⟩ := Metric.eventually_nhds_iff_ball.mp hloc
-  have hnear : ∀ y : ℝ, y ∈ Metric.ball x r → ‖⇑f y - ⇑f x‖ ≤ (‖f'‖ + 1) * dist y x := by
+  obtain ⟨C, hC⟩ := h.bound
+  obtain ⟨r, hrpos, hr⟩ := Metric.eventually_nhds_iff_ball.mp hC
+  have hnear : ∀ y : ℝ, y ∈ Metric.ball x r → ‖⇑f y - ⇑f x‖ ≤ (|C| + 1) * dist y x := by
     intro y hy
-    have hy' := hr y hy
-    have hop : ‖f' (y - x)‖ ≤ ‖f'‖ * ‖y - x‖ :=
-      ContinuousLinearMap.le_opNorm f' (y - x)
-    have hde : dist y x = ‖y - x‖ := dist_eq_norm y x
-    have hsplit : ⇑f y - ⇑f x = (⇑f y - ⇑f x - f' (y - x)) + f' (y - x) := by ring
-    calc ‖⇑f y - ⇑f x‖
-        = ‖(⇑f y - ⇑f x - f' (y - x)) + f' (y - x)‖ := congrArg _ hsplit
-      _ ≤ ‖⇑f y - ⇑f x - f' (y - x)‖ + ‖f' (y - x)‖ := norm_add_le _ _
-      _ ≤ 1 * ‖y - x‖ + ‖f'‖ * ‖y - x‖ := add_le_add hy' hop
-      _ = (‖f'‖ + 1) * dist y x := by rw [hde]; ring
+    have hy' : ‖⇑f y - ⇑f x‖ ≤ C * ‖y - x‖ := hr y hy
+    rw [dist_eq_norm]
+    nlinarith [le_abs_self C, norm_nonneg (y - x)]
   have hB : ∀ y : ℝ, ‖⇑f y‖ ≤ ‖f‖ :=
     fun y => BoundedContinuousFunction.norm_coe_le_norm f y
   have hr2 : (0 : ℝ) < r / 2 := half_pos hrpos
   have hC : ∀ y : ℝ, ‖⇑f y - ⇑f x‖
-      ≤ max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
+      ≤ max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
     intro y
     by_cases hnear' : y ∈ Metric.ball x r
-    · calc ‖⇑f y - ⇑f x‖ ≤ (‖f'‖ + 1) * dist y x := hnear y hnear'
-        _ ≤ max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
+    · calc ‖⇑f y - ⇑f x‖ ≤ (|C| + 1) * dist y x := hnear y hnear'
+        _ ≤ max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
             apply mul_le_mul_of_nonneg_right _ dist_nonneg
             exact le_max_left _ _
     · have hfar : r / 2 ≤ dist y x := by
@@ -257,21 +251,21 @@ private lemma mem_badSet_of_differentiable (f : BoundedContinuousFunction ℝ �
           _ ≤ (‖f‖ + ‖⇑f x‖) / (r / 2) * dist y x :=
               mul_le_mul_of_nonneg_left hfar hCnn
       calc ‖⇑f y - ⇑f x‖ ≤ (‖f‖ + ‖⇑f x‖) / (r / 2) * dist y x := hbound
-        _ ≤ max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
+        _ ≤ max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := by
             apply mul_le_mul_of_nonneg_right _ dist_nonneg
             exact le_max_right _ _
-  refine ⟨Nat.pair ⌈max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ ⌈|x|⌉₊, ?_⟩
+  refine ⟨Nat.pair ⌈max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ ⌈|x|⌉₊, ?_⟩
   simp only [Nat.unpair_pair]
   refine ⟨x, Set.mem_Icc.mpr ⟨?_, ?_⟩, fun y => ?_⟩
   · have hxle : |x| ≤ (⌈|x|⌉₊ : ℝ) := Nat.le_ceil _
     exact neg_le_of_abs_le hxle
   · exact le_of_abs_le (Nat.le_ceil _)
   · calc ‖f y - f x‖
-        ≤ max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := hC y
-      _ ≤ (⌈max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ : ℝ) * dist y x := by
+        ≤ max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2)) * dist y x := hC y
+      _ ≤ (⌈max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ : ℝ) * dist y x := by
           apply mul_le_mul_of_nonneg_right _ dist_nonneg
           exact Nat.le_ceil _
-      _ = (⌈max (‖f'‖ + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ : ℝ) * ‖y - x‖ := by
+      _ = (⌈max (|C| + 1) ((‖f‖ + ‖⇑f x‖) / (r / 2))⌉₊ : ℝ) * ‖y - x‖ := by
           rw [dist_eq_norm]
 
 /--
@@ -292,7 +286,7 @@ theorem exists_continuous_nowhere_differentiable :
   refine ⟨f₀.toContinuousMap, fun x hx => ?_⟩
   have hx' : DifferentiableAt ℝ (⇑f₀) x := by
     rwa [BoundedContinuousFunction.coe_toContinuousMap] at hx
-  obtain ⟨m, hm⟩ := mem_badSet_of_differentiable f₀ x hx'
+  obtain ⟨m, hm⟩ := mem_badSet_of_differentiable f₀ x hx'.hasFDerivAt.isBigO_sub
   exact (hf₀ m) hm
 
 end MathlibExt.Analysis.Calculus.NowhereDifferentiable

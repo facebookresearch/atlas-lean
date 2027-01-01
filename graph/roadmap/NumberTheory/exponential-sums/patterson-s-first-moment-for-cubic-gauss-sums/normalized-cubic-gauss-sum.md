@@ -27,3 +27,4 @@ Identify the integral and residue norm for the complex Eisenstein ring; prove th
 - [PattersonFirstMoment.lean — `patterson_angularComparison`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PattersonFirstMoment.lean#L87-L90)
 - [PattersonFirstMoment.lean — `patterson_angularCancellation`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PattersonFirstMoment.lean#L91-L94)
 - [Source Eisenstein ring, Gauss sum and angular mode](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PattersonFirstMoment.lean#L16-L81)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

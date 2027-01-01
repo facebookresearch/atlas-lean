@@ -26,7 +26,7 @@ example (X Y : ℝ) : shortIntervalDivisorCount 0 X Y = 0 := by
 example : ∃ n : ℕ, n ≥ 1000 ∧
     1 ≤ shortIntervalDivisorCount n ((n : ℝ) ^ (2 / 3 : ℝ))
       ((n : ℝ) ^ ((2 / 3 : ℝ) - 1 / 3)) :=
-  exists_large_shortIntervalDivisorCount_pos (by norm_num) (by norm_num) (by norm_num)
+  exists_large_shortIntervalDivisorCount_pos (by norm_num) (by norm_num)
     (by norm_num) 1000
 
 -- At η = θ² the quadratic stays nonnegative all the way to the cap.

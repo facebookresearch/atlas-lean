@@ -77,11 +77,6 @@ private lemma sum_mul_choose_ascPochhammer_succ (m : ℕ) (α β : ℝ) (g : ℕ
   linear_combination (g (j + 1) * α * (ascPochhammer ℝ j).eval (α + 1) *
     (ascPochhammer ℝ (m - j)).eval β) * hc
 
-/-- `(α + β)⁽ⁿ⁾ > 0` for `α, β > 0`. -/
-private lemma ascPochhammer_add_pos {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (n : ℕ) :
-    0 < (ascPochhammer ℝ n).eval (α + β) :=
-  ascPochhammer_pos n _ (add_pos hα hβ)
-
 /-- The sum of `f(k) P(k)` over `k ≤ n`, with the denominator pulled out. -/
 private lemma sum_mul_betaBinomialPMF_eq (n : ℕ) (α β : ℝ) (f : ℕ → ℝ) :
     ∑ k ∈ range (n + 1), f k * betaBinomialPMF n α β k =

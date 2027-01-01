@@ -17,10 +17,9 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`. `ParallelMachinesWeightedLateJobsDefs`
-builds on them.
+These definitions are used by `CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsMemNP`
+and `CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsHardness`.
+`ParallelMachinesWeightedLateJobsDefs` builds on them.
 
 For a fixed number `m ≥ 1` of machines (`m` is not part of the instance): INSTANCE: `m` uniform
 parallel machines `M_1, …, M_m` with positive rational speeds `s_1, …, s_m`, each processing at

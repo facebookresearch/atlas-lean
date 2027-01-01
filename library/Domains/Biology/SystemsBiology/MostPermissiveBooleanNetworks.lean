@@ -13,6 +13,8 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Relation
 
+import Mathlib.Data.Finset.Piecewise
+
 /-!
 # Most permissive Boolean networks and completeness for refinements
 
@@ -210,86 +212,57 @@ private theorem interpretations_subset {x x' : Fin n → MPState}
   · rw [h]
     exact ⟨nofun, nofun⟩
 
--- Components of a finite set can be moved, one at a time, into the dynamic states their witnesses
--- in `γ(x)` allow.
-private theorem reflTransGen_switch {x : Fin n → MPState} :
-    ∀ (S : Finset (Fin n)) (t : Fin n → MPState), (∀ i ∉ S, t i = x i) →
-      (∀ i ∈ S, (t i = .up ∧ (x i = .zero ∨ x i = .down) ∧
-          ∃ z ∈ interpretations x, f z i = true) ∨
-        (t i = .down ∧ (x i = .one ∨ x i = .up) ∧ ∃ z ∈ interpretations x, f z i = false)) →
-      ReflTransGen (MPStep f) x t := by
-  classical
-  intro S
-  induction S using Finset.induction_on with
-  | empty =>
-    intro t hout _
-    have ht : t = x := funext fun i => hout i (Finset.notMem_empty i)
-    rw [ht]
-  | @insert a S ha ih =>
-    intro t hout hin
-    set t' := Function.update t a (x a) with ht'
-    have hout' : ∀ i ∉ S, t' i = x i := by
-      intro i hi
-      by_cases hia : i = a
-      · subst hia
-        simp [ht']
-      · rw [ht', Function.update_of_ne hia]
-        exact hout i (by simp [hia, hi])
-    have hin' : ∀ i ∈ S, (t' i = .up ∧ (x i = .zero ∨ x i = .down) ∧
-          ∃ z ∈ interpretations x, f z i = true) ∨
-        (t' i = .down ∧ (x i = .one ∨ x i = .up) ∧ ∃ z ∈ interpretations x, f z i = false) := by
-      intro i hi
-      have hia : i ≠ a := fun h => ha (h ▸ hi)
-      rw [ht', Function.update_of_ne hia]
-      exact hin i (Finset.mem_insert_of_mem hi)
-    have hsub : interpretations x ⊆ interpretations t' := by
-      refine interpretations_subset fun i => ?_
-      by_cases hi : i ∈ S
-      · rcases hin' i hi with h | h
-        · exact Or.inr (Or.inl h.1)
-        · exact Or.inr (Or.inr h.1)
-      · exact Or.inl (hout' i hi)
-    have hta : t' a = x a := by simp [ht']
-    refine (ih t' hout' hin').tail ⟨a, t a, ?_, ?_⟩
-    · rw [ht', Function.update_idem, Function.update_eq_self]
-    · rcases hin a (Finset.mem_insert_self a S) with ⟨h1, h2, z, hz, hfz⟩ | ⟨h1, h2, z, hz, hfz⟩
-      · exact Or.inl ⟨h1, hta ▸ h2, z, hsub hz, hfz⟩
-      · exact Or.inr (Or.inl ⟨h1, hta ▸ h2, z, hsub hz, hfz⟩)
+-- If each change stays enabled after any subset of the other changes, make them one at a time.
+private theorem reflTransGen_of_updates {x t : Fin n → MPState}
+    (step : ∀ i, t i ≠ x i → ∀ y : Fin n → MPState, y i = x i →
+      (∀ j, y j = x j ∨ y j = t j) → MPStep f y (Function.update y i (t i))) :
+    ReflTransGen (MPStep f) x t := by
+  have reach (S : Finset (Fin n)) : ReflTransGen (MPStep f) x (S.piecewise t x) := by
+    induction S using Finset.induction_on with
+    | empty => rw [Finset.piecewise_empty]
+    | @insert i S hi ih =>
+      rw [Finset.piecewise_insert]
+      have hxi := S.piecewise_eq_of_notMem t x hi
+      by_cases h : t i = x i
+      · rwa [Function.update_eq_self_iff.mpr (h.trans hxi.symm)]
+      · exact ih.tail (step i h _ hxi fun j => S.piecewise_cases t x
+          (fun s => s = x j ∨ s = t j) (Or.inr rfl) (Or.inl rfl))
+  simpa using reach Finset.univ
 
--- Components of a finite set in dynamic states can be settled, one at a time, to the Boolean value
--- of their direction.
-private theorem reflTransGen_settle {x : Fin n → MPState} :
-    ∀ (S : Finset (Fin n)) (t : Fin n → MPState), (∀ i ∉ S, t i = x i) →
-      (∀ i ∈ S, (x i = .up ∧ t i = .one) ∨ (x i = .down ∧ t i = .zero)) →
-      ReflTransGen (MPStep f) x t := by
-  classical
-  intro S
-  induction S using Finset.induction_on with
-  | empty =>
-    intro t hout _
-    have ht : t = x := funext fun i => hout i (Finset.notMem_empty i)
-    rw [ht]
-  | @insert a S ha ih =>
-    intro t hout hin
-    set t' := Function.update t a (x a) with ht'
-    have hout' : ∀ i ∉ S, t' i = x i := by
-      intro i hi
-      by_cases hia : i = a
-      · subst hia
-        simp [ht']
-      · rw [ht', Function.update_of_ne hia]
-        exact hout i (by simp [hia, hi])
-    have hin' : ∀ i ∈ S, (x i = .up ∧ t' i = .one) ∨ (x i = .down ∧ t' i = .zero) := by
-      intro i hi
-      have hia : i ≠ a := fun h => ha (h ▸ hi)
-      rw [ht', Function.update_of_ne hia]
-      exact hin i (Finset.mem_insert_of_mem hi)
-    have hta : t' a = x a := by simp [ht']
-    refine (ih t' hout' hin').tail ⟨a, t a, ?_, ?_⟩
-    · rw [ht', Function.update_idem, Function.update_eq_self]
-    · rcases hin a (Finset.mem_insert_self a S) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact Or.inr (Or.inr (Or.inl ⟨h2, hta ▸ h1⟩))
-      · exact Or.inr (Or.inr (Or.inr ⟨h2, hta ▸ h1⟩))
+-- Switch components into the dynamic states their witnesses in `γ(x)` allow.
+private theorem reflTransGen_switch {x t : Fin n → MPState}
+    (h : ∀ i, t i ≠ x i →
+      (t i = .up ∧ (x i = .zero ∨ x i = .down) ∧ ∃ z ∈ interpretations x, f z i = true) ∨
+      (t i = .down ∧ (x i = .one ∨ x i = .up) ∧ ∃ z ∈ interpretations x, f z i = false)) :
+    ReflTransGen (MPStep f) x t := by
+  refine reflTransGen_of_updates fun i hi y hyi hy => ?_
+  have hsub : interpretations x ⊆ interpretations y := by
+    refine interpretations_subset fun j => ?_
+    by_cases hj : y j = x j
+    · exact Or.inl hj
+    · have he := (hy j).resolve_left hj
+      rw [he] at hj ⊢
+      exact Or.inr ((h j hj).imp And.left And.left)
+  refine ⟨i, t i, rfl, ?_⟩
+  rcases h i hi with ⟨hs, hx, z, hz, hf⟩ | ⟨hs, hx, z, hz, hf⟩
+  · exact Or.inl ⟨hs, hyi ▸ hx, z, hsub hz, hf⟩
+  · exact Or.inr (Or.inl ⟨hs, hyi ▸ hx, z, hsub hz, hf⟩)
+
+-- Settle dynamic states to the Boolean value of their direction.
+private theorem reflTransGen_settle {x t : Fin n → MPState}
+    (h : ∀ i, t i ≠ x i → (x i = .up ∧ t i = .one) ∨ (x i = .down ∧ t i = .zero)) :
+    ReflTransGen (MPStep f) x t := by
+  refine reflTransGen_of_updates fun i hi y hyi _ => ⟨i, t i, rfl, Or.inr (Or.inr ?_)⟩
+  rw [hyi]
+  exact (h i hi).imp And.symm And.symm
+
+private theorem zero_or_down {s : MPState} (hu : .up ≠ s) (ho : s ≠ .one) :
+    s = .zero ∨ s = .down := by
+  cases s <;> simp_all
+
+private theorem one_or_up {s : MPState} (hd : .down ≠ s) (hz : s ≠ .zero) :
+    s = .one ∨ s = .up := by
+  cases s <;> simp_all
 
 end Moves
 
@@ -373,9 +346,7 @@ private theorem dynamic_phase (hF : Refines F f) {y : Fin n → Fin (m + 1)}
     have hsub : interpretations X ⊆ interpretations X' := interpretations_subset hX'X
     have hmove : ∀ i, c i ≠ b i → b i < c i ∨ c i < b i := fun i h => lt_or_gt_of_ne h.symm
     have hreach : ReflTransGen (MPStep f) X X' := by
-      refine reflTransGen_switch (Finset.univ.filter fun i => X' i ≠ X i) X'
-        (fun i hi => by simpa using hi) (fun i hi => ?_)
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+      refine reflTransGen_switch fun i hi => ?_
       simp only [hX'def] at hi ⊢
       split_ifs at hi ⊢ with hu hd
       · obtain ⟨z, hz, hfz⟩ := (hW i).1 hu.1
@@ -514,17 +485,6 @@ theorem exists_reflTransGen_mpStep_of_refines (hF : Refines F f) {y y'' : Fin n 
     rw [hz] at ho
     cases ho
   have hm0 : ∀ i : Fin n, m ≠ 0 := fun i h => h0m i (by subst h; rfl)
-  have hxdyn : ∀ i, y i ≠ 0 → y i ≠ Fin.last m → x i = .up ∨ x i = .down := by
-    intro i h0 hm
-    cases hxi : x i
-    · exact absurd ((hx i).1.mpr hxi) h0
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-    · exact absurd ((hx i).2.mpr hxi) hm
-  have hpos : ∀ a : Fin (m + 1), a ≠ 0 → 0 < a := fun a ha =>
-    Fin.lt_def.mpr (Nat.pos_of_ne_zero fun h => ha (Fin.ext h))
-  have hltm : ∀ a : Fin (m + 1), a ≠ Fin.last m → a < Fin.last m := fun a ha =>
-    lt_of_le_of_ne (Fin.le_last a) ha
   set T : Fin n → MPState := fun i =>
     if y'' i = 0 then .zero else if y'' i = Fin.last m then .one
     else if y i < y'' i then .up else if y'' i < y i then .down else x i with hT
@@ -542,67 +502,31 @@ theorem exists_reflTransGen_mpStep_of_refines (hF : Refines F f) {y y'' : Fin n 
       · rw [hX2i, ite_eq_left hXz] at hne
         exact absurd hXz.symm hne
       · rw [hX2i, ite_eq_right hXz] at hne ⊢
-        refine Or.inr ⟨rfl, ?_, ?_⟩
-        · cases hXi : X i
-          · exact absurd hXi hXz
-          · exact Or.inr rfl
-          · exact absurd hXi.symm hne
-          · exact Or.inl rfl
-        · cases hXi : X i
-          · exact absurd hXi hXz
-          · by_cases hXx : X i = x i
-            · have hxu : x i = .up := hXx ▸ hXi
-              have hy0' : y i ≠ 0 := fun h => by
-                have := (hx i).1.mp h
-                rw [hxu] at this
-                cases this
-              exact h4 i (hy0 ▸ hpos _ hy0')
-            · exact h5 i hXx hy0
-          · exact absurd hXi.symm hne
-          · exact absurd (hy0.symm.trans ((h2 i).2 hXi)) (h0m i)
+        refine Or.inr ⟨rfl, one_or_up hne hXz, ?_⟩
+        by_cases hXx : X i = x i
+        · have hy0' : y i ≠ 0 := fun h => hXz (hXx.trans ((hx i).1.mp h))
+          exact h4 i (hy0 ▸ Fin.pos_iff_ne_zero.mpr hy0')
+        · exact h5 i hXx hy0
     · by_cases hym : y'' i = Fin.last m
       · have hX2i : X2 i = if X i = .one then .one else .up := by simp [hX2, hym, hm0 i]
         by_cases hXo : X i = .one
         · rw [hX2i, ite_eq_left hXo] at hne
           exact absurd hXo.symm hne
         · rw [hX2i, ite_eq_right hXo] at hne ⊢
-          refine Or.inl ⟨rfl, ?_, ?_⟩
-          · cases hXi : X i
-            · exact Or.inl rfl
-            · exact absurd hXi.symm hne
-            · exact Or.inr rfl
-            · exact absurd hXi hXo
-          · cases hXi : X i
-            · exact absurd (hym.symm.trans ((h2 i).1 hXi)) (h0m i).symm
-            · exact absurd hXi.symm hne
-            · by_cases hXx : X i = x i
-              · have hxd : x i = .down := hXx ▸ hXi
-                have hym' : y i ≠ Fin.last m := fun h => by
-                  have := (hx i).2.mp h
-                  rw [hxd] at this
-                  cases this
-                exact h3 i (hym ▸ hltm _ hym')
-              · exact h6 i hXx hym
-            · exact absurd hXi hXo
+          refine Or.inl ⟨rfl, zero_or_down hne hXo, ?_⟩
+          by_cases hXx : X i = x i
+          · have hym' : y i ≠ Fin.last m := fun h => hXo (hXx.trans ((hx i).2.mp h))
+            exact h3 i (hym ▸ Fin.lt_last_iff_ne_last.mpr hym')
+          · exact h6 i hXx hym
       · have hX2i : X2 i = T i := by simp [hX2, hy0, hym]
         by_cases hlt : y i < y'' i
         · have hTi : T i = .up := by simp [hT, hy0, hym, hlt]
           rw [hX2i, hTi] at hne ⊢
-          refine Or.inl ⟨rfl, ?_, h3 i hlt⟩
-          cases hXi : X i
-          · exact Or.inl rfl
-          · exact absurd hXi.symm hne
-          · exact Or.inr rfl
-          · exact absurd ((h2 i).2 hXi) hym
+          exact Or.inl ⟨rfl, zero_or_down hne (mt (h2 i).2 hym), h3 i hlt⟩
         · by_cases hgt : y'' i < y i
           · have hTi : T i = .down := by simp [hT, hy0, hym, hlt, hgt]
             rw [hX2i, hTi] at hne ⊢
-            refine Or.inr ⟨rfl, ?_, h4 i hgt⟩
-            cases hXi : X i
-            · exact absurd ((h2 i).1 hXi) hy0
-            · exact Or.inr rfl
-            · exact absurd hXi.symm hne
-            · exact Or.inl rfl
+            exact Or.inr ⟨rfl, one_or_up hne (mt (h2 i).1 hy0), h4 i hgt⟩
           · have heq : y'' i = y i := le_antisymm (not_lt.mp hlt) (not_lt.mp hgt)
             have hTi : T i = x i := by simp [hT, hy0, hym, hlt, hgt]
             rw [hX2i, hTi] at hne
@@ -611,14 +535,9 @@ theorem exists_reflTransGen_mpStep_of_refines (hF : Refines F f) {y y'' : Fin n 
             · rcases hB with hB | hB
               · exact absurd (heq.trans ((hx i).1.mpr hB)) hy0
               · exact absurd (heq.trans ((hx i).2.mpr hB)) hym
-  have step1 : ReflTransGen (MPStep f) X X2 :=
-    reflTransGen_switch (Finset.univ.filter fun i => X2 i ≠ X i) X2
-      (fun i hi => by simpa using hi)
-      (fun i hi => hkey i (by simpa using hi))
+  have step1 : ReflTransGen (MPStep f) X X2 := reflTransGen_switch hkey
   have step2 : ReflTransGen (MPStep f) X2 T := by
-    refine reflTransGen_settle (Finset.univ.filter fun i => T i ≠ X2 i) T
-      (fun i hi => by simpa using hi) (fun i hi => ?_)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+    refine reflTransGen_settle fun i hi => ?_
     by_cases hy0 : y'' i = 0
     · have hTi : T i = .zero := by simp [hT, hy0]
       have hX2i : X2 i = if X i = .zero then .zero else .down := by simp [hX2, hy0]
@@ -1059,27 +978,13 @@ theorem reflTransGen_mpStep_of_refinesODE {F : (Fin n → ℝ≥0) → Fin n →
   classical
   have hsub : odeBinarizations x ⊆ interpretations c := fun z hz i =>
     ⟨fun h => hz i ((hx i).1.mpr h), fun h => absurd h (hx i).2⟩
-  refine reflTransGen_switch (Finset.univ.filter fun i =>
-      (if 0 < F x i then MPState.up else if F x i < 0 ∧ 0 < x i then .down else c i) ≠ c i) _
-    (fun i hi => by simpa using hi) (fun i hi => ?_)
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+  refine reflTransGen_switch fun i hi => ?_
   split_ifs at hi ⊢ with hp hn
-  · refine Or.inl ⟨rfl, ?_, ?_⟩
-    · cases hxi : c i
-      · exact Or.inl rfl
-      · exact absurd hxi.symm hi
-      · exact Or.inr rfl
-      · exact absurd hxi (hx i).2
-    · obtain ⟨z, hz, hfz⟩ := (hF x i).1 hp
-      exact ⟨z, hsub hz, hfz⟩
-  · refine Or.inr ⟨rfl, ?_, ?_⟩
-    · cases hxi : c i
-      · exact absurd ((hx i).1.mpr hxi) (ne_of_gt hn.2)
-      · exact Or.inr rfl
-      · exact absurd hxi.symm hi
-      · exact absurd hxi (hx i).2
-    · obtain ⟨z, hz, hfz⟩ := (hF x i).2 hn.1
-      exact ⟨z, hsub hz, hfz⟩
+  · obtain ⟨z, hz, hfz⟩ := (hF x i).1 hp
+    exact Or.inl ⟨rfl, zero_or_down hi (hx i).2, z, hsub hz, hfz⟩
+  · obtain ⟨z, hz, hfz⟩ := (hF x i).2 hn.1
+    have hz' : c i ≠ .zero := mt (hx i).1.mpr (ne_of_gt hn.2)
+    exact Or.inr ⟨rfl, one_or_up hi hz', z, hsub hz, hfz⟩
   · exact absurd rfl hi
 
 end ODE

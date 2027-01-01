@@ -221,57 +221,12 @@ theorem rewrites_balanced {u v : List (Symbol ABC ABCNT)}
   cases h with
   | mk p q hrule =>
     rename_i lhs rhs
-    have eA1 : cntA (p ++ lhs ++ q) = cntA p + cntA lhs + cntA q :=
-      cnt_concat3 p lhs q (.terminal .a)
-    have eB1 : cntB (p ++ lhs ++ q) = cntB p + cntB lhs + cntB q := by
-      show cnt (.terminal .b) (p ++ lhs ++ q) + cnt (.nonterminal .B) (p ++ lhs ++ q)
-          = (cnt (.terminal .b) p + cnt (.nonterminal .B) p) +
-            (cnt (.terminal .b) lhs + cnt (.nonterminal .B) lhs) +
-            (cnt (.terminal .b) q + cnt (.nonterminal .B) q)
-      rw [cnt_concat3, cnt_concat3]
-      omega
-    have eC1 : cntC (p ++ lhs ++ q) = cntC p + cntC lhs + cntC q := by
-      show cnt (.terminal .c) (p ++ lhs ++ q) + cnt (.nonterminal .C) (p ++ lhs ++ q)
-          = (cnt (.terminal .c) p + cnt (.nonterminal .C) p) +
-            (cnt (.terminal .c) lhs + cnt (.nonterminal .C) lhs) +
-            (cnt (.terminal .c) q + cnt (.nonterminal .C) q)
-      rw [cnt_concat3, cnt_concat3]
-      omega
-    have eA2 : cntA (p ++ rhs ++ q) = cntA p + cntA rhs + cntA q :=
-      cnt_concat3 p rhs q (.terminal .a)
-    have eB2 : cntB (p ++ rhs ++ q) = cntB p + cntB rhs + cntB q := by
-      show cnt (.terminal .b) (p ++ rhs ++ q) + cnt (.nonterminal .B) (p ++ rhs ++ q)
-          = (cnt (.terminal .b) p + cnt (.nonterminal .B) p) +
-            (cnt (.terminal .b) rhs + cnt (.nonterminal .B) rhs) +
-            (cnt (.terminal .b) q + cnt (.nonterminal .B) q)
-      rw [cnt_concat3, cnt_concat3]
-      omega
-    have eC2 : cntC (p ++ rhs ++ q) = cntC p + cntC rhs + cntC q := by
-      show cnt (.terminal .c) (p ++ rhs ++ q) + cnt (.nonterminal .C) (p ++ rhs ++ q)
-          = (cnt (.terminal .c) p + cnt (.nonterminal .C) p) +
-            (cnt (.terminal .c) rhs + cnt (.nonterminal .C) rhs) +
-            (cnt (.terminal .c) q + cnt (.nonterminal .C) q)
-      rw [cnt_concat3, cnt_concat3]
-      omega
-    obtain ⟨huAB, huBC⟩ := hu
-    rw [eA1, eB1] at huAB
-    rw [eB1, eC1] at huBC
-    show cntA (p ++ rhs ++ q) = cntB (p ++ rhs ++ q) ∧
-      cntB (p ++ rhs ++ q) = cntC (p ++ rhs ++ q)
-    rw [eA2, eB2, eC2]
-    have crule : ∀ {l r : List (Symbol ABC ABCNT)}, (l, r) ∈ abcGrammar.rules →
-        cntA l + cntB r = cntA r + cntB l ∧
-          cntB l + cntC r = cntB r + cntC l := by
-      intro l r hr
-      simp [abcGrammar] at hr
-      rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-        constructor <;> decide
-    obtain ⟨c1, c2⟩ := crule hrule
-    simp [abcGrammar] at hrule
-    rcases hrule with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      constructor <;> omega
+    have rules : ∀ r ∈ abcGrammar.rules,
+        cntA r.1 + cntB r.2 = cntA r.2 + cntB r.1 ∧
+        cntB r.1 + cntC r.2 = cntB r.2 + cntC r.1 := by decide
+    have hcounts := rules (lhs, rhs) hrule
+    simp only [Balanced, cntA, cntB, cntC, cnt_concat3] at hu hcounts ⊢
+    constructor <;> omega
 
 /-- Derivations preserve balancedness. -/
 theorem derives_balanced {u v : List (Symbol ABC ABCNT)}

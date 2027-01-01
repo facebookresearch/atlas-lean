@@ -42,7 +42,6 @@ open LiGenericSourceIndex
 variable {k : Type} [Field k]
   (P : RelativePair (k := k)) (R : ProjectiveLine P.divisor.left (normalLineModule P))
   (S : StandardSystem P R) {n r : ℕ} (G : FullType n r)
-  [LocallyOfFiniteType P.target.hom] [IsNoetherian P.target.left]
   (beta : Fin G.vertices → StableMapNumericalClasses.NumericalClass P.target.left)
   (M : ModuliModel P R S G beta)
 

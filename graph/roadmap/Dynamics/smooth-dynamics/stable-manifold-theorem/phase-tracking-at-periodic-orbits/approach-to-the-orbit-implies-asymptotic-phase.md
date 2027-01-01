@@ -6,19 +6,24 @@ Let $\Gamma$ be the orbit of a nonconstant $T$-periodic solution $q$ of an auton
 
 - [Return time to a transversal hypersurface](../../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
-- [Fixed-phase and whole-orbit exponential tracking sets](exponential-tracking-at-a-fixed-phase.md)
+- [Fixed-phase exponential tracking set](fixed-phase-tracking-set.md)
+- [Whole-orbit exponential tracking set](whole-orbit-tracking-set.md)
+- [Points whose trajectory approaches an orbit](orbit-approach-set.md)
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](../e.md)
 
 ## Proof depends on
 
-- [The stable and unstable manifolds of the orbit are invariant unions of phase fibers](transport-of-the-phase-fibers.md): tracking a phase implies approach to the orbit because the comparison point lies on it. For the converse start sufficiently far along the approaching trajectory, so that the tail remains in a neighborhood of the orbit.
-- [Local fixed-phase fibers are tangent to the contracting or expanding directions](local-fibers-and-their-tangent-spaces.md): on a transverse section the approaching tail lies on the stable branch of the return map (use the unstable branch in reversed time). Return iterates are indexed by the number of crossings, not by a prescribed elapsed time; identifying the flow saturation with the union of fixed-phase fibers is a further step.
+- [The stable and unstable manifolds of the orbit are invariant unions of phase fibers](transport-of-the-phase-fibers.md)
+- [Local fixed-phase fibers are tangent to the contracting or expanding directions](local-fibers-and-their-tangent-spaces.md)
+- [Distance to a set compared with distance to a member](../../../../Topology/metric-spaces/hausdorff-distance-between-sets/distance-to-a-set-compared-with-distance-to-a-member.md)
+- [Geometrically bounded steps give a Cauchy sequence](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometrically-bounded-steps-give-a-cauchy-sequence.md)
+- [Distance to the limit from geometrically bounded steps](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/distance-to-the-limit-from-geometrically-bounded-steps.md)
 
 ## Expansion
 
-Attach the section argument used in the converse of Theorem 12.9, p. 321. If reconstructing a fixed time shift by summing errors in successive return times, supply that estimate separately: Teschl identifies the section branch with the stable or unstable manifold of the return map but does not give an accumulated-return-time bound here.
+Remaining results: the local stable or unstable branch criterion on a transverse section; geometric decay of the return-time errors $t_{n+1}-t_n-T$; convergence of the corrected crossing times $t_n-nT$ with a geometric error bound; and exponential tracking between returns. Here $t_n$ denotes elapsed time in the chosen direction at the $n$th iterate of the section return near time $T$.
 
 ## Related topics
 
@@ -26,4 +31,5 @@ Attach the section argument used in the converse of Theorem 12.9, p. 321. If rec
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=332), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.3, Theorem 12.9, p. 321, (12.21)–(12.25); the elementary bound on distance to a nonempty set is [the point-to-set inequality](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/HausdorffDistance.lean#L502 "Metric.infDist_le_dist_of_mem").
+- Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, author’s preliminary version, AMS Graduate Studies in Mathematics 140, §12.3, (12.21)–(12.25), pp. 320–321, especially Theorem 12.9 and its proof, p. 321.
+- Mathlib, [`Metric.infDist_le_dist_of_mem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/HausdorffDistance.lean#L502-L504), [pseudometric hypothesis](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/HausdorffDistance.lean#L459) and [point-to-set distance](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/HausdorffDistance.lean#L463-L481).

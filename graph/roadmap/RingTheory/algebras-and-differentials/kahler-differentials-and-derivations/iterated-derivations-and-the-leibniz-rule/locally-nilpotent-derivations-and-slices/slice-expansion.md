@@ -19,10 +19,7 @@ In this expression the coefficients belong to $\ker D$ and only finitely many te
 
 - [Projection onto the constants using a slice](slice-projection.md)
 - [The degree measured by a locally nilpotent derivation](degree.md)
-
-## Expansion
-
-The proof uses induction on the last nonzero iterate, the product rule on powers of a slice, and the value of the projection on constants.
+- [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md)
 
 ## Sources
 

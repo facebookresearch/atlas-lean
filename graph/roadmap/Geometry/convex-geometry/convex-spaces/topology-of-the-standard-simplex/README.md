@@ -9,10 +9,15 @@ Openness can be tested by pulling a set back to each finite source simplex. This
 ## Statements
 
 - [The final topology induced by finite source simplices (`Convexity.StdSimplex.topologicalSpace`)](the-final-topology-induced-by-finite-source-simp.md)
+- [The finite simplex embeds by its weight coordinates (`Convexity.StdSimplex.isEmbedding_toFun_comp_weights`)](the-finite-simplex-embeds-by-its-weight-coordinates.md)
+- [Compactness of a finite standard simplex (`Convexity.StdSimplex.compactSpace`)](compactness-of-a-finite-standard-simplex.md)
+- [Continuity of affine maps from a simplex to a topological module (`Convexity.StdSimplex.continuous_of_affineMap`)](continuity-of-affine-maps-from-a-simplex-to-a-topological-module.md)
+
+## Background
+
+- [Abstract convex spaces](../abstract-convex-spaces/README.md)
 
 ## In Mathlib
 
-- [If the coefficient ring is a topological ring, then for finitely many vertices this topology agrees with the coordinate topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/Topology.lean#L159 "Convexity.StdSimplex.isEmbedding_toFun_comp_weights")
-- [For finitely many vertices the simplex is compact when the coefficient ring is a strict ordered topological ring with closed order and compact closed order intervals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean#L68 "Convexity.StdSimplex.compactSpace")
-- [An affine map from the simplex into a compatible topological module over a strict ordered topological ring is continuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/ModuleTopology.lean#L25 "Convexity.StdSimplex.continuous_of_affineMap")
-- [Linear interpolation between two points of a real standard simplex gives a continuous path](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/PathConnectedSpaceStdSimplex.lean#L21 "Convexity.StdSimplex.continuous_convexCombPair")
+- [Boundedness of the weight vectors of a finite real simplex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean#L30 "Convexity.StdSimplex.isBounded_range_toFun_comp_weights")
+- [The continuity criterion for an unbundled affine function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/ModuleTopology.lean#L36 "Convexity.StdSimplex.continuous_of_isAffineMap")

@@ -22,42 +22,6 @@ namespace MetaMathlibExt
 /-! # Gcd-sum identity via Euler's totient
 -/
 
-private theorem card_filter_dvd_Icc (n d : ℕ) (hd : 0 < d) :
-    ((Finset.Icc 1 n).filter (fun j => d ∣ j)).card = n / d := by
-  have h : (Finset.Icc 1 n).filter (fun j => d ∣ j)
-      = (Finset.Icc 1 (n / d)).image (fun k => d * k) := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image]
-    constructor
-    · intro hj
-      obtain ⟨⟨h1j, hjn⟩, hdvdj⟩ := hj
-      obtain ⟨k, hk⟩ := hdvdj
-      have hk0 : k ≠ 0 := by
-        intro hk0
-        subst hk0
-        simp at hk
-        omega
-      have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-      refine ⟨k, ⟨hkpos, ?_⟩, hk.symm⟩
-      · have hdk : d * k ≤ n := by omega
-        rw [Nat.mul_comm] at hdk
-        exact (Nat.le_div_iff_mul_le hd).mpr hdk
-    · intro hj
-      obtain ⟨k, ⟨h1k, hkn⟩, rfl⟩ := hj
-      refine ⟨⟨?_, ?_⟩, Dvd.intro k rfl⟩
-      · calc 1 ≤ d * 1 := by rw [Nat.mul_one]; exact hd
-          _ ≤ d * k := Nat.mul_le_mul_left d h1k
-      · have h2 : d * k ≤ d * (n / d) := Nat.mul_le_mul_left d hkn
-        have h3 : d * (n / d) ≤ n := by
-          rw [Nat.mul_comm]; exact Nat.div_mul_le_self n d
-        exact le_trans h2 h3
-  rw [h]
-  rw [Finset.card_image_of_injective]
-  · simp
-  · intro a b hab
-    simp only at hab
-    exact Nat.mul_left_cancel hd hab
-
 /--
 **The gcd-sum as a divisor sum of totients.** For every positive integer $n$,
 $\sum_{j=1}^{n} \gcd(j, n) = n \sum_{d \mid n} \varphi(d)/d$, where $\varphi$ is Euler's totient
@@ -119,13 +83,13 @@ theorem gcd_sum_eq_totient_sum
   have hinner : ∀ d ∈ Nat.divisors n,
       (∑ j ∈ Finset.Icc 1 n, (if d ∣ j then ((Nat.totient d : ℕ) : ℚ) else 0))
       = ((Nat.totient d : ℕ) : ℚ) * ((n / d : ℕ) : ℚ) := by
-    intro d hd
-    have hdpos : 0 < d := Nat.pos_of_mem_divisors hd
+    intro d _
     have : (∑ j ∈ Finset.Icc 1 n, (if d ∣ j then ((Nat.totient d : ℕ) : ℚ) else 0))
         = ∑ j ∈ (Finset.Icc 1 n).filter (fun j => d ∣ j), ((Nat.totient d : ℕ) : ℚ) := by
       rw [Finset.sum_filter]
     rw [this]
-    rw [Finset.sum_const, nsmul_eq_mul, card_filter_dvd_Icc n d hdpos]
+    rw [Finset.sum_const, nsmul_eq_mul, show Finset.Icc 1 n = Finset.Ioc 0 n from rfl,
+      Nat.Ioc_filter_dvd_card_eq_div]
     ring
   rw [Finset.sum_congr rfl hinner]
   have hfinal : ∀ d ∈ Nat.divisors n,
@@ -155,9 +119,9 @@ public theorem sum_gcd_Icc_eq_totient_floor (N k : ℕ) (hk : k ≠ 0) :
       and_comm]
   simp_rw [hterm]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d hd => ?_
+  refine Finset.sum_congr rfl fun d _ => ?_
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, Nat.cast_id,
-    card_filter_dvd_Icc N d (Nat.pos_of_mem_divisors hd), mul_comm]
+    show Finset.Icc 1 N = Finset.Ioc 0 N from rfl, Nat.Ioc_filter_dvd_card_eq_div, mul_comm]
 
 /-- **Uniform remainder for the fixed-modulus gcd sum.** For integers $k\ge 1$ and $N\ge 0$,
 subtracting $\sum_{a=1}^{N}\gcd(a,k)$ from $N\sum_{d\mid k}\varphi(d)/d$ gives a number in $[0,k]$.

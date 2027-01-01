@@ -264,16 +264,18 @@ private theorem gf_aux_histT_iff {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel �
       rw [hjk]
       exact hAk
 
-private theorem gf_aux_histT_conj {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel Ω 𝓛 𝓐 K)
-    (a : Fin (K + 1) → 𝓐) (k : Fin (K + 1)) (l : Fin (K + 1) → 𝓛) (y : ℝ) (ω : Ω) :
-    (M.HistT k l a ω ∧ M.Ycf a ω = y) ↔
-      (M.Hist k l a ω ∧ M.Ycf a ω = y ∧ M.A k ω = a k) := by
-  rw [gf_aux_histT_iff M a k l ω]
-  constructor
-  · rintro ⟨⟨hH, hA⟩, hZ⟩
-    exact ⟨hH, hZ, hA⟩
-  · rintro ⟨hH, hZ, hA⟩
-    exact ⟨⟨hH, hA⟩, hZ⟩
+open Classical in
+/-- Let `p` be real weights on a finite space, `Z` a real random variable whose values all lie in
+the finite set `s`, `g` a real function and `E` an event. Then `∑_{ω ∈ E} p ω g(Z ω)` is the sum
+over `y ∈ s` of `g y` times the weight of `E ∩ {Z = y}`. -/
+private theorem gf_aux_sum_mul_comp_eq_sum {Ω : Type*} [Fintype Ω] (p Z : Ω → ℝ) (g : ℝ → ℝ)
+    (E : Ω → Prop) {s : Finset ℝ} (hs : ∀ ω, Z ω ∈ s) :
+    ∑ ω ∈ univ.filter E, p ω * g (Z ω) =
+      ∑ y ∈ s, g y * prob p (univ.filter fun ω => E ω ∧ Z ω = y) := by
+  rw [← Finset.sum_fiberwise_of_maps_to (g := Z) (t := s) fun ω _ => hs ω]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [Finset.filter_filter, prob, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun ω hω => by rw [(Finset.mem_filter.1 hω).2.2, mul_comm]
 
 /-- Static sequential exchangeability in product form implies its mean form for nonnegative
 weights: on a history cell, the mean of `Y^ā` given `A_k = a_k` is its mean on the cell, by
@@ -290,350 +292,24 @@ theorem POModel.SeqExch.meanSeqExch [Fintype Ω] {M : POModel Ω 𝓛 𝓐 K} {a
     lt_of_le_of_ne (Finset.sum_nonneg fun ω _ => hp ω) (Ne.symm hT)
   have hHpos : 0 < prob M.p (univ.filter (M.Hist k l a)) :=
     lt_of_lt_of_le hTpos (Finset.sum_le_sum_of_subset_of_nonneg hsub fun ω _ _ => hp ω)
-  have hfin : Finite { y : ℝ // ∃ ω, M.Ycf a ω = y } :=
-    Finite.of_surjective
-      (fun ω => (⟨M.Ycf a ω, ω, rfl⟩ : { y : ℝ // ∃ ω, M.Ycf a ω = y }))
-      (fun j => by
-        obtain ⟨ω, hω⟩ := j.property
-        exact ⟨ω, Subtype.ext hω⟩)
-  letI hFT : Fintype { y : ℝ // ∃ ω, M.Ycf a ω = y } := @Fintype.ofFinite _ hfin
-  letI hDE : DecidableEq { y : ℝ // ∃ ω, M.Ycf a ω = y } :=
-    fun a b => Classical.propDecidable _
-  set g : Ω → { y : ℝ // ∃ ω, M.Ycf a ω = y } := fun ω => ⟨M.Ycf a ω, ω, rfl⟩ with hg
-  have hfibT := Finset.sum_fiberwise (univ.filter (M.HistT k l a)) g
-    (fun ω => M.p ω * M.Ycf a ω)
-  have hfibH := Finset.sum_fiberwise (univ.filter (M.Hist k l a)) g
-    (fun ω => M.p ω * M.Ycf a ω)
-  have hvalT : ∀ j : { y : ℝ // ∃ ω, M.Ycf a ω = y },
-      ∑ ω ∈ (univ.filter (M.HistT k l a)).filter (fun i => g i = j), M.p ω * M.Ycf a ω
-        = j.val * prob M.p (univ.filter fun ω => M.HistT k l a ω ∧ M.Ycf a ω = j.val) := by
-    intro j
-    have hfilter : (univ.filter (M.HistT k l a)).filter (fun i => g i = j)
-        = univ.filter (fun ω => M.HistT k l a ω ∧ M.Ycf a ω = j.val) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hg]
-      exact and_congr_right fun _ => Subtype.ext_iff
-    rw [hfilter]
-    have hc : ∀ ω ∈ univ.filter (fun ω => M.HistT k l a ω ∧ M.Ycf a ω = j.val),
-        M.p ω * M.Ycf a ω = j.val * M.p ω := by
-      intro ω hω
-      have hy : M.Ycf a ω = j.val := (Finset.mem_filter.1 hω).2.2
-      rw [hy, mul_comm]
-    rw [Finset.sum_congr rfl hc, ← Finset.mul_sum]
-    rfl
-  have hvalH : ∀ j : { y : ℝ // ∃ ω, M.Ycf a ω = y },
-      ∑ ω ∈ (univ.filter (M.Hist k l a)).filter (fun i => g i = j), M.p ω * M.Ycf a ω
-        = j.val * prob M.p (univ.filter fun ω => M.Hist k l a ω ∧ M.Ycf a ω = j.val) := by
-    intro j
-    have hfilter : (univ.filter (M.Hist k l a)).filter (fun i => g i = j)
-        = univ.filter (fun ω => M.Hist k l a ω ∧ M.Ycf a ω = j.val) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hg]
-      exact and_congr_right fun _ => Subtype.ext_iff
-    rw [hfilter]
-    have hc : ∀ ω ∈ univ.filter (fun ω => M.Hist k l a ω ∧ M.Ycf a ω = j.val),
-        M.p ω * M.Ycf a ω = j.val * M.p ω := by
-      intro ω hω
-      have hy : M.Ycf a ω = j.val := (Finset.mem_filter.1 hω).2.2
-      rw [hy, mul_comm]
-    rw [Finset.sum_congr rfl hc, ← Finset.mul_sum]
-    rfl
+  have hs : ∀ ω, M.Ycf a ω ∈ univ.image (M.Ycf a) := fun ω => Finset.mem_image_of_mem _ (mem_univ ω)
+  have hsumT : ∑ ω ∈ univ.filter (M.HistT k l a), M.p ω * M.Ycf a ω = _ :=
+    gf_aux_sum_mul_comp_eq_sum M.p (M.Ycf a) id (M.HistT k l a) hs
+  have hsumH : ∑ ω ∈ univ.filter (M.Hist k l a), M.p ω * M.Ycf a ω = _ :=
+    gf_aux_sum_mul_comp_eq_sum M.p (M.Ycf a) id (M.Hist k l a) hs
   unfold cmean
-  rw [div_eq_div_iff (ne_of_gt hTpos) (ne_of_gt hHpos), ← hfibT, ← hfibH]
-  simp only [hvalT, hvalH, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have hcell := h k l j.val (a k)
-  have eQT : (univ.filter fun ω => M.Hist k l a ω ∧ M.Ycf a ω = j.val ∧ M.A k ω = a k)
-      = univ.filter fun ω => M.HistT k l a ω ∧ M.Ycf a ω = j.val := by
-    ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact (gf_aux_histT_conj M a k l j.val ω).symm
+  rw [div_eq_div_iff hTpos.ne' hHpos.ne', hsumT, hsumH, Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  have hcell := h k l y (a k)
+  have eQT : (univ.filter fun ω => M.Hist k l a ω ∧ M.Ycf a ω = y ∧ M.A k ω = a k)
+      = univ.filter fun ω => M.HistT k l a ω ∧ M.Ycf a ω = y :=
+    Finset.filter_congr fun ω _ => by rw [gf_aux_histT_iff M a k l ω, and_right_comm, and_assoc]
   have ePT : (univ.filter fun ω => M.Hist k l a ω ∧ M.A k ω = a k)
-      = univ.filter (M.HistT k l a) := by
-    ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact (gf_aux_histT_iff M a k l ω).symm
+      = univ.filter (M.HistT k l a) :=
+    Finset.filter_congr fun ω _ => (gf_aux_histT_iff M a k l ω).symm
   rw [eQT, ePT] at hcell
-  linear_combination j.val * hcell
-
-private theorem gf_aux_hist0_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
-    (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
-    M.Hist 0 l a ω ↔ M.L 0 ω = l 0 := by
-  simp only [M.hist_iff]
-  constructor
-  · intro h
-    exact h.1 0 (by decide)
-  · intro hL0
-    constructor
-    · intro j hj
-      have hj0 : j.val = 0 := by omega
-      have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-      have hjk : j = 0 := Fin.ext (hj0.trans h0val.symm)
-      rw [hjk]
-      exact hL0
-    · intro j hj
-      exact absurd hj (by omega)
-
-private theorem gf_aux_histT0_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
-    (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
-    M.HistT 0 l a ω ↔ M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 := by
-  simp only [M.histT_iff]
-  constructor
-  · intro h
-    exact ⟨h.1 0 (by decide), h.2 0 (by decide)⟩
-  · rintro ⟨hL0, hA0⟩
-    constructor
-    · intro j hj
-      have hj0 : j.val = 0 := by omega
-      have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-      have hjk : j = 0 := Fin.ext (hj0.trans h0val.symm)
-      rw [hjk]
-      exact hL0
-    · intro j hj
-      have hj0 : j.val = 0 := by omega
-      have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-      have hjk : j = 0 := Fin.ext (hj0.trans h0val.symm)
-      rw [hjk]
-      exact hA0
-
-private theorem gf_aux_hist1_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
-    (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
-    M.Hist 1 l a ω ↔ M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l 1 := by
-  simp only [M.hist_iff]
-  constructor
-  · intro h
-    exact ⟨h.1 0 (by decide), h.2 0 (by decide), h.1 1 (by decide)⟩
-  · rintro ⟨hL0, hA0, hL1⟩
-    constructor
-    · intro j hj
-      have hjlt := j.isLt
-      have h01 : j.val = 0 ∨ j.val = 1 := by omega
-      cases h01 with
-      | inl h0 =>
-        have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-        have hjk : j = 0 := Fin.ext (h0.trans h0val.symm)
-        rw [hjk]
-        exact hL0
-      | inr h1 =>
-        have h1val : (1 : Fin (1 + 1)).val = 1 := by decide
-        have hjk : j = 1 := Fin.ext (h1.trans h1val.symm)
-        rw [hjk]
-        exact hL1
-    · intro j hj
-      have hj0 : j.val = 0 := by omega
-      have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-      have hjk : j = 0 := Fin.ext (hj0.trans h0val.symm)
-      rw [hjk]
-      exact hA0
-
-private theorem gf_aux_histT1_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
-    (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
-    M.HistT 1 l a ω ↔
-      M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l 1 ∧ M.A 1 ω = a 1 := by
-  simp only [M.histT_iff]
-  constructor
-  · intro h
-    exact ⟨h.1 0 (by decide), h.2 0 (by decide), h.1 1 (by decide), h.2 1 (by decide)⟩
-  · rintro ⟨hL0, hA0, hL1, hA1⟩
-    constructor
-    · intro j hj
-      have hjlt := j.isLt
-      have h01 : j.val = 0 ∨ j.val = 1 := by omega
-      cases h01 with
-      | inl h0 =>
-        have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-        have hjk : j = 0 := Fin.ext (h0.trans h0val.symm)
-        rw [hjk]
-        exact hL0
-      | inr h1 =>
-        have h1val : (1 : Fin (1 + 1)).val = 1 := by decide
-        have hjk : j = 1 := Fin.ext (h1.trans h1val.symm)
-        rw [hjk]
-        exact hL1
-    · intro j hj
-      have hjlt := j.isLt
-      have h01 : j.val = 0 ∨ j.val = 1 := by omega
-      cases h01 with
-      | inl h0 =>
-        have h0val : (0 : Fin (1 + 1)).val = 0 := by decide
-        have hjk : j = 0 := Fin.ext (h0.trans h0val.symm)
-        rw [hjk]
-        exact hA0
-      | inr h1 =>
-        have h1val : (1 : Fin (1 + 1)).val = 1 := by decide
-        have hjk : j = 1 := Fin.ext (h1.trans h1val.symm)
-        rw [hjk]
-        exact hA1
-
-/-- **Milestone 1: the g-formula for two time points** (Hernán and Robins, *What If*, §21.1,
-p. 272, here with a baseline covariate `L₀`; the book's display is the case of a constant
-`L₀`). Under consistency, positivity and static sequential exchangeability for the plan
-`(a₀, a₁)`, `E[Y^{a₀,a₁}] = ∑_{l₀, l₁} E[Y | l₀, a₀, l₁, a₁] P(L₁ = l₁ | l₀, a₀) P(L₀ = l₀)`. -/
-theorem expectation_Ycf_eq_two_period [Fintype Ω] [Fintype 𝓛] [DecidableEq 𝓛] [DecidableEq 𝓐]
-    (M : POModel Ω 𝓛 𝓐 1) (a : Fin 2 → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω)
-    (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.SeqExch a) :
-    expectation M.p (M.Ycf a) =
-      ∑ l₀ : 𝓛, ∑ l₁ : 𝓛,
-        cmean M.p M.Y
-            (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) *
-          (prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁) /
-            prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)) *
-          prob M.p (univ.filter fun ω => M.L 0 ω = l₀) := by
-  classical
-  have hmean : M.MeanSeqExch a := POModel.SeqExch.meanSeqExch hp0 hexch
-  have hpos0 : ∀ l₀ : 𝓛, prob M.p (univ.filter fun ω => M.L 0 ω = l₀) ≠ 0 →
-      prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) ≠ 0 := by
-    intro l₀ hne
-    obtain ⟨ω₀, hω₀, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hl0 : M.L 0 ω₀ = l₀ := (Finset.mem_filter.1 hω₀).2
-    have eH : (univ.filter fun ω => M.L 0 ω = l₀)
-        = univ.filter (M.Hist 0 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_hist0_K1 M (fun j => M.L j ω₀) a ω, hl0]
-    have eT : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)
-        = univ.filter (M.HistT 0 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_histT0_K1 M (fun j => M.L j ω₀) a ω, hl0]
-    rw [eH] at hne
-    rw [eT]
-    exact hpos 0 (fun j => M.L j ω₀) hne
-  have hexch0 : ∀ l₀ : 𝓛, prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) ≠ 0 →
-      cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) =
-      cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀) := by
-    intro l₀ hne
-    obtain ⟨ω₀, hω₀, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hm : M.L 0 ω₀ = l₀ ∧ M.A 0 ω₀ = a 0 := (Finset.mem_filter.1 hω₀).2
-    have eH : (univ.filter fun ω => M.L 0 ω = l₀)
-        = univ.filter (M.Hist 0 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_hist0_K1 M (fun j => M.L j ω₀) a ω, hm.1]
-    have eT : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)
-        = univ.filter (M.HistT 0 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_histT0_K1 M (fun j => M.L j ω₀) a ω, hm.1]
-    simp only [eH, eT] at hne ⊢
-    exact hmean 0 (fun j => M.L j ω₀) hne
-  have step1 : ∑ ω, M.p ω * M.Ycf a ω =
-      ∑ l₀, prob M.p (univ.filter fun ω => M.L 0 ω = l₀) *
-        cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) := by
-    rw [← Finset.sum_fiberwise univ (M.L 0) (fun ω => M.p ω * M.Ycf a ω)]
-    refine Finset.sum_congr rfl fun l₀ _ => ?_
-    by_cases h0 : prob M.p (univ.filter fun ω => M.L 0 ω = l₀) = 0
-    · have hz : ∀ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀), M.p ω = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun ω _ => hp0 ω).1 h0
-      rw [h0, zero_mul]
-      exact Finset.sum_eq_zero fun ω hω => by rw [hz ω hω, zero_mul]
-    · rw [hexch0 l₀ (hpos0 l₀ h0)]
-      unfold cmean
-      rw [mul_div_assoc', mul_div_cancel_left₀ _ h0]
-  have hpos1 : ∀ l₀ l₁ : 𝓛,
-      prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁) ≠ 0 →
-      prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) ≠ 0 := by
-    intro l₀ l₁ hne
-    obtain ⟨ω₀, hω₀, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hm : M.L 0 ω₀ = l₀ ∧ M.A 0 ω₀ = a 0 ∧ M.L 1 ω₀ = l₁ :=
-      (Finset.mem_filter.1 hω₀).2
-    have eH : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁)
-        = univ.filter (M.Hist 1 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_hist1_K1 M (fun j => M.L j ω₀) a ω, hm.1, hm.2.2]
-    have eT : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1)
-        = univ.filter (M.HistT 1 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_histT1_K1 M (fun j => M.L j ω₀) a ω, hm.1, hm.2.2]
-    rw [eH] at hne
-    rw [eT]
-    exact hpos 1 (fun j => M.L j ω₀) hne
-  have hexch1 : ∀ l₀ l₁ : 𝓛,
-      prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) ≠ 0 →
-      cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) =
-      cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁) := by
-    intro l₀ l₁ hne
-    obtain ⟨ω₀, hω₀, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hm : M.L 0 ω₀ = l₀ ∧ M.A 0 ω₀ = a 0 ∧ M.L 1 ω₀ = l₁ ∧ M.A 1 ω₀ = a 1 :=
-      (Finset.mem_filter.1 hω₀).2
-    have eH : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁)
-        = univ.filter (M.Hist 1 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_hist1_K1 M (fun j => M.L j ω₀) a ω, hm.1, hm.2.2.1]
-    have eT : (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1)
-        = univ.filter (M.HistT 1 (fun j => M.L j ω₀) a) := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        gf_aux_histT1_K1 M (fun j => M.L j ω₀) a ω, hm.1, hm.2.2.1]
-    simp only [eH, eT] at hne ⊢
-    exact hmean 1 (fun j => M.L j ω₀) hne
-  have step2 : ∀ l₀ : 𝓛, ∑ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0), M.p ω * M.Ycf a ω
-      = ∑ l₁ : 𝓛, prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁)
-        * cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) := by
-    intro l₀
-    rw [← Finset.sum_fiberwise (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) (M.L 1) (fun ω => M.p ω * M.Ycf a ω)]
-    refine Finset.sum_congr rfl fun l₁ _ => ?_
-    rw [Finset.filter_filter]
-    have e1 : (univ.filter fun ω => (M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) ∧ M.L 1 ω = l₁)
-        = univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_assoc]
-    rw [e1]
-    by_cases h0 : prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁) = 0
-    · have hz : ∀ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁), M.p ω = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun ω _ => hp0 ω).1 h0
-      rw [h0, zero_mul]
-      exact Finset.sum_eq_zero fun ω hω => by rw [hz ω hω, zero_mul]
-    · rw [hexch1 l₀ l₁ (hpos1 l₀ l₁ h0)]
-      unfold cmean
-      rw [mul_div_assoc', mul_div_cancel_left₀ _ h0]
-  have hcons_eq : ∀ l₀ l₁ : 𝓛,
-      cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1)
-      = cmean M.p M.Y (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) := by
-    intro l₀ l₁
-    have hsum : ∑ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1),
-          M.p ω * M.Ycf a ω
-        = ∑ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1),
-          M.p ω * M.Y ω := by
-      refine Finset.sum_congr rfl fun ω hω => ?_
-      have hm : M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1 :=
-        (Finset.mem_filter.1 hω).2
-      by_cases hpω : M.p ω = 0
-      · rw [hpω, zero_mul, zero_mul]
-      · have hA : ∀ k, M.A k ω = a k := by
-          show ∀ k : Fin 2, M.A k ω = a k
-          simp only [Fin.forall_fin_two]
-          exact ⟨hm.2.1, hm.2.2.2⟩
-        have hY := hcons ω hpω hA
-        rw [hY]
-    unfold cmean
-    rw [hsum]
-  have perL0 : ∀ l₀ : 𝓛, prob M.p (univ.filter fun ω => M.L 0 ω = l₀)
-        * cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)
-      = ∑ l₁ : 𝓛, cmean M.p M.Y (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1)
-        * (prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁)
-          / prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0))
-        * prob M.p (univ.filter fun ω => M.L 0 ω = l₀) := by
-    intro l₀
-    have hcm : cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)
-        = (∑ l₁ : 𝓛, prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁)
-            * cmean M.p M.Y (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1))
-          / prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) := by
-      have h2 := step2 l₀
-      simp only [hcons_eq] at h2
-      have hunfold : cmean M.p (M.Ycf a) (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)
-          = (∑ ω ∈ univ.filter (fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0), M.p ω * M.Ycf a ω)
-            / prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0) := rfl
-      rw [hunfold, h2]
-    rw [hcm, Finset.sum_div, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l₁ _ => ?_
-    ring
-  unfold expectation
-  rw [step1]
-  exact Finset.sum_congr rfl fun l₀ _ => perL0 l₀
+  rw [id_eq]
+  linear_combination y * hcell
 
 private def gf_aux_agree {𝓛 : Type*} {K : ℕ} (m : ℕ) (l l' : Fin (K + 1) → 𝓛) : Prop :=
   ∀ j : Fin (K + 1), j.val < m → l' j = l j
@@ -712,59 +388,21 @@ private theorem gf_aux_preh_update {Ω 𝓛 𝓐 : Type*} {K m : ℕ} (O : ObsMo
         subst hje
         exact ham
 
-private theorem gf_aux_pre_update {Ω 𝓛 𝓐 : Type*} {K m : ℕ} (O : ObsModel Ω 𝓛 𝓐 K)
-    (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) (hm : m < K + 1) (v : 𝓛) (ω : Ω) :
-    O.Pre m (Function.update l ⟨m, hm⟩ v) a ω ↔ O.Pre m l a ω := by
-  simp only [ObsModel.pre_iff]
-  constructor
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hj (lt_irrefl m)
-    have hLj := hL j hj
-    rwa [Function.update_of_ne hne] at hLj
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hj (lt_irrefl m)
-    rw [Function.update_of_ne hne]
-    exact hL j hj
-
 private theorem gf_aux_hist_update_of_lt {Ω 𝓛 𝓐 : Type*} {K m : ℕ} (O : ObsModel Ω 𝓛 𝓐 K)
     (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) (hm : m < K + 1) (v : 𝓛)
-    (k : Fin (K + 1)) (hkm : k.val < m) (ω : Ω) :
-    O.Hist ↑k (Function.update l ⟨m, hm⟩ v) a ω ↔ O.Hist ↑k l a ω := by
+    {k : ℕ} (hkm : k < m) (ω : Ω) :
+    O.Hist k (Function.update l ⟨m, hm⟩ v) a ω ↔ O.Hist k l a ω := by
   simp only [ObsModel.hist_iff]
-  constructor
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hjlt : j.val < m := lt_of_le_of_lt hj hkm
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hjlt (lt_irrefl m)
-    have hLj := hL j hj
-    rwa [Function.update_of_ne hne] at hLj
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hjlt : j.val < m := lt_of_le_of_lt hj hkm
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hjlt (lt_irrefl m)
-    rw [Function.update_of_ne hne]
-    exact hL j hj
+  refine and_congr_left fun _ => forall₂_congr fun j hj => ?_
+  rw [Function.update_of_ne (Fin.ne_of_val_ne (hj.trans_lt hkm).ne)]
 
-private theorem gf_aux_pre_update_of_lt {Ω 𝓛 𝓐 : Type*} {K m : ℕ} (O : ObsModel Ω 𝓛 𝓐 K)
+private theorem gf_aux_pre_update_of_le {Ω 𝓛 𝓐 : Type*} {K m : ℕ} (O : ObsModel Ω 𝓛 𝓐 K)
     (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) (hm : m < K + 1) (v : 𝓛)
-    (k : Fin (K + 1)) (hkm : k.val < m) (ω : Ω) :
-    O.Pre ↑k (Function.update l ⟨m, hm⟩ v) a ω ↔ O.Pre ↑k l a ω := by
+    {k : ℕ} (hkm : k ≤ m) (ω : Ω) :
+    O.Pre k (Function.update l ⟨m, hm⟩ v) a ω ↔ O.Pre k l a ω := by
   simp only [ObsModel.pre_iff]
-  constructor
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hjlt : j.val < m := lt_trans hj hkm
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hjlt (lt_irrefl m)
-    have hLj := hL j hj
-    rwa [Function.update_of_ne hne] at hLj
-  · rintro ⟨hL, hA⟩
-    refine ⟨fun j hj => ?_, hA⟩
-    have hjlt : j.val < m := lt_trans hj hkm
-    have hne : j ≠ ⟨m, hm⟩ := by rintro rfl; exact absurd hjlt (lt_irrefl m)
-    rw [Function.update_of_ne hne]
-    exact hL j hj
+  refine and_congr_left fun _ => forall₂_congr fun j hj => ?_
+  rw [Function.update_of_ne (Fin.ne_of_val_ne (hj.trans_le hkm).ne)]
 
 private theorem gf_aux_prod_split {K m : ℕ} (hm : m < K + 1) (f : Fin (K + 1) → ℝ) :
     ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m + 1), f k =
@@ -858,314 +496,108 @@ private theorem gf_aux_cmean_consistent {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintyp
 open Classical in
 private theorem gf_aux_induct {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] [Fintype 𝓛]
     (M : POModel Ω 𝓛 𝓐 K) (a : Fin (K + 1) → 𝓐)
-    (hp0 : ∀ ω, 0 ≤ M.p ω) (hpos : M.Positive a) (hexch : M.MeanSeqExch a) :
-    ∀ (m : ℕ) (_hmle : m ≤ K + 1) (l : Fin (K + 1) → 𝓛),
-      prob M.p (univ.filter (M.Pre m l a)) *
-          ∑ l' ∈ univ.filter (gf_aux_agree m l), gf_aux_weight M a l' =
-        (∑ ω ∈ univ.filter (M.Pre m l a), M.p ω * M.Ycf a ω) *
-          ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k := by
-  have hbase : ∀ l : Fin (K + 1) → 𝓛,
-      prob M.p (univ.filter (M.Pre (K + 1) l a)) *
-          ∑ l' ∈ univ.filter (gf_aux_agree (K + 1) l), gf_aux_weight M a l' =
-        (∑ ω ∈ univ.filter (M.Pre (K + 1) l a), M.p ω * M.Ycf a ω) *
-          ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < K + 1), M.condL a l k := by
-    intro l
+    (hp0 : ∀ ω, 0 ≤ M.p ω) (hpos : M.Positive a) (hexch : M.MeanSeqExch a)
+    (m : ℕ) (hmle : m ≤ K + 1) (l : Fin (K + 1) → 𝓛) :
+    prob M.p (univ.filter (M.Pre m l a)) *
+        ∑ l' ∈ univ.filter (gf_aux_agree m l), gf_aux_weight M a l' =
+      (∑ ω ∈ univ.filter (M.Pre m l a), M.p ω * M.Ycf a ω) *
+        ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k := by
+  induction hmle using Nat.decreasingInduction generalizing l with
+  | self =>
     have hag : univ.filter (gf_aux_agree (K + 1) l) = {l} := by
       ext l'
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
         gf_aux_agree]
-      constructor
-      · intro h
-        funext j
-        exact h j j.isLt
-      · intro h
-        subst h
-        intro j _
-        rfl
-    have hpre : univ.filter (M.Pre (K + 1) l a) = univ.filter (M.HistT K l a) := by
-      refine Finset.filter_congr fun ω _ => ?_
-      simp only [ObsModel.pre_iff, ObsModel.histT_iff]
-      constructor
-      · rintro ⟨hL, hA⟩
-        exact ⟨fun j _ => hL j j.isLt, fun j _ => hA j j.isLt⟩
-      · rintro ⟨hL, hA⟩
-        have hjK : ∀ j : Fin (K + 1), j.val ≤ K := fun j => by have h := j.isLt; omega
-        exact ⟨fun j _ => hL j (hjK j), fun j _ => hA j (hjK j)⟩
-    have hprod : univ.filter (fun k : Fin (K + 1) => k.val < K + 1) = univ := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨fun _ => trivial, fun _ => k.isLt⟩
+      exact ⟨fun h => funext fun j => h j j.isLt, fun h j _ => congrFun h j⟩
+    have hpre : univ.filter (M.Pre (K + 1) l a) = univ.filter (M.HistT K l a) :=
+      Finset.filter_congr fun ω _ => gf_aux_pre_succ _ l a ω
+    have hprod : univ.filter (fun k : Fin (K + 1) => k.val < K + 1) = univ :=
+      Finset.filter_true_of_mem fun k _ => k.isLt
     rw [hag, hpre, hprod, Finset.sum_singleton]
     simp only [gf_aux_weight, cmean]
     by_cases hP : prob M.p (univ.filter (M.HistT K l a)) = 0
     · have hS := gf_aux_sum_zero_of_prob_zero M.p hp0 (M.Ycf a) _ hP
       rw [hP, hS, zero_mul, zero_mul]
     · rw [← mul_assoc, ← mul_div_assoc, mul_div_cancel_left₀ _ hP]
-  have hstep : ∀ m : ℕ, m ≤ K → (∀ l : Fin (K + 1) → 𝓛,
-        prob M.p (univ.filter (M.Pre (m + 1) l a)) *
-            ∑ l' ∈ univ.filter (gf_aux_agree (m + 1) l), gf_aux_weight M a l' =
-          (∑ ω ∈ univ.filter (M.Pre (m + 1) l a), M.p ω * M.Ycf a ω) *
-            ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m + 1),
-              M.condL a l k) →
-      ∀ l : Fin (K + 1) → 𝓛,
-        prob M.p (univ.filter (M.Pre m l a)) *
-            ∑ l' ∈ univ.filter (gf_aux_agree m l), gf_aux_weight M a l' =
-          (∑ ω ∈ univ.filter (M.Pre m l a), M.p ω * M.Ycf a ω) *
-            ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k := by
-    intro m hmK ih l
-    have hm : m < K + 1 := by omega
-    set E : Finset Ω := univ.filter (M.Pre m l a) with hE
-    by_cases hPE : prob M.p E = 0
-    · have hSE := gf_aux_sum_zero_of_prob_zero M.p hp0 (M.Ycf a) E hPE
+  | of_succ m hm ih =>
+    by_cases hPE : prob M.p (univ.filter (M.Pre m l a)) = 0
+    · have hSE := gf_aux_sum_zero_of_prob_zero M.p hp0 (M.Ycf a) _ hPE
       rw [hPE, hSE, zero_mul, zero_mul]
-    · have hfibsum : (∑ l' ∈ univ.filter (gf_aux_agree m l), gf_aux_weight M a l') =
-          ∑ v, ∑ l' ∈ univ.filter (gf_aux_agree (m + 1) (Function.update l ⟨m, hm⟩ v)),
-            gf_aux_weight M a l' := gf_aux_fiber l hm _
-      rw [hfibsum, Finset.mul_sum]
-      have hper : ∀ v : 𝓛, prob M.p E *
-            (∑ l' ∈ univ.filter (gf_aux_agree (m + 1) (Function.update l ⟨m, hm⟩ v)),
-              gf_aux_weight M a l') =
-            (∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k) *
-            (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-              M.p ω * M.Ycf a ω) := by
-        intro v
-        set l₁ : Fin (K + 1) → 𝓛 := Function.update l ⟨m, hm⟩ v with hl₁
-        have hPre1 : univ.filter (M.Pre (m + 1) l₁ a) =
-            univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
-              M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩) := by
-          refine Finset.filter_congr fun ω _ => ?_
-          exact gf_aux_preh_update _ l a hm v ω
-        have hHist : univ.filter (M.Hist m l₁ a) =
-            univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) := by
-          refine Finset.filter_congr fun ω _ => ?_
-          exact gf_aux_hist_update _ l a hm v ω
-        have hHist' : univ.filter (M.Hist ↑(⟨m, hm⟩ : Fin (K + 1)) l₁ a) =
-            univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) := by
-          refine Finset.filter_congr fun ω _ => ?_
-          exact gf_aux_hist_update _ l a hm v ω
-        have hPre0' : univ.filter (M.Pre m l₁ a) = E := by
-          rw [hE]
-          refine Finset.filter_congr fun ω _ => ?_
-          exact gf_aux_pre_update _ l a hm v ω
-        have hHT' : univ.filter (M.HistT ↑(⟨m, hm⟩ : Fin (K + 1)) l₁ a) =
-            univ.filter (M.Pre (m + 1) l₁ a) := by
-          refine Finset.filter_congr fun ω _ => ?_
-          exact (gf_aux_pre_succ _ l₁ a ω).symm
-        have hprod : ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m + 1),
-            M.condL a l₁ k =
-            (∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k) *
-            (prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v)) /
-              prob M.p E) := by
-          have hsplit : ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m + 1),
-              M.condL a l₁ k =
-              (∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l₁ k) *
-              M.condL a l₁ m := gf_aux_prod_split hm _
-          rw [hsplit]
-          congr 1
-          · refine Finset.prod_congr rfl fun k hk => ?_
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
-            have eH : univ.filter (M.Hist ↑k l₁ a) = univ.filter (M.Hist ↑k l a) := by
-              refine Finset.filter_congr fun ω _ => ?_
-              exact gf_aux_hist_update_of_lt _ l a hm v k hk ω
-            have eP : univ.filter (M.Pre ↑k l₁ a) = univ.filter (M.Pre ↑k l a) := by
-              refine Finset.filter_congr fun ω _ => ?_
-              exact gf_aux_pre_update_of_lt _ l a hm v k hk ω
-            unfold ObsModel.condL
-            rw [eH, eP]
-          · show M.condL a l₁ m =
-              prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v)) /
-                prob M.p E
-            unfold ObsModel.condL
-            rw [hHist, hPre0']
-        have hIH := ih l₁
-        rw [hPre1, hprod] at hIH
-        by_cases hP1 : prob M.p (univ.filter (M.Pre (m + 1) l₁ a)) = 0
-        · have hPHT0 : prob M.p (univ.filter (M.HistT m l₁ a)) = 0 := by
-            have hHT : univ.filter (M.HistT m l₁ a) =
-                univ.filter (M.Pre (m + 1) l₁ a) := by
-              refine Finset.filter_congr fun ω _ => ?_
-              exact (gf_aux_pre_succ _ l₁ a ω).symm
-            rw [hHT]; exact hP1
-          have hPH0 : prob M.p (univ.filter (M.Hist m l₁ a)) = 0 := by
-            by_contra hne
-            exact hpos ⟨m, hm⟩ l₁ hne hPHT0
-          have hSH0 : (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-              M.p ω * M.Ycf a ω) = 0 := by
-            rw [← hHist]
-            exact gf_aux_sum_zero_of_prob_zero M.p hp0 (M.Ycf a) _ hPH0
-          have hInner0 : (∑ l' ∈ univ.filter (gf_aux_agree (m + 1) l₁),
-              gf_aux_weight M a l') = 0 := by
-            refine Finset.sum_eq_zero fun l' hl' => ?_
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              gf_aux_agree] at hl'
-            have hfactor : M.condL a l' ↑(⟨m, hm⟩ : Fin (K + 1)) = 0 := by
-              have hset : univ.filter (M.Hist ↑(⟨m, hm⟩ : Fin (K + 1)) l' a) =
-                  univ.filter (M.Hist m l₁ a) := by
-                refine Finset.filter_congr fun ω _ => ?_
-                simp only [ObsModel.hist_iff]
-                constructor
-                · rintro ⟨hL, hA⟩
-                  refine ⟨fun j hj => ?_, hA⟩
-                  have hjlt : j.val < m + 1 := lt_of_le_of_lt hj (Nat.lt_succ_self m)
-                  have hmem := hl' j hjlt
-                  rw [← hmem]
-                  exact hL j hj
-                · rintro ⟨hL, hA⟩
-                  refine ⟨fun j hj => ?_, hA⟩
-                  have hjlt : j.val < m + 1 := lt_of_le_of_lt hj (Nat.lt_succ_self m)
-                  have hmem := hl' j hjlt
-                  rw [hmem]
-                  exact hL j hj
-              have hnum : prob M.p (univ.filter (M.Hist ↑(⟨m, hm⟩ : Fin (K + 1)) l' a)) = 0 := by
-                rw [hset]; exact hPH0
-              unfold ObsModel.condL
-              rw [hnum, zero_div]
-            have hprod0 : (∏ k : Fin (K + 1), M.condL a l' k) = 0 :=
-              Finset.prod_eq_zero (Finset.mem_univ _) hfactor
-            simp only [gf_aux_weight]
-            rw [hprod0, mul_zero]
-          rw [hInner0, hSH0, mul_zero, mul_zero]
-        · have hexch_v : cmean M.p (M.Ycf a)
-              (univ.filter (M.HistT ↑(⟨m, hm⟩ : Fin (K + 1)) l₁ a)) =
-              cmean M.p (M.Ycf a)
-                (univ.filter (M.Hist ↑(⟨m, hm⟩ : Fin (K + 1)) l₁ a)) := by
-            apply hexch ⟨m, hm⟩ l₁
-            rw [hHT']; exact hP1
-          have hcmean : (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
-              M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩), M.p ω * M.Ycf a ω) /
-                prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
-                  M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩)) =
-              (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-                M.p ω * M.Ycf a ω) /
-              prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v)) := by
-            have h := hexch_v
-            unfold cmean at h
-            rw [hHT', hHist', hPre1] at h
-            exact h
-          set P1 : ℝ := prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
-            M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩)) with hP₁
-          set S1 : ℝ := (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
-            M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩), M.p ω * M.Ycf a ω) with hS₁
-          set PH : ℝ := prob M.p (univ.filter (fun ω => M.Pre m l a ω ∧
-            M.L ⟨m, hm⟩ ω = v)) with hPHd
-          set SH : ℝ := (∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-            M.p ω * M.Ycf a ω) with hSHd
-          set PR : ℝ := (∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m),
-            M.condL a l k) with hPR
-          set INv : ℝ := (∑ l' ∈ univ.filter (gf_aux_agree (m + 1) l₁),
-            gf_aux_weight M a l') with hINv
-          set PE : ℝ := prob M.p E with hPEd
-          have hP1' : P1 ≠ 0 := by rw [hP₁, ← hPre1]; exact hP1
-          by_cases hPH : PH = 0
-          · have hSH0 : SH = 0 := gf_aux_sum_zero_of_prob_zero M.p hp0 (M.Ycf a) _ hPH
-            have hIN0 : INv = 0 := by
-              have h0 : PR * (PH / PE) = 0 := by rw [hPH, zero_div, mul_zero]
-              rw [h0, mul_zero] at hIH
-              exact (mul_eq_zero.mp hIH).resolve_left hP1'
-            rw [hIN0, hSH0, mul_zero, mul_zero]
-          · have hcross : S1 * PH = SH * P1 := (div_eq_div_iff hP1' hPH).mp hcmean
-            suffices hfin : (PE * INv) * P1 = (PR * SH) * P1 from
-              mul_right_cancel₀ hP1' hfin
-            have hcancel : PE * (PH / PE) = PH := by
-              rw [← mul_div_assoc, mul_div_cancel_left₀ _ hPE]
-            have hLHS : (PE * INv) * P1 = S1 * PR * PH := by
-              have h1 : (PE * INv) * P1 = PE * (P1 * INv) := by ring
-              rw [h1, hIH]
-              have h2 : PE * (S1 * (PR * (PH / PE))) = S1 * PR * (PE * (PH / PE)) := by
-                ring
-              rw [h2, hcancel]
-            have hRHS : (PR * SH) * P1 = S1 * PR * PH := by
-              have h2 : (PR * SH) * P1 = PR * (SH * P1) := by ring
-              rw [h2, ← hcross]
-              ring
-            exact hLHS.trans hRHS.symm
-      have hfib : (∑ v, ∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-          M.p ω * M.Ycf a ω) = ∑ ω ∈ E, M.p ω * M.Ycf a ω := by
-        calc (∑ v, ∑ ω ∈ univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v),
-              M.p ω * M.Ycf a ω)
-            = ∑ v, ∑ ω ∈ E.filter (fun ω => M.L ⟨m, hm⟩ ω = v),
-              M.p ω * M.Ycf a ω := by
-              refine Finset.sum_congr rfl fun v _ => ?_
-              have hset : E.filter (fun ω => M.L ⟨m, hm⟩ ω = v) =
-                  univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) := by
-                rw [hE, Finset.filter_filter]
-              rw [hset]
-          _ = ∑ ω ∈ E, M.p ω * M.Ycf a ω :=
-            Finset.sum_fiberwise E (fun ω => M.L ⟨m, hm⟩ ω)
-              (fun ω => M.p ω * M.Ycf a ω)
-      rw [Finset.sum_congr rfl (fun v _ => hper v), ← Finset.mul_sum, hfib]
-      exact mul_comm _ _
-  have hdesc : ∀ d : ℕ, d ≤ K + 1 → ∀ l : Fin (K + 1) → 𝓛,
-      prob M.p (univ.filter (M.Pre (K + 1 - d) l a)) *
-          ∑ l' ∈ univ.filter (gf_aux_agree (K + 1 - d) l), gf_aux_weight M a l' =
-        (∑ ω ∈ univ.filter (M.Pre (K + 1 - d) l a), M.p ω * M.Ycf a ω) *
-          ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < K + 1 - d),
-            M.condL a l k := by
-    intro d
-    induction d with
-    | zero =>
-      intro _ l
-      simp only [Nat.sub_zero]
-      exact hbase l
-    | succ d ih =>
-      intro hd l
-      have hm1 : K + 1 - (d + 1) + 1 = K + 1 - d := by omega
-      have hmK : K + 1 - (d + 1) ≤ K := by omega
-      have hih := ih (by omega : d ≤ K + 1)
-      rw [← hm1] at hih
-      exact hstep (K + 1 - (d + 1)) hmK hih l
-  intro m hmle l
-  have hdesc_m := hdesc (K + 1 - m) (Nat.sub_le _ _) l
-  have hmm : K + 1 - (K + 1 - m) = m := by omega
-  rw [hmm] at hdesc_m
-  exact hdesc_m
+    have hH : ∀ v, univ.filter (M.Hist m (Function.update l ⟨m, hm⟩ v) a) =
+        univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) := fun v =>
+      Finset.filter_congr fun ω _ => gf_aux_hist_update _ l a hm v ω
+    have hT : ∀ v, univ.filter (M.HistT m (Function.update l ⟨m, hm⟩ v) a) =
+        univ.filter (fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
+          M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩) := fun v =>
+      Finset.filter_congr fun ω _ =>
+        (gf_aux_pre_succ _ _ a ω).symm.trans (gf_aux_preh_update _ l a hm v ω)
+    have hposE : ∀ v, prob M.p (univ.filter fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) ≠ 0 →
+        prob M.p (univ.filter fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
+          M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩) ≠ 0 := fun v => by
+      rw [← hH v, ← hT v]
+      exact hpos ⟨m, hm⟩ _
+    rw [gf_aux_fiber l hm, Finset.mul_sum, sum_filter_mul_eq_sum hp0 (M.Pre m l a) (M.L ⟨m, hm⟩)
+      (M.A ⟨m, hm⟩) (a ⟨m, hm⟩) (M.Ycf a) hposE fun v => by
+        rw [← hH v, ← hT v]
+        exact hexch ⟨m, hm⟩ _, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    by_cases hP1 : prob M.p (univ.filter fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v ∧
+        M.A ⟨m, hm⟩ ω = a ⟨m, hm⟩) = 0
+    · have hPH : prob M.p (univ.filter fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) = 0 :=
+        not_not.1 fun hne => hposE v hne hP1
+      rw [hPH, zero_mul, zero_mul, Finset.sum_eq_zero, mul_zero]
+      intro l' hl'
+      have hl : ∀ j : Fin (K + 1), j.val < m + 1 → l' j = Function.update l ⟨m, hm⟩ v j :=
+        (Finset.mem_filter.1 hl').2
+      have hset : univ.filter (M.Hist m l' a) =
+          univ.filter (M.Hist m (Function.update l ⟨m, hm⟩ v) a) :=
+        Finset.filter_congr fun ω _ => and_congr_left fun _ => forall₂_congr fun j hj => by
+          rw [hl j (Nat.lt_succ_of_le hj)]
+      have hfactor : M.condL a l' m = 0 := by rw [ObsModel.condL, hset, hH v, hPH, zero_div]
+      rw [gf_aux_weight, Finset.prod_eq_zero (Finset.mem_univ (⟨m, hm⟩ : Fin (K + 1))) hfactor,
+        mul_zero]
+    · have hprod : ∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m + 1),
+          M.condL a (Function.update l ⟨m, hm⟩ v) k =
+          (∏ k ∈ univ.filter (fun k : Fin (K + 1) => k.val < m), M.condL a l k) *
+          (prob M.p (univ.filter fun ω => M.Pre m l a ω ∧ M.L ⟨m, hm⟩ ω = v) /
+            prob M.p (univ.filter (M.Pre m l a))) := by
+        rw [gf_aux_prod_split hm]
+        congr 1
+        · refine Finset.prod_congr rfl fun k hk => ?_
+          have hk : k.val < m := (Finset.mem_filter.1 hk).2
+          simp only [ObsModel.condL, gf_aux_hist_update_of_lt _ l a hm v hk,
+            gf_aux_pre_update_of_le _ l a hm v hk.le]
+        · simp only [ObsModel.condL, hH v, gf_aux_pre_update_of_le _ l a hm v le_rfl]
+      have hIH := ih (Function.update l ⟨m, hm⟩ v)
+      simp only [hprod, gf_aux_preh_update] at hIH
+      rw [cmean]
+      field_simp at hIH ⊢
+      linear_combination hIH
 
 open Classical in
-
+/-- The g-formula without normalized weights, on a finite population with finitely many covariate
+values: for nonnegative weights `p`, under consistency, sequential positivity along the plan `ā` and
+the mean form of static sequential exchangeability for `Y^ā`, the sum `∑_ω p ω Y^ā(ω)` is `P(Ω)`
+times the g-formula of `ā`. -/
 private theorem gf_aux_expectation {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] [Fintype 𝓛]
     (M : POModel Ω 𝓛 𝓐 K) (a : Fin (K + 1) → 𝓐)
-    (hp0 : ∀ ω, 0 ≤ M.p ω) (hp1 : ∑ ω, M.p ω = 1)
+    (hp0 : ∀ ω, 0 ≤ M.p ω)
     (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.MeanSeqExch a) :
-    expectation M.p (M.Ycf a) = M.gFormula a := by
-  rcases isEmpty_or_nonempty 𝓛 with hE | hNE
-  · haveI := hE
-    have hO : IsEmpty Ω := ⟨fun ω => IsEmpty.false (M.L ⟨0, by omega⟩ ω)⟩
-    have hF : IsEmpty (Fin (K + 1) → 𝓛) :=
-      ⟨fun l => IsEmpty.false (l ⟨0, by omega⟩)⟩
-    haveI := hO
-    have hL : expectation M.p (M.Ycf a) = 0 := by
-      unfold expectation
-      exact Fintype.sum_empty _
-    haveI := hF
-    have hR : M.gFormula a = 0 := by
-      rw [ObsModel.gFormula]
-      exact Fintype.sum_empty _
-    rw [hL, hR]
-  · obtain ⟨lstar⟩ := hNE
-    have hP0 := gf_aux_induct M a hp0 hpos hexch 0 (Nat.zero_le _) (fun _ => lstar)
-    have hpre0 : univ.filter (M.Pre 0 (fun _ : Fin (K + 1) => lstar) a) = univ := by
-      ext ω
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, ObsModel.pre_iff]
-      exact ⟨fun _ => trivial, fun _ => ⟨fun j hj => absurd hj (by omega),
-        fun j hj => absurd hj (by omega)⟩⟩
-    have hagree0 : univ.filter (gf_aux_agree 0 (fun _ : Fin (K + 1) => lstar)) = univ := by
-      ext l'
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, gf_aux_agree]
-      exact ⟨fun _ => trivial, fun _ j hj => absurd hj (by omega)⟩
-    have hprod0 : univ.filter (fun k : Fin (K + 1) => k.val < 0) = ∅ := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-      exact ⟨fun h => absurd h (by omega), fun h => False.elim h⟩
+    expectation M.p (M.Ycf a) = prob M.p univ * M.gFormula a := by
+  rcases isEmpty_or_nonempty 𝓛 with hE | ⟨⟨lstar⟩⟩
+  · have hO : IsEmpty Ω := ⟨fun ω => hE.false (M.L 0 ω)⟩
+    simp [expectation, prob]
+  · have hP0 := gf_aux_induct M a hp0 hpos hexch 0 (Nat.zero_le _) (fun _ => lstar)
+    have hpre0 : univ.filter (M.Pre 0 (fun _ : Fin (K + 1) => lstar) a) = univ :=
+      Finset.filter_true_of_mem fun ω _ =>
+        ⟨fun j hj => absurd hj j.val.not_lt_zero, fun j hj => absurd hj j.val.not_lt_zero⟩
+    have hagree0 : univ.filter (gf_aux_agree 0 (fun _ : Fin (K + 1) => lstar)) = univ :=
+      Finset.filter_true_of_mem fun l' _ j hj => absurd hj j.val.not_lt_zero
+    have hprod0 : univ.filter (fun k : Fin (K + 1) => k.val < 0) = ∅ :=
+      Finset.filter_false_of_mem fun k _ => k.val.not_lt_zero
     rw [hpre0, hagree0, hprod0, Finset.prod_empty, mul_one] at hP0
-    have hP1 : prob M.p univ = 1 := hp1
-    rw [hP1, one_mul] at hP0
-    have hW : (∑ l', gf_aux_weight M a l') = M.gFormula a := by
-      rw [ObsModel.gFormula]
-      refine Finset.sum_congr rfl fun l' _ => ?_
-      simp only [gf_aux_weight]
-      rw [gf_aux_cmean_consistent M a hcons l']
-    rw [← hW]
-    exact hP0.symm
+    rw [expectation, ← hP0, ObsModel.gFormula]
+    simp only [gf_aux_weight, gf_aux_cmean_consistent M a hcons]
 
 /-- **Milestone 2: the g-formula for `K + 1` time points** (Hernán and Robins, *What If*,
 §21.1, p. 274). Under consistency, sequential positivity along the plan and static sequential
@@ -1176,7 +608,7 @@ theorem expectation_Ycf_eq_gFormula [Fintype Ω] [Fintype 𝓛] (M : POModel Ω 
     (a : Fin (K + 1) → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω) (hp1 : ∑ ω, M.p ω = 1)
     (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.SeqExch a) :
     expectation M.p (M.Ycf a) = M.gFormula a := by
-  exact gf_aux_expectation M a hp0 hp1 hcons hpos (POModel.SeqExch.meanSeqExch hp0 hexch)
+  rw [gf_aux_expectation M a hp0 hcons hpos (hexch.meanSeqExch hp0), prob_univ hp1, one_mul]
 
 /-- The g-formula for `K + 1` time points under the mean form of static sequential
 exchangeability (`POModel.MeanSeqExch`), which `POModel.SeqExch` implies for nonnegative
@@ -1185,7 +617,7 @@ theorem expectation_Ycf_eq_gFormula_of_mean [Fintype Ω] [Fintype 𝓛] (M : POM
     (a : Fin (K + 1) → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω) (hp1 : ∑ ω, M.p ω = 1)
     (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.MeanSeqExch a) :
     expectation M.p (M.Ycf a) = M.gFormula a := by
-  exact gf_aux_expectation M a hp0 hp1 hcons hpos hexch
+  rw [gf_aux_expectation M a hp0 hcons hpos hexch, prob_univ hp1, one_mul]
 
 /-- For `K = 1` the g-formula is the two-period display of `expectation_Ycf_eq_two_period`,
 with the factor of time `0` written as `P(L₀ = l₀) / P(Ω)` (no normalization is assumed). -/
@@ -1280,6 +712,31 @@ theorem gFormula_one [Fintype Ω] [Fintype 𝓛] [DecidableEq 𝓛] [DecidableEq
   rw [eT, eH1, eP1, eH0, eP0]
   ring
 
+/-- **Milestone 1: the g-formula for two time points** (Hernán and Robins, *What If*, §21.1,
+p. 272, here with a baseline covariate `L₀`; the book's display is the case of a constant
+`L₀`). Under consistency, positivity and static sequential exchangeability for the plan
+`(a₀, a₁)`, `E[Y^{a₀,a₁}] = ∑_{l₀, l₁} E[Y | l₀, a₀, l₁, a₁] P(L₁ = l₁ | l₀, a₀) P(L₀ = l₀)`. -/
+theorem expectation_Ycf_eq_two_period [Fintype Ω] [Fintype 𝓛] [DecidableEq 𝓛] [DecidableEq 𝓐]
+    (M : POModel Ω 𝓛 𝓐 1) (a : Fin 2 → 𝓐) (hp0 : ∀ ω, 0 ≤ M.p ω)
+    (hcons : M.Consistent a) (hpos : M.Positive a) (hexch : M.SeqExch a) :
+    expectation M.p (M.Ycf a) =
+      ∑ l₀ : 𝓛, ∑ l₁ : 𝓛,
+        cmean M.p M.Y
+            (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁ ∧ M.A 1 ω = a 1) *
+          (prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l₁) /
+            prob M.p (univ.filter fun ω => M.L 0 ω = l₀ ∧ M.A 0 ω = a 0)) *
+          prob M.p (univ.filter fun ω => M.L 0 ω = l₀) := by
+  rw [gf_aux_expectation M a hp0 hcons hpos (hexch.meanSeqExch hp0), gFormula_one, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l₀ _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l₁ _ => ?_
+  by_cases hP : prob M.p univ = 0
+  · have hP0 : prob M.p (univ.filter fun ω => M.L 0 ω = l₀) = 0 :=
+      le_antisymm (hP ▸ Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        fun ω _ _ => hp0 ω) (prob_nonneg hp0 _)
+    rw [hP, hP0, zero_mul, mul_zero]
+  · rw [mul_left_comm, mul_div_cancel₀ _ hP]
+
 /-! ### The observed joint law and its cell moments -/
 
 namespace ObsModel
@@ -1306,87 +763,19 @@ noncomputable def cellMoments {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] (O :
     ∑ ω ∈ univ.filter (O.HistT K l a), O.p ω * O.Y ω)
 
 open Classical in
-private theorem gf_aux_observedLaw_eq_zero_of_not_mem {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω]
-    (O : ObsModel Ω 𝓛 𝓐 K) (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) (y : ℝ)
-    (hy : y ∉ univ.image O.Y) : O.observedLaw l a y = 0 := by
-  unfold observedLaw prob
-  apply Finset.sum_eq_zero
-  intro ω hω
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hω
-  exact absurd (Finset.mem_image.mpr ⟨ω, Finset.mem_univ ω, hω.2.2⟩) hy
-
-open Classical in
-private theorem gf_aux_prob_histT_eq_sum_observedLaw {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω]
-    (O : ObsModel Ω 𝓛 𝓐 K) (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) :
-    prob O.p (univ.filter (O.HistT K l a)) = ∑ y ∈ univ.image O.Y, O.observedLaw l a y := by
-  have hK : ∀ j : Fin (K + 1), j.val ≤ K := by
-    intro j
-    have hj := j.2
-    omega
-  have hfiber : ∀ y : ℝ, (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y) =
-      univ.filter (fun ω => (∀ j : Fin (K + 1), O.L j ω = l j) ∧
-        (∀ j : Fin (K + 1), O.A j ω = a j) ∧ O.Y ω = y) := by
-    intro y
-    ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, O.histT_iff]
-    constructor
-    · rintro ⟨⟨hL, hA⟩, hY⟩
-      exact ⟨fun j => hL j (hK j), fun j => hA j (hK j), hY⟩
-    · rintro ⟨hL, hA, hY⟩
-      exact ⟨⟨fun j _ => hL j, fun j _ => hA j⟩, hY⟩
-  have hmaps : ∀ ω ∈ univ.filter (O.HistT K l a), O.Y ω ∈ univ.image O.Y := by
-    intro ω _
-    exact Finset.mem_image.mpr ⟨ω, Finset.mem_univ ω, rfl⟩
-  have hfib := Finset.sum_fiberwise_of_maps_to (s := univ.filter (O.HistT K l a))
-    (g := O.Y) (t := univ.image O.Y) hmaps (fun ω => O.p ω)
-  have hprob : prob O.p (univ.filter (O.HistT K l a)) =
-      ∑ ω ∈ univ.filter (O.HistT K l a), O.p ω := rfl
-  rw [hprob, ← hfib]
+/-- For a study on a finite population, let `s` be a finite set of reals containing every value of
+the outcome `Y`, and `g` a real function. Then the sum of `p ω g(Y ω)` over the cell
+`{L̄ = l, Ā = a}` is the sum over `y ∈ s` of `g y` times the observed law at `(l, a, y)`. -/
+private theorem gf_aux_sum_histT_eq_sum_observedLaw {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω]
+    (O : ObsModel Ω 𝓛 𝓐 K) (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) (g : ℝ → ℝ)
+    {s : Finset ℝ} (hs : ∀ ω, O.Y ω ∈ s) :
+    ∑ ω ∈ univ.filter (O.HistT K l a), O.p ω * g (O.Y ω) = ∑ y ∈ s, g y * O.observedLaw l a y := by
+  rw [gf_aux_sum_mul_comp_eq_sum O.p O.Y g _ hs]
   refine Finset.sum_congr rfl fun y _ => ?_
-  rw [hfiber y]
-  rfl
-
-open Classical in
-private theorem gf_aux_weighted_histT_eq_sum_observedLaw {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω]
-    (O : ObsModel Ω 𝓛 𝓐 K) (l : Fin (K + 1) → 𝓛) (a : Fin (K + 1) → 𝓐) :
-    (∑ ω ∈ univ.filter (O.HistT K l a), O.p ω * O.Y ω) =
-      ∑ y ∈ univ.image O.Y, y * O.observedLaw l a y := by
-  have hK : ∀ j : Fin (K + 1), j.val ≤ K := by
-    intro j
-    have hj := j.2
-    omega
-  have hfiber : ∀ y : ℝ, (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y) =
-      univ.filter (fun ω => (∀ j : Fin (K + 1), O.L j ω = l j) ∧
-        (∀ j : Fin (K + 1), O.A j ω = a j) ∧ O.Y ω = y) := by
-    intro y
-    ext ω
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, O.histT_iff]
-    constructor
-    · rintro ⟨⟨hL, hA⟩, hY⟩
-      exact ⟨fun j => hL j (hK j), fun j => hA j (hK j), hY⟩
-    · rintro ⟨hL, hA, hY⟩
-      exact ⟨⟨fun j _ => hL j, fun j _ => hA j⟩, hY⟩
-  have hmaps : ∀ ω ∈ univ.filter (O.HistT K l a), O.Y ω ∈ univ.image O.Y := by
-    intro ω _
-    exact Finset.mem_image.mpr ⟨ω, Finset.mem_univ ω, rfl⟩
-  have hfib := Finset.sum_fiberwise_of_maps_to (s := univ.filter (O.HistT K l a))
-    (g := O.Y) (t := univ.image O.Y) hmaps (fun ω => O.p ω * O.Y ω)
-  rw [← hfib]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  have h1 : (∑ ω ∈ (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y), O.p ω * O.Y ω) =
-      ∑ ω ∈ (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y), O.p ω * y :=
-    Finset.sum_congr rfl fun ω hω => by
-      simp only [Finset.mem_filter] at hω
-      rw [hω.2]
-  have h2 : (∑ ω ∈ (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y), O.p ω * y) =
-      y * (∑ ω ∈ (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y), O.p ω) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ω _ => by rw [mul_comm]
-  have h3 : (∑ ω ∈ (univ.filter (O.HistT K l a)).filter (fun ω => O.Y ω = y), O.p ω) =
-      O.observedLaw l a y := by
-    rw [hfiber y]
-    rfl
-  rw [h1, h2, h3]
+  rw [observedLaw]
+  congr 2
+  refine Finset.filter_congr fun ω _ => ?_
+  simp only [O.histT_iff, fun j : Fin (K + 1) => Nat.le_of_lt_succ j.isLt, true_imp_iff, and_assoc]
 
 /-- **The observed law determines the cell moments**: two studies on the same sample space
 with the same `observedLaw` have the same `cellMoments`. Each cell mass is the sum of
@@ -1397,51 +786,12 @@ theorem cellMoments_eq_of_observedLaw_eq {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Finty
     O₁.cellMoments = O₂.cellMoments := by
   classical
   funext l a
-  apply Prod.ext
-  · show prob O₁.p (univ.filter (O₁.HistT K l a)) =
-      prob O₂.p (univ.filter (O₂.HistT K l a))
-    rw [gf_aux_prob_histT_eq_sum_observedLaw O₁ l a,
-      gf_aux_prob_histT_eq_sum_observedLaw O₂ l a]
-    have hsub1 : univ.image O₁.Y ⊆ univ.image O₁.Y ∪ univ.image O₂.Y :=
-      Finset.subset_union_left
-    have hsub2 : univ.image O₂.Y ⊆ univ.image O₁.Y ∪ univ.image O₂.Y :=
-      Finset.subset_union_right
-    have hvan1 : ∀ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y,
-        y ∉ univ.image O₁.Y → O₁.observedLaw l a y = 0 :=
-      fun y _ hy => gf_aux_observedLaw_eq_zero_of_not_mem O₁ l a y hy
-    have hvan2 : ∀ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y,
-        y ∉ univ.image O₂.Y → O₂.observedLaw l a y = 0 :=
-      fun y _ hy => gf_aux_observedLaw_eq_zero_of_not_mem O₂ l a y hy
-    have heq1 : (∑ y ∈ univ.image O₁.Y, O₁.observedLaw l a y) =
-        ∑ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y, O₁.observedLaw l a y :=
-      Finset.sum_subset hsub1 hvan1
-    have heq2 : (∑ y ∈ univ.image O₂.Y, O₂.observedLaw l a y) =
-        ∑ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y, O₂.observedLaw l a y :=
-      Finset.sum_subset hsub2 hvan2
-    rw [heq1, heq2, h]
-  · show (∑ ω ∈ univ.filter (O₁.HistT K l a), O₁.p ω * O₁.Y ω) =
-      (∑ ω ∈ univ.filter (O₂.HistT K l a), O₂.p ω * O₂.Y ω)
-    rw [gf_aux_weighted_histT_eq_sum_observedLaw O₁ l a,
-      gf_aux_weighted_histT_eq_sum_observedLaw O₂ l a]
-    have hsub1 : univ.image O₁.Y ⊆ univ.image O₁.Y ∪ univ.image O₂.Y :=
-      Finset.subset_union_left
-    have hsub2 : univ.image O₂.Y ⊆ univ.image O₁.Y ∪ univ.image O₂.Y :=
-      Finset.subset_union_right
-    have hvan1 : ∀ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y,
-        y ∉ univ.image O₁.Y → y * O₁.observedLaw l a y = 0 := by
-      intro y _ hy
-      rw [gf_aux_observedLaw_eq_zero_of_not_mem O₁ l a y hy, mul_zero]
-    have hvan2 : ∀ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y,
-        y ∉ univ.image O₂.Y → y * O₂.observedLaw l a y = 0 := by
-      intro y _ hy
-      rw [gf_aux_observedLaw_eq_zero_of_not_mem O₂ l a y hy, mul_zero]
-    have heq1 : (∑ y ∈ univ.image O₁.Y, y * O₁.observedLaw l a y) =
-        ∑ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y, y * O₁.observedLaw l a y :=
-      Finset.sum_subset hsub1 hvan1
-    have heq2 : (∑ y ∈ univ.image O₂.Y, y * O₂.observedLaw l a y) =
-        ∑ y ∈ univ.image O₁.Y ∪ univ.image O₂.Y, y * O₂.observedLaw l a y :=
-      Finset.sum_subset hsub2 hvan2
-    rw [heq1, heq2, h]
+  have key : ∀ g : ℝ → ℝ, ∑ ω ∈ univ.filter (O₁.HistT K l a), O₁.p ω * g (O₁.Y ω) =
+      ∑ ω ∈ univ.filter (O₂.HistT K l a), O₂.p ω * g (O₂.Y ω) := fun g => by
+    rw [gf_aux_sum_histT_eq_sum_observedLaw O₁ l a g (s := univ.image O₁.Y ∪ univ.image O₂.Y)
+        (by simp), gf_aux_sum_histT_eq_sum_observedLaw O₂ l a g
+        (s := univ.image O₁.Y ∪ univ.image O₂.Y) (by simp), h]
+  exact Prod.ext (by simpa [cellMoments, prob] using key fun _ => 1) (key id)
 
 open Classical in
 private theorem gf_aux_prob_cell_eq_sum_cellMoments {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] [Fintype 𝓛]
@@ -1727,21 +1077,6 @@ private noncomputable def gf_aux_pre {α : Type*} [Nonempty α] (K : ℕ) (l a :
     (if j.val % 2 = 0 then l ⟨j.val / 2, h⟩ else a ⟨j.val / 2, h⟩)
     else Classical.arbitrary α
 
-private theorem gf_aux_O_p {α : Type*} [Nonempty α] (K : ℕ) (b : BayesNet α (2 * K + 3))
-    (f : α → ℝ) : (b.toObsModel f).p = b.joint := rfl
-
-private theorem gf_aux_O_L {α : Type*} [Nonempty α] (K : ℕ) (b : BayesNet α (2 * K + 3))
-    (f : α → ℝ) (k : Fin (K + 1)) (x : Fin (2 * K + 3) → α) :
-    (b.toObsModel f).L k x = x (lNode K k) := rfl
-
-private theorem gf_aux_O_A {α : Type*} [Nonempty α] (K : ℕ) (b : BayesNet α (2 * K + 3))
-    (f : α → ℝ) (k : Fin (K + 1)) (x : Fin (2 * K + 3) → α) :
-    (b.toObsModel f).A k x = x (aNode K k) := rfl
-
-private theorem gf_aux_O_Y {α : Type*} [Nonempty α] (K : ℕ) (b : BayesNet α (2 * K + 3))
-    (f : α → ℝ) (x : Fin (2 * K + 3) → α) :
-    (b.toObsModel f).Y x = f (x (yNode K)) := rfl
-
 private theorem gf_aux_val_even {α : Type*} (K : ℕ) (l a : Fin (K + 1) → α) (y : α)
     (j : Fin (2 * K + 3)) (hj : j.val < 2 * K + 2) (he : j.val % 2 = 0) :
     gf_aux_val K l a y j = l ⟨j.val / 2, by omega⟩ := by
@@ -1761,6 +1096,14 @@ private theorem gf_aux_pre_odd {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (
     (m : ℕ) (j : Fin m) (hlt : j.val / 2 < K + 1) (he : ¬ j.val % 2 = 0) :
     gf_aux_pre K l a m j = a ⟨j.val / 2, hlt⟩ := by
   simp only [gf_aux_pre, dite_eq_left hlt, ite_eq_right he]
+
+private theorem gf_aux_lNode_half (K : ℕ) (j : Fin (2 * K + 3)) (hj : j.val / 2 < K + 1)
+    (he : j.val % 2 = 0) : lNode K ⟨j.val / 2, hj⟩ = j :=
+  Fin.ext (by simp only [lNode]; omega)
+
+private theorem gf_aux_aNode_half (K : ℕ) (j : Fin (2 * K + 3)) (hj : j.val / 2 < K + 1)
+    (he : ¬ j.val % 2 = 0) : aNode K ⟨j.val / 2, hj⟩ = j :=
+  Fin.ext (by simp only [aNode]; omega)
 
 private theorem gf_aux_val_lNode {α : Type*} (K : ℕ) (l a : Fin (K + 1) → α) (y : α)
     (k : Fin (K + 1)) : gf_aux_val K l a y (lNode K k) = l k := by
@@ -1856,21 +1199,6 @@ private theorem gf_aux_pre_last_L {α : Type*} [Nonempty α] (K : ℕ) (l a : Fi
     (Fin.last (2 * k.val)).val / 2 := rfl
   omega
 
-private theorem gf_aux_pre_last_A {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
-    (k : Fin (K + 1)) :
-    gf_aux_pre K l a (2 * k.val + 2) (Fin.last (2 * k.val + 1)) = a k := by
-  have hk := k.isLt
-  have hv : (Fin.last (2 * k.val + 1)).val = 2 * k.val + 1 := rfl
-  have hlt : (Fin.last (2 * k.val + 1)).val / 2 < K + 1 := by omega
-  have hev : ¬ (Fin.last (2 * k.val + 1)).val % 2 = 0 := by omega
-  have hp := gf_aux_pre_odd K l a (2 * k.val + 2) _ hlt hev
-  rw [hp]
-  congr 1
-  apply Fin.ext
-  have hmk : (⟨(Fin.last (2 * k.val + 1)).val / 2, hlt⟩ : Fin (K + 1)).val =
-    (Fin.last (2 * k.val + 1)).val / 2 := rfl
-  omega
-
 private theorem gf_aux_pred_iff_pre {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
     (m : ℕ) (hm : m ≤ 2 * K + 2) (hm3 : m ≤ 2 * K + 3)
     (x : Fin (2 * K + 3) → α) :
@@ -1883,30 +1211,12 @@ private theorem gf_aux_pred_iff_pre {α : Type*} [Nonempty α] (K : ℕ) (l a : 
     show x (Fin.castLE hm3 j) = gf_aux_pre K l a m j
     have hj := j.isLt
     by_cases he : j.val % 2 = 0
-    · have h2 : 2 * (j.val / 2) = j.val := by omega
-      have hlt : j.val / 2 < (m + 1) / 2 := by omega
-      have hK : j.val / 2 < K + 1 := by omega
-      have h1 := hH.1 ⟨j.val / 2, hK⟩ hlt
-      have hcast : Fin.castLE hm3 j = lNode K ⟨j.val / 2, hK⟩ := by
-        apply Fin.ext
-        have hc : (Fin.castLE hm3 j).val = j.val := rfl
-        have hv : (lNode K ⟨j.val / 2, hK⟩).val = 2 * (j.val / 2) := rfl
-        omega
-      rw [hcast, h1]
-      have hp := gf_aux_pre_even K l a m j hK he
-      exact hp.symm
-    · have h2 : 2 * (j.val / 2) + 1 = j.val := by omega
-      have hlt : j.val / 2 < m / 2 := by omega
-      have hK : j.val / 2 < K + 1 := by omega
-      have h1 := hH.2 ⟨j.val / 2, hK⟩ hlt
-      have hcast : Fin.castLE hm3 j = aNode K ⟨j.val / 2, hK⟩ := by
-        apply Fin.ext
-        have hc : (Fin.castLE hm3 j).val = j.val := rfl
-        have hv : (aNode K ⟨j.val / 2, hK⟩).val = 2 * (j.val / 2) + 1 := rfl
-        omega
-      rw [hcast, h1]
-      have hp := gf_aux_pre_odd K l a m j hK he
-      exact hp.symm
+    · have hK : j.val / 2 < K + 1 := by omega
+      rw [gf_aux_pre_even K l a m j hK he, ← hH.1 ⟨j.val / 2, hK⟩ (by omega : j.val / 2 < _)]
+      exact congrArg x (gf_aux_lNode_half K (Fin.castLE hm3 j) hK he).symm
+    · have hK : j.val / 2 < K + 1 := by omega
+      rw [gf_aux_pre_odd K l a m j hK he, ← hH.2 ⟨j.val / 2, hK⟩ (by omega : j.val / 2 < _)]
+      exact congrArg x (gf_aux_aNode_half K (Fin.castLE hm3 j) hK he).symm
   · intro hP
     constructor
     · intro j hjL
@@ -1946,36 +1256,25 @@ private theorem gf_aux_pred_iff_pre {α : Type*} [Nonempty α] (K : ℕ) (l a : 
       show (⟨2 * j.val + 1, h2m⟩ : Fin m).val / 2 = j.val
       omega
 
+/-- Let `b` be a Bayesian network on the time-ordered layout with values in a finite nonempty type,
+`l` and `a` covariate and treatment histories, and `m ≤ 2K + 2`. Let `P` be the event that
+`L_j = l_j` for `j < ⌊(m + 1) / 2⌋` and `A_j = a_j` for `j < ⌊m / 2⌋`, that is, that the first `m`
+nodes take the values of `l` and `a`. Its probability under the joint law of `b` is the joint law of
+the first `m` nodes at these values. -/
 private theorem gf_aux_prob_eq_joint {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
-    (b : BayesNet α (2 * K + 3))
-    (m : ℕ) (hm : m ≤ 2 * K + 3) (q : Fin m → α) (P : (Fin (2 * K + 3) → α) → Prop)
-    [DecidablePred P] (hP : ∀ x, P x ↔ (fun j => x (Fin.castLE hm j)) = q) :
-    prob b.joint (univ.filter P) = b.toChain.joint m q := by
+    (b : BayesNet α (2 * K + 3)) (l a : Fin (K + 1) → α) (m : ℕ) (hm : m ≤ 2 * K + 2)
+    {P : (Fin (2 * K + 3) → α) → Prop} [DecidablePred P]
+    (hP : ∀ x, P x ↔ (∀ j : Fin (K + 1), j.val < (m + 1) / 2 → x (lNode K j) = l j) ∧
+      ∀ j : Fin (K + 1), j.val < m / 2 → x (aNode K j) = a j) :
+    prob b.joint (univ.filter P) = b.toChain.joint m (gf_aux_pre K l a m) := by
   classical
-  unfold prob
-  rw [Finset.sum_filter]
-  have hmain := gf_aux_chain_sum_mul_joint_castLE (b.toChain)
-    (fun y : Fin m → α => if y = q then (1 : ℝ) else 0) (2 * K + 3) hm
-  simp only [BayesNet.joint] at hmain ⊢
-  have h2 : (∑ x ∈ (univ : Finset (Fin (2 * K + 3) → α)),
-      (if P x then b.toChain.joint (2 * K + 3) x else (0 : ℝ))) =
-      (∑ x ∈ (univ : Finset (Fin (2 * K + 3) → α)),
-        (if (fun j => x (Fin.castLE hm j)) = q then (1 : ℝ) else 0) *
-          b.toChain.joint (2 * K + 3) x) := by
-    refine Finset.sum_congr rfl fun x _ => ?_
-    by_cases hx : P x
-    · rw [ite_eq_left hx, ite_eq_left ((hP x).mp hx), one_mul]
-    · rw [ite_eq_right hx, ite_eq_right (fun h => hx ((hP x).mpr h)), zero_mul]
-  rw [h2]
-  have h3 : (∑ x ∈ (univ : Finset (Fin (2 * K + 3) → α)),
-      (if (fun j => x (Fin.castLE hm j)) = q then (1 : ℝ) else 0) *
-        b.toChain.joint (2 * K + 3) x) =
-      ∑ x : Fin (2 * K + 3) → α,
-        (if (fun j => x (Fin.castLE hm j)) = q then (1 : ℝ) else 0) *
-          b.toChain.joint (2 * K + 3) x := rfl
-  rw [h3, hmain]
-  rw [Fintype.sum_eq_single q (fun y hyq => by rw [ite_eq_right hyq, zero_mul])]
-  rw [ite_eq_left rfl, one_mul]
+  have hm3 : m ≤ 2 * K + 3 := by omega
+  have hmain := gf_aux_chain_sum_mul_joint_castLE b.toChain
+    (fun y : Fin m → α => if y = gf_aux_pre K l a m then (1 : ℝ) else 0) (2 * K + 3) hm3
+  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', mem_univ, ite_true,
+    ← gf_aux_pred_iff_pre K l a m hm hm3, ← hP] at hmain
+  rw [prob, Finset.sum_filter, ← hmain]
+  rfl
 
 open Classical in
 private theorem gf_aux_mass_pre {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
@@ -1983,19 +1282,10 @@ private theorem gf_aux_mass_pre {α : Type*} [Fintype α] [Nonempty α] (K : ℕ
     (k : Fin (K + 1)) :
     prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).Pre k.val l a)) =
       b.toChain.joint (2 * k.val) (gf_aux_pre K l a (2 * k.val)) := by
-  classical
-  have hk := k.isLt
-  have hm : 2 * k.val ≤ 2 * K + 2 := by omega
-  have hm3 : 2 * k.val ≤ 2 * K + 3 := by omega
-  have e1 : (2 * k.val + 1) / 2 = k.val := by omega
-  have e2 : (2 * k.val) / 2 = k.val := by omega
-  rw [gf_aux_O_p]
-  apply gf_aux_prob_eq_joint K b (2 * k.val) hm3 _ _
-  intro x
-  rw [ObsModel.pre_iff]
-  have h := gf_aux_pred_iff_pre K l a (2 * k.val) hm hm3 x
-  simp only [e1, e2] at h
-  exact h
+  refine gf_aux_prob_eq_joint K b l a (2 * k.val) (by omega) fun x => ?_
+  simp only [ObsModel.pre_iff, show (2 * k.val + 1) / 2 = k.val by omega,
+    show 2 * k.val / 2 = k.val by omega]
+  exact Iff.rfl
 
 open Classical in
 private theorem gf_aux_mass_hist {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
@@ -2003,57 +1293,21 @@ private theorem gf_aux_mass_hist {α : Type*} [Fintype α] [Nonempty α] (K : �
     (k : Fin (K + 1)) :
     prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).Hist k.val l a)) =
       b.toChain.joint (2 * k.val + 1) (gf_aux_pre K l a (2 * k.val + 1)) := by
-  classical
-  have hk := k.isLt
-  have hm : 2 * k.val + 1 ≤ 2 * K + 2 := by omega
-  have hm3 : 2 * k.val + 1 ≤ 2 * K + 3 := by omega
-  have e1 : (2 * k.val + 1 + 1) / 2 = k.val + 1 := by omega
-  have e2 : (2 * k.val + 1) / 2 = k.val := by omega
-  rw [gf_aux_O_p]
-  apply gf_aux_prob_eq_joint K b (2 * k.val + 1) hm3 _ _
-  intro x
-  rw [ObsModel.hist_iff]
-  have h := gf_aux_pred_iff_pre K l a (2 * k.val + 1) hm hm3 x
-  simp only [e1, e2, Nat.lt_add_one_iff] at h
-  exact h
+  refine gf_aux_prob_eq_joint K b l a (2 * k.val + 1) (by omega) fun x => ?_
+  simp only [ObsModel.hist_iff, show (2 * k.val + 1 + 1) / 2 = k.val + 1 by omega,
+    show (2 * k.val + 1) / 2 = k.val by omega, Nat.lt_add_one_iff]
+  exact Iff.rfl
 
 open Classical in
-private theorem gf_aux_mass_histT_fin {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
+private theorem gf_aux_mass_histT {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
     (b : BayesNet α (2 * K + 3)) (f : α → ℝ) (l a : Fin (K + 1) → α)
     (k : Fin (K + 1)) :
     prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).HistT k.val l a)) =
       b.toChain.joint (2 * k.val + 2) (gf_aux_pre K l a (2 * k.val + 2)) := by
-  classical
-  have hk := k.isLt
-  have hm : 2 * k.val + 2 ≤ 2 * K + 2 := by omega
-  have hm3 : 2 * k.val + 2 ≤ 2 * K + 3 := by omega
-  have e1 : (2 * k.val + 2 + 1) / 2 = k.val + 1 := by omega
-  have e2 : (2 * k.val + 2) / 2 = k.val + 1 := by omega
-  rw [gf_aux_O_p]
-  apply gf_aux_prob_eq_joint K b (2 * k.val + 2) hm3 _ _
-  intro x
-  rw [ObsModel.histT_iff]
-  have h := gf_aux_pred_iff_pre K l a (2 * k.val + 2) hm hm3 x
-  simp only [e1, e2, Nat.lt_add_one_iff] at h
-  exact h
-
-open Classical in
-private theorem gf_aux_mass_histT_K {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
-    (b : BayesNet α (2 * K + 3)) (f : α → ℝ) (l a : Fin (K + 1) → α) :
-    prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).HistT K l a)) =
-      b.toChain.joint (2 * K + 2) (gf_aux_pre K l a (2 * K + 2)) := by
-  classical
-  have hm : 2 * K + 2 ≤ 2 * K + 2 := le_rfl
-  have hm3 : 2 * K + 2 ≤ 2 * K + 3 := by omega
-  have e1 : (2 * K + 2 + 1) / 2 = K + 1 := by omega
-  have e2 : (2 * K + 2) / 2 = K + 1 := by omega
-  rw [gf_aux_O_p]
-  apply gf_aux_prob_eq_joint K b (2 * K + 2) hm3 _ _
-  intro x
-  rw [ObsModel.histT_iff]
-  have h := gf_aux_pred_iff_pre K l a (2 * K + 2) hm hm3 x
-  simp only [e1, e2, Nat.lt_add_one_iff] at h
-  exact h
+  refine gf_aux_prob_eq_joint K b l a (2 * k.val + 2) (by omega) fun x => ?_
+  simp only [ObsModel.histT_iff, show (2 * k.val + 2 + 1) / 2 = k.val + 1 by omega,
+    show (2 * k.val + 2) / 2 = k.val + 1 by omega, Nat.lt_add_one_iff]
+  exact Iff.rfl
 
 private theorem gf_aux_pre_init {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
     (m : ℕ) : Fin.init (gf_aux_pre K l a (m + 1)) = gf_aux_pre K l a m := by
@@ -2267,7 +1521,9 @@ private theorem gf_aux_cmean_eq {α : Type*} [Fintype α] [Nonempty α] (K : ℕ
         yv * f yv := by
   classical
   have hnum := gf_aux_cmean_num K b f l a
-  have hTmass := gf_aux_mass_histT_K K b f l a
+  have hTmass : prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).HistT K l a)) =
+      b.toChain.joint (2 * K + 2) (gf_aux_pre K l a (2 * K + 2)) :=
+    gf_aux_mass_histT K b f l a (Fin.last K)
   have hT' : b.toChain.joint (2 * K + 2) (gf_aux_pre K l a (2 * K + 2)) ≠ 0 := by
     rw [← hTmass]
     exact hT
@@ -2275,18 +1531,22 @@ private theorem gf_aux_cmean_eq {α : Type*} [Fintype α] [Nonempty α] (K : ℕ
   rw [hnum, hTmass]
   exact mul_div_cancel_left₀ _ hT'
 
-private theorem gf_aux_pre_last_Ln {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
-    (t : ℕ) (ht : t < K + 1) :
-    gf_aux_pre K l a (2 * t + 1) (Fin.last (2 * t)) = l ⟨t, ht⟩ := by
-  have hv : (Fin.last (2 * t)).val = 2 * t := rfl
-  have hlt : (Fin.last (2 * t)).val / 2 < K + 1 := by omega
-  have hev : (Fin.last (2 * t)).val % 2 = 0 := by omega
-  have hp := gf_aux_pre_even K l a (2 * t + 1) _ hlt hev
-  rw [hp]
-  congr 1
-  apply Fin.ext
-  show (Fin.last (2 * t)).val / 2 = t
-  omega
+/-- Let `b` be a Bayesian network on the time-ordered layout with values in a nonempty type, and `l`
+and `a` covariate and treatment histories. If the joint law of the nodes through `L_k` is `0` at the
+values of `l` and `a`, then the joint law of the nodes before `L_k` is `0` at these values, or the
+table of `L_k` gives `l_k` the probability `0` at the values of the parents of `L_k`. -/
+private theorem gf_aux_joint_eq_zero_or {α : Type*} [Nonempty α] (K : ℕ)
+    (b : BayesNet α (2 * K + 3)) (l a : Fin (K + 1) → α) (k : Fin (K + 1))
+    (h : b.toChain.joint (2 * k.val + 1) (gf_aux_pre K l a (2 * k.val + 1)) = 0) :
+    b.toChain.joint (2 * k.val) (gf_aux_pre K l a (2 * k.val)) = 0 ∨
+      (b.cpt (lNode K k)
+        (fun j => gf_aux_pre K l a (2 * k.val) j.val : b.pa (lNode K k) → α)).weights
+        (l k) = 0 := by
+  have hlt : 2 * k.val < 2 * K + 3 := by omega
+  rw [gf_aux_pre_snoc, gf_aux_pre_last_L, Chain.joint_snoc] at h
+  refine (mul_eq_zero.1 h).imp_right fun hc => ?_
+  simp only [BayesNet.toChain, dite_eq_left hlt] at hc
+  exact hc
 
 private theorem gf_aux_chase {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
     (b : BayesNet α (2 * K + 3)) (f : α → ℝ) (l a : Fin (K + 1) → α)
@@ -2296,64 +1556,15 @@ private theorem gf_aux_chase {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
       (fun j => gf_aux_pre K l a (2 * k'.val) j.val : b.pa (lNode K k') → α)).weights
       (l k') = 0 := by
   classical
-  have main : ∀ t : ℕ, ∀ ht : t < K + 1,
-      b.toChain.joint (2 * t) (gf_aux_pre K l a (2 * t)) = 0 →
-      ∃ k' : Fin (K + 1), (b.cpt (lNode K k')
-        (fun j => gf_aux_pre K l a (2 * k'.val) j.val : b.pa (lNode K k') → α)).weights
-        (l k') = 0 := by
-    intro t
-    induction t with
-    | zero =>
-      intro ht hz
-      simp at hz
-      have h1 : b.toChain.joint 0 (gf_aux_pre K l a 0) = 1 := rfl
-      rw [h1] at hz
-      exact absurd hz one_ne_zero
-    | succ t ih =>
-      intro ht hz
-      have ht' : t < K + 1 := by omega
-      by_cases hJ1 : b.toChain.joint (2 * t + 1) (gf_aux_pre K l a (2 * t + 1)) = 0
-      · have hsnocL := gf_aux_pre_snoc K l a (2 * t)
-        have hlastL := gf_aux_pre_last_Ln K l a t ht'
-        rw [hlastL] at hsnocL
-        have hjsL : b.toChain.joint (2 * t + 1)
-            (Fin.snoc (gf_aux_pre K l a (2 * t)) (l ⟨t, ht'⟩)) =
-            b.toChain.joint (2 * t) (gf_aux_pre K l a (2 * t)) *
-              (b.toChain.cond (2 * t) (gf_aux_pre K l a (2 * t))).weights
-                (l ⟨t, ht'⟩) :=
-          Chain.joint_snoc b.toChain (2 * t) _ _
-        rw [hsnocL] at hJ1
-        rw [hjsL] at hJ1
-        rcases mul_eq_zero.mp hJ1 with hz0 | hc0
-        · exact ih ht' hz0
-        · have hcondL : b.toChain.cond (2 * t) (gf_aux_pre K l a (2 * t)) =
-              b.cpt (lNode K (⟨t, ht'⟩ : Fin (K + 1)))
-                (fun j => gf_aux_pre K l a (2 * (⟨t, ht'⟩ : Fin (K + 1)).val) j.val :
-                  b.pa (lNode K (⟨t, ht'⟩ : Fin (K + 1))) → α) := by
-            have hlt : 2 * t < 2 * K + 3 := by omega
-            show dite (2 * t < 2 * K + 3)
-              (fun hk => b.cpt ⟨2 * t, hk⟩ (fun j => gf_aux_pre K l a (2 * t) j.val)) _
-              = b.cpt (lNode K (⟨t, ht'⟩ : Fin (K + 1)))
-                (fun j => gf_aux_pre K l a (2 * (⟨t, ht'⟩ : Fin (K + 1)).val) j.val :
-                  b.pa (lNode K (⟨t, ht'⟩ : Fin (K + 1))) → α)
-            rw [dite_eq_left hlt]
-            rfl
-          rw [hcondL] at hc0
-          exact ⟨⟨t, ht'⟩, hc0⟩
-      · have eA : 2 * (t + 1) = 2 * t + 2 := by omega
-        rw [eA] at hz
-        have hHne : prob (b.toObsModel f).p
-            (univ.filter ((b.toObsModel f).Hist (⟨t, ht'⟩ : Fin (K + 1)).val l a)) ≠ 0 := by
-          have hm := gf_aux_mass_hist K b f l a ⟨t, ht'⟩
-          rw [hm]
-          exact hJ1
-        have hT0 : prob (b.toObsModel f).p
-            (univ.filter ((b.toObsModel f).HistT (⟨t, ht'⟩ : Fin (K + 1)).val l a)) = 0 := by
-          have hm := gf_aux_mass_histT_fin K b f l a ⟨t, ht'⟩
-          rw [hm]
-          exact hz
-        exact absurd hT0 (hpos ⟨t, ht'⟩ l hHne)
-  exact main t ht hz
+  induction t with
+  | zero => exact absurd hz one_ne_zero
+  | succ t ih =>
+    have ht' : t < K + 1 := by omega
+    by_cases hJ1 : b.toChain.joint (2 * t + 1) (gf_aux_pre K l a (2 * t + 1)) = 0
+    · exact (gf_aux_joint_eq_zero_or K b l a ⟨t, ht'⟩ hJ1).elim (ih ht') fun h => ⟨⟨t, ht'⟩, h⟩
+    · have hH := hpos ⟨t, ht'⟩ l
+      rw [gf_aux_mass_hist K b f l a ⟨t, ht'⟩, gf_aux_mass_histT K b f l a ⟨t, ht'⟩] at hH
+      exact absurd hz (hH hJ1)
 
 open Classical in
 private theorem gf_aux_term_eq {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
@@ -2383,71 +1594,21 @@ private theorem gf_aux_term_eq {α : Type*} [Fintype α] [Nonempty α] (K : ℕ)
       Finset.prod_congr rfl fun k _ => gf_aux_condL_eq_cpt K b f l a k (hall k).1
     rw [hC, hP]
     exact mul_comm _ _
-  · push_neg at hall
-    obtain ⟨k, hk⟩ := hall
-    have hdisj : prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).Pre k.val l a)) = 0 ∨
-        prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).Hist k.val l a)) = 0 := by
-      by_cases hR : prob (b.toObsModel f).p (univ.filter ((b.toObsModel f).Pre k.val l a)) = 0
-      · exact Or.inl hR
-      · exact Or.inr (hk hR)
-    obtain hk0 | hk0 := hdisj
-    · have hcond0 : (b.toObsModel f).condL a l k.val = 0 := by
-        unfold ObsModel.condL
-        rw [hk0, div_zero]
-      have hP0 : (∏ k : Fin (K + 1), (b.toObsModel f).condL a l k.val) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ k) hcond0
-      have hJ0 : b.toChain.joint (2 * k.val) (gf_aux_pre K l a (2 * k.val)) = 0 := by
-        have hm := gf_aux_mass_pre K b f l a k
-        rw [← hm]
-        exact hk0
-      obtain ⟨k', hk'z⟩ := gf_aux_chase K b f l a hpos k.val k.isLt hJ0
-      have hL0 : (∏ k : Fin (K + 1), (b.cpt (lNode K k)
-          (fun j => gf_aux_pre K l a (2 * k.val) j.val : b.pa (lNode K k) → α)).weights
-          (l k)) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ k') hk'z
-      rw [hP0, hL0, mul_zero, zero_mul]
-    · have hcond0 : (b.toObsModel f).condL a l k.val = 0 := by
-        unfold ObsModel.condL
-        rw [hk0, zero_div]
-      have hP0 : (∏ k : Fin (K + 1), (b.toObsModel f).condL a l k.val) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ k) hcond0
-      have hJ1 : b.toChain.joint (2 * k.val + 1)
-          (gf_aux_pre K l a (2 * k.val + 1)) = 0 := by
-        have hm := gf_aux_mass_hist K b f l a k
-        rw [← hm]
-        exact hk0
-      have hsnocL := gf_aux_pre_snoc K l a (2 * k.val)
-      have hlastL := gf_aux_pre_last_L K l a k
-      rw [hlastL] at hsnocL
-      have hjsL : b.toChain.joint (2 * k.val + 1)
-          (Fin.snoc (gf_aux_pre K l a (2 * k.val)) (l k)) =
-          b.toChain.joint (2 * k.val) (gf_aux_pre K l a (2 * k.val)) *
-            (b.toChain.cond (2 * k.val) (gf_aux_pre K l a (2 * k.val))).weights
-              (l k) :=
-        Chain.joint_snoc b.toChain (2 * k.val) _ _
-      rw [hsnocL] at hJ1
-      rw [hjsL] at hJ1
-      have hL0 : (∏ k : Fin (K + 1), (b.cpt (lNode K k)
-          (fun j => gf_aux_pre K l a (2 * k.val) j.val : b.pa (lNode K k) → α)).weights
-          (l k)) = 0 := by
-        rcases mul_eq_zero.mp hJ1 with hz0 | hc0
-        · obtain ⟨k', hk'z⟩ := gf_aux_chase K b f l a hpos k.val k.isLt hz0
-          exact Finset.prod_eq_zero (Finset.mem_univ k') hk'z
-        · have hcondL : b.toChain.cond (2 * k.val) (gf_aux_pre K l a (2 * k.val)) =
-              b.cpt (lNode K k)
-                (fun j => gf_aux_pre K l a (2 * k.val) j.val :
-                  b.pa (lNode K k) → α) := by
-            have hk := k.isLt
-            have hlt : 2 * k.val < 2 * K + 3 := by omega
-            show dite (2 * k.val < 2 * K + 3)
-              (fun hk => b.cpt ⟨2 * k.val, hk⟩
-                (fun j => gf_aux_pre K l a (2 * k.val) j.val)) _
-              = _
-            rw [dite_eq_left hlt]
-            rfl
-          rw [hcondL] at hc0
-          exact Finset.prod_eq_zero (Finset.mem_univ k) hc0
-      rw [hP0, hL0, mul_zero, zero_mul]
+  · obtain ⟨k, hk⟩ := not_forall.1 hall
+    obtain ⟨hcond0, k', hk'⟩ : (b.toObsModel f).condL a l k.val = 0 ∧ ∃ k' : Fin (K + 1),
+        (b.cpt (lNode K k')
+          (fun j => gf_aux_pre K l a (2 * k'.val) j.val : b.pa (lNode K k') → α)).weights
+          (l k') = 0 := by
+      rcases not_and_or.1 hk with hk | hk <;> rw [not_not] at hk
+      · refine ⟨by rw [ObsModel.condL, hk, div_zero], ?_⟩
+        rw [gf_aux_mass_pre] at hk
+        exact gf_aux_chase K b f l a hpos k.val k.isLt hk
+      · refine ⟨by rw [ObsModel.condL, hk, zero_div], ?_⟩
+        rw [gf_aux_mass_hist] at hk
+        exact (gf_aux_joint_eq_zero_or K b l a k hk).elim
+          (gf_aux_chase K b f l a hpos k.val k.isLt) fun h => ⟨k, h⟩
+    rw [Finset.prod_eq_zero (Finset.mem_univ k) hcond0,
+      Finset.prod_eq_zero (Finset.mem_univ k') hk', mul_zero, zero_mul]
 
 private noncomputable def gf_aux_valEquiv {α : Type*} (K : ℕ) :
     ((Fin (K + 1) → α) × (Fin (K + 1) → α) × α) ≃ (Fin (2 * K + 3) → α) where
@@ -2468,23 +1629,9 @@ private noncomputable def gf_aux_valEquiv {α : Type*} (K : ℕ) :
       = x j
     by_cases hj : j.val < 2 * K + 2
     · by_cases he : j.val % 2 = 0
-      · have h2 : 2 * (j.val / 2) = j.val := by omega
-        have hlt : j.val / 2 < K + 1 := by omega
-        have hjnode : j = lNode K ⟨j.val / 2, hlt⟩ := by
-          apply Fin.ext
-          show j.val = (lNode K ⟨j.val / 2, hlt⟩).val
-          have hv : (lNode K ⟨j.val / 2, hlt⟩).val = 2 * (j.val / 2) := rfl
-          omega
-        rw [hjnode]
+      · rw [← gf_aux_lNode_half K j (by omega) he]
         exact gf_aux_val_lNode K _ _ _ _
-      · have h2 : 2 * (j.val / 2) + 1 = j.val := by omega
-        have hlt : j.val / 2 < K + 1 := by omega
-        have hjnode : j = aNode K ⟨j.val / 2, hlt⟩ := by
-          apply Fin.ext
-          show j.val = (aNode K ⟨j.val / 2, hlt⟩).val
-          have hv : (aNode K ⟨j.val / 2, hlt⟩).val = 2 * (j.val / 2) + 1 := rfl
-          omega
-        rw [hjnode]
+      · rw [← gf_aux_aNode_half K j (by omega) he]
         exact gf_aux_val_aNode K _ _ _ _
     · have hj2 : j.val = 2 * K + 2 := by
         have hj3 := j.isLt
@@ -2530,21 +1677,8 @@ private theorem gf_aux_filter_compl (K : ℕ) :
     · left
       by_cases hjb : j.val < 2 * K + 2
       · by_cases he : j.val % 2 = 0
-        · refine ⟨⟨j.val / 2, by omega⟩, ?_⟩
-          show lNode K ⟨j.val / 2, by omega⟩ = j
-          apply Fin.ext
-          show (lNode K ⟨j.val / 2, by omega⟩).val = j.val
-          have hv : (lNode K ⟨j.val / 2, by omega⟩).val = 2 * (j.val / 2) := rfl
-          omega
-        · exfalso
-          apply hjW
-          rw [gf_aux_mem_treat]
-          refine ⟨⟨j.val / 2, by omega⟩, ?_⟩
-          show aNode K ⟨j.val / 2, by omega⟩ = j
-          apply Fin.ext
-          show (aNode K ⟨j.val / 2, by omega⟩).val = j.val
-          have hv : (aNode K ⟨j.val / 2, by omega⟩).val = 2 * (j.val / 2) + 1 := rfl
-          omega
+        · exact ⟨_, gf_aux_lNode_half K j (by omega) he⟩
+        · exact absurd ((gf_aux_mem_treat K j).2 ⟨_, gf_aux_aNode_half K j (by omega) he⟩) hjW
       · exfalso
         apply hjy
         apply Fin.ext

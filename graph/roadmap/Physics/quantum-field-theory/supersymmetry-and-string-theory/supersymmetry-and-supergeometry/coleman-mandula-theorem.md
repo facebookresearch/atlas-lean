@@ -19,11 +19,11 @@ None.
 
 ## Proof depends on
 
-None.
+- [Real Lie algebras with an invariant inner product](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/orthogonal-splitting-of-a-real-lie-algebra.md), for the structure of the internal algebra
 
 ## Expansion
 
-The node needs the scattering-theory framework stated as its own definitions before the theorem can be a task: the universal cover of the Poincaré group and its positive-energy irreducible unitary representations of positive mass (Wigner's classification), the Fock space of asymptotic multiparticle states built from them, the $S$-matrix and its two-body elastic amplitudes as functions of energy and angle, and the notion of a symmetry of the $S$-matrix with the distribution-kernel regularity of its generators. On the algebraic side it needs the structure theorem that a real Lie algebra admitting an invariant positive-definite inner product is the direct sum of a compact semisimple and an abelian Lie algebra. A good expansion states these as separate planned pages, then splits the proof as in the sources: generators commuting with the four-momentum act as internal symmetries plus translations and Lorentz generators; and the full symmetry algebra is spanned by those and the Lorentz generators.
+The node needs the scattering-theory framework stated as its own definitions before the theorem can be a task: the universal cover of the Poincaré group and its positive-energy irreducible unitary representations of positive mass (Wigner's classification), the Fock space of asymptotic multiparticle states built from them, the $S$-matrix and its two-body elastic amplitudes as functions of energy and angle, and the notion of a symmetry of the $S$-matrix with the distribution-kernel regularity of its generators. On the algebraic side it needs the structure theorem that a real Lie algebra admitting an invariant positive-definite inner product is the direct sum of a compact semisimple and an abelian Lie algebra, which is on the page [Real Lie algebras with an invariant inner product](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/orthogonal-splitting-of-a-real-lie-algebra.md). A good expansion states these as separate planned pages, then splits the proof as in the sources: generators commuting with the four-momentum act as internal symmetries plus translations and Lorentz generators; and the full symmetry algebra is spanned by those and the Lorentz generators.
 
 ## Sources
 

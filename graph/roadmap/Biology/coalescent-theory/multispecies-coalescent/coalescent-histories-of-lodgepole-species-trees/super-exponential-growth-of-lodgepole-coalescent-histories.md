@@ -24,19 +24,17 @@ $$
 
 Equivalently, $h_n=\sum_{\bar a\in V_n}\prod_{i=1}^n a_i$ over integer vectors with $a_1=2$ and $2\le a_i\le a_{i-1}+1$, and $h_n$ is the number of indecomposable histoires d'Hermite of size $n+1$. The first values are $h_1=2$, $h_2=10$.
 
-**Corollary (growth in the number of taxa).** For odd $m$, $h_{(m-1)/2}\sim m!!\sim\sqrt2\,\big(\sqrt{(m+1)/e}\big)^{m+1}$. So, unlike caterpillar species trees, whose matching histories grow exponentially (Catalan numbers), some species-tree families have super-exponentially many coalescent histories.
+**Corollary (growth in the number of taxa).** For odd $m$, $h_{(m-1)/2}\sim m!!\sim\sqrt2\,\big(\sqrt{(m+1)/e}\big)^{m+1}$. For every real $b$, $h_n\ge b^{m}$ for all large $n$, where $m=2n+1$ is the number of taxa of $\lambda_n$: the number of matching coalescent histories of the lodgepole trees grows faster than every exponential in the number of taxa. By contrast, the caterpillar species tree with $k+1$ taxa has the Catalan number $c_k$ of matching coalescent histories.
 
-**Corollary (spread across topologies).** Let $R(m)=h_m^+/h_m^-$ be the ratio of the largest to the smallest number of matching coalescent histories among $m$-taxon species trees. For odd $m\ge7$,
+**Corollary (spread across topologies).** Let $R(m)=h_m^+/h_m^-$ be the ratio of the largest to the smallest number of matching coalescent histories among $m$-taxon species trees, taken over the rooted binary trees drawn in the plane. For odd $m\ge7$,
 
 $$
-R(m)\ge\left(\frac{\sqrt{m-1}}{4\sqrt e}\right)^{m},
+R(m)\ge\left(\frac{\sqrt{m-1}}{4\sqrt e}\right)^{m}.
 $$
 
-improving the earlier bound of order $m\sqrt m$.
+## Remarks
 
-## Depends on
-
-- [The multispecies coalescent](../gene-tree-prob.md)
+The source's claims beyond the statement above. Disanto and Rosenberg describe a family of species trees for which the number of matching coalescent histories outgrows every fixed exponential in the taxon count $m$ (Section 3, Corollary 1) (not read; unverified). For the ratio in Corollary 2, they credit Rosenberg (2007) with a lower bound exceeding a positive constant times $\frac{\sqrt{\pi}}{32}\,\big[(5m-12)/(4m-6)\big]^m \sqrt m$ and report that their bound substantially improves on it (Introduction) (not read; unverified). They also explain that it suffices to consider one labeling of each unlabeled species-tree topology (Section 2.1) (not read; unverified).
 
 ## Expansion
 
@@ -44,4 +42,4 @@ A history of $\lambda_n$ is built by first mapping the $n$ main-branch nodes (fr
 
 ## Sources
 
-- Filippo Disanto and Noah A. Rosenberg, *Coalescent histories for lodgepole species trees*, J. Comput. Biol. 22(10) (2015), 918–929. <https://doi.org/10.1089/cmb.2015.0015> Section 2 (matching coalescent histories, the lodgepole family, Dyck paths), Section 3 (the vector formula, the correspondence with histoires d'Hermite, Proposition 1, Corollary 1 and Corollary 2). Locators use the numbering of the preprint arXiv:1503.03560.
+- Filippo Disanto and Noah A. Rosenberg, *Coalescent histories for lodgepole species trees*, J. Comput. Biol. 22(10) (2015), 918–929. <https://doi.org/10.1089/cmb.2015.0015> Introduction (eq. 1, the caterpillar trees), Section 2 (matching coalescent histories, the lodgepole family, Dyck paths), Section 3 (the vector formula, the correspondence with histoires d'Hermite, Proposition 1, Corollary 1 and Corollary 2). Locators use the numbering of the preprint arXiv:1503.03560.

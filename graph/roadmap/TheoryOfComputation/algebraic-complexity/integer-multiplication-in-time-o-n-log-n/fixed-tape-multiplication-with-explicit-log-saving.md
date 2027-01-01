@@ -29,3 +29,4 @@ Give a semantics bridge for simultaneous writes, head motion, and halt to the na
 ## Sources
 
 - OpenAI, [tapes and bit values](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/NearSquareRootMultiplication.lean#L16-L80), [explicit clock and endpoint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/NearSquareRootMultiplication.lean#L129-L151).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

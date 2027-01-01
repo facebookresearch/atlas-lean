@@ -39,6 +39,26 @@ namespace HomologicalComplex₂
 
 open HomologicalComplex
 
+section FlipMap
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  {I₁ I₂ : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
+  {K L : HomologicalComplex₂ C c₁ c₂}
+
+/-- The morphism induced between flipped bicomplexes. -/
+noncomputable def flipMap (φ : K ⟶ L) : K.flip ⟶ L.flip where
+  f i :=
+    { f := fun j => (φ.f j).f i
+      comm' := by
+        intro j j' _
+        exact congrArg (fun k => k.f i) (φ.comm j j') }
+  comm' := by
+    intro i i' _
+    ext j
+    exact (φ.f j).comm i i'
+
+end FlipMap
+
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {I₁ I₂ J : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
   {K L : HomologicalComplex₂ C c₁ c₂} {f g : K ⟶ L}
@@ -83,16 +103,43 @@ theorem totalHomotopy₁Hom_zero (j j' : J) (hrel : ¬c.Rel j' j) :
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem totalHomotopy₁_comm_aux
-    {i₁ i₁' : I₁} (hi₁ : c₁.Rel i₁ i₁')
-    {i₂ i₂' : I₂} (hi₂ : c₂.Rel i₂ i₂') (j : J)
-    (hj : ComplexShape.π c₁ c₂ c (i₁', i₂) = j) :
+    {i₁ i₁' : I₁} (hi₁ : c₁.prev i₁' = i₁) (i₂ : I₂) (j : J) :
     ComplexShape.ε₁ c₁ c₂ c (i₁, i₂) •
         ((h.hom i₁' i₁).f i₂ ≫ L.d₂ c i₁ i₂ j) =
       -(K.d₂ c i₁' i₂ (c.next j) ≫
         totalHomotopy₁Hom h c (c.next j) j) := by
-  have hj' : ComplexShape.π c₁ c₂ c (i₁, i₂') = j := by
-    rw [← hj, ← ComplexShape.next_π₂ c₁ c i₁ hi₂,
-      ComplexShape.next_π₁ c₂ c hi₁ i₂]
+  by_cases hr₁ : c₁.Rel i₁ i₁'
+  swap
+  · rw [h.zero _ _ hr₁, HomologicalComplex.zero_f, zero_comp, smul_zero, eq_comm,
+      neg_eq_zero]
+    by_cases hi₂ : c₂.Rel i₂ (c₂.next i₂)
+    · by_cases hπ : ComplexShape.π c₁ c₂ c (i₁', c₂.next i₂) = c.next j
+      · rw [HomologicalComplex₂.d₂_eq K c i₁' hi₂ _ hπ, Linear.units_smul_comp,
+          Category.assoc, ιTotal_totalHomotopy₁Hom h c _ _ _ _ _ _ hi₁, h.zero _ _ hr₁,
+          HomologicalComplex.zero_f, zero_comp, smul_zero, comp_zero, smul_zero]
+      · rw [HomologicalComplex₂.d₂_eq_zero' K c i₁' hi₂ _ hπ, zero_comp]
+    · rw [HomologicalComplex₂.d₂_eq_zero K c _ _ _ hi₂, zero_comp]
+  by_cases hi₂ : c₂.Rel i₂ (c₂.next i₂)
+  swap
+  · simp only [HomologicalComplex₂.d₂_eq_zero L c _ _ _ hi₂,
+      HomologicalComplex₂.d₂_eq_zero K c _ _ _ hi₂,
+      CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp,
+      smul_zero, neg_zero]
+  have hπ₀ : ComplexShape.π c₁ c₂ c (i₁, c₂.next i₂) =
+      ComplexShape.π c₁ c₂ c (i₁', i₂) := by
+    rw [← ComplexShape.next_π₂ c₁ c i₁ hi₂, ComplexShape.next_π₁ c₂ c hr₁ i₂]
+  by_cases hj : ComplexShape.π c₁ c₂ c (i₁', i₂) = j
+  swap
+  · have hj' : ComplexShape.π c₁ c₂ c (i₁, c₂.next i₂) ≠ j := by rwa [hπ₀]
+    rw [HomologicalComplex₂.d₂_eq_zero' L c i₁ hi₂ _ hj', comp_zero, smul_zero, eq_comm,
+      neg_eq_zero]
+    by_cases hπ : ComplexShape.π c₁ c₂ c (i₁', c₂.next i₂) = c.next j
+    · rw [HomologicalComplex₂.d₂_eq K c i₁' hi₂ _ hπ, Linear.units_smul_comp,
+        Category.assoc, ιTotal_totalHomotopy₁Hom h c _ _ _ _ _ _ hi₁,
+        ιTotalOrZero_eq_zero L c _ _ _ hj']
+      simp only [comp_zero, smul_zero]
+    · rw [HomologicalComplex₂.d₂_eq_zero' K c i₁' hi₂ _ hπ, zero_comp]
+  have hj' : ComplexShape.π c₁ c₂ c (i₁, c₂.next i₂) = j := by rw [hπ₀, hj]
   rw [HomologicalComplex₂.d₂_eq L c i₁ hi₂ j hj',
     HomologicalComplex₂.d₂_eq K c i₁' hi₂ _
       (by rw [← c.next_eq' (ComplexShape.rel_π₂ c₁ c i₁' hi₂), hj])]
@@ -100,10 +147,10 @@ private theorem totalHomotopy₁_comm_aux
   simp only [Linear.units_smul_comp]
   simp_rw [Category.assoc]
   rw [ιTotal_totalHomotopy₁Hom h c _ i₁' _ _ _ _
-    (c₁.prev_eq' hi₁)]
-  rw [ιTotalOrZero_eq L c i₁ i₂' j hj']
+    (c₁.prev_eq' hr₁)]
+  rw [ιTotalOrZero_eq L c i₁ (c₂.next i₂) j hj']
   rw [HomologicalComplex.Hom.comm_assoc]
-  rw [ComplexShape.ε₁_ε₂ c hi₁ hi₂, neg_mul,
+  rw [ComplexShape.ε₁_ε₂ c hr₁ hi₂, neg_mul,
     Units.neg_smul]
   simp only [Linear.comp_units_smul, smul_smul]
 
@@ -164,12 +211,7 @@ theorem totalHomotopy₁_comm (j : J) :
       simp only [Linear.units_smul_comp]
       simp_rw [Category.assoc]
       rw [HomologicalComplex₂.ι_D₂]
-      by_cases hi₂ : c₂.Rel i₂ (c₂.next i₂)
-      · exact totalHomotopy₁_comm_aux h c hi₁ hi₂ j hj
-      · simp only [HomologicalComplex₂.d₂_eq_zero L c _ _ _ hi₂,
-          HomologicalComplex₂.d₂_eq_zero K c _ _ _ hi₂,
-          CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp,
-          smul_zero, neg_zero]
+      exact totalHomotopy₁_comm_aux h c rfl i₂ j
     · rw [h.zero _ _ hi₁, HomologicalComplex.zero_f, zero_comp,
         smul_zero, zero_comp, zero_eq_neg]
       by_cases hi₂ : c₂.Rel i₂ (c₂.next i₂)
@@ -195,23 +237,10 @@ noncomputable def totalMapHomotopy₁ :
   zero := totalHomotopy₁Hom_zero h c
   comm := totalHomotopy₁_comm h c
 
-/-- The morphism induced between flipped bicomplexes. -/
-noncomputable def flipMap (φ : K ⟶ L) : K.flip ⟶ L.flip where
-  f i :=
-    { f := fun j => (φ.f j).f i
-      comm' := by
-        intro j j' _
-        exact congrArg (fun k => k.f i) (φ.comm j j') }
-  comm' := by
-    intro i i' _
-    ext j
-    exact (φ.f j).comm i i'
-
 section Flip
 
 variable [TotalComplexShape c₂ c₁ c]
   [TotalComplexShapeSymmetry c₁ c₂ c]
-  [K.flip.HasTotal c] [L.flip.HasTotal c]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the total-flip isomorphism. -/

@@ -502,18 +502,13 @@ def ContourCountBound (d n : ℕ) (β : ℝ) : Prop :=
       Real.exp (-(2 * β) * (contourLen (↑K) (bondFinsetTouch d n) : ℝ))
     ≤ peierlsBound d β
 
-lemma peierlsContourBound_of_contourCount (n : ℕ) (β : ℝ)
-    (hCount : ContourCountBound d n β) :
-    PeierlsContourBound d n β :=
-  le_trans (probOriginMinus_le_sum_exp n β) hCount
-
-lemma peierls_long_range_order_of_contourCount (hd : 2 ≤ d)
+lemma peierls_long_range_order_of_contourCount
     (hCount : ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β → ContourCountBound d n β) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       plusMeasure d n β 0 ≠ minusMeasure d n β 0 := by
   obtain ⟨β₀, hβ₀⟩ := hCount
-  refine peierls_long_range_order' hd ⟨β₀, fun n β hβ => ?_⟩
-  exact peierlsContourBound_of_contourCount n β (hβ₀ n β hβ)
+  refine peierls_long_range_order' ⟨β₀, fun n β hβ => ?_⟩
+  exact le_trans (probOriginMinus_le_sum_exp n β) (hβ₀ n β hβ)
 
 end Ising
 

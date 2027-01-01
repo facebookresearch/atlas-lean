@@ -17,8 +17,8 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Order.Interval.Finset.Nat
 import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 import Mathlib.Data.Finset.Max
-import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
@@ -87,15 +87,17 @@ noncomputable def oddCycles (n : ℕ) (p : List ℕ) : ℕ :=
   ((Finset.Icc 1 (n + 1)).filter fun i =>
     (∀ j ∈ cycleOf n p i, i ≤ j) ∧ Odd (cycleOf n p i).card).card
 
+namespace CycleGraph
+
 /-! ### Odd classes of a partition, as a sum over elements -/
 
 section Weights
 
--- The weight of an element whose class has `k` elements: `1 / k` for odd `k`, `0` otherwise.
-private noncomputable def oddWeight (k : ℕ) : ℚ := if Odd k then 1 / (k : ℚ) else 0
+/-- Contribution of one member of a cycle to the odd-cycle count. -/
+noncomputable def oddWeight (k : ℕ) : ℚ := if Odd k then 1 / (k : ℚ) else 0
 
--- Whether `k` is odd, as `1` or `0`.
-private def oddInd (k : ℕ) : ℚ := if Odd k then 1 else 0
+/-- Indicator of odd cardinality, valued in the rationals. -/
+def oddInd (k : ℕ) : ℚ := if Odd k then 1 else 0
 
 private theorem mul_oddWeight (k : ℕ) : (k : ℚ) * oddWeight k = oddInd k := by
   unfold oddWeight oddInd
@@ -112,23 +114,10 @@ private theorem oddInd_nonneg (k : ℕ) : 0 ≤ oddInd k := by
 private theorem oddInd_le_one (k : ℕ) : oddInd k ≤ 1 := by
   unfold oddInd; split_ifs <;> norm_num
 
--- Merging classes of `a` and `b` elements loses two odd classes if both are odd, none otherwise.
-private theorem oddInd_add (a b : ℕ) :
+/-- Joining two odd classes is the only way a join loses two odd cycles. -/
+theorem oddInd_add (a b : ℕ) :
     oddInd a + oddInd b - oddInd (a + b) = if Odd a ∧ Odd b then 2 else 0 := by
-  unfold oddInd
-  rcases Nat.even_or_odd a with ha | ha <;> rcases Nat.even_or_odd b with hb | hb
-  · have h₁ : ¬ Odd a := Nat.not_odd_iff_even.2 ha
-    have h₂ : ¬ Odd b := Nat.not_odd_iff_even.2 hb
-    have h₃ : ¬ Odd (a + b) := Nat.not_odd_iff_even.2 (ha.add hb)
-    simp only [h₁, h₂, h₃, false_and, ↓reduceIte]; norm_num
-  · have h₁ : ¬ Odd a := Nat.not_odd_iff_even.2 ha
-    have h₃ : Odd (a + b) := ha.add_odd hb
-    simp only [h₁, hb, h₃, false_and, ↓reduceIte]; norm_num
-  · have h₂ : ¬ Odd b := Nat.not_odd_iff_even.2 hb
-    have h₃ : Odd (a + b) := ha.add_even hb
-    simp only [ha, h₂, h₃, and_false, ↓reduceIte]; norm_num
-  · have h₃ : ¬ Odd (a + b) := Nat.not_odd_iff_even.2 (ha.add_odd hb)
-    simp only [ha, hb, h₃, and_self, ↓reduceIte]; norm_num
+  grind [oddInd, Nat.odd_add]
 
 end Weights
 
@@ -139,17 +128,19 @@ open Equiv Equiv.Perm
 variable {α : Type*} [Fintype α]
 
 open Classical in
--- The class of `a`.
-private noncomputable def cls (s : Setoid α) (a : α) : Finset α := Finset.univ.filter (s a ·)
+/-- The equivalence class of a point in a finite partition. -/
+noncomputable def cls (s : Setoid α) (a : α) : Finset α := Finset.univ.filter (s a ·)
 
--- The number of classes with an odd number of elements.
-private noncomputable def oddMass (s : Setoid α) : ℚ := ∑ a, oddWeight (cls s a).card
+/-- The sum of the odd-cycle weights of all points. -/
+noncomputable def oddMass (s : Setoid α) : ℚ := ∑ a, oddWeight (cls s a).card
 
-private theorem mem_cls {s : Setoid α} {a b : α} : b ∈ cls s a ↔ s a b := by
+/-- Membership in a point’s class is the defining equivalence relation. -/
+theorem mem_cls {s : Setoid α} {a b : α} : b ∈ cls s a ↔ s a b := by
   classical
   simp [cls]
 
-private theorem cls_eq_of_rel {s : Setoid α} {a b : α} (h : s a b) : cls s b = cls s a := by
+/-- Related points belong to the same class. -/
+theorem cls_eq_of_rel {s : Setoid α} {a b : α} (h : s a b) : cls s b = cls s a := by
   ext c
   rw [mem_cls, mem_cls]
   exact ⟨fun hbc => s.trans' h hbc, fun hac => s.trans' (s.symm' h) hac⟩
@@ -162,7 +153,8 @@ private theorem sum_cls_oddWeight (s : Setoid α) (a : α) :
 
 variable [DecidableEq α]
 
-private theorem cls_sup_swap_of_rel {s : Setoid α} {x y a : α} (h : ¬ s x y)
+/-- Joining two distinct classes replaces each by their union. -/
+theorem cls_sup_swap_of_rel {s : Setoid α} {x y a : α} (h : ¬ s x y)
     (ha : s x a ∨ s y a) :
     cls (s ⊔ SameCycle.setoid (swap x y)) a = cls s x ∪ cls s y := by
   ext b
@@ -187,7 +179,8 @@ private theorem cls_sup_swap_of_rel {s : Setoid α} {x y a : α} (h : ¬ s x y)
       · exact Or.inr (Or.inr ⟨s.symm' ha, hxb⟩)
       · exact Or.inl (s.trans' (s.symm' ha) hyb)
 
-private theorem cls_sup_swap_of_not_rel {s : Setoid α} {x y a : α} (ha : ¬ (s x a ∨ s y a)) :
+/-- Joining two classes leaves every other class unchanged. -/
+theorem cls_sup_swap_of_not_rel {s : Setoid α} {x y a : α} (ha : ¬ (s x a ∨ s y a)) :
     cls (s ⊔ SameCycle.setoid (swap x y)) a = cls s a := by
   ext b
   rw [mem_cls, MetaMathlibExt.sup_sameCycle_setoid_swap_iff, mem_cls]
@@ -198,8 +191,8 @@ private theorem cls_sup_swap_of_not_rel {s : Setoid α} {x y a : α} (ha : ¬ (s
     · exact absurd (Or.inr (s.symm' hay)) ha
   · exact Or.inl
 
--- Merging the classes of two unrelated elements.
-private theorem oddMass_sup_swap {s : Setoid α} {x y : α} (h : ¬ s x y) :
+/-- Balance the old and new odd-cycle weights across a join. -/
+theorem oddMass_sup_swap {s : Setoid α} {x y : α} (h : ¬ s x y) :
     oddMass (s ⊔ SameCycle.setoid (swap x y)) + oddInd (cls s x).card +
         oddInd (cls s y).card =
       oddMass s + oddInd ((cls s x).card + (cls s y).card) := by
@@ -252,9 +245,9 @@ private theorem oddMass_swap_mul_of_not_sameCycle {σ : Perm α} {x y : α}
       Odd (cls (SameCycle.setoid σ) y).card then 2 else 0 := by split_ifs <;> norm_num
   linarith
 
--- A split, `x` and `y` in one cycle: it becomes the cycles of `x` and of `y`, and two odd
--- cycles are added when both are odd.
-private theorem oddMass_swap_mul_of_sameCycle {σ : Perm α} {x y : α} (hxy : x ≠ y)
+/-- A swap within one cycle cuts it into two disjoint cycles, gaining two odd cycles when both
+pieces are odd. -/
+theorem oddMass_swap_mul_of_sameCycle {σ : Perm α} {x y : α} (hxy : x ≠ y)
     (h : σ.SameCycle x y) :
     oddMass (SameCycle.setoid (swap x y * σ)) = oddMass (SameCycle.setoid σ) +
         (if Odd (cls (SameCycle.setoid (swap x y * σ)) x).card ∧
@@ -318,13 +311,14 @@ private theorem oddMass_swap_mul_swap_mul_le (σ : Perm α) {u v w : α} (huv : 
   linarith
 
 omit [DecidableEq α] in
-private theorem oddMass_inv (σ : Perm α) :
+/-- Reversing every cycle preserves the odd mass. -/
+theorem oddMass_inv (σ : Perm α) :
     oddMass (SameCycle.setoid σ⁻¹) = oddMass (SameCycle.setoid σ) := by
   rw [MetaMathlibExt.sameCycle_setoid_inv]
 
 omit [DecidableEq α] in
--- Conjugate permutations have as many odd cycles.
-private theorem oddMass_conj (h s : Perm α) :
+/-- Relabeling a permutation preserves its odd mass. -/
+theorem oddMass_conj (h s : Perm α) :
     oddMass (SameCycle.setoid (s⁻¹ * h * s)) = oddMass (SameCycle.setoid h) := by
   classical
   have hcls : ∀ a, (cls (SameCycle.setoid (s⁻¹ * h * s)) a).card =
@@ -352,7 +346,8 @@ private theorem oddMass_conj (h s : Perm α) :
   exact Equiv.sum_comp s (fun c => oddWeight (cls (SameCycle.setoid h) c).card)
 
 omit [DecidableEq α] in
-private theorem oddMass_one : oddMass (SameCycle.setoid (1 : Perm α)) = Fintype.card α := by
+/-- Every point of the identity is an odd cycle. -/
+theorem oddMass_one : oddMass (SameCycle.setoid (1 : Perm α)) = Fintype.card α := by
   classical
   have : ∀ a : α, (cls (SameCycle.setoid (1 : Perm α)) a).card = 1 := by
     intro a
@@ -367,8 +362,8 @@ end Swaps
 
 /-! ### Counting at the least element -/
 
--- Counting the odd classes of a partition of `S` at their least elements is summing weights.
-private theorem sum_oddWeight_eq {S : Finset ℕ} {O : ℕ → Finset ℕ} (h1 : ∀ i ∈ S, i ∈ O i)
+/-- Summing cycle weights equals counting odd classes at their least representatives. -/
+theorem sum_oddWeight_eq {S : Finset ℕ} {O : ℕ → Finset ℕ} (h1 : ∀ i ∈ S, i ∈ O i)
     (h2 : ∀ i ∈ S, O i ⊆ S) (h3 : ∀ i ∈ S, ∀ j ∈ O i, O j = O i) :
     ∑ i ∈ S, oddWeight (O i).card =
       ((S.filter fun i => (∀ j ∈ O i, i ≤ j) ∧ Odd (O i).card).card : ℚ) := by
@@ -430,44 +425,54 @@ section Framed
 
 open Equiv
 
--- A framed permutation of `1, …, n`, as `WellFormed` gives it for a list of length `n + 2`.
-private structure Framed (n : ℕ) (q : List ℕ) : Prop where
+/-- A permutation of the specified length with both framing entries fixed. -/
+structure Framed (n : ℕ) (q : List ℕ) : Prop where
+  /-- Length including both framing entries. -/
   length_eq : q.length = n + 2
+  /-- The list is a permutation of the consecutive values. -/
   perm : q.Perm (List.range (n + 2))
+  /-- The left framing entry is fixed. -/
   head : q.getD 0 0 = 0
+  /-- The right framing entry is fixed. -/
   last : q.getD (n + 1) 0 = n + 1
 
 variable {n : ℕ} {q : List ℕ}
 
-private theorem Framed.of_wellFormed {m : ℕ} (hlen : q.length = n + 2)
+/-- Extract the framed list invariants from a well-formed decision instance. -/
+theorem Framed.of_wellFormed {m : ℕ} (hlen : q.length = n + 2)
     (hq : WellFormed (q, m)) : Framed n q := by
   obtain ⟨-, hperm, h0, hlast⟩ := hq
   refine ⟨hlen, ?_, h0, ?_⟩
   · simpa [hlen] using hperm
   · simpa [hlen] using hlast
 
-private theorem Framed.nodup (h : Framed n q) : q.Nodup := h.perm.nodup_iff.2 List.nodup_range
+/-- No entry occurs twice in a framed permutation. -/
+theorem Framed.nodup (h : Framed n q) : q.Nodup := h.perm.nodup_iff.2 List.nodup_range
 
-private theorem Framed.getElem_lt (h : Framed n q) {i : ℕ} (hi : i < q.length) : q[i] < n + 2 :=
+/-- Each entry is a value in the framed interval. -/
+theorem Framed.getElem_lt (h : Framed n q) {i : ℕ} (hi : i < q.length) : q[i] < n + 2 :=
   List.mem_range.1 (h.perm.subset (List.getElem_mem hi))
 
-private theorem Framed.getElem_zero (h : Framed n q) :
+/-- The left framing entry is zero. -/
+theorem Framed.getElem_zero (h : Framed n q) :
     q[0]'(by rw [h.length_eq]; omega) = 0 := by
   have := h.head
   rwa [List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)] at this
 
-private theorem Framed.getElem_last (h : Framed n q) :
+/-- The right framing entry is the largest value. -/
+theorem Framed.getElem_last (h : Framed n q) :
     q[n + 1]'(by rw [h.length_eq]; omega) = n + 1 := by
   have := h.last
   rwa [List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)] at this
 
--- Positions to entries.
-private noncomputable def Framed.toPerm (h : Framed n q) : Perm (Fin (n + 2)) :=
+/-- The bijection from positions to entries of a framed list. -/
+noncomputable def Framed.toPerm (h : Framed n q) : Perm (Fin (n + 2)) :=
   Equiv.ofBijective (fun i => ⟨q[i.1]'(by rw [h.length_eq]; exact i.2), h.getElem_lt _⟩)
     (Finite.injective_iff_bijective.1 fun i j hij => Fin.ext
       ((h.nodup.getElem_inj_iff).1 (congrArg Fin.val hij)))
 
-private theorem Framed.toPerm_apply_val (h : Framed n q) (i : Fin (n + 2)) :
+/-- Evaluating the position permutation reads the corresponding list entry. -/
+theorem Framed.toPerm_apply_val (h : Framed n q) (i : Fin (n + 2)) :
     (h.toPerm i).1 = q[i.1]'(by rw [h.length_eq]; exact i.2) := rfl
 
 private theorem Framed.toPerm_inv_val (h : Framed n q) (v : Fin (n + 2)) :
@@ -488,11 +493,12 @@ private theorem finRotate_val (i : Fin (n + 2)) :
   rw [coe_finRotate]
   simp only [Fin.ext_iff, Fin.val_last]
 
--- The successor permutation of the black edges, extended by the fixed point `0`.
-private noncomputable def Framed.cyc (h : Framed n q) : Perm (Fin (n + 2)) :=
+/-- The permutation of black edges, extended by a fixed point at zero. -/
+noncomputable def Framed.cyc (h : Framed n q) : Perm (Fin (n + 2)) :=
   h.toPerm⁻¹ * finRotate (n + 2) * h.toPerm * (finRotate (n + 2))⁻¹
 
-private theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
+/-- The extended alternating successor fixes the auxiliary position zero. -/
+theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
   have h1 : (finRotate (n + 2))⁻¹ 0 = Fin.last (n + 1) := by
     rw [Equiv.Perm.inv_eq_iff_eq]
     exact (finRotate_last (n := n + 1)).symm
@@ -504,28 +510,16 @@ private theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
   simp only [Framed.cyc, Perm.mul_apply, h1, h2]
   rw [show finRotate (n + 2) (Fin.last (n + 1)) = 0 from finRotate_last (n := n + 1), h3]
 
-private theorem Framed.cyc_apply_val (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
+/-- On nonzero positions the permutation computes the black-edge successor. -/
+theorem Framed.cyc_apply_val (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
     (h.cyc k).1 = cycleSucc q k.1 := by
-  have hk1 : 1 ≤ k.1 := by
-    rcases Nat.eq_zero_or_pos k.1 with h0 | h0
-    · exact absurd (Fin.ext h0) hk
-    · exact h0
-  have hk2 := k.2
-  set j : Fin (n + 2) := ⟨k.1 - 1, by omega⟩ with hj
-  have h1 : (finRotate (n + 2))⁻¹ k = j := by
-    rw [Equiv.Perm.inv_eq_iff_eq]
-    ext
-    rw [finRotate_val]
-    simp only [hj]
-    split_ifs <;> omega
+  have hk1 : k.1 ≠ 0 := Fin.val_ne_zero_iff.2 hk
+  have h1 : ((finRotate (n + 2))⁻¹ k).1 = k.1 - 1 := coe_finRotate_symm_of_ne_zero hk
   have hne : q[k.1 - 1]'(by rw [h.length_eq]; omega) ≠ n + 1 := by
-    intro he
-    rw [← h.getElem_last] at he
-    have := (h.nodup.getElem_inj_iff).1 he
+    rw [← h.getElem_last, Ne, h.nodup.getElem_inj_iff]
     omega
-  simp only [Framed.cyc, Perm.mul_apply, h1]
-  rw [h.toPerm_inv_val, finRotate_val, h.toPerm_apply_val]
-  simp only [hj, hne, ↓reduceIte]
+  simp only [Framed.cyc, Perm.mul_apply, h.toPerm_inv_val, finRotate_val, h.toPerm_apply_val, h1,
+    hne, ↓reduceIte]
   rw [cycleSucc, List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)]
 
 private theorem Framed.cyc_pow_apply (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) (t : ℕ) :
@@ -537,8 +531,8 @@ private theorem Framed.cyc_pow_apply (h : Framed n q) {k : Fin (n + 2)} (hk : k 
     exact ⟨fun h0 => ih.1 (h.cyc.injective (h0.trans h.cyc_apply_zero.symm)),
       h.cyc_apply_val ih.1⟩
 
--- The alternating cycle of a black edge is its cycle under the successor permutation.
-private theorem Framed.cycleOf_eq_map (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
+/-- An alternating cycle is the image of a successor orbit under the natural-number indexing. -/
+theorem Framed.cycleOf_eq_map (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
     cycleOf n q k.1 = (cls (Perm.SameCycle.setoid h.cyc) k).map Fin.valEmbedding := by
   classical
   ext j
@@ -579,8 +573,8 @@ private theorem Framed.cycleOf_eq_of_mem (h : Framed n q) {i j : ℕ}
   rw [hbkj] at hb
   rw [e2, e1, cls_eq_of_rel (mem_cls.1 hb)]
 
--- `c_odd` plus the fixed point `0` is the number of odd cycles of the successor permutation.
-private theorem Framed.oddCycles_add_one (h : Framed n q) :
+/-- The extended successor adds exactly one fixed point to the odd-cycle count. -/
+theorem Framed.oddCycles_add_one (h : Framed n q) :
     (oddCycles n q : ℚ) + 1 = oddMass (Perm.SameCycle.setoid h.cyc) := by
   classical
   have hcls0 : (cls (Perm.SameCycle.setoid h.cyc) 0).card = 1 := by
@@ -648,19 +642,22 @@ open Equiv
 
 variable {n a b c : ℕ} {q : List ℕ}
 
--- The position of the entry that `transposition _ a b c` moves to position `i`.
-private def shiftPos (a b c i : ℕ) : ℕ :=
+/-- Old position of the entry at a given position after a block exchange. -/
+def shiftPos (a b c i : ℕ) : ℕ :=
   if i < a then i else if i < a + (c - b) then i + b - a else if i < c then i + b - c else i
 
-private def shiftPosInv (a b c j : ℕ) : ℕ :=
+/-- New position of the entry originally at the given position. -/
+def shiftPosInv (a b c j : ℕ) : ℕ :=
   if j < a then j else if j < b then j + (c - b) else if j < c then j + a - b else j
 
-private theorem length_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c)
+/-- Exchanging adjacent blocks preserves the length of a list. -/
+theorem length_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c)
     (hc : c ≤ l.length) : (transposition l a b c).length = l.length := by
   simp only [transposition, List.length_append, List.length_take, List.length_drop]
   omega
 
-private theorem getElem_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c)
+/-- Read an entry of the exchanged list at its old position. -/
+theorem getElem_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c)
     (hc : c ≤ l.length) {i : ℕ} (hi : i < (transposition l a b c).length) :
     (transposition l a b c)[i] = l[shiftPos a b c i]'(by
       rw [length_transposition hab hbc hc] at hi; unfold shiftPos; split_ifs <;> omega) := by
@@ -671,7 +668,8 @@ private theorem getElem_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b �
   unfold shiftPos
   split_ifs <;> first | omega | (congr 1; omega)
 
-private theorem perm_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+/-- Exchanging two adjacent blocks permutes the entries. -/
+theorem perm_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     (transposition l a b c).Perm l := by
   have hl : l = l.take a ++
       ((l.drop a).take (b - a) ++ ((l.drop b).take (c - b) ++ l.drop c)) := by
@@ -688,8 +686,8 @@ private theorem perm_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c
   rw [← List.append_assoc, ← List.append_assoc]
   exact List.Perm.append_right _ List.perm_append_comm
 
--- The transposition as a permutation of the positions `0, …, n + 1`.
-private def shiftPerm (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) :
+/-- The permutation of positions induced by exchanging two adjacent blocks. -/
+def shiftPerm (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) :
     Perm (Fin (n + 2)) where
   toFun i := ⟨shiftPos a b c i.1, by have := i.2; unfold shiftPos; split_ifs <;> omega⟩
   invFun j := ⟨shiftPosInv a b c j.1, by have := j.2; unfold shiftPosInv; split_ifs <;> omega⟩
@@ -713,36 +711,7 @@ private theorem shiftPos_succ (ha : 0 < a) (hab : a < b) (hbc : b < c) (hc : c �
     (if shiftPos a b c i = n + 1 then 0 else shiftPos a b c i + 1) =
       let v := shiftPos a b c (if i = n + 1 then 0 else i + 1)
       if v = a then c else if v = b then a else if v = c then b else v := by
-  by_cases hi1 : i = n + 1
-  · subst hi1
-    simp only [shiftPos, ↓reduceIte]
-    split_ifs <;> omega
-  · simp only [hi1, ↓reduceIte]
-    unfold shiftPos
-    by_cases h1 : i + 1 < a
-    · simp only [show i < a by omega, h1, ↓reduceIte]; split_ifs <;> omega
-    by_cases h2 : i + 1 = a
-    · simp only [show i < a by omega, show ¬ i + 1 < a by omega, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h3 : i + 1 < a + (c - b)
-    · simp only [show ¬ i < a by omega, show i < a + (c - b) by omega,
-        show ¬ i + 1 < a by omega, h3, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h4 : i + 1 = a + (c - b)
-    · simp only [show ¬ i < a by omega, show i < a + (c - b) by omega,
-        show ¬ i + 1 < a by omega, h3, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h5 : i + 1 < c
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega, show i < c by omega,
-        show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h6 : i + 1 = c
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega, show i < c by omega,
-        show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega,
-        show ¬ i < c by omega, show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
+  by_cases hi1 : i = n + 1 <;> grind [shiftPos]
 
 -- `r ∘ s = τ ∘ s ∘ r`: the rotation moves the exchange map to the three-cycle.
 private theorem finRotate_mul_shiftPerm (ha : 0 < a) (hab : a < b) (hbc : b < c)
@@ -757,7 +726,8 @@ private theorem finRotate_mul_shiftPerm (ha : 0 < a) (hab : a < b) (hbc : b < c)
   rw [finRotate_val, shiftPerm_val, swap_swap_val hab hbc hc, shiftPerm_val, finRotate_val]
   exact key
 
-private theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : b < c)
+/-- A legal cut preserves the framing and permutation invariants. -/
+theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hc : c ≤ n + 1) : Framed n (transposition q a b c) := by
   have hc' : c ≤ q.length := by rw [h.length_eq]; omega
   have hlen := length_transposition hab.le hbc.le hc'
@@ -772,9 +742,9 @@ private theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : 
       show ¬ n + 1 < c by omega, ↓reduceIte]
     exact h.getElem_last
 
--- After a transposition, the successor permutation is conjugate to the old one times the
--- three-cycle.
-private theorem Framed.cyc_transposition (h : Framed n q) (h' : Framed n (transposition q a b c))
+/-- After a legal cut the alternating successor is a three-cycle update conjugated by the position
+permutation. -/
+theorem Framed.cyc_transposition (h : Framed n q) (h' : Framed n (transposition q a b c))
     (ha : 0 < a) (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) :
     h'.cyc = (shiftPerm n a b c hab hbc hc)⁻¹ * (h.cyc *
       (swap (⟨b, by omega⟩ : Fin (n + 2)) ⟨c, by omega⟩ *
@@ -838,6 +808,10 @@ private theorem add_one_le_of_foldl (n : ℕ) : ∀ (ops : List (ℕ × ℕ × �
     omega
 
 end Transposition
+
+end CycleGraph
+
+open CycleGraph
 
 /-- **Odd-cycle lower bound** (Bafna–Pevzner 1998, Theorem 2.4). Let `p` be a framed
 permutation of `1, …, n`: a list of length `n + 2` that `WellFormed (p, m)` makes a permutation

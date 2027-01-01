@@ -15,7 +15,7 @@ where the infinite product and sum converge coefficient by coefficient and the e
 ## Proof depends on
 
 - [Root decomposition of rooted non-plane trees](non-plane-tree-root-decomposition.md)
-- [Ordinary generating function of a multiset class](../ordinary-symbolic-method/multiset-generating-function.md)
+- [Ordinary generating function of a multiset class](../ordinary-symbolic-method/multiset-class-ogf.md)
 
 ## Sources
 

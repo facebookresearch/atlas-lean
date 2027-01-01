@@ -17,7 +17,8 @@ The non-triviality condition cannot simply be dropped for $c > 1$: on the one-el
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md), stated for queries without constants. Here homomorphisms also fix the constants.
+- [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md), for the pointwise comparison of output multiplicities.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

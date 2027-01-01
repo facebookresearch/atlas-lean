@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
+public import MathlibExt.AlgebraicGeometry.DerivedAffineDeRhamSystem
 public import MathlibExt.AlgebraicGeometry.DerivedPrestackEvaluation
 
 /-!
@@ -32,25 +32,11 @@ open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 
 universe u v w
 
-/-- Assemble the actual generator-normalized homotopy-invariant affine DR functor. -/
-def_wanted derived_affine_deRham_system (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) : AffineDRSystem Q
-
-/-- Assemble actual weighted NC complexes and maps into the normalized diagram. -/
-def_wanted weighted_negative_cyclic_diagram (k : Type u) [CommRing k]
-    (J : Type v) [Category.{w} J] (F : J ⥤ GradedMixed k) (p : ℤ) :
-  NegativeCyclicDiagram F p
-
 /-- Realize the two actual family diagrams by sized injective space replacements. -/
 def_wanted global_closed_form_realization (k : Type u) [CommRing k]
     (Q : AlgebraReplacementFunctor k) (D : AffineDRSystem Q)
     (p : ℕ) (n : ℤ) (NC : NegativeCyclicDiagram D.functor (p : ℤ)) (X : Prestack k) :
   GlobalFormModel D p n NC X
-
-/-- The actual limit of the specified injectively fibrant space diagram is Kan. -/
-theorem_wanted sized_space_homotopy_limit_kan (J : Type v) [Category.{w} J]
-    (D : J ⥤ SSet.{max u v w}) (R : SpaceDiagramReplacement.{u, v, w} D) :
-  SSet.KanComplex (Limits.limit R.diagram)
 
 /-- An actual derived affine stack has the source NC closed-form realization.
 The point x is the image of the algebra augmentation, not an arbitrary family. -/

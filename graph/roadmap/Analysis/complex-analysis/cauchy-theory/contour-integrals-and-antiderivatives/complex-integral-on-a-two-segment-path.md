@@ -15,13 +15,10 @@ $$
 
 ## Proof depends on
 
+- [Complex integral along a piecewise smooth path](integral-on-a-piecewise-smooth-plane-path.md): the contour integral is the sum of the parameter integrals over the two smooth pieces.
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): integration of the sum of polynomial terms on the unit interval.
 - [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): constant complex coefficients can be taken outside the integral.
 - [Integral quadratic](../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-quadratic.md): the coordinate integrals on the straight segments involve only constants, linear terms or quadratics.
-
-## Expansion
-
-Attach the additivity of the complex line integral under concatenation of these two oriented segments, used in the worked example in §4.2 (pp. 4.5–4.6).
 
 ## Sources
 

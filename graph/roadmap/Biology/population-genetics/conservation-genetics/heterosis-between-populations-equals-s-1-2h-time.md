@@ -1,7 +1,7 @@
 # Heterosis from among-population allele-frequency variance
 
 At a biallelic locus, assign viability values $1,1-hs,1-s$ to $AA,Aa,aa$,
-with $0\le s\le1$ and $0\le h\le1$. Let a population's $a$ frequency
+with $s\in\mathbb R$ and $0\le h\le1$. Let a population's $a$ frequency
 $Q\in[0,1]$ be random with mean $\mu$ and variance $V$.
 Compare two sampling rules for a zygote: two independent gametes from the
 same sampled population, or one gamete from each of two populations

@@ -14,10 +14,8 @@ public import Mathlib.Data.Nat.Notation
 /-!
 # CLIQUE in ray intersection graphs: the integer encoding
 
-This is the integer encoding that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.RayIntersectionCliqueWanted` and
-`WantedExt.Complexity.NPComplete.SegmentIntersectionCliqueWanted` use, moved here from the first
-module so that their proofs can import it from `CSLibExt`.
+This is the integer encoding used by `CSLibExt.Complexity.NPComplete.RayIntersectionClique.Problem`
+and `WantedExt.Complexity.NPComplete.SegmentIntersectionCliqueWanted`.
 -/
 
 @[expose] public section

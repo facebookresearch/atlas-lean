@@ -10,6 +10,8 @@ For ordinary integrality, see [The elements integral over a commutative ring for
 - [Complete and ordinary integral closure coincide in the fraction field of a Noetherian domain](complete-and-ordinary-closure-in-a-noetherian-domain.md)
 - [Completely integrally closed domain](completely-integrally-closed-domain.md)
 - [Valuation domains of dimension greater than one are not completely integrally closed](higher-rank-valuation-domains-are-not-completely-normal.md)
+- [Elements outside a prime of a valuation domain divide that prime](valuation-prime-divisible-outside.md) — dividing an element of the prime by any element outside it keeps the quotient in the prime.
+- [A nonzero prime supplies common denominators in its localization](valuation-prime-localization-almost-integral.md) — any nonzero element of the prime clears every positive power of every element in the localization.
 
 ## Other integral-closure results
 
@@ -37,6 +39,18 @@ The following tests give ways to find, transport, or reflect a monic equation fo
 - [Fraction field of the integral closure in an algebraic extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/Integral.lean#L431 "integralClosure.isFractionRing_of_algebraic")
 - [A ring integrally closed in an ambient field is integrally closed in its fraction field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean#L277 "IsIntegrallyClosed.of_isIntegrallyClosedIn")
 
+## Restricting and lifting field maps
+
+The following references distinguish restriction of maps to integral elements from extension of maps after passing to fractions.
+
+- [Restriction of a field map to integral elements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L53 "galRestrict'")
+- [Restriction to integral closures respects composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L71 "galRestrict'_comp")
+- [Lifting an algebra map by clearing base denominators](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L88 "galLift")
+- [Lifting the restriction recovers the field map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L127 "galLift_galRestrict'")
+- [Restricting the lift recovers the integral-closure map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L135 "galRestrict'_galLift")
+- [Field and integral-closure endomorphisms under composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L161 "galRestrictHom")
+- [Field automorphisms and automorphisms of the integral closure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/IntegralRestrict.lean#L180 "galRestrict")
+
 ## Polynomial rings
 
 - [Integral closure inside a polynomial algebra is coefficientwise](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/IsIntegral.lean#L158 "Polynomial.isIntegral_iff_isIntegral_coeff")
@@ -59,6 +73,10 @@ For the definition in a fraction field, see [Normal domain](../krull-cohen-seide
 ## Absolute integral closedness
 
 - [Absolutely integrally closed rings](absolutely-integrally-closed-rings/README.md)
+
+## Local and intersection criteria
+
+- [Local criteria for integral closedness](local-criteria-for-integral-closedness/README.md)
 
 ## Principal quotients
 

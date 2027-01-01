@@ -123,42 +123,21 @@ theorem sum_powersetCard_sum_powerset_add (a : ℕ) (B : Multiset α) (H : Multi
     simp only [Function.comp_apply, Multiset.card_cons, Nat.choose_succ_succ', Nat.cast_add]
     ring
 
+private lemma sum_powerset_compl (B : Multiset α) (H : Multiset α → ℝ) :
+    (B.powerset.map fun s => H (B - s)).sum = (B.powerset.map H).sum := by
+  have h := Multiset.antidiagonal_map_fst B
+  rw [Multiset.antidiagonal_eq_map_powerset, Multiset.map_map] at h
+  simpa only [Multiset.map_map, Function.comp_def] using congrArg (fun s => (s.map H).sum) h
+
 theorem sum_powersetCard_sum_powerset_sub (a : ℕ) (B : Multiset α) (H : Multiset α → ℝ) :
     ((Multiset.powersetCard a B).map fun t => ((B - t).powerset.map H).sum).sum =
       (B.powerset.map fun S => (((B.card - S.card).choose a : ℕ) : ℝ) * H S).sum := by
-  induction B using Multiset.induction_on generalizing a H with
-  | empty =>
-    rcases a with _ | a
-    · simp
-    · rw [Multiset.powersetCard_eq_empty _ (by simp)]; simp
-  | cons x B ih =>
-    rcases a with _ | a
-    · simp
-    rw [Multiset.powersetCard_cons, Multiset.map_add, Multiset.sum_add, Multiset.map_map]
-    have h1 : ∀ t ∈ Multiset.powersetCard (a + 1) B,
-        (((x ::ₘ B) - t).powerset.map H).sum =
-          ((B - t).powerset.map H).sum + ((B - t).powerset.map fun s => H (x ::ₘ s)).sum := by
-      intro t ht
-      rw [Multiset.cons_sub_of_le x (Multiset.mem_powersetCard.1 ht).1, Multiset.powerset_cons,
-        Multiset.map_add, Multiset.sum_add, Multiset.map_map]
-      rfl
-    have h2 : ∀ t ∈ Multiset.powersetCard a B,
-        (((x ::ₘ B) - x ::ₘ t).powerset.map H).sum = ((B - t).powerset.map H).sum := by
-      intro t _
-      simp
-    have ih1 := ih (a + 1) (fun s => H (x ::ₘ s))
-    rw [Multiset.map_congr rfl h1, Function.comp_def, Multiset.map_congr rfl h2,
-      Multiset.sum_map_add, ih, ih1, ih, Multiset.powerset_cons, Multiset.map_add,
-      Multiset.sum_add, Multiset.map_map, add_comm (Multiset.sum _) (Multiset.sum _), add_assoc,
-      ← Multiset.sum_map_add, add_comm]
-    congr 1
-    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun S hS => ?_)
-      have hle : S.card ≤ B.card := Multiset.card_le_card (Multiset.mem_powerset.1 hS)
-      rw [Multiset.card_cons, show B.card + 1 - S.card = (B.card - S.card) + 1 by omega,
-        Nat.choose_succ_succ', Nat.cast_add]
-      ring
-    · refine congrArg Multiset.sum (Multiset.map_congr rfl fun S _ => ?_)
-      simp
+  have h := sum_powersetCard_sum_powerset_add a B (fun S => H (B - S))
+  simp only [Multiset.sub_add_eq_sub_sub, sum_powerset_compl] at h
+  rw [h, ← sum_powerset_compl B (fun S => (S.card.choose a : ℝ) * H (B - S))]
+  refine congrArg Multiset.sum (Multiset.map_congr rfl fun S hS => ?_)
+  have hle := Multiset.mem_powerset.1 hS
+  rw [Multiset.card_sub hle, tsub_tsub_cancel_of_le hle]
 
 omit [DecidableEq α] in
 theorem sum_powerset_card_eq_zero (B : Multiset α) (g : Multiset α → ℝ) :
@@ -1007,6 +986,14 @@ theorem sum_nested {n k i j : ℕ} (hk : 2 ≤ k) (hjn : j < n) :
   · simp only [show ¬ i ≤ j by omega, ↓reduceIte, zero_mul, sum_const_zero,
       show ¬ i < j by omega, show i ≠ j by omega, add_zero]
 
+private lemma one_div_mul_card_comps {j m : ℕ} (hj : 1 ≤ j) (hm : 1 ≤ m) :
+    1 / (m : ℝ) * ((comps j m).card : ℝ) = (j.choose m : ℝ) / j := by
+  have h := Nat.add_one_mul_choose_eq (j - 1) (m - 1)
+  rw [Nat.sub_add_cancel hj, Nat.sub_add_cancel hm] at h
+  rw [card_comps_of_pos hj hm, one_div_mul_eq_div, div_eq_div_iff (by positivity) (by positivity),
+    mul_comm _ (j : ℝ)]
+  exact_mod_cast h
+
 /-- The `m`-sum for blocks disjoint from the size-`j` set (for `2 ≤ k` and `1 ≤ j < n`, with no
 bound `k ≤ n` and `C(a, b) = 0` for `b > a`). The real differences of binomial terms can be
 negative: `2 C(n-i-1, k-2) - k C(n-i-j-1, k-2) = -5` at `(n, k, i, j) = (10, 3, 1, 1)`.
@@ -1019,7 +1006,6 @@ theorem sum_disjoint {n k i j : ℕ} (hk : 2 ≤ k) (hj : 1 ≤ j) (hjn : j < n)
             (((n - i - 1).choose (k - 2) : ℝ) - ((n - i - 2).choose (k - 2) : ℝ)) +
           2 * ((n - i - 1).choose (k - 2) : ℝ) - k * ((n - i - j - 1).choose (k - 2) : ℝ)
         else 0) + (if i + j = n then (j.choose (k - 1) : ℝ) else 0)) / j := by
-  have hjR : (0 : ℝ) < j := by exact_mod_cast hj
   rcases lt_trichotomy (i + j) n with h | h | h
   · simp only [show i ≤ n - j by omega, ↓reduceIte, h, h.ne, add_zero]
     set M := n - i - j - 1 with hM
@@ -1030,20 +1016,12 @@ theorem sum_disjoint {n k i j : ℕ} (hk : 2 ≤ k) (hj : 1 ≤ j) (hjn : j < n)
           (if k - m - 1 = 0 then 0 else (M.choose (k - 2 - m) : ℝ))) := by
       intro m hm
       obtain ⟨hm1, hmk⟩ := mem_Ico.1 hm
-      have hjm : (j : ℝ) * ((j - 1).choose (m - 1) : ℝ) = (j.choose m : ℝ) * m := by
-        have := Nat.add_one_mul_choose_eq (j - 1) (m - 1)
-        rw [show j - 1 + 1 = j by omega, show m - 1 + 1 = m by omega] at this
-        exact_mod_cast this
-      have hm0 : (m : ℝ) ≠ 0 := by
-        have : (1 : ℝ) ≤ m := by exact_mod_cast hm1
-        linarith
-      rw [card_comps_of_pos hj hm1]
+      rw [one_div_mul_card_comps hj hm1]
       split_ifs with hz
       · rw [hz, card_comps_zero_right (by omega)]; ring
       · rw [card_comps_of_pos (by omega) (by omega), show n - j - i - 1 = M by omega,
           show k - m - 1 - 1 = k - 2 - m by omega]
-        field_simp
-        linear_combination (((k - m : ℕ) : ℝ) * (M.choose (k - 2 - m) : ℝ)) * hjm
+        ring
     rw [sum_congr rfl hterm, ← mul_sum, one_div_mul_eq_div]
     congr 1
     -- extend to `m = 0`
@@ -1114,18 +1092,8 @@ theorem sum_disjoint {n k i j : ℕ} (hk : 2 ≤ k) (hj : 1 ≤ j) (hjn : j < n)
       simp only [show i ≤ n - j by omega, ↓reduceIte, show n - j - i = 0 by omega]
     simp only [hif, h, lt_irrefl, ↓reduceIte, zero_add]
     rw [sum_eq_single_of_mem (k - 1) (by simp only [mem_Ico]; omega)]
-    · rw [show k - (k - 1) - 1 = 0 by omega, show k - (k - 1) = 1 by omega, card_comps_eq 0 0,
-        card_comps_of_pos hj (by omega), show k - 1 - 1 = k - 2 by omega]
-      simp only [↓reduceIte, Nat.cast_one, mul_one]
-      have := Nat.add_one_mul_choose_eq (j - 1) (k - 2)
-      rw [show j - 1 + 1 = j by omega, show k - 2 + 1 = k - 1 by omega] at this
-      have h' : (j : ℝ) * ((j - 1).choose (k - 2) : ℝ) =
-          (j.choose (k - 1) : ℝ) * ((k - 1 : ℕ) : ℝ) := by exact_mod_cast this
-      have hk1 : ((k - 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show k - 1 ≠ 0 by omega)
-      have hC : (j.choose (k - 1) : ℝ) = j * ((j - 1).choose (k - 2) : ℝ) / ((k - 1 : ℕ) : ℝ) := by
-        rw [eq_div_iff hk1, h']
-      rw [hC]
-      field_simp
+    · rw [one_div_mul_card_comps hj (by omega), show k - (k - 1) = 1 by omega]
+      simp [card_comps_eq]
     · intro m hm hmk
       rw [card_comps_zero_left (by simp only [mem_Ico] at hm; omega)]
       simp
@@ -1252,6 +1220,12 @@ theorem fuBeta_rec {n i : ℕ} (hi : 1 ≤ i) (hin : i + 1 < n) :
   field_simp
   ring
 
+private lemma fuBeta_eq_of_succ_lt {n i : ℕ} (hi : 1 ≤ i) (hin : i + 1 < n) :
+    fuBeta n i = (2 / i + ((n : ℝ) - i - 1) * fuBeta n (i + 1)) / ((n : ℝ) - i + 1) := by
+  have h : (i : ℝ) < n := by exact_mod_cast (show i < n by omega)
+  rw [eq_div_iff (by linarith)]
+  linear_combination fuBeta_rec hi hin
+
 private theorem cast_sub_sub_sub {n i j : ℕ} (h : i + j < n) :
     ((n - i - j - 1 : ℕ) : ℝ) = (n : ℝ) - i - j - 1 := by
   rw [Nat.cast_sub (show 1 ≤ n - i - j by omega), Nat.cast_sub (show j ≤ n - i by omega),
@@ -1268,18 +1242,11 @@ theorem fuHalfCov_add_fuHalfCov {n i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) (hj
   rcases Nat.eq_or_lt_of_le hij with rfl | hlt
   · -- diagonal
     rcases lt_trichotomy (i + i) n with h | h | h
-    · have hr := fuBeta_rec hi (show i + 1 < n by omega)
+    · have hni : (0 : ℝ) < (n : ℝ) - i := sub_pos.mpr (by exact_mod_cast hjn)
       simp only [fuHalfCov, coefA, coefB, coefC, coefD, fuSigma, lt_irrefl, h,
         show i + 1 < n by omega, show 2 * i < n by omega, show i + i ≠ n by omega, ↓reduceIte,
         cast_sub_sub_sub h]
-      set u := fuBeta n i
-      set v := fuBeta n (i + 1)
-      have hne : (n : ℝ) - i + 1 ≠ 0 := by
-        have : (i : ℝ) < n := by exact_mod_cast (show i < n by omega)
-        linarith
-      have hu : u = (2 / i + ((n : ℝ) - i - 1) * v) / ((n : ℝ) - i + 1) := by
-        rw [eq_div_iff hne]; linear_combination hr
-      rw [hu]
+      rw [fuBeta_eq_of_succ_lt hi (show i + 1 < n by omega)]
       field_simp
       ring
     · have hn : (n : ℝ) = i + i := by exact_mod_cast h.symm
@@ -1298,29 +1265,15 @@ theorem fuHalfCov_add_fuHalfCov {n i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) (hj
   · have hmax : max i j = j := max_eq_right hlt.le
     have hmin : min i j = i := min_eq_left hlt.le
     rcases lt_trichotomy (i + j) n with h | h | h
-    · have hri := fuBeta_rec hi (show i + 1 < n by omega)
-      have hrj := fuBeta_rec (show 1 ≤ j by omega) (show j + 1 < n by omega)
+    · have hni : (0 : ℝ) < (n : ℝ) - i := sub_pos.mpr (by exact_mod_cast hlt.trans hjn)
+      have hnj : (0 : ℝ) < (n : ℝ) - j := sub_pos.mpr (by exact_mod_cast hjn)
       simp only [fuHalfCov, coefA, coefB, coefC, coefD, fuSigma, hlt, hmax,
         show ¬ (j < i) by omega, show i ≠ j by omega, show j ≠ i by omega, h,
         show j + i < n by omega, show i + j ≠ n by omega, show j + i ≠ n by omega,
         show i + 1 < n by omega, show j + 1 < n by omega, ↓reduceIte, cast_sub_sub_sub h,
         cast_sub_sub_sub (show j + i < n by omega)]
-      set ui := fuBeta n i
-      set vi := fuBeta n (i + 1)
-      set uj := fuBeta n j
-      set vj := fuBeta n (j + 1)
-      have hnei : (n : ℝ) - i + 1 ≠ 0 := by
-        have : (i : ℝ) < n := by exact_mod_cast (show i < n by omega)
-        linarith
-      have hnej : (n : ℝ) - j + 1 ≠ 0 := by
-        have : (j : ℝ) < n := by exact_mod_cast hjn
-        linarith
-      have hij0 : (i : ℝ) + j ≠ 0 := by positivity
-      have hui : ui = (2 / i + ((n : ℝ) - i - 1) * vi) / ((n : ℝ) - i + 1) := by
-        rw [eq_div_iff hnei]; linear_combination hri
-      have huj : uj = (2 / j + ((n : ℝ) - j - 1) * vj) / ((n : ℝ) - j + 1) := by
-        rw [eq_div_iff hnej]; linear_combination hrj
-      rw [hui, huj]
+      rw [fuBeta_eq_of_succ_lt hi (show i + 1 < n by omega),
+        fuBeta_eq_of_succ_lt (by omega : 1 ≤ j) (show j + 1 < n by omega)]
       field_simp
       ring
     · have hn : (n : ℝ) = i + j := by exact_mod_cast h.symm

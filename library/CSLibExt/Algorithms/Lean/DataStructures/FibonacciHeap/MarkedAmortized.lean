@@ -53,56 +53,50 @@ private theorem Forest.empty (dummy : α) : Forest (Heap.empty dummy) where
   edge := by simp [Edge, Heap.empty]
   acc := fun x => ⟨x, by simp [Edge, Heap.empty]⟩
 
+private theorem acc_of_closed {r s : Nat → Nat → Prop} {P : Nat → Prop}
+    (step : ∀ {y x}, s y x → P x → r y x ∧ P y) {x : Nat} (a : Acc r x) (hx : P x) : Acc s x := by
+  induction a with
+  | intro x _ ih => exact ⟨x, fun y hy => ih y (step hy hx).1 (step hy hx).2⟩
+
 private theorem Forest.insert [LinearOrder α] {h : Heap α} (f : Forest h)
     {x : Nat} (k : α) (fresh : x ∉ h.live) : Forest (h.insert x k) := by
-  have noChild : ∀ p ∈ h.live, x ∉ h.children p :=
-    fun p hp hx => fresh (f.child_live hp hx)
   have edgeEq : ∀ {y p}, Edge (h.insert x k) y p ↔ Edge h y p := by
     intro y p
-    by_cases hp : p = x
-    · subst p
-      simp [Edge, Heap.insert, fresh]
-    · simp [Edge, Heap.insert, hp]
+    by_cases hp : p = x <;> simp [Edge, Heap.insert, fresh, hp]
   refine ⟨?_, ?_, fun z => Subrelation.accessible (fun ez => edgeEq.mp ez) (f.acc z)⟩
   · intro p hp
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · simp [Heap.insert]
-    · simpa [Heap.insert, Function.update_apply, ne_of_mem_of_not_mem hp fresh] using f.nodup p hp
+    by_cases e : p = x
+    · simp [Heap.insert, e]
+    · simpa [Heap.insert, e] using f.nodup p (Finset.mem_of_mem_insert_of_ne hp e)
   · intro y p
     rw [edgeEq, f.edge]
-    by_cases hy : y = x
-    · subst y
-      simp [Heap.insert, fresh]
-    · simp [Heap.insert, hy]
+    by_cases hy : y = x <;> simp [Heap.insert, fresh, hy]
+
+private theorem Forest.cut_edge {h : Heap α} (f : Forest h) {x p : Nat}
+    (hx : x ∈ h.live) (xp : h.parent x = some p) {y q : Nat} :
+    Edge (h.cut x p) y q ↔ Edge h y q ∧ y ≠ x := by
+  have er : Edge h x p := f.edge.mpr ⟨hx, xp⟩
+  by_cases hq : q = p
+  · subst q
+    simp only [Edge, Heap.cut, Function.update_self, List.Nodup.mem_erase_iff (f.nodup p er.1)]
+    tauto
+  · simp only [Edge, Heap.cut, Function.update_of_ne hq]
+    refine ⟨fun he => ⟨he, ?_⟩, And.left⟩
+    rintro rfl
+    exact hq (Option.some.inj ((f.edge.mp he).2.symm.trans xp))
 
 private theorem Forest.cut {h : Heap α} (f : Forest h) {x p : Nat}
     (hx : x ∈ h.live) (xp : h.parent x = some p) : Forest (h.cut x p) := by
-  have er : Edge h x p := f.edge.mpr ⟨hx, xp⟩
-  have ee : ∀ {y q}, Edge (h.cut x p) y q ↔ Edge h y q ∧ y ≠ x := by
-    intro y q
-    by_cases hq : q = p
-    · subst q
-      simp only [Edge, Heap.cut, Function.update_self]
-      rw [List.Nodup.mem_erase_iff (f.nodup p er.1)]
-      tauto
-    · have nxy : ¬ Edge h x q := fun he =>
-        hq (Option.some.inj ((f.edge.mp he).2.symm.trans xp))
-      simp only [Edge, Heap.cut, Function.update_of_ne hq]
-      constructor
-      · intro he
-        exact ⟨he, fun e => nxy (e ▸ he)⟩
-      · exact And.left
-  refine ⟨?_, ?_, fun z => Subrelation.accessible (fun ez => (ee.mp ez).1) (f.acc z)⟩
+  refine ⟨?_, ?_, fun z => Subrelation.accessible (fun ez => ((f.cut_edge hx xp).mp ez).1)
+    (f.acc z)⟩
   · intro q hq
     by_cases eq : q = p
     · subst q
       simpa only [Heap.cut, Function.update_self] using (f.nodup p hq).sublist List.erase_sublist
-    · simpa [Heap.cut, Function.update_apply, eq] using f.nodup q hq
+    · simpa [Heap.cut, eq] using f.nodup q hq
   · intro y q
-    rw [ee, f.edge]
-    by_cases hy : y = x
-    · simp [Heap.cut, hy]
-    · simp [Heap.cut, hy]
+    rw [f.cut_edge hx xp, f.edge]
+    by_cases hy : y = x <;> simp [Heap.cut, hy]
 
 private theorem Forest.attach {h : Heap α} (f : Forest h) {x y : Nat}
     (hx : x ∈ h.live) (hy : y ∈ h.live) (hxy : x ≠ y)
@@ -111,38 +105,25 @@ private theorem Forest.attach {h : Heap α} (f : Forest h) {x y : Nat}
   have ey : ∀ {p}, ¬ Edge h y p := fun e => by simpa [py] using (f.edge.mp e).2
   have ee : ∀ {a b}, Edge (h.attach x y) a b ↔ Edge h a b ∨ (a = y ∧ b = x) := by
     intro a b
-    by_cases hb : b = x
-    · subst b
-      simp [Edge, Heap.attach, hx, eq_comm, or_comm]
-    · simp [Edge, Heap.attach, hb]
-  have away (z : Nat) (hz : z ≠ x) : Acc (Edge (h.attach x y)) z := by
-    induction f.acc z with
-    | intro q _ ih =>
-      refine ⟨q, fun w hw => ?_⟩
-      rcases ee.mp hw with hw | ⟨_, eq⟩
-      · exact ih w hw (fun eq => ex (eq ▸ hw))
-      · exact (hz eq).elim
-  refine ⟨?_, ?_, fun z => ?_⟩
+    by_cases hb : b = x <;> simp [Edge, Heap.attach, hx, hb, or_comm]
+  have away {z : Nat} (hz : z ≠ x) : Acc (Edge (h.attach x y)) z := by
+    refine acc_of_closed (P := (· ≠ x)) (fun {a b} e hb => ?_) (f.acc z) hz
+    have old := (ee.mp e).resolve_right fun e => hb e.2
+    exact ⟨old, by rintro rfl; exact ex old⟩
+  refine ⟨?_, ?_, fun z => ⟨z, fun w hw => away ?_⟩⟩
   · intro z hz
     by_cases eq : z = x
     · subst z
-      simp only [Heap.attach, Function.update_self, List.nodup_append, f.nodup x hz,
-        List.nodup_singleton, true_and]
-      intro a ha b hb eq
-      have byEq := List.mem_singleton.mp hb
-      subst b a
-      exact ey ⟨hx, ha⟩
-    · simpa [Heap.attach, Function.update_apply, eq] using f.nodup z hz
+      have : y ∉ h.children x := fun hm => ey ⟨hx, hm⟩
+      simpa [Heap.attach, List.nodup_append, f.nodup x hx] using
+        fun a ha (e : a = y) => this (e ▸ ha)
+    · simpa [Heap.attach, eq] using f.nodup z hz
   · intro a b
     rw [ee, f.edge]
-    by_cases ha : a = y
-    · subst a
-      simp [Heap.attach, py, hy, eq_comm]
-    · simp [Heap.attach, ha]
-  · refine ⟨z, fun w hw => ?_⟩
-    rcases ee.mp hw with hw | ⟨eq, _⟩
-    · exact away w (fun e => ex (e ▸ hw))
-    · exact eq ▸ away y hxy.symm
+    by_cases ha : a = y <;> simp [Heap.attach, py, hy, eq_comm (a := x), ha]
+  · rcases ee.mp hw with hw | ⟨rfl, _⟩
+    · exact fun e => ex (e ▸ hw)
+    · exact hxy.symm
 
 private theorem Forest.meld [LinearOrder α] {h g : Heap α} (f : Forest h) (fg : Forest g)
     (sep : Disjoint h.live g.live) : Forest (h.meld g) := by
@@ -150,9 +131,9 @@ private theorem Forest.meld [LinearOrder α] {h g : Heap α} (f : Forest h) (fg 
   have ee : ∀ {a b}, Edge (h.meld g) a b ↔ Edge h a b ∨ Edge g a b := by
     intro a b
     by_cases hb : b ∈ h.live
-    · simp [Edge, Heap.meld, hb, show b ∉ g.live from fun hg => disj hb hg]
+    · simp [Edge, Heap.meld, hb, disj hb]
     · simp [Edge, Heap.meld, hb]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, fun x => ⟨x, fun y hy => ?_⟩⟩
   · intro x hx
     by_cases hh : x ∈ h.live
     · simpa [Heap.meld, hh] using f.nodup x hh
@@ -160,27 +141,15 @@ private theorem Forest.meld [LinearOrder α] {h g : Heap α} (f : Forest h) (fg 
   · intro a b
     rw [ee, f.edge, fg.edge]
     by_cases ha : a ∈ h.live
-    · simp [Heap.meld, ha, show a ∉ g.live from fun hg => disj ha hg]
+    · simp [Heap.meld, ha, disj ha]
     · simp [Heap.meld, ha]
-  · have accLeft (x : Nat) (hx : x ∈ h.live) : Acc (Edge (h.meld g)) x := by
-      induction f.acc x with
-      | intro y _ ih =>
-        refine ⟨y, fun z hz => ?_⟩
-        rcases ee.mp hz with hz | hz
-        · exact ih z hz (f.edge.mp hz).1
-        · exact (disj hx hz.1).elim
-    have accRight (x : Nat) (hx : x ∈ g.live) : Acc (Edge (h.meld g)) x := by
-      induction fg.acc x with
-      | intro y _ ih =>
-        refine ⟨y, fun z hz => ?_⟩
-        rcases ee.mp hz with hz | hz
-        · exact (disj hz.1 hx).elim
-        · exact ih z hz (fg.edge.mp hz).1
-    intro x
-    refine ⟨x, fun y hy => ?_⟩
-    rcases ee.mp hy with hy | hy
-    · exact accLeft y (f.edge.mp hy).1
-    · exact accRight y (fg.edge.mp hy).1
+  · rcases ee.mp hy with hy | hy
+    · refine acc_of_closed (P := (· ∈ h.live)) (fun e hb => ?_) (f.acc y) (f.edge.mp hy).1
+      have old := (ee.mp e).resolve_right fun e => disj hb e.1
+      exact ⟨old, (f.edge.mp old).1⟩
+    · refine acc_of_closed (P := (· ∈ g.live)) (fun e hb => ?_) (fg.acc y) (fg.edge.mp hy).1
+      have old := (ee.mp e).resolve_left fun e => disj e.1 hb
+      exact ⟨old, (fg.edge.mp old).1⟩
 
 -- Passing to a sublist can only move an entry to an earlier position.
 private theorem index_sublist {l r : List Nat} (sub : l <+ r) (i : Nat) (hi : i < l.length) :
@@ -206,72 +175,61 @@ private def Ordered (h : Heap α) (except : Option Nat := none) : Prop :=
     let y := (h.children x)[i]
     some y ≠ except → i ≤ h.rank y + loss h y
 
+-- Order at one node depends only on its child list and the ranks and marks of its children.
+private theorem Ordered.transfer {h g : Heap α} {p : Nat} (o : Ordered h) (hp : p ∈ h.live)
+    (ch : g.children p = h.children p)
+    (same : ∀ y ∈ h.children p, g.rank y = h.rank y ∧ loss g y = loss h y) :
+    ∀ (i : Nat) (hi : i < (g.children p).length),
+      i ≤ g.rank (g.children p)[i] + loss g (g.children p)[i] := by
+  rw [ch]
+  intro i hi
+  rw [(same _ (List.getElem_mem hi)).1, (same _ (List.getElem_mem hi)).2]
+  exact o p hp i hi (by simp)
+
 private theorem Ordered.insert [LinearOrder α] {h : Heap α} {x : Nat} (k : α)
     (o : Ordered h) (f : Forest h) (fresh : x ∉ h.live) : Ordered (h.insert x k) := by
   intro p hp
   rcases Finset.mem_insert.mp hp with rfl | hp
   · simp [Heap.insert]
-  · have ch : (h.insert x k).children p = h.children p := by
-      simp [Heap.insert, ne_of_mem_of_not_mem hp fresh]
-    rw [ch]
-    intro i hi
-    dsimp only
-    intro _
-    have ny := ne_of_mem_of_not_mem (f.child_live hp (List.getElem_mem hi)) fresh
-    have r : (h.insert x k).rank (h.children p)[i] = h.rank (h.children p)[i] := by
-      simp [rank, Heap.insert, ny]
-    rw [r]
-    exact o p hp i hi (by simp)
+  · refine fun i hi _ => o.transfer hp ?_ (fun y hy => ?_) i hi
+    · simp [Heap.insert, ne_of_mem_of_not_mem hp fresh]
+    · exact ⟨by simp [rank, Heap.insert, ne_of_mem_of_not_mem (f.child_live hp hy) fresh], rfl⟩
 
 private theorem Ordered.meld [LinearOrder α] {h g : Heap α} (o : Ordered h) (og : Ordered g)
     (f : Forest h) (fg : Forest g) (marks : h.marked ⊆ h.live) (marksg : g.marked ⊆ g.live)
     (sep : Disjoint h.live g.live) : Ordered (h.meld g) := by
   have disj := Finset.disjoint_left.mp sep
-  intro p hp
+  refine fun p hp i hi _ => ?_
   by_cases hh : p ∈ h.live
-  · have ch : (h.meld g).children p = h.children p := by simp [Heap.meld, hh]
-    rw [ch]
-    intro i hi
-    dsimp only
-    have hy := f.child_live hh (List.getElem_mem hi)
-    have hm : (h.children p)[i] ∉ g.marked := fun hm => disj hy (marksg hm)
-    simpa [rank, loss, Heap.meld, hy, hm] using o p hh i hi
-  · have ch : (h.meld g).children p = g.children p := by simp [Heap.meld, hh]
-    rw [ch]
-    intro i hi
-    dsimp only
-    have pg : p ∈ g.live := (Finset.mem_union.mp hp).resolve_left hh
-    have hy := fg.child_live pg (List.getElem_mem hi)
-    have hn : (g.children p)[i] ∉ h.live := fun hn => disj hn hy
-    have hm : (g.children p)[i] ∉ h.marked := fun hm => hn (marks hm)
-    simpa [rank, loss, Heap.meld, hn, hm] using og p pg i hi
+  · refine o.transfer hh (by simp [Heap.meld, hh]) (fun y hy => ?_) i hi
+    have hy := f.child_live hh hy
+    simp [rank, loss, Heap.meld, hy, show y ∉ g.marked from fun hm => disj hy (marksg hm)]
+  · have pg : p ∈ g.live := (Finset.mem_union.mp hp).resolve_left hh
+    refine og.transfer pg (by simp [Heap.meld, hh]) (fun y hy => ?_) i hi
+    have hn : y ∉ h.live := fun hn => disj hn (fg.child_live pg hy)
+    simp [rank, loss, Heap.meld, hn, show y ∉ h.marked from fun hm => hn (marks hm)]
 
 private theorem Ordered.attach {h : Heap α} (o : Ordered h) (f : Forest h) {x y : Nat}
     (hx : x ∈ h.live) (hxy : x ≠ y) (px : h.parent x = none) (py : h.parent y = none)
     (eq : h.rank x = h.rank y) : Ordered (h.attach x y) := by
-  have nochild {z p : Nat} (hp : p ∈ h.live) (pz : h.parent z = none) : z ∉ h.children p :=
-    fun hz => by simpa [pz] using (f.edge.mp ⟨hp, hz⟩).2
-  have preserve (p : Nat) (hp : p ∈ h.live) (i : Nat) (hi : i < (h.children p).length) :
-      i ≤ (h.attach x y).rank (h.children p)[i] + loss (h.attach x y) (h.children p)[i] := by
-    have nx : (h.children p)[i] ≠ x := fun e => nochild hp px (e ▸ List.getElem_mem hi)
-    have ny : (h.children p)[i] ≠ y := fun e => nochild hp py (e ▸ List.getElem_mem hi)
-    simpa [rank, loss, Heap.attach, nx, ny] using o p hp i hi (by simp)
-  intro p hp
+  have same {p : Nat} (hp : p ∈ h.live) (z : Nat) (hz : z ∈ h.children p) :
+      (h.attach x y).rank z = h.rank z ∧ loss (h.attach x y) z = loss h z := by
+    have par := (f.edge.mp ⟨hp, hz⟩).2
+    have nx : z ≠ x := fun e => by simp [e, px] at par
+    have ny : z ≠ y := fun e => by simp [e, py] at par
+    simp [rank, loss, Heap.attach, nx, ny]
+  refine fun p hp i hi _ => ?_
   by_cases he : p = x
   · subst p
-    simp only [Heap.attach, Function.update_self] at *
-    intro i hi
-    simp only [List.length_append, List.length_singleton] at hi
+    simp only [Heap.attach, Function.update_self, List.length_append, List.length_singleton] at hi ⊢
     by_cases lt : i < (h.children x).length
-    · intro _
+    · obtain ⟨r, l⟩ := same hx _ (List.getElem_mem lt)
       rw [List.getElem_append_left lt]
-      exact preserve x hx i lt
+      exact (o x hx i lt (by simp)).trans_eq (congrArg₂ _ r.symm l.symm)
     · have hix : i = (h.children x).length := by omega
       subst i
-      have le : (h.children x).length ≤ (h.children y).length := eq.le
-      simpa [List.getElem_append_right, rank, loss, hxy.symm] using le
-  · simp only [Heap.attach, Function.update_of_ne he] at *
-    exact fun i hi _ => preserve p hp i hi
+      simpa [List.getElem_append_right, rank, loss, hxy.symm] using eq.le
+  · exact o.transfer hp (by simp [Heap.attach, he]) (same hp) i hi
 
 private def Owes (h : Heap α) (x : Nat) : Prop :=
   ∀ p ∈ h.live, ∀ (i : Nat) (hi : i < (h.children p).length),
@@ -283,48 +241,30 @@ private theorem Ordered.cut {h : Heap α} (f : Forest h) {x p : Nat} {exc : Opti
   have ep := f.edge.mpr ⟨hx, xp⟩
   have ch (q : Nat) : (h.cut x p).children q <+ h.children q := by
     by_cases e : q = p
-    · subst q
-      simpa only [Heap.cut, Function.update_self] using
-        (List.erase_sublist (l := h.children p) (a := x))
+    · simpa [Heap.cut, e] using List.erase_sublist
     · simp [Heap.cut, e]
   have bound (q : Nat) (hq : q ∈ (h.cut x p).live) (i : Nat)
       (hi : i < ((h.cut x p).children q).length) :
       let y := ((h.cut x p).children q)[i]
       i ≤ h.rank y + loss (h.cut x p) y := by
-    dsimp only
+    have los {y : Nat} (ny : y ≠ x) : loss (h.cut x p) y = loss h y := by
+      simp [loss, Heap.cut, ny]
+    have ny := ((f.cut_edge hx xp).mp ⟨hq, List.getElem_mem hi⟩).2
     obtain ⟨j, hj, hjge, same⟩ := index_sublist (ch q) i hi
-    rw [same]
-    have ny : (h.children q)[j] ≠ x := by
-      intro eq
-      have hm := List.getElem_mem hi
-      rw [same, eq] at hm
-      have qe : q = p := Option.some.inj ((f.edge.mp ⟨hq, List.getElem_mem hj⟩).2.symm.trans
-        (eq ▸ xp))
-      subst q
-      simp only [Heap.cut, Function.update_self] at hm
-      exact ((List.Nodup.mem_erase_iff (f.nodup p hq)).mp hm).1 rfl
-    have old := o q hq j hj (by rcases he with rfl | rfl <;> simp [ny])
-    have : j ≤ h.rank (h.children q)[j] + loss (h.cut x p) (h.children q)[j] := by
-      simpa [loss, Heap.cut, ny] using old
-    omega
-  refine ⟨?_, ?_⟩
-  · intro q hq i hi
-    dsimp only
-    intro hne
-    have neq : ((h.cut x p).children q)[i] ≠ p := fun e => hne (congrArg some e)
-    have r : (h.cut x p).rank ((h.cut x p).children q)[i] =
-        h.rank ((h.cut x p).children q)[i] := by
-      exact congrArg List.length (Function.update_of_ne neq ..)
-    rw [r]
-    exact bound q hq i hi
-  · intro q hq i hi eq
-    have b := bound q hq i hi
-    dsimp only at b
-    rw [eq] at b
+    have old := o q hq j hj (by rw [← same]; rcases he with rfl | rfl <;> simp [ny])
+    rw [← same] at old
+    exact (hjge.trans old).trans_eq (congrArg _ (los ny).symm)
+  refine ⟨fun q hq i hi hne => ?_, fun q hq i hi eq => ?_⟩
+  · have neq : ((h.cut x p).children q)[i] ≠ p := fun e => hne (congrArg some e)
+    have r {y : Nat} (ny : y ≠ p) : (h.cut x p).rank y = h.rank y := by
+      simp [rank, Heap.cut, ny]
+    exact (bound q hq i hi).trans_eq (congrArg (· + _) (r neq).symm)
+  · have b := bound q hq i hi
     have r : (h.cut x p).rank p + 1 = h.rank p := by
-      simp [rank, Heap.cut, List.length_erase_of_mem ep.2]
-      have pos : 0 < (h.children p).length := List.length_pos_of_mem ep.2
+      have := List.length_pos_of_mem ep.2
+      simp only [rank, Heap.cut, Function.update_self, List.length_erase_of_mem ep.2]
       omega
+    simp only [eq] at b
     omega
 
 private structure Shape (h : Heap α) (exc : Option Nat := none) : Prop where
@@ -340,43 +280,6 @@ private theorem Shape.cut {h : Heap α} {x p : Nat} {exc : Option Nat}
   intro y hy
   obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hy
   simpa [Heap.cut, hne] using s.marks hm
-
-private theorem Shape.cascade {h : Heap α} {x : Nat} (s : Shape h (some x)) (owe : Owes h x)
-    (hx : x ∈ h.live) : Shape (h.cascade x).1 := by
-  rw [Heap.cascade]
-  split
-  · rename_i px
-    refine ⟨s.forest, ?_, s.marks⟩
-    intro p hp i hi
-    dsimp only
-    intro _
-    apply s.order p hp i hi
-    intro he
-    have e := Option.some.inj he
-    have par := (s.forest.edge.mp ⟨hp, List.getElem_mem hi⟩).2
-    rw [e, px] at par
-    contradiction
-  · rename_i p px
-    split
-    · rename_i hm
-      obtain ⟨shape, nextOwe⟩ := s.cut hx px (Or.inr rfl)
-      exact shape.cascade nextOwe (s.forest.edge.mpr ⟨hx, px⟩).1
-    · rename_i hm
-      refine ⟨⟨s.forest.nodup, s.forest.edge, s.forest.acc⟩, ?_, ?_⟩
-      · intro q hq i hi
-        dsimp only
-        intro _
-        by_cases e : (h.children q)[i] = x
-        · have old := owe q hq i hi e
-          simpa [e, loss, hm, rank] using old
-        · have old := s.order q hq i hi (by simp [e])
-          simpa [loss, e, rank] using old
-      · intro y hy
-        rcases Finset.mem_insert.mp hy with rfl | hy
-        · exact ⟨hx, by simp [px]⟩
-        · exact s.marks hy
-termination_by h.marked.card
-decreasing_by exact Finset.card_erase_lt_of_mem ‹x ∈ h.marked›
 
 private def Frontier (h : Heap α) (rs : List Nat) : Prop :=
   rs.Nodup ∧ ∀ x, x ∈ rs ↔ x ∈ h.live ∧ h.parent x = none
@@ -394,40 +297,35 @@ private theorem Frontier.cut {h : Heap α} {x p : Nat} (f : Frontier h h.roots)
     simp [Heap.cut, hx]
   · simp [Heap.cut, e, f.2]
 
-private theorem Frontier.cascade {h : Heap α} {x : Nat} (f : Frontier h h.roots)
-    (s : Forest h) (hx : x ∈ h.live) : Frontier (h.cascade x).1 (h.cascade x).1.roots := by
+private theorem Shape.cascade {h : Heap α} {x : Nat} (s : Shape h (some x)) (owe : Owes h x)
+    (f : Frontier h h.roots) (hx : x ∈ h.live) :
+    let g := (h.cascade x).1
+    Shape g ∧ Frontier g g.roots ∧ g.live = h.live ∧ g.key = h.key ∧ g.minimum = h.minimum ∧
+      h.roots ⊆ g.roots ∧ ∀ ⦃y q⦄, Edge g y q → Edge h y q := by
   rw [Heap.cascade]
   split
-  · exact f
-  · rename_i p hp
+  · rename_i px
+    refine ⟨⟨s.forest, fun p hp i hi _ => s.order p hp i hi fun he => ?_, s.marks⟩, f, rfl, rfl,
+      rfl, List.Subset.refl _, fun _ _ e => e⟩
+    have par := (s.forest.edge.mp ⟨hp, List.getElem_mem hi⟩).2
+    simp [Option.some.inj he, px] at par
+  · rename_i p px
     split
-    · exact (f.cut hx hp).cascade (s.cut hx hp) (s.edge.mpr ⟨hx, hp⟩).1
-    · exact f
-termination_by h.marked.card
-decreasing_by exact Finset.card_erase_lt_of_mem ‹x ∈ h.marked›
-
-private theorem cascade_root {h : Heap α} {x : Nat} :
-    h.roots ⊆ (h.cascade x).1.roots := by
-  rw [Heap.cascade]
-  split
-  · exact List.Subset.refl _
-  · split
-    · rename_i p _ hm
-      intro y hy
-      exact cascade_root (h := h.cut x p) (x := p) (List.mem_cons_of_mem _ hy)
-    · exact List.Subset.refl _
-termination_by h.marked.card
-decreasing_by exact Finset.card_erase_lt_of_mem ‹x ∈ h.marked›
-
-private theorem cascade_minimum {h : Heap α} {x : Nat} :
-    (h.cascade x).1.minimum = h.minimum := by
-  rw [Heap.cascade]
-  split
-  · rfl
-  · split
-    · rename_i p _ hm
-      exact cascade_minimum (h := h.cut x p) (x := p)
-    · rfl
+    · obtain ⟨shape, nextOwe⟩ := s.cut hx px (Or.inr rfl)
+      obtain ⟨sg, fg, live, key, min, roots, edges⟩ :=
+        shape.cascade nextOwe (f.cut hx px) (s.forest.edge.mpr ⟨hx, px⟩).1
+      exact ⟨sg, fg, live, key, min, List.Subset.trans (List.subset_cons_self ..) roots,
+        fun _ _ e => ((s.forest.cut_edge hx px).mp (edges e)).1⟩
+    · rename_i hm
+      refine ⟨⟨⟨s.forest.nodup, s.forest.edge, s.forest.acc⟩, fun q hq i hi _ => ?_, ?_⟩, f, rfl,
+        rfl, rfl, List.Subset.refl _, fun _ _ e => e⟩
+      · by_cases e : (h.children q)[i] = x
+        · simpa [e, loss, hm, rank] using owe q hq i hi e
+        · simpa [loss, e, rank] using s.order q hq i hi (by simp [e])
+      · intro y hy
+        rcases Finset.mem_insert.mp hy with rfl | hy
+        · exact ⟨hx, by simp [px]⟩
+        · exact s.marks hy
 termination_by h.marked.card
 decreasing_by exact Finset.card_erase_lt_of_mem ‹x ∈ h.marked›
 
@@ -473,28 +371,9 @@ private theorem Forest.reaches_root {h : Heap α} (f : Forest h) {x : Nat} (hx :
 private def HeapOrder [LE α] (h : Heap α) : Prop :=
   ∀ ⦃y x⦄, Edge h y x → h.key x ≤ h.key y
 
-private theorem cheaper_le [LinearOrder α] {key : Nat → α} {a b : Option Nat} {x : Nat}
-    (hx : x ∈ a ∨ x ∈ b) : ∃ z ∈ cheaper key a b, key z ≤ key x := by
-  have known {a : Option Nat} (hm : x ∈ a) : ∃ z ∈ a, key z ≤ key x := ⟨x, hm, le_rfl⟩
-  cases a with
-  | none => exact known (hx.resolve_left (by simp))
-  | some a =>
-    cases b with
-    | none => exact known (hx.resolve_right (by simp))
-    | some b =>
-      by_cases lt : key b < key a
-      · rw [cheaper, ite_eq_left lt]
-        refine ⟨b, by simp, ?_⟩
-        rcases hx with ha | hb
-        · rw [← Option.some.inj ha]
-          exact lt.le
-        · rw [← Option.some.inj hb]
-      · rw [cheaper, ite_eq_right lt]
-        refine ⟨a, by simp, ?_⟩
-        rcases hx with ha | hb
-        · rw [← Option.some.inj ha]
-        · rw [← Option.some.inj hb]
-          exact le_of_not_gt lt
+private theorem cheaper_le [LinearOrder α] {key : Nat → α} {a b : Option Nat} {x z : Nat}
+    (hz : z ∈ cheaper key a b) (hx : x ∈ a ∨ x ∈ b) : key z ≤ key x := by
+  cases a <;> cases b <;> grind [cheaper]
 
 private structure Valid [LE α] (h : Heap α) : Prop where
   shape : Shape h
@@ -508,88 +387,48 @@ private theorem Valid.empty [LE α] (dummy : α) : Valid (Heap.empty dummy) := b
   refine ⟨⟨Forest.empty dummy, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩ <;>
     simp [Heap.empty, Ordered, HeapOrder, Edge]
 
-private theorem cut_edge {h : Heap α} (f : Forest h) {x p : Nat}
-    (hx : x ∈ h.live) (hp : h.parent x = some p) {y q : Nat}
-    (e : Edge (h.cut x p) y q) : Edge h y q ∧ y ≠ x := by
-  have fe := ((f.cut hx hp).edge.mp e).2
-  have ny : y ≠ x := by
-    intro he
-    subst y
-    simp [Heap.cut] at fe
-  exact ⟨f.edge.mpr ⟨e |> (f.cut hx hp).edge.mp |>.1, by
-    simpa [Heap.cut, ny] using fe⟩, ny⟩
-
-private theorem cascade_frame {h : Heap α} {x : Nat} (f : Forest h) (hx : x ∈ h.live) :
-    let g := (h.cascade x).1
-    g.live = h.live ∧ g.key = h.key ∧ ∀ ⦃y q⦄, Edge g y q → Edge h y q := by
-  rw [Heap.cascade]
-  split
-  · exact ⟨rfl, rfl, fun {y q} e => e⟩
-  · rename_i p hp
-    split
-    · obtain ⟨live, key, edges⟩ := cascade_frame (f.cut hx hp) (f.edge.mpr ⟨hx, hp⟩).1
-      exact ⟨live, key, fun {y q} e => (cut_edge f hx hp (edges e)).1⟩
-    · exact ⟨rfl, rfl, fun {y q} e => e⟩
-termination_by h.marked.card
-decreasing_by exact Finset.card_erase_lt_of_mem ‹x ∈ h.marked›
-
-private theorem min_none_live [LE α] {h : Heap α} (v : Valid h) (he : h.minimum = none) :
-    h.live = ∅ := by
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro x hx
+private theorem Valid.min_some [LE α] {h : Heap α} (v : Valid h) {x : Nat} (hx : x ∈ h.live) :
+    ∃ r, h.minimum = some r ∧ r ∈ h.live ∧ h.parent r = none ∧ h.key r ≤ h.key x := by
   obtain ⟨r, hr, par, _⟩ := v.shape.forest.reaches_root hx
   have e := (v.roots.2 r).mpr ⟨hr, par⟩
-  simp [v.noMin he] at e
+  obtain ⟨m, hm⟩ := Option.ne_none_iff_exists'.mp fun he => by simp [v.noMin he] at e
+  obtain ⟨live, root⟩ := (v.roots.2 m).mp (v.cached m hm)
+  exact ⟨m, hm, live, root, v.minKey m hm x hx⟩
 
 private theorem Valid.insert [LinearOrder α] {h : Heap α} {x : Nat} (v : Valid h)
     (k : α) (fresh : x ∉ h.live) : Valid (h.insert x k) := by
+  have keep {y : Nat} (hy : y ∈ h.live) : (h.insert x k).key y = h.key y := by
+    simp [Heap.insert, ne_of_mem_of_not_mem hy fresh]
   refine ⟨⟨v.shape.forest.insert k fresh, v.shape.order.insert k v.shape.forest fresh, ?_⟩,
-    ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩
+    ⟨List.nodup_cons.mpr ⟨fun hm => fresh ((v.roots.2 x).mp hm).1, v.roots.1⟩, ?_⟩,
+    cheaper_mem (fun y hy => List.mem_cons_of_mem _ (v.cached y hy)) (by simp [Heap.insert]),
+    by simp [Heap.insert, cheaper_none], ?_, ?_⟩
   · intro y hy
     have old := v.shape.marks hy
-    have ne := ne_of_mem_of_not_mem old.1 fresh
-    simpa [Heap.insert, ne] using old
-  · exact List.nodup_cons.mpr ⟨fun hm => fresh ((v.roots.2 x).mp hm).1, v.roots.1⟩
+    simpa [Heap.insert, ne_of_mem_of_not_mem old.1 fresh] using old
   · intro y
-    by_cases e : y = x
-    · subst y
-      simp [Heap.insert]
-    · simp [Heap.insert, e, v.roots.2]
-  · exact cheaper_mem (fun y hy => List.mem_cons_of_mem _ (v.cached y hy))
-      (by simp [Heap.insert])
-  · simp [Heap.insert, cheaper_none]
+    by_cases e : y = x <;> simp [Heap.insert, e, v.roots.2]
   · intro y p he
     have pNe : p ≠ x := by
-      intro eq
-      subst p
+      rintro rfl
       simp [Edge, Heap.insert] at he
     have old : Edge h y p := by simpa [Edge, Heap.insert, pNe] using he
-    have yNe := ne_of_mem_of_not_mem (v.shape.forest.edge.mp old).1 fresh
-    simpa [Heap.insert, pNe, yNe] using v.keys old
+    rw [keep old.1, keep (v.shape.forest.edge.mp old).1]
+    exact v.keys old
   · intro z hz y hy
-    rcases Finset.mem_insert.mp hy with eq | hy
-    · subst y
-      obtain ⟨r, hr, le⟩ := cheaper_le (key := (h.insert x k).key) (a := h.minimum)
-        (b := some x) (x := x) (Or.inr (by simp))
-      have e : z = r := Option.some.inj (hz.symm.trans hr)
-      exact e ▸ le
-    · have hm : h.minimum ≠ none := fun e => by simp [min_none_live v e] at hy
-      obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp hm
-      have rLive := (v.roots.2 r).mp (v.cached r hr)
-      obtain ⟨t, ht, le⟩ := cheaper_le (key := (h.insert x k).key) (a := h.minimum)
-        (b := some x) (x := r) (Or.inl hr)
-      have e : z = t := Option.some.inj (hz.symm.trans ht)
-      apply (show (h.insert x k).key z ≤ (h.insert x k).key r from e ▸ le).trans
-      simpa [Heap.insert, ne_of_mem_of_not_mem rLive.1 fresh, ne_of_mem_of_not_mem hy fresh]
-        using v.minKey r hr y hy
+    rcases Finset.mem_insert.mp hy with rfl | hy
+    · exact cheaper_le hz (Or.inr (by simp))
+    · obtain ⟨r, hr, live, _, le⟩ := v.min_some hy
+      apply (cheaper_le hz (Or.inl hr)).trans
+      change (h.insert x k).key r ≤ _
+      rwa [keep live, keep hy]
 
 private theorem Valid.meld [LinearOrder α] {h g : Heap α} (v : Valid h) (vg : Valid g)
     (sep : Disjoint h.live g.live) : Valid (h.meld g) := by
   have disj := Finset.disjoint_left.mp sep
-  let out := h.meld g
-  have leftKey {x : Nat} (hx : x ∈ h.live) : out.key x = h.key x := by simp [out, Heap.meld, hx]
-  have rightKey {x : Nat} (hx : x ∈ g.live) : out.key x = g.key x := by
-    simp [out, Heap.meld, show x ∉ h.live from fun hh => disj hh hx]
+  have leftKey {x : Nat} (hx : x ∈ h.live) : (h.meld g).key x = h.key x := by simp [Heap.meld, hx]
+  have rightKey {x : Nat} (hx : x ∈ g.live) : (h.meld g).key x = g.key x := by
+    simp [Heap.meld, show x ∉ h.live from fun hh => disj hh hx]
   refine ⟨⟨v.shape.forest.meld vg.shape.forest sep,
     v.shape.order.meld vg.shape.order v.shape.forest vg.shape.forest
       (fun _ hx => (v.shape.marks hx).1) (fun _ hx => (vg.shape.marks hx).1) sep, ?_⟩,
@@ -600,12 +439,11 @@ private theorem Valid.meld [LinearOrder α] {h g : Heap α} (v : Valid h) (vg : 
       simp [Heap.meld, hx'.1, hx'.2]
     · have hx' := vg.shape.marks hx
       simp [Heap.meld, hx'.1, hx'.2, show x ∉ h.live from fun hm => disj hm hx'.1]
-  · rw [show (h.meld g).roots = h.roots ++ g.roots from rfl, List.nodup_append]
-    exact ⟨v.roots.1, vg.roots.1, fun x hx y hy e =>
+  · exact List.nodup_append.mpr ⟨v.roots.1, vg.roots.1, fun x hx y hy e =>
       disj ((v.roots.2 x).mp hx).1 (e ▸ ((vg.roots.2 y).mp hy).1)⟩
   · intro x
     by_cases hx : x ∈ h.live
-    · simp [Heap.meld, v.roots.2, vg.roots.2, hx, show x ∉ g.live from fun hg => disj hx hg]
+    · simp [Heap.meld, v.roots.2, vg.roots.2, hx, disj hx]
     · simp [Heap.meld, v.roots.2, vg.roots.2, hx]
   · exact cheaper_mem (fun y hy => List.mem_append_left _ (v.cached y hy))
       (fun y hy => List.mem_append_right _ (vg.cached y hy))
@@ -614,128 +452,79 @@ private theorem Valid.meld [LinearOrder α] {h g : Heap α} (v : Valid h) (vg : 
     simp [Heap.meld, v.noMin hh, vg.noMin hg]
   · intro y x he
     by_cases hx : x ∈ h.live
-    · have old : Edge h y x := ⟨hx, by simpa [out, Heap.meld, hx] using he.2⟩
+    · have old : Edge h y x := ⟨hx, by simpa [Heap.meld, hx] using he.2⟩
       rw [leftKey hx, leftKey (v.shape.forest.edge.mp old).1]
       exact v.keys old
     · have old : Edge g y x := ⟨(Finset.mem_union.mp he.1).resolve_left hx, by
-        simpa [out, Heap.meld, hx] using he.2⟩
+        simpa [Heap.meld, hx] using he.2⟩
       rw [rightKey old.1, rightKey (vg.shape.forest.edge.mp old).1]
       exact vg.keys old
   · intro z hz y hy
     rcases Finset.mem_union.mp hy with hy | hy
-    · have mn : h.minimum ≠ none := fun e => by simp [min_none_live v e] at hy
-      obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp mn
-      obtain ⟨t, ht, le⟩ := cheaper_le (key := out.key) (a := h.minimum) (b := g.minimum)
-        (Or.inl hr)
-      have eq := Option.some.inj (ht.symm.trans hz)
-      rw [← eq]
-      apply le.trans
-      rw [leftKey ((v.roots.2 r).mp (v.cached r hr)).1, leftKey hy]
-      exact v.minKey r hr y hy
-    · have mn : g.minimum ≠ none := fun e => by simp [min_none_live vg e] at hy
-      obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp mn
-      obtain ⟨t, ht, le⟩ := cheaper_le (key := out.key) (a := h.minimum) (b := g.minimum)
-        (Or.inr hr)
-      have eq := Option.some.inj (ht.symm.trans hz)
-      rw [← eq]
-      apply le.trans
-      rw [rightKey ((vg.roots.2 r).mp (vg.cached r hr)).1, rightKey hy]
-      exact vg.minKey r hr y hy
+    · obtain ⟨r, hr, live, _, le⟩ := v.min_some hy
+      refine (cheaper_le hz (Or.inl hr)).trans (?_ : (h.meld g).key r ≤ _)
+      rwa [leftKey live, leftKey hy]
+    · obtain ⟨r, hr, live, _, le⟩ := vg.min_some hy
+      refine (cheaper_le hz (Or.inr hr)).trans (?_ : (h.meld g).key r ≤ _)
+      rwa [rightKey live, rightKey hy]
 
 private theorem Valid.decrease [LinearOrder α] {h : Heap α} (v : Valid h) {x : Nat}
-    (hx : x ∈ h.live) (k : α) (lower : k ≤ h.key x) : Valid (h.decrease x k).1 := by
+    (hx : x ∈ h.live) (k : α) (lower : k ≤ h.key x) :
+    Valid (h.decrease x k).1 ∧ (h.decrease x k).1.live = h.live := by
   let key' := Function.update h.key x k
   let a : Heap α := { h with key := key', minimum := cheaper key' h.minimum (some x) }
   have sa : Shape a := ⟨⟨v.shape.forest.nodup, v.shape.forest.edge, v.shape.forest.acc⟩,
     v.shape.order, v.shape.marks⟩
-  have fa : Frontier a a.roots := v.roots
   have ma : a.minimum ≠ none := by simp [a, cheaper_none]
-  have cacheA (hr : x ∈ h.roots) : ∀ y ∈ a.minimum, y ∈ a.roots :=
-    cheaper_mem v.cached (by simpa using hr)
+  have keyLe (y : Nat) : a.key y ≤ h.key y := by
+    by_cases e : y = x <;> simp [a, key', e, lower]
+  have keyEq {y : Nat} (e : y ≠ x) : a.key y = h.key y := by simp [a, key', e]
   have keysA {y q : Nat} (edge : Edge h y q) (ok : y = x → h.key q ≤ k) : a.key q ≤ a.key y := by
-    have ne : y ≠ q := fun e => v.shape.forest.wf.irrefl.irrefl q (e ▸ edge)
+    refine (keyLe q).trans ?_
     by_cases ye : y = x
     · subst y
-      simpa [a, key', ne.symm] using ok rfl
-    · by_cases qe : q = x
-      · subst q
-        exact (by simpa [a, key', ye] using lower.trans (v.keys edge) : a.key x ≤ a.key y)
-      · simpa [a, key', qe, ye] using v.keys edge
+      simpa [a, key'] using ok rfl
+    · exact (v.keys edge).trans_eq (keyEq ye).symm
   have minA : ∀ z ∈ a.minimum, ∀ y ∈ a.live, a.key z ≤ a.key y := by
     intro z hz y hy
     by_cases e : y = x
-    · subst y
-      obtain ⟨r, hr, le⟩ := cheaper_le (key := a.key) (a := h.minimum) (b := some x)
-        (x := x) (Or.inr (by simp))
-      have eq : z = r := Option.some.inj (hz.symm.trans hr)
-      exact eq ▸ le
-    · have mn : h.minimum ≠ none := fun hn => by simp [min_none_live v hn, a] at hy
-      obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp mn
-      obtain ⟨t, ht, le⟩ := cheaper_le (key := a.key) (a := h.minimum) (b := some x) (Or.inl hr)
-      have eq : z = t := Option.some.inj (hz.symm.trans ht)
-      apply (show a.key z ≤ a.key r from eq ▸ le).trans
-      by_cases re : r = x
-      · subst r
-        simpa [a, key', e] using lower.trans (v.minKey x hr y hy)
-      · simpa [a, key', re, e] using v.minKey r hr y hy
+    · exact cheaper_le hz (Or.inr (by simp [e]))
+    · obtain ⟨r, hr, _, _, le⟩ := v.min_some hy
+      exact (cheaper_le hz (Or.inl hr)).trans ((keyLe r).trans (le.trans_eq (keyEq e).symm))
   unfold Heap.decrease
-  change Valid (match h.parent x with
-    | none => (a, 0)
-    | some p => if k < h.key p then
-        let (a', c) := (a.cut x p).cascade p
-        (a', c + 1)
-      else (a, 0)).1
+  dsimp only
   split
   · rename_i hp
-    refine ⟨sa, fa, cacheA ((v.roots.2 x).mpr ⟨hx, hp⟩), fun e => (ma e).elim, ?_, minA⟩
-    intro y q edge
-    apply keysA edge
-    intro eq
+    refine ⟨⟨sa, v.roots, cheaper_mem v.cached (by simpa using (v.roots.2 x).mpr ⟨hx, hp⟩),
+      fun e => (ma e).elim, fun y q edge => keysA edge fun eq => ?_, minA⟩, rfl⟩
     have par := (v.shape.forest.edge.mp edge).2
     simp [eq, hp] at par
   · rename_i p hp
+    have ph := (sa.forest.edge.mpr ⟨hx, hp⟩).1
     split
     · obtain ⟨s, owe⟩ := sa.cut hx hp (Or.inl rfl)
-      have f := fa.cut hx hp
-      have ph := (sa.forest.edge.mpr ⟨hx, hp⟩).1
-      have pm : ((a.cut x p).cascade p).1.minimum = a.minimum := cascade_minimum
-      have ⟨pl, pk, pe⟩ := cascade_frame s.forest ph
-      refine ⟨s.cascade owe ph, f.cascade s.forest ph, ?_, fun e => (ma (pm ▸ e)).elim, ?_, ?_⟩
+      obtain ⟨sg, fg, pl, pk, pm, roots, pe⟩ :=
+        s.cascade owe (Frontier.cut (h := a) v.roots hx hp) ph
+      refine ⟨⟨sg, fg, ?_, fun e => (ma (pm ▸ e)).elim, fun y q edge => ?_, ?_⟩, pl⟩
       · rw [pm]
-        apply cheaper_mem
-        · exact fun y hy => cascade_root (List.mem_cons_of_mem _ (v.cached y hy))
-        · intro y hy
-          have eq : x = y := by simpa using hy
-          exact cascade_root (eq ▸ List.mem_cons_self ..)
-      · intro y q edge
-        obtain ⟨old, ny⟩ := cut_edge sa.forest hx hp (pe edge)
+        exact cheaper_mem (fun y hy => roots (List.mem_cons_of_mem _ (v.cached y hy)))
+          fun y hy => roots (by simp [Option.mem_some.mp hy, Heap.cut])
+      · obtain ⟨old, ny⟩ := (sa.forest.cut_edge hx hp).mp (pe edge)
         rw [pk]
         exact keysA old (fun e => (ny e).elim)
-      · intro z hz y hy
-        rw [pm] at hz
-        rw [pl] at hy
-        rw [pk]
-        exact minA z hz y hy
+      · rw [pm, pl, pk]
+        exact minA
     · rename_i ge
-      refine ⟨sa, fa, ?_, fun e => (ma e).elim, ?_, minA⟩
-      · intro y hy
-        have he : h.minimum ≠ none := fun hn => by simp [min_none_live v hn] at hx
-        obtain ⟨z, hz⟩ := Option.ne_none_iff_exists'.mp he
-        rw [show a.minimum = cheaper key' h.minimum (some x) from rfl, hz, cheaper] at hy
-        split at hy
-        · rename_i less
-          have rootMin := v.minKey z hz p (v.shape.forest.edge.mpr ⟨hx, hp⟩).1
-          have ne : z ≠ x := fun e => by
-            have := (v.roots.2 z).mp (v.cached z (by simp [hz]))
-            simp [e, hp] at this
-          have check : k < h.key z := by simpa [key', ne] using less
-          exact False.elim (ge (check.trans_le rootMin))
-        · have eq : z = y := by simpa using hy
-          exact eq ▸ v.cached z (by simp [hz])
-      · intro y q edge
-        apply keysA edge
-        intro eq
-        have par := (v.shape.forest.edge.mp edge).2
+      refine ⟨⟨sa, v.roots, fun y hy => ?_, fun e => (ma e).elim, fun y q edge =>
+        keysA edge fun eq => ?_, minA⟩, rfl⟩
+      · obtain ⟨z, hz, _, par, le⟩ := v.min_some ph
+        have ne : z ≠ x := fun e => by simp [e, hp] at par
+        have eq : a.minimum = some z := by
+          simp only [a, hz, cheaper]
+          exact ite_eq_right fun less => ge (lt_of_lt_of_le (by simpa [key', ne] using less) le)
+        rw [eq, ← hz] at hy
+        exact v.cached y hy
+      · have par := (v.shape.forest.edge.mp edge).2
         rw [eq, hp] at par
         rw [← Option.some.inj par]
         exact le_of_not_gt ge
@@ -773,11 +562,7 @@ private theorem removeRoot_fields (h : Heap α) (x : Nat) :
     g.live = h.live.erase x ∧ g.key = h.key ∧ g.children = Function.update h.children x [] ∧
       (∀ y, g.parent y = if y ∈ h.children x then none else h.parent y) ∧
       (∀ y, y ∈ g.marked ↔ y ∈ h.marked ∧ y ∉ h.children x) :=
-  promote_fields { h with
-    live := h.live.erase x
-    children := Function.update h.children x []
-    roots := []
-    minimum := none } (h.children x)
+  promote_fields _ (h.children x)
 
 private theorem removeRoot_valid [LE α] {h : Heap α} (v : Valid h) {x : Nat} (xr : x ∈ h.roots) :
     let g := removeRoot h x
@@ -785,90 +570,56 @@ private theorem removeRoot_valid [LE α] {h : Heap α} (v : Valid h) {x : Nat} (
   let g := removeRoot h x
   obtain ⟨live, key, children, parent, marked⟩ := removeRoot_fields h x
   have ⟨xl, xp⟩ := (v.roots.2 x).mp xr
+  have par {a b : Nat} (hb : b ∈ h.live) (ha : a ∈ h.children b) : h.parent a = some b :=
+    (v.shape.forest.edge.mp ⟨hb, ha⟩).2
   have rootNotChild {y : Nat} (hy : y ∈ h.roots) : y ∉ h.children x := by
     intro he
-    have := (v.shape.forest.edge.mp ⟨xl, he⟩).2
-    rw [((v.roots.2 y).mp hy).2] at this
-    contradiction
+    simpa [((v.roots.2 y).mp hy).2] using par xl he
   have edgeEq {a b : Nat} : Edge g a b ↔ Edge h a b ∧ b ≠ x := by
     change b ∈ g.live ∧ a ∈ g.children b ↔ _
     rw [live, children]
-    by_cases e : b = x
-    · simp [e]
-    · simp [Edge, e]
-  have parentNone {a : Nat} (ha : a ∈ h.live) : g.parent a = none ↔
-      a ∈ h.children x ∨ h.parent a = none := by
-    rw [parent]
-    by_cases e : a ∈ h.children x <;> simp [e]
-  have acc (z : Nat) : Acc (Edge g) z :=
-    Subrelation.accessible (fun e => (edgeEq.mp e).1) (v.shape.forest.acc z)
-  refine ⟨⟨⟨?_, ?_, acc⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+    by_cases e : b = x <;> simp [Edge, e]
+  refine ⟨⟨⟨?_, ?_, fun z => Subrelation.accessible (fun e => (edgeEq.mp e).1)
+    (v.shape.forest.acc z)⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
   · intro a ha
     rw [live] at ha
     rw [children, Function.update_of_ne (Finset.mem_erase.mp ha).1]
     exact v.shape.forest.nodup a (Finset.mem_erase.mp ha).2
   · intro a b
-    rw [edgeEq, v.shape.forest.edge]
-    rw [live, parent]
+    rw [edgeEq, v.shape.forest.edge, live, parent]
     by_cases he : a ∈ h.children x
-    · have px := (v.shape.forest.edge.mp ⟨xl, he⟩).2
-      simp [he, px, and_assoc, eq_comm]
+    · simp [he, par xl he, and_assoc, eq_comm]
     · by_cases ae : a = x
-      · subst a
-        simp [xp]
-      · by_cases ha : a ∈ h.live
-        · have hn : h.parent a = some b → b ≠ x := by
-            intro eq e
-            subst b
-            exact he (v.shape.forest.edge.mpr ⟨ha, eq⟩).2
-          simp only [he, ite_false, Finset.mem_erase, ha, true_and]
-          tauto
-        · simp [he, ae, ha]
-  · intro b hb
+      · simp [ae, xp]
+      · have : a ∈ h.live → h.parent a = some b → b ≠ x := by
+          rintro ha eq rfl
+          exact he (v.shape.forest.edge.mpr ⟨ha, eq⟩).2
+        simp only [he, ite_false, Finset.mem_erase]
+        tauto
+  · refine fun b hb i hi _ => ?_
     have ⟨bnx, bl⟩ := Finset.mem_erase.mp (live ▸ hb)
-    have eq : g.children b = h.children b := by rw [children, Function.update_of_ne bnx]
-    rw [eq]
-    intro i hi
-    dsimp only
-    intro _
-    have ed : Edge h (h.children b)[i] b := ⟨bl, List.getElem_mem hi⟩
-    have par := (v.shape.forest.edge.mp ed).2
-    have anx : (h.children b)[i] ≠ x := by
-      intro e
-      simp [e, xp] at par
-    have anc : (h.children b)[i] ∉ h.children x := fun hm =>
-      bnx (Option.some.inj (par.symm.trans (v.shape.forest.edge.mp ⟨xl, hm⟩).2))
-    have rk : g.rank (h.children b)[i] = h.rank (h.children b)[i] := by
-      unfold rank
-      rw [children, Function.update_of_ne anx]
-    have los : loss g (h.children b)[i] = loss h (h.children b)[i] := by
-      unfold loss
-      have ch := (marked (h.children b)[i]).trans (and_iff_left anc)
-      change (if (h.children b)[i] ∈ (removeRoot h x).marked then 1 else 0) = _
-      simp only [ch]
-    rw [rk, los]
-    exact v.shape.order b bl i hi (by simp)
+    refine v.shape.order.transfer bl (by rw [children, Function.update_of_ne bnx])
+      (fun y hy => ?_) i hi
+    have anx : y ≠ x := fun e => by simpa [e, xp] using par bl hy
+    have anc : y ∉ h.children x := fun hm =>
+      bnx (Option.some.inj ((par bl hy).symm.trans (par xl hm)))
+    exact ⟨by simp [rank, children, anx], by simp [loss, marked, anc]⟩
   · intro a ha
     obtain ⟨old, anc⟩ := (marked a).mp ha
     have old := v.shape.marks old
-    have anx : a ≠ x := fun e => old.2 (e ▸ xp)
     rw [live, parent]
-    exact ⟨Finset.mem_erase.mpr ⟨anx, old.1⟩, by simpa [anc] using old.2⟩
+    exact ⟨Finset.mem_erase.mpr ⟨fun e => old.2 (e ▸ xp), old.1⟩, by simpa [anc] using old.2⟩
   · intro a b e
     rw [key]
     exact v.keys (edgeEq.mp e).1
-  · apply List.nodup_append.mpr
-    exact ⟨v.shape.forest.nodup x xl, v.roots.1.sublist List.erase_sublist,
+  · exact List.nodup_append.mpr ⟨v.shape.forest.nodup x xl, v.roots.1.sublist List.erase_sublist,
       fun a ha b hb eq => rootNotChild (List.erase_subset hb) (eq ▸ ha)⟩
   · intro a
-    rw [List.mem_append, List.Nodup.mem_erase_iff v.roots.1, v.roots.2, live, Finset.mem_erase]
-    constructor
-    · rintro (hc | ⟨ne, hl, hr⟩)
-      · exact ⟨⟨fun e => rootNotChild xr (e ▸ hc), v.shape.forest.child_live xl hc⟩,
-          by simp [parent, hc]⟩
-      · exact ⟨⟨ne, hl⟩, (parentNone hl).mpr (Or.inr hr)⟩
-    · rintro ⟨⟨ne, hl⟩, par⟩
-      exact ((parentNone hl).mp par).imp_right (fun hp => ⟨ne, hl, hp⟩)
+    rw [List.mem_append, List.Nodup.mem_erase_iff v.roots.1, v.roots.2, live, Finset.mem_erase,
+      parent]
+    by_cases hc : a ∈ h.children x
+    · simp [hc, v.shape.forest.child_live xl hc, show a ≠ x from fun e => rootNotChild xr (e ▸ hc)]
+    · simp [hc, and_assoc]
 
 open Relation
 
@@ -1016,108 +767,65 @@ private theorem attach_spec [LinearOrder α] {h : Heap α} {x y : Nat} {rs : Lis
       Frame h (h.attach x y) [x, y] ∧ (h.attach x y).rank x = h.rank x + 1 := by
   have ⟨hx, px⟩ := (f.2 x).mp (by simp)
   have ⟨hy, py⟩ := (f.2 y).mp (by simp)
-  have nx := (List.nodup_cons.mp f.1).1
-  have hxy : x ≠ y := fun he => nx (by simp [he])
+  have nd := f.1
+  simp only [List.nodup_cons, List.mem_cons, not_or] at nd
+  obtain ⟨⟨hxy, nx⟩, ny, nrs⟩ := nd
   have out : Forest (h.attach x y) := s.shape.forest.attach hx hy hxy px py
-  refine ⟨⟨⟨out, s.shape.order.attach s.shape.forest hx hxy px py eq.symm, ?_⟩, ?_⟩,
-    ⟨?_, ?_⟩, ⟨rfl, rfl, Finset.erase_subset _ _, ?_⟩, ?_⟩
-  · intro z hz
-    obtain ⟨ze, zm⟩ := Finset.mem_erase.mp hz
+  refine ⟨⟨⟨out, s.shape.order.attach s.shape.forest hx hxy px py eq.symm, fun z hz => ?_⟩,
+    fun a b ed => ?_⟩, ⟨List.nodup_cons.mpr ⟨nx, nrs⟩, fun z => ?_⟩,
+    ⟨rfl, rfl, Finset.erase_subset _ _, fun z hz => ?_⟩, by simp [rank, Heap.attach]⟩
+  · obtain ⟨ze, zm⟩ := Finset.mem_erase.mp hz
     simpa [Heap.attach, ze] using s.shape.marks zm
-  · intro a b ed
+  · obtain ⟨al, pa⟩ := out.edge.mp ed
     by_cases ae : a = y
     · subst a
-      have pa := (out.edge.mp ed).2
-      have eq := Option.some.inj (show some x = some b by simpa [Heap.attach] using pa)
+      have eq : x = b := by simpa [Heap.attach] using pa
       exact eq ▸ le
-    · have old := (out.edge.mp ed).2
-      exact s.order (s.shape.forest.edge.mpr ⟨(out.edge.mp ed).1, by
-        simpa [Heap.attach, ae] using old⟩)
-  · exact List.nodup_cons.mpr ⟨fun hm => nx (List.mem_cons_of_mem _ hm),
-      (List.nodup_cons.mp (List.nodup_cons.mp f.1).2).2⟩
-  · intro z
-    by_cases ze : z = y
-    · subst z
-      have nrs := (List.nodup_cons.mp (List.nodup_cons.mp f.1).2).1
-      simp [Heap.attach, hxy.symm, nrs]
-    · have orig := f.2 z
-      simp only [List.mem_cons, ze, false_or] at orig
-      simpa [Heap.attach, ze] using orig
-  · intro z hz
-    have ze : z ≠ x := fun e => hz (by simp [e])
-    simp [rank, Heap.attach, ze]
-  · simp [rank, Heap.attach]
+    · exact s.order (s.shape.forest.edge.mpr ⟨al, by simpa [Heap.attach, ae] using pa⟩)
+  · by_cases ze : z = y
+    · simp [Heap.attach, ze, Ne.symm hxy, ny]
+    · simpa [Heap.attach, ze] using f.2 z
+  · simp only [List.mem_cons, not_or] at hz
+    simp [rank, Heap.attach, hz.1]
 
 private theorem link_spec [LinearOrder α] {h : Heap α} {x y : Nat} {rs : List Nat}
     (s : WorkForest h) (f : Frontier h (x :: y :: rs)) (eq : h.rank x = h.rank y) :
-    let (g, z) := h.link x y
-    WorkForest g ∧ Frontier g (z :: rs) ∧ Frame h g [x, y] ∧
-      g.rank z = h.rank x + 1 ∧ (z = x ∨ z = y) := by
+    let r := h.link x y
+    WorkForest r.1 ∧ Frontier r.1 (r.2 :: rs) ∧ Frame h r.1 [x, y] ∧
+      r.1.rank r.2 = h.rank x + 1 ∧ (r.2 = x ∨ r.2 = y) := by
   by_cases he : h.key x ≤ h.key y
   · simp only [Heap.link, ite_eq_left he]
     obtain ⟨ws, fs, fr, rk⟩ := attach_spec s f eq.symm he
     exact ⟨ws, fs, fr, rk, Or.inl trivial⟩
   · simp only [Heap.link, ite_eq_right he]
     obtain ⟨ws, fs, fr, rk⟩ := attach_spec s (f.perm (List.Perm.swap ..)) eq (le_of_not_ge he)
-    refine ⟨ws, fs, ⟨fr.live, fr.key, fr.marks, ?_⟩, rk.trans (congrArg (· + 1) eq.symm),
-      Or.inr trivial⟩
-    intro z nz
-    exact fr.rank z (by simpa [or_comm] using nz)
+    exact ⟨ws, fs, ⟨fr.live, fr.key, fr.marks, fun z nz => fr.rank z (by simpa [or_comm] using nz)⟩,
+      rk.trans (congrArg (· + 1) eq.symm), Or.inr trivial⟩
 
-private def Fits (h : Heap α) (d : Nat) (bins : List (Option Nat)) : Prop :=
-  ∀ i y, bins[i]? = some (some y) → h.rank y = d + i
-
-private theorem Fits.nil (h : Heap α) (d : Nat) : Fits h d [] := by simp [Fits]
-
-private theorem Fits.cons {h : Heap α} {d : Nat} {b : Option Nat} {bs : List (Option Nat)}
-    (head : ∀ y, b = some y → h.rank y = d) (tail : Fits h (d + 1) bs) : Fits h d (b :: bs) := by
-  intro i y eq
-  cases i with
-  | zero => exact head y (by simpa using eq)
-  | succ i =>
-    simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using tail i y (by simpa using eq)
-
-private theorem Fits.tail {h : Heap α} {d : Nat} {b : Option Nat} {bs : List (Option Nat)}
-    (f : Fits h d (b :: bs)) : Fits h (d + 1) bs := by
-  intro i y eq
-  simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using f (i + 1) y (by simpa using eq)
+-- The first bin is for rank `d`. Even an empty bin advances the rank for the tail.
+private def Fits (h : Heap α) : Nat → List (Option Nat) → Prop
+  | _, [] => True
+  | d, b :: bs => (∀ y ∈ b, h.rank y = d) ∧ Fits h (d + 1) bs
 
 private theorem Fits.frame {h g : Heap α} {d : Nat} {bins : List (Option Nat)} {ls : List Nat}
     (f : Fits h d bins) (fr : Frame h g ls)
     (sep : ∀ z ∈ bins.filterMap id, z ∉ ls) : Fits g d bins := by
-  intro i y eq
-  have hm : y ∈ bins.filterMap id := List.mem_filterMap.mpr
-    ⟨some y, List.mem_of_getElem? eq, rfl⟩
-  rw [fr.rank y (sep y hm), f i y eq]
+  induction bins generalizing d with
+  | nil => trivial
+  | cons b bs ih =>
+    refine ⟨fun y hy => ?_, ih f.2 fun z hz => sep z ?_⟩
+    · rw [fr.rank y (sep y (List.mem_filterMap.mpr ⟨b, by simp, hy⟩)), f.1 y hy]
+    · cases b <;> simp_all
 
-private theorem Fits.append {h : Heap α} {d : Nat} {xs ys : List (Option Nat)}
-    (l : Fits h d xs) (r : Fits h (d + xs.length) ys) : Fits h d (xs ++ ys) := by
-  intro i y eq
-  rw [List.getElem?_append] at eq
-  split at eq
-  · exact l i y eq
-  · have := r (i - xs.length) y eq
-    omega
+private theorem fits_append {h : Heap α} {d : Nat} {xs ys : List (Option Nat)} :
+    Fits h d (xs ++ ys) ↔ Fits h d xs ∧ Fits h (d + xs.length) ys := by
+  induction xs generalizing d with
+  | nil => simp [Fits]
+  | cons x xs ih => simp [Fits, ih, and_assoc, Nat.add_assoc, Nat.add_comm 1]
 
-private theorem Fits.take {h : Heap α} {d k : Nat} {xs : List (Option Nat)}
-    (f : Fits h d xs) : Fits h d (xs.take k) := by
-  intro i y eq
-  rw [List.getElem?_take] at eq
-  split at eq
-  · exact f i y eq
-  · contradiction
-
-private theorem Fits.drop {h : Heap α} {d k : Nat} {xs : List (Option Nat)}
-    (f : Fits h d xs) : Fits h (d + k) (xs.drop k) := by
-  intro i y eq
-  rw [List.getElem?_drop] at eq
-  simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using f (k + i) y eq
-
-private theorem Fits.replicate_none (h : Heap α) (d k : Nat) :
+private theorem fits_replicate_none (h : Heap α) (d k : Nat) :
     Fits h d (List.replicate k none) := by
-  intro i y eq
-  rw [List.getElem?_replicate] at eq
-  split at eq <;> simp at eq
+  induction k generalizing d <;> simp_all [Fits, List.replicate_succ]
 
 private theorem rankBound {h : Heap α} (s : Shape h) {R z : Nat} (hz : z ∈ h.live)
     (bound : 2 * h.live.card.log2 + 1 ≤ R) : h.rank z ≤ R := (s.rank_le_log hz).trans bound
@@ -1127,148 +835,94 @@ private theorem carry_spec [LinearOrder α] {h : Heap α} {x : Nat} {bins : List
     (f : Frontier h (x :: bins.filterMap id ++ rest))
     (rankX : h.rank x = d) (fits : Fits h d bins) (width : d + bins.length ≤ R + 1)
     (bound : 2 * h.live.card.log2 + 1 ≤ R) :
-    let (g, out, cuts) := h.carry x bins
-    WorkForest g ∧ Frontier g (out.filterMap id ++ rest) ∧
-      Frame h g (x :: bins.filterMap id) ∧ Fits g d out ∧ d + out.length ≤ R + 1 ∧
-      (out.filterMap id).length + cuts = (bins.filterMap id).length + 1 := by
+    let r := h.carry x bins
+    WorkForest r.1 ∧ Frontier r.1 (r.2.1.filterMap id ++ rest) ∧
+      Frame h r.1 (x :: bins.filterMap id) ∧ Fits r.1 d r.2.1 ∧ d + r.2.1.length ≤ R + 1 ∧
+      (r.2.1.filterMap id).length + r.2.2 = (bins.filterMap id).length + 1 := by
   induction bins generalizing h x d with
   | nil =>
-    have live := ((f.2 x).mp (by simp)).1
-    have dr := rankX ▸ rankBound s.shape live bound
-    simp only [Heap.carry]
-    refine ⟨s, f, Frame.refl .., Fits.cons ?_ (Fits.nil h _), ?_, by simp⟩
-    · intro y e
-      exact (Option.some.inj e) ▸ rankX
-    · simp
-      omega
+    have := rankX ▸ rankBound s.shape ((f.2 x).mp (by simp)).1 bound
+    exact ⟨s, f, Frame.refl .., ⟨fun y e => Option.some.inj e ▸ rankX, trivial⟩,
+      Nat.succ_le_succ this, rfl⟩
   | cons b bs ih =>
     cases b with
     | none =>
-      simp only [Heap.carry]
-      refine ⟨s, f, Frame.refl .., Fits.cons ?_ fits.tail, ?_, by simp⟩
-      · intro y e
-        exact (Option.some.inj e) ▸ rankX
-      · simpa using width
+      exact ⟨s, f, Frame.refl .., ⟨fun y e => Option.some.inj e ▸ rankX, fits.2⟩, width, rfl⟩
     | some y =>
-      have ry : h.rank y = d := by simpa using fits 0 y (by simp)
       have fy : Frontier h (x :: y :: (bs.filterMap id ++ rest)) := f
-      cases lk : h.link x y with
-      | mk g z =>
-        have link := link_spec s fy (rankX.trans ry.symm)
-        rw [lk] at link
-        obtain ⟨sg, fg, fr, rz, chosen⟩ := link
-        have sep : ∀ a ∈ bs.filterMap id, a ∉ [x, y] := by
-          intro a ha hn
-          rcases List.mem_cons.mp hn with e | e
-          · subst a
-            exact (List.nodup_cons.mp fy.1).1
-              (List.mem_cons_of_mem _ (List.mem_append_left _ ha))
-          · have eq := List.mem_singleton.mp e
-            subst a
-            exact (List.nodup_cons.mp (List.nodup_cons.mp fy.1).2).1 (List.mem_append_left _ ha)
-        have fgFit := fits.tail.frame fr sep
-        have w' : d + 1 + bs.length ≤ R + 1 := by simp only [List.length_cons] at width; omega
-        have b' : 2 * g.live.card.log2 + 1 ≤ R := fr.live ▸ bound
-        have next := ih sg fg (rz.trans (congrArg (· + 1) rankX)) fgFit w' b'
-        rw [Heap.carry, lk]
-        cases run : g.carry z bs with
-        | mk t tail =>
-          obtain ⟨out, c⟩ := tail
-          simp only [run] at next ⊢
-          obtain ⟨st, ft, fr', fo, wo, co⟩ := next
-          refine ⟨st, ft, fr.trans fr' ?_ ?_, Fits.cons (by simp) fo, ?_, ?_⟩
-          · intro a ha
-            change a ∈ x :: y :: bs.filterMap id
-            rcases List.mem_cons.mp ha with e | he
-            · exact List.mem_cons.mpr (Or.inl e)
-            · exact List.mem_cons.mpr
-                (Or.inr (List.mem_cons.mpr (Or.inl (List.mem_singleton.mp he))))
-          · intro a ha
-            change a ∈ x :: y :: bs.filterMap id
-            rcases List.mem_cons.mp ha with rfl | ha
-            · rcases chosen with e | e
-              · exact List.mem_cons.mpr (Or.inl e)
-              · exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl e)))
-            · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha)
-          · simp only [List.length_cons]
-            omega
-          · change (out.filterMap id).length + (c + 1) = (y :: bs.filterMap id).length + 1
-            simp only [List.length_cons]
-            omega
-
-private theorem prefix_length (bins : List (Option Nat)) (d : Nat) :
-    (bins.take d ++ List.replicate (d - bins.length) none).length = d := by
-  simp only [List.length_append, List.length_take, List.length_replicate]
-  omega
+      obtain ⟨sg, fg, fr, rz, chosen⟩ := link_spec s fy (rankX.trans (fits.1 y rfl).symm)
+      have nd := fy.1
+      simp only [List.nodup_cons, List.mem_cons, List.mem_append, not_or] at nd
+      have sep : ∀ a ∈ bs.filterMap id, a ∉ [x, y] := by
+        intro a ha hn
+        rcases List.mem_pair.mp hn with rfl | rfl
+        · exact nd.1.2.1 ha
+        · exact nd.2.1.1 ha
+      simp only [List.length_cons] at width
+      let c := (h.link x y).1.carry (h.link x y).2 bs
+      obtain ⟨st, ft, fr', fo, wo, co⟩ := ih sg fg (rz.trans (congrArg (· + 1) rankX))
+        (fits.2.frame fr sep) (by omega) (fr.live ▸ bound)
+      refine ⟨st, ft, fr.trans fr' (by simp) ?_, ⟨by simp, fo⟩, ?_, ?_⟩
+      · rcases chosen with e | e <;> simp [e]
+      · change d + (c.2.1.length + 1) ≤ R + 1
+        dsimp only [c]
+        omega
+      · exact congrArg (· + 1) co
 
 private theorem scan_spec [LinearOrder α] {h : Heap α} {bins : List (Option Nat)} {todo : List Nat}
     {R : Nat} (s : WorkForest h) (f : Frontier h (todo ++ bins.filterMap id))
     (fits : Fits h 0 bins) (width : bins.length ≤ R + 1) (bound : 2 * h.live.card.log2 + 1 ≤ R) :
-    let (g, out, links) := h.scan bins todo
-    WorkForest g ∧ Frontier g (out.filterMap id) ∧ g.live = h.live ∧ g.key = h.key ∧
-      g.marked ⊆ h.marked ∧ out.length ≤ R + 1 ∧
-      (out.filterMap id).length + links = todo.length + (bins.filterMap id).length := by
+    let r := h.scan bins todo
+    WorkForest r.1 ∧ Frontier r.1 (r.2.1.filterMap id) ∧ r.1.live = h.live ∧
+      r.1.key = h.key ∧ r.1.marked ⊆ h.marked ∧ r.2.1.length ≤ R + 1 ∧
+      (r.2.1.filterMap id).length + r.2.2 = todo.length + (bins.filterMap id).length := by
   induction todo generalizing h bins with
-  | nil =>
-    simpa [Heap.scan] using And.intro s (And.intro f width)
+  | nil => simpa [Heap.scan] using And.intro s (And.intro f width)
   | cons x xs ih =>
     let d := h.rank x
     let pre := bins.take d ++ List.replicate (d - bins.length) none
     let suf := bins.drop d
-    have hp : pre.length = d := prefix_length bins d
-    have fs : Fits h d suf := by simpa [suf] using fits.drop (k := d)
-    have fp : Fits h 0 pre := fits.take.append (Fits.replicate_none h _ _)
+    have hp : pre.length = d := by
+      simp only [pre, List.length_append, List.length_take, List.length_replicate]
+      omega
+    have ⟨ft, fd⟩ := fits_append.mp ((List.take_append_drop d bins).symm ▸ fits)
+    have fs : Fits h d suf := by
+      by_cases le : d ≤ bins.length
+      · simpa [List.length_take, le] using fd
+      · simp [suf, List.drop_eq_nil_of_le (Nat.le_of_not_le le), Fits]
     have dr : d ≤ R := rankBound s.shape ((f.2 x).mp (by simp)).1 bound
-    have splitWidth : d + suf.length ≤ R + 1 := by simp only [suf, List.length_drop]; omega
     have parts : pre.filterMap id ++ suf.filterMap id = bins.filterMap id := by
       simp only [pre, suf, List.filterMap_append,
         List.filterMap_replicate_of_none (f := id) (a := (none : Option Nat)) rfl, List.append_nil]
       rw [← List.filterMap_append, List.take_append_drop]
     have shuffled : Frontier h (x :: suf.filterMap id ++ (xs ++ pre.filterMap id)) := by
-      apply f.perm
-      apply List.Perm.cons
+      refine f.perm (List.Perm.cons _ ?_)
       change (xs ++ bins.filterMap id).Perm (suf.filterMap id ++ (xs ++ pre.filterMap id))
       rw [← parts, ← List.append_assoc]
       exact List.perm_append_comm
-    have carried := carry_spec s shuffled (rfl : h.rank x = d) fs splitWidth bound
-    change (let (g, out, links) :=
-      let (a, tail, c) := h.carry x suf
-      let (g, out, b) := a.scan (pre ++ tail) xs
-      (g, out, c + b)
-      WorkForest g ∧ Frontier g (out.filterMap id) ∧ g.live = h.live ∧ g.key = h.key ∧
-        g.marked ⊆ h.marked ∧ out.length ≤ R + 1 ∧
-        (out.filterMap id).length + links = (x :: xs).length + (bins.filterMap id).length)
-    cases hc : h.carry x suf with
-    | mk a tail =>
-      obtain ⟨out, c⟩ := tail
-      rw [hc] at carried
-      obtain ⟨sa, fa, frame, fit, w, count⟩ := carried
-      have preFrame : Fits a 0 pre := fp.frame frame (by
-        intro z hz hz'
-        rcases List.mem_cons.mp hz' with rfl | hz'
-        · exact (List.nodup_cons.mp shuffled.1).1
-            (List.mem_append_right _ (List.mem_append_right _ hz))
-        · have hn := (List.nodup_append.mp (List.nodup_cons.mp shuffled.1).2).2.2
-          exact hn z hz' z (List.mem_append_right _ hz) rfl)
-      have wr : (pre ++ out).length ≤ R + 1 := by simpa [hp] using w
-      have fr : Frontier a (xs ++ (pre ++ out).filterMap id) := by
-        apply fa.perm
-        simpa only [List.filterMap_append, List.append_assoc] using
-          (List.perm_append_comm (l₁ := out.filterMap id) (l₂ := xs ++ pre.filterMap id))
-      have fn : Fits a 0 (pre ++ out) := preFrame.append (by simpa [hp] using fit)
-      have next := ih sa fr fn wr (frame.live ▸ bound)
-      cases hs : a.scan (pre ++ out) xs with
-      | mk g tail =>
-        obtain ⟨out', c'⟩ := tail
-        rw [hs] at next
-        obtain ⟨sg, fg, live, key, marks, wo, count'⟩ := next
-        simp only [hs]
-        refine ⟨sg, fg, live.trans frame.live, key.trans frame.key,
-          fun _ hz => frame.marks (marks hz), wo, ?_⟩
-        have np := congrArg List.length parts
-        simp only [List.filterMap_append, List.length_append] at np count'
-        simp only [List.length_cons]
-        omega
+    obtain ⟨sa, fa, frame, fit, w, count⟩ := carry_spec s shuffled rfl fs
+      (show d + suf.length ≤ R + 1 by simp only [suf, List.length_drop]; omega) bound
+    have nd := shuffled.1
+    simp only [List.cons_append, List.nodup_cons, List.nodup_append, List.mem_append] at nd
+    have fp : Fits h 0 pre := fits_append.mpr ⟨ft, fits_replicate_none h _ _⟩
+    have preFrame := fp.frame frame fun z hz hz' => by
+      rcases List.mem_cons.mp hz' with rfl | hz'
+      · exact nd.1 (Or.inr (Or.inr hz))
+      · exact nd.2.2.2 z hz' z (Or.inr hz) rfl
+    let c := h.carry x suf
+    let t := c.1.scan (pre ++ c.2.1) xs
+    obtain ⟨sg, fg, live, key, marks, wo, count'⟩ := ih (bins := pre ++ c.2.1) sa
+      (fa.perm (by simpa only [List.filterMap_append, List.append_assoc] using
+        List.perm_append_comm (l₂ := xs ++ pre.filterMap id)))
+      (fits_append.mpr ⟨preFrame, by simpa [hp] using fit⟩) (by simpa [hp] using w)
+      (frame.live ▸ bound)
+    refine ⟨sg, fg, live.trans frame.live, key.trans frame.key,
+      fun _ hz => frame.marks (marks hz), wo, ?_⟩
+    have np := congrArg List.length parts
+    simp only [List.filterMap_append, List.length_append] at np count'
+    change (t.2.1.filterMap id).length + (c.2.2 + t.2.2) = xs.length + 1 + _
+    dsimp only [t, c] at count' ⊢
+    omega
 
 private theorem fold_min [LinearOrder α] (key : Nat → α) (rs : List Nat) (m : Option Nat) :
     let result := rs.foldl (fun m y => cheaper key m (some y)) m
@@ -1280,35 +934,26 @@ private theorem fold_min [LinearOrder α] (key : Nat → α) (rs : List Nat) (m 
     cases m <;> simp
   | cons x xs ih =>
     obtain ⟨mem, empty, min⟩ := ih (cheaper key m (some x))
-    have cm : ∀ y ∈ cheaper key m (some x), y ∈ x :: xs ∨ y ∈ m := by
-      intro y hy
-      cases m with
-      | none =>
-        have eq : x = y := by simpa [cheaper] using hy
-        exact Or.inl (eq ▸ List.mem_cons_self ..)
-      | some z =>
-        simp only [cheaper] at hy
-        split at hy
-        · have eq : x = y := by simpa using hy
-          exact Or.inl (eq ▸ List.mem_cons_self ..)
-        · exact Or.inr hy
-    refine ⟨?_, ?_, ?_⟩
-    · intro r hr
-      rcases mem r hr with h | h
+    refine ⟨fun r hr => ?_, fun he => (Option.some_ne_none x (cheaper_none.mp (empty he).2).2).elim,
+      fun r hr y hy => ?_⟩
+    · rcases mem r hr with h | h
       · exact Or.inl (List.mem_cons_of_mem _ h)
-      · exact cm _ h
-    · intro he
-      cases (cheaper_none.mp (empty he).2).2
-    · intro r hr y hy
-      rcases hy with hy | hy
-      · rcases List.mem_cons.mp hy with eq | hy
-        · subst y
-          obtain ⟨z, hz, le⟩ := cheaper_le (key := key) (a := m) (b := some x) (x := x)
-            (Or.inr (by simp))
-          exact (min r hr z (Or.inr hz)).trans le
-        · exact min r hr y (Or.inl hy)
-      · obtain ⟨z, hz, le⟩ := cheaper_le (key := key) (a := m) (b := some x) (Or.inl hy)
-        exact (min r hr z (Or.inr hz)).trans le
+      · cases m <;> simp only [cheaper] at h
+        · simp_all
+        · split at h <;> simp_all
+    · cases hz : cheaper key m (some x) with
+      | none => cases (cheaper_none.mp hz).2
+      | some z =>
+        have le : y ∈ m ∨ y ∈ some x → key r ≤ key y := fun hy =>
+          (min r hr z (Or.inr hz)).trans (cheaper_le hz hy)
+        rcases hy with hy | hy
+        · rcases List.mem_cons.mp hy with rfl | hy
+          · exact le (Or.inr rfl)
+          · exact min r hr y (Or.inl hy)
+        · exact le (Or.inl hy)
+
+private theorem mul_log2_mono (q : Nat) {a b : Nat} (le : a ≤ b) : q * a.log2 ≤ q * b.log2 := by
+  simpa only [Nat.log2_eq_log_two] using Nat.mul_le_mul_left q (Nat.log_mono_right (b := 2) le)
 
 private theorem extract_some [LinearOrder α] {h : Heap α} (v : Valid h) {x : Nat}
     (minimum : h.minimum = some x) :
@@ -1322,90 +967,55 @@ private theorem extract_some [LinearOrder α] {h : Heap α} (v : Valid h) {x : N
   have ⟨ss, so, sf⟩ := removeRoot_valid v xr
   have ⟨sl, _, _, _, sm⟩ := removeRoot_fields h x
   have cs : s.live.card + 1 = h.live.card := by rw [sl, Finset.card_erase_add_one xl]
-  have mono : s.live.card.log2 ≤ h.live.card.log2 := by
-    rw [Nat.log2_eq_log_two, Nat.log2_eq_log_two]
-    exact Nat.log_mono_right (by omega)
-  have limit : 2 * s.live.card.log2 + 1 ≤ R := by dsimp [R]; omega
-  have even := scan_spec (h := s) (R := R) (bins := []) (todo := pending) ⟨ss, so⟩
-    (by simpa using sf) (Fits.nil s 0) (by simp) limit
-  cases hs : s.scan [] pending with
-  | mk g tail =>
-    obtain ⟨bins, links⟩ := tail
-    rw [hs] at even
-    obtain ⟨sg, fg, live, _, marks, width, count⟩ := even
-    let roots := bins.filterMap id
-    let z := roots.foldl (fun m y => cheaper g.key m (some y)) none
-    let out := { g with roots := roots, minimum := z }
-    have eq : h.extract = (out,
-        1 + (h.children x).length + 2 * pending.length + 2 * links + 2 * bins.length +
-          roots.length) := by
-      simp only [Heap.extract, minimum]
-      change (let (g, bins, links) := s.scan [] pending
-        let roots := bins.filterMap id
-        let min := roots.foldl (fun m y => cheaper g.key m (some y)) none
-        ({ g with roots := roots, minimum := min },
-         1 + (h.children x).length + 2 * pending.length + 2 * links + 2 * bins.length +
-           roots.length)) = _
-      rw [hs]
-    -- Restore the physical root list and cached minimum after the final bin scan.
-    have ⟨mem, empty, least⟩ := fold_min g.key roots none
-    have good : Valid out := by
-      refine ⟨⟨⟨sg.shape.forest.nodup, sg.shape.forest.edge, sg.shape.forest.acc⟩,
-        sg.shape.order, sg.shape.marks⟩, fg, ?_, ?_, sg.order, ?_⟩
-      · intro r hr
-        simpa using mem r hr
-      · intro e
-        exact (empty e).1
-      · intro r hr y hy
-        obtain ⟨a, ha, p, path⟩ := sg.shape.forest.reaches_root hy
-        have keyPath := ReflTransGen.lift (p := (· ≥ ·)) g.key (fun _ _ e => sg.order e) y a path
-        rw [reflTransGen_eq_self] at keyPath
-        exact (least r hr a (Or.inl ((fg.2 a).mpr ⟨ha, p⟩))).trans keyPath
-    have mk : out.marked.card ≤ h.marked.card :=
-      Finset.card_le_card fun y hy => ((sm y).mp (marks hy)).1
-    have rank := v.shape.rank_le_log xl
-    have nr : roots.length ≤ bins.length := List.length_filterMap_le ..
-    have pendingLen : pending.length + 1 = (h.children x).length + h.roots.length := by
-      simp only [pending, List.length_append, List.length_erase_of_mem xr]
-      have pos := List.length_pos_of_mem xr
-      omega
-    rw [eq]
-    refine ⟨good, ?_, ?_⟩
-    · change g.live.card + 1 = h.live.card
-      rw [live]
-      exact cs
-    · -- Each collision eliminates one candidate, so `pending = roots + links`. Four credits
-      -- per old root pay the linear scan and link charges; only promotions and bin width remain.
-      change _ + 4 * (roots.length + 2 * out.marked.card) ≤ _
-      rw [Heap.potential]
-      change roots.length + links = pending.length + ([].filterMap id : List Nat).length at count
-      simp only [List.filterMap_nil, List.length_nil, Nat.add_zero] at count
-      change roots.length ≤ bins.length at nr
-      change (h.children x).length ≤ 2 * h.live.card.log2 + 1 at rank
-      change bins.length ≤ 2 * h.live.card.log2 + 1 + 1 at width
-      omega
+  have limit : 2 * s.live.card.log2 + 1 ≤ R :=
+    Nat.succ_le_succ (mul_log2_mono 2 (show s.live.card ≤ h.live.card by omega))
+  obtain ⟨sg, fg, live, _, marks, width, count⟩ := scan_spec (h := s) (R := R) (bins := [])
+    (todo := pending) ⟨ss, so⟩ (by simpa using sf) trivial (by simp) limit
+  let g := (s.scan [] pending).1
+  let bins := (s.scan [] pending).2.1
+  let links := (s.scan [] pending).2.2
+  let roots := bins.filterMap id
+  let z := roots.foldl (fun m y => cheaper g.key m (some y)) none
+  let out := { g with roots := roots, minimum := z }
+  have eq : h.extract = (out,
+      1 + (h.children x).length + 2 * pending.length + 2 * links + 2 * bins.length +
+        roots.length) := by
+    simp only [Heap.extract, minimum]
+    rfl
+  -- Restore the physical root list and cached minimum after the final bin scan.
+  have ⟨mem, empty, least⟩ := fold_min g.key roots none
+  have good : Valid out := by
+    refine ⟨⟨⟨sg.shape.forest.nodup, sg.shape.forest.edge, sg.shape.forest.acc⟩,
+      sg.shape.order, sg.shape.marks⟩, fg, fun r hr => by simpa using mem r hr,
+      fun e => (empty e).1, sg.order, fun r hr y hy => ?_⟩
+    obtain ⟨a, ha, p, path⟩ := sg.shape.forest.reaches_root hy
+    have keyPath := ReflTransGen.lift (p := (· ≥ ·)) g.key (fun _ _ e => sg.order e) y a path
+    rw [reflTransGen_eq_self] at keyPath
+    exact (least r hr a (Or.inl ((fg.2 a).mpr ⟨ha, p⟩))).trans keyPath
+  have mk : out.marked.card ≤ h.marked.card :=
+    Finset.card_le_card fun y hy => ((sm y).mp (marks hy)).1
+  have rank : (h.children x).length ≤ R := v.shape.rank_le_log xl
+  have nr : roots.length ≤ bins.length := List.length_filterMap_le ..
+  have pendingLen : pending.length + 1 = (h.children x).length + h.roots.length := by
+    have pos := List.length_pos_of_mem xr
+    simp only [pending, List.length_append, List.length_erase_of_mem xr]
+    omega
+  rw [eq]
+  refine ⟨good, (congrArg (Finset.card · + 1) live).trans cs, ?_⟩
+  -- Each collision eliminates one candidate, so `pending = roots + links`. Four credits
+  -- per old root pay the linear scan and link charges; only promotions and bin width remain.
+  change _ + 4 * (roots.length + 2 * out.marked.card) ≤ 4 * (h.roots.length + 2 * h.marked.card) + _
+  change roots.length + links = pending.length + 0 at count
+  change bins.length ≤ R + 1 at width
+  omega
 
 private theorem extract_none [LinearOrder α] {h : Heap α} (hm : h.minimum = none) :
     h.extract = (h, 1) := by simp [Heap.extract, hm]
 
-private def charged [LinearOrder α] (h : Heap α) (op : Op α) : Nat :=
+private def charged (h : Heap α) (op : Op α) : Nat :=
   match op with
   | .extractMin _ => if h.minimum = none then 0 else 1
   | _ => 0
-
-private theorem decrease_live [LinearOrder α] {h : Heap α} (v : Valid h) {x : Nat}
-    (hx : x ∈ h.live) (k : α) : (h.decrease x k).1.live = h.live := by
-  let key' := Function.update h.key x k
-  let s : Heap α := { h with key := key', minimum := cheaper key' h.minimum (some x) }
-  have f : Forest s := ⟨v.shape.forest.nodup, v.shape.forest.edge, v.shape.forest.acc⟩
-  unfold Heap.decrease
-  dsimp only
-  split
-  · rfl
-  · rename_i p hp
-    split
-    · exact (cascade_frame (f.cut hx hp) (f.edge.mpr ⟨hx, hp⟩).1).1
-    · rfl
 
 private theorem step_bounds [LinearOrder α] {h h' : Heap α} {op : Op α} {c : Nat}
     (v : Valid h) (step : Step h op h' c) :
@@ -1418,8 +1028,8 @@ private theorem step_bounds [LinearOrder α] {h h' : Heap α} {op : Op α} {c : 
     · simp [Heap.insert, charged, Heap.potential]
       omega
   | decrease x k hx lower =>
-    refine ⟨v.decrease hx k lower, ?_, ?_⟩
-    · simp [decrease_live v hx k, charged, Op.insertions]
+    obtain ⟨valid, live⟩ := v.decrease hx k lower
+    refine ⟨valid, by simp [live, charged, Op.insertions], ?_⟩
     · have := Heap.decrease_potential h x k
       simp only [charged, Nat.zero_mul, Nat.add_zero, Nat.mul_one]
       omega
@@ -1464,12 +1074,8 @@ private theorem history_budget [LinearOrder α] {e : Bool} {h : Heap α} {m n w 
     let n' := n + op.insertions
     let a := charged h op
     refine ⟨v', q + a, by omega, ?_⟩
-    have hm : h.live.card ≤ n' := by dsimp [n']; omega
-    have hn : n ≤ n' := by dsimp [n']; omega
-    have qBound := Nat.mul_le_mul_left q (show n.log2 ≤ n'.log2 by
-      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) hn)
-    have aBound := Nat.mul_le_mul_left a (show h.live.card.log2 ≤ n'.log2 by
-      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) hm)
+    have qBound := mul_log2_mono q (show n ≤ n' by omega)
+    have aBound := mul_log2_mono a (show h.live.card ≤ n' by omega)
     have q' : (q + a) * n'.log2 = q * n'.log2 + a * n'.log2 := Nat.add_mul ..
     change w + c + 4 * h'.potential ≤ 20 * (m + 1 + (q + a) * n'.log2)
     change c + 4 * h'.potential ≤ 4 * h.potential + 20 * (1 + a * h.live.card.log2) at b
@@ -1482,10 +1088,8 @@ private theorem history_budget [LinearOrder α] {e : Bool} {h : Heap α} {m n w 
       rw [Finset.card_union_of_disjoint sep]
       omega
     · rw [meld_credit v vg sep, Nat.add_mul]
-      have hq := Nat.mul_le_mul_left q (show n.log2 ≤ (n + n').log2 by
-        simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) (Nat.le_add_right n n'))
-      have hg := Nat.mul_le_mul_left q' (show n'.log2 ≤ (n + n').log2 by
-        simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) (Nat.le_add_left n' n))
+      have hq := mul_log2_mono q (Nat.le_add_right n n')
+      have hg := mul_log2_mono q' (Nat.le_add_left n' n)
       omega
 
 /-- **Rank bound and amortized costs of marked Fibonacci heaps.** Starting from empty, for every

@@ -24,15 +24,18 @@ achieving the optimal asymptotic $0$–$1$ prediction risk despite the distribut
 
 ## Proof depends on
 
+
 - [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
+- [Delimiter-state transition bounds survive conditioning on the observed prefix](icl-delimiter-state-transition-bounds.md)
+- [Likelihood factorization for a delimiter-separated prompt](icl-delimited-prompt-likelihood.md)
+- [A lower bound on the pretraining start law bounds the prompt-start KL cost](icl-prompt-start-kl-bound.md)
+- [Demonstration KL divergence is the sum of expected tokenwise divergences](icl-tokenwise-kl-chain-rule.md)
 
 ## Expansion
 
-A complete expansion formalizes the posterior-concentration proof of Xie et al. (2022):
-
-1. **HMM log-likelihood ratio decomposition across prompt boundaries.** Factor $p(S_n \mid \theta) / p(S_n \mid \theta^*)$ across the $n$ concatenated demonstrations and bound the boundary discrepancy introduced by delimiter resets via $\varepsilon_{\mathrm{start}}$ and $\varepsilon_{\mathrm{delim}}$ (Assumptions 1–3).
-2. **Law of large numbers for per-demonstration log-likelihood ratios.** Show that under the Condition 1 KL distinguishability gap exceeding $\varepsilon_{\mathrm{start}} + \varepsilon_{\mathrm{delim}}$, the log-likelihood ratio against every distinguishable $\theta \ne \theta^*$ diverges to $-\infty$ in probability as $n \to \infty$.
-3. **Posterior collapse and predictive consistency (Theorem 1).** Deduce that the posterior mass $p(\theta \mid S_n, x_{\mathrm{test}})$ concentrates on the equivalence class of $\theta^*$ in probability, yielding consistency of the maximizing label $\arg\max_y p(y \mid S_n, x_{\mathrm{test}})$.
+1. **HMM log-likelihood ratio across boundaries.** The exact factorization and the conditional delimiter-state bounds supply the local identities and inequalities. Establish a finite-prompt upper bound that compares the full log-likelihood ratio, including the terminal delimiter and test prefix, to the sum of single-demonstration log-likelihood ratios. Justify the claimed per-demonstration delimiter cost $\varepsilon_{\mathrm{delim}}^\theta$ and control the first and last factors without treating the terminal delimiter probability as one.
+2. **Law of large numbers and rejection of alternatives.** The start-distribution bound supplies the cost $\varepsilon_{\mathrm{start}}^\theta$, and the tokenwise chain rule identifies the summed KL signal. Establish the law-of-large-numbers step for the independent demonstration log-likelihood ratios, accounting for alternatives that assign zero likelihood to a possible demonstration. Combine it with a valid boundary estimate and the strict Condition 1 gap to prove that the full log-likelihood ratio against each alternative tends to $-\infty$ in probability.
+3. **Posterior concentration and predictive consistency.** Specify the target equivalence class and the prior hypotheses under which the normalized posterior concentrates on that class in probability. Pointwise likelihood-ratio decay alone does not justify normalization over a general concept family; in particular, the target concept cannot be separated as a term with positive mass under a nonatomic prior. Justify agreement of the target-concept maximizer with the prompt Bayes label after conditioning on the test input, then show that the full posterior predictive maximizer inherits this agreement and attains the optimal asymptotic $0$–$1$ risk.
 
 ## Sources
 

@@ -434,11 +434,7 @@ theorem embeds_bin (c : Ctx) : Embeds unEmb (binLabel c) (UnaryNat.prog c.framed
 
 /-- The embedding map is the identity on embedded stacks. -/
 theorem unEmb_map (k : EmitSS.K) (l : List (EmitSS.Γ k)) : l.map (unEmb.ι k) = l := by
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-    have h : (unEmb.ι k) x = x := rfl
-    exact (List.map_cons ..).trans (congrArg₂ (· :: ·) h ih)
+  exact List.map_id l
 
 theorem agree_un (S : ∀ k, List (Γ k)) : Agree unEmb (fun k => S (.un k)) S := by
   intro k
@@ -830,6 +826,29 @@ theorem rb_nil (v : Bool) (S : ∀ k, List (Γ k)) (hX : S .X = []) :
     Run prog 1 ⟨some .rb, v, S⟩ ⟨some .done, true, S⟩ :=
   Run.single (by simp [prog, TM2.stepAux, hX])
 
+-- Emit the edge selected by the bit, if any, and arrive at the decrement label.
+private theorem edge_if_run (b : Bool) {i r n kc : ℕ} (hi : i ≤ n) (hr : r ≤ n)
+    {S : ∀ k, List (Γ k)} (hS : Clean S) (hI : S .I = cnt EmitSS.U i)
+    (hR : S .R = cnt EmitSS.U r) (hK : S .Kc = cnt EmitSS.U kc) :
+    ∃ v' S', RunLe prog (edge3Cost n) ⟨some (if b then .e0 .v0 else .dR), b, S⟩
+        ⟨some .dR, v', S'⟩ ∧
+      S' .ZR = (frames ((if b then [(i, i + r)] else []).flatMap
+        CircularReduction.edgeCodes)).reverse ++ S .ZR ∧
+      S' .Kc = cnt EmitSS.U (kc + 2 * (if b then 1 else 0)) ∧ Clean S' ∧
+      ∀ j, j ≠ .ZR → j ≠ .Kc → ¬Scratch j → S' j = S j := by
+  cases b with
+  | false => exact ⟨false, S, RunLe.refl _ _, by simp, by simpa using hK, hS, fun _ _ _ _ => rfl⟩
+  | true => simpa using edge3_run i r n kc hi hr true S hS hI hR hK
+
+-- Return to the bit loop with one fewer bit to read and clean scratch stacks.
+private theorem decr_bit_run (v : Bool) {S : ∀ k, List (Γ k)} {r : ℕ} (hS : Clean S)
+    (hR : S .R = cnt EmitSS.U (r + 1)) :
+    let S' := update S .R (cnt EmitSS.U r)
+    Run prog 1 ⟨some .dR, v, S⟩ ⟨some .bl, Flag.tag true, S'⟩ ∧ Clean S' := by
+  refine ⟨decr_run_cnt (M := prog) (self := .dR) (ifZero := .bl) (ifPos := .bl) (k := .R)
+    (u := EmitSS.U) rfl v hR, ?_⟩
+  simpa [Clean] using hS
+
 /- **The bits of a row.** From `bl` with `r` bits left in the row `i` and the bits `bs ++ rest`
 on `X`, where `bs` has `r` bits, the machine handles the pairs of `rowPairs i r` with the bits
 `bs` and goes to `re`. -/
@@ -854,55 +873,24 @@ theorem bits_run (i n : ℕ) (hi : i ≤ n) : ∀ (r : ℕ), r ≤ n → ∀ (bs
     · simp [scan, hK]
   | succ r ih =>
     intro hr bs rest hbs kc v S hS hI hR hN hK hX
-    obtain ⟨b, bs', rfl⟩ : ∃ b bs', bs = b :: bs' := by
-      cases bs with
-      | nil => simp at hbs
-      | cons b bs' => exact ⟨b, bs', rfl⟩
+    obtain ⟨b, bs', rfl⟩ := List.exists_cons_of_length_eq_add_one hbs
     have hbs' : bs'.length = r := by simpa using hbs
     have r₁ := bl_pos v S EmitSS.U (cnt EmitSS.U r) (by simpa [cnt_succ] using hR)
     have hX' : S .X = Sym.bit b :: (bs' ++ rest).map Sym.bit := by simpa using hX
     have r₂ := rb_bit false S b _ hX'
     set S₂ := update S .X ((bs' ++ rest).map Sym.bit) with hS₂
-    -- the edge, if the bit is true, ends at `dR` with stacks `S₃`
-    obtain ⟨v₃, S₃, B₃, r₃, hB₃, hX₃, hR₃, hZ₃, hK₃, hc₃, hf₃⟩ : ∃ v₃ S₃ B₃,
-        RunLe prog B₃ ⟨some (if b then .e0 .v0 else .dR), b, S₂⟩ ⟨some .dR, v₃, S₃⟩ ∧
-        B₃ ≤ edge3Cost n ∧ S₃ .X = (bs' ++ rest).map Sym.bit ∧ S₃ .R = cnt EmitSS.U (r + 1) ∧
-        S₃ .ZR = (frames ((if b then [(i, i + (r + 1))] else []).flatMap
-          CircularReduction.edgeCodes)).reverse ++ S .ZR ∧
-        S₃ .Kc = cnt EmitSS.U (kc + 2 * (if b then 1 else 0)) ∧ Clean S₃ ∧
-        ∀ j, j ≠ .X → j ≠ .ZR → j ≠ .Kc → ¬Scratch j → S₃ j = S j := by
-      have hc₂ : Clean S₂ := by
-        obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hS
-        exact ⟨by simp [hS₂, h1], by simp [hS₂, h2], by simp [hS₂, h3], by simp [hS₂, h4],
-          by simp [hS₂, h5], by simp [hS₂, h6], by simp [hS₂, h7]⟩
-      cases b with
-      | false =>
-        refine ⟨false, S₂, 0, RunLe.refl 0 _, by omega, by simp [hS₂], by simp [hS₂, hR],
-          by simp [hS₂, frames], by simp [hS₂, hK], hc₂, fun j hj _ _ _ => ?_⟩
-        simp [hS₂, Function.update_of_ne hj]
-      | true =>
-        obtain ⟨v₃, S₃, r₃, hZ₃, hK₃, hc₃, hf₃⟩ := edge3_run i (r + 1) n kc hi hr true S₂ hc₂
-          (by simp [hS₂, hI]) (by simp [hS₂, hR]) (by simp [hS₂, hK])
-        refine ⟨v₃, S₃, edge3Cost n, r₃, le_rfl, ?_, ?_, ?_, ?_, hc₃, ?_⟩
-        · rw [hf₃ .X (by decide) (by decide) (by decide)]; simp [hS₂]
-        · rw [hf₃ .R (by decide) (by decide) (by decide)]; simp [hS₂, hR]
-        · rw [hZ₃]; simp [hS₂]
-        · rw [hK₃]; simp
-        · intro j hj hZ hK' hs
-          rw [hf₃ j hZ hK' hs]
-          simp [hS₂, Function.update_of_ne hj]
-    -- decrement `R`
-    have r₄ := decr_run_cnt (M := prog) (self := .dR) (ifZero := .bl) (ifPos := .bl) (k := .R)
-      (u := EmitSS.U) rfl v₃ (S := S₃) (n := r) hR₃
+    have hc₂ : Clean S₂ := by simpa [hS₂, Clean] using hS
+    obtain ⟨v₃, S₃, r₃, hZ₃, hK₃, hc₃, hf₃⟩ := edge_if_run b (kc := kc) hi hr hc₂
+      (by simp [hS₂, hI]) (by simp [hS₂, hR]) (by simp [hS₂, hK])
+    have hX₃ : S₃ .X = (bs' ++ rest).map Sym.bit := by
+      rw [hf₃ .X (by decide) (by decide) (by decide)]; simp [hS₂]
+    have hR₃ : S₃ .R = cnt EmitSS.U (r + 1) := by
+      rw [hf₃ .R (by decide) (by decide) (by decide)]; simp [hS₂, hR]
+    obtain ⟨r₄, hc₄⟩ := decr_bit_run v₃ hc₃ hR₃
     set S₄ := update S₃ .R (cnt EmitSS.U r) with hS₄
-    have hc₄ : Clean S₄ := by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hc₃
-      exact ⟨by simp [hS₄, h1], by simp [hS₄, h2], by simp [hS₄, h3], by simp [hS₄, h4],
-        by simp [hS₄, h5], by simp [hS₄, h6], by simp [hS₄, h7]⟩
     have h4S : ∀ j, j ≠ .X → j ≠ .R → j ≠ .ZR → j ≠ .Kc → ¬Scratch j → S₄ j = S j := by
       intro j hX' hR' hZ hK' hs
-      rw [hS₄, Function.update_of_ne hR']
-      exact hf₃ j hX' hZ hK' hs
+      rw [hS₄, Function.update_of_ne hR', hf₃ j hZ hK' hs, hS₂, Function.update_of_ne hX']
     obtain ⟨v₅, S₅, r₅, hX₅, hR₅, hZ₅, hK₅, hc₅, hf₅⟩ := ih (by omega) bs' rest hbs'
       (kc + 2 * (if b then 1 else 0)) (Flag.tag true) S₄ hc₄
       (by rw [h4S .I (by decide) (by decide) (by decide) (by decide) (by decide)]; exact hI)
@@ -912,10 +900,9 @@ theorem bits_run (i n : ℕ) (hi : i ≤ n) : ∀ (r : ℕ), r ≤ n → ∀ (bs
     refine ⟨v₅, S₅, ?_, hX₅, hR₅, ?_, ?_, hc₅, ?_⟩
     · have hb := (((r₁.le le_rfl).trans (r₂.le le_rfl)).trans r₃).trans ((r₄.le le_rfl).trans r₅)
       refine hb.mono ?_
-      have := hB₃
       nlinarith
     · rw [hZ₅, rowPairs_succ, scan_cons, hS₄, Function.update_of_ne (by decide), hZ₃]
-      cases b <;> simp [frames_nil, frames_append, List.reverse_append, List.append_assoc,
+      cases b <;> simp [hS₂, frames_nil, frames_append, List.reverse_append, List.append_assoc,
         Nat.add_assoc]
     · rw [hK₅, rowPairs_succ, scan_cons]
       congr 1
@@ -950,38 +937,18 @@ theorem bits_bad (i n : ℕ) (hi : i ≤ n) : ∀ (r : ℕ), r ≤ n → ∀ (bs
       have hX' : S .X = Sym.bit b :: bs'.map Sym.bit := by simpa using hX
       have r₂ := rb_bit false S b _ hX'
       set S₂ := update S .X (bs'.map Sym.bit) with hS₂
-      have hc₂ : Clean S₂ := by
-        obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hS
-        exact ⟨by simp [hS₂, h1], by simp [hS₂, h2], by simp [hS₂, h3], by simp [hS₂, h4],
-          by simp [hS₂, h5], by simp [hS₂, h6], by simp [hS₂, h7]⟩
-      obtain ⟨v₃, S₃, B₃, r₃, hB₃, hX₃, hR₃, hK₃, hc₃, hI₃, hN₃⟩ : ∃ v₃ S₃ B₃,
-          RunLe prog B₃ ⟨some (if b then .e0 .v0 else .dR), b, S₂⟩ ⟨some .dR, v₃, S₃⟩ ∧
-          B₃ ≤ edge3Cost n ∧ S₃ .X = bs'.map Sym.bit ∧ S₃ .R = cnt EmitSS.U (r + 1) ∧
-          (∃ kc', S₃ .Kc = cnt EmitSS.U kc') ∧ Clean S₃ ∧ S₃ .I = cnt EmitSS.U i ∧
-          S₃ .N = cnt EmitSS.U n := by
-        cases b with
-        | false =>
-          exact ⟨false, S₂, 0, RunLe.refl 0 _, by omega, by simp [hS₂], by simp [hS₂, hR],
-            ⟨kc, by simp [hS₂, hK]⟩, hc₂, by simp [hS₂, hI], by simp [hS₂, hN]⟩
-        | true =>
-          obtain ⟨v₃, S₃, r₃, -, hK₃, hc₃, hf₃⟩ := edge3_run i (r + 1) n kc hi hr true S₂ hc₂
-            (by simp [hS₂, hI]) (by simp [hS₂, hR]) (by simp [hS₂, hK])
-          refine ⟨v₃, S₃, edge3Cost n, r₃, le_rfl, ?_, ?_, ⟨_, hK₃⟩, hc₃, ?_, ?_⟩
-          · rw [hf₃ .X (by decide) (by decide) (by decide)]; simp [hS₂]
-          · rw [hf₃ .R (by decide) (by decide) (by decide)]; simp [hS₂, hR]
-          · rw [hf₃ .I (by decide) (by decide) (by decide)]; simp [hS₂, hI]
-          · rw [hf₃ .N (by decide) (by decide) (by decide)]; simp [hS₂, hN]
-      obtain ⟨kc', hK₃'⟩ := hK₃
-      have r₄ := decr_run_cnt (M := prog) (self := .dR) (ifZero := .bl) (ifPos := .bl) (k := .R)
-        (u := EmitSS.U) rfl v₃ (S := S₃) (n := r) hR₃
+      have hc₂ : Clean S₂ := by simpa [hS₂, Clean] using hS
+      obtain ⟨v₃, S₃, r₃, -, hK₃, hc₃, hf₃⟩ := edge_if_run b (kc := kc) hi hr hc₂
+        (by simp [hS₂, hI]) (by simp [hS₂, hR]) (by simp [hS₂, hK])
+      have hR₃ : S₃ .R = cnt EmitSS.U (r + 1) := by
+        rw [hf₃ .R (by decide) (by decide) (by decide)]; simp [hS₂, hR]
+      obtain ⟨r₄, hc₄⟩ := decr_bit_run v₃ hc₃ hR₃
       set S₄ := update S₃ .R (cnt EmitSS.U r) with hS₄
-      have hc₄ : Clean S₄ := by
-        obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hc₃
-        exact ⟨by simp [hS₄, h1], by simp [hS₄, h2], by simp [hS₄, h3], by simp [hS₄, h4],
-          by simp [hS₄, h5], by simp [hS₄, h6], by simp [hS₄, h7]⟩
-      obtain ⟨v₅, S₅, r₅, hO₅⟩ := ih (by omega) bs' hbs' kc' (Flag.tag true) S₄ hc₄
-        (by simp [hS₄, hI₃]) (by simp [hS₄]) (by simp [hS₄, hN₃]) (by simp [hS₄, hK₃'])
-        (by simp [hS₄, hX₃])
+      obtain ⟨v₅, S₅, r₅, hO₅⟩ := ih (by omega) bs' hbs' (kc + 2 * (if b then 1 else 0))
+        (Flag.tag true) S₄ hc₄
+        (by simp [hS₄, hf₃ .I (by decide) (by decide) (by decide), hS₂, hI]) (by simp [hS₄])
+        (by simp [hS₄, hf₃ .N (by decide) (by decide) (by decide), hS₂, hN]) (by simp [hS₄, hK₃])
+        (by simp [hS₄, hf₃ .X (by decide) (by decide) (by decide), hS₂])
       refine ⟨v₅, S₅, ?_, hO₅⟩
       have hb := (((r₁.le le_rfl).trans (r₂.le le_rfl)).trans r₃).trans ((r₄.le le_rfl).trans r₅)
       refine hb.mono ?_
@@ -1013,6 +980,21 @@ def rowCost (n : ℕ) : ℕ := n * (edge3Cost n + 3) + 2 * n + 5
 theorem re_run (v : Bool) (S : ∀ k, List (Γ k)) (i : ℕ) (hI : S .I = cnt EmitSS.U i) :
     Run prog 1 ⟨some .re, v, S⟩ ⟨some .rh, v, update S .I (cnt EmitSS.U (i + 1))⟩ :=
   incr_run_cnt (M := prog) (k := .I) (u := EmitSS.U) rfl v hI
+
+-- Decrement the row count and copy it to the bit counter for the new row.
+private theorem start_row_run (v : Bool) {S : ∀ k, List (Γ k)} {rr : ℕ} (hS : Clean S)
+    (hRows : S .Rows = cnt EmitSS.U (rr + 1)) (hR : S .R = []) :
+    let S' := update (update S .Rows (cnt EmitSS.U rr)) .R (cnt EmitSS.U rr)
+    Run prog (1 + (2 * rr + 2)) ⟨some .rh, v, S⟩ ⟨some .bl, false, S'⟩ ∧ Clean S' := by
+  have r₁ := decr_run_cnt (M := prog) (self := .rh) (ifZero := .se) (ifPos := .rc0) (k := .Rows)
+    (u := EmitSS.U) rfl v (S := S) (n := rr) hRows
+  set S₁ := update S .Rows (cnt EmitSS.U rr) with hS₁
+  have r₂ := copy_run (M := prog) (a := .Rows) (c := .R) (t := .Tmp) (ua := EmitSS.U)
+    (uc := EmitSS.U) (ut := EmitSS.U) (l₁ := .rc0) (l₂ := .rc1) (next := .bl) rfl rfl
+    (by decide) (by decide) (by decide) rr 0 (Flag.tag true) S₁ (by simp [hS₁])
+    (by simp [hS₁, hR])
+    (by simp [hS₁, hS.2.2.2.2.2.2])
+  exact ⟨r₁.trans r₂, by simpa [Clean, hS₁] using hS⟩
 
 /- **The rows.** From `rh` with `rr` rows left, starting at the row `i` of a graph on
 `n = i + rr` vertices, and the bits `bs ++ rest` on `X`, where `bs` has one bit per pair of these
@@ -1048,48 +1030,33 @@ theorem rows_run (n : ℕ) : ∀ (rr i : ℕ), i + rr = n → ∀ (bs rest : Lis
       ⟨bs.take rr, bs.drop rr, (List.take_append_drop _ _).symm, by simp; omega⟩
     have hbs₂ : bs₂.length = (rowsPairs (i + 1) rr).length := by
       simp at hbs; omega
-    have r₁ := decr_run_cnt (M := prog) (self := .rh) (ifZero := .se) (ifPos := .rc0) (k := .Rows)
-      (u := EmitSS.U) rfl v (S := S) (n := rr) hRows
-    set S₁ := update S .Rows (cnt EmitSS.U rr) with hS₁
-    have r₂ := copy_run (M := prog) (a := .Rows) (c := .R) (t := .Tmp) (ua := EmitSS.U)
-      (uc := EmitSS.U) (ut := EmitSS.U) (l₁ := .rc0) (l₂ := .rc1) (next := .bl) rfl rfl
-      (by decide) (by decide) (by decide) rr 0 (Flag.tag true) S₁ (by simp [hS₁])
-      (by simp [hS₁, hR])
-      (by simp [hS₁, hS.2.2.2.2.2.2])
-    set S₂ := update S₁ .R (cnt EmitSS.U (rr + 0)) with hS₂
-    have hc₂ : Clean S₂ := by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hS
-      exact ⟨by simp [hS₂, hS₁, h1], by simp [hS₂, hS₁, h2], by simp [hS₂, hS₁, h3],
-        by simp [hS₂, hS₁, h4], by simp [hS₂, hS₁, h5], by simp [hS₂, hS₁, h6],
-        by simp [hS₂, hS₁, h7]⟩
+    obtain ⟨r₁₂, hc₂⟩ := start_row_run v hS hRows hR
+    set S₂ := update (update S .Rows (cnt EmitSS.U rr)) .R (cnt EmitSS.U rr) with hS₂
     obtain ⟨v₃, S₃, r₃, hX₃, hR₃, hZ₃, hK₃, hc₃, hf₃⟩ := bits_run i n (by omega) rr (by omega)
-      bs₁ (bs₂ ++ rest) hbs₁ kc false S₂ hc₂ (by simp [hS₂, hS₁, hI]) (by simp [hS₂])
-      (by simp [hS₂, hS₁, hN]) (by simp [hS₂, hS₁, hK]) (by simp [hS₂, hS₁, hX])
+      bs₁ (bs₂ ++ rest) hbs₁ kc false S₂ hc₂ (by simp [hS₂, hI]) (by simp [hS₂])
+      (by simp [hS₂, hN]) (by simp [hS₂, hK]) (by simp [hS₂, hX])
     have hI₃ : S₃ .I = cnt EmitSS.U i := by
       rw [hf₃ .I (by decide) (by decide) (by decide) (by decide) (by decide)]
-      simp [hS₂, hS₁, hI]
+      simp [hS₂, hI]
     have r₄ := re_run v₃ S₃ i hI₃
     set S₄ := update S₃ .I (cnt EmitSS.U (i + 1)) with hS₄
     have h4 : ∀ j, j ≠ .X → j ≠ .R → j ≠ .ZR → j ≠ .Kc → j ≠ .Rows → j ≠ .I → ¬Scratch j →
         S₄ j = S j := by
       intro j hX' hR' hZ hK' hRo hI' hs
       rw [hS₄, Function.update_of_ne hI', hf₃ j hX' hR' hZ hK' hs]
-      simp [hS₂, hS₁, Function.update_of_ne hR', Function.update_of_ne hRo]
-    have hc₄ : Clean S₄ := by
-      obtain ⟨h1, h2, h3, h4', h5, h6, h7⟩ := hc₃
-      exact ⟨by simp [hS₄, h1], by simp [hS₄, h2], by simp [hS₄, h3], by simp [hS₄, h4'],
-        by simp [hS₄, h5], by simp [hS₄, h6], by simp [hS₄, h7]⟩
+      simp [hS₂, Function.update_of_ne hR', Function.update_of_ne hRo]
+    have hc₄ : Clean S₄ := by simpa [hS₄, Clean] using hc₃
     obtain ⟨v₅, S₅, r₅, hX₅, hZ₅, hK₅, hI₅, hc₅, hf₅⟩ := ih (i + 1) (by omega) bs₂ rest hbs₂
       (kc + 2 * (scan (rowPairs i rr) bs₁).length) v₃ S₄ hc₄
       (by rw [hS₄, Function.update_of_ne (by decide), hf₃ .Rows (by decide) (by decide)
-        (by decide) (by decide) (by decide)]; simp [hS₂, hS₁])
+        (by decide) (by decide) (by decide)]; simp [hS₂])
       (by simp [hS₄]) (by rw [h4 .N (by decide) (by decide) (by decide) (by decide) (by decide)
         (by decide) (by decide)]; exact hN)
       (by rw [hS₄, Function.update_of_ne (by decide)]; exact hK₃)
       (by rw [hS₄, Function.update_of_ne (by decide)]; exact hR₃)
       (by rw [hS₄, Function.update_of_ne (by decide)]; exact hX₃)
     refine ⟨v₅, S₅, ?_, hX₅, ?_, ?_, by rw [hI₅]; congr 1; omega, hc₅, ?_⟩
-    · have hb := ((((r₁.le le_rfl).trans (r₂.le le_rfl)).trans r₃).trans (r₄.le le_rfl)).trans r₅
+    · have hb := (((r₁₂.le le_rfl).trans r₃).trans (r₄.le le_rfl)).trans r₅
       refine hb.mono ?_
       have hrr : rr ≤ n := by omega
       have hmul := Nat.mul_le_mul_right (edge3Cost n + 3) hrr
@@ -1097,7 +1064,7 @@ theorem rows_run (n : ℕ) : ∀ (rr i : ℕ), i + rr = n → ∀ (bs rest : Lis
       nlinarith
     · rw [hZ₅, hS₄, Function.update_of_ne (by decide), hZ₃, rowsPairs_succ,
         scan_append (by simp [length_rowPairs, hbs₁])]
-      simp [hS₂, hS₁, List.flatMap_append, frames_append, List.reverse_append, List.append_assoc]
+      simp [hS₂, List.flatMap_append, frames_append, List.reverse_append, List.append_assoc]
     · rw [hK₅, rowsPairs_succ, scan_append (by simp [length_rowPairs, hbs₁])]
       congr 1
       simp only [List.length_append]
@@ -1551,37 +1518,40 @@ theorem fin_run (K : ℕ) (FO FP : List Bool) (b : Bool) (S : ∀ k, List (Γ k)
 
 /-! ### Reading the input -/
 
-/- **Reading a number in unary.** -/
-theorem read_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
-    (hprog : prog self = readU c a self next) :
+-- Both readers consume one bit per step, pushing `d` units for each true bit.
+private theorem read_units_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X) (d : ℕ)
+    (hprog : (d = 1 ∧ prog self = readU c a self next) ∨
+      (d = 2 ∧ prog self = readU2 c a self next)) :
     ∀ (r : List Bool) (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
       match readUnaryLength r with
       | some (u, r') => ∃ v' S', Run prog (u + 1) ⟨some self, v, St⟩ ⟨some next, v', S'⟩ ∧
-          S' .X = r'.map Sym.bit ∧ S' c = cnt a u ++ St c ∧ ∀ j, j ≠ .X → j ≠ c → S' j = St j
+          S' .X = r'.map Sym.bit ∧ S' c = cnt a (d * u) ++ St c ∧
+          ∀ j, j ≠ .X → j ≠ c → S' j = St j
       | none => ∃ v' S', Run prog (r.length + 1) ⟨some self, v, St⟩ ⟨some .done, v', S'⟩ ∧
           ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
   intro r
   induction r with
   | nil =>
     intro v St hX
-    have hstep : TM2.stepAux (prog self) v St = ⟨some .done, true, St⟩ := by
-      simp [hprog, readU, TM2.stepAux, hX]
-    exact ⟨true, St, Run.single hstep, fun _ _ _ => rfl⟩
+    refine ⟨true, St, Run.single ?_, fun _ _ _ => rfl⟩
+    rcases hprog with ⟨_, hp⟩ | ⟨_, hp⟩
+    · simp [hp, readU, TM2.stepAux, hX]
+    · simp [hp, readU2, TM2.stepAux, hX]
   | cons b r ih =>
     intro v St hX
     cases b with
     | false =>
-      have hstep : TM2.stepAux (prog self) v St =
-          ⟨some next, false, update St .X (r.map Sym.bit)⟩ := by
-        simp [hprog, readU, TM2.stepAux, hX]
-      exact ⟨false, update St .X (r.map Sym.bit), Run.single hstep, Function.update_self _ _ _,
+      refine ⟨false, update St .X (r.map Sym.bit), Run.single ?_, Function.update_self _ _ _,
         by simp [Function.update_of_ne hcX], fun j hjX _ => Function.update_of_ne hjX _ _⟩
+      rcases hprog with ⟨_, hp⟩ | ⟨_, hp⟩
+      · simp [hp, readU, TM2.stepAux, hX]
+      · simp [hp, readU2, TM2.stepAux, hX]
     | true =>
-      set S1 := update (update St .X (r.map Sym.bit)) c (a :: St c) with hS1
-      have hstep : TM2.stepAux (prog self) v St = ⟨some self, true, S1⟩ := by
-        simp [hS1, hprog, readU, TM2.stepAux, hX, Function.update_of_ne hcX]
+      set S1 := update (update St .X (r.map Sym.bit)) c (cnt a d ++ St c) with hS1
       have h1 : TM2.step prog ⟨some self, v, St⟩ = some ⟨some self, true, S1⟩ := by
-        simp [TM2.step, hstep]
+        rcases hprog with ⟨rfl, hp⟩ | ⟨rfl, hp⟩
+        · simp [TM2.step, hS1, hp, readU, TM2.stepAux, hX, Function.update_of_ne hcX, cnt]
+        · simp [TM2.step, hS1, hp, readU2, TM2.stepAux, hX, Function.update_of_ne hcX, cnt]
       have hS1X : S1 .X = r.map Sym.bit := by
         simp [hS1, Function.update_of_ne hcX.symm]
       have hframe : ∀ S' : ∀ k, List (Γ k), (∀ j, j ≠ .X → j ≠ c → S' j = S1 j) →
@@ -1597,9 +1567,18 @@ theorem read_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
         exact ⟨v', S', Run.head h1 hrun, hframe S' hfr⟩
       · obtain ⟨v', S', hrun, hX', hc', hfr⟩ := ih'
         refine ⟨v', S', Run.head h1 hrun, hX', ?_, hframe S' hfr⟩
-        rw [hc', hS1, Function.update_self, cnt_succ]
-        simp only [cnt]
-        rw [List.append_cons, ← List.replicate_succ', List.replicate_succ, List.cons_append]
+        rw [hc', hS1, Function.update_self, ← List.append_assoc, cnt_add, Nat.mul_succ]
+
+/- **Reading a number in unary.** -/
+theorem read_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
+    (hprog : prog self = readU c a self next) :
+    ∀ (r : List Bool) (v : Bool) (St : ∀ k, List (Γ k)), St .X = r.map Sym.bit →
+      match readUnaryLength r with
+      | some (u, r') => ∃ v' S', Run prog (u + 1) ⟨some self, v, St⟩ ⟨some next, v', S'⟩ ∧
+          S' .X = r'.map Sym.bit ∧ S' c = cnt a u ++ St c ∧ ∀ j, j ≠ .X → j ≠ c → S' j = St j
+      | none => ∃ v' S', Run prog (r.length + 1) ⟨some self, v, St⟩ ⟨some .done, v', S'⟩ ∧
+          ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
+  simpa only [one_mul] using! read_units_run c self next a hcX 1 (.inl ⟨rfl, hprog⟩)
 
 
 /- **Reading a number in unary, two units per unit.** -/
@@ -1612,46 +1591,7 @@ theorem read2_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
           ∀ j, j ≠ .X → j ≠ c → S' j = St j
       | none => ∃ v' S', Run prog (r.length + 1) ⟨some self, v, St⟩ ⟨some .done, v', S'⟩ ∧
           ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
-  intro r
-  induction r with
-  | nil =>
-    intro v St hX
-    have hstep : TM2.stepAux (prog self) v St = ⟨some .done, true, St⟩ := by
-      simp [hprog, readU2, TM2.stepAux, hX]
-    exact ⟨true, St, Run.single hstep, fun _ _ _ => rfl⟩
-  | cons b r ih =>
-    intro v St hX
-    cases b with
-    | false =>
-      have hstep : TM2.stepAux (prog self) v St =
-          ⟨some next, false, update St .X (r.map Sym.bit)⟩ := by
-        simp [hprog, readU2, TM2.stepAux, hX]
-      exact ⟨false, update St .X (r.map Sym.bit), Run.single hstep, Function.update_self _ _ _,
-        by simp [Function.update_of_ne hcX], fun j hjX _ => Function.update_of_ne hjX _ _⟩
-    | true =>
-      set S1 := update (update St .X (r.map Sym.bit)) c (a :: a :: St c) with hS1
-      have hstep : TM2.stepAux (prog self) v St = ⟨some self, true, S1⟩ := by
-        simp [hS1, hprog, readU2, TM2.stepAux, hX, Function.update_of_ne hcX]
-      have h1 : TM2.step prog ⟨some self, v, St⟩ = some ⟨some self, true, S1⟩ := by
-        simp [TM2.step, hstep]
-      have hS1X : S1 .X = r.map Sym.bit := by
-        simp [hS1, Function.update_of_ne hcX.symm]
-      have hframe : ∀ S' : ∀ k, List (Γ k), (∀ j, j ≠ .X → j ≠ c → S' j = S1 j) →
-          ∀ j, j ≠ .X → j ≠ c → S' j = St j := by
-        intro S' hfr j hjX hjc
-        rw [hfr j hjX hjc, hS1, Function.update_of_ne hjc _ _, Function.update_of_ne hjX _ _]
-      have hread : readUnaryLength (true :: r) =
-          (readUnaryLength r).map fun res => (res.1 + 1, res.2) := rfl
-      have ih' := ih true S1 hS1X
-      rw [hread]
-      rcases hr : readUnaryLength r with _ | ⟨u, r'⟩ <;> rw [hr] at ih'
-      · obtain ⟨v', S', hrun, hfr⟩ := ih'
-        exact ⟨v', S', Run.head h1 hrun, hframe S' hfr⟩
-      · obtain ⟨v', S', hrun, hX', hc', hfr⟩ := ih'
-        refine ⟨v', S', Run.head h1 hrun, hX', ?_, hframe S' hfr⟩
-        rw [hc', hS1, Function.update_self, show 2 * (u + 1) = 2 * u + 1 + 1 by ring]
-        simp only [cnt, List.replicate_succ', List.append_assoc, List.singleton_append]
-        rfl
+  exact read_units_run c self next a hcX 2 (.inr ⟨rfl, hprog⟩)
 
 theorem se_nil (v : Bool) (S : ∀ k, List (Γ k)) (hX : S .X = []) :
     Run prog 1 ⟨some .se, v, S⟩ ⟨some .vi0, true, S⟩ :=
@@ -1737,27 +1677,23 @@ theorem length_bitEncode_wcode_le {n a b c₁ c₂ w : ℕ} (ha : a ≤ n + 1) (
   simp only [List.length_append, length_delimit, tail]
   omega
 
+private theorem length_delimited_map_le {α : Type} {l : List α} (encode : α → List Bool) {B : ℕ}
+    (h : ∀ c ∈ l, (encode c).length ≤ B) :
+    (l.map fun c => delimit (encode c)).flatten.length ≤ l.length * (2 * B + 1) := by
+  rw [List.length_flatten, List.map_map]
+  refine (List.sum_le_length_nsmul _ (2 * B + 1) ?_).trans_eq (by simp)
+  intro n hn
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hn
+  simp only [Function.comp_apply, length_delimit]
+  exact Nat.add_le_add_right (Nat.mul_le_mul_left 2 (h c hc)) 1
+
 theorem length_frames_le {l : List ((ℕ × ℕ × ℕ × ℕ) × ℕ)} {B : ℕ}
     (h : ∀ c ∈ l, (bitEncode c).length ≤ B) : (frames l).length ≤ l.length * (2 * B + 1) := by
-  induction l with
-  | nil => simp [frames]
-  | cons c l ih =>
-    have hc := h c List.mem_cons_self
-    have ih' := ih fun c' hc' => h c' (List.mem_cons_of_mem c hc')
-    simp only [frames, List.map_cons, List.flatten_cons, List.length_append, length_delimit,
-      List.length_cons] at ih' ⊢
-    nlinarith
+  exact length_delimited_map_le bitEncode h
 
 theorem length_framesP_le {l : List (ℕ × ℕ × ℕ × ℕ)} {B : ℕ}
     (h : ∀ c ∈ l, (bitEncode c).length ≤ B) : (framesP l).length ≤ l.length * (2 * B + 1) := by
-  induction l with
-  | nil => simp [framesP]
-  | cons c l ih =>
-    have hc := h c List.mem_cons_self
-    have ih' := ih fun c' hc' => h c' (List.mem_cons_of_mem c hc')
-    simp only [framesP, List.map_cons, List.flatten_cons, List.length_append, length_delimit,
-      List.length_cons] at ih' ⊢
-    nlinarith
+  exact length_delimited_map_le bitEncode h
 
 theorem length_edges_le (n : ℕ) (bits : List Bool) :
     (CircularReduction.edges n bits).length ≤ n * n := by
@@ -1780,24 +1716,15 @@ theorem rows_bad (n : ℕ) : ∀ (rr i : ℕ), i + rr = n → ∀ (bs : List Boo
   | succ rr ih =>
     intro i hn bs hbs kc v S hS hRows hI hN hK hR hX
     rw [rowsPairs_succ, List.length_append, length_rowPairs] at hbs
-    have r₁ := decr_run_cnt (M := prog) (self := .rh) (ifZero := .se) (ifPos := .rc0) (k := .Rows)
-      (u := EmitSS.U) rfl v (S := S) (n := rr) hRows
-    set S₁ := update S .Rows (cnt EmitSS.U rr) with hS₁
-    have r₂ := copy_run (M := prog) (a := .Rows) (c := .R) (t := .Tmp) (ua := EmitSS.U)
-      (uc := EmitSS.U) (ut := EmitSS.U) (l₁ := .rc0) (l₂ := .rc1) (next := .bl) rfl rfl
-      (by decide) (by decide) (by decide) rr 0 (Flag.tag true) S₁ (by simp [hS₁])
-      (by simp [hS₁, hR])
-      (by simp [hS₁, hS.2.2.2.2.2.2])
-    set S₂ := update S₁ .R (cnt EmitSS.U (rr + 0)) with hS₂
-    have hc₂ : Clean S₂ :=
-      clean_update (clean_update hS .Rows (by simp [Scratch]) _) .R (by simp [Scratch]) _
+    obtain ⟨r₁₂, hc₂⟩ := start_row_run v hS hRows hR
+    set S₂ := update (update S .Rows (cnt EmitSS.U rr)) .R (cnt EmitSS.U rr) with hS₂
     have hrr : rr ≤ n := by omega
     rcases lt_or_ge bs.length rr with hlt | hge
     · obtain ⟨v₃, S₃, r₃, hO₃⟩ := bits_bad i n (by omega) rr hrr bs hlt kc false S₂ hc₂
-        (by simp [hS₂, hS₁, hI]) (by simp [hS₂]) (by simp [hS₂, hS₁, hN])
-        (by simp [hS₂, hS₁, hK]) (by simp [hS₂, hS₁, hX])
+        (by simp [hS₂, hI]) (by simp [hS₂]) (by simp [hS₂, hN])
+        (by simp [hS₂, hK]) (by simp [hS₂, hX])
       refine ⟨v₃, S₃, ?_, hO₃⟩
-      have hb := ((r₁.le le_rfl).trans (r₂.le le_rfl)).trans r₃
+      have hb := (r₁₂.le le_rfl).trans r₃
       refine hb.mono ?_
       have hmul := Nat.mul_le_mul_right (edge3Cost n + 3) hrr
       have h2 : n * (edge3Cost n + 3) + 2 * n + 5 ≤
@@ -1810,25 +1737,25 @@ theorem rows_bad (n : ℕ) : ∀ (rr i : ℕ), i + rr = n → ∀ (bs : List Boo
       have hbs₂ : bs₂.length < (rowsPairs (i + 1) rr).length := by
         simp at hbs; omega
       obtain ⟨v₃, S₃, r₃, hX₃, hR₃, -, hK₃, hc₃, hf₃⟩ := bits_run i n (by omega) rr hrr
-        bs₁ bs₂ hbs₁ kc false S₂ hc₂ (by simp [hS₂, hS₁, hI]) (by simp [hS₂])
-        (by simp [hS₂, hS₁, hN]) (by simp [hS₂, hS₁, hK]) (by simp [hS₂, hS₁, hX])
+        bs₁ bs₂ hbs₁ kc false S₂ hc₂ (by simp [hS₂, hI]) (by simp [hS₂])
+        (by simp [hS₂, hN]) (by simp [hS₂, hK]) (by simp [hS₂, hX])
       have hI₃ : S₃ .I = cnt EmitSS.U i := by
         rw [hf₃ .I (by decide) (by decide) (by decide) (by decide) (by decide)]
-        simp [hS₂, hS₁, hI]
+        simp [hS₂, hI]
       have r₄ := re_run v₃ S₃ i hI₃
       set S₄ := update S₃ .I (cnt EmitSS.U (i + 1)) with hS₄
       obtain ⟨v₅, S₅, r₅, hO₅⟩ := ih (i + 1) (by omega) bs₂ hbs₂ _ v₃ S₄
         (clean_update hc₃ .I (by simp [Scratch]) _)
         (by rw [hS₄, Function.update_of_ne (by decide), hf₃ .Rows (by decide) (by decide)
-          (by decide) (by decide) (by decide)]; simp [hS₂, hS₁])
+          (by decide) (by decide) (by decide)]; simp [hS₂])
         (by simp [hS₄])
         (by rw [hS₄, Function.update_of_ne (by decide), hf₃ .N (by decide) (by decide)
-          (by decide) (by decide) (by decide)]; simp [hS₂, hS₁, hN])
+          (by decide) (by decide) (by decide)]; simp [hS₂, hN])
         (by rw [hS₄, Function.update_of_ne (by decide)]; exact hK₃)
         (by rw [hS₄, Function.update_of_ne (by decide)]; exact hR₃)
         (by rw [hS₄, Function.update_of_ne (by decide)]; exact hX₃)
       refine ⟨v₅, S₅, ?_, hO₅⟩
-      have hb := ((((r₁.le le_rfl).trans (r₂.le le_rfl)).trans r₃).trans (r₄.le le_rfl)).trans r₅
+      have hb := (((r₁₂.le le_rfl).trans r₃).trans (r₄.le le_rfl)).trans r₅
       refine hb.mono ?_
       have hmul := Nat.mul_le_mul_right (edge3Cost n + 3) hrr
       simp only [rowCost]

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectAbundancySupLeOfGcdFifteen
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.PrimeCounting
@@ -21,6 +22,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectAbundancySurp
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSum
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumNotIsEulerPrimeOfMod165Eq
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumGe
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPrimitiveNondeficientPrimeReciprocalSumGe
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLeOfGcdFifteen
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumLtOfSingleOddExponent
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLtLogTwoSub
@@ -93,42 +95,6 @@ Lemma 11 (`integers-2025-A59-lem-11`). -/
 public theorem_wanted oddPerfect_factorization_five_eq_one_of_dvd
     (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h165 : 165 ∣ n) :
     n.factorization 5 = 1
-
-/-- **Suryanarayana's bounds on the prime product of an odd perfect number.** Let $n$ be an odd
-perfect number and $H(n) = \prod_{p \mid n} p/(p-1)$, the product over the primes $p$ dividing $n$.
-If $\gcd(15, n) = 1$ then $H(n) \le 2.014754$; if $\gcd(15, n) = 3$ then $H(n) \le 2.096234$;
-if $\gcd(15, n) = 5$ then $H(n) \le 2.031002$; and if $\gcd(15, n) = 15$ then
-$H(n) \le 2.165439$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 2, Table 2 (`integers-2025-A59-prop-2`). -/
-public theorem_wanted oddPerfect_abundancySup_le_of_gcd_fifteen
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
-    (Nat.gcd 15 n = 1 → abundancySup n ≤ 2.014754) ∧
-      (Nat.gcd 15 n = 3 → abundancySup n ≤ 2.096234) ∧
-      (Nat.gcd 15 n = 5 → abundancySup n ≤ 2.031002) ∧
-      (Nat.gcd 15 n = 15 → abundancySup n ≤ 2.165439)
-
-/-- **Lower bound on the prime reciprocal sum of an odd primitive non-deficient number.** Let $n$
-be an odd primitive non-deficient number with least prime factor $p_1$, let
-$T(n) = \sum_{p \mid n} 1/p$ and $H(n) = \prod_{p \mid n} p/(p-1)$, with the sum and product over
-the primes $p$ dividing $n$, and let $S = H(n) - 2$ be the surplus of $n$. Then
-$T(n) \ge \log 2 - \frac{25}{32 p_1 \log p_1}
-\left(1 + \frac{2 \log \log p_1}{\log p_1}\right) + \frac{S}{2} - \frac{S^2}{4}$.
-
-The hypothesis that $n$ is odd is added: the statement as printed fails at $n = 6$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 7 (`integers-2025-A59-prop-7`). -/
-public theorem_wanted odd_primitiveNondeficient_primeReciprocalSum_ge
-    (n : ℕ) (hodd : Odd n) (hn : IsPrimitiveNondeficient n) :
-    Real.log 2 -
-          25 / (32 * (n.minFac : ℝ) * Real.log n.minFac) *
-            (1 + 2 * Real.log (Real.log n.minFac) / Real.log n.minFac) +
-        ((abundancySup n : ℝ) - 2) / 2 - ((abundancySup n : ℝ) - 2) ^ 2 / 4 ≤
-      ∑ p ∈ n.primeFactors, (1 : ℝ) / p
 
 /-- **Refined fifth-power bound on the Euler prime of an odd perfect number.** If $(n, q, e, m)$
 is in Eulerian form, that is, $n$ is an odd perfect number, $q$ is a prime coprime to $m$,

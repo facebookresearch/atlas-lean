@@ -808,16 +808,6 @@ theorem nonneg {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) : 0 ≤ π p := by
   have := hπ.antitoneOn hp ⟨zero_le_one, le_rfl⟩ hp.2
   rwa [hπ.map_one] at this
 
-theorem le_map_zero {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) : π p ≤ 1 := by
-  have := hπ.antitoneOn ⟨le_rfl, zero_le_one⟩ hp hp.1
-  rwa [hπ.map_zero] at this
-
--- Once a risk function vanishes at `q ∈ [0, 1]`, it vanishes on `[q, 1]`.
-theorem eq_zero_of_le {q p : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hq0 : π q = 0) (hp : p ∈ Icc q 1) :
-    π p = 0 := by
-  have hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hq.1.trans hp.1, hp.2⟩
-  exact le_antisymm (hq0 ▸ hπ.antitoneOn hq hp' hp.1) (hπ.nonneg hp')
-
 -- The derivative of a differentiable risk function is nonpositive on `[0, 1]`.
 theorem deriv_nonpos {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hd : DifferentiableAt ℝ π p) :
     deriv π p ≤ 0 := by
@@ -831,7 +821,8 @@ theorem deriv_mul_eq_zero {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hq0 : π q = 0
   rcases eq_or_lt_of_le hq.2 with h | h
   · simp [h]
   · have hcongr : EqOn π (fun _ => (0 : ℝ)) (Icc q 1) := fun p hp =>
-      hπ.eq_zero_of_le hq hq0 hp
+      let hp' : p ∈ Icc (0 : ℝ) 1 := ⟨hq.1.trans hp.1, hp.2⟩
+      le_antisymm (hq0 ▸ hπ.antitoneOn hq hp' hp.1) (hπ.nonneg hp')
     have hw : derivWithin π (Icc q 1) q = 0 := by
       rw [derivWithin_congr hcongr hq0]
       exact congrFun (derivWithin_fun_const _ _) q

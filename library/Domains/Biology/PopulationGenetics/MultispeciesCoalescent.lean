@@ -164,6 +164,42 @@ def shape : SpeciesTree n → MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTr
   | leaf i => .leaf i
   | node l r _ => .node l.shape r.shape
 
+open MathlibExt.Biology.Phylogenetics.TreeCount (PlaneTree)
+
+/-- A species is below the root exactly when it occurs among the leaf labels. -/
+theorem mem_taxa_iff_mem_leaves : ∀ (T : SpeciesTree n) (i : Fin n),
+    i ∈ T.taxa ↔ i ∈ T.shape.leaves
+  | .leaf j, i => by simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves]
+  | .node l r _, i => by
+    simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves, mem_taxa_iff_mem_leaves l,
+      mem_taxa_iff_mem_leaves r]
+
+/-- Every species tree has at least one taxon. -/
+theorem taxa_nonempty : ∀ T : SpeciesTree n, T.taxa.Nonempty
+  | .leaf i => singleton_nonempty i
+  | .node l _ _ => (taxa_nonempty l).mono subset_union_left
+
+/-- The taxa below the root form a cluster of the tree. -/
+theorem taxa_mem_clusters : ∀ T : SpeciesTree n, T.taxa ∈ T.clusters
+  | .leaf _ => mem_singleton_self _
+  | .node _ _ _ => mem_insert_self _ _
+
+/-- Every cluster consists of taxa of the tree. -/
+theorem subset_taxa_of_mem_clusters : ∀ {T : SpeciesTree n} {c : Finset (Fin n)},
+    c ∈ T.clusters → c ⊆ T.taxa
+  | .leaf _, c, hc => by rw [mem_singleton.1 hc]; rfl
+  | .node l r _, c, hc => by
+    simp only [SpeciesTree.clusters, mem_insert, mem_union] at hc
+    rcases hc with rfl | hc | hc
+    · exact subset_refl _
+    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_left
+    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_right
+
+/-- The species tree with every leaf label `i` replaced by `σ i`. -/
+def relabel (σ : Equiv.Perm (Fin n)) : SpeciesTree n → SpeciesTree n
+  | .leaf i => .leaf (σ i)
+  | .node l r t => .node (relabel σ l) (relabel σ r) t
+
 end SpeciesTree
 
 open SpeciesTree
@@ -288,6 +324,37 @@ def cladesAlong {m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) (t 
     Finset (Finset (Fin n)) :=
   (range (t + 1)).biUnion fun u => (mergeAlong bs h u).toFinset
 
+private theorem mergeBlocks_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (bs : List (Finset (Fin n))) (i j : ℕ) :
+    mergeBlocks (bs.map f) i j = (mergeBlocks bs i j).map f := by
+  have hget : ∀ k, (bs.map f).getD k ∅ = f (bs.getD k ∅) := fun k => by
+    conv_lhs => rw [← hf0]
+    rw [List.getD_map]
+  simp only [mergeBlocks, hget, ← hf, ← List.map_set, List.eraseIdx_map]
+
+private theorem mergeAlong_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
+    (h : RankedHistory m) (t : ℕ) :
+    mergeAlong (bs.map f) h t = (mergeAlong bs h t).map f := by
+  unfold mergeAlong
+  generalize (List.finRange (m - 1)).take t = L
+  induction L generalizing bs with
+  | nil => rfl
+  | cons i L ih =>
+    simp only [List.foldl_cons]
+    rw [mergeBlocks_map hf0 hf, ih]
+
+/-- A map preserving unions and the empty block sends the clusters formed in the first `t`
+mergers to their images, even when the source and target taxon sets differ. -/
+theorem cladesAlong_map {q : ℕ} {f : Finset (Fin n) → Finset (Fin q)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) {m : ℕ} (bs : List (Finset (Fin n)))
+    (h : RankedHistory m) (t : ℕ) :
+    cladesAlong (bs.map f) h t = (cladesAlong bs h t).image f := by
+  have hmap (l : List (Finset (Fin n))) : (l.map f).toFinset = l.toFinset.image f := by
+    ext a
+    simp
+  simp only [cladesAlong, mergeAlong_map hf0 hf, hmap, biUnion_image]
+
 /-! ### The multispecies coalescent -/
 
 /-- One population of the multispecies coalescent along a branch of length `t`. It receives
@@ -333,6 +400,50 @@ theorem geneTreeProb_node_length (l r : SpeciesTree n) (t t' : ℝ)
     (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
     geneTreeProb (.node l r t) E = geneTreeProb (.node l r t') E :=
   rfl
+
+private theorem branchStep_map {f : Finset (Fin n) → Finset (Fin n)} (hf0 : f ∅ = ∅)
+    (hf : ∀ x y, f (x ∪ y) = f x ∪ f y) (t : ℝ) (m : ℕ) (bs : List (Finset (Fin n)))
+    (acc : Finset (Finset (Fin n))) (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
+    branchStep t m (bs.map f) (acc.image f) k =
+      branchStep t m bs acc fun j bs' acc' => k j (bs'.map f) (acc'.image f) := by
+  simp only [branchStep, mergeAlong_map hf0 hf, cladesAlong_map hf0 hf, image_union]
+
+private theorem exitLaw_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
+    (k : ℕ → List (Finset (Fin n)) → Finset (Finset (Fin n)) → ℝ) :
+    exitLaw (relabel σ T) k = exitLaw T fun m bs acc =>
+      k m (bs.map (Finset.map σ.toEmbedding)) (acc.image (Finset.map σ.toEmbedding)) := by
+  induction T generalizing k with
+  | leaf i => simp [relabel, exitLaw]
+  | node l r t ihl ihr =>
+    simp only [relabel, exitLaw]
+    rw [ihl]
+    congr 1
+    funext ml bl al
+    rw [ihr]
+    congr 1
+    funext mr br ar
+    rw [← List.map_append, ← image_union,
+      branchStep_map (Finset.map_empty σ.toEmbedding) Finset.map_union]
+
+/-- The weight of `E` on the relabeled tree equals the weight on `T` of the event that the
+relabeled clusters lie in `E`. These weights are probabilities when all non-root internal branch
+lengths are nonnegative. -/
+theorem geneTreeProb_relabel (σ : Equiv.Perm (Fin n)) (T : SpeciesTree n)
+    (E : Finset (Finset (Fin n)) → Prop) [DecidablePred E] :
+    geneTreeProb (relabel σ T) E =
+      geneTreeProb T fun G => E (G.image (Finset.map σ.toEmbedding)) := by
+  cases T with
+  | leaf i => simp [relabel, geneTreeProb]
+  | node l r t =>
+    simp only [relabel, geneTreeProb]
+    rw [exitLaw_relabel]
+    congr 1
+    funext ml bl al
+    rw [exitLaw_relabel]
+    congr 1
+    funext mr br ar
+    simp only [← List.map_append, cladesAlong_map (Finset.map_empty σ.toEmbedding) Finset.map_union,
+      image_union]
 
 /-- If a continuation takes the constant value `c` whenever at least one lineage exits, then
 so does `exitLaw` (Tavaré's probabilities sum to one and random joining is a probability). -/
@@ -491,7 +602,9 @@ private theorem card_eq_le_of_forall {α β : Type*} [Fintype α] [DecidableEq �
   · push Not at hx
     simp [hx]
 
-private theorem integral_ite_le {m : ℕ} {β : Type*} [DecidableEq β] (Φ : RankedHistory m → β)
+/-- Under random joining, an outcome outside `P` is at most as probable as `M` if each
+nonempty fiber outside `P` has at most as many ranked histories as the fiber of `M`. -/
+theorem integral_randomJoining_ite_le {m : ℕ} {β : Type*} [DecidableEq β] (Φ : RankedHistory m → β)
     (M G : β) (P : β → Prop)
     (h : ∀ x, ¬ P (Φ x) → #{y | Φ y = Φ x} ≤ #{y | Φ y = M}) (hG : ¬ P G) :
     ∫ x, (if Φ x = G then (1 : ℝ) else 0) ∂randomJoining m ≤
@@ -558,49 +671,37 @@ theorem clusters_triple (t : ℝ) : (triple t).clusters = tripleTree {0, 1} := b
   simp only [triple, clusters, taxa, tripleTree]
   decide
 
+/-- For `i < j` among three labels and real `t`, the weight of the cherry `{i, j}` is
+`1 - (2/3) e^{-t}` if `j = 1` and `(1/3) e^{-t}` otherwise. -/
+private theorem triple_cherry_weight (t : ℝ) (i j : Fin 3) (hij : i < j) :
+    geneTreeProb (triple t) (· = tripleTree {i, j}) =
+      if j = 1 then 1 - 2 / 3 * Real.exp (-t) else 1 / 3 * Real.exp (-t) := by
+  simp only [geneTreeProb, triple, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    ite_one_zero_ratCast, integral_randomJoining_ratCast]
+  have key : ∀ a b : ℚ, a = (if j = 1 then 1 else 0) → b = 1 / 3 →
+      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) =
+        if j = 1 then 1 - 2 / 3 * Real.exp (-t) else 1 / 3 * Real.exp (-t) := by
+    rintro _ _ rfl rfl
+    rw [tavareProb_two_one, tavareProb_two_two]
+    split_ifs <;> push_cast <;> ring
+  apply key <;> clear key <;> revert i j <;> decide +kernel
+
 /-- **Three-species concordance** (Hudson 1983; Pamilo & Nei 1988): with one lineage per
 species and internal branch length `t`, the gene tree matches the species tree with
 probability `1 - (2/3) e^{-t}`. (An identity for every real `t`; branch lengths are `t ≥ 0`.) -/
 theorem geneTreeProb_triple_matching (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {0, 1}) = 1 - 2 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 1 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 - 2 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_one, tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 0 1 (by decide)
 
 /-- Each discordant three-species gene tree has probability `(1/3) e^{-t}`: cherry `{0, 2}`. -/
 theorem geneTreeProb_triple_cherry_02 (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {0, 2}) = 1 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 0 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 0 2 (by decide)
 
 /-- Each discordant three-species gene tree has probability `(1/3) e^{-t}`: cherry `{1, 2}`. -/
 theorem geneTreeProb_triple_cherry_12 (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {1, 2}) = 1 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 0 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 1 2 (by decide)
 
 /-- **No anomalous gene trees for three species** (Degnan & Rosenberg 2006): for a positive
 internal branch, each discordant gene tree is strictly less probable than the matching one. -/
@@ -696,33 +797,32 @@ theorem geneTreeProb_caterpillar_matching (x y : ℝ) :
   push_cast
   ring
 
-/-- The symmetric gene tree `((A, C), (B, D))` on the caterpillar species tree has probability
-`g(x, y)` (Degnan & Rosenberg 2006, eq. (2)). -/
-theorem geneTreeProb_caterpillar_AC_BD (x y : ℝ) :
-    geneTreeProb (caterpillar x y) (· = balancedTree 0 2 1 3) = drG x y := by
+/-- For real `x, y`, either balanced gene tree with a discordant split on the caterpillar
+has weight `drG x y`. -/
+private theorem caterpillar_discordant_weight (x y : ℝ) (G : Finset (Finset (Fin 4)))
+    (hG : G = balancedTree 0 2 1 3 ∨ G = balancedTree 0 3 1 2) :
+    geneTreeProb (caterpillar x y) (· = G) = drG x y := by
   simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
     sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
     ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y (0) (0) (0) (1/9) (1/9) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
+  trans catComb x y 0 0 0 (1 / 9) (1 / 9)
+  · apply catComb_congr <;> rcases hG with rfl | rfl <;> decide +kernel
   simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
     tavareProb_three_two, tavareProb_three_three, drG, neg_add, Real.exp_add]
   push_cast
   ring
 
+/-- The symmetric gene tree `((A, C), (B, D))` on the caterpillar species tree has probability
+`g(x, y)` (Degnan & Rosenberg 2006, eq. (2)). -/
+theorem geneTreeProb_caterpillar_AC_BD (x y : ℝ) :
+    geneTreeProb (caterpillar x y) (· = balancedTree 0 2 1 3) = drG x y := by
+  exact caterpillar_discordant_weight x y _ (Or.inl rfl)
+
 /-- The symmetric gene tree `((A, D), (B, C))` on the caterpillar species tree has probability
 `g(x, y)`, the same as `((A, C), (B, D))` (Degnan & Rosenberg 2006). -/
 theorem geneTreeProb_caterpillar_AD_BC (x y : ℝ) :
     geneTreeProb (caterpillar x y) (· = balancedTree 0 3 1 2) = drG x y := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y (0) (0) (0) (1/9) (1/9) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three, drG, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact caterpillar_discordant_weight x y _ (Or.inr rfl)
 
 /-- The symmetric gene tree `((A, B), (C, D))` on the caterpillar species tree has probability
 `h(x, y)` (Degnan & Rosenberg 2006, eq. (3)). -/
@@ -959,7 +1059,7 @@ theorem balanced_no_anomaly {y₁ y₂ : ℝ} (hy₁ : 0 ≤ y₁) (hy₂ : 0 �
   refine sum_le_sum fun j' hj' => mul_le_mul_of_nonneg_left ?_
     (tavareProb_nonneg hj' hy₂)
   refine integral_mono .of_finite .of_finite fun h' => ?_
-  refine integral_ite_le _ _ _ (fun _ => False) ?_ not_false
+  refine integral_randomJoining_ite_le _ _ _ (fun _ => False) ?_ not_false
   simp only [not_false_eq_true, forall_const]
   rcases (show j = 1 ∨ j = 2 by simp at hj; omega) with rfl | rfl <;>
   rcases (show j' = 1 ∨ j' = 2 by simp at hj'; omega) with rfl | rfl <;>
@@ -976,49 +1076,39 @@ def DisplaysSplit (a b : Fin 4) (G : Finset (Finset (Fin 4))) : Prop :=
 instance (a b : Fin 4) : DecidablePred (DisplaysSplit a b) := fun _ =>
   inferInstanceAs (Decidable (_ ∨ _))
 
+/-- For `i ≠ 0` and real branch lengths `x, y`, the weight of the split pairing `0` with `i`
+on the caterpillar depends only on `y` and whether `i = 1`. -/
+private theorem caterpillar_split_weight (x y : ℝ) (i : Fin 4) (hi : i ≠ 0) :
+    geneTreeProb (caterpillar x y) (DisplaysSplit 0 i) =
+      if i = 1 then 1 - 2 / 3 * Real.exp (-y) else 1 / 3 * Real.exp (-y) := by
+  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
+    ite_one_zero_ratCast, integral_randomJoining_ratCast]
+  trans catComb x y (if i = 1 then 1 else 0) (if i = 1 then 1 else 0) (1 / 3) (1 / 3) (1 / 3)
+  · apply catComb_congr <;> revert i <;> decide +kernel
+  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
+    tavareProb_three_two, tavareProb_three_three]
+  split_ifs <;> push_cast <;> ring
+
 /-- **No anomalous unrooted quartets, caterpillar species tree** (Allman, Degnan & Rhodes 2011):
 the unrooted gene quartet matches the species quartet `01 | 23` with probability
 `1 - (2/3) e^{-y}`, where `y` is the length of the internal edge of the unrooted species
 quartet (the shallower internal branch). -/
 theorem geneTreeProb_caterpillar_split_01 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 1) = 1 - 2 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 1 1 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 1 (by decide)
 
 /-- On the caterpillar species tree the discordant unrooted gene quartet `02 | 13` has
 probability `(1/3) e^{-y}`. -/
 theorem geneTreeProb_caterpillar_split_02 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 2) = 1 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 0 0 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 2 (by decide)
 
 /-- On the caterpillar species tree the discordant unrooted gene quartet `03 | 12` has
 probability `(1/3) e^{-y}`. -/
 theorem geneTreeProb_caterpillar_split_03 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 3) = 1 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 0 0 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 3 (by decide)
 
 /-- The gene-tree probability on the balanced species tree, given the random-joining
 probabilities `a, b, c, d` of the event in the four cases for the numbers of lineages leaving
@@ -1035,46 +1125,39 @@ private theorem balComb_congr (y₁ y₂ : ℝ) {a b c d : ℚ} (A B C D : ℚ) 
   subst ha hb hc hd
   rfl
 
+/-- For `i ≠ 0` and real branch lengths `y₁, y₂`, the weight of the split pairing `0` with `i`
+on the balanced tree depends only on `y₁ + y₂` and whether `i = 1`. -/
+private theorem balanced_split_weight (y₁ y₂ : ℝ) (i : Fin 4) (hi : i ≠ 0) :
+    geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 i) =
+      if i = 1 then 1 - 2 / 3 * Real.exp (-(y₁ + y₂)) else 1 / 3 * Real.exp (-(y₁ + y₂)) := by
+  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
+    integral_randomJoining_ratCast]
+  let p : ℚ := if i = 1 then 1 else 0
+  trans balComb y₁ y₂ p p p (1 / 3)
+  · apply balComb_congr <;> revert i <;> decide +kernel
+  simp only [balComb, tavareProb_two_one, tavareProb_two_two, neg_add, Real.exp_add, p]
+  split_ifs <;> push_cast <;> ring
+
 /-- **No anomalous unrooted quartets, balanced species tree** (Allman, Degnan & Rhodes 2011):
 on `((0, 1), (2, 3))` the unrooted gene quartet matches `01 | 23` with probability
 `1 - (2/3) e^{-(y₁ + y₂)}`, where `y₁ + y₂` is the internal edge of the unrooted species
 quartet. -/
 theorem geneTreeProb_balanced_split_01 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 1) = 1 - 2 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 1 1 1 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_one, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 1 (by decide)
 
 /-- On the balanced species tree the discordant unrooted gene quartet `02 | 13` has
 probability `(1/3) e^{-(y₁ + y₂)}`. -/
 theorem geneTreeProb_balanced_split_02 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 2) = 1 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 0 0 0 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 2 (by decide)
 
 /-- On the balanced species tree the discordant unrooted gene quartet `03 | 12` has
 probability `(1/3) e^{-(y₁ + y₂)}`. -/
 theorem geneTreeProb_balanced_split_03 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 3) = 1 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 0 0 0 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 3 (by decide)
 
 /-- **The species quartet maximizes quartet support** (Allman, Degnan & Rhodes 2011; Mirarab
 et al. 2014): for a positive internal edge, the unrooted gene quartet matching the species
@@ -1110,11 +1193,13 @@ instance {m : ℕ} (h : RankedHistory m) (S : Finset (Fin m)) : Decidable (IsCla
 
 /-! #### Rosenberg's clade probability by conditioning on the first merger -/
 
-/-- Merging two blocks `a < b` replaces them by their union. -/
-private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : ℕ} (hab : a < b)
-    (hb : b < bs.length) :
-    ∃ R : List (Finset (Fin n)), bs.Perm (bs[a] :: bs[b] :: R) ∧
-      (mergeBlocks bs a b).Perm ((bs[a] ∪ bs[b]) :: R) := by
+/-- At valid indices `a < b` in a list, there is a common remainder `R` such that the
+original list is a permutation of `bs[a] :: bs[b] :: R` and the list after replacing entry
+`a` by `U` and deleting entry `b` is a permutation of `U :: R`. -/
+theorem replacePair_perm {α : Type*} {bs : List α} {a b : ℕ} (hab : a < b)
+    (hb : b < bs.length) (U : α) :
+    ∃ R : List α, bs.Perm (bs[a] :: bs[b] :: R) ∧
+      ((bs.set a U).eraseIdx b).Perm (U :: R) := by
   have ha : a < bs.length := hab.trans hb
   have hlen : b - 1 < (bs.eraseIdx a).length := by
     rw [List.length_eraseIdx_of_lt ha]; omega
@@ -1125,12 +1210,7 @@ private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : �
   · refine (List.getElem_cons_eraseIdx_perm ha).symm.trans (List.Perm.cons _ ?_)
     rw [← hget]
     exact (List.getElem_cons_eraseIdx_perm hlen).symm
-  · set U := bs[a] ∪ bs[b]
-    have hU : bs.getD a ∅ ∪ bs.getD b ∅ = U := by
-      rw [List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb]
-    unfold mergeBlocks
-    rw [hU]
-    have hb' : b < (bs.set a U).length := by simpa using hb
+  · have hb' : b < (bs.set a U).length := by simpa using hb
     have h1 := List.getElem_cons_eraseIdx_perm hb'
     have h2 := List.set_perm_cons_eraseIdx ha U
     have h3 : (bs.set a U)[b] = bs[b] := by
@@ -1144,8 +1224,9 @@ private theorem mergeBlocks_perm {n : ℕ} {bs : List (Finset (Fin n))} {a b : �
       exact (List.getElem_cons_eraseIdx_perm hlen).symm
     exact (List.perm_cons _).1 h4
 
-/-- The two lineages of a pair, in increasing order. -/
-private theorem pair_min_max {k : ℕ} (q : LineagePair k) :
+/-- Each pair is `{x, y}` for indices `x < y`; taking the minimum and maximum of its
+natural labels (with default zero) gives the values of `x` and `y`, respectively. -/
+theorem pair_min_max {k : ℕ} (q : LineagePair k) :
     ∃ x y : Fin k, x < y ∧ q.1 = {x, y} ∧
       (q.1.map Fin.valEmbedding).min.getD 0 = x ∧
       (q.1.map Fin.valEmbedding).max.getD 0 = y := by
@@ -1164,8 +1245,8 @@ private theorem pair_min_max {k : ℕ} (q : LineagePair k) :
   · have he' : q.1 = {y, x} := by rw [he, Finset.pair_comm]
     exact ⟨y, x, h, he', key y x h he'⟩
 
-/-- Relabel a pair of lineages along an equality of lineage counts. -/
-private def castPair {a b : ℕ} (e : a = b) (q : LineagePair a) : LineagePair b :=
+/-- Transport a pair along an equality of counts by applying `finCongr` to both indices. -/
+def castPair {a b : ℕ} (e : a = b) (q : LineagePair a) : LineagePair b :=
   ⟨q.1.map (finCongr e).toEmbedding, by rw [card_map, q.2]⟩
 
 private theorem castPair_val {a b : ℕ} (e : a = b) (q : LineagePair a) :
@@ -1182,12 +1263,14 @@ private theorem castPair_castPair {a b c : ℕ} (e : a = b) (e' : b = c) (q : Li
   subst e e'
   simp only [castPair_rfl]
 
-/-- The history of the lineages left after the first event. -/
-private def tailH {L : ℕ} (h : RankedHistory (L + 2)) : RankedHistory (L + 1) :=
+/-- Drop event zero from a history on `L + 2` lineages. Event `i` in the resulting history
+on `L + 1` lineages has the same pair of numerical indices as event `i + 1` in the input. -/
+def tailH {L : ℕ} (h : RankedHistory (L + 2)) : RankedHistory (L + 1) :=
   fun i => castPair (by simp) (h (Fin.cast (by simp) i.succ))
 
-/-- A first event followed by a history of the remaining lineages. -/
-private def consH {L : ℕ} (q : LineagePair (L + 2)) (g : RankedHistory (L + 1)) :
+/-- Form a history on `L + 2` lineages with pair `q` at event zero and the pair of `g`
+at index `i` at each event `i + 1`. -/
+def consH {L : ℕ} (q : LineagePair (L + 2)) (g : RankedHistory (L + 1)) :
     RankedHistory (L + 2) :=
   fun i => if hi : (i : ℕ) = 0 then castPair (by omega) q
     else castPair (by simp; omega) (g ⟨i - 1, by omega⟩)
@@ -1197,8 +1280,9 @@ private theorem history_congr {L : ℕ} (h : RankedHistory L) {i j : Fin (L - 1)
   subst hij
   exact castPair_rfl _ _
 
-/-- A history of `L + 2` lineages is its first event and the history of the rest. -/
-private def historyEquiv (L : ℕ) :
+/-- Splitting off event zero is a bijection between histories on `L + 2` lineages and
+pairs consisting of the initial unordered pair and a history on `L + 1` lineages. -/
+def historyEquiv (L : ℕ) :
     RankedHistory (L + 2) ≃ LineagePair (L + 2) × RankedHistory (L + 1) where
   toFun h := (h ⟨0, by omega⟩, tailH h)
   invFun x := consH x.1 x.2
@@ -1223,25 +1307,46 @@ private def historyEquiv (L : ℕ) :
       ext
       simp
 
-/-- The first event of a history, as positions `a < b` of the merged lineages. -/
-private def firstMerge {L : ℕ} (h : RankedHistory (L + 2)) {n : ℕ} (bs : List (Finset (Fin n))) :
+/-- Apply `mergeBlocks` at the minimum and maximum natural labels of `q`: on a list of
+length `L` this replaces the lower entry by the union and deletes the higher entry. -/
+def mergeQ {n L : ℕ} (q : LineagePair L) (bs : List (Finset (Fin n))) :
     List (Finset (Fin n)) :=
-  mergeBlocks bs (((h ⟨0, by omega⟩).1.map Fin.valEmbedding).min.getD 0)
-    (((h ⟨0, by omega⟩).1.map Fin.valEmbedding).max.getD 0)
+  mergeBlocks bs ((q.1.map Fin.valEmbedding).min.getD 0) ((q.1.map Fin.valEmbedding).max.getD 0)
 
-private theorem mergeAlong_zero {n m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) :
+/-- For a pair `q` on a list of matching length, there are indices `x < y` forming `q` and
+a list `R` such that the input permutes to the two selected entries followed by `R` and
+`mergeQ q` permutes to their union followed by the same `R`. -/
+theorem mergeQ_perm {n L : ℕ} (q : LineagePair L) {bs : List (Finset (Fin n))}
+    (hlen : bs.length = L) :
+    ∃ x y : Fin L, x < y ∧ q.1 = {x, y} ∧ ∃ R,
+      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
+      (mergeQ q bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
+  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max q
+  have hxy' : (x : ℕ) < y := hxy
+  unfold mergeQ mergeBlocks
+  rw [hx, hy, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  exact ⟨x, y, hxy, he, replacePair_perm hxy' (by omega) _⟩
+
+private abbrev firstMerge {L : ℕ} (h : RankedHistory (L + 2)) {n : ℕ}
+    (bs : List (Finset (Fin n))) := mergeQ (h ⟨0, by omega⟩) bs
+
+/-- Taking zero events from any history leaves the starting list unchanged. -/
+theorem mergeAlong_zero {n m : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory m) :
     mergeAlong bs h 0 = bs := by
   simp [mergeAlong]
 
-private theorem mergeAlong_succ {n L : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory (L + 2))
-    (t : ℕ) : mergeAlong bs h (t + 1) = mergeAlong (firstMerge h bs) (tailH h) t := by
+/-- For a history on `L + 2` lineages and any starting list, taking `t + 1` events
+amounts to applying the first pair and taking `t` events of the remaining history. -/
+theorem mergeAlong_succ {n L : ℕ} (bs : List (Finset (Fin n))) (h : RankedHistory (L + 2))
+    (t : ℕ) : mergeAlong bs h (t + 1) =
+      mergeAlong (mergeQ (historyEquiv L h).1 bs) (historyEquiv L h).2 t := by
   unfold mergeAlong
   change ((List.finRange (L + 1)).take (t + 1)).foldl _ bs =
     ((List.finRange L).take t).foldl _ (firstMerge h bs)
   rw [List.finRange_succ, List.take_succ_cons, List.foldl_cons, ← List.map_take, List.foldl_map]
   congr 1
   funext bs' i
-  simp only [tailH, castPair_val]
+  simp only [historyEquiv, Equiv.coe_fn_mk, tailH, castPair_val]
   rfl
 
 private theorem mergeAlong_of_le_one {n m : ℕ} (hm : m ≤ 1) (bs : List (Finset (Fin n)))
@@ -1255,7 +1360,7 @@ section Invariants
 variable {n : ℕ} (S : Finset (Fin n))
 
 /-- The blocks are pairwise disjoint and nonempty. -/
-private def GoodBlocks (bs : List (Finset (Fin n))) : Prop :=
+def GoodBlocks (bs : List (Finset (Fin n))) : Prop :=
   bs.Pairwise Disjoint ∧ ∀ B ∈ bs, B.Nonempty
 
 /-- Every block lies inside `S` or outside it. -/
@@ -1269,7 +1374,9 @@ private def Dirty (bs : List (Finset (Fin n))) : Prop := ∃ B ∈ bs, ¬ B ⊆ 
 
 variable {S}
 
-private theorem inv_merge {bs M R : List (Finset (Fin n))} {A B : Finset (Fin n)}
+/-- If two lists permute respectively to `A :: B :: R` and `(A ∪ B) :: R`, pairwise
+disjointness and nonemptiness of all blocks in the first imply both in the second. -/
+theorem inv_merge {bs M R : List (Finset (Fin n))} {A B : Finset (Fin n)}
     (h1 : bs.Perm (A :: B :: R)) (h2 : M.Perm ((A ∪ B) :: R)) (h : GoodBlocks bs) :
     GoodBlocks M := by
   have hsymm : Std.Symm (α := Finset (Fin n)) Disjoint := ⟨fun _ _ h => h.symm⟩
@@ -1346,20 +1453,6 @@ private theorem not_mem_of_dirty {bs : List (Finset (Fin n))} (h : GoodBlocks bs
 
 end Invariants
 
-/-- The first event of a history of `L + 2` blocks merges two of them. -/
-private theorem firstMerge_perm {n L : ℕ} (h : RankedHistory (L + 2)) {bs : List (Finset (Fin n))}
-    (hlen : bs.length = L + 2) :
-    ∃ x y : Fin (L + 2), x < y ∧ (h ⟨0, by omega⟩).1 = {x, y} ∧ ∃ R,
-      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
-      (firstMerge h bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
-  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max (h ⟨0, by omega⟩)
-  have hxy' : (x : ℕ) < y := hxy
-  obtain ⟨R, h1, h2⟩ := mergeBlocks_perm (bs := bs) hxy' (by omega)
-  refine ⟨x, y, hxy, he, R, h1, ?_⟩
-  unfold firstMerge
-  rw [hx, hy]
-  exact h2
-
 /-- From a list with a block meeting both `S` and its complement, `S` is never a block. -/
 private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
     ∀ (L : ℕ) (bs : List (Finset (Fin n))), bs.length = L → GoodBlocks bs → Dirty S bs →
@@ -1375,7 +1468,7 @@ private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
     rcases t with _ | t
     · rw [mergeAlong_zero]; exact not_mem_of_dirty hi hd
     rw [mergeAlong_succ]
-    obtain ⟨x, y, -, -, R, h1, h2⟩ := firstMerge_perm h hlen
+    obtain ⟨x, y, -, -, R, h1, h2⟩ := mergeQ_perm (historyEquiv L h).1 hlen
     refine ih _ ?_ (inv_merge h1 h2 hi) (dirty_merge h1 h2 hd) _ _
     have := h1.length_eq
     have := h2.length_eq
@@ -1386,16 +1479,10 @@ private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
 private theorem card_filter_getElem {α : Type*} (p : α → Prop) [DecidablePred p] :
     ∀ (l : List α) {k : ℕ} (hk : l.length = k),
       #{i : Fin k | p (l[(i : ℕ)]'(by omega))} = l.countP (fun x => decide (p x)) := by
-  intro l
-  induction l with
-  | nil => intro k hk; subst hk; simp
-  | cons a l ih =>
-    intro k hk
-    obtain rfl : k = l.length + 1 := by simp at hk; omega
-    rw [card_filter, Fin.sum_univ_succ, List.countP_cons, ← ih rfl, card_filter]
-    simp only [Fin.val_zero, List.getElem_cons_zero, Fin.val_succ,
-      List.getElem_cons_succ, decide_eq_true_eq]
-    by_cases ha : p a <;> simp [ha, add_comm]
+  intro l k hk
+  subst k
+  simpa only [List.ofFn_getElem, decide_eq_true_eq] using
+    (List.countP_ofFn (fun i : Fin l.length => l[i.val]) (fun x => decide (p x))).symm
 
 /-- The pairs inside a set `I` of `k` positions number `C(#I, 2)`. -/
 private theorem card_pair_subset {k : ℕ} (I : Finset (Fin k)) :
@@ -1431,11 +1518,6 @@ open scoped Classical in
 private def hitCount {n : ℕ} (S : Finset (Fin n)) (bs : List (Finset (Fin n))) (L : ℕ) : ℕ :=
   #{h : RankedHistory L | Hits S bs h}
 
-/-- The first merge of `consH q g` is given by `q`. -/
-private def mergeQ {n L : ℕ} (q : LineagePair (L + 2)) (bs : List (Finset (Fin n))) :
-    List (Finset (Fin n)) :=
-  mergeBlocks bs ((q.1.map Fin.valEmbedding).min.getD 0) ((q.1.map Fin.valEmbedding).max.getD 0)
-
 open scoped Classical in
 private theorem hitCount_succ {n L : ℕ} (S : Finset (Fin n)) (bs : List (Finset (Fin n)))
     (hS : S ∉ bs) :
@@ -1447,20 +1529,8 @@ private theorem hitCount_succ {n L : ℕ} (S : Finset (Fin n)) (bs : List (Finse
   rw [hits_succ, or_iff_right hS]
   rfl
 
-private theorem mergeQ_perm {n L : ℕ} (q : LineagePair (L + 2)) {bs : List (Finset (Fin n))}
-    (hlen : bs.length = L + 2) :
-    ∃ x y : Fin (L + 2), x < y ∧ q.1 = {x, y} ∧ ∃ R,
-      bs.Perm (bs[(x : ℕ)] :: bs[(y : ℕ)] :: R) ∧
-      (mergeQ q bs).Perm ((bs[(x : ℕ)] ∪ bs[(y : ℕ)]) :: R) := by
-  obtain ⟨x, y, hxy, he, hx, hy⟩ := pair_min_max q
-  have hxy' : (x : ℕ) < y := hxy
-  obtain ⟨R, h1, h2⟩ := mergeBlocks_perm (bs := bs) hxy' (by omega)
-  refine ⟨x, y, hxy, he, R, h1, ?_⟩
-  unfold mergeQ
-  rw [hx, hy]
-  exact h2
-
-private theorem nodup_of_inv {n : ℕ} {bs : List (Finset (Fin n))} (h : GoodBlocks bs) : bs.Nodup :=
+/-- A list of pairwise disjoint nonempty blocks has no repeated entry. -/
+theorem nodup_of_inv {n : ℕ} {bs : List (Finset (Fin n))} (h : GoodBlocks bs) : bs.Nodup :=
   h.1.imp_of_mem fun hA _ hAB e => by
     subst e
     obtain ⟨x, hx⟩ := h.2 _ hA

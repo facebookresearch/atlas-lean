@@ -1,12 +1,22 @@
 # While programs have a single-loop normal form
 
-Interpret a while program in a [Kleene algebra with tests](kleene-algebras-with-tests.md) by $p; q \mapsto pq$, $\mathbf{if}\ b\ \mathbf{then}\ p\ \mathbf{else}\ q \mapsto bp + \bar b q$ and $\mathbf{while}\ b\ \mathbf{do}\ p \mapsto (bp)^\ast \bar b$. A while program is in *normal form* if it has the shape $p;\ \mathbf{while}\ b\ \mathbf{do}\ q$ with $p$ and $q$ while-free. Every while program, augmented with finitely many new subprograms of the form $s;\ (bc + \bar b \bar c)$ that store the values of tests in fresh test variables $c$, is equivalent to a while program in normal form, by reasoning in Kleene algebra with tests from commutativity assumptions $cp = pc$ for subprograms $p$ that do not modify $c$. The transformation proceeds by induction on the program from the inside out, with one case for each programming construct.
+A while program is a finite expression built from atomic programs and tests by sequencing, conditionals, and while loops. A program is *while-free* if it contains no while loop. In a Kleene algebra with tests, write juxtaposition for multiplication, $+$ for choice, $1$ for skip, $0$ for the false test, and $\bar b$ for the Boolean complement of a test $b$. The interpretations of sequencing, a conditional, and a while loop are respectively $pq$, $I(b,p,q)=bp+\bar bq$, and $W(b,p)=(bp)^*\bar b$. An omitted else branch is $1$. A program is in *normal form* if it has the shape $p\,W(b,q)$ with $p$ and $q$ while-free.
 
-## Expansion
+For every while program, one can insert finitely many subprograms $sE_{b,c}$, where $E_{b,c}=bc+\bar b\bar c$, to obtain an augmented program whose interpretation equals that of a program in normal form. Each new pair consists of a fresh atomic test $c$ and a fresh atomic program $s$; $b$ is the test being saved at that site. The equality is derivable in Kleene algebra with tests under the finite set of commutativity equations specified by the construction. The guard $E_{b,c}$ requires agreement immediately after $s$; an equation $cr=rc$ expresses preservation of the stored test by the designated subprogram $r$. No assignment operation or equation defining $s$ is required.
 
-This page becomes ready once these prerequisites are stated:
+## Proof
 
-- The transformation for each construct (conditional, nested loops, sequential composition) with its equational correctness proof and the exact placement of the stored tests and commutativity assumptions (proof prerequisite)
+Work from smaller subprograms outward. A while-free program $p$ is already equivalent to $p\,W(0,1)$, since $W(0,1)=1$. For a conditional with normalized branches $p_iW(d_i,q_i)$ for $i\in\{1,2\}$, insert $sE_{b,c}$ immediately before the conditional on $b$. Require $c$ to commute with $p_1,p_2,q_1,q_2$. The conditional rule selects the precomputation using $c$ and merges the two loops into one. For a loop with normalized body $pW(c,q)$, the denesting rule produces a single loop inside a conditional without any new assumptions. Apply the conditional rule to move the loop outside that conditional, treating its omitted else branch as $1\,W(0,1)$.
+
+For sequencing, start with $p_1W(b_1,q_1)p_2W(b_2,q_2)$. Absorb the while-free $p_2$ into the first loop. If its guard does not commute with $p_2$, save that guard just before the loop and again after each iteration body, using the same fresh $s,c$ at both sites, and require $cp_2=p_2c$. Use the saved test as the new guard. The absorption rule produces a conditional; normalize it by the conditional rule and fold its precomputation into the prefix after $p_1$. It remains to normalize two consecutive loops $W(b,p)W(d,q)$ with while-free bodies.
+
+If necessary, copy the first guard again at the same two sites, this time requiring that the fresh test commute with $q$. Keep the leading save in the precomputation, and write $b,p$ for the resulting guard and body, including the refresh in the body if one was inserted. Now $b$ commutes with $q$ and with both tests $d,\bar d$, so it commutes with $R=W(d,q)$ by closure under the Kleene operations. Absorbing $R$ into the first loop gives
+
+$$
+I(\bar b,R,W(b,p\,I(\bar b,R,1))).
+$$
+
+Normalize the inner $I(\bar b,R,1)$ by the conditional rule, again using a dummy loop for skip. The else branch of the displayed conditional then has a normalized program as its loop body. Denest those loops and normalize the conditional that denesting produces. Apply the conditional rule once more to the displayed outer conditional. Each use of that rule inserts its save immediately before the conditional to which it applies. These finite local constructions cover every constructor of a while program.
 
 ## Depends on
 
@@ -14,10 +24,12 @@ This page becomes ready once these prerequisites are stated:
 
 ## Proof depends on
 
-- [Commuting with a test and its complement](commuting-with-a-test-and-its-complement.md)
-- [Star commutes with a commuting test](star-commutes-with-a-commuting-test.md)
+- [Merging the loops of a conditional](merging-the-loops-of-a-conditional.md)
+- [Denesting two while loops](denesting-two-while-loops.md)
+- [A stored test can replace a loop guard](stored-test-replaces-loop-guard.md)
+- [A loop absorbs a commuting postcomputation](loop-absorbs-commuting-postcomputation.md)
 - [Elements generated by commuting elements commute](elements-generated-by-commuting-elements-commute.md)
 
 ## Sources
 
-- D. Kozen, "Kleene algebra with tests", *ACM Transactions on Programming Languages and Systems* 19(3):427–443, 1997, author copy <https://www.cs.cornell.edu/~kozen/Papers/kat.pdf>, Section 3.1 (normal form), Section 3.2, Theorem 3.2.1, and Sections 3.3–3.6 (the cases of the construction).
+- D. Kozen, "Kleene algebra with tests", *ACM Transactions on Programming Languages and Systems* 19(3):427–443, 1997, author copy <https://www.cs.cornell.edu/~kozen/Papers/kat.pdf>, §2.2 for while syntax and interpretation; §§3.1–3.2 and Theorem 3.2.1 for saved tests and normal form; §§3.3–3.6 for the construction (author-copy pp. 7–14).

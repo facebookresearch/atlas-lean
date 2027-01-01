@@ -50,23 +50,21 @@ private lemma fibStepGF_sub_eq_geom (m p : ℕ) :
 /-- **Iterated convolution of Fibonacci $m$-step and $(m+p)$-step numbers.** Let $F^{(k)}_j$ be
 the $j$-th Fibonacci $k$-step number: the sequence starts $F^{(k)}_0 = 0$, $F^{(k)}_1 = 1$, and each
 later term is the sum of the $k$ terms before it (terms of negative index being $0$). For all
-natural numbers $m$, $p$ and $n$ with $m \ge 1$ and $n \ge m$,
+natural numbers $m$, $p$ and $n$ (with $F^{(0)}_0 = 0$, $F^{(0)}_1 = 1$, and $F^{(0)}_j = 0$ for
+$j \ge 2$, and truncated natural-number subtraction on the upper limit, where $n - m - k = 0$
+gives only the $j = 0$ term $F^{(m)}_0 = 0$),
 
-$$\sum_{k=0}^{p-1} \sum_{j=0}^{n-m-k} F^{(m)}_j \, F^{(m+p)}_{n-m-k-j} =
-F^{(m+p)}_n - F^{(m)}_n,$$
-
-where an inner sum whose upper limit $n - m - k$ is negative counts as $0$.
+$$\sum_{k=0}^{p-1} \sum_{j=0}^{\max(0, n-m-k)} F^{(m)}_j \, F^{(m+p)}_{n-m-k-j} =
+F^{(m+p)}_n - F^{(m)}_n.$$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 3. -/
-public theorem sum_sum_fibStep_mul (m p n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
+Theorem 3.
+The source assumes $m \ge 1$ and $n \ge m$; the cases $m = 0$ and $n < m$ are derived here. -/
+public theorem sum_sum_fibStep_mul (m p n : ℕ) :
     ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - m - k + 1),
         fibStep m j * fibStep (m + p) (n - m - k - j) =
       fibStep (m + p) n - fibStep m n := by
-  have _ := hm
-  have _ := hn
   have hc := congrArg (coeff n (R := ℚ)) (fibStepGF_sub_eq_geom m p)
   rw [Finset.mul_sum, Finset.sum_mul, map_sub, map_sum] at hc
   simp only [← pow_add, coeff_X_pow_mul'] at hc

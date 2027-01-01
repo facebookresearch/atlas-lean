@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/aggregation-theorems/impartial-nominations/randomized-rule-of-a-nomination-rule.md"}], "id": "af_cea9488e5b468dfabb97b7b0", "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ImpartialNomination.NominationRule.toRandomized"}}]}

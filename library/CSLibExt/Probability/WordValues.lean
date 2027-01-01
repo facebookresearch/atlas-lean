@@ -83,6 +83,33 @@ theorem monotone_wordCDF {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (v 
 
 variable {α Q S : Type*} [Fintype α] [Fintype Q] [Fintype S]
 
+/-- Evaluate a nondeterministic finite automaton with rational transition weights under a
+finite-state word source. Return the extended expectation and the function taking each real
+$x$ to the mass of words of value at most $x$. A stopping source uses sums of accepting paths
+(including the empty path of sum zero when accepting); an infinite source uses the limsup of
+nonempty prefix averages on all runs. Minimize by infimum on each word first, with value
+$+\infty$ for no run of the required kind. Use the discrete law on finite words and the
+completed stream law on infinite words, with discrete alphabet and source state spaces.
+The discrete finite-word σ-algebra ensures that every sublevel set is measurable, even
+though the formula for its mass makes sense without this assumption. Expectation
+subtracts the negative-part integral from the positive one, with $+\infty - (+\infty)$ assigned
+$-\infty$ by convention. For the computational questions restrict the source to rational rows
+and the distribution query to a rational threshold.
+
+Source: The ATLAS roadmap page *Weighted automata evaluated over Markov chains* attributes
+these evaluation questions to [J. Michaliszyn and J. Otop, *Non-deterministic weighted
+automata evaluated over Markov chains* (JCSS 108, 2020, pp. 118–136)
+(not read; unverified)][michaliszynOtop2020markov], with definitions in [the arXiv version
+(§2) (not read; unverified)][michaliszynOtop1908v2]. -/
+noncomputable def WeightedNFA.markovEvaluation [MeasurableSpace α] [MeasurableSingletonClass α]
+    [MeasurableSpace S] [MeasurableSingletonClass S]
+    [MeasurableSpace (List α)] [_discrete : MeasurableSingletonClass (List α)]
+    (A : WeightedNFA α Q) :
+    StoppingSource α S ⊕ MarkovSource α S → EReal × (ℝ → ℝ≥0∞)
+  | .inl M => (signedMean M.wordLaw A.sumValue, wordCDF M.wordLaw A.sumValue)
+  | .inr M => (signedMean M.wordLaw.completion A.limAvgValue,
+      wordCDF M.wordLaw.completion A.limAvgValue)
+
 /-- If almost every word admits a run, the expectation lies between common lower and
 upper bounds on enabled weights. Taking their extrema gives the finite case of Remark 1. -/
 theorem limAvg_expectation_mem_Icc [MeasurableSpace α] [MeasurableSingletonClass α]

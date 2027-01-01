@@ -30,6 +30,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Fintype.Basic
+public import CSLibExt.Complexity.NPComplete.TreewidthTreewidthMemNP
 
 @[expose] public section
 
@@ -63,32 +64,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TreewidthTreewidthMemNP`. The polynomial-time reduction from SAT is
+proved in `CSLibExt.Complexity.NPComplete.TreewidthHardness`. `TreewidthCubicWanted` still imports
+this module.
 -/
-
-open Classical in
-/-- TREEWIDTH as a decision problem over bitstrings. -/
-noncomputable def treewidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TreewidthInstance) x with
-  | some i => decide (WellFormed i ∧ TreewidthFeasible i)
-  | none => false
-
-/-- **TREEWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted treewidth_mem_NP :
-    treewidthDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TREEWIDTH.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Arnborg, Corneil and Proskurowski (1987); Bodlaender et al.
-(2025), Section 2. -/
-public theorem_wanted satDec_polyManyOneRed_treewidth :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec treewidthDec
 
 end MetaMathlibExt.Complexity.NPComplete.Treewidth

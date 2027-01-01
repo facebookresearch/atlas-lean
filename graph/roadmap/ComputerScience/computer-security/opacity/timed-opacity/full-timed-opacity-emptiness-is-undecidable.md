@@ -11,13 +11,18 @@ It is undecidable whether some parameter valuation makes a parametric timed auto
 
 ## Proof depends on
 
-- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed.md)
+
+- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed-automata-is-undecidable.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Exact-time reachability emptiness is undecidable for parametric timed automata](exact-time-reachability-is-undecidable.md)
+- [The guarded public branch has exactly one completion time](public-branch-duration-is-one.md)
 
 ## Expansion
 
-The proof first shows that reachability emptiness in constant time is undecidable for PTAs with 4 clocks and 2 parameters (Lemma 4 of the source): it is undecidable whether some valuation lets a run reach a given location in exactly $T = 1$ time unit. This follows from the undecidability of reachability emptiness within bounded time for PTAs with 3 clocks and 2 parameters (André, Lime and Markey), by adding a new clock that is never reset and an exit edge guarded by $x = 1$. Full opacity is then reduced from it: a new urgent initial location leads into $\mathcal{A}$ and to a public location from which the final location $\ell'_f$ is reachable exactly at time $1$, and $\ell_f$ leads to $\ell'_f$ through the urgent private location. Applied to the automata built in the proof of Lemma 4, in which $\ell_f$ can be reached only at time $1$, and with $\ell_f$ made urgent (the construction of Section 7.1 makes only $\ell'_0$, $\ell_{\mathrm{priv}}$ and $\ell'_f$ urgent, and needs this too), the automaton is fully opaque for a valuation iff $\ell_f$ is reachable under it. The bounded-time result is linked above. A good expansion links a page for its constant-time variant (Lemma 4 of the source).
+The linked bounded-time result gives undecidability with three clocks and two parameters at bound $1$. The linked exact-time result from Lemma 4 adds one clock $x$ that starts at zero and is never reset. Where Figure 8 puts the edge guarded by $x=1$ directly at the old target, the proof sketch inserts a fresh invariant-free waiting location so the old target's invariant cannot block delay until time $1$. The guarded edge enters a fresh sink $q$. The resulting instances have four clocks and two parameters, and $q$ can be entered only at elapsed time $1$.
+
+Use these restricted instances in the reduction of Theorem 3. A fresh initial location $i$ with invariant $x=0$ branches into the exact-time automaton or into a public location $b$ with invariant true. The edge from $b$ to the new final location $f$ is guarded by $x=1$. The linked public-branch lemma gives the public duration set $\{1\}$ at every valuation. The remaining proof obligation is the private duration calculation. In these restricted instances impose the invariant $x=1$ at $q$, at the fresh private location $p$, and at $f$. Add the unguarded, reset-free path $q\to p\to f$. The invariant at $q$ preserves all prefixes up to entry into that noninitial sink, since entry is possible only at time $1$. The invariant at $f$ also preserves the public entry time because the public edge already requires $x=1$. No positive delay is possible at $q,p,f$, so the private duration set is $\{1\}$ if $q$ is reachable under the valuation and empty otherwise. The two duration sets are therefore equal exactly for valuations admitting entry into $q$, without adding a clock or parameter.
 
 ## Sources
 

@@ -25,12 +25,14 @@ import Mathlib.MeasureTheory.Measure.Sub
 /-!
 # Hausdorff's absolute continuity criterion on the unit cube
 
-For a probability measure carried by the closed unit cube, domination by a nonnegative multiple of
+For a finite measure carried by the closed unit cube, domination by a nonnegative multiple of
 restricted Lebesgue measure is equivalent to domination of all its iterated backward moment
 differences with coordinatewise `k ≤ n` by one real multiple of the corresponding differences for
 restricted Lebesgue measure. This is the Lebesgue specialization of the two-probability-measure
-comparison in Knill's §115. The restriction `k ≤ n` is the range in which the backward differences
-are defined without extending the sequence to negative indices.
+comparison in Knill's §115, extended from probability measures to finite measures; the
+probability-measure statement of Knill and of lean-eval is the special case. The restriction
+`k ≤ n` is the range in which the backward differences are defined without extending the sequence
+to negative indices.
 
 ## References
 
@@ -83,7 +85,8 @@ public lemma uniformlyAbsolutelyContinuous_iff {d : ℕ}
 variable {d : ℕ}
 
 private theorem restrict_eq_of_moments {μ ν : Measure (EuclideanSpace ℝ (Fin d))}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : ∀ n, momentOf μ n = momentOf ν n) :
+    [IsFiniteMeasure (μ.restrict (cube d))] [IsFiniteMeasure (ν.restrict (cube d))]
+    (h : ∀ n, momentOf μ n = momentOf ν n) :
     μ.restrict (cube d) = ν.restrict (cube d) := by
   let e := PiLp.homeomorph 2 (fun _ : Fin d => ℝ)
   let E := e '' cube d
@@ -102,12 +105,16 @@ private theorem restrict_eq_of_moments {μ ν : Measure (EuclideanSpace ℝ (Fin
   simpa only [he, momentOf_eq_integral, monomial_apply] using h n
 
 private theorem momentOf_add {μ ν : Measure (EuclideanSpace ℝ (Fin d))}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] (n : Fin d → ℕ) :
+    [IsFiniteMeasure (μ.restrict (cube d))] [IsFiniteMeasure (ν.restrict (cube d))]
+    (n : Fin d → ℕ) :
     momentOf (μ + ν) n = momentOf μ n + momentOf ν n := by
   simp only [momentOf_eq_integral, Measure.restrict_add]
-  exact integral_add_measure
-    ((continuous_monomial n).continuousOn.integrableOn_compact isCompact_cube)
-    ((continuous_monomial n).continuousOn.integrableOn_compact isCompact_cube)
+  have hi (ξ : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure (ξ.restrict (cube d))] :
+      Integrable (monomial n) (ξ.restrict (cube d)) := by
+    have h := (continuous_monomial n).continuousOn.integrableOn_compact
+      (μ := ξ.restrict (cube d)) isCompact_cube
+    rwa [IntegrableOn, Measure.restrict_restrict_of_subset subset_rfl] at h
+  exact integral_add_measure (hi μ) (hi ν)
 
 private theorem momentOf_smul (r : ℝ≥0) (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (n : Fin d → ℕ) : momentOf (r • μ) n = (r : ℝ) * momentOf μ n := by
@@ -115,7 +122,7 @@ private theorem momentOf_smul (r : ℝ≥0) (μ : Measure (EuclideanSpace ℝ (F
     NNReal.smul_def, smul_eq_mul]
 
 set_option linter.dupNamespace false in
-/-- **Hausdorff's absolute continuity criterion.** Let $\mu$ be a probability measure on
+/-- **Hausdorff's absolute continuity criterion.** Let $\mu$ be a finite measure on
 $\mathbb{R}^d$ with $\mu(\mathbb{R}^d \setminus I^d) = 0$, where $I^d = [0,1]^d$ is the closed
 unit cube, and let $\lambda$ be Lebesgue measure restricted to $I^d$. For a measure $\rho$ write
 $m_\rho(n) = \int_{I^d} x^n \, d\rho(x)$ for its moments, indexed by multi-indices
@@ -124,12 +131,15 @@ and only if there is a real constant $C$ such that
 $(\Delta^k m_\mu)_n \le C \, (\Delta^k m_\lambda)_n$ for all multi-indices $k \le n$
 (coordinatewise), where $\Delta^k$ is the iterated backward difference.
 
+The cited result, for a probability measure $\mu$, is the special case $\mu(\mathbb{R}^d) = 1$;
+the total mass plays no role in the criterion.
+
 Source: F. Hausdorff (1921–1923); see Shohat–Tamarkin, *The Problem of Moments*.
 Knill, *Some fundamental theorems in mathematics*, §115. Via leanprover/lean-eval@38361be, problem
 `hausdorff_absolute_continuity`. -/
 public theorem hausdorff_absolute_continuity {d : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin d)))
-    [IsProbabilityMeasure μ] (hμ : μ ((cube d)ᶜ) = 0) :
+    [IsFiniteMeasure μ] (hμ : μ ((cube d)ᶜ) = 0) :
     UniformlyAbsolutelyContinuous μ (volume.restrict (cube d)) ↔
       ∃ C : ℝ, ∀ k n : Fin d → ℕ, k ≤ n →
         diff (momentOf μ) k n ≤ C * diff (momentOf (volume.restrict (cube d))) k n := by
@@ -153,15 +163,15 @@ public theorem hausdorff_absolute_continuity {d : ℕ}
     have hpos : IsPositiveMomentConfiguration (momentOf ρ) :=
       (isPositiveMomentConfiguration_iff _).mpr ⟨ρ, inferInstance, fun _ => rfl⟩
     exact (hausdorff_positivity _).mp hpos k n hkn
-  · rintro ⟨C, hC⟩
-    have hzero := hC 0 0 le_rfl
-    rw [diff_zero_zero, diff_zero_zero] at hzero
-    have hm0 : momentOf μ 0 = 1 := by simp [momentOf_eq_integral, monomial_apply, hμr]
-    have hl0 : 0 ≤ momentOf ν₀ 0 := by simp [momentOf_eq_integral, monomial_apply, hνr]
-    have hC0 : 0 ≤ C := by
-      by_contra! hneg
-      rw [hm0] at hzero
-      exact (not_le_of_gt zero_lt_one) (hzero.trans (mul_nonpos_of_nonpos_of_nonneg hneg.le hl0))
+  · rintro ⟨C₀, hC₀⟩
+    -- The reference differences are nonnegative, so the constant may be taken nonnegative.
+    have hlam (k n : Fin d → ℕ) (hkn : k ≤ n) : 0 ≤ diff (momentOf ν₀) k n :=
+      (hausdorff_positivity _).mp ⟨ν₀, inferInstance, fun _ => rfl⟩ k n hkn
+    let C := max C₀ 0
+    have hC (k n : Fin d → ℕ) (hkn : k ≤ n) :
+        diff (momentOf μ) k n ≤ C * diff (momentOf ν₀) k n :=
+      (hC₀ k n hkn).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hlam k n hkn))
+    have hC0 : 0 ≤ C := le_max_right _ _
     let c : ℝ≥0 := ⟨C, hC0⟩
     have hpos := (hausdorff_positivity
       (fun j => C * momentOf ν₀ j - momentOf μ j)).mpr fun k n hkn => by

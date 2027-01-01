@@ -7,6 +7,9 @@ For a semiprimary ring, it is the quotient by the Jacobson radical that must be 
 - [Semiprimary ring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L59 "IsSemiprimaryRing")
 - [The Jacobson radical of a semisimple ring is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L39 "IsSemisimpleRing.jacobson_eq_bot")
 
+- [A left inverse test for the radical of a left ideal](left-inverse-test-for-the-radical-of-a-left-ideal.md)
+- [The quotient by the Jacobson radical has zero radical](zero-radical-of-the-radical-quotient.md)
+
 ## Radicals of modules
 
 - [The module radical of a simple module is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L29 "IsSimpleModule.jacobson_eq_bot")

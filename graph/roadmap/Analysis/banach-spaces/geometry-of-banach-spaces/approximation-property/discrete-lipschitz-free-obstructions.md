@@ -12,13 +12,21 @@ Godefroy and Ozawa (2014) state, crediting it to Kalton, "Question 1. Let $M$ be
 ## Depends on
 
 - [Approximation property](has-approximation-property.md)
+- [Lipschitz-free space of a pointed metric space](lipschitz-free-space.md)
+- [Uniformly discrete metric space](uniformly-discrete-metric-space.md)
+
+## Proof depends on
+
+- [Lipschitz-free spaces over uniformly discrete metric spaces have the approximation property](uniformly-discrete-free-space-has-approximation-property.md)
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+
+The definitions of the real Lipschitz-free space and uniform discreteness are covered, as is the approximation-property part of the second assertion. Add a standalone definition of the bounded approximation property and source-located pages for the preprint’s proof of the quantitative finite-witness obstruction and its construction of an unbounded, nonproper example with no bounded approximation property.
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.DiscreteFree.source_endpoints` in the challenge file [lean/ComparatorChallenges/DiscreteLipschitzFree.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DiscreteLipschitzFree.lean#L139-L157), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DiscreteLipschitzFree.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - G. Godefroy and N. Ozawa, *Free Banach spaces and the approximation properties*, Proc. Amer. Math. Soc. 142 (2014), 1681–1687, <https://doi.org/10.1090/S0002-9939-2014-11933-2>: Question 1, credited there to Kalton; read in [arXiv:1201.0847](https://arxiv.org/abs/1201.0847).
 - OpenAI, *A uniformly discrete counterexample to bounded approximation in Lipschitz-free spaces* (26 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Failure-of-Bounded-Approximation-in-a-Lipschitz-Free-Space-over-a-Uniformly-Discrete-Metric-Space-September-26-2026/main.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

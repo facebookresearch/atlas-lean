@@ -19,7 +19,7 @@ None; this is a definition.
 
 ## Expansion
 
-Use a polynomial coefficient ring with one indeterminate for each pair consisting of an order-ideal term and a border term.
+Build the polynomial coefficient ring freely on pairs consisting of a term of the [order ideal](order-ideal-and-border.md) and a term of its border, then use it as the coefficient ring for the [ordinary prebasis relations](prebasis.md). The [total arrow grading](total-arrow-degree.md) makes the [generic relations homogeneous in the combined grading](generic-relations-arrow-homogeneity.md). Restricting the ordinary degrees of the tail monomials gives the [degree-filtered generic border prebasis](degree-filtered-generic-prebasis.md) and the [homogeneous generic border prebasis](homogeneous-generic-prebasis.md).
 
 ## Sources
 

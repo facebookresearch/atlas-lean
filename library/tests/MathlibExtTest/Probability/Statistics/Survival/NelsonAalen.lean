@@ -185,12 +185,12 @@ example : tiedLogRankVarianceTerm 4 2 1 = 1 / 4 := by
 
 /-- The same value via `tiedLogRankVarianceTerm_one` (theorem application). -/
 example : tiedLogRankVarianceTerm 4 2 1 = 1 / 4 := by
-  rw [tiedLogRankVarianceTerm_one (by norm_num) (by norm_num)]; norm_num
+  rw [tiedLogRankVarianceTerm_one (by norm_num)]; norm_num
 
 /-- `tiedLogRankVarianceTerm_le` on the tied risk set: `1/3 ≤ 1/2` (theorem application). -/
 example : tiedLogRankVarianceTerm 4 2 2 ≤ 2 * ((2 : ℝ) * ((4 : ℝ) - 2) / (4 : ℝ) ^ 2) := by
   exact_mod_cast tiedLogRankVarianceTerm_le (Y := 4) (Y₁ := 2) (d := 2) (by norm_num)
-    (by norm_num) (by norm_num)
+    (by norm_num)
 
 /-- `Y ≤ 1` is deterministic: the term vanishes. -/
 example (Y₁ d : ℕ) : tiedLogRankVarianceTerm 1 Y₁ d = 0 := by

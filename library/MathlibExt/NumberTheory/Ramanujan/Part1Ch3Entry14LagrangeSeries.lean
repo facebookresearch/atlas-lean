@@ -237,6 +237,22 @@ private theorem lagrangeSeriesCoefficient_add_zero (p r s : ℝ) (m : ℕ) :
   push_cast
   exact h
 
+private theorem ch3E14_factorial_mul_convolution (p q r s : ℝ) (m : ℕ) :
+    (Nat.factorial m : ℝ) * (∑ k ∈ Finset.range (m + 1),
+      ch3E14Coeff p q r k * ch3E14Coeff p q s (m - k)) =
+      ∑ k ∈ Finset.range (m + 1), (Nat.choose m k : ℝ) *
+        lagrangeSeriesCoefficient p q r k * lagrangeSeriesCoefficient p q s (m - k) := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkm : k ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  have hfactorial :
+      (Nat.choose m k : ℝ) * (Nat.factorial k : ℝ) *
+          (Nat.factorial (m - k) : ℝ) = (Nat.factorial m : ℝ) := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkm
+  rw [ch3E14Coeff, ch3E14Coeff, ← hfactorial]
+  field_simp
+
 /-- **Hagen–Rothe convolution for Lagrange series coefficients.** For all real numbers $p$, $q$,
 $r$, $s$ and every natural number $m$, the Lagrange series coefficients $C_{p,q}$ satisfy
 $$C_{p,q}(r + s, m) = \sum_{k=0}^{m} \binom{m}{k} C_{p,q}(r, k) \, C_{p,q}(s, m - k).$$
@@ -248,53 +264,17 @@ theorem lagrangeSeriesCoefficient_add (p q r s : ℝ) (m : ℕ) :
   by_cases hq : q = 0
   · subst q
     exact lagrangeSeriesCoefficient_add_zero p r s m
-  have h := ch3E14Coeff_add_of_ne_zero p q r s hq m
-  calc
-    lagrangeSeriesCoefficient p q (r + s) m =
-        (Nat.factorial m : ℝ) * ch3E14Coeff p q (r + s) m := by
-          rw [ch3E14Coeff]
-          field_simp
-    _ = (Nat.factorial m : ℝ) *
-        ∑ k ∈ Finset.range (m + 1),
-          ch3E14Coeff p q r k * ch3E14Coeff p q s (m - k) := by rw [h]
-    _ = _ := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hkm : k ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      have hfactorial :
-          (Nat.choose m k : ℝ) * (Nat.factorial k : ℝ) *
-              (Nat.factorial (m - k) : ℝ) = (Nat.factorial m : ℝ) := by
-        exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkm
-      rw [ch3E14Coeff, ch3E14Coeff, ← hfactorial]
-      field_simp
+  rw [← ch3E14_factorial_mul_convolution, ch3E14Coeff_add_of_ne_zero p q r s hq m,
+    ch3E14Coeff]
+  field_simp
 
 private theorem ch3E14Coeff_add (p q r s : ℝ) (m : ℕ) :
     (∑ k ∈ Finset.range (m + 1),
         ch3E14Coeff p q r k * ch3E14Coeff p q s (m - k)) =
       ch3E14Coeff p q (r + s) m := by
-  have h := lagrangeSeriesCoefficient_add p q r s m
-  calc
-    (∑ k ∈ Finset.range (m + 1),
-        ch3E14Coeff p q r k * ch3E14Coeff p q s (m - k)) =
-        (∑ k ∈ Finset.range (m + 1), (Nat.choose m k : ℝ) *
-          lagrangeSeriesCoefficient p q r k *
-          lagrangeSeriesCoefficient p q s (m - k)) / (Nat.factorial m : ℝ) := by
-      rw [Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hkm : k ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      have hfactorial :
-          (Nat.choose m k : ℝ) * (Nat.factorial k : ℝ) *
-              (Nat.factorial (m - k) : ℝ) = (Nat.factorial m : ℝ) := by
-        exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkm
-      have hchoose : (Nat.choose m k : ℝ) ≠ 0 := by
-        exact_mod_cast (Nat.choose_pos hkm).ne'
-      rw [ch3E14Coeff, ch3E14Coeff, ← hfactorial]
-      field_simp [hchoose]
-    _ = lagrangeSeriesCoefficient p q (r + s) m / (Nat.factorial m : ℝ) := by
-      rw [h]
-    _ = ch3E14Coeff p q (r + s) m := rfl
+  apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m) : (m.factorial : ℝ) ≠ 0)
+  rw [ch3E14_factorial_mul_convolution, ← lagrangeSeriesCoefficient_add, ch3E14Coeff]
+  field_simp
 
 private theorem ch3E14_factorial_le (n : ℕ) (hn : 1 ≤ n) :
     (Nat.factorial n : ℝ) ≤ Real.exp 1 *
@@ -489,13 +469,9 @@ private theorem ch3E14_abs_inv_Gamma_le {s : ℝ} (hs : s < 1) :
       rw [div_le_iff₀ Real.pi_pos]
       nlinarith [Real.Gamma_pos_of_pos (sub_pos.mpr hs)]
 
-private theorem ch3E14_abs_prod_le_Gamma (x : ℝ) (k : ℕ)
-    (hx : 0 < x) (hxk : x < k) :
-    |∏ j ∈ Finset.range (k - 1), (x - ((j + 1 : ℕ) : ℝ))| ≤
-      Real.Gamma x * Real.Gamma ((k : ℝ) - x) := by
-  have hk : 1 ≤ k := by
-    have : (0 : ℝ) < k := hx.trans hxk
-    exact_mod_cast this
+private theorem ch3E14_prod_eq_Gamma_div (x : ℝ) (k : ℕ) (hk : 1 ≤ k) (hx : 0 < x) :
+    (∏ j ∈ Finset.range (k - 1), (x - ((j + 1 : ℕ) : ℝ))) =
+      Real.Gamma x / Real.Gamma (x - k + 1) := by
   have hrec := ch3E14_inv_Gamma_sub_nat x (k - 1)
   have harg : x - ((k - 1 : ℕ) : ℝ) = x - k + 1 := by
     rw [Nat.cast_sub hk]
@@ -509,7 +485,17 @@ private theorem ch3E14_abs_prod_le_Gamma (x : ℝ) (k : ℕ)
     apply (mul_right_cancel₀ hGamma)
     rw [hrec]
     field_simp
-  rw [hprod, abs_mul, abs_of_pos (Real.Gamma_pos_of_pos hx)]
+  simpa only [div_eq_mul_inv] using hprod
+
+private theorem ch3E14_abs_prod_le_Gamma (x : ℝ) (k : ℕ)
+    (hx : 0 < x) (hxk : x < k) :
+    |∏ j ∈ Finset.range (k - 1), (x - ((j + 1 : ℕ) : ℝ))| ≤
+      Real.Gamma x * Real.Gamma ((k : ℝ) - x) := by
+  have hk : 1 ≤ k := by
+    have : (0 : ℝ) < k := hx.trans hxk
+    exact_mod_cast this
+  rw [ch3E14_prod_eq_Gamma_div x k hk hx, div_eq_mul_inv, abs_mul,
+    abs_of_pos (Real.Gamma_pos_of_pos hx)]
   have hs : x - k + 1 < 1 := by linarith
   have hinv := ch3E14_abs_inv_Gamma_le hs
   have hsame : 1 - (x - k + 1) = (k : ℝ) - x := by ring
@@ -536,6 +522,13 @@ private theorem ch3E14_shift_ratio_le (u v B : ℝ) (hv : 0 < v) (hB : 0 ≤ B)
       have hu_two : u ≤ 2 * v := by nlinarith
       rw [div_mul_eq_mul_div, div_le_iff₀ hv]
       nlinarith
+
+private theorem ch3E14_split_rpow {α K X : ℝ} (hα : 0 < α) (hK : 0 < K) (hX : 0 < X) :
+    (X / Real.exp 1) ^ (X - 1) =
+      α ^ (X - 1) * (K / Real.exp 1) ^ (X - 1) * (X / (α * K)) ^ (X - 1) := by
+  have hbase : X / Real.exp 1 = (α * (K / Real.exp 1)) * (X / (α * K)) := by
+    field_simp
+  rw [hbase, Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hα.le (by positivity)]
 
 private theorem ch3E14_shifted_entropy_le (α b β B : ℝ) (k : ℕ)
     (hα : 0 < α) (hb : 0 < b) (hαb : α + b = 1) (hB : 0 ≤ B)
@@ -582,22 +575,8 @@ private theorem ch3E14_shifted_entropy_le (α b β B : ℝ) (k : ℕ)
   have hXpos : 0 < X := zero_lt_one.trans_le hX1
   have hYpos : 0 < Y := zero_lt_one.trans_le hY1
   have hKE : 0 < K / Real.exp 1 := div_pos hK (Real.exp_pos 1)
-  have hXsplit :
-      (X / Real.exp 1) ^ (X - 1) =
-        α ^ (X - 1) * (K / Real.exp 1) ^ (X - 1) *
-          (X / (α * K)) ^ (X - 1) := by
-    have hbase : X / Real.exp 1 = (α * (K / Real.exp 1)) * (X / (α * K)) := by
-      field_simp
-    rw [hbase, Real.mul_rpow (mul_nonneg hα.le hKE.le)
-      (div_nonneg hXpos.le hαK.le), Real.mul_rpow hα.le hKE.le]
-  have hYsplit :
-      (Y / Real.exp 1) ^ (Y - 1) =
-        b ^ (Y - 1) * (K / Real.exp 1) ^ (Y - 1) *
-          (Y / (b * K)) ^ (Y - 1) := by
-    have hbase : Y / Real.exp 1 = (b * (K / Real.exp 1)) * (Y / (b * K)) := by
-      field_simp
-    rw [hbase, Real.mul_rpow (mul_nonneg hb.le hKE.le)
-      (div_nonneg hYpos.le hbK.le), Real.mul_rpow hb.le hKE.le]
+  have hXsplit := ch3E14_split_rpow hα hK hXpos
+  have hYsplit := ch3E14_split_rpow hb hK hYpos
   have hcritical : (α ^ (-α) * b ^ (-b)) ^ k =
       α ^ (-α * K) * b ^ (-b * K) := by
     rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_natCast,
@@ -735,6 +714,20 @@ private theorem ch3E14_stirling_ratio_le (k : ℕ) (hk : 1 ≤ k) :
   exact div_le_div_of_nonneg_left (Real.exp_pos 2).le (mul_pos hK hsqrtK)
     (mul_le_mul_of_nonneg_left hsqrt hK.le)
 
+private theorem ch3E14_scaled_coeff (p q n R : ℝ) (k : ℕ) (hq : 0 < q) (hk : 1 ≤ k) :
+    |ch3E14Coeff p q n k| * R ^ k =
+      (|n| / q) * (|∏ j ∈ Finset.range (k - 1),
+        (p / q * k + n / q - ((j + 1 : ℕ) : ℝ))| / (Nat.factorial k : ℝ)) * (R * q) ^ k := by
+  have hxeq : (n + (k : ℝ) * p) / q = p / q * k + n / q := by ring
+  have hqpow : q ^ k = q ^ (k - 1) * q := by
+    conv_lhs => rw [← Nat.sub_add_cancel hk]
+    rw [pow_succ]
+  rw [ch3E14Coeff, lagrangeSeriesCoefficient_of_ne_zero p q n (Nat.ne_of_gt hk),
+    ch3E14_product_scale p q n k hq.ne', hxeq, mul_pow R q, hqpow]
+  simp only [abs_div, abs_mul, abs_pow, abs_of_pos hq,
+    abs_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos k) : (0 : ℝ) < k.factorial)]
+  field_simp
+
 set_option maxHeartbeats 800000 in
 -- This estimate combines several nonlinear real-power inequalities.
 private theorem ch3E14_coeff_radius_le_of_lt (p q N n : ℝ) (k : ℕ)
@@ -775,44 +768,16 @@ private theorem ch3E14_coeff_radius_le_of_lt (p q N n : ℝ) (k : ℕ)
   have hk : 1 ≤ k := by
     have : (0 : ℝ) < k := hXpos.trans hXk
     exact_mod_cast this
-  have hxeq : (n + (k : ℝ) * p) / q = X := by
-    simp only [X, α, β]
-    field_simp
-    ring
-  have hprodscale := ch3E14_product_scale p q n k hq.ne'
-  rw [hxeq] at hprodscale
   let P : ℝ := ∏ j ∈ Finset.range (k - 1),
     (X - ((j + 1 : ℕ) : ℝ))
-  have hprodscale' :
-      (∏ j ∈ Finset.range (k - 1),
-          (n + (k : ℝ) * p - ((j + 1 : ℕ) : ℝ) * q)) = q ^ (k - 1) * P := by
-    simpa only [P] using hprodscale
-  have hqpow : q ^ k = q ^ (k - 1) * q := by
-    conv_lhs => rw [← Nat.sub_add_cancel hk]
-    rw [pow_succ]
   have hradius : R * q = α ^ (-α) * b ^ (-b) := by
     simpa only [R, α, b] using ch3E14_radius_mul_q_of_lt p q hp hq hpq
-  have hRqpow : R ^ k * q ^ k = (α ^ (-α) * b ^ (-b)) ^ k := by
-    rw [← mul_pow, hradius]
-  have hRq : q ^ (k - 1) * R ^ k * q = (α ^ (-α) * b ^ (-b)) ^ k := by
-    calc
-      q ^ (k - 1) * R ^ k * q = R ^ k * (q ^ (k - 1) * q) := by ring
-      _ = R ^ k * q ^ k := by rw [← hqpow]
-      _ = _ := hRqpow
   have hcoeff :
       |ch3E14Coeff p q n k| * R ^ k =
         (|n| / q) * (|P| / (Nat.factorial k : ℝ)) *
           (α ^ (-α) * b ^ (-b)) ^ k := by
-    have hfactabs : |(Nat.factorial k : ℝ)| = (Nat.factorial k : ℝ) :=
-      abs_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos k))
-    rw [ch3E14Coeff, lagrangeSeriesCoefficient_of_ne_zero p q n (Nat.ne_of_gt hk),
-      hprodscale']
-    simp only [abs_div, abs_mul, hfactabs, abs_pow, abs_of_pos hq]
-    field_simp
-    calc
-      |n| * q ^ (k - 1) * |P| * R ^ k * q =
-          |n| * |P| * (q ^ (k - 1) * R ^ k * q) := by ring
-      _ = |n| * |P| * (α ^ (-α) * b ^ (-b)) ^ k := by rw [hRq]
+    rw [← hradius]
+    exact ch3E14_scaled_coeff p q n R k hq hk
   have hprod : |P| ≤ Real.Gamma X * Real.Gamma Y := by
     have hYeq : (k : ℝ) - X = Y := by linarith
     simpa only [P, hYeq] using ch3E14_abs_prod_le_Gamma X k hXpos hXk
@@ -919,51 +884,6 @@ private theorem ch3E14_coeff_radius_le_of_lt (p q N n : ℝ) (k : ℕ)
         (by simpa only [D, Real.rpow_natCast] using hratio) (by positivity)
     _ = ((N / q) * Real.exp 4 * 2 * C₀ * Real.exp 2) *
         (k : ℝ) ^ (-(3 / 2 : ℝ)) := by ring
-
-private theorem ch3E14_summable_norm_of_lt (p q N n : ℝ) (a : ℂ)
-    (hp : 0 < p) (hq : 0 < q) (hpq : p < q) (hN : 0 ≤ N) (hn : |n| ≤ N)
-    (ha : ‖a‖ ≤ p ^ (-p / q) * |p - q| ^ ((p - q) / q)) :
-    Summable (fun k : ℕ => ‖(ch3E14Coeff p q n k : ℂ) * a ^ k‖) := by
-  let α : ℝ := p / q
-  let b : ℝ := (q - p) / q
-  let B : ℝ := N / q
-  let C : ℝ := (N / q) * Real.exp 4 * 2 *
-    (Real.exp (4 * (N / q)) * (p / q) ^ (-(N / q) - 1) *
-      ((q - p) / q) ^ (-(N / q) - 1)) * Real.exp 2
-  have hα : 0 < α := by simp only [α]; positivity
-  have hb : 0 < b := by simp only [b]; positivity
-  have hB : 0 ≤ B := by simp only [B]; positivity
-  obtain ⟨K, hK⟩ := exists_nat_gt (max ((B + 3) / α) ((B + 3) / b))
-  have hlarge : ∀ k : ℕ, K ≤ k → B + 3 ≤ α * k ∧ B + 3 ≤ b * k := by
-    intro k hk
-    have hKk : (K : ℝ) ≤ k := by exact_mod_cast hk
-    have hαK : (B + 3) / α < K := lt_of_le_of_lt (le_max_left _ _) hK
-    have hbK : (B + 3) / b < K := lt_of_le_of_lt (le_max_right _ _) hK
-    constructor
-    · simpa [mul_comm] using (div_le_iff₀ hα).mp (hαK.le.trans hKk)
-    · simpa [mul_comm] using (div_le_iff₀ hb).mp (hbK.le.trans hKk)
-  have hbase : Summable (fun k : ℕ => (k : ℝ) ^ (-(3 / 2 : ℝ))) := by
-    have h := (Real.summable_nat_rpow_inv (p := (3 / 2 : ℝ))).2 (by norm_num)
-    apply h.congr
-    intro k
-    exact (Real.rpow_neg (Nat.cast_nonneg k) (3 / 2 : ℝ)).symm
-  have hmajor : Summable (fun k : ℕ => C * (k : ℝ) ^ (-(3 / 2 : ℝ))) :=
-    hbase.mul_left C
-  apply hmajor.of_norm_bounded_eventually_nat
-  filter_upwards [Filter.eventually_atTop.2 ⟨K, fun k hk => hk⟩] with k hk
-  have hklarge := hlarge k hk
-  have hcoeff := ch3E14_coeff_radius_le_of_lt p q N n k hp hq hpq hN hn
-    (by simpa only [B, α] using hklarge.1) (by simpa only [B, b] using hklarge.2)
-  have hapow : ‖a‖ ^ k ≤ (p ^ (-p / q) * |p - q| ^ ((p - q) / q)) ^ k :=
-    pow_le_pow_left₀ (norm_nonneg a) ha k
-  rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), norm_mul, Complex.norm_real,
-    norm_pow]
-  calc
-    |ch3E14Coeff p q n k| * ‖a‖ ^ k ≤
-        |ch3E14Coeff p q n k| *
-          (p ^ (-p / q) * |p - q| ^ ((p - q) / q)) ^ k :=
-      mul_le_mul_of_nonneg_left hapow (abs_nonneg _)
-    _ ≤ C * (k : ℝ) ^ (-(3 / 2 : ℝ)) := by simpa only [C] using hcoeff
 
 private theorem ch3E14_Gamma_add_nat (x : ℝ) (n : ℕ) (hx : 0 < x) :
     Real.Gamma (x + n) = Real.Gamma x * ∏ j ∈ Finset.range n, (x + j) := by
@@ -1207,24 +1127,6 @@ private theorem ch3E14_radius_mul_q_of_gt (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
       rw [Real.rpow_add hq, Real.rpow_add hq]
     _ = _ := by rw [hzero, Real.rpow_zero, one_mul]
 
-private theorem ch3E14_prod_eq_Gamma_div (x : ℝ) (k : ℕ) (hk : 1 ≤ k) (hx : 0 < x) :
-    (∏ j ∈ Finset.range (k - 1), (x - ((j + 1 : ℕ) : ℝ))) =
-      Real.Gamma x / Real.Gamma (x - k + 1) := by
-  have hrec := ch3E14_inv_Gamma_sub_nat x (k - 1)
-  have harg : x - ((k - 1 : ℕ) : ℝ) = x - k + 1 := by
-    rw [Nat.cast_sub hk]
-    push_cast
-    ring
-  rw [harg] at hrec
-  have hGamma : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx).ne'
-  have hprod :
-      (∏ j ∈ Finset.range (k - 1), (x - ((j + 1 : ℕ) : ℝ))) =
-        Real.Gamma x * (Real.Gamma (x - k + 1))⁻¹ := by
-    apply (mul_right_cancel₀ hGamma)
-    rw [hrec]
-    field_simp
-  simpa only [div_eq_mul_inv] using hprod
-
 private theorem ch3E14_shifted_entropy_div_le (α d β B : ℝ) (k : ℕ)
     (hα : 0 < α) (hd : 0 < d) (hαd : α = d + 1) (hB : 0 ≤ B)
     (hβ : |β| ≤ B) (hkα : B + 1 ≤ α * k) (hkd : 2 * B + 2 ≤ d * k) :
@@ -1276,22 +1178,8 @@ private theorem ch3E14_shifted_entropy_div_le (α d β B : ℝ) (k : ℕ)
   have hXpos : 0 < X := zero_lt_one.trans_le hX1
   have hZpos : 0 < Z := zero_lt_one.trans_le hZ1
   have hKE : 0 < K / Real.exp 1 := div_pos hK (Real.exp_pos 1)
-  have hXsplit :
-      (X / Real.exp 1) ^ (X - 1) =
-        α ^ (X - 1) * (K / Real.exp 1) ^ (X - 1) *
-          (X / (α * K)) ^ (X - 1) := by
-    have hbase : X / Real.exp 1 = (α * (K / Real.exp 1)) * (X / (α * K)) := by
-      field_simp
-    rw [hbase, Real.mul_rpow (mul_nonneg hα.le hKE.le)
-      (div_nonneg hXpos.le hαK.le), Real.mul_rpow hα.le hKE.le]
-  have hZsplit :
-      (Z / Real.exp 1) ^ (Z - 1) =
-        d ^ (Z - 1) * (K / Real.exp 1) ^ (Z - 1) *
-          (Z / (d * K)) ^ (Z - 1) := by
-    have hbase : Z / Real.exp 1 = (d * (K / Real.exp 1)) * (Z / (d * K)) := by
-      field_simp
-    rw [hbase, Real.mul_rpow (mul_nonneg hd.le hKE.le)
-      (div_nonneg hZpos.le hdK.le), Real.mul_rpow hd.le hKE.le]
+  have hXsplit := ch3E14_split_rpow hα hK hXpos
+  have hZsplit := ch3E14_split_rpow hd hK hZpos
   have hcritical : (d ^ d * α ^ (-α)) ^ k =
       d ^ (d * K) * α ^ (-α * K) := by
     rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_natCast,
@@ -1454,42 +1342,14 @@ private theorem ch3E14_coeff_radius_le_of_gt (p q N n c : ℝ) (k : ℕ)
       have : 0 < α * (k : ℝ) := by linarith
       exact pos_of_mul_pos_right this hα.le
     exact_mod_cast this
-  have hxeq : (n + (k : ℝ) * p) / q = X := by
-    simp only [X, α, β]
-    field_simp
-    ring
-  have hprodscale := ch3E14_product_scale p q n k hq.ne'
-  rw [hxeq] at hprodscale
   let P : ℝ := ∏ j ∈ Finset.range (k - 1), (X - ((j + 1 : ℕ) : ℝ))
-  have hprodscale' :
-      (∏ j ∈ Finset.range (k - 1),
-        (n + (k : ℝ) * p - ((j + 1 : ℕ) : ℝ) * q)) = q ^ (k - 1) * P := by
-    simpa only [P] using hprodscale
-  have hqpow : q ^ k = q ^ (k - 1) * q := by
-    conv_lhs => rw [← Nat.sub_add_cancel hk]
-    rw [pow_succ]
   have hradius : R * q = d ^ d * α ^ (-α) := by
     simpa only [R, α, d] using ch3E14_radius_mul_q_of_gt p q hp hq hpq
-  have hRqpow : R ^ k * q ^ k = (d ^ d * α ^ (-α)) ^ k := by
-    rw [← mul_pow, hradius]
-  have hRq : q ^ (k - 1) * R ^ k * q = (d ^ d * α ^ (-α)) ^ k := by
-    calc
-      q ^ (k - 1) * R ^ k * q = R ^ k * (q ^ (k - 1) * q) := by ring
-      _ = R ^ k * q ^ k := by rw [← hqpow]
-      _ = _ := hRqpow
   have hcoeff :
       |ch3E14Coeff p q n k| * R ^ k =
         (|n| / q) * (|P| / (Nat.factorial k : ℝ)) * (d ^ d * α ^ (-α)) ^ k := by
-    have hfactabs : |(Nat.factorial k : ℝ)| = (Nat.factorial k : ℝ) :=
-      abs_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos k))
-    rw [ch3E14Coeff, lagrangeSeriesCoefficient_of_ne_zero p q n (Nat.ne_of_gt hk),
-      hprodscale']
-    simp only [abs_div, abs_mul, hfactabs, abs_pow, abs_of_pos hq]
-    field_simp
-    calc
-      |n| * q ^ (k - 1) * |P| * R ^ k * q =
-          |n| * |P| * (q ^ (k - 1) * R ^ k * q) := by ring
-      _ = |n| * |P| * (d ^ d * α ^ (-α)) ^ k := by rw [hRq]
+    rw [← hradius]
+    exact ch3E14_scaled_coeff p q n R k hq hk
   have hZarg : X - k + 1 = Z := by simp only [X, Z, hαd]; ring
   have hP := ch3E14_prod_eq_Gamma_div X k hk hXpos
   rw [hZarg] at hP
@@ -1581,63 +1441,6 @@ private theorem ch3E14_coeff_radius_le_of_gt (p q N n c : ℝ) (k : ℕ)
     _ = ((N / q) * c⁻¹ * Real.exp 2 * C₀ *
           (2 * Real.sqrt α / Real.sqrt d) * Real.exp 1) *
         (k : ℝ) ^ (-(3 / 2 : ℝ)) := by ring
-
-private theorem ch3E14_summable_norm_of_gt (p q N n : ℝ) (a : ℂ)
-    (hp : 0 < p) (hq : 0 < q) (hpq : q < p) (hN : 0 ≤ N) (hn : |n| ≤ N)
-    (ha : ‖a‖ ≤ p ^ (-p / q) * |p - q| ^ ((p - q) / q)) :
-    Summable (fun k : ℕ => ‖(ch3E14Coeff p q n k : ℂ) * a ^ k‖) := by
-  obtain ⟨c, hc, hGamma⟩ := ch3E14_exists_Gamma_lower
-  let α : ℝ := p / q
-  let d : ℝ := (p - q) / q
-  let B : ℝ := N / q
-  let C : ℝ := (N / q) * c⁻¹ * Real.exp 2 *
-    (Real.exp (4 * (N / q) + 2) * (p / q) ^ (N / q - 1) *
-      (((p - q) / q) ^ (N / q) + ((p - q) / q) ^ (-(N / q)))) *
-    (2 * Real.sqrt (p / q) / Real.sqrt ((p - q) / q)) * Real.exp 1
-  have hα : 0 < α := by simp only [α]; positivity
-  have hd : 0 < d := by simp only [d]; positivity
-  have hB : 0 ≤ B := by simp only [B]; positivity
-  obtain ⟨K, hK⟩ := exists_nat_gt
-    (max ((B + 4) / α) ((2 * B + 4) / d))
-  have hlarge : ∀ k : ℕ, K ≤ k →
-      B + 4 ≤ α * k ∧ 2 * B + 4 ≤ d * k := by
-    intro k hk
-    have hKk : (K : ℝ) ≤ k := by exact_mod_cast hk
-    have hαK : (B + 4) / α < K := lt_of_le_of_lt (le_max_left _ _) hK
-    have hdK : (2 * B + 4) / d < K := lt_of_le_of_lt (le_max_right _ _) hK
-    constructor
-    · simpa [mul_comm] using (div_le_iff₀ hα).mp (hαK.le.trans hKk)
-    · simpa [mul_comm] using (div_le_iff₀ hd).mp (hdK.le.trans hKk)
-  have hbase : Summable (fun k : ℕ => (k : ℝ) ^ (-(3 / 2 : ℝ))) := by
-    have h := (Real.summable_nat_rpow_inv (p := (3 / 2 : ℝ))).2 (by norm_num)
-    apply h.congr
-    intro k
-    exact (Real.rpow_neg (Nat.cast_nonneg k) (3 / 2 : ℝ)).symm
-  have hmajor : Summable (fun k : ℕ => C * (k : ℝ) ^ (-(3 / 2 : ℝ))) :=
-    hbase.mul_left C
-  apply hmajor.of_norm_bounded_eventually_nat
-  filter_upwards [Filter.eventually_atTop.2 ⟨K, fun k hk => hk⟩] with k hk
-  have hklarge := hlarge k hk
-  have hcoeff := ch3E14_coeff_radius_le_of_gt p q N n c k hp hq hpq hN hn hc hGamma
-    (by simpa only [B, α] using hklarge.1) (by simpa only [B, d] using hklarge.2)
-  have hapow : ‖a‖ ^ k ≤ (p ^ (-p / q) * |p - q| ^ ((p - q) / q)) ^ k :=
-    pow_le_pow_left₀ (norm_nonneg a) ha k
-  rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), norm_mul, Complex.norm_real,
-    norm_pow]
-  calc
-    |ch3E14Coeff p q n k| * ‖a‖ ^ k ≤
-        |ch3E14Coeff p q n k| *
-          (p ^ (-p / q) * |p - q| ^ ((p - q) / q)) ^ k :=
-      mul_le_mul_of_nonneg_left hapow (abs_nonneg _)
-    _ ≤ C * (k : ℝ) ^ (-(3 / 2 : ℝ)) := by simpa only [C] using hcoeff
-
-private theorem ch3E14_summable_norm (p q N n : ℝ) (a : ℂ)
-    (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (hN : 0 ≤ N) (hn : |n| ≤ N)
-    (ha : ‖a‖ ≤ p ^ (-p / q) * |p - q| ^ ((p - q) / q)) :
-    Summable (fun k : ℕ => ‖(ch3E14Coeff p q n k : ℂ) * a ^ k‖) := by
-  rcases lt_or_gt_of_ne hpq with hpq | hpq
-  · exact ch3E14_summable_norm_of_lt p q N n a hp hq hpq hN hn ha
-  · exact ch3E14_summable_norm_of_gt p q N n a hp hq hpq hN hn ha
 
 private theorem ch3E14_coeff_crude (p q N n : ℝ) (k : ℕ)
     (hp : 0 < p) (hq : 0 < q) (hN : 0 ≤ N) (hn : |n| ≤ N) :
@@ -1794,6 +1597,13 @@ private theorem ch3E14_exists_uniform_majorant (p q N : ℝ) (a : ℂ)
         ((lt_of_le_of_lt (le_max_right _ _) hK).le.trans hKk)
     simpa only [R, C, B, α, d] using
       ch3E14_coeff_radius_le_of_gt p q N n c k hp hq hpq hN hn hc hGamma hαk hdk
+
+private theorem ch3E14_summable_norm (p q N n : ℝ) (a : ℂ)
+    (hp : 0 < p) (hq : 0 < q) (hpq : p ≠ q) (hN : 0 ≤ N) (hn : |n| ≤ N)
+    (ha : ‖a‖ ≤ p ^ (-p / q) * |p - q| ^ ((p - q) / q)) :
+    Summable (fun k : ℕ => ‖(ch3E14Coeff p q n k : ℂ) * a ^ k‖) := by
+  obtain ⟨u, hu, hmajor⟩ := ch3E14_exists_uniform_majorant p q N a hp hq hpq hN ha
+  exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hmajor n hn) hu
 
 private noncomputable def ch3E14Term (p q : ℝ) (a : ℂ) (n : ℝ) (k : ℕ) : ℂ :=
   (ch3E14Coeff p q n k : ℂ) * a ^ k

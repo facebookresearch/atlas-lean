@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ZeckendorfOdometer
+import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
 import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 import Mathlib.NumberTheory.Real.GoldenRatio
 
@@ -39,27 +40,7 @@ $w < F_{\ell+1}$, which gives the two cases.
 
 namespace MetaMathlibExt
 
-namespace zeckOdometer_iterate_block_digits
-
-/-- The odometer maps Zeckendorf-adic integers to Zeckendorf-adic integers. -/
-private theorem zeckOdometer_mem {x : ℕ → Bool} (hx : x ∈ zeckAdic) :
-    zeckOdometer x ∈ zeckAdic := by
-  obtain ⟨h0, h1, hc⟩ := hx
-  refine ⟨Bool.eq_false_iff.mpr fun h => ?_, Bool.eq_false_iff.mpr fun h => ?_, fun k => ?_⟩
-  · rw [zeckOdometer_apply_eq_true_iff] at h
-    grind
-  · rw [zeckOdometer_apply_eq_true_iff] at h
-    grind
-  · cases ha : zeckOdometer x k
-    · exact Or.inl rfl
-    · refine Or.inr (Bool.eq_false_iff.mpr fun hb => ?_)
-      rw [zeckOdometer_apply_eq_true_iff] at ha hb
-      have := hc k
-      grind
-
-end zeckOdometer_iterate_block_digits
-
-open zeckOdometer_iterate_block_digits in
+open zeckAdicVariation_count_le (odometer_mem) in
 /-- **Adding $r$ across a window of four zero digits.** Write $F_j$ for the Fibonacci numbers
 ($F_1 = F_2 = 1$). For $r \in \mathbb{N}$ let $Z(r)$ be the set of indices in the Zeckendorf
 representation $r = \sum_{j \in Z(r)} F_j$ (all indices $\ge 2$, no two consecutive), and let
@@ -156,7 +137,7 @@ public theorem zeckOdometer_iterate_block_digits {x : ℕ → Bool} (hx : x ∈ 
     omega
   have hy6 : zeckOdometer^[r' + 1] x (j + 6) = false := by
     rw [hy, ite_eq_right (by omega), x4]
-  have hmaps : Set.MapsTo zeckOdometer zeckAdic zeckAdic := fun _ hy => zeckOdometer_mem hy
+  have hmaps : Set.MapsTo zeckOdometer zeckAdic zeckAdic := fun _ hy => odometer_mem hy
   have hz := zeckOdometer_iterate_eq_of_two_zeros (hmaps.iterate (r' + 1) hx) (ℓ := j + 3)
     (r := Nat.fib (j + 4) - 1) (by omega)
     (show Nat.fib (j + 4) - 1 < Nat.fib (j + 4) by omega) hy5 hy6

@@ -74,19 +74,6 @@ public def_wanted zeroNygaardReduction
     (D : ∀ B : Basis p A, AbsolutePrismaticBasis.InitialLift p (ring p B)) :
     ZeroReduction p A D
 
-/-- Let $p$ be a prime and $(P, I)$ a perfect prism whose reduction $P/I$ is $p$-torsion-free. A
-classical Breuil–Kisin seed (`ClassicalSeed`): maps between the conormal modules of the ideals
-$I_n = \varphi(I)\varphi^2(I) \cdots \varphi^{n+1}(I)$ whose $p$-multiples are the natural maps,
-with $p$ injective on each conormal module, such that the inverse limit $L$ is a free, finitely
-generated, invertible $P$-module; together with compatible reductions of these conormal modules to
-$(P/I)/p^{n+1}$, dividing the residue of an element by $p^{n+1}$, and a $P$-linear map $L \to P/I$
-through them whose linearization $P/I \otimes_P L \to P/I$ is an isomorphism. -/
-public def_wanted classicalBreuilKisinSeed
-    (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
-    (hPerfect : Function.Bijective (DeltaRing.frobenius p P.ring))
-    (hTorsionFree : Function.Injective (fun x : P.Residue ↦ (p : P.Residue) * x)) :
-    ClassicalSeed p P
-
 /-- For a prime $p$, a quasisyntomic ring $A$ whose quasisyntomic global sections functor has a
 right derived functor (`HasDerivedSections`), a choice $D$ of initial prisms of the semiperfectoid
 basis objects and a zero-step reduction $Z$: a Breuil–Kisin twist tower $T$ (line bundles over the

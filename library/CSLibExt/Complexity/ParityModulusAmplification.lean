@@ -414,11 +414,6 @@ theorem roundMultiplier_le (m : ℕ) :
       rw [← pow_mul, ← pow_mul, Nat.mul_comm 6]
     _ ≤ _ := Nat.pow_le_pow_left hp 6
 
-/-- The amplified output has weight at most `(2(m+1))^6` times the input weight. -/
-theorem weight_amplify_le (f : Formula) (m : ℕ) :
-    weight (amplify f m) ≤ (2 * (m + 1)) ^ 6 * weight f :=
-  (weight_iterate_le f _).trans (Nat.mul_le_mul_right _ (roundMultiplier_le m))
-
 /-- The cumulative constructor charge is polynomial in `m` and the input weight.
 The charge tracks intermediate formulas and copied operands, not machine steps. -/
 theorem constructionWork_amplify_le (f : Formula) (m : ℕ) :

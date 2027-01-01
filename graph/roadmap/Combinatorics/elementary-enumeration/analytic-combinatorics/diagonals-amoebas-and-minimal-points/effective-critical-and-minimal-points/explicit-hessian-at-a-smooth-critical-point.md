@@ -8,6 +8,12 @@ For $i,j\ne k$ the Hessian at the angular origin is
 
 $$\partial_i\partial_j\phi(0)=B_{ij}-v_j B_{ik}-v_i B_{jk}+v_iv_j B_{kk}+v_iv_j+\delta_{ij}v_i.$$
 
+The same formula is local. Instead of a polynomial, let $q$ be holomorphic near $w\in(\mathbb C\setminus\{0\})^d$ with $d\ge 2$, $q(w)=0$ and $\partial_k q(w)\ne 0$. Assume that $r$ is a nonzero real direction proportional to $(w_j\partial_j q(w))_{j=1}^d$. Write $z_k=g((z_j)_{j\ne k})$ for the local implicit graph through $w$. The phase used here is
+
+$$\phi(\theta)=\log\!\left(\frac{g((w_j e^{\mathrm i\theta_j})_{j\ne k})}{w_k}\right)+\mathrm i\sum_{j\ne k}v_j\theta_j,$$
+
+with the logarithm chosen to vanish at $1$. Differentiating the implicit equation twice and applying the chain rule to this phase uses only the first and second derivatives at $w$, so the displayed Hessian also holds in this holomorphic setting.
+
 ## Depends on
 
 - [Implicit angular phase](../../smooth-multiple-and-cone-point-asymptotics/smooth-point-asymptotics/implicit-angular-phase.md)

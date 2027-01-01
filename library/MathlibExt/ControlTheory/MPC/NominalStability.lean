@@ -11,7 +11,7 @@ module
 public import MathlibExt.ControlTheory.MPC.FiniteHorizon
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -44,27 +44,16 @@ open scoped BigOperators Topology
 
 namespace ControlTheory.MPC
 
+open scoped MatrixOrder in
 private theorem spectral_lower_bound {n : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
     (hQ : Q.IsHermitian) {α : ℝ} (hα : ∀ i, α ≤ hQ.eigenvalues i)
     (x : EuclideanSpace ℝ (Fin n)) : α * ‖x‖ ^ 2 ≤ x.ofLp ⬝ᵥ (Q *ᵥ x.ofLp) := by
-  let _ : StarOrderedRing ℝ := RCLike.toStarOrderedRing
-  let e := Unitary.conjStarAlgAut ℝ (Matrix (Fin n) (Fin n) ℝ) hQ.eigenvectorUnitary
-  have hdiag : (diagonal fun i => hQ.eigenvalues i - α).PosSemidef :=
-    posSemidef_diagonal_iff.mpr (fun i => sub_nonneg.mpr (hα i))
-  have he : Q - α • 1 = e (diagonal fun i => hQ.eigenvalues i - α) := by
-    rw [← diagonal_sub hQ.eigenvalues (fun _ => α), map_sub, ← smul_one_eq_diagonal,
-      map_smul, map_one]
-    have hspec : Q = e (diagonal hQ.eigenvalues) := by simpa [e] using hQ.spectral_theorem
-    rw [← hspec]
-  have hpos : (Q - α • 1).PosSemidef := by
-    rw [he]
-    simpa only [e, Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_eq_conjTranspose] using
-      hdiag.mul_mul_conjTranspose_same (hQ.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)
-  have h := hpos.dotProduct_mulVec_nonneg x.ofLp
-  rw [star_trivial, sub_mulVec, dotProduct_sub, smul_mulVec, one_mulVec, dotProduct_smul,
-    smul_eq_mul, sub_nonneg] at h
-  rw [EuclideanSpace.real_norm_sq_eq]
-  simpa only [dotProduct, pow_two] using h
+  have hle : algebraMap ℝ _ α ≤ Q := algebraMap_le_of_le_spectrum
+    (by simpa [hQ.spectrum_real_eq_range_eigenvalues] using hα) hQ
+  have h := (Matrix.le_iff.mp hle).dotProduct_mulVec_nonneg x.ofLp
+  rw [star_trivial, sub_mulVec, dotProduct_sub, sub_nonneg, Algebra.algebraMap_eq_smul_one,
+    smul_mulVec, one_mulVec, dotProduct_smul] at h
+  simpa only [EuclideanSpace.real_norm_sq_eq, dotProduct, ← pow_two, smul_eq_mul] using h
 
 private theorem shift_cost {X U : Type*} (f : X → U → X) (ℓ : X → U → ℝ) (Vf : X → ℝ)
     (κ : X → U) (x : X) {N : ℕ} (hN : 0 < N) (u : Fin N → U) :
@@ -97,40 +86,30 @@ private theorem shift_cost {X U : Type*} (f : X → U → X) (ℓ : X → U → 
   change _ = ℓ x (u ⟨0, hN⟩) + _ + _ - ℓ x (u ⟨0, hN⟩) + _
   abel
 
+private theorem sum_iterate_le {X : Type*} {g : X → X} {S : Set X} {v c : X → ℝ}
+    (hg : MapsTo g S S) (h : ∀ x ∈ S, c x ≤ v x - v (g x)) {x : X} (hx : x ∈ S) (M : ℕ) :
+    ∑ k ∈ Finset.range M, c (g^[k] x) ≤ v x - v (g^[M] x) := by
+  refine (Finset.sum_le_sum fun k _ => ?_).trans_eq
+    (Finset.sum_range_sub' (fun k => v (g^[k] x)) M)
+  simpa only [Function.iterate_succ_apply'] using h _ (hg.iterate k hx)
+
 private theorem terminal_plan {X U : Type*} {f : X → U → X} {ℓ : X → U → ℝ} {Vf : X → ℝ}
     {Xs Xf : Set X} {Us : Set U} {κ : X → U} (hsub : Xf ⊆ Xs) (hκU : ∀ x ∈ Xf, κ x ∈ Us)
     (hκf : ∀ x ∈ Xf, f x (κ x) ∈ Xf) (hterm : ∀ x ∈ Xf, Vf (f x (κ x)) - Vf x ≤ -ℓ x (κ x))
     {x : X} (hx : x ∈ Xf) (N : ℕ) :
     ∃ u, Feasible f x Us Xs Xf N u ∧ Cost f ℓ Vf x N u ≤ Vf x := by
   let g y := f y (κ y)
-  let y k := (g^[k]) x
-  have hy : ∀ k, y k ∈ Xf := by
-    intro k
-    induction k with
-    | zero => exact hx
-    | succ k ih =>
-      rw [show y (k + 1) = g (y k) from Function.iterate_succ_apply' g k x]
-      exact hκf _ ih
-  let u (i : Fin N) := κ (y i)
-  have ht (k : ℕ) (hk : k ≤ N) : traj f x u k hk = y k := by
+  have hg : MapsTo g Xf Xf := hκf
+  let u (i : Fin N) := κ (g^[i] x)
+  have ht (k : ℕ) (hk : k ≤ N) : traj f x u k hk = g^[k] x := by
     induction k with
     | zero => rfl
-    | succ k ih =>
-      rw [traj, ih, show y (k + 1) = g (y k) from Function.iterate_succ_apply' g k x]
-  refine ⟨u, ⟨fun i => hκU _ (hy i), fun k hk => hsub (ht k hk.le ▸ hy k), ?_⟩, ?_⟩
-  · rw [ht]
-    exact hy N
-  · have hs (M : ℕ) : (∑ i : Fin M, ℓ (y i) (κ (y i))) + Vf (y M) ≤ Vf x := by
-      induction M with
-      | zero => simp [y]
-      | succ M ih =>
-        rw [Fin.sum_univ_castSucc]
-        simp only [Fin.val_castSucc, Fin.val_last]
-        have h := hterm (y M) (hy M)
-        change Vf (g (y M)) - Vf (y M) ≤ -ℓ (y M) (κ (y M)) at h
-        rw [← show y (M + 1) = g (y M) from Function.iterate_succ_apply' g M x] at h
-        linarith
-    simpa only [Cost, ht, u] using hs N
+    | succ k ih => rw [traj, ih, Function.iterate_succ_apply']
+  refine ⟨u, ⟨fun i => hκU _ (hg.iterate i hx), fun k hk => hsub (ht k hk.le ▸ hg.iterate k hx),
+    ht N le_rfl ▸ hg.iterate N hx⟩, ?_⟩
+  have h := sum_iterate_le (v := Vf) (c := fun y => ℓ y (κ y)) hg
+    (fun y hy => by linarith [hterm y hy]) hx N
+  simpa only [Cost, ht, u, Finset.sum_range, le_sub_iff_add_le] using h
 
 /-- **Nominal MPC value decrease, recursive feasibility and stability.** Let `f` be real
 Euclidean state/input dynamics and horizon `N > 0`. Let `Xs`, `Us` be state and input constraint
@@ -194,8 +173,8 @@ theorem nominal_value_and_stability {n m N : ℕ}
     have hu := hR.posSemidef.dotProduct_mulVec_nonneg u.ofLp
     rw [star_trivial] at hu
     exact hx.trans (le_add_of_nonneg_right hu)
-  have hnonneg x u : 0 ≤ ℓ x u :=
-    (mul_nonneg hαpos.le (sq_nonneg ‖x‖)).trans (hstage x u)
+  have hsq (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ α * ‖x‖ ^ 2 := by positivity
+  have hnonneg x u : 0 ≤ ℓ x u := (hsq x).trans (hstage x u)
   have hstep x (hx : x ∈ XN) : next x ∈ XN ∧ V (next x) ≤ V x - ℓ x (opt x ⟨0, hN⟩) := by
     have hu := (hopt x hx).1
     let w := shiftAppend f x (opt x) κ
@@ -218,66 +197,32 @@ theorem nominal_value_and_stability {n m N : ℕ}
     obtain ⟨u, hu, hc⟩ := terminal_plan hsub hκU hκf hterm hxf N
     have hxn : x ∈ XN := ⟨u, hu⟩
     exact ⟨hxn, (isMinOn_iff.mp (hopt x hxn).2 u hu).trans hc, hvf⟩
-  have hmem x (hx : x ∈ XN) : ∀ k, (next^[k]) x ∈ XN := by
-    intro k
-    induction k with
-    | zero => exact hx
-    | succ k ih => rw [Function.iterate_succ_apply']; exact (hstep _ ih).1
-  have hdrop x (hx : x ∈ XN) k :
-      α * ‖(next^[k]) x‖ ^ 2 ≤ V ((next^[k]) x) - V ((next^[k + 1]) x) := by
-    rw [Function.iterate_succ_apply']
-    exact (hstage _ _).trans (le_sub_comm.mp (hstep _ (hmem x hx k)).2)
-  have hmono x (hx : x ∈ XN) : Antitone (fun k => V ((next^[k]) x)) := by
-    apply antitone_nat_of_succ_le
-    intro k
-    exact sub_nonneg.mp ((mul_nonneg hαpos.le (sq_nonneg _)).trans (hdrop x hx k))
-  refine ⟨hstep, ⟨hlo, hup⟩, ?_, ?_⟩
-  · intro x hx
-    refine ⟨hmem x hx, ?_⟩
-    let v k := V ((next^[k]) x)
-    have hbdd : BddBelow (range v) := by
-      refine ⟨0, ?_⟩
-      rintro _ ⟨k, rfl⟩
-      exact (mul_nonneg hαpos.le (sq_nonneg _)).trans (hlo _ (hmem x hx k))
-    have hlim : Tendsto v atTop (𝓝 (⨅ k, v k)) := tendsto_atTop_ciInf (hmono x hx) hbdd
-    have hsucc : Tendsto (fun k => v (k + 1)) atTop (𝓝 (⨅ k, v k)) :=
-      hlim.comp (tendsto_atTop_mono (fun k => Nat.le_succ k) tendsto_id)
-    have hdiff : Tendsto (fun k => v k - v (k + 1)) atTop (𝓝 0) := by
-      simpa only [sub_self] using hlim.sub hsucc
-    have hsq : Tendsto (fun k => ‖(next^[k]) x‖ ^ 2) atTop (𝓝 0) := by
-      apply squeeze_zero (fun k => sq_nonneg _) (fun k => ?_) (by
-        simpa only [zero_div] using hdiff.div_const α)
-      exact (le_div_iff₀ hαpos).2 (by simpa only [mul_comm] using hdrop x hx k)
-    apply tendsto_iff_norm_sub_tendsto_zero.mpr
-    rw [← Real.sqrt_zero]
-    refine ((Real.continuous_sqrt.tendsto 0).comp hsq).congr (fun k => ?_)
-    change Real.sqrt (‖(next^[k]) x‖ ^ 2) = ‖(next^[k]) x - 0‖
-    rw [Real.sqrt_sq (norm_nonneg _), sub_zero]
-  · intro ε hε
-    dsimp only
+  have hmaps : MapsTo next XN XN := fun x hx => (hstep x hx).1
+  have hsum x (hx : x ∈ XN) M : ∑ k ∈ Finset.range M, α * ‖next^[k] x‖ ^ 2 ≤ V x := by
+    have hM := hlo _ (hmaps.iterate M hx)
+    refine (sum_iterate_le (c := fun y => α * ‖y‖ ^ 2) hmaps (fun y hy => ?_) hx M).trans
+      (sub_le_self _ ((hsq _).trans hM))
+    exact (hstage _ _).trans (le_sub_comm.mp (hstep y hy).2)
+  refine ⟨hstep, ⟨hlo, hup⟩, fun x hx => ⟨fun k => hmaps.iterate k hx, ?_⟩, fun ε hε => ?_⟩
+  · have h := (summable_of_sum_range_le (fun _ => hsq _) (hsum x hx)).tendsto_atTop_zero
+    refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+    simpa [hαpos.ne'] using (h.const_mul α⁻¹).sqrt
+  · intro δ
+    suffices h : 0 < δ ∧ ∀ x, ‖x‖ < δ → ‖x‖ < r ∧ β * ‖x‖ ^ 2 < α * ε ^ 2 by
+      refine ⟨h.1, fun x hx hxδ k => ?_⟩
+      obtain ⟨hxr, hxε⟩ := h.2 x hxδ
+      have hk := (Finset.single_le_sum (fun _ _ => hsq _) (Finset.self_mem_range_succ k)).trans
+        (hsum x hx (k + 1))
+      have hV := (hup x hxr).2
+      exact lt_of_pow_lt_pow_left₀ 2 hε.le (lt_of_mul_lt_mul_left
+        ((hk.trans (hV.1.trans hV.2)).trans_lt hxε) hαpos.le)
     by_cases hb : β = 0
-    · rw [ite_eq_left hb]
-      refine ⟨hr, fun x hx hxr k => ?_⟩
-      have h := (hlo _ (hmem x hx k)).trans ((hmono x hx (Nat.zero_le k)).trans
-        ((hup x hxr).2.1.trans (hup x hxr).2.2))
-      rw [hb, zero_mul] at h
-      have hz : ‖(next^[k]) x‖ ^ 2 ≤ 0 := nonpos_of_mul_nonpos_right h hαpos
-      exact (sq_lt_sq₀ (norm_nonneg _) hε.le).mp (hz.trans_lt (sq_pos_of_pos hε))
-    · rw [ite_eq_right hb]
-      have hβpos := lt_of_le_of_ne hβ (Ne.symm hb)
-      have hs := div_pos hαpos hβpos
-      have hεs := mul_pos hε (Real.sqrt_pos.2 hs)
-      refine ⟨lt_min hr hεs, fun x hx hxd k => ?_⟩
-      have hxr := hxd.trans_le (min_le_left _ _)
-      have hxs := hxd.trans_le (min_le_right _ _)
-      have h := (hlo _ (hmem x hx k)).trans ((hmono x hx (Nat.zero_le k)).trans
-        ((hup x hxr).2.1.trans (hup x hxr).2.2))
-      have hstrict : β * ‖x‖ ^ 2 < α * ε ^ 2 := calc
-        β * ‖x‖ ^ 2 < β * (ε * Real.sqrt (α / β)) ^ 2 :=
-          mul_lt_mul_of_pos_left ((sq_lt_sq₀ (norm_nonneg _) hεs.le).2 hxs) hβpos
-        _ = α * ε ^ 2 := by rw [mul_pow, Real.sq_sqrt hs.le, ← mul_assoc, mul_comm β,
-                               mul_assoc, mul_div_cancel₀ _ hb, mul_comm]
-      exact (sq_lt_sq₀ (norm_nonneg _) hε.le).mp
-        (lt_of_mul_lt_mul_left (h.trans_lt hstrict) hαpos.le)
+    · simp [δ, hb, hr, hαpos, hε]
+    · have hs := div_pos hαpos (hβ.lt_of_ne' hb)
+      simp only [δ, ite_eq_right hb, lt_min_iff]
+      refine ⟨⟨hr, by positivity⟩, fun x hx => ⟨hx.1, ?_⟩⟩
+      calc
+        β * ‖x‖ ^ 2 < β * (ε * √(α / β)) ^ 2 := by gcongr; exact hx.2
+        _ = α * ε ^ 2 := by rw [mul_pow, Real.sq_sqrt hs.le]; field_simp
 
 end ControlTheory.MPC

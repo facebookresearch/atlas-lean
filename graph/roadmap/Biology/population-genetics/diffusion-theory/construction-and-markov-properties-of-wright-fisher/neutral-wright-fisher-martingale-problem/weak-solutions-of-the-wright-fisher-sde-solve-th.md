@@ -1,20 +1,33 @@
 # Weak solutions of the Wright–Fisher SDE solve the Wright–Fisher martingale problem
 
-Let $\alpha \in \mathbb{R}$ and $\theta_1, \theta_2 \ge 0$, and let $X$ be a $[0, 1]$-valued weak solution, with continuous paths, of the stochastic differential equation
+Let $\alpha \in \mathbb{R}$ and $\theta_1, \theta_2 \ge 0$. On a filtered probability space with filtration $(\mathcal F_t)_{t\ge 0}$, let $W$ be a real Brownian motion for this filtration and $X$ a continuous, adapted process with paths in $[0, 1]$. Suppose that $X$ is a weak solution of the stochastic differential equation
 
-$$dX_t = b(X_t)\, dt + \sigma(X_t)\, dW_t, \qquad b(x) = \alpha x (1 - x) + \tfrac{1}{2}\bigl(\theta_1 (1 - x) - \theta_2 x\bigr), \quad \sigma(x) = \sqrt{x(1 - x)}.$$
+$$dX_t = b(X_t)\, dt + \sigma(X_t)\, dW_t, \qquad t\ge 0,$$
 
-Then $X$ solves the [martingale problem for the Wright–Fisher diffusion with selection and two-way mutation](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md), with test functions in $C^2[0, 1]$ extended to $C^2_b(\mathbb{R})$. This is the special case $E = [0, 1]$ of [strong solutions solve the martingale problem](../../../../../Probability/markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md), branch (i): the operator $A f = b f' + \frac{1}{2} x(1 - x) f''$ is $\mathcal{L}_{\alpha, \theta} f$, and the local martingales are true martingales because $E$ is compact.
+where, for $x\in[0,1]$,
+
+$$b(x) = \alpha x (1 - x) + \tfrac{1}{2}\bigl(\theta_1 (1 - x) - \theta_2 x\bigr), \qquad \sigma(x) = \sqrt{x(1 - x)}.$$
+
+Then $X$ solves the Wright–Fisher martingale problem with selection and two-way mutation for the same filtration. For every real-valued $f\in C^2[0,1]$, with one-sided derivatives at the endpoints, the process
+
+$$f(X_t)-f(X_0)-\int_0^t \left(b(X_s)f'(X_s)+\tfrac12 X_s(1-X_s)f''(X_s)\right)\,ds,\qquad t\ge 0,$$
+
+is an $(\mathcal F_t)$-martingale. Each such $f$ can be extended to a function in $C^2_b(\mathbb R)$, the class of twice continuously differentiable real functions bounded together with their first two derivatives. Every such extension gives the same process.
 
 ## Depends on
 
-- [Strong solutions solve the martingale problem](../../../../../Probability/markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md)
+- [Gluing two weak solutions over a common initial value and Brownian motion](../../../../../Probability/stochastic-calculus/stochastic-differential-equations/gluing-two-weak-solutions-over-a-common-initial.md)
+- [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Generator of the Wright–Fisher diffusion with selection and mutation](../../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
 - [Martingale problem for the Wright–Fisher diffusion with selection and two-way mutation](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
 
-## Expansion
+## Proof depends on
 
-1. The coefficient check: $A f$ from [the general result](../../../../../Probability/markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md) equals $\mathcal{L}_{\alpha, \theta} f$ on $[0, 1]$.
-2. The extension of test functions from $C^2[0, 1]$ to $C^2_b(\mathbb{R})$, which does not change $A f$ on $[0, 1]$.
+- [Solutions of a stochastic differential equation solve the martingale problem](../../../../../Probability/markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md)
+- [Locally polynomial maps have all differentiability orders](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/smoothness-of-polynomial-maps/locally-polynomial-maps-have-all-differentiabili.md)
+- [Gluing $C^n$ functions on adjacent closed intervals](../../../../../Analysis/real-functions/differential-calculus/smooth-functions-and-higher-derivatives/cont-diff-on-piecewise-icc.md)
+- [Heine–Borel theorem](../../../../../Topology/metric-spaces/heine-borel.md)
+- [Continuous maps on a compact space are bounded](../../../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
 
 ## Sources
 

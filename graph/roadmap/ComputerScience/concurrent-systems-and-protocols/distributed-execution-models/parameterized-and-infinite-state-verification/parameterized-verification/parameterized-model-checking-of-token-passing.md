@@ -22,11 +22,9 @@ For direction-unaware processes the same paper proves, for every set of topologi
 
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-Clauses 1 and 2 reduce the non-halting problem of two-counter machines. The process that starts with the token becomes a controller simulating the finite control of the machine; the other processes are memory cells, each storing one bit per counter, so that a counter's value is the number of its bits set to $1$. Direction awareness lets the controller send commands around the ring and check, from the direction in which the token returns, whether an increment, a decrement or a zero test succeeded. A ring of size $n$ thus simulates the machine with counters bounded by about $n$; since a machine halts exactly when it halts with some bound on its counters, the machine does not halt exactly when the specification holds in every ring. A good expansion links a page for the simulation of bounded two-counter machines by direction-aware rings.
+- [Direction-aware token rings simulate bounded two-counter machines](bounded-two-counter-token-ring.md)
 
 ## Sources
 
+- Benjamin Aminof, Swen Jacobs, Ayrat Khalimov and Sasha Rubin, *Parameterized Model Checking of Token-Passing Systems*, [arXiv:1311.4425v3](https://arxiv.org/abs/1311.4425v3), 2013, §5, Theorem 14, p. 15 (direction-unaware case), and §6, Theorem 17, pp. 16–18 (ring simulation in part 1, pp. 16–17; separate outline for the case of choosing only the sending direction in part 2, pp. 17–18).
 - Benjamin Aminof, Swen Jacobs, Ayrat Khalimov and Sasha Rubin, *Parameterized Model Checking of Token-Passing Systems*, Verification, Model Checking, and Abstract Interpretation (VMCAI 2014), Lecture Notes in Computer Science 8318, Springer, 2014, pp. 262–281, https://doi.org/10.1007/978-3-642-54013-4_15; Section 2 (process templates, token-passing systems, indexed temporal logics and the PMCP), Theorem 14 and Theorem 17 of arXiv:1311.4425v3, the version read.

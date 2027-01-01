@@ -2,7 +2,7 @@
 
 The atomic μ-calculus extends the modal μ-calculus by disjunctions over orbit-finite sets of formulas, built from basic propositions that may mention atoms, and is interpreted over atomic Kripke models.
 
-**Definition.** Over atoms $\mathbb A$ as in [atomic Kripke models](atomic-kripke-models.md), fix an equivariant set $P$ of basic propositions and an equivariant set of variables. Formulas of the (scalar) *atomic μ-calculus* are
+**Definition.** Over atoms $\mathbb A$ as in [atomic Kripke models](atomic-kripke-models-on-sets-with-atoms.md), fix an equivariant set $P$ of basic propositions and an equivariant set of variables. Formulas of the (scalar) *atomic μ-calculus* are
 
 $$
 \varphi ::= p \mid X \mid \textstyle\bigvee\Phi \mid \neg\varphi \mid \lozenge\varphi \mid \mu X.\varphi,
@@ -12,7 +12,8 @@ where $\Phi$ ranges over orbit-finite sets of formulas and $X$ occurs only posit
 
 ## Depends on
 
-- [Atomic Kripke models](atomic-kripke-models.md)
+- [Atomic Kripke models on sets with atoms](atomic-kripke-models-on-sets-with-atoms.md)
+- [Sets with atoms](sets-with-atoms.md)
 - [Formulas of the modal μ-calculus](../../modal-logic/modal-calculus/mu-formula.md)
 
 ## Proof depends on

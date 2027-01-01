@@ -69,18 +69,18 @@ private theorem adjacent_symm {V : Type*} {Pa : V → Finset V} {u w : V}
     (h : Adjacent Pa u w) : Adjacent Pa w u :=
   Or.symm h
 
-/-- No self-parent in an acyclic structure. -/
-private theorem not_mem_self_of_acyclic {V : Type*} {Pa : V → Finset V}
+-- No self-parent in an acyclic structure.
+theorem not_mem_self_of_acyclic {V : Type*} {Pa : V → Finset V}
     (h : IsAcyclic Pa) (x : V) : x ∉ Pa x :=
   fun hx => h x (Relation.TransGen.single hx)
 
-/-- No 2-cycle in an acyclic structure. -/
-private theorem cycle2_of_acyclic {V : Type*} {Pa : V → Finset V}
+-- No 2-cycle in an acyclic structure.
+theorem cycle2_of_acyclic {V : Type*} {Pa : V → Finset V}
     (h : IsAcyclic Pa) {x y : V} (hxy : x ∈ Pa y) (hyx : y ∈ Pa x) : False :=
   h y (Relation.TransGen.tail (Relation.TransGen.single hyx) hxy)
 
-/-- No 3-cycle in an acyclic structure. -/
-private theorem cycle3_of_acyclic {V : Type*} {Pa : V → Finset V}
+-- No 3-cycle in an acyclic structure.
+theorem cycle3_of_acyclic {V : Type*} {Pa : V → Finset V}
     (h : IsAcyclic Pa) {a b c : V} (hab : a ∈ Pa b) (hbc : b ∈ Pa c)
     (hca : c ∈ Pa a) : False :=
   h a (Relation.TransGen.tail
@@ -160,36 +160,14 @@ private theorem exists_max_anc {V : Type*} [Fintype V] {Pa : V → Finset V}
   have hle := hmax a has
   omega
 
-/-- Membership at the head of the reversed edge. -/
-private theorem mem_reversal_of_eq_y {V : Type*} [DecidableEq V] {Pa : V → Finset V}
-    {x y : V} (hxy : x ≠ y) (u : V) :
-    u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) y ↔
-      u ∈ Pa x := by
-  rw [Function.update_of_ne (Ne.symm hxy), Function.update_self]
-
-/-- Membership at the tail of the reversed edge. -/
-private theorem mem_reversal_of_eq_x {V : Type*} [DecidableEq V] {Pa : V → Finset V}
-    {x y : V} (u : V) :
-    u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) x ↔
-      (u = y ∨ u ∈ Pa x) := by
-  rw [Function.update_self]
-  exact Finset.mem_insert
-
-/-- Membership away from the reversed edge. -/
-private theorem mem_reversal_of_ne {V : Type*} [DecidableEq V] {Pa : V → Finset V}
-    {x y : V} (v : V) (hvx : v ≠ x) (hvy : v ≠ y) (u : V) :
-    u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) v ↔
-      u ∈ Pa v := by
-  rw [Function.update_of_ne hvx, Function.update_of_ne hvy]
-
-/-- A covered reversal only flips the edge `x → y` to `y → x`. -/
-private theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
+-- A covered reversal only flips the edge `x → y` to `y → x`.
+theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
     {x y : V} (hxy : x ≠ y) (hxx : x ∉ Pa x) (hPay : Pa y = insert x (Pa x))
     (u v : V) :
     u ∈ Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x)) v ↔
       ((u = y ∧ v = x) ∨ (¬(u = x ∧ v = y) ∧ u ∈ Pa v)) := by
   by_cases hvx : v = x
-  · rw [hvx, mem_reversal_of_eq_x]
+  · rw [hvx, Function.update_self, Finset.mem_insert]
     constructor
     · rintro (heq | h)
       · exact Or.inl ⟨heq, rfl⟩
@@ -198,7 +176,7 @@ private theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
       · exact Or.inl heq
       · exact Or.inr h
   · by_cases hvy : v = y
-    · rw [hvy, mem_reversal_of_eq_y hxy, hPay, Finset.mem_insert]
+    · rw [hvy, Function.update_of_ne (Ne.symm hxy), Function.update_self, hPay, Finset.mem_insert]
       constructor
       · intro h
         refine Or.inr ⟨?_, Or.inr h⟩
@@ -209,7 +187,7 @@ private theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
         · exact (hxy hjump.2.symm).elim
         · exact (hne ⟨heq, rfl⟩).elim
         · exact h
-    · rw [mem_reversal_of_ne v hvx hvy]
+    · rw [Function.update_of_ne hvx, Function.update_of_ne hvy]
       constructor
       · intro h
         exact Or.inr ⟨fun hcon => hvy hcon.2, h⟩
@@ -217,8 +195,8 @@ private theorem mem_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
         · exact absurd hcon hvx
         · exact h
 
-/-- A covered reversal preserves the skeleton. -/
-private theorem adjacent_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
+-- A covered reversal preserves the skeleton.
+theorem adjacent_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
     {x y : V} (hxy : x ≠ y) (hxx : x ∉ Pa x) (hPay : Pa y = insert x (Pa x))
     (u w : V) :
     Adjacent (Function.update (Function.update Pa y (Pa x)) x (insert y (Pa x))) u w ↔
@@ -254,7 +232,7 @@ private theorem isVStructure_reversal {V : Type*} [DecidableEq V] {Pa : V → Fi
   unfold IsVStructure
   rw [hadj]
   by_cases hwy : w = y
-  · rw [hwy, mem_reversal_of_eq_y hxy u, mem_reversal_of_eq_y hxy z, hPay,
+  · rw [hwy, Function.update_of_ne (Ne.symm hxy), Function.update_self, hPay,
       Finset.mem_insert, Finset.mem_insert]
     constructor
     · rintro ⟨huz, hu, hz, hnadj⟩
@@ -265,7 +243,7 @@ private theorem isVStructure_reversal {V : Type*} [DecidableEq V] {Pa : V → Fi
       · exact (hnadj (Or.inl (by rw [hz]; exact hu))).elim
       · exact ⟨huz, hu, hz, hnadj⟩
   · by_cases hwx : w = x
-    · rw [hwx, mem_reversal_of_eq_x u, mem_reversal_of_eq_x z]
+    · rw [hwx, Function.update_self, Finset.mem_insert, Finset.mem_insert]
       constructor
       · rintro ⟨huz, (hu | hu), (hz | hz), hnadj⟩
         · exact (huz (hu.trans hz.symm)).elim
@@ -278,7 +256,7 @@ private theorem isVStructure_reversal {V : Type*} [DecidableEq V] {Pa : V → Fi
         · exact ⟨huz, hu, hz, hnadj⟩
       · rintro ⟨huz, hu, hz, hnadj⟩
         exact ⟨huz, Or.inr hu, Or.inr hz, hnadj⟩
-    · rw [mem_reversal_of_ne w hwx hwy u, mem_reversal_of_ne w hwx hwy z]
+    · rw [Function.update_of_ne hwx, Function.update_of_ne hwy]
 
 /-- A covered reversal of an acyclic structure is acyclic. -/
 private theorem acyclic_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset V}
@@ -380,6 +358,17 @@ private theorem acyclic_reversal {V : Type*} [DecidableEq V] {Pa : V → Finset 
     · exact hxy heq.symm
     · have hQ := hno x y htrans
       exact hQ.1 rfl rfl
+
+end BayesianDirichlet
+
+open BayesianDirichlet in
+/-- A covered reversal of an acyclic structure is acyclic. -/
+theorem IsAcyclic.coveredReversal {V : Type*} [DecidableEq V] {Pa Pa' : V → Finset V}
+    (h : IsAcyclic Pa) (hc : CoveredReversal Pa Pa') : IsAcyclic Pa' := by
+  obtain ⟨x, y, hxy, hPay, rfl⟩ := hc
+  exact acyclic_reversal h hxy hPay
+
+namespace BayesianDirichlet
 
 /-- The ordered pairs where `Pa` and `Pa'` orient the shared edge differently. -/
 private def diffEdges {V : Type*} [DecidableEq V] [Fintype V] (Pa Pa' : V → Finset V) :

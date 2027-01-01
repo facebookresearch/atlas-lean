@@ -155,7 +155,7 @@ public theorem tsum_lucasPoly_cube_odd_index {x : ℝ} (hx : 0 < x) :
         simpa only [add_assoc] using h
       _ = _ := by
         rw [tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inr rfl)
-          (k := 1) (lam := 3) (by decide) (by decide),
+          (k := 1) (lam := 3) (by decide),
           show Finset.Icc 1 1 = ({1} : Finset ℕ) by decide, Finset.sum_singleton,
           show 2 * (1 : ℕ) = 2 by decide, lucas_eval_two]
   · calc
@@ -174,7 +174,7 @@ public theorem tsum_lucasPoly_cube_odd_index {x : ℝ} (hx : 0 < x) :
         simpa only [mul_comm (x ^ 2 + 4) (x ^ 2)] using h
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inr rfl)
-          (k := 2) (lam := 3) (by decide) (by decide),
+          (k := 2) (lam := 3) (by decide),
           show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)]
         norm_num only [Nat.reduceMul, Nat.reduceSub, generalizedFibonacciPolynomial_one,
           aeval_X, lucas_eval_three]
@@ -219,7 +219,7 @@ public theorem tsum_lucasPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
         exact h
       _ = _ := by
         rw [tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inr rfl)
-          (k := 1) (lam := 3) (by decide) (by decide),
+          (k := 1) (lam := 3) (by decide),
           show Finset.Icc 1 1 = ({1} : Finset ℕ) by decide, Finset.sum_singleton]
         simp
   · calc
@@ -238,7 +238,7 @@ public theorem tsum_lucasPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
         exact h
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inr rfl)
-          (k := 2) (lam := 3) (by decide) (by decide),
+          (k := 2) (lam := 3) (by decide),
           show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)]
         have h₄ : L[x, 4] = x ^ 4 + 4 * x ^ 2 + 2 := by
           simp [map_ofNat]

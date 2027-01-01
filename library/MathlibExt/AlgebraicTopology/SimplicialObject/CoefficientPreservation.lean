@@ -1002,23 +1002,25 @@ variable (e : C ≌ D) (k : ℕ)
 variable [HasColimitsOfShape (latchingIndex k) C]
   [HasColimitsOfShape (latchingIndex k) D] [HasPushouts C] [HasPushouts D]
 
-/-- For equivalences `A` and `B` and isos `α : QC ⋙ A.functor ≅ B.functor ⋙ QD` and
-`β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC`, if for every `x` the composite of `A.unitIso.hom`,
-`A.inverse.map (α.hom.app x)` and `β.hom` equals `QC.map (B.unitIso.hom.app x)`, then the mate of
-`α.hom` along `B.toAdjunction` and `A.toAdjunction` is `β.inv`. -/
+/-- For equivalences `A` and `B`, a natural transformation
+`α : QC ⋙ A.functor ⟶ B.functor ⋙ QD` and an iso `β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC`, if for
+every `x` the composite of `A.unitIso.hom`, `A.inverse.map (α.app x)` and `β.hom` equals
+`QC.map (B.unitIso.hom.app x)`, then the mate of `α` along `B.toAdjunction` and
+`A.toAdjunction` is `β.inv`. For an isomorphism `α`, the statement for `α.hom` is a special
+case. -/
 private theorem mateEquiv_eq_inv_of_unit {𝒳 𝒳' 𝒴 𝒴' : Type*} [Category 𝒳] [Category 𝒳']
     [Category 𝒴] [Category 𝒴'] (A : 𝒳 ≌ 𝒳') (B : 𝒴 ≌ 𝒴') (QC : 𝒴 ⥤ 𝒳) (QD : 𝒴' ⥤ 𝒳')
-    (α : QC ⋙ A.functor ≅ B.functor ⋙ QD) (β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC)
-    (hunit : ∀ x, A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
+    (α : QC ⋙ A.functor ⟶ B.functor ⋙ QD) (β : QD ⋙ A.inverse ≅ B.inverse ⋙ QC)
+    (hunit : ∀ x, A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x) ≫
       β.hom.app (B.functor.obj x) = QC.map (B.unitIso.hom.app x)) :
-    mateEquiv B.toAdjunction A.toAdjunction α.hom = β.inv := by
+    mateEquiv B.toAdjunction A.toAdjunction α = β.inv := by
   apply NatTrans.ext
   funext g
   let x := B.inverse.obj g
-  have hu : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) =
+  have hu : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x) =
       QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x) := by
     calc
-      _ = (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x) ≫
+      _ = (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x) ≫
           β.hom.app (B.functor.obj x)) ≫ β.inv.app (B.functor.obj x) := by
         simp only [Category.assoc, β.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
       _ = _ := congrArg (fun t => t ≫ β.inv.app (B.functor.obj x)) (hunit x)
@@ -1029,8 +1031,8 @@ private theorem mateEquiv_eq_inv_of_unit {𝒳 𝒳' 𝒴 𝒴' : Type*} [Catego
   have ht : B.unitIso.hom.app x ≫ B.inverse.map (B.counitIso.hom.app g) = 𝟙 x :=
     B.unit_inverse_comp g
   calc
-    (mateEquiv B.toAdjunction A.toAdjunction α.hom).app g =
-        (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.hom.app x)) ≫
+    (mateEquiv B.toAdjunction A.toAdjunction α).app g =
+        (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x)) ≫
           A.inverse.map (QD.map (B.counitIso.hom.app g)) := by
       simp [mateEquiv, Equivalence.toAdjunction, x, Category.assoc]
     _ = (QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x)) ≫
@@ -1058,7 +1060,7 @@ private theorem coefficientRelativeLatching_mate :
   mateEquiv_eq_inv_of_unit (Functor.mapArrowEquivalence e)
     (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
     (relativeLatchingMapArrowFunctor (C := C) k) (relativeLatchingMapArrowFunctor (C := D) k)
-    (coefficientRelativeLatchingArrowIso e.functor k)
+    (coefficientRelativeLatchingArrowIso e.functor k).hom
     (coefficientRelativeLatchingArrowIso e.inverse k) (coefficientRelativeLatching_unit_hom e k)
 
 /-- For equivalences `A` and `B` and isos `α : QC ⋙ A.functor ≅ B.functor ⋙ QD` and
@@ -1297,7 +1299,7 @@ private theorem coefficientRelativeMatching_mate :
   mateEquiv_eq_inv_of_unit (Functor.mapArrowEquivalence e)
     (Functor.mapArrowEquivalence (Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e))
     (relativeMatchingMapArrowFunctor (C := C) k) (relativeMatchingMapArrowFunctor (C := D) k)
-    (coefficientRelativeMatchingArrowIso e.functor k)
+    (coefficientRelativeMatchingArrowIso e.functor k).hom
     (coefficientRelativeMatchingArrowIso e.inverse k) (coefficientRelativeMatching_unit_hom e k)
 
 set_option backward.isDefEq.respectTransparency.types false in

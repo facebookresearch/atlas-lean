@@ -14,16 +14,20 @@ The logarithm in the integral is the ordinary real logarithm of the modulus, not
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [Fourier characters of the circle of length 2π at real points](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-coe-two-pi.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Orthonormality of the circle characters](../../../../Analysis/harmonic-analysis/fourier-series/fourier-basis-of-the-circle/orthonormal.md)
-- Integrability of the logarithmic singularity, translation of a periodic integral and addition of logarithms away from the roots.
-- Integration by parts away from the endpoints and the finite cosine expansion of $\sin(kx)/\sin(x/2)$ for $k>0$.
-
-## Expansion
-
-First evaluate the integral for one root using translation and reflection, reducing to positive $k$. Control the endpoint terms for integration by parts with $\log(2\sin(x/2))$ on the open period. Use cosine orthogonality in (6), then sum over the roots, keeping all multiplicities and the sign of the Fourier exponent.
+- [Integrating the logarithm around a circle](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/circle-integrability-of-a-meromorphic-logarithmi/integrating-the-logarithm-around-a-circle.md), for each linear factor.
+- [Real logarithm of a finite product](../../../../Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/total-log-return-eq-sum.md), away from the root angles.
+- [Interval integral of a finite sum](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/interval-integral-of-a-finite-sum.md)
+- [Circle Fourier coefficients over any period](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/regularity-and-divergence-of-fourier-sums/circle-fourier-coefficients-over-any-period.md), for the shift of a root to the angle zero.
+- [Reversing an interval by reflection](../sparse-coefficient-bounds-from-mahler-measure/reflection-of-an-interval-integral.md), for the sine part of the integral.
+- [The function $t \mapsto -t \log t$ is continuous](../../../../Dynamics/ergodic-theory/entropy-of-factors-and-processes/pinsker-factor/entropy-of-finite-partitions/continuity-of-neg-mul-log.md), for the values at the two endpoints.
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Values of the Dirichlet kernel on the whole circle](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-kernel-on-the-whole-circle.md), for the cosine expansion of $\sin(kt)\cot(t/2)$.
 
 ## Sources
 

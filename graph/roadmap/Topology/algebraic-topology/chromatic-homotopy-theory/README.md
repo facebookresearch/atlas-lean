@@ -31,8 +31,19 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [The chromatic convergence theorem](chromatic-convergence.md)
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
+- [Normalizing a periodic self-map](vn-self-map-normalization.md) — A power acts by a coefficient scalar at its height and vanishes at the other heights.
+- [Periodic self-maps at the same height have common powers](vn-self-maps-common-powers.md) — Two choices agree after iteration to a common suspension degree.
+- [Periodic self-maps are natural after iteration](vn-self-maps-asymptotic-naturality.md) — Any map between the spectra commutes up to homotopy with suitable powers of their self-maps.
+- [Finite spectra admitting a periodic self-map form a thick subcategory](vn-self-map-thick-subcategory.md) — Existence is preserved by cofibers and retracts at a fixed height.
+- [Annihilator localization of a partial Morava K-theory quotient](partial-morava-k-annihilator-localization.md) — constructs an exact-height ring spectrum that kills a given finite spectrum.
+- [A nonzero ring spectrum of exact height has nonzero Morava K-homology at that height](exact-height-morava-k-nonvanishing.md) — detects a complex-oriented ring by the Morava K-theory of its formal group's height.
+- [Mod-p homology detects nonzero finite p-local spectra](mod-p-detection-of-finite-spectra.md) — uses the lowest nonzero homotopy group and reduction modulo p.
+- [The Morava K-theory cellular spectral sequence for a short cell range](morava-k-short-cell-spectral-sequence.md) — gives a sufficient coefficient-period bound for collapse.
 
 - [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
+- [A finite prenilpotent witness for smashing localization](finite-prenilpotent-witness-for-smashing.md)
+- [A uniform Adams vanishing line implies prenilpotence](uniform-adams-vanishing-line-implies-prenilpotence.md)
+- [The Brown–Peterson localization theorem](brown-peterson-localization-theorem.md)
 
 ## Sources
 

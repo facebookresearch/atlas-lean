@@ -6,11 +6,6 @@ If the null function $F(\varepsilon, \cdot)$ is injective, then every functional
 
 Admissibility forces $F(\varepsilon, m_0) = F(\varepsilon, m_1)$, hence $m_0 = m_1$, so the two experiments coincide. The correctness characterization unfolds the definitions.
 
-## Depends on
-
-- [Scheme](../scheme.md)
-- [Functional-encryption semantic-security experiment](../semantic-security-experiment.md)
-
 ## Sources
 
 - D. Boneh, A. Sahai and B. Waters, "Functional Encryption: Definitions and Challenges", Theory of Cryptography (TCC 2011), LNCS 6597, 2011.

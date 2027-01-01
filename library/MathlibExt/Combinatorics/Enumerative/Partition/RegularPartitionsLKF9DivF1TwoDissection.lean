@@ -10,15 +10,13 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
 # The 2-dissection of `f₉ / f₁`
@@ -39,6 +37,7 @@ namespace MetaMathlibExt
 namespace f9_div_f1_two_dissection
 
 open QPochhammer
+open one_div_f1_pow_four_eight_twelve_two_dissection (euler_ne)
 
 local notation "P" => qPochhammerInfRaw
 local notation "E" => eulerFunction
@@ -47,17 +46,6 @@ private lemma norm_pow_lt {q : ℂ} (h : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
     ‖q ^ n‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) h hn
-
-private lemma euler_ne {q : ℂ} (h : ‖q‖ < 1) : E q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at this
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
 
 private lemma pair_prod (a q : ℂ) (h : ‖q‖ < 1) :
     P a q * P (-a) q = P (a ^ 2) (q ^ 2) := by
@@ -246,10 +234,7 @@ end f9_div_f1_two_dissection
 
 local notation "𝔣" => qEulerProduct
 
-local notation "𝕢" => Function.Periodic.qParam 1
-local notation "E" => eulerFunction
-
-open UpperHalfPlane Function f9_div_f1_two_dissection in
+open one_div_f1_pow_four_eight_twelve_two_dissection f9_div_f1_two_dissection in
 /-- **The 2-dissection of $f_9/f_1$.** Write $f_k = (q^k; q^k)_\infty$ for the Euler products. In
 the ring of integer power series in $q$,
 $$
@@ -266,77 +251,19 @@ public theorem f9_div_f1_two_dissection :
     𝔣 9 * 𝔣 2 ^ 3 * 𝔣 6 * 𝔣 12 * 𝔣 36 =
       𝔣 1 * 𝔣 2 * 𝔣 12 ^ 4 * 𝔣 18 + X * 𝔣 1 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 * 𝔣 36 ^ 2
     := by
-  let ι := Int.castRingHom ℂ
-  have heuler (k : ℕ) (hk : k ≠ 0) : ∀ τ : ℍ,
-      HasSum (fun n : ℕ ↦ (map ι (𝔣 k)).coeff n * 𝕢 τ ^ n) (E (𝕢 τ ^ k)) := by
-    rw [qEulerProduct_eq_expand k hk]
-    intro τ
-    have hk1 := norm_pow_lt (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk
-    have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-    apply (inj.hasSum_iff ?_).mp
-    · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
-      simp only [Function.comp_apply, coeff_map, coeff_expand_mul, pow_mul]
-      congr 1
-      by_cases hn : n ∈ Set.range pentagonal
-      · obtain ⟨m, rfl⟩ := hn
-        simp [coeff_pentagonalSeries_pentagonal, ι, Int.coe_negOnePow]
-      · simp [coeff_pentagonalSeries_eq_zero _ hn]
-    · intro n hn
-      have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-      simp [coeff_expand_of_not_dvd _ _ _ hd]
-  have hmul := ModularCurve.hasSum_qParam_mul 1 one_pos
-  have hpow {A : PowerSeries ℂ} {f : ℍ → ℂ}
-      (hf : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ A.coeff n * 𝕢 τ ^ n) (f τ)) (k : ℕ) :
-      ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (A ^ k).coeff n * 𝕢 τ ^ n) (f τ ^ k) := by
-    induction k with
-    | zero =>
-      intro τ
-      simpa +contextual [coeff_one, apply_ite, ite_mul] using hasSum_ite_eq (0 : ℕ) (1 : ℂ)
-    | succ k ih =>
-      intro τ
-      simpa only [pow_succ] using hmul _ _ _ _ ih hf τ
-  have hX : ∀ τ : ℍ,
-      HasSum (fun n : ℕ ↦ (X : PowerSeries ℂ).coeff n * 𝕢 τ ^ n) (𝕢 τ) := by
-    intro τ
-    simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-  have h1 := heuler 1 one_ne_zero
+  have h1 := represents_euler 1 one_ne_zero
   simp only [pow_one] at h1
-  have h2 := heuler 2 two_ne_zero
-  have h4 := heuler 4 (by decide)
-  have h6 := heuler 6 (by decide)
-  have h9 := heuler 9 (by decide)
-  have h12 := heuler 12 (by decide)
-  have h18 := heuler 18 (by decide)
-  have h36 := heuler 36 (by decide)
-  let A := map ι (𝔣 9 * 𝔣 2 ^ 3 * 𝔣 6 * 𝔣 12 * 𝔣 36)
-  let B := map ι (𝔣 1 * 𝔣 2 * 𝔣 12 ^ 4 * 𝔣 18 +
-    X * 𝔣 1 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 * 𝔣 36 ^ 2)
-  have hA : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ A.coeff n * 𝕢 τ ^ n)
-      (E (𝕢 τ ^ 9) * E (𝕢 τ ^ 2) ^ 3 * E (𝕢 τ ^ 6) * E (𝕢 τ ^ 12) * E (𝕢 τ ^ 36)) := by
-    simpa only [A, map_mul, map_pow] using
-      hmul _ _ _ _ (hmul _ _ _ _ (hmul _ _ _ _ (hmul _ _ _ _ h9 (hpow h2 3)) h6) h12) h36
-  have hB : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ B.coeff n * 𝕢 τ ^ n)
-      (E (𝕢 τ) * E (𝕢 τ ^ 2) * E (𝕢 τ ^ 12) ^ 4 * E (𝕢 τ ^ 18) +
-        𝕢 τ * E (𝕢 τ) * E (𝕢 τ ^ 4) ^ 2 * E (𝕢 τ ^ 6) ^ 2 * E (𝕢 τ ^ 36) ^ 2) := by
-    intro τ
-    simpa only [B, map_add, map_mul, map_pow, map_X, add_mul] using
-      (hmul _ _ _ _ (hmul _ _ _ _ (hmul _ _ _ _ h1 h2) (hpow h12 4)) h18 τ).add
-        (hmul _ _ _ _ (hmul _ _ _ _ (hmul _ _ _ _ (hmul _ _ _ _ hX h1)
-          (hpow h4 2)) (hpow h6 2)) (hpow h36 2) τ)
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (n : ℕ) : ℂ := A.coeff n - B.coeff n
-  apply PowerSeries.ext
-  intro n
-  have hc := UpperHalfPlane.qExpansion_coeff_unique (0 : C(ℍ, ℂ)) one_pos han
-    (c := c) (fun τ ↦ by
-      have he := analytic_dissection (Periodic.qParam_ne_zero _)
-        (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-      simpa [c, smul_eq_mul, sub_mul, he] using (hA τ).sub (hB τ)) n
-  apply Int.cast_injective (α := ℂ)
-  simpa only [c, A, B, coeff_map, ι, Int.coe_castRingHom, ContinuousMap.coe_zero, qExpansion_zero,
-    map_zero, sub_eq_zero] using hc
+  have h2 := represents_euler 2 two_ne_zero
+  have h4 := represents_euler 4 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h9 := represents_euler 9 (by decide)
+  have h12 := represents_euler 12 (by decide)
+  have h18 := represents_euler 18 (by decide)
+  have h36 := represents_euler 36 (by decide)
+  have hlhs := (((h9.mul (h2.pow 3)).mul h6).mul h12).mul h36
+  have heven := ((h1.mul h2).mul (h12.pow 4)).mul h18
+  have hodd := (((represents_X.mul h1).mul (h4.pow 2)).mul (h6.pow 2)).mul (h36.pow 2)
+  exact hlhs.eq_of_eval (heven.add hodd) fun _ ↦ analytic_dissection
 
 end
 

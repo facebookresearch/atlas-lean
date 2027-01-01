@@ -18,7 +18,9 @@ public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import MathlibExt.Analysis.SpecialFunctions.SigmoidRatio
 import MathlibExt.Probability.MarkovChain.AbelResolvent
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Extend
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -595,23 +597,10 @@ theorem fermi_rank_invariance (hN : N ≠ 0) (Δπ : ℕ → ℝ) {μ : ℝ} (h�
     field_simp
     ring
   refine ⟨hf0, hf1, fun hβ => ?_⟩
-  rw [hf0, hf1]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [Real.sigmoid_strictMono.lt_iff_lt]
-    exact ⟨fun h => pos_of_mul_pos_right (by linarith : 0 < β * S) hβ.le,
-      fun h => by nlinarith [mul_pos hβ h]⟩
-  · rw [Real.sigmoid_strictMono.injective.eq_iff]
-    constructor
-    · intro h
-      have : β * S = 0 := by linarith
-      rcases mul_eq_zero.1 this with h' | h'
-      · exact absurd h' hβ.ne'
-      · exact h'
-    · intro h
-      rw [h, mul_zero, neg_zero]
-  · rw [Real.sigmoid_strictMono.lt_iff_lt]
-    exact ⟨fun h => neg_of_mul_neg_right (by linarith : β * S < 0) hβ.le,
-      fun h => by nlinarith [mul_neg_of_pos_of_neg hβ h]⟩
+  rw [hf0, hf1, ← mul_neg]
+  simp only [Real.sigmoid_lt_iff, Real.sigmoid_inj, mul_lt_mul_iff_right₀ hβ,
+    mul_right_inj' hβ.ne', neg_lt_self_iff, CharZero.eq_neg_self_iff, lt_neg_self_iff,
+    iff_self, and_self]
 
 /-! ### Payoff differences of games -/
 
@@ -674,6 +663,10 @@ theorem groupAdvantage_two {N j : ℕ} (hj0 : 0 < j) (hjN : j < N) (a b : Fin 2 
   field_simp
   ring
 
+private theorem pos_of_strictMono_tendsto (hmono : StrictMono f) (hbot : Tendsto f atBot (𝓝 0))
+    (x : ℝ) : 0 < f x :=
+  (hmono.monotone.le_of_tendsto hbot (x - 1)).trans_lt (hmono (sub_lt_self x one_pos))
+
 -- **The embedded chain of a matrix game has exactly one stationary distribution.** For a
 -- strictly increasing imitation function `f` with `f(x) → 0` as `x → -∞`, `N ≠ 0`,
 -- `0 < μ ≤ 1`, a payoff matrix `A` on a nonempty finite set of strategies and every `β`, the
@@ -684,9 +677,7 @@ theorem existsUnique_stationary_matrix_game {ι : Type*} [Fintype ι] [Decidable
     (hμ1 : μ ≤ 1) (A : Matrix ι ι ℝ) (β : ℝ) :
     ∃! x : ι → ℝ, (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 ∧
       x ᵥ* embeddedChain μ (fun i j => fixation f β N (matrixAdvantage A N i j)) = x := by
-  -- `f(x) > f(x - 1) ≥ 0`, the limit at `-∞` bounding the increasing `f` from below
-  have hf : ∀ x, 0 < f x := fun x =>
-    (hmono.monotone.le_of_tendsto hbot (x - 1)).trans_lt (hmono (by linarith))
+  have hf := pos_of_strictMono_tendsto hmono hbot
   exact (existsUnique_stationary_embeddedChain hμ0 hμ1 fun i j _ =>
     ⟨fixation_pos hf hN, fixation_le_one hf hN⟩).2
 
@@ -698,40 +689,22 @@ theorem existsUnique_stationary_matrix_game {ι : Type*} [Fintype ι] [Decidable
 private theorem hasDerivAt_div_one_add_abs (y : ℝ) :
     HasDerivAt (fun x : ℝ => x / (1 + |x|)) (1 / (1 + |y|) ^ 2) y := by
   have hden : ∀ x : ℝ, 0 < 1 + |x| := fun x => by positivity
-  have hne : ∀ y : ℝ, y ≠ 0 →
-      HasDerivAt (fun x : ℝ => x / (1 + |x|)) (1 / (1 + |y|) ^ 2) y := by
-    intro y hy
-    rcases lt_or_gt_of_ne hy with hy | hy
-    · have h := (hasDerivAt_id y).div ((hasDerivAt_const y (1 : ℝ)).sub (hasDerivAt_id y))
-        (show (1 : ℝ) - id y ≠ 0 by simp; linarith)
-      have heq : (fun x : ℝ => x / (1 + |x|)) =ᶠ[𝓝 y] fun x => id x / (1 - id x) := by
-        filter_upwards [eventually_lt_nhds hy] with x hx
-        rw [abs_of_neg hx]
-        simp [sub_eq_add_neg]
-      convert h.congr_of_eventuallyEq heq using 1
-      rw [abs_of_neg hy, show (1 : ℝ) + -y = 1 - y by ring]
-      simp only [Pi.sub_apply, id]
-      congr 1
-      ring
-    · have h := (hasDerivAt_id y).div ((hasDerivAt_const y (1 : ℝ)).add (hasDerivAt_id y))
-        (show (1 : ℝ) + id y ≠ 0 by simp; linarith)
-      have heq : (fun x : ℝ => x / (1 + |x|)) =ᶠ[𝓝 y] fun x => id x / (1 + id x) := by
-        filter_upwards [eventually_gt_nhds hy] with x hx
-        rw [abs_of_pos hx]
-        simp
-      convert h.congr_of_eventuallyEq heq using 1
-      rw [abs_of_pos hy]
-      simp only [Pi.add_apply, id]
-      have : (0 : ℝ) < 1 + y := by linarith
-      field_simp
-      ring
-  rcases eq_or_ne y 0 with rfl | hy
-  · refine hasDerivAt_of_hasDerivAt_of_ne (fun z hz => hne z hz) ?_ ?_
-    · exact (continuous_id.div (continuous_const.add continuous_abs)
-        fun x => (hden x).ne').continuousAt
-    · exact (continuous_const.div ((continuous_const.add continuous_abs).pow 2)
-        fun x => (pow_pos (hden x) 2).ne').continuousAt
-  · exact hne y hy
+  refine hasDerivAt_of_hasDerivAt_of_ne' (x := 0) (g := fun x => 1 / (1 + |x|) ^ 2)
+    ?_ ?_ ?_ y
+  · intro x hx
+    convert (hasDerivAt_id x).div ((hasDerivAt_abs hx).const_add 1) (hden x).ne' using 1
+    · rfl
+    · simp [self_mul_sign]
+  · exact (continuous_id.div (continuous_const.add continuous_abs)
+      fun x => (hden x).ne').continuousAt
+  · exact (continuous_const.div ((continuous_const.add continuous_abs).pow 2)
+      fun x => (pow_pos (hden x) 2).ne').continuousAt
+
+private theorem softsign_ratio (hf : f = fun x => (1 + x / (1 + |x|)) / 2) {x : ℝ}
+    (hx : 0 < x) : f x / f (-x) = 1 + 2 * x := by
+  simp only [hf, abs_neg, abs_of_pos hx]
+  field_simp
+  ring
 
 /-- **Rank change with the selection intensity under the softsign imitation function.** Let
 `f(x) = (1 + x / (1 + |x|)) / 2` and `0 < μ ≤ 1`. Then `f` is strictly increasing, takes
@@ -780,27 +753,12 @@ theorem rank_change_softsign (f : ℝ → ℝ) (hf : f = fun x => (1 + x / (1 + 
           x ᵥ* embeddedChain μ
             (twoStrategyFixation f β 4 (groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0])) = x →
           (β < 1 / 2 → x 1 < x 0) ∧ (1 / 2 < β → x 0 < x 1) := by
-  subst hf
-  have hden : ∀ x : ℝ, 0 < 1 + |x| := fun x => by positivity
-  have hmono : StrictMono fun x : ℝ => (1 + x / (1 + |x|)) / 2 := by
-    intro x y hxy
-    have : x / (1 + |x|) < y / (1 + |y|) := by
-      rw [div_lt_div_iff₀ (hden x) (hden y)]
-      rcases abs_cases x with ⟨hx, hx0⟩ | ⟨hx, hx0⟩ <;>
-        rcases abs_cases y with ⟨hy, hy0⟩ | ⟨hy, hy0⟩ <;> rw [hx, hy] <;> nlinarith
-    simp only
-    linarith
-  have hbounds : ∀ x : ℝ, 0 < (1 + x / (1 + |x|)) / 2 ∧ (1 + x / (1 + |x|)) / 2 < 1 := by
+  have hneg : ∀ x, f (-x) = 1 - f x := by
     intro x
-    have h1 : -1 < x / (1 + |x|) := by
-      rw [lt_div_iff₀ (hden x)]
-      linarith [neg_abs_le x]
-    have h2 : x / (1 + |x|) < 1 := by
-      rw [div_lt_one (hden x)]
-      linarith [le_abs_self x]
-    constructor <;> linarith
-  have hpos : ∀ x : ℝ, 0 < (fun x : ℝ => (1 + x / (1 + |x|)) / 2) x := fun x => (hbounds x).1
-  have htop : Tendsto (fun x : ℝ => (1 + x / (1 + |x|)) / 2) atTop (𝓝 1) := by
+    simp only [hf, abs_neg]
+    ring
+  have htop : Tendsto f atTop (𝓝 1) := by
+    rw [hf]
     have h1 : Tendsto (fun x : ℝ => (1 + x)⁻¹) atTop (𝓝 0) :=
       tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_left _ 1 tendsto_id)
     have h2 : Tendsto (fun x : ℝ => (1 + (1 - (1 + x)⁻¹)) / 2) atTop
@@ -813,27 +771,15 @@ theorem rank_change_softsign (f : ℝ → ℝ) (hf : f = fun x => (1 + x / (1 + 
     have : (0 : ℝ) < 1 + x := by linarith
     field_simp
     ring
-  have hbot : Tendsto (fun x : ℝ => (1 + x / (1 + |x|)) / 2) atBot (𝓝 0) := by
-    have h1 : Tendsto (fun x : ℝ => (1 + -x)⁻¹) atBot (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_left _ 1 tendsto_neg_atBot_atTop)
-    have h2 : Tendsto (fun x : ℝ => (1 + -x)⁻¹ / 2) atBot (𝓝 (0 / 2)) := h1.div_const 2
-    rw [zero_div] at h2
-    refine h2.congr' ?_
-    filter_upwards [eventually_lt_atBot 0] with x hx
-    rw [abs_of_neg hx]
-    have : (0 : ℝ) < 1 + -x := by linarith
-    field_simp
-    ring
-  have hnotexp : ¬ ∃ c : ℝ, ∀ x, (fun x : ℝ => (1 + x / (1 + |x|)) / 2) x /
-      (fun x : ℝ => (1 + x / (1 + |x|)) / 2) (-x) = Real.exp (c * x) := by
+  have hbot : Tendsto f atBot (𝓝 0) := by
+    simpa only [Function.comp_def, hneg, sub_sub_cancel, sub_self] using
+      (htop.comp tendsto_neg_atBot_atTop).const_sub 1
+  have hnotexp : ¬ ∃ c : ℝ, ∀ x, f x / f (-x) = Real.exp (c * x) := by
     rintro ⟨c, hc⟩
     have h1 := hc 1
     have h2 := hc 2
-    norm_num at h1 h2
-    have h22 : Real.exp (c * 2) = Real.exp c * Real.exp c := by
-      rw [← Real.exp_add]
-      ring_nf
-    rw [h22, ← h1] at h2
+    rw [softsign_ratio hf one_pos, mul_one c] at h1
+    rw [softsign_ratio hf two_pos, mul_two c, Real.exp_add, ← h1] at h2
     norm_num at h2
   have hΔ1 : groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0] 1 = -1 := by
     simp [groupAdvantage, hypergeometricReal, Fin.sum_univ_three, Nat.choose]
@@ -843,69 +789,50 @@ theorem rank_change_softsign (f : ℝ → ℝ) (hf : f = fun x => (1 + x / (1 + 
   have hΔ3 : groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0] 3 = 3 := by
     simp [groupAdvantage, hypergeometricReal, Fin.sum_univ_three, Nat.choose]
     norm_num
-  have hd : ∀ y : ℝ, HasDerivAt (fun x : ℝ => (1 + x / (1 + |x|)) / 2)
-      (1 / (2 * (1 + |y|) ^ 2)) y := by
+  have hd : ∀ y, HasDerivAt f (1 / (2 * (1 + |y|) ^ 2)) y := by
     intro y
+    rw [hf]
     convert ((hasDerivAt_div_one_add_abs y).const_add 1).div_const 2 using 1
     field_simp
-  have hderiv : deriv (fun x : ℝ => (1 + x / (1 + |x|)) / 2) =
-      fun y => 1 / (2 * (1 + |y|) ^ 2) := funext fun y => (hd y).deriv
-  have hC1 : ContDiff ℝ 1 fun x : ℝ => (1 + x / (1 + |x|)) / 2 := by
+  have hderiv : deriv f = fun y => 1 / (2 * (1 + |y|) ^ 2) := funext fun y => (hd y).deriv
+  have hdpos : ∀ x, 0 < deriv f x := by rw [hderiv]; intro x; positivity
+  have hmono := strictMono_of_deriv_pos hdpos
+  have hpos := pos_of_strictMono_tendsto hmono hbot
+  have hbounds : ∀ x, 0 < f x ∧ f x < 1 := fun x =>
+    ⟨hpos x, by simpa only [hneg, sub_pos] using hpos (-x)⟩
+  have hC1 : ContDiff ℝ 1 f := by
     rw [contDiff_one_iff_deriv, hderiv]
     exact ⟨fun y => (hd y).differentiableAt, continuous_const.div
       (continuous_const.mul ((continuous_const.add continuous_abs).pow 2))
       fun x => (by positivity : (0 : ℝ) < 2 * (1 + |x|) ^ 2).ne'⟩
-  refine ⟨hmono, hbounds, hbot, htop, hd, fun x => by simp only [hderiv]; positivity, hC1,
-    hnotexp, hΔ1, hΔ2, hΔ3, fun β hβ => ?_⟩
-  obtain ⟨hratio, -, -, hstat⟩ := two_strategy hpos (N := 4) (by norm_num)
-    (groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0]) β hμ0 hμ1
-  have hneg : ((1 + -β / (1 + |-β|)) / 2) / ((1 + β / (1 + |β|)) / 2) = 1 / (1 + 2 * β) := by
-    rw [abs_neg, abs_of_pos hβ]
-    field_simp
-    ring
-  have hthree : ((1 + β * 3 / (1 + |β * 3|)) / 2) / ((1 + -(β * 3) / (1 + |-(β * 3)|)) / 2) =
-      1 + 6 * β := by
-    rw [abs_neg, abs_of_pos (by positivity : 0 < β * 3)]
-    have : (0 : ℝ) < 1 + β * 3 := by positivity
-    field_simp
-    ring
-  have hval : fixation (fun x : ℝ => (1 + x / (1 + |x|)) / 2) β 4
-      (groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0]) /
-      fixation (fun x : ℝ => (1 + x / (1 + |x|)) / 2) β 4
-        (fun k => -groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0] (4 - k)) =
-        (1 + 6 * β) / (1 + 2 * β) ^ 2 := by
+  refine ⟨hmono, hbounds, hbot, htop, hd, hdpos, hC1, hnotexp, hΔ1, hΔ2, hΔ3, fun β hβ => ?_⟩
+  let Δπ := groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0]
+  obtain ⟨hratio, -, -, hstat⟩ := two_strategy hpos (N := 4) (by norm_num) Δπ β hμ0 hμ1
+  let ρ₁₂ := fixation f β 4 Δπ
+  let ρ₂₁ := fixation f β 4 (fun k => -Δπ (4 - k))
+  have hval : ρ₁₂ / ρ₂₁ = (1 + 6 * β) / (1 + 2 * β) ^ 2 := by
     rw [hratio, show Ico 1 4 = {1, 2, 3} by decide]
+    unfold Δπ
     simp only [prod_insert (show (1 : ℕ) ∉ ({2, 3} : Finset ℕ) by decide),
       prod_insert (show (2 : ℕ) ∉ ({3} : Finset ℕ) by decide), prod_singleton, hΔ1, hΔ2, hΔ3,
       mul_neg, mul_one, neg_neg]
-    rw [hneg, hthree]
+    rw [← inv_div (f β) (f (-β)), softsign_ratio hf hβ,
+      softsign_ratio hf (show 0 < β * 3 by positivity)]
     field_simp
-  have hq : 0 < (1 + 6 * β) / (1 + 2 * β) ^ 2 := by positivity
-  refine ⟨hval, fun hβ2 => ?_, fun hβ2 => ?_, fun x hx0 hx1 hx => ?_⟩
-  · rw [hval]
-    apply Real.log_pos
-    rw [one_lt_div (by positivity)]
+    ring
+  have hsmall (h : β < 1 / 2) : 1 < ρ₁₂ / ρ₂₁ := by
+    rw [hval, one_lt_div (by positivity)]
     nlinarith
-  · rw [hval]
-    apply Real.log_neg hq
-    rw [div_lt_one (by positivity)]
+  have hlarge (h : 1 / 2 < β) : ρ₁₂ / ρ₂₁ < 1 := by
+    rw [hval, div_lt_one (by positivity)]
     nlinarith
-  · obtain ⟨hx0', hx1', -⟩ := hstat x hx0 hx1 hx
-    set ρ₁₂ := fixation (fun x : ℝ => (1 + x / (1 + |x|)) / 2) β 4
-      (groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0])
-    set ρ₂₁ := fixation (fun x : ℝ => (1 + x / (1 + |x|)) / 2) β 4
-      (fun k => -groupAdvantage 4 3 ![-1, -1, 11] ![0, 0, 0] (4 - k))
-    have hp₁₂ : 0 < ρ₁₂ := fixation_pos hpos (by norm_num)
-    have hp₂₁ : 0 < ρ₂₁ := fixation_pos hpos (by norm_num)
-    rw [hx0', hx1']
-    constructor
-    · intro hβ2
-      rw [div_lt_div_iff_of_pos_right (by positivity), ← one_lt_div hp₂₁, hval,
-        one_lt_div (by positivity)]
-      nlinarith
-    · intro hβ2
-      rw [div_lt_div_iff_of_pos_right (by positivity), ← div_lt_one hp₂₁, hval,
-        div_lt_one (by positivity)]
-      nlinarith
+  have hp₁₂ : 0 < ρ₁₂ := fixation_pos hpos (by norm_num)
+  have hp₂₁ : 0 < ρ₂₁ := fixation_pos hpos (by norm_num)
+  refine ⟨hval, fun h => Real.log_pos (hsmall h),
+    fun h => Real.log_neg (div_pos hp₁₂ hp₂₁) (hlarge h), fun x hx0 hx1 hx => ?_⟩
+  obtain ⟨hx0', hx1', hrank⟩ := hstat x hx0 hx1 hx
+  refine ⟨fun h => hrank.mpr ((one_lt_div hp₂₁).mp (hsmall h)), fun h => ?_⟩
+  rw [hx0', hx1']
+  exact (div_lt_div_iff_of_pos_right (add_pos hp₁₂ hp₂₁)).mpr ((div_lt_one hp₂₁).mp (hlarge h))
 
 end Domains.Biology.Ecology.PairwiseComparisonRanking

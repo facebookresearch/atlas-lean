@@ -74,7 +74,7 @@ theorem hasDerivAt_test : HasDerivAt (valueFunction F Set.univ) 1 2 := by
       exact div_eq_mul_one_div _ _
     rw [hfun]
     exact h
-  have hmain := hasFDerivAt_valueFunction isOpen_univ hopt hF hx
+  have hmain := hasFDerivAt_valueFunction hopt hF hx
   have hderiv := hmain.hasDerivAt
   convert hderiv using 2
   have hfst01 : (ContinuousLinearMap.fst ℝ ℝ ℝ) (0, 1) = (0 : ℝ) := rfl

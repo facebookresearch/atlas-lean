@@ -13,7 +13,7 @@ The input consists of a terminal alphabet and the explicitly written equation $\
 ## Proof depends on
 
 - [Satisfiability of k-ordered quadratic word equations is in NP](k-ordered-quadratic-satisfiability-is-in-np.md)
-- [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
+- [Regular-ordered word equation satisfiability is NP-hard](regular-ordered-satisfiability/regular-ordered-satisfiability-is-np-hard.md)
 
 ## Expansion
 

@@ -215,24 +215,8 @@ namespace Step
 there is no term $t'$ to which $t$ reduces in one step. -/
 theorem value_irreducible {Base : Type u} {A : Ty Base} {Γ : List (Ty Base)} {t t' : Tm Γ A}
     (hv : Value t) : ¬ Step t t' := by
-  induction hv with
-  | lam body => intro h; cases h
-  | unit => intro h; cases h
-  | pair _ _ iha ihb =>
-      intro h
-      cases h with
-      | pairL h => exact iha h
-      | pairR _ h => exact ihb h
-  | inl _ ih =>
-      intro h
-      cases h with
-      | inl h => exact ih h
-  | inr _ ih =>
-      intro h
-      cases h with
-      | inr h => exact ih h
-  | tt => intro h; cases h
-  | ff => intro h; cases h
+  -- A step from a pair or injection would require a step from one of its value components.
+  induction hv <;> intro h <;> cases h <;> solve_by_elim only [*]
 
 /-- **Progress for closed terms.** Every term $t$ of type $A$ in the empty context is either a
 value or reduces in one call-by-value step to some term $t'$. Together with preservation, which
@@ -297,86 +281,16 @@ theorem progress {Base : Type u} : {A : Ty Base} → (t : Tm [] A) → Value t �
 context $\Gamma$, if $t$ reduces in one step both to $t_1$ and to $t_2$, then $t_1 = t_2$. -/
 theorem deterministic {Base : Type u} {A : Ty Base} {Γ : List (Ty Base)} {t t₁ t₂ : Tm Γ A}
     (h₁ : Step t t₁) (h₂ : Step t t₂) : t₁ = t₂ := by
-  induction h₁ with
-  | appFun h ih =>
-      cases h₂ with
-      | appFun h' => rw [ih h']
-      | appArg hv _ => exact absurd h (value_irreducible hv)
-      | beta _ => cases h
-  | appArg hv h ih =>
-      cases h₂ with
-      | appFun h' => exact absurd h' (value_irreducible hv)
-      | appArg _ h' => rw [ih h']
-      | beta hva => exact absurd h (value_irreducible hva)
-  | beta hva =>
-      cases h₂ with
-      | appFun h' => cases h'
-      | appArg _ h' => exact absurd h' (value_irreducible hva)
-      | beta _ => rfl
-  | pairL h ih =>
-      cases h₂ with
-      | pairL h' => rw [ih h']
-      | pairR hva _ => exact absurd h (value_irreducible hva)
-  | pairR hva h ih =>
-      cases h₂ with
-      | pairL h' => exact absurd h' (value_irreducible hva)
-      | pairR _ h' => rw [ih h']
-  | fst h ih =>
-      cases h₂ with
-      | fst h' => rw [ih h']
-      | fstPair ha hb => exact absurd h (value_irreducible (.pair ha hb))
-  | fstPair ha hb =>
-      cases h₂ with
-      | fst h' => exact absurd h' (value_irreducible (.pair ha hb))
-      | fstPair _ _ => rfl
-  | snd h ih =>
-      cases h₂ with
-      | snd h' => rw [ih h']
-      | sndPair ha hb => exact absurd h (value_irreducible (.pair ha hb))
-  | sndPair ha hb =>
-      cases h₂ with
-      | snd h' => exact absurd h' (value_irreducible (.pair ha hb))
-      | sndPair _ _ => rfl
-  | inl h ih =>
-      cases h₂ with
-      | inl h' => rw [ih h']
-  | inr h ih =>
-      cases h₂ with
-      | inr h' => rw [ih h']
-  | case h ih =>
-      cases h₂ with
-      | case h' => rw [ih h']
-      | caseInl hv => exact absurd h (value_irreducible (.inl hv))
-      | caseInr hv => exact absurd h (value_irreducible (.inr hv))
-  | caseInl hv =>
-      cases h₂ with
-      | case h' => exact absurd h' (value_irreducible (.inl hv))
-      | caseInl _ => rfl
-  | caseInr hv =>
-      cases h₂ with
-      | case h' => exact absurd h' (value_irreducible (.inr hv))
-      | caseInr _ => rfl
-  | ite h ih =>
-      cases h₂ with
-      | ite h' => rw [ih h']
-      | iteTt => cases h
-      | iteFf => cases h
-  | iteTt =>
-      cases h₂ with
-      | ite h' => cases h'
-      | iteTt => rfl
-  | iteFf =>
-      cases h₂ with
-      | ite h' => cases h'
-      | iteFf => rfl
-  | letL h ih =>
-      cases h₂ with
-      | letL h' => rw [ih h']
-      | letValue hv => exact absurd h (value_irreducible hv)
-  | letValue hv =>
-      cases h₂ with
-      | letL h' => exact absurd h' (value_irreducible hv)
-      | letValue _ => rfl
+  induction h₁ <;> cases h₂
+  all_goals
+    first
+    | rfl
+    -- Steps in the same evaluation position agree by induction.
+    | congr 1 <;> solve_by_elim -exfalso only [*]
+    -- Different rules would force a value to step. Match the step first to fix the term
+    -- before constructing the proof that it is a value.
+    | exfalso
+      solve_by_elim only [*, flip value_irreducible]
 
 /-- **Normal forms for call-by-value reduction.** A term $t$ of type $A$ in a context $\Gamma$ is
 in normal form when there is no term $t'$ such that $t$ reduces to $t'$ in one step.

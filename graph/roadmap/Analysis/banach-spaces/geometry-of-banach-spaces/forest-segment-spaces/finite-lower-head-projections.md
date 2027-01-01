@@ -17,3 +17,4 @@ Cutting each test segment into its part in the lower set and its part in the com
 ## Sources
 
 - OpenAI, [segment cuts](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/ForestSpace/Segments.lean#L115-L135), [primal extensions and precomposition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/ForestSpace/Projections.lean#L16-L83), [finite formula, restriction to the coordinate span and contractivity](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/ForestSpace/Projections.lean#L97-L149).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

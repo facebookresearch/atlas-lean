@@ -12,7 +12,9 @@ $$\mathbb{E}[q_s \mid x_s = x, a_s = a] = Q^{\pi_{\bar\rho}}(x, a).$$
 
 *The source.* For the policy-gradient update in the direction (4), Espeholt and coauthors take $q_s \overset{\mathrm{def}}{=} r_s + \gamma v_{s+1}$, an estimate of $Q^{\pi_{\bar\rho}}(x_s, a_s)$ formed from the V-trace estimate $v_{s+1}$ at the next state $x_{s+1}$. They use $q_s$ rather than $v_s$ as the target for $Q^{\pi_{\bar\rho}}(x_s, a_s)$ because, if the value estimate is exact at every state ($V = V^{\pi_{\bar\rho}}$), then $\mathbb{E}[q_s|x_s, a_s] = Q^{\pi_{\bar\rho}}(x_s, a_s)$, a property that the choice $q_t = v_t$ lacks (Section 4.2, p. 1410). Appendix A.3 of the supplementary material, "On the choice of $q_s$ in policy gradient", gives the same argument: with the value function exact at every state, $\mathbb{E}[q_s|x_s, a_s] = Q^{\pi_{\bar\rho}}(x_s, a_s)$, which fails for $v_t$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
@@ -24,7 +26,7 @@ $$\mathbb{E}[q_s \mid x_s = x, a_s = a] = Q^{\pi_{\bar\rho}}(x, a).$$
 - [Parameters of V-trace](parameters.md)
 - [Trajectory segment for V-trace](segment.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [n-step V-trace target](n-step-v-trace-target.md)
 - [Policy evaluated by V-trace](policy-evaluated-by-v-trace.md)

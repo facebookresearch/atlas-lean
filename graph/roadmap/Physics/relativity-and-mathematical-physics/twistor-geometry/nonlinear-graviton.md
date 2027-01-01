@@ -13,14 +13,19 @@ The flat model is $Z = \mathbb{PT} \setminus I$ with the lines $L_x$ of the [Kle
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
+- [Holomorphic alpha-surfaces](holomorphic-alpha-surfaces.md)
 
 ## Proof depends on
 
 - [Klein correspondence for complexified Minkowski space](klein-correspondence.md)
+- [Weyl curvature and alpha-surface integrability](weyl-curvature-and-alpha-surface-integrability.md)
+- [Tangent sections of the Kodaira twistor-line family](kodaira-twistor-line-tangent-sections.md)
+- [The common-zero criterion for null tangent vectors](twistor-line-null-tangent-criterion.md)
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: holomorphic conformal structures and the decomposition of the Weyl tensor into chiral halves in four dimensions; $\alpha$-planes and the integrability theorem that $\alpha$-surfaces exist through every $\alpha$-plane exactly when the corresponding Weyl half vanishes; Kodaira's theorem on complete families of compact submanifolds with $H^1(N) = 0$; the reconstruction of the conformal structure from intersecting curves; and the Ricci-flat condition as the fibration and twisted symplectic form. Real slices (Riemannian, as in Atiyah–Hitchin–Singer, or split signature) need a real structure on $Z$ and are separate pages. Orientation conventions decide whether "self-dual" or "anti-self-dual" names the vanishing half; the expansion fixes one.
+
+The alpha-surface pages fix the self-dual convention for alpha-planes and state the corresponding Weyl-curvature criterion. The Kodaira-family pages identify tangent vectors with normal sections and construct the infinitesimal conformal null cone from their common-zero condition. The remaining steps are holomorphic conformal structures and the self-dual/anti-self-dual decomposition of the Weyl tensor in four dimensions, the general Kodaira deformation argument, the curvature-obstruction calculation and local leaf-space construction, the proof that curve incidence gives the inverse conformal reconstruction, and both directions of the Ricci-flat correspondence. Riemannian and split-signature real slices require separate treatment.
 
 ## Sources
 

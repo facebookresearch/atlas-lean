@@ -16,13 +16,15 @@ Applied to one-dimensional mean estimation over distributions with $\mathbb{E}_P
 
 ## Depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Locally private minimax risk](locally-private-minimax-risk.md)
 - [Duchi–Jordan–Wainwright KL contraction bound under local differential privacy](private-kl-contraction-bound.md)
 - [Le Cam's two-point bound](../lecam-two-point.md)
 - [Le Cam's two-point bound with Pinsker's inequality](../mul-one-sub-sqrt-kl-div-le-minimax.md)
 
 ## Proof depends on
 
+- [Law of the private transcript](private-transcript-law.md)
 - [Duchi–Jordan–Wainwright KL contraction bound under local differential privacy](private-kl-contraction-bound.md)
 - [Le Cam's two-point bound](../lecam-two-point.md)
 - [Le Cam's two-point bound with Pinsker's inequality](../mul-one-sub-sqrt-kl-div-le-minimax.md)

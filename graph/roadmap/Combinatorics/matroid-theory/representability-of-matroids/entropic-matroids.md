@@ -16,18 +16,14 @@ $$
 
 the sum running over the countably many values $\omega$ of $X_S$, with law $P_S$, and $H(X_S) = \infty$ when it diverges. The values need not be finite in number: a single variable taking the value $n \ge 1$ with probability $2^{-n}$ has entropy $2$ and satisfies the identity for the one-element matroid of rank $1$ with $\lambda = 1/2$. When every $X_e$ takes finitely many values this is the [Shannon entropy](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md) of a distribution on a finite type.
 
-## Depends on
-
-- [Matroids](matroids-given-by-rank-functions.md)
-- [Shannon entropy](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Every multilinear matroid is entropic, and entropic matroids coincide with the secret sharing matroids of Brickell and Davenport, as the source recalls.
+
+Statement prerequisites:
+
+- [Matroids](matroids-given-by-rank-functions.md)
+- [Shannon entropy](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
 
 ## Sources
 

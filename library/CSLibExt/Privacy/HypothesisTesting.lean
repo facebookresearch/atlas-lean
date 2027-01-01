@@ -631,7 +631,7 @@ private lemma alphaOf_le_of_event_bound (Ω : Type*) [Fintype Ω] [DecidableEq �
 tradeoff function, on `0 ≤ alpha ≤ 1`. -/
 theorem kovpair_forward_tradeoff_ge (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     (P Q : PMF Ω) (eps delta alpha : ℝ)
-    (hKov : KOVpair Ω P Q eps delta) (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (hKov : KOVpair Ω P Q eps delta) (hα0 : 0 ≤ alpha) :
     fEpsDelta eps delta alpha ≤ tradeoff Ω P Q alpha := by
   have hev := (kovpair_iff_event_bounds Ω P Q eps delta).mp hKov
   have hE0 : 0 ≤ Real.exp eps := (Real.exp_pos eps).le
@@ -923,7 +923,7 @@ lemma pullbackTest_beta (Ω Ω2 : Type*) [Fintype Ω] [Fintype Ω2]
 increase the tradeoff function, on `0 ≤ alpha ≤ 1`. -/
 theorem tradeoff_postprocess (Ω Ω2 : Type*) [Fintype Ω] [Fintype Ω2]
     (P Q : PMF Ω) (k : Ω → PMF Ω2) (alpha : ℝ)
-    (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (hα0 : 0 ≤ alpha) :
     tradeoff Ω P Q alpha ≤ tradeoff Ω2 (P.bind k) (Q.bind k) alpha := by
   have hne := tradeoff_set_nonempty Ω2 (P.bind k) (Q.bind k) alpha hα0
   have hbd := tradeoff_bddBelow Ω2 (P.bind k) (Q.bind k) alpha
@@ -1085,7 +1085,7 @@ theorem tradeoff_PH5_QH5_quarter : tradeoff Bool PH5 QH5 (1/4 : ℝ) = 1/4 := by
     rw [typeI_PH5_singleton_false, typeII_PH5_singleton_false] at hub
     exact hub
   · have hlow := kovpair_forward_tradeoff_ge Bool PH5 QH5 (Real.log 3) 0
-      (1/4) kovpair_PH5_QH5 (by norm_num) (by norm_num)
+      (1/4) kovpair_PH5_QH5 (by norm_num)
     have hf : fEpsDelta (Real.log 3) 0 (1/4 : ℝ) = 1/4 := by
       have h3 : (0 : ℝ) < 3 := by norm_num
       have hexp : Real.exp (Real.log 3) = 3 := exp_log_three h3
@@ -1655,15 +1655,22 @@ theorem rr_tradeoff_le_fEpsDelta (eps delta alpha : ℝ) (hδ0 : 0 ≤ delta) (h
         le_trans (le_max_right _ _) (le_max_right _ _)
       exact le_trans hub hmax
 
-theorem rr_tradeoff_eq_fEpsDelta (eps delta alpha : ℝ) (hε : 0 ≤ eps) (hδ0 : 0 ≤ delta) (hδ1 : delta ≤ 1) (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) : tradeoff (Fin 4) (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1) alpha = fEpsDelta eps delta alpha := by
+theorem rr_tradeoff_eq_fEpsDelta (eps delta alpha : ℝ) (hε : 0 ≤ eps)
+    (hδ0 : 0 ≤ delta) (hδ1 : delta ≤ 1) (hα0 : 0 ≤ alpha) :
+    tradeoff (Fin 4) (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1) alpha =
+      fEpsDelta eps delta alpha := by
   apply le_antisymm
   · exact rr_tradeoff_le_fEpsDelta eps delta alpha hδ0 hδ1 hα0
   · exact kovpair_forward_tradeoff_ge (Fin 4)
       (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1)
-      eps delta alpha (rr_kovpair eps delta hε hδ0 hδ1) hα0 hα1
+      eps delta alpha (rr_kovpair eps delta hε hδ0 hδ1) hα0
 
-theorem rr_tradeoff_le_of_kovpair (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (P Q : PMF Ω) (eps delta alpha : ℝ) (hδ0 : 0 ≤ delta) (hδ1 : delta ≤ 1) (hKov : KOVpair Ω P Q eps delta) (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) : tradeoff (Fin 4) (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1) alpha ≤ tradeoff Ω P Q alpha := by
+theorem rr_tradeoff_le_of_kovpair (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
+    (P Q : PMF Ω) (eps delta alpha : ℝ) (hδ0 : 0 ≤ delta) (hδ1 : delta ≤ 1)
+    (hKov : KOVpair Ω P Q eps delta) (hα0 : 0 ≤ alpha) :
+    tradeoff (Fin 4) (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1) alpha ≤
+      tradeoff Ω P Q alpha := by
   exact (rr_tradeoff_le_fEpsDelta eps delta alpha hδ0 hδ1 hα0).trans
-    (kovpair_forward_tradeoff_ge Ω P Q eps delta alpha hKov hα0 hα1)
+    (kovpair_forward_tradeoff_ge Ω P Q eps delta alpha hKov hα0)
 
 end CSLibExt.Privacy.HypothesisTesting

@@ -279,7 +279,9 @@ private theorem forall_not_pair_subset_iff {bs : List (Finset (Fin n))} {pos : F
     rw [Finset.insert_subset_iff, Finset.singleton_subset_iff, (hP a).2, (hP b).2] at hsub
     exact hne (hsub.1.symm.trans hsub.2)
 
-private theorem mergeIdx_eq_iff {x y p q : ℕ} (hxy : x < y) :
+/-- Merging positions `x < y` identifies two indices exactly when they were equal or they
+are `x` and `y` in either order. -/
+public theorem mergeIdx_eq_iff {x y p q : ℕ} (hxy : x < y) :
     mergeIdx x y p = mergeIdx x y q ↔ p = q ∨ (p = x ∧ q = y) ∨ (p = y ∧ q = x) := by
   unfold mergeIdx
   split_ifs <;> omega
@@ -539,6 +541,18 @@ private theorem card_pair_inter_eq_one {a b : Fin n} (hab : a ≠ b) (B : Finset
   by_cases ha : a ∈ B <;> by_cases hb : b ∈ B <;>
     simp [Finset.insert_inter_of_mem, Finset.insert_inter_of_notMem, ha, hb, hab]
 
+private theorem branchBlock_positions (h : RankedHistory n) (k : Icc 2 n) :
+    ∃ pos : Fin n → ℕ, IsBlockPartition (blocksAfter h (n - k)) pos ∧
+      (∀ c, pos c < k) ∧ ∀ (c : Fin n) (j : Fin k), c ∈ branchBlock h ⟨k, j⟩ ↔ (j : ℕ) = pos c := by
+  have hk := Finset.mem_Icc.1 k.property
+  obtain ⟨hlen, pos, hP⟩ := blocksAfter_spec h (t := n - k) (by omega)
+  rw [show n - (n - k) = k by omega] at hlen
+  refine ⟨pos, hP, fun c => hlen ▸ (hP c).1, ?_⟩
+  intro c j
+  have hj : (j : ℕ) < (blocksAfter h (n - k)).length := hlen.symm ▸ j.isLt
+  rw [branchBlock, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
+  exact (hP c).2 j hj
+
 /-- **In each epoch exactly two branches separate a pair that is still apart, and none separate
 a pair that has coalesced**: for distinct genes `a ≠ b` and an epoch `k` (`2 ≤ k ≤ n`), the
 number of branches `⟨k, j⟩`, `j < k`, with exactly one of `a`, `b` below them is `2` if `{a, b}`
@@ -546,24 +560,13 @@ is apart after `n - k` events and `0` otherwise. -/
 theorem card_pairPath_epoch (h : RankedHistory n) {a b : Fin n} (hab : a ≠ b) (k : Icc 2 n) :
     #{j : Fin k | (({a, b} : Finset (Fin n)) ∩ branchBlock h ⟨k, j⟩).card = 1} =
       if PairApart h {a, b} (n - k) then 2 else 0 := by
-  obtain ⟨k, hk⟩ := k
-  simp only [branchBlock]
-  rw [Finset.mem_Icc] at hk
-  obtain ⟨hlen, pos, hP⟩ := blocksAfter_spec h (t := n - k) (by omega)
-  rw [show n - (n - k) = k by omega] at hlen
-  have hmem : ∀ (c : Fin n) (j : Fin k),
-      c ∈ (blocksAfter h (n - k)).getD j ∅ ↔ (j : ℕ) = pos c := by
-    intro c j
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    exact (hP c).2 j (by omega)
-  have hpa : pos a < k := hlen ▸ (hP a).1
-  have hpb : pos b < k := hlen ▸ (hP b).1
+  obtain ⟨pos, hP, hpos, hmem⟩ := branchBlock_positions h k
   simp_rw [card_pair_inter_eq_one hab, hmem]
   by_cases hne' : PairApart h {a, b} (n - k)
   · have hne := (pairApart_iff hP).1 hne'
     simp only [hne', ↓reduceIte]
     rw [Finset.card_eq_two]
-    refine ⟨⟨pos a, hpa⟩, ⟨pos b, hpb⟩, by simpa [Fin.ext_iff] using hne, ?_⟩
+    refine ⟨⟨pos a, hpos a⟩, ⟨pos b, hpos b⟩, by simpa [Fin.ext_iff] using hne, ?_⟩
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton, Fin.ext_iff]
@@ -581,17 +584,7 @@ shared branches are the lineage ancestral to both genes, from their MRCA up to t
 theorem card_pairShared_epoch (h : RankedHistory n) {a b : Fin n} (k : Icc 2 n) :
     #{j : Fin k | ({a, b} : Finset (Fin n)) ⊆ branchBlock h ⟨k, j⟩} =
       if PairApart h {a, b} (n - k) then 0 else 1 := by
-  obtain ⟨k, hk⟩ := k
-  simp only [branchBlock]
-  rw [Finset.mem_Icc] at hk
-  obtain ⟨hlen, pos, hP⟩ := blocksAfter_spec h (t := n - k) (by omega)
-  rw [show n - (n - k) = k by omega] at hlen
-  have hmem : ∀ (c : Fin n) (j : Fin k),
-      c ∈ (blocksAfter h (n - k)).getD j ∅ ↔ (j : ℕ) = pos c := by
-    intro c j
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    exact (hP c).2 j (by omega)
-  have hpa : pos a < k := hlen ▸ (hP a).1
+  obtain ⟨pos, hP, hpos, hmem⟩ := branchBlock_positions h k
   simp_rw [Finset.insert_subset_iff, Finset.singleton_subset_iff, hmem]
   by_cases hne' : PairApart h {a, b} (n - k)
   · have hne := (pairApart_iff hP).1 hne'
@@ -604,7 +597,7 @@ theorem card_pairShared_epoch (h : RankedHistory n) {a b : Fin n} (k : Icc 2 n) 
       exact hne' ((pairApart_iff hP).2 hne)
     simp only [hne', ↓reduceIte]
     rw [Finset.card_eq_one]
-    refine ⟨⟨pos a, hpa⟩, ?_⟩
+    refine ⟨⟨pos a, hpos a⟩, ?_⟩
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
     omega
@@ -1363,8 +1356,9 @@ theorem integrable_pairDiff_mul_kingmanTreeMutationMeasure (θ : ℝ≥0) (s s' 
   rw [heq]
   exact integrable_finsetSum _ fun b _ => integrable_finsetSum _ fun b' _ => hterm b b'
 
-/-- The epoch lengths of the genealogy are a.s. nonnegative. -/
-private theorem ae_nonneg_kingmanGenealogyMeasure :
+/-- Under the Kingman genealogy law, almost every genealogy has nonnegative holding times
+in every epoch from `2` to `n`. -/
+public theorem ae_nonneg_kingmanGenealogyMeasure :
     ∀ᵐ g ∂kingmanGenealogyMeasure n, ∀ k : Icc 2 n, 0 ≤ g.1 k := by
   have hpi : ∀ᵐ t ∂piMeasure n, ∀ k : Icc 2 n, 0 ≤ t k := by
     filter_upwards [(KingmanTimes.ofPi n).ae_nonneg_epochs] with t ht k
@@ -1988,10 +1982,6 @@ theorem card_update_splitA_succ {t : ℕ} (ht : t < n - 1) {a b c : Fin n} (f : 
     card_lineagePair_mem _ hS, Finset.card_singleton]
   simp
 
-private theorem ite_mul_ite_eq {p q : Prop} [Decidable p] [Decidable q] :
-    (if p then (1 : ℝ) else 0) * (if q then 1 else 0) = if p ∧ q then 1 else 0 := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
-
 /-- **Two pairs sharing a gene, from three distinct lineages**: for `t ≤ n - 1` and anything
 determined by the first `t` steps, the remaining coalescence times of `{a, b}` and `{a, c}` have
 product moment
@@ -2370,6 +2360,65 @@ theorem apart3_of_apart4_not_bd {h : RankedHistory n} {a b c d : Fin n} {t : ℕ
   simp only [Apart3, Finset.pair_comm b a, i1, i2, i4, i6, Hbd]
   exact ⟨⟨d15.symm, d45.symm, d25.symm⟩, d15.symm, d56⟩
 
+private theorem not_apart4_end (h : RankedHistory n) (a b c d : Fin n) :
+    ¬Apart4 h a b c d (n - 1) :=
+  fun H => not_pairApart_sub_one h a.pos a b H.1
+
+-- Split any remaining quantity that vanishes when either pair has coalesced.
+private theorem apart4_next_split {h : RankedHistory n} {a b c d : Fin n} {t : ℕ}
+    (ht : t < n - 1) {Y F ac ad bc bd : ℝ}
+    (hF : apartInd h {a, b} (t + 1) * apartInd h {c, d} (t + 1) * F = F)
+    (hac : Apart4 h a b c d t → ¬PairApart h {a, c} (t + 1) → F = ac)
+    (had : Apart4 h a b c d t → ¬PairApart h {a, d} (t + 1) → F = ad)
+    (hbc : Apart4 h a b c d t → ¬PairApart h {b, c} (t + 1) → F = bc)
+    (hbd : Apart4 h a b c d t → ¬PairApart h {b, d} (t + 1) → F = bd) :
+    Y * ((if Apart4 h a b c d t then 1 else 0) * F) =
+      Y * ((if Apart4 h a b c d (t + 1) then 1 else 0) * F) +
+      Y * ((if Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1) then 1 else 0) * ac) +
+      Y * ((if Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1) then 1 else 0) * ad) +
+      Y * ((if Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1) then 1 else 0) * bc) +
+      Y * ((if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then 1 else 0) * bd) := by
+  have cross {u v : Fin n} {G : ℝ}
+      (he : Apart4 h a b c d t → ¬PairApart h {u, v} (t + 1) → F = G) :
+      (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then 1 else 0) * F =
+      (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then 1 else 0) * G := by
+    split
+    · next E => rw [he E.1 E.2]
+    · simp
+  have e := ite_apart4_mul_apartInd_succ h (a := a) (b := b) (c := c) (d := d) ht
+  conv_lhs => rw [← hF, ← mul_assoc _ _ F, ← mul_assoc _ (apartInd h {a, b} (t + 1)), e]
+  simp only [add_mul, mul_add, cross hac, cross had, cross hbc, cross hbd]
+
+private theorem dependsBefore_apart4_merge (a b c d : Fin n) {t : ℕ} {Y : RankedHistory n → ℝ}
+    (hY : DependsBefore Y t) (u v : Fin n) :
+    DependsBefore (fun h =>
+      Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then 1 else 0)) (t + 1) :=
+  (hY.mono (Nat.le_succ t)).mul (dependsBefore_ite _ fun f j x hj => by
+    simp only [apart4_update_of_le x ((Nat.le_succ t).trans hj), pairApart_update_of_le x hj])
+
+private theorem sum_mul_apart4_merge (a b c d : Fin n) {t : ℕ} (ht : t < n - 1)
+    {Y : RankedHistory n → ℝ} (hY : DependsBefore Y t) ⦃u v : Fin n⦄
+    (huv : ∀ h, Apart4 h a b c d t → PairApart h {u, v} t) :
+    ∑ h, Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then 1 else 0) =
+      (rateAfter n t)⁻¹ * ∑ h, Y h * (if Apart4 h a b c d t then 1 else 0) := by
+  rw [← div_eq_inv_mul, eq_div_iff (rateAfter_pos ht).ne']
+  have hP := fun (f : RankedHistory n) (x : LineagePair (n - t)) =>
+    apart4_update_of_le (f := f) (j := ⟨t, ht⟩) x le_rfl a b c d
+  simpa only [one_mul] using sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
+    (fun h => Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1)) hP (fun _ H => H.1) 1
+    (fun f hf => card_update_and_not_pairApart_succ ht (fun h => Apart4 h a b c d t) f
+      (hP f) hf (huv f hf))
+
+private theorem sum_mul_apart4_succ (a b c d : Fin n) {t : ℕ} (ht : t < n - 1)
+    {Y : RankedHistory n → ℝ} (hY : DependsBefore Y t) :
+    ∑ h, Y h * (if Apart4 h a b c d (t + 1) then 1 else 0) =
+      (rateAfter n t - 6) / rateAfter n t * ∑ h, Y h * (if Apart4 h a b c d t then 1 else 0) := by
+  rw [div_mul_eq_mul_div, eq_div_iff (rateAfter_pos ht).ne']
+  exact sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
+    (fun h => Apart4 h a b c d (t + 1))
+    (fun f x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d)
+    (fun f => Apart4.of_succ) _ (fun f hf => card_update_apart4_succ ht f hf)
+
 /-- **Two disjoint pairs, from four distinct lineages**: for `t ≤ n - 1` and anything determined
 by the first `t` steps,
 `E[τ_{ab}^{(t)} τ_{cd}^{(t)}; a, b, c, d apart] = (11/9) P(a, b, c, d apart)` under random
@@ -2384,9 +2433,7 @@ theorem sum_mul_apart4_futureProd {a b c d : Fin n} (k : ℕ) : ∀ t, t + k = n
   | zero =>
     intro t hd Y _
     obtain rfl : t = n - 1 := by omega
-    have h0 : ∀ h : RankedHistory n, ¬Apart4 h a b c d (n - 1) :=
-      fun h H => not_pairApart_sub_one h a.pos a b H.1
-    simp [h0]
+    simp [not_apart4_end]
   | succ k ih =>
     intro t hd Y hY
     have ht : t < n - 1 := by omega
@@ -2434,76 +2481,37 @@ theorem sum_mul_apart4_futureProd {a b c d : Fin n} (k : ℕ) : ∀ t, t + k = n
           Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then 1 else 0) *
             (if Apart3 h b a c (t + 1) then 1 else 0) * futureProd h {b, a} {b, c} (t + 1) := by
       intro h
-      have e0 := ite_apart4_mul_apartInd_succ h (a := a) (b := b) (c := c) (d := d) ht
-      have hF := apartInd_mul_futureProd h a b c d (t + 1)
-      have hac : (if Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1) then (1 : ℝ) else 0) *
-          futureProd h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1) then 1 else 0) *
-            (if Apart3 h a b d (t + 1) then 1 else 0) * futureProd h {a, b} {a, d} (t + 1) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1)
-        · rw [futureProd_congr (r := {a, b}) (r' := {a, d}) (fun u _ _ => Iff.rfl)
-            (fun u h1 h2 => (pairApart_congr_of_together E.2 h1 h2.le d).symm)]
-          simp [E, (apart3_of_apart4_not_ac ht E.1 E.2).1]
-        · simp [E]
-      have had : (if Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1) then (1 : ℝ) else 0) *
-          futureProd h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1) then 1 else 0) *
-            (if Apart3 h a b c (t + 1) then 1 else 0) * futureProd h {a, b} {a, c} (t + 1) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1)
-        · rw [futureProd_congr (r := {a, b}) (r' := {a, c}) (fun u _ _ => Iff.rfl)
-            (fun u h1 h2 => by
-              rw [Finset.pair_comm c d]
-              exact (pairApart_congr_of_together E.2 h1 h2.le c).symm)]
-          simp [E, (apart3_of_apart4_not_ad ht E.1 E.2).1]
-        · simp [E]
-      have hbc : (if Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1) then (1 : ℝ) else 0) *
-          futureProd h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1) then 1 else 0) *
-            (if Apart3 h c a d (t + 1) then 1 else 0) * futureProd h {c, a} {c, d} (t + 1) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1)
-        · rw [futureProd_congr (r := {c, a}) (r' := {c, d})
-            (fun u h1 h2 => by
-              rw [Finset.pair_comm a b]
-              exact pairApart_congr_of_together E.2 h1 h2.le a) (fun u _ _ => Iff.rfl)]
-          simp [E, (apart3_of_apart4_not_bc ht E.1 E.2).1]
-        · simp [E]
-      have hbd : (if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then (1 : ℝ) else 0) *
-          futureProd h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then 1 else 0) *
-            (if Apart3 h b a c (t + 1) then 1 else 0) * futureProd h {b, a} {b, c} (t + 1) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1)
-        · rw [futureProd_congr (r := {b, a}) (r' := {b, c})
-            (fun u _ _ => by rw [Finset.pair_comm a b])
-            (fun u h1 h2 => by
-              rw [Finset.pair_comm c d]
-              exact (pairApart_congr_of_together E.2 h1 h2.le c).symm)]
-          simp [E, (apart3_of_apart4_not_bd ht E.1 E.2).1]
-        · simp [E]
-      linear_combination (-(Y h * (if Apart4 h a b c d t then (1 : ℝ) else 0))) * hF +
-        (Y h * futureProd h {a, b} {c, d} (t + 1)) * e0 + Y h * hac + Y h * had + Y h * hbc +
-        Y h * hbd
+      simp only [mul_assoc]
+      refine apart4_next_split ht (apartInd_mul_futureProd h a b c d (t + 1)) ?_ ?_ ?_ ?_
+      · intro H E
+        rw [futureProd_congr (r := {a, b}) (r' := {a, d}) (fun u _ _ => Iff.rfl)
+          (fun u h1 h2 => (pairApart_congr_of_together E h1 h2.le d).symm)]
+        simp [(apart3_of_apart4_not_ac ht H E).1]
+      · intro H E
+        rw [futureProd_congr (r := {a, b}) (r' := {a, c}) (fun u _ _ => Iff.rfl)
+          (fun u h1 h2 => by
+            rw [Finset.pair_comm c d]
+            exact (pairApart_congr_of_together E h1 h2.le c).symm)]
+        simp [(apart3_of_apart4_not_ad ht H E).1]
+      · intro H E
+        rw [futureProd_congr (r := {c, a}) (r' := {c, d})
+          (fun u h1 h2 => by
+            rw [Finset.pair_comm a b]
+            exact pairApart_congr_of_together E h1 h2.le a) (fun u _ _ => Iff.rfl)]
+        simp [(apart3_of_apart4_not_bc ht H E).1]
+      · intro H E
+        rw [futureProd_congr (r := {b, a}) (r' := {b, c})
+          (fun u _ _ => by rw [Finset.pair_comm a b])
+          (fun u h1 h2 => by
+            rw [Finset.pair_comm c d]
+            exact (pairApart_congr_of_together E h1 h2.le c).symm)]
+        simp [(apart3_of_apart4_not_bd ht H E).1]
     simp_rw [hdec]
     simp only [Finset.sum_add_distrib]
     rw [ih (t + 1) (by omega) Y (hY.mono (Nat.le_succ t))]
     -- the four cross pieces
-    have hdepE : ∀ u v : Fin n, DependsBefore (fun h =>
-        Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then (1 : ℝ) else 0))
-        (t + 1) := fun u v =>
-      (hY.mono (Nat.le_succ t)).mul (dependsBefore_ite _ fun f j x hj => by
-        simp only [apart4_update_of_le x ((Nat.le_succ t).trans hj),
-          pairApart_update_of_le x hj])
-    have hcnt : ∀ {u v : Fin n}, (∀ h, Apart4 h a b c d t → PairApart h {u, v} t) →
-        ∑ h, Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then (1 : ℝ) else 0) =
-          r⁻¹ * ∑ h, Y h * (if Apart4 h a b c d t then 1 else 0) := by
-      intro u v huv
-      have cnt := sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
-        (fun h => Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1))
-        (fun f x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d) (fun f H => H.1) 1
-        (fun f hf => card_update_and_not_pairApart_succ ht (fun h => Apart4 h a b c d t) f
-          (fun x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d) hf (huv f hf))
-      rw [← hr] at cnt
-      field_simp
-      linear_combination cnt
+    have hdepE := dependsBefore_apart4_merge a b c d hY
+    have hcnt := sum_mul_apart4_merge a b c d ht hY
     have pac := sum_mul_apart3_futureProd (a := a) (b := b) (c := d) k (t + 1) (by omega) _
       (hdepE a c)
     have pad := sum_mul_apart3_futureProd (a := a) (b := b) (c := c) k (t + 1) (by omega) _
@@ -2530,17 +2538,7 @@ theorem sum_mul_apart4_futureProd {a b c d : Fin n} (k : ℕ) : ∀ t, t + k = n
       drop fun h H E => (apart3_of_apart4_not_bd ht H E).1,
       hcnt fun h H => H.2.1, hcnt fun h H => H.2.2.1, hcnt fun h H => H.2.2.2.1,
       hcnt fun h H => H.2.2.2.2.1]
-    have k1 := sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
-      (fun h => Apart4 h a b c d (t + 1))
-      (fun f x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d)
-      (fun f => Apart4.of_succ) (r - 6) (fun f hf => card_update_apart4_succ ht f hf)
-    generalize (∑ h, Y h * (if Apart4 h a b c d t then (1 : ℝ) else 0)) = X at k1 ⊢
-    generalize (∑ h, Y h * (if Apart4 h a b c d (t + 1) then (1 : ℝ) else 0)) = X1 at k1 ⊢
-    rw [← hr] at k1
-    have e1 : X1 = (r - 6) / r * X := by
-      field_simp
-      linear_combination k1
-    rw [e1]
+    rw [sum_mul_apart4_succ a b c d ht hY, ← hr]
     field_simp
     ring
 
@@ -2635,30 +2633,30 @@ theorem overlapCount_of_apart4 {h : RankedHistory n} {u : ℕ} (hu : u ≤ n - 1
   intro hj
   omega
 
-/-- A pair that has coalesced is separated by no lineage: for `u ≤ n - 1`, `a ≠ b` and `c ≠ d`,
-if `a` and `b` share a lineage after `u` events, the overlap count of `{a, b}` and `{c, d}` after
-`u` events is `0`. -/
-theorem overlapCount_of_not_left {h : RankedHistory n} {u : ℕ} (hu : u ≤ n - 1)
-    {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) (H : ¬PairApart h {a, b} u) :
+private theorem overlapCount_of_coalesced {h : RankedHistory n} {u : ℕ} (hu : u ≤ n - 1)
+    {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d)
+    (H : ¬PairApart h {a, b} u ∨ ¬PairApart h {c, d} u) :
     overlapCount h {a, b} {c, d} u = 0 := by
   obtain ⟨-, pos, hP⟩ := blocksAfter_spec h hu
-  rw [pairApart_iff hP, not_not] at H
+  simp only [pairApart_iff hP, not_not] at H
   rw [overlapCount_eq hu hP hab hcd]
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [ite_eq_right_iff]
   intro hj
   omega
 
+/-- A pair that has coalesced is separated by no lineage: for `u ≤ n - 1`, `a ≠ b` and `c ≠ d`,
+if `a` and `b` share a lineage after `u` events, the overlap count of `{a, b}` and `{c, d}` after
+`u` events is `0`. -/
+theorem overlapCount_of_not_left {h : RankedHistory n} {u : ℕ} (hu : u ≤ n - 1)
+    {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) (H : ¬PairApart h {a, b} u) :
+    overlapCount h {a, b} {c, d} u = 0 := by
+  exact overlapCount_of_coalesced hu hab hcd (.inl H)
+
 theorem overlapCount_of_not_right {h : RankedHistory n} {u : ℕ} (hu : u ≤ n - 1)
     {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) (H : ¬PairApart h {c, d} u) :
     overlapCount h {a, b} {c, d} u = 0 := by
-  obtain ⟨-, pos, hP⟩ := blocksAfter_spec h hu
-  rw [pairApart_iff hP, not_not] at H
-  rw [overlapCount_eq hu hP hab hcd]
-  refine Finset.sum_eq_zero fun j _ => ?_
-  rw [ite_eq_right_iff]
-  intro hj
-  omega
+  exact overlapCount_of_coalesced hu hab hcd (.inr H)
 
 /-- The overlap count only sees the lineages of the four genes: for `u ≤ n - 1` and `a ≠ b`,
 `c ≠ d`, `a' ≠ b'`, `c' ≠ d'`, if after `u` events `a` shares a lineage with `a'`, `b` with `b'`,
@@ -2709,14 +2707,11 @@ theorem sum_mul_apart4_futureOverlap {a b c d : Fin n} (hab : a ≠ b) (hac : a 
   | zero =>
     intro t hd Y _
     obtain rfl : t = n - 1 := by omega
-    have h0 : ∀ h : RankedHistory n, ¬Apart4 h a b c d (n - 1) :=
-      fun h H => not_pairApart_sub_one h a.pos a b H.1
-    simp [h0]
+    simp [not_apart4_end]
   | succ k ih =>
     intro t hd Y hY
     have ht : t < n - 1 := by omega
     have hc := (rateAfter_pos ht).ne'
-    set r := rateAfter n t with hr
     have hstep : ∀ h : RankedHistory n, Y h * (if Apart4 h a b c d t then 1 else 0) *
         futureOverlap h {a, b} {c, d} t =
         Y h * (if Apart4 h a b c d t then 1 else 0) * futureOverlap h {a, b} {c, d} (t + 1) := by
@@ -2754,57 +2749,25 @@ theorem sum_mul_apart4_futureOverlap {a b c d : Fin n} (hab : a ≠ b) (hac : a 
             (futureMean h {b, a} (t + 1) + futureMean h {b, c} (t + 1) -
               futureMean h {a, c} (t + 1)) := by
       intro h
-      have e0 := ite_apart4_mul_apartInd_succ h (a := a) (b := b) (c := c) (d := d) ht
-      have hF := apartInd_mul_futureOverlap h hab hcd (t + 1)
-      have hac' : (if Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1) then (1 : ℝ) else 0) *
-          futureOverlap h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1) then 1 else 0) *
-            (futureMean h {a, b} (t + 1) + futureMean h {a, d} (t + 1) -
-              futureMean h {b, d} (t + 1)) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {a, c} (t + 1)
-        · rw [hshared h E.2 hab had fun pos e => ⟨rfl, rfl, e.symm, rfl⟩,
-            futureOverlap_shared h _ hab had]
-        · simp [E]
-      have had' : (if Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1) then (1 : ℝ) else 0) *
-          futureOverlap h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1) then 1 else 0) *
-            (futureMean h {a, b} (t + 1) + futureMean h {a, c} (t + 1) -
-              futureMean h {b, c} (t + 1)) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {a, d} (t + 1)
-        · rw [hshared h E.2 hab (Ne.symm hac) fun pos e => ⟨rfl, rfl, rfl, e.symm⟩,
-            Finset.pair_comm c a, futureOverlap_shared h _ hab hac]
-        · simp [E]
-      have hbc' : (if Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1) then (1 : ℝ) else 0) *
-          futureOverlap h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1) then 1 else 0) *
-            (futureMean h {c, a} (t + 1) + futureMean h {c, d} (t + 1) -
-              futureMean h {a, d} (t + 1)) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {b, c} (t + 1)
-        · rw [hshared h E.2 hac hcd fun pos e => ⟨rfl, e, rfl, rfl⟩,
-            Finset.pair_comm a c, futureOverlap_shared h _ (Ne.symm hac) hcd]
-        · simp [E]
-      have hbd' : (if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then (1 : ℝ) else 0) *
-          futureOverlap h {a, b} {c, d} (t + 1) =
-          (if Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1) then 1 else 0) *
-            (futureMean h {b, a} (t + 1) + futureMean h {b, c} (t + 1) -
-              futureMean h {a, c} (t + 1)) := by
-        by_cases E : Apart4 h a b c d t ∧ ¬PairApart h {b, d} (t + 1)
-        · rw [hshared h E.2 hab (Ne.symm hbc) fun pos e => ⟨rfl, rfl, rfl, e.symm⟩,
-            Finset.pair_comm a b, Finset.pair_comm c b,
-            futureOverlap_shared h _ (Ne.symm hab) hbc]
-        · simp [E]
-      linear_combination (-(Y h * (if Apart4 h a b c d t then (1 : ℝ) else 0))) * hF +
-        (Y h * futureOverlap h {a, b} {c, d} (t + 1)) * e0 + Y h * hac' + Y h * had' +
-        Y h * hbc' + Y h * hbd'
+      simp only [mul_assoc]
+      refine apart4_next_split ht (apartInd_mul_futureOverlap h hab hcd (t + 1)) ?_ ?_ ?_ ?_
+      · intro _ E
+        rw [hshared h E hab had fun pos e => ⟨rfl, rfl, e.symm, rfl⟩,
+          futureOverlap_shared h _ hab had]
+      · intro _ E
+        rw [hshared h E hab (Ne.symm hac) fun pos e => ⟨rfl, rfl, rfl, e.symm⟩,
+          Finset.pair_comm c a, futureOverlap_shared h _ hab hac]
+      · intro _ E
+        rw [hshared h E hac hcd fun pos e => ⟨rfl, e, rfl, rfl⟩,
+          Finset.pair_comm a c, futureOverlap_shared h _ (Ne.symm hac) hcd]
+      · intro _ E
+        rw [hshared h E hab (Ne.symm hbc) fun pos e => ⟨rfl, rfl, rfl, e.symm⟩,
+          Finset.pair_comm a b, Finset.pair_comm c b,
+          futureOverlap_shared h _ (Ne.symm hab) hbc]
     simp_rw [hdec]
     simp only [Finset.sum_add_distrib]
     rw [ih (t + 1) (by omega) Y (hY.mono (Nat.le_succ t))]
-    have hdepE : ∀ u v : Fin n, DependsBefore (fun h =>
-        Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then (1 : ℝ) else 0))
-        (t + 1) := fun u v =>
-      (hY.mono (Nat.le_succ t)).mul (dependsBefore_ite _ fun f j x hj => by
-        simp only [apart4_update_of_le x ((Nat.le_succ t).trans hj),
-          pairApart_update_of_le x hj])
+    have hdepE := dependsBefore_apart4_merge a b c d hY
     -- the mean remaining time of a pair apart after the merge is one
     have hM : ∀ {u v g g' : Fin n},
         (∀ h, Apart4 h a b c d t → ¬PairApart h {u, v} (t + 1) → PairApart h {g, g'} (t + 1)) →
@@ -2842,31 +2805,10 @@ theorem sum_mul_apart4_futureOverlap {a b c d : Fin n} (hab : a ≠ b) (hac : a 
       hpiece fun h H E => by
         have := apart3_of_apart4_not_bd ht H E
         exact ⟨this.1.1, this.1.2.1, this.1.2.2⟩]
-    have hcnt : ∀ {u v : Fin n}, (∀ h, Apart4 h a b c d t → PairApart h {u, v} t) →
-        ∑ h, Y h * (if Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1) then (1 : ℝ) else 0) =
-          r⁻¹ * ∑ h, Y h * (if Apart4 h a b c d t then 1 else 0) := by
-      intro u v huv
-      have cnt := sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
-        (fun h => Apart4 h a b c d t ∧ ¬PairApart h {u, v} (t + 1))
-        (fun f x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d) (fun f H => H.1) 1
-        (fun f hf => card_update_and_not_pairApart_succ ht (fun h => Apart4 h a b c d t) f
-          (fun x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d) hf (huv f hf))
-      rw [← hr] at cnt
-      field_simp
-      linear_combination cnt
+    have hcnt := sum_mul_apart4_merge a b c d ht hY
     rw [hcnt fun h H => H.2.1, hcnt fun h H => H.2.2.1, hcnt fun h H => H.2.2.2.1,
       hcnt fun h H => H.2.2.2.2.1]
-    have k1 := sum_mul_ite_mul_rateAfter ht Y hY (fun h => Apart4 h a b c d t)
-      (fun h => Apart4 h a b c d (t + 1))
-      (fun f x => apart4_update_of_le (j := ⟨t, ht⟩) x le_rfl a b c d)
-      (fun f => Apart4.of_succ) (r - 6) (fun f hf => card_update_apart4_succ ht f hf)
-    generalize (∑ h, Y h * (if Apart4 h a b c d t then (1 : ℝ) else 0)) = X at k1 ⊢
-    generalize (∑ h, Y h * (if Apart4 h a b c d (t + 1) then (1 : ℝ) else 0)) = X1 at k1 ⊢
-    rw [← hr] at k1
-    have e1 : X1 = (r - 6) / r * X := by
-      field_simp
-      linear_combination k1
-    rw [e1]
+    rw [sum_mul_apart4_succ a b c d ht hY]
     field_simp
     ring
 
@@ -3105,6 +3047,11 @@ theorem covariance_pairDiff_shared {θ : ℝ≥0} {a b c : Fin n} (hab : a ≠ b
 
 /-! #### Two disjoint pairs -/
 
+private theorem apart4_zero {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (h : RankedHistory n) : Apart4 h a b c d 0 :=
+  ⟨pairApart_zero h hab, pairApart_zero h hac, pairApart_zero h had,
+    pairApart_zero h hbc, pairApart_zero h hbd, pairApart_zero h hcd⟩
+
 /-- **Product moment of the coalescence times of two disjoint pairs**: for distinct genes
 `a, b, c, d`, under `kingmanGenealogyMeasure n` (independent exponential epochs and
 random-joining topology), `E[τ_{ab} τ_{cd}] = 11/9`. -/
@@ -3116,9 +3063,7 @@ theorem integral_pairCoalTime_mul_disjoint {a b c d : Fin n} (hab : a ≠ b) (ha
     (pair_mem_samplePairs hcd)]
   have key := sum_mul_apart4_futureProd (a := a) (b := b) (c := c) (d := d) (n - 1) 0 (by omega)
     (fun _ => 1) (dependsBefore_const 1 0)
-  have h0 : ∀ h : RankedHistory n, Apart4 h a b c d 0 :=
-    fun h => ⟨pairApart_zero h hab, pairApart_zero h hac, pairApart_zero h had,
-      pairApart_zero h hbc, pairApart_zero h hbd, pairApart_zero h hcd⟩
+  have h0 := apart4_zero hab hac had hbc hbd hcd
   simp only [h0, ↓reduceIte, one_mul, mul_one, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul] at key
   rw [key]
@@ -3148,9 +3093,7 @@ theorem integral_pairPathOverlap_disjoint {a b c d : Fin n} (hab : a ≠ b) (hac
   rw [integral_pairPathOverlap_eq_sum]
   have key := sum_mul_apart4_futureOverlap hab hac had hbc hcd (n - 1) 0 (by omega)
     (fun _ => 1) (dependsBefore_const 1 0)
-  have h0 : ∀ h : RankedHistory n, Apart4 h a b c d 0 :=
-    fun h => ⟨pairApart_zero h hab, pairApart_zero h hac, pairApart_zero h had,
-      pairApart_zero h hbc, pairApart_zero h hbd, pairApart_zero h hcd⟩
+  have h0 := apart4_zero hab hac had hbc hbd hcd
   simp only [h0, ↓reduceIte, one_mul, mul_one, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul] at key
   rw [key]

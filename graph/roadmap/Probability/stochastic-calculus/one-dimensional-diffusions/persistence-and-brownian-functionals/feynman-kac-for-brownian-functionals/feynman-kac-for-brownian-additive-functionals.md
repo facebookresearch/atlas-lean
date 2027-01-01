@@ -28,12 +28,14 @@ is the unique bounded solution in $C([0, \infty)) \cap C^1((0, \infty))$ (and $C
 
 ## Depends on
 
-- [Additive functionals of Brownian motion and their exponential resolvents](brownian-additive-functional-laplace-transform.md)
-- [Itô's formula](../../../it-s-formula/ito-formula.md)
+- [Brownian additive functional](../../../markov-properties-and-paths-of-brownian-motion/brownian-exponential-resolvent/brownian-additive-functional.md)
+- [Damped Brownian expectation](../../../markov-properties-and-paths-of-brownian-motion/brownian-exponential-resolvent/brownian-damped-expectation.md)
+- [Exponential resolvent of a Brownian additive functional](../../../markov-properties-and-paths-of-brownian-motion/brownian-exponential-resolvent/brownian-exponential-resolvent.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
-- [Additive functionals of Brownian motion and their exponential resolvents](brownian-additive-functional-laplace-transform.md)
+- [Time-Laplace representation of the Brownian resolvent](../../../markov-properties-and-paths-of-brownian-motion/brownian-exponential-resolvent/exponential-resolvent-eq-integral.md)
 - [Itô's formula](../../../it-s-formula/ito-formula.md)
 - [Optional stopping for submartingales at a bounded stopping time](../../../../martingales/optional-stopping-theorem/bounded-optional-stopping.md)
 

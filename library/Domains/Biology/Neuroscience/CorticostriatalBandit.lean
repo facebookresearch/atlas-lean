@@ -16,7 +16,9 @@ import CSLibExt.MachineLearning.Bandit.RegretDecomposition
 import CSLibExt.MachineLearning.Bandit.RewardStackCanonicalLaw
 import CSLibExt.MachineLearning.Bandit.RewardStackRounds
 import CSLibExt.MachineLearning.UCB.RegretBound
+import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Convex.Integral
 import MathlibExt.Probability.Moments.SubGaussianMaximal
 
 /-!
@@ -113,14 +115,18 @@ theorem measurable_weight (η : ℕ → ℝ) (V : Fin A → Fin M → ℝ) (t : 
     exact Measurable.ite (hlast.fst (measurableSet_singleton a))
       (hw.add (hη.mul (hlast.snd.sub hw))) hw
 
+/- For `A ≥ 1` arms, `List.argmax` returns the least maximizer of `s`. -/
+private theorem argmax_finRange_eq [NeZero A] (s : Fin A → ℝ) :
+    (List.finRange A).argmax s = some (argmaxArm s) := by
+  cases h : (List.finRange A).argmax s with
+  | none =>
+    rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h
+    exact absurd h (NeZero.ne A)
+  | some m => rw [argmaxArm, h, Option.getD_some]
+
 /- For `A ≥ 1` arms, the least maximizer is a maximizer. -/
-theorem le_argmaxArm [NeZero A] (s : Fin A → ℝ) (b : Fin A) : s b ≤ s (argmaxArm s) := by
-  obtain ⟨m, hm⟩ : ∃ m, (List.finRange A).argmax s = some m := by
-    refine Option.ne_none_iff_exists'.mp fun h' ↦ ?_
-    rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h'
-    exact NeZero.ne A h'
-  rw [argmaxArm, hm, Option.getD_some]
-  exact List.le_of_mem_argmax (List.mem_finRange b) hm
+theorem le_argmaxArm [NeZero A] (s : Fin A → ℝ) (b : Fin A) : s b ≤ s (argmaxArm s) :=
+  List.le_of_mem_argmax (List.mem_finRange b) (argmax_finRange_eq s)
 
 /- For `A ≥ 1` arms, an arm at which `s` is larger than at every other arm is the least
 maximizer. -/
@@ -133,37 +139,18 @@ theorem argmaxArm_eq_of_forall_lt [NeZero A] {s : Fin A → ℝ} {a : Fin A}
 theorem measurable_argmaxArm [NeZero A] {α : Type*} [MeasurableSpace α] {F : Fin A → α → ℝ}
     (hF : ∀ a, Measurable (F a)) : Measurable fun x ↦ argmaxArm fun a ↦ F a x := by
   refine measurable_to_countable' fun m ↦ ?_
-  have hne : ∀ x, ∃ m, (List.finRange A).argmax (fun a ↦ F a x) = some m :=
-    fun x ↦ Option.ne_none_iff_exists'.mp fun h' ↦ by
-      rw [List.argmax_eq_none, List.finRange_eq_nil_iff] at h'
-      exact NeZero.ne A h'
   have hset : (fun x ↦ argmaxArm fun a ↦ F a x) ⁻¹' {m} =
       {x | (∀ a : Fin A, F a x ≤ F m x) ∧
         ∀ a : Fin A, F m x ≤ F a x → (List.finRange A).idxOf m ≤ (List.finRange A).idxOf a} := by
     ext x
-    obtain ⟨m', hm'⟩ := hne x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, argmaxArm, hm', Option.getD_some,
-      Set.mem_ofPred_eq]
-    constructor
-    · rintro rfl
-      obtain ⟨-, h1, h2⟩ := List.argmax_eq_some_iff.mp hm'
-      exact ⟨fun a ↦ h1 a (List.mem_finRange a), fun a ha ↦ h2 a (List.mem_finRange a) ha⟩
-    · rintro ⟨h1, h2⟩
-      have := List.argmax_eq_some_iff.mpr ⟨List.mem_finRange m, fun a _ ↦ h1 a,
-        fun a _ ha ↦ h2 a ha⟩
-      rw [hm'] at this
-      exact Option.some_injective _ this
+    rw [Set.mem_preimage, Set.mem_singleton_iff, ← Option.some_inj, ← argmax_finRange_eq,
+      List.argmax_eq_some_iff]
+    simp
   rw [hset]
   refine measurableSet_setOfPred.mpr (Measurable.and (Measurable.forall fun a ↦ ?_)
     (Measurable.forall fun a ↦ Measurable.imp ?_ measurable_const))
   · exact measurableSet_setOfPred.mp (measurableSet_le (hF a) (hF m))
   · exact measurableSet_setOfPred.mp (measurableSet_le (hF m) (hF a))
-
-/- For `A ≥ 1` arms, any learning rates, initial weights and choice `m` of the sampled weights, the
-arm chosen is a measurable function of the history. -/
-theorem measurable_sampledArm [NeZero A] (η : ℕ → ℝ) (V : Fin A → Fin M → ℝ) (t : ℕ)
-    (m : Fin A → Fin M) : Measurable fun h : History A t ↦ sampledArm η V h m :=
-  measurable_argmaxArm fun a ↦ measurable_weight η V t a (m a)
 
 /- The kernel of the algorithm at trial `t + 1`, for `A ≥ 1` arms: after the history `h` of `t`
 trials, the uniform mixture, over the choices `m : Fin A → Fin M` of the sampled weights, of the
@@ -179,7 +166,8 @@ noncomputable def policyKernel [NeZero A] (η : ℕ → ℝ) (V : Fin A → Fin 
     simp only [_root_.sum_apply, smul_apply, smul_eq_mul]
     refine Finset.measurable_sum _ fun m _ ↦ Measurable.const_mul ?_ _
     simp_rw [Measure.dirac_apply' _ hS]
-    exact (measurable_indicator_const_iff 1).mpr ((measurable_sampledArm η V t m) hS)
+    exact (measurable_indicator_const_iff 1).mpr
+      ((measurable_argmaxArm fun a ↦ measurable_weight η V t a (m a)) hS)
 
 /- The algorithm with sparsity `K = 1`, learning rates `η` and initial weights `V`, for `A ≥ 1`
 arms and `M ≥ 1` weights per arm, as a policy: its kernel at trial `t + 1` is `policyKernel η V t`.
@@ -298,10 +286,7 @@ theorem card_argmaxArm_eq_le [NeZero A] [NeZero M] (w : Fin A → Fin M → ℝ)
     rw [← card_filter_add_card_filter_not (fun m : Fin A → Fin M ↦ w a (m a) ≤ y),
       filter_filter, filter_filter]
   have hM : #{j | w a₀ j ≤ y} + #{j | y < w a₀ j} = M := by
-    have h := card_filter_add_card_filter_not (s := (univ : Finset (Fin M)))
-      (fun j : Fin M ↦ w a₀ j ≤ y)
-    simp only [not_le, card_univ, Fintype.card_fin] at h
-    exact h
+    simpa using card_filter_add_card_filter_not (s := (univ : Finset (Fin M))) (w a₀ · ≤ y)
   have hcmp := card_argmaxArm_le w ha y
   have hX : X ≤ if P₁ then #{m : Fin A → Fin M | argmaxArm (fun b ↦ w b (m b)) = a₀} else 0 := by
     by_cases hP : P₁
@@ -444,15 +429,10 @@ theorem policyKernel_apply_le [NeZero A] [NeZero M] {L Δ D μ₀ μa : ℝ} {a 
   set y := μ₀ - g / 2 with hy
   have h₁ : ¬pullCount a₀ h < ⌈16 * L / g ^ 2⌉₊ → ∀ j, y < w a₀ j := by
     intro hP j
-    have hK : 16 * L / g ^ 2 ≤ pullCount a₀ h :=
-      (Nat.le_ceil _).trans (by exact_mod_cast not_lt.mp hP)
-    have hN1 : 1 ≤ pullCount a₀ h := by
-      have : (0 : ℝ) < 16 * L / g ^ 2 := by positivity
-      exact_mod_cast (show (1 : ℝ) ≤ pullCount a₀ h by
-        have h0 : (0 : ℝ) < pullCount a₀ h := this.trans_le hK
-        exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast h0.ne'))
+    have hK := not_lt.mp hP
+    have hN1 : 1 ≤ pullCount a₀ h := (Nat.ceil_pos.mpr (by positivity)).trans_le hK
     rw [hwj]
-    exact lt_weight_of_le_count hc0 (by positivity) hμ₀ hg0 hg1 hL hK
+    exact lt_weight_of_le_count hc0 (by positivity) hμ₀ hg0 hg1 hL (Nat.ceil_le.mp hK)
       (hgood₀ _ (mem_Icc.mpr ⟨hN1, pullCount_le a₀ h⟩))
   have hkey : pullCount a₀ h < ⌈16 * L / g ^ 2⌉₊ → ∀ j : Fin M, M ≤ 2 * ((j : ℕ) + 1) →
       y < w a₀ j := by
@@ -486,17 +466,13 @@ theorem policyKernel_apply_le [NeZero A] [NeZero M] {L Δ D μ₀ μa : ℝ} {a 
           exact hkey hP j hj
   have h₃ : ¬pullCount a h < ⌈48 * D * L / g ^ 2⌉₊ → ∀ j, w a j ≤ y := by
     intro hP j
-    have hK : 48 * D * L / g ^ 2 ≤ pullCount a h :=
-      (Nat.le_ceil _).trans (by exact_mod_cast not_lt.mp hP)
-    have hN1 : 1 ≤ pullCount a h := by
-      have : (0 : ℝ) < 48 * D * L / g ^ 2 := by positivity
-      have h0 : (0 : ℝ) < pullCount a h := this.trans_le hK
-      exact Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast h0.ne')
+    have hK := not_lt.mp hP
+    have hN1 : 1 ≤ pullCount a h := (Nat.ceil_pos.mpr (by positivity)).trans_le hK
     have hu : (((j : ℕ) + 1 : ℝ) / M) ≤ 1 := by
       rw [div_le_one hM0]
       exact_mod_cast j.isLt
     rw [hwj, show y = μa + g / 2 by rw [hy, hg_def]; ring]
-    exact weight_le_of_le_count hΔ hc_def hu hμa hg0 hgD hD (by linarith) hK
+    exact weight_le_of_le_count hΔ hc_def hu hμa hg0 hgD hD (by linarith) (Nat.ceil_le.mp hK)
       (hgooda _ (mem_Icc.mpr ⟨hN1, pullCount_le a h⟩))
   have hcard := card_argmaxArm_eq_le w ha y _ _ h₁ h₂ h₃
   simp only [policyKernel_apply_singleton]
@@ -524,14 +500,9 @@ variable (ν : StochasticBandit A)
 /- For a stochastic bandit whose rewards lie in `[0, 1]` almost surely, the mean of every arm lies
 in `[0, 1]`. -/
 theorem mean_mem_Icc (hν : ∀ a, ∀ᵐ x ∂ν.law a, x ∈ Set.Icc (0 : ℝ) 1) (a : Fin A) :
-    ν.mean a ∈ Set.Icc (0 : ℝ) 1 := by
-  have hint : Integrable (fun x : ℝ ↦ x) (ν.law a) :=
-    Integrable.of_mem_Icc 0 1 measurable_id.aemeasurable (hν a)
-  refine ⟨integral_nonneg_of_ae ((hν a).mono fun x hx ↦ hx.1), ?_⟩
-  calc ν.mean a = ∫ x, x ∂ν.law a := rfl
-    _ ≤ ∫ _x, (1 : ℝ) ∂ν.law a := integral_mono_ae hint (integrable_const 1)
-        ((hν a).mono fun x hx ↦ hx.2)
-    _ = 1 := by simp
+    ν.mean a ∈ Set.Icc (0 : ℝ) 1 :=
+  (convex_Icc 0 1).integral_mem isClosed_Icc (hν a)
+    (Integrable.of_mem_Icc 0 1 measurable_id.aemeasurable (hν a))
 
 /- A stochastic bandit whose rewards lie in `[0, 1]` almost surely has finite means. -/
 theorem hasFiniteMeans_of_mem_Icc (hν : ∀ a, ∀ᵐ x ∂ν.law a, x ∈ Set.Icc (0 : ℝ) 1) :
@@ -562,11 +533,7 @@ private theorem stackLaw_exists_lt_sum_le (hν : ∀ a, ∀ᵐ x ∂ν.law a, x 
     (fun i ↦ ((measurable_pi_apply b).comp (measurable_pi_apply i)).sub_const _)
     (UCB.iIndepFun_entry_sub ν b (ν.mean b)) (by norm_num)
     (fun i ↦ UCB.hasSubgaussianMGF_entry_sub (hasSubgaussianMGF_of_mem_Icc' ν hν) i b) N hL
-  refine le_trans (measureReal_mono (fun x hx ↦ ?_) (measure_ne_top _ _)) h
-  obtain ⟨n, hn, hlt⟩ := hx
-  refine ⟨n, hn, ?_⟩
-  rw [four_mul_param, one_mul, UCB.sum_range_sub]
-  linarith
+  simpa only [four_mul_param, one_mul, UCB.sum_range_sub, lt_sub_iff_add_lt'] using h
 
 /- Concentration of the stacks, lower deviations: for a stochastic bandit whose rewards lie in
 `[0, 1]` almost surely, an arm `b`, `N ∈ ℕ` and `L > 0`, under the law of the stacks the probability
@@ -582,11 +549,8 @@ private theorem stackLaw_exists_sum_lt_le (hν : ∀ a, ∀ᵐ x ∂ν.law a, x 
     (fun i ↦ measurable_const.sub ((measurable_pi_apply b).comp (measurable_pi_apply i)))
     (UCB.iIndepFun_sub_entry ν b (ν.mean b)) (by norm_num)
     (fun i ↦ UCB.hasSubgaussianMGF_sub_entry (hasSubgaussianMGF_of_mem_Icc' ν hν) i b) N hL
-  refine le_trans (measureReal_mono (fun x hx ↦ ?_) (measure_ne_top _ _)) h
-  obtain ⟨n, hn, hlt⟩ := hx
-  refine ⟨n, hn, ?_⟩
-  rw [four_mul_param, one_mul, sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]
-  linarith
+  simpa only [four_mul_param, one_mul, sum_sub_distrib, sum_const, card_range, nsmul_eq_mul,
+    lt_sub_comm (a := √_)] using h
 
 end Bounded
 
@@ -632,17 +596,10 @@ private theorem stackLaw_goodEvent_compl_le (ν : StochasticBandit A)
   have h₀ := stackLaw_exists_sum_lt_le ν hν a₀ N hL
   have h₁ := stackLaw_exists_lt_sum_le ν hν a N hL
   have hB : 0 ≤ (((Nat.log 2 N : ℕ) : ℝ) + 1) * exp (-L) := by positivity
-  calc UCB.stackLaw ν (goodEvent ν a₀ a L N)ᶜ
-      ≤ UCB.stackLaw ν {x | ∃ n ∈ Icc 1 N, ∑ i ∈ range n, x i a₀ < n * ν.mean a₀ - √(n * L)} +
-        UCB.stackLaw ν {x | ∃ n ∈ Icc 1 N, n * ν.mean a + √(n * L) < ∑ i ∈ range n, x i a} :=
-        (measure_mono hsub).trans (measure_union_le _ _)
-    _ ≤ ENNReal.ofReal ((((Nat.log 2 N : ℕ) : ℝ) + 1) * exp (-L)) +
-        ENNReal.ofReal ((((Nat.log 2 N : ℕ) : ℝ) + 1) * exp (-L)) := by
-        rw [← ofReal_measureReal, ← ofReal_measureReal]
-        exact add_le_add (ENNReal.ofReal_le_ofReal h₀) (ENNReal.ofReal_le_ofReal h₁)
-    _ = ENNReal.ofReal (2 * (((Nat.log 2 N : ℕ) : ℝ) + 1) * exp (-L)) := by
-        rw [← ENNReal.ofReal_add hB hB]
-        ring_nf
+  rw [mul_assoc, two_mul, ENNReal.ofReal_add hB hB]
+  exact (measure_mono hsub).trans ((measure_union_le _ _).trans (add_le_add
+    ((ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hB).2 h₀)
+    ((ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hB).2 h₁)))
 
 /- One trial under the reward-stack model of the algorithm with the weights `V̄_{a,m} = c m / M`,
 `c = 16 L / Δ`, and the learning rates `η(n) = 1 / (1 + n)`. For arms `a ≠ a₀` with gap
@@ -676,12 +633,19 @@ private theorem rewardStackLaw_action_le [NeZero A] [NeZero M] (ν : StochasticB
       policyKernel (M := M) (fun n ↦ 1 / (1 + (n : ℝ))) (fun _ m ↦ 16 * L / Δ * (m + 1) / M) t :=
     fun t ↦ rfl
   have hSG : MeasurableSet {q : (ℕ → Fin A → ℝ) × History A t | q.1 ∈ G} := measurable_fst hG
-  have hS₀ : MeasurableSet {q : (ℕ → Fin A → ℝ) × History A t | pullCount a₀ q.2 < K₁} :=
-    ((measurable_pullCount a₀).comp measurable_snd) measurableSet_Iio
-  have hSa : MeasurableSet {q : (ℕ → Fin A → ℝ) × History A t | pullCount a q.2 < K₂} :=
-    ((measurable_pullCount a).comp measurable_snd) measurableSet_Iio
-  have hk : ∀ b, Measurable fun q : (ℕ → Fin A → ℝ) × History A t ↦ P.kernel t q.2 {b} :=
-    fun b ↦ ((P.kernel t).measurable_coe (measurableSet_singleton b)).comp measurable_snd
+  let S (b : Fin A) (K : ℕ) : Set ((ℕ → Fin A → ℝ) × History A t) := {q | pullCount b q.2 < K}
+  have hS : ∀ b K, MeasurableSet (S b K) := fun b K ↦
+    ((measurable_pullCount b).comp measurable_snd) measurableSet_Iio
+  have hk : ∀ b K, Measurable ((S b K).indicator fun q ↦ P.kernel t q.2 {b}) := fun b K ↦
+    (((P.kernel t).measurable_coe (measurableSet_singleton b)).comp measurable_snd).indicator
+      (hS b K)
+  have hterm : ∀ b K, ∫⁻ q, (S b K).indicator (fun q ↦ P.kernel t q.2 {b}) q ∂ρ t =
+      ρ T {p | (p.2 t).1 = b ∧ pullCount b (Fin.take t t.isLt.le p.2) < K} := by
+    intro b K
+    rw [lintegral_indicator (hS b K), ← rewardStackLaw_take_mem_action_eq ν P t.isLt (hS b K)]
+    congr 1
+    ext p
+    simp [S, and_comm]
   have hsplit : ρ T {p | (p.2 t).1 = a} ≤
       ρ T {p | (p.1, Fin.take t t.isLt.le p.2) ∈ {q | q.1 ∈ G} ∧ (p.2 ⟨t, t.isLt⟩).1 = a} +
         ρ T {p | p.1 ∈ Gᶜ} := by
@@ -690,18 +654,14 @@ private theorem rewardStackLaw_action_le [NeZero A] [NeZero M] (ν : StochasticB
     · exact Or.inl ⟨hpG, hp⟩
     · exact Or.inr hpG
   have hGc' : ρ T {p | p.1 ∈ Gᶜ} = UCB.stackLaw ν Gᶜ := by
-    have h := map_fst_rewardStackLaw ν P T
-    change _ = (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) Gᶜ
-    rw [← h, Measure.map_apply measurable_fst hG.compl]
+    rw [UCB.stackLaw, ← map_fst_rewardStackLaw ν P T, Measure.map_apply measurable_fst hG.compl]
     rfl
   have hgoodset : ∫⁻ q in {q | q.1 ∈ G}, P.kernel t q.2 {a} ∂ρ t ≤
-      ∫⁻ q, ({q : (ℕ → Fin A → ℝ) × History A t | pullCount a₀ q.2 < K₁}.indicator
-          (fun q ↦ P.kernel t q.2 {a₀}) q +
-        {q : (ℕ → Fin A → ℝ) × History A t | pullCount a q.2 < K₂}.indicator
-          (fun q ↦ P.kernel t q.2 {a}) q) ∂ρ t := by
+      ∫⁻ q, ((S a₀ K₁).indicator (fun q ↦ P.kernel t q.2 {a₀}) q +
+        (S a K₂).indicator (fun q ↦ P.kernel t q.2 {a}) q) ∂ρ t := by
     refine le_trans ?_ (setLIntegral_le_lintegral {q | q.1 ∈ G} _)
     refine setLIntegral_mono_ae ?_ ?_
-    · exact (((hk a₀).indicator hS₀).add ((hk a).indicator hSa)).aemeasurable
+    · exact ((hk a₀ K₁).add (hk a K₂)).aemeasurable
     · filter_upwards [ae_sum_reward_eq_sum_stack ν P t] with q hcons hqG
       have hgood : ∀ n ∈ Icc 1 (t : ℕ), n * ν.mean a₀ - √(n * L) ≤ ∑ i ∈ range n, q.1 i a₀ ∧
           ∑ i ∈ range n, q.1 i a ≤ n * ν.mean a + √(n * L) := fun n hn ↦
@@ -710,24 +670,21 @@ private theorem rewardStackLaw_action_le [NeZero A] [NeZero M] (ν : StochasticB
       have hle := policyKernel_apply_le (M := M) ha hΔ hgΔ hgD hg1 hD hL hμ₀.2 hμa.1 q.2 q.1
         hcons (fun n hn ↦ (hgood n hn).1) (fun n hn ↦ (hgood n hn).2)
       rw [hκ]
-      simp only [Set.indicator_apply, Set.mem_ofPred_eq]
+      simp only [S, Set.indicator_apply, Set.mem_ofPred_eq]
       exact hle
-  have hlin : ∫⁻ q, ({q : (ℕ → Fin A → ℝ) × History A t | pullCount a₀ q.2 < K₁}.indicator
-          (fun q ↦ P.kernel t q.2 {a₀}) q +
-        {q : (ℕ → Fin A → ℝ) × History A t | pullCount a q.2 < K₂}.indicator
-          (fun q ↦ P.kernel t q.2 {a}) q) ∂ρ t =
-      ρ T {p | (p.2 t).1 = a₀ ∧ pullCount a₀ (Fin.take t t.isLt.le p.2) < K₁} +
-        ρ T {p | (p.2 t).1 = a ∧ pullCount a (Fin.take t t.isLt.le p.2) < K₂} := by
-    rw [lintegral_add_left ((hk a₀).indicator hS₀), lintegral_indicator hS₀,
-      lintegral_indicator hSa, ← rewardStackLaw_take_mem_action_eq ν P t.isLt hS₀,
-      ← rewardStackLaw_take_mem_action_eq ν P t.isLt hSa]
-    congr 1 <;> congr 1 <;> ext p <;> simp [and_comm]
+  rw [lintegral_add_left (hk a₀ K₁), hterm, hterm] at hgoodset
   calc ρ T {p | (p.2 t).1 = a}
       ≤ ρ T {p | (p.1, Fin.take t t.isLt.le p.2) ∈ {q | q.1 ∈ G} ∧ (p.2 ⟨t, t.isLt⟩).1 = a} +
         ρ T {p | p.1 ∈ Gᶜ} := hsplit
     _ = ∫⁻ q in {q | q.1 ∈ G}, P.kernel t q.2 {a} ∂ρ t + UCB.stackLaw ν Gᶜ := by
         rw [rewardStackLaw_take_mem_action_eq ν P t.isLt hSG, hGc']
-    _ ≤ _ := add_le_add (hgoodset.trans hlin.le) le_rfl
+    _ ≤ _ := add_le_add hgoodset le_rfl
+
+/- A natural number `T` with `c log T > 0` for some real `c` is at least `2`. -/
+private theorem two_le_of_mul_log_pos {c : ℝ} {T : ℕ} (h : 0 < c * log T) : 2 ≤ T := by
+  by_contra hT
+  push Not at hT
+  interval_cases T <;> simp at h
 
 /- For `T ≥ 2`, `A ≥ 1`, `D, Δ > 0` and `X = 2 A T D Δ² log T > 0`:
 `T · 2 (⌊log₂ (T - 1)⌋ + 1) exp (-log X) ≤ 3 / (D Δ²)`. -/
@@ -742,20 +699,10 @@ private theorem mul_log_two_exp_le {A T : ℕ} {D Δ : ℝ} (hT2 : 2 ≤ T) (hA 
   have hlog2 : (0.69 : ℝ) < log 2 := lt_trans (by norm_num) log_two_gt_d9
   have hlog2' : 0 < log 2 := log_pos (by norm_num)
   have hnatlog : (((Nat.log 2 (T - 1) : ℕ) : ℝ) + 1) * log 2 ≤ 2 * log T := by
-    have hT1' : (1 : ℝ) ≤ ((T - 1 : ℕ) : ℝ) := by
-      rw [Nat.cast_sub (by omega)]
-      push_cast
-      linarith
     have h1 : ((Nat.log 2 (T - 1) : ℕ) : ℝ) ≤ log T / log 2 := by
-      have h := Real.natLog_le_logb (T - 1) 2
-      rw [Real.logb, Nat.cast_ofNat] at h
-      refine h.trans (div_le_div_of_nonneg_right ?_ hlog2'.le)
-      refine log_le_log (by linarith) ?_
-      rw [Nat.cast_sub (by omega)]
-      push_cast
-      linarith
-    have h1' : ((Nat.log 2 (T - 1) : ℕ) : ℝ) * log 2 ≤ log T := by
-      rwa [le_div_iff₀ hlog2'] at h1
+      refine (Nat.cast_le.2 (Nat.log_mono_right (Nat.sub_le T 1))).trans ?_
+      exact_mod_cast Real.natLog_le_logb T 2
+    rw [le_div_iff₀ hlog2'] at h1
     have h2 : log 2 ≤ log T := log_le_log (by norm_num) hT2'
     linarith
   have h3 : ((Nat.log 2 (T - 1) : ℕ) : ℝ) + 1 ≤ 3 * log T := by
@@ -817,18 +764,10 @@ theorem integral_pullCount_le [NeZero A] [NeZero M] (ν : StochasticBandit A)
   set P := policy (A := A) (M := M) (fun n ↦ 1 / (1 + (n : ℝ)))
     fun _ m ↦ 16 * L / Δ * (m + 1) / M with hP
   have hX : 0 < 2 * A * T * D * Δ ^ 2 * log T := (exp_pos 1).trans_le hT
-  have hL1 : 1 ≤ L := by
-    rw [hL, ← log_exp 1]
-    exact log_le_log (exp_pos 1) hT
-  have hT2 : 2 ≤ T := by
-    by_contra h
-    push Not at h
-    interval_cases T <;> simp at hX
+  have hL1 : 1 ≤ L := hL ▸ (le_log_iff_exp_le hX).2 hT
+  have hT2 : 2 ≤ T := two_le_of_mul_log_pos hX
   have hA : (1 : ℝ) ≤ A := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne A)
-  have hD1 : 1 ≤ D := by
-    by_contra h
-    push Not at h
-    nlinarith
+  have hD1 : 1 ≤ D := one_le_of_le_mul_right₀ hΔ (hgΔ.trans hgD)
   have hμ₀ := mean_mem_Icc ν hν a₀
   have hμa := mean_mem_Icc ν hν a
   have hg1 : g ≤ 1 := by linarith [hμ₀.2, hμa.1]
@@ -842,34 +781,23 @@ theorem integral_pullCount_le [NeZero A] [NeZero M] (ν : StochasticBandit A)
         rewardStackLaw ν P T {p | (p.2 t).1 = a} := by
       intro t
       have hS : MeasurableSet {h : History A T | (h t).1 = a} :=
-        ((measurable_pi_apply t).fst : Measurable fun h : History A T ↦ (h t).1)
-          (measurableSet_singleton a)
+        measurable_fst.comp (measurable_pi_apply t) (measurableSet_singleton a)
       rw [← map_snd_rewardStackLaw ν P T, Measure.map_apply measurable_snd hS]
       rfl
     simp_rw [hcanon]
-    calc ∑ t : Fin T, rewardStackLaw ν P T {p | (p.2 t).1 = a}
-        ≤ ∑ t : Fin T, (rewardStackLaw ν P T {p | (p.2 t).1 = a₀ ∧
-              pullCount a₀ (Fin.take t t.isLt.le p.2) < K₁} +
-            rewardStackLaw ν P T {p | (p.2 t).1 = a ∧
-              pullCount a (Fin.take t t.isLt.le p.2) < K₂} + UCB.stackLaw ν Gᶜ) :=
-          Finset.sum_le_sum fun t _ ↦
-            rewardStackLaw_action_le (M := M) ν hν ha hΔ hgΔ hgD hD1 hL1 t
-      _ = ∑ t : Fin T, rewardStackLaw ν P T {p | (p.2 t).1 = a₀ ∧
-              pullCount a₀ (Fin.take t t.isLt.le p.2) < K₁} +
-          ∑ t : Fin T, rewardStackLaw ν P T {p | (p.2 t).1 = a ∧
-              pullCount a (Fin.take t t.isLt.le p.2) < K₂} + T * UCB.stackLaw ν Gᶜ := by
-          rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-            Fintype.card_fin, nsmul_eq_mul]
-      _ ≤ K₁ + K₂ + T * UCB.stackLaw ν Gᶜ := by
-          gcongr
-          · exact sum_rewardStackLaw_pullCount_take_lt_le ν P a₀ K₁
-          · exact sum_rewardStackLaw_pullCount_take_lt_le ν P a K₂
+    refine (Finset.sum_le_sum fun t _ ↦
+      rewardStackLaw_action_le (M := M) ν hν ha hΔ hgΔ hgD hD1 hL1 t).trans ?_
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+    gcongr
+    · exact sum_rewardStackLaw_pullCount_take_lt_le ν P a₀ K₁
+    · exact sum_rewardStackLaw_pullCount_take_lt_le ν P a K₂
   have hGc := stackLaw_goodEvent_compl_le ν hν a₀ a (by linarith : 0 < L) (T - 1)
   have hint : ∫ h, (pullCount a h : ℝ) ∂canonicalLaw ν P T =
       (∫⁻ h, (pullCount a h : ℝ≥0∞) ∂canonicalLaw ν P T).toReal := by
-    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun h ↦ Nat.cast_nonneg _)
-      ((measurable_of_countable Nat.cast).comp (measurable_pullCount a)).aestronglyMeasurable]
-    simp
+    simpa using integral_toReal (μ := canonicalLaw ν P T) (f := fun h ↦ (pullCount a h : ℝ≥0∞))
+      ((measurable_of_countable Nat.cast).comp (measurable_pullCount a)).aemeasurable
+      (ae_of_all _ fun h ↦ ENNReal.natCast_lt_top _)
   have hreal : ∫ h, (pullCount a h : ℝ) ∂canonicalLaw ν P T ≤
       K₁ + K₂ + T * (2 * (((Nat.log 2 (T - 1) : ℕ) : ℝ) + 1) * exp (-L)) := by
     rw [hint]
@@ -902,10 +830,7 @@ private theorem sqrt_bound_eq {A T : ℕ} {D : ℝ} (hD1 : 1 ≤ D) :
 private theorem sqrt_le_sqrt_bound {A T : ℕ} {D : ℝ} (hD1 : 1 ≤ D) :
     √(648 * D * (A * T * log (A * T))) ≤ 18 * √(D * (2 + logb 2 D)) * √(A * T * log (A * T)) := by
   have hB : 0 ≤ (A : ℝ) * T * log (A * T) := by
-    have h : 0 ≤ log (A * T : ℝ) := by
-      have := Real.log_natCast_nonneg (A * T)
-      push_cast at this
-      exact this
+    have h : 0 ≤ log (A * T : ℝ) := by exact_mod_cast log_natCast_nonneg (A * T)
     positivity
   have hlogb : 0 ≤ logb 2 D := logb_nonneg (by norm_num) hD1
   rw [← sqrt_bound_eq hD1]
@@ -925,10 +850,7 @@ private theorem le_sqrt_bound_of_le_sqrt {A T : ℕ} {D Δ R : ℝ} (hA : (1 : �
     (hR : R ≤ √(324 * A * T * D * log (2 * A * T * D * Δ ^ 2 * log T))) :
     R ≤ 18 * √(D * (2 + logb 2 D)) * √(A * T * log (A * T)) := by
   have hX0 : 0 < 2 * A * T * D * Δ ^ 2 * log T := (exp_pos 1).trans_le hX
-  have hT2 : 2 ≤ T := by
-    by_contra h
-    push Not at h
-    interval_cases T <;> simp at hX0
+  have hT2 : 2 ≤ T := two_le_of_mul_log_pos hX0
   have hT2' : (2 : ℝ) ≤ T := by exact_mod_cast hT2
   have hT0 : (0 : ℝ) < T := by linarith
   have hlogT : 0 < log T := log_pos (by linarith)
@@ -977,7 +899,7 @@ private theorem le_sqrt_bound_of_lt_exp_one {A T : ℕ} {D Δ R : ℝ} (hA2 : (2
     · refine hR1.trans ?_
       rw [Nat.cast_zero]
       exact Real.sqrt_nonneg _
-    · refine hR1.trans ((le_abs_self _).trans (Real.abs_le_sqrt ?_))
+    · refine hR1.trans (Real.le_sqrt_of_sq_le ?_)
       have hlA : (0.69 : ℝ) ≤ log A := hlog2'.le.trans (log_le_log (by norm_num) hA2)
       have h1 : (2 : ℝ) * 0.69 ≤ A * log A := mul_le_mul hA2 hlA (by norm_num) (by linarith)
       have h2 : (1 : ℝ) * (2 * 0.69) ≤ D * (A * log A) :=
@@ -1012,7 +934,7 @@ private theorem le_sqrt_bound_of_lt_exp_one {A T : ℕ} {D Δ R : ℝ} (hA2 : (2
             mul_le_mul_of_nonneg_left he3.le hTD
         _ ≤ (T * D) * (1296 * (A ^ 2 * (log T * log (A * T)))) :=
             mul_le_mul_of_nonneg_left h3 hTD
-    exact hRD.trans ((le_abs_self _).trans (Real.abs_le_sqrt hsq))
+    exact hRD.trans (Real.le_sqrt_of_sq_le hsq)
 
 /-- **Regret bound for sparse-sampling corticostriatal learning.** Let `ν` be a stochastic
 `A`-armed bandit (`StochasticBandit`), `A ≥ 1`, whose rewards lie in `[0, 1]` almost surely under
@@ -1066,7 +988,7 @@ theorem regret_le [NeZero A] [NeZero M] (ν : StochasticBandit A)
     (exp 1 ≤ 2 * A * T * D * Δ ^ 2 * log T → regret ν P T ≤ √(324 * A * T * D * L)) ∧
       regret ν P T ≤ 18 * √(D * (2 + logb 2 D)) * √(A * T * log (A * T)) := by
   intro L P
-  set X := 2 * A * T * D * Δ ^ 2 * log T with hX_def
+  set X := 2 * A * T * D * Δ ^ 2 * log T
   have hA : (1 : ℝ) ≤ A := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne A)
   have hmax : ν.maxMean = ν.mean a₀ := by
     refine le_antisymm (Finset.sup'_le _ _ fun a _ ↦ ?_) (ν.mean_le_maxMean a₀)
@@ -1079,91 +1001,42 @@ theorem regret_le [NeZero A] [NeZero M] (ν : StochasticBandit A)
     rw [regret_eq_sum_sub_mul_integral_pullCount ν P hfin T, hmax]
   have hsumE : ∑ a, E a = T := UCB.sum_integral_pullCount (canonicalLaw ν P T)
   have hE0 : ∀ a, 0 ≤ E a := fun a ↦ integral_nonneg fun h ↦ Nat.cast_nonneg _
-  -- the explicit bound, under `2 A T D Δ² log T ≥ e`
+  -- the explicit bound, under `2 A T D Δ² log T ≥ e`, by the Cauchy–Schwarz inequality
   have hmain : exp 1 ≤ X → regret ν P T ≤ √(324 * A * T * D * L) := by
     intro hT
     have hX : 0 < X := (exp_pos 1).trans_le hT
-    have hL1 : 1 ≤ L := by
-      rw [← log_exp 1]
-      exact log_le_log (exp_pos 1) hT
-    have hT2 : 2 ≤ T := by
-      by_contra h
-      push Not at h
-      interval_cases T <;> simp [hX_def] at hX
-    have hT0 : (0 : ℝ) < T := by
-      have : (2 : ℝ) ≤ T := by exact_mod_cast hT2
-      linarith
-    have hlogT : 0 < log T := log_pos (by exact_mod_cast hT2)
-    have hD0 : 0 < D := by
-      have h1 : 0 < 2 * A * T * Δ ^ 2 * log T := by positivity
-      by_contra hD
-      push Not at hD
-      have : X ≤ 0 := by
-        rw [hX_def, show 2 * (A : ℝ) * T * D * Δ ^ 2 * log T = D * (2 * A * T * Δ ^ 2 * log T) by
-          ring]
-        exact mul_nonpos_of_nonpos_of_nonneg hD h1.le
-      linarith
-    have hEa : ∀ a, a ≠ a₀ → E a ≤ 81 * D * L / (ν.mean a₀ - ν.mean a) ^ 2 := fun a ha ↦
-      integral_pullCount_le ν hν ha hΔ (hgap a ha) (hD a ha) hT rfl
-    set θ := √(81 * A * D * L / T) with hθ_def
-    have hθ : 0 < θ := Real.sqrt_pos.mpr (by positivity)
-    have hper : ∀ a, (ν.mean a₀ - ν.mean a) * E a ≤ θ * E a + 81 * D * L / θ := by
+    have hL1 : 1 ≤ L := (le_log_iff_exp_le hX).2 hT
+    have hD0 : 0 < D :=
+      pos_of_mul_pos_left (b := 2 * A * T * Δ ^ 2 * log T) (hX.trans_eq (by ring)) (by positivity)
+    have hper : ∀ a, ((ν.mean a₀ - ν.mean a) * E a) ^ 2 ≤ 81 * D * L * E a := by
       intro a
-      have h81 : 0 ≤ 81 * D * L / θ := by positivity
-      by_cases hga : ν.mean a₀ - ν.mean a < θ
-      · nlinarith [hE0 a]
-      · push Not at hga
-        have ha : a ≠ a₀ := by
-          rintro rfl
-          simp at hga
-          linarith
-        have hg0 : 0 < ν.mean a₀ - ν.mean a := hθ.trans_le hga
-        have h1 : (ν.mean a₀ - ν.mean a) * E a ≤ 81 * D * L / (ν.mean a₀ - ν.mean a) := by
-          calc (ν.mean a₀ - ν.mean a) * E a
-              ≤ (ν.mean a₀ - ν.mean a) * (81 * D * L / (ν.mean a₀ - ν.mean a) ^ 2) :=
-                mul_le_mul_of_nonneg_left (hEa a ha) hg0.le
-            _ = 81 * D * L / (ν.mean a₀ - ν.mean a) := by field_simp
-        have h2 : 81 * D * L / (ν.mean a₀ - ν.mean a) ≤ 81 * D * L / θ :=
-          div_le_div_of_nonneg_left (by positivity) hθ hga
-        nlinarith [hE0 a, hθ]
-    calc regret ν P T = ∑ a, (ν.mean a₀ - ν.mean a) * E a := hreg
-      _ ≤ ∑ a, (θ * E a + 81 * D * L / θ) := Finset.sum_le_sum fun a _ ↦ hper a
-      _ = θ * T + A * (81 * D * L / θ) := by
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum, hsumE, Finset.sum_const, Finset.card_univ,
-            Fintype.card_fin, nsmul_eq_mul]
-      _ = √(324 * A * T * D * L) := by
-          have hpos : 0 < 81 * A * D * L := by positivity
-          have hθsq : θ ^ 2 = 81 * A * D * L / T := Real.sq_sqrt (by positivity)
-          set S := √(81 * A * D * L * T) with hS
-          have hS0 : 0 ≤ S := Real.sqrt_nonneg _
-          have hSsq : S ^ 2 = 81 * A * D * L * T := Real.sq_sqrt (by positivity)
-          have hθT : θ * T = S := by
-            have h1 : (θ * T) ^ 2 = S ^ 2 := by
-              rw [mul_pow, hθsq, hSsq]
-              field_simp
-            exact (pow_left_inj₀ (by positivity) hS0 two_ne_zero).mp h1
-          have hθ' : A * (81 * D * L / θ) = S := by
-            have h1 : S * θ = 81 * A * D * L := by
-              have h2 : (S * θ) ^ 2 = (81 * A * D * L) ^ 2 := by
-                rw [mul_pow, hθsq, hSsq]
-                field_simp
-              exact (pow_left_inj₀ (by positivity) hpos.le two_ne_zero).mp h2
-            field_simp
-            linarith
-          rw [hθT, hθ']
-          have h4 : √(324 * A * T * D * L) = √(2 ^ 2 * (81 * A * D * L * T)) := by ring_nf
-          rw [h4, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num), ← hS]
+      by_cases ha : a = a₀
+      · rw [ha, sub_self, zero_mul, zero_pow two_ne_zero]
+        exact mul_nonneg (by positivity) (hE0 a₀)
+      · have h := (le_div_iff₀ (pow_pos (hΔ.trans_le (hgap a ha)) 2)).1
+          (integral_pullCount_le (M := M) ν hν ha hΔ (hgap a ha) (hD a ha) hT rfl)
+        calc _ = E a * (ν.mean a₀ - ν.mean a) ^ 2 * E a := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_right h (hE0 a)
+    rw [hreg]
+    refine Real.le_sqrt_of_sq_le ?_
+    calc (∑ a, (ν.mean a₀ - ν.mean a) * E a) ^ 2
+        ≤ A * ∑ a, ((ν.mean a₀ - ν.mean a) * E a) ^ 2 := by
+          simpa using sq_sum_le_card_mul_sum_sq (s := univ)
+            (f := fun a ↦ (ν.mean a₀ - ν.mean a) * E a)
+      _ ≤ A * ∑ a, 81 * D * L * E a := by
+          gcongr with a
+          exact hper a
+      _ = 81 * A * T * D * L := by
+          rw [← Finset.mul_sum, hsumE]
           ring
+      _ ≤ 324 * A * T * D * L := by
+          gcongr
+          norm_num
   refine ⟨hmain, ?_⟩
   -- the bound `18 √(D (2 + log₂ D)) √(A T log (A T))`, for every `T`
   by_cases hex : ∃ a, a ≠ a₀
   · obtain ⟨a, ha⟩ := hex
-    have hD1 : 1 ≤ D := by
-      have h1 := hgap a ha
-      have h2 := hD a ha
-      by_contra h
-      push Not at h
-      nlinarith
+    have hD1 : 1 ≤ D := one_le_of_le_mul_right₀ hΔ ((hgap a ha).trans (hD a ha))
     have hμ₀ := mean_mem_Icc ν hν a₀
     have hΔ1 : Δ ≤ 1 := by linarith [hgap a ha, hμ₀.2, (mean_mem_Icc ν hν a).1]
     have hA2 : (2 : ℝ) ≤ A := by

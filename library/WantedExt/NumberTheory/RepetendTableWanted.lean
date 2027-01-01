@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.RepetendTable.TwoRowColumns
 public import MathlibExt.NumberTheory.RepetendTable.InverseColumns
 public import MathlibExt.NumberTheory.RepetendTable.InversePairs
 public import MathlibExt.NumberTheory.RepetendTable.LastDigit
+public import MathlibExt.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd
 public import MathlibExt.NumberTheory.RepetendTable.OrderCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderTwoCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderSix
@@ -36,11 +37,13 @@ public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
 public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
 public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
+public import MathlibExt.NumberTheory.RepetendTablePowModEqPowModAddOneOfCrt
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsMatchIffTripleSumEq
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnFourNeZeroFive
 public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfCardLeThree
 public import MathlibExt.NumberTheory.RepetendTablePowModRelationsOfOrderOfEqSixMul
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToFourPairwiseNe
 
 /-!
 # Repetend tables
@@ -69,6 +72,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_last_digit_ne_zero` is proved in
 `MathlibExt.NumberTheory.RepetendTable.LastDigit`.
+
+`MetaMathlibExt.pow_add_half_mod_eq_and_digit_add` is proved in
+`MathlibExt.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd`.
 
 `MetaMathlibExt.card_coprime_not_sq_modEq_one` is proved in
 `MathlibExt.NumberTheory.RepetendTable.UnitSquares`.
@@ -100,6 +106,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 `MetaMathlibExt.repetend_columns_eq_of_crt_sq` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq`.
 
+`MetaMathlibExt.pow_mod_eq_pow_mod_add_one_of_crt` is proved in
+`MathlibExt.NumberTheory.RepetendTablePowModEqPowModAddOneOfCrt`.
+
 `MetaMathlibExt.repetend_columns_one_to_three_ne_zero_five` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToThreeNeZeroFive`.
 
@@ -114,6 +123,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.pow_mod_relations_of_orderOf_eq_six_mul` is proved in
 `MathlibExt.NumberTheory.RepetendTablePowModRelationsOfOrderOfEqSixMul`.
+
+`MetaMathlibExt.repetend_columns_one_to_four_pairwise_ne` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsOneToFourPairwiseNe`.
 -/
 
 namespace MetaMathlibExt
@@ -132,41 +144,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
 
-/-- **Powers of $b^y \bmod p^i$ that differ by one.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
-let $i$ and $j$ be natural numbers with $j \ge 1$ and $i \ge 2j$, put $n = p^i$ and $Q = p^j$, and
-let $b$ be a natural number whose multiplicative order modulo $n$ is $6Q$. Let $f \in \{1, -1\}$,
-let $y$ be a natural number with $y \equiv s \pmod 6$ for some $s \in \{1, -1\}$, and put $e = 1$
-if $sf = 1$ and $e = 5$ if $sf = -1$. Let $d$ be a natural number with $d \equiv 2f \pmod 6$, and
-let $k < 6Q$ be a natural number with $k \equiv f \pmod 6$ and $k \equiv b^e d \pmod Q$. Then, with
-$B = b^y \bmod n$, we have $B^k \bmod n = (B^d \bmod n) + 1$.
-
-Here $b^5$ stands for $b^{-1}$ modulo $Q$, as $b^6 \equiv 1 \pmod Q$, so $b^e$ is $b^{sf}$ modulo
-$Q$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 11 (`integers-2025-A26-lem-11`). -/
-public theorem_wanted pow_mod_eq_pow_mod_add_one_of_crt (p i j b y d k : ℕ) (f : ℤ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hj : 0 < j) (hij : 2 * j ≤ i) (hb : orderOf (b : ZMod (p ^ i)) = 6 * p ^ j)
-    (hf : f = 1 ∨ f = -1) (hy : y % 6 = 1 ∨ y % 6 = 5) (hd : (d : ℤ) ≡ 2 * f [ZMOD 6])
-    (hk : k < 6 * p ^ j) (hk6 : (k : ℤ) ≡ f [ZMOD 6])
-    (hkQ : k ≡ b ^ (if (y % 6 = 1 ↔ f = 1) then 1 else 5) * d [MOD p ^ j]) :
-    (b ^ y % p ^ i) ^ k % p ^ i = (b ^ y % p ^ i) ^ d % p ^ i + 1
-
-/-- **Half-period symmetry of the repetend of $1/n$.** Let $n$ be a natural number whose unit
-group $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic, let $L > 0$ be even, and let $b < n$ be a
-natural number whose multiplicative order modulo $n$ is $L$. For natural numbers $m$ write
-$b_m = b^m \bmod n$ and $r_m = \lfloor b^{m+1}/n \rfloor \bmod b$, the $m$-th base-$b$ digit of
-$1/n$. Then for every natural number $j$ we have $b_{j+L/2} = n - b_j$ and
-$r_j + r_{j+L/2} = r_{L/2}$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 29 (`integers-2025-A26-lem-29`). -/
-public theorem_wanted pow_add_half_mod_eq_and_digit_add (n L b j : ℕ) [IsCyclic (ZMod n)ˣ]
-    (hL : Even L) (hL0 : 0 < L) (hbn : b < n) (hb : orderOf (b : ZMod n) = L) :
-    b ^ (j + L / 2) % n = n - b ^ j % n ∧
-      b ^ (j + 1) / n % b + b ^ (j + L / 2 + 1) / n % b = b ^ (L / 2 + 1) / n % b
-
-
 /-- **Moduli with exactly two small bases of order six.** Let $n$ be a natural number. If exactly
 two integers $b$ with $1 \le b < n$ and $\gcd(b, n) = 1$ have multiplicative order $6$ modulo $n$,
 then either $n = 3^k t \ge 9$ for some natural number $k$ and some $t \in \{1, 2\}$, or
@@ -178,23 +155,6 @@ public theorem_wanted eq_of_card_small_bases_orderOf_six_eq_two (n : ℕ)
     (h : ((Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6).card = 2) :
     (∃ k t : ℕ, (t = 1 ∨ t = 2) ∧ n = 3 ^ k * t ∧ 9 ≤ n) ∨
       ∃ p k t : ℕ, p.Prime ∧ p % 6 = 1 ∧ 0 < k ∧ (t = 1 ∨ t = 2) ∧ n = p ^ k * t
-
-
-/-- **Columns $1$ to $4$ of the order-$6$ repetend table of $t p^k$ are pairwise different.** Let
-$p$ be a prime with $p \equiv 1 \pmod 6$, let $k \ge 1$ and $t \in \{1, 2\}$, and put $n = t p^k$.
-Let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $6$
-modulo $n$, and let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$
-over these rows. Then for all distinct $i, j \in \{1, 2, 3, 4\}$ columns $i$ and $j$ are
-different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 40 (`integers-2025-A26-lem-40`). -/
-public theorem_wanted repetend_columns_one_to_four_pairwise_ne (p k t : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hk : 0 < k) (ht : t = 1 ∨ t = 2) :
-    let n := t * p ^ k
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 6
-    ∀ i ∈ Finset.Icc 1 4, ∀ j ∈ Finset.Icc 1 4, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 end
 

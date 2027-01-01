@@ -415,7 +415,10 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
 public noncomputable def stirlingRemainder (n : ℕ) : ℝ :=
   Real.log (Stirling.stirlingSeq n) - Real.log (Real.sqrt Real.pi)
 
-private theorem stirlingRemainder_limit : Tendsto stirlingRemainder atTop (𝓝 0) := by
+/-- **The Stirling remainder tends to zero.** Let $s_n = n! / (\sqrt{2n}\,(n/e)^n)$ be the
+Stirling sequence and $R(n) = \log s_n - \log \sqrt{\pi}$ its logarithmic remainder. Then
+$R(n) \to 0$ as $n \to \infty$. -/
+public theorem tendsto_stirlingRemainder_zero : Tendsto stirlingRemainder atTop (𝓝 0) := by
   unfold stirlingRemainder
   simpa only [sub_self] using
     ((Stirling.tendsto_stirlingSeq_sqrt_pi.log (by positivity)).sub_const
@@ -457,8 +460,8 @@ public theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
     by simpa only [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp ht
   have hi' : Tendsto (fun n : ℕ => (1 : ℝ) / (12 * (n + 1) + 1)) atTop (𝓝 0) :=
     by simpa only [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp ht'
-  have hl := (stirlingRemainder_limit.comp (tendsto_add_atTop_nat 1)).sub hi'
-  have hu := (stirlingRemainder_limit.comp (tendsto_add_atTop_nat 1)).sub hi
+  have hl := (tendsto_stirlingRemainder_zero.comp (tendsto_add_atTop_nat 1)).sub hi'
+  have hu := (tendsto_stirlingRemainder_zero.comp (tendsto_add_atTop_nat 1)).sub hi
   simp only [sub_zero] at hl hu
   have hanti : Antitone (fun n : ℕ => stirlingRemainder (n + 1) -
       1 / (12 * (n + 1) + 1 : ℝ)) := by
@@ -606,7 +609,11 @@ private theorem sum_stirlingRemainder_identity (k n : ℕ) (hk : 0 < k) (hn : 0 
   field_simp
   ring
 
-private theorem sum_stirlingRemainder_limit (k : ℕ) (hk : 0 < k) :
+/-- **Summed Stirling remainders along multiples.** Let $k$ be a positive natural number, let
+$R(n) = \log s_n - \log \sqrt{\pi}$ be the logarithmic remainder of the Stirling sequence
+$s_n = n! / (\sqrt{2n}\,(n/e)^n)$, and let $F_k$ be the factorial product constant. Then
+$$\sum_{\nu=1}^{n} R(k\nu) - \frac{\log n}{12k} \to \log F_k \qquad (n \to \infty).$$ -/
+public theorem tendsto_sum_stirlingRemainder_mul_sub_log_div (k : ℕ) (hk : 0 < k) :
     Tendsto (fun n : ℕ => (∑ ν ∈ Finset.Icc 1 n, stirlingRemainder (k * ν)) -
         Real.log n / (12 * k)) atTop (𝓝 (Real.log (factorialProductConstant k))) := by
   have hi : Tendsto (fun n : ℕ => 1 / (24 * n : ℝ)) atTop (𝓝 0) := by
@@ -655,7 +662,7 @@ private theorem log_factorialProductConstant_bounds (k : ℕ) (hk : 0 < k) :
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hg := Real.tendsto_harmonic_sub_log.div_const (12 * k : ℝ)
-  have hF := sum_stirlingRemainder_limit k hk
+  have hF := tendsto_sum_stirlingRemainder_mul_sub_log_div k hk
   have hu : Real.log (factorialProductConstant k) ≤
       Real.eulerMascheroniConstant / (12 * k) := by
     apply le_of_tendsto_of_tendsto hF hg

@@ -175,11 +175,6 @@ noncomputable def sphereMapOfLinearIsometry (n : ℕ)
         apply Continuous.subtype_mk
         exact L.continuous.comp (continuous_subtype_val.comp continuous_uliftDown) }
 
-private theorem sphereMapOfLinearIsometry_apply (n : ℕ)
-    (L : EuclideanSpace ℝ (Fin (n + 1)) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
-    (x : TopCat.sphere.{u} n) :
-    ((sphereMapOfLinearIsometry n L x).down : EuclideanSpace ℝ (Fin (n + 1))) = L x.down := rfl
-
 /-- **Negation of a set of coordinates.** For a set $S$ of indices in $\{0, \dots, n\}$, the linear
 isometry of $\mathbb{R}^{n+1}$ that negates the coordinates with index in $S$ and fixes the
 others.

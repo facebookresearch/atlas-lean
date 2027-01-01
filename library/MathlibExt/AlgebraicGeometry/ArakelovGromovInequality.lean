@@ -13,7 +13,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Topology.ShrinkingLemma
 import MathlibExt.Analysis.Complex.HartogsSeparateAnalyticity
 
 
@@ -52,9 +51,11 @@ radii in polar coordinates gives the disc version, and Fubini's theorem in each 
 polydisc version: the volume of a closed polydisc times `|f(c)|^p` is at most the integral of
 `|f|^p` over it.
 
-On `M`, the chart sources are shrunk to open sets with compact closures inside them. This gives a
-radius `ε > 0` such that every closed polydisc of radius `ε` around the chart image of a point
-lies in a compact subset of a chart target, on which the volume densities are bounded below by
+On `M`, every point has a chart and a radius `ρ > 0` such that the closed polydisc of radius
+`2ρ` around its chart image lies in the chart target; by compactness alone (no separation axiom),
+finitely many of the corresponding open polydisc neighbourhoods cover `M`. This gives a radius
+`ε > 0` such that every closed polydisc of radius `ε` around the chart image of a point lies in
+one of these finitely many compact polydiscs, on which the volume densities are bounded below by
 `d₀ > 0` and the derivatives of the logarithms of the frame weights are bounded by `L₀`, with
 `ε L₀ ≤ 1`. On the polydisc of radius `r = ε / (⌈p⌉ (1 + ∑ m))` the `p`-th power of the product
 of the weights changes by a factor at most `e`, so the polydisc inequality bounds `|s|^p(x)` by
@@ -154,12 +155,16 @@ end Gromov
 
 open Metric
 
-/-- Sub-mean-value inequality for `‖g‖ ^ p` over circles: if `0 < R`, `0 < p` and `g` is analytic
+/-- Sub-mean-value inequality for `‖g‖ ^ p` over circles: if `0 ≤ R`, `0 ≤ p` and `g` is analytic
 on a neighbourhood of `closedBall c R`, then `‖g c‖ ^ p` is at most the average of `‖g‖ ^ p` over
-the circle of radius `R` about `c`. -/
-private theorem norm_rpow_le_circleAverage {g : ℂ → ℂ} {c : ℂ} {R p : ℝ} (hR : 0 < R)
-    (hp : 0 < p) (hg : AnalyticOnNhd ℂ g (closedBall c R)) :
+the circle of radius `R` about `c`. The cases `p = 0` and `R = 0` are equalities. -/
+private theorem norm_rpow_le_circleAverage {g : ℂ → ℂ} {c : ℂ} {R p : ℝ} (hR : 0 ≤ R)
+    (hp : 0 ≤ p) (hg : AnalyticOnNhd ℂ g (closedBall c R)) :
     ‖g c‖ ^ p ≤ Real.circleAverage (fun z ↦ ‖g z‖ ^ p) c R := by
+  rcases hp.eq_or_lt with rfl | hp
+  · simp [Real.circleAverage_const]
+  rcases hR.eq_or_lt with rfl | hR
+  · exact (Real.circleAverage_zero (f := fun z ↦ ‖g z‖ ^ p) (c := c)).ge
   have hsph : sphere c |R| ⊆ closedBall c R := by
     rw [abs_of_pos hR]; exact sphere_subset_closedBall
   have hgc : ContinuousOn g (sphere c |R|) := hg.continuousOn.mono hsph
@@ -277,16 +282,16 @@ private theorem setLIntegral_closedBall_polar {F : ℂ → ENNReal} {c : ℂ} {R
         rw [Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod _ (by
           rw [Measure.prod_restrict]; exact haem)]
 
-/-- Sub-mean-value inequality for `‖g‖ ^ p` over discs: if `0 < p` and `g` is analytic on a
+/-- Sub-mean-value inequality for `‖g‖ ^ p` over discs: if `0 ≤ p` and `g` is analytic on a
 neighbourhood of `closedBall c R`, then the area of the disc times `‖g c‖ ^ p` is at most the
 integral of `‖g‖ ^ p` over the disc. -/
 private theorem volume_mul_le_setLIntegral_closedBall {g : ℂ → ℂ} {c : ℂ} {R p : ℝ}
-    (hp : 0 < p) (hg : AnalyticOnNhd ℂ g (closedBall c R)) :
+    (hp : 0 ≤ p) (hg : AnalyticOnNhd ℂ g (closedBall c R)) :
     volume (closedBall c R) * ENNReal.ofReal (‖g c‖ ^ p) ≤
       ∫⁻ z in closedBall c R, ENNReal.ofReal (‖g z‖ ^ p) := by
   have hG : ContinuousOn (fun z ↦ ENNReal.ofReal (‖g z‖ ^ p)) (closedBall c R) :=
     ENNReal.continuous_ofReal.comp_continuousOn
-      (hg.continuousOn.norm.rpow_const fun _ _ ↦ Or.inr hp.le)
+      (hg.continuousOn.norm.rpow_const fun _ _ ↦ Or.inr hp)
   rw [mul_comm, ← setLIntegral_const, setLIntegral_closedBall_polar continuousOn_const,
     setLIntegral_closedBall_polar hG]
   refine setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ?_
@@ -296,7 +301,7 @@ private theorem volume_mul_le_setLIntegral_closedBall {g : ℂ → ℂ} {c : ℂ
   have hgr : AnalyticOnNhd ℂ g (closedBall c r) := hg.mono (closedBall_subset_closedBall hr.2)
   have hcont : Continuous fun θ ↦ ‖g (circleMap c r θ)‖ ^ p := by
     refine (hgr.continuousOn.comp_continuous (continuous_circleMap c r) fun θ ↦ ?_).norm.rpow_const
-      fun _ ↦ Or.inr hp.le
+      fun _ ↦ Or.inr hp
     rw [mem_closedBall, dist_eq_norm, circleMap_sub_center, norm_circleMap_zero, abs_of_pos hr.1]
   have hint : MeasureTheory.IntegrableOn (fun θ ↦ ‖g (circleMap c r θ)‖ ^ p)
       (Set.Ioo (-Real.pi) Real.pi) :=
@@ -304,7 +309,7 @@ private theorem volume_mul_le_setLIntegral_closedBall {g : ℂ → ℂ} {c : ℂ
   rw [setLIntegral_const, Real.volume_Ioo, ← ENNReal.ofReal_mul (by positivity),
     ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ ↦ by positivity)]
   apply ENNReal.ofReal_le_ofReal
-  have hcirc := norm_rpow_le_circleAverage hr.1 hp hgr
+  have hcirc := norm_rpow_le_circleAverage hr.1.le hp hgr
   have hper := ((periodic_circleMap c r).comp fun z ↦ ‖g z‖ ^ p).intervalIntegral_add_eq
     (-Real.pi) 0
   rw [show -Real.pi + 2 * Real.pi = Real.pi by ring, zero_add] at hper
@@ -344,20 +349,23 @@ private theorem finCons_mem_closedBall {n : ℕ} {c : Fin (n + 1) → ℂ} {R : 
   · simpa [Fin.tail] using hw i
 
 /-- Sub-mean-value inequality for `‖F‖ ^ p` over polydiscs (closed balls of `Fin n → ℂ` for the
-sup metric): if `0 < R`, `0 < p` and `F` is analytic on a neighbourhood of `closedBall c R`, then
-the volume of the polydisc times `‖F c‖ ^ p` is at most the integral of `‖F‖ ^ p` over it. -/
+sup metric): if `0 ≤ p` and `F` is analytic on a neighbourhood of `closedBall c R`, then the
+volume of the polydisc times `‖F c‖ ^ p` is at most the integral of `‖F‖ ^ p` over it. No sign
+condition on `R` is needed: for `R < 0` the polydisc is empty. -/
 private theorem volume_mul_le_setLIntegral_polydisc (n : ℕ) : ∀ {F : (Fin n → ℂ) → ℂ}
-    {c : Fin n → ℂ} {R p : ℝ}, 0 < R → 0 < p → AnalyticOnNhd ℂ F (closedBall c R) →
+    {c : Fin n → ℂ} {R p : ℝ}, 0 ≤ p → AnalyticOnNhd ℂ F (closedBall c R) →
     volume (closedBall c R) * ENNReal.ofReal (‖F c‖ ^ p) ≤
       ∫⁻ z in closedBall c R, ENNReal.ofReal (‖F z‖ ^ p) := by
   induction n with
   | zero =>
-    intro F c R p _ _ _
+    intro F c R p _ _
     have hF : ∀ z, F z = F c := fun z ↦ congrArg F (Subsingleton.elim z c)
     simp_rw [hF]
     rw [setLIntegral_const, mul_comm]
   | succ n ih =>
-    intro F c R p hR hp hF
+    intro F c R p hp hF
+    rcases lt_or_ge R 0 with hneg | hR
+    · simp [Metric.closedBall_eq_empty.mpr hneg]
     set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) ↦ ℂ) 0
     have he : MeasurePreserving e volume (volume.prod volume) :=
       measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) ↦ (volume : Measure ℂ)) 0
@@ -368,11 +376,11 @@ private theorem volume_mul_le_setLIntegral_polydisc (n : ℕ) : ∀ {F : (Fin n 
       have hx : x = e.symm (e x) := (e.symm_apply_apply x).symm
       constructor
       · intro hx'
-        rw [hx, hesymm, mem_closedBall, dist_pi_le_iff hR.le] at hx'
+        rw [hx, hesymm, mem_closedBall, dist_pi_le_iff hR] at hx'
         refine ⟨?_, ?_⟩
         · simpa using hx' 0
         · change (e x).2 ∈ closedBall (Fin.tail c) R
-          rw [mem_closedBall, dist_pi_le_iff hR.le]
+          rw [mem_closedBall, dist_pi_le_iff hR]
           intro j
           simpa [Fin.tail] using hx' j.succ
       · rintro ⟨h0, h1⟩
@@ -387,11 +395,11 @@ private theorem volume_mul_le_setLIntegral_polydisc (n : ℕ) : ∀ {F : (Fin n 
       rw [Measure.prod_restrict]
       refine ContinuousOn.aemeasurable ?_ (measurableSet_closedBall.prod measurableSet_closedBall)
       refine ENNReal.continuous_ofReal.comp_continuousOn
-        (((hF.continuousOn.comp hcons.continuousOn ?_).norm).rpow_const fun _ _ ↦ Or.inr hp.le)
+        (((hF.continuousOn.comp hcons.continuousOn ?_).norm).rpow_const fun _ _ ↦ Or.inr hp)
       exact fun y hy ↦ finCons_mem_closedBall hy.1 hy.2
     have hvol : volume (closedBall c R) =
         volume (closedBall (c 0) R) * volume (closedBall (Fin.tail c) R) := by
-      rw [volume_pi_closedBall c hR.le, Fin.prod_univ_succ, volume_pi_closedBall _ hR.le]
+      rw [volume_pi_closedBall c hR, Fin.prod_univ_succ, volume_pi_closedBall _ hR]
       rfl
     calc volume (closedBall c R) * ENNReal.ofReal (‖F c‖ ^ p)
         = volume (closedBall (Fin.tail c) R) * (volume (closedBall (c 0) R) *
@@ -402,7 +410,7 @@ private theorem volume_mul_le_setLIntegral_polydisc (n : ℕ) : ∀ {F : (Fin n 
           refine mul_le_mul_of_nonneg_left ?_ zero_le
           have hg : AnalyticOnNhd ℂ (fun z ↦ F (Fin.cons z (Fin.tail c)))
               (closedBall (c 0) R) := fun z hz ↦
-            (hF _ (finCons_mem_closedBall hz (mem_closedBall_self hR.le))).comp
+            (hF _ (finCons_mem_closedBall hz (mem_closedBall_self hR))).comp
               (f := fun y : ℂ ↦ (Fin.cons y (Fin.tail c) : Fin (n + 1) → ℂ))
               (analyticAt_finCons_left z (Fin.tail c))
           exact volume_mul_le_setLIntegral_closedBall (g := fun z ↦ F (Fin.cons z (Fin.tail c)))
@@ -413,7 +421,7 @@ private theorem volume_mul_le_setLIntegral_polydisc (n : ℕ) : ∀ {F : (Fin n 
       _ ≤ ∫⁻ z in closedBall (c 0) R, ∫⁻ w in closedBall (Fin.tail c) R,
             ENNReal.ofReal (‖F (Fin.cons z w)‖ ^ p) := by
           refine setLIntegral_mono' measurableSet_closedBall fun z hz ↦ ?_
-          refine ih (F := fun v ↦ F (Fin.cons z v)) hR hp fun w hw ↦ ?_
+          refine ih (F := fun v ↦ F (Fin.cons z v)) hp fun w hw ↦ ?_
           exact (hF _ (finCons_mem_closedBall hz hw)).comp
             (f := fun v : Fin n → ℂ ↦ (Fin.cons z v : Fin (n + 1) → ℂ)) (analyticAt_finCons z w)
       _ = ∫⁻ y in closedBall (c 0) R ×ˢ closedBall (Fin.tail c) R,
@@ -443,14 +451,10 @@ private theorem continuousOn_source_of_symm {n : ℕ} {M E : Type*} [Topological
     (hf : ContinuousOn (fun z ↦ f (e.symm z)) e.target) : ContinuousOn f e.source :=
   (hf.comp e.continuousOn e.mapsTo).congr fun y hy ↦ by simp [e.left_inv hy]
 
-private theorem constant_eq (n : ℕ) (A c S ε d π e : ℝ) (hε : ε ≠ 0) (hd : d ≠ 0) (hπ : π ≠ 0) :
+private theorem constant_eq (n : ℕ) (A c S ε d π e : ℝ) :
     e * A / (d * (π * (ε / (c * S)) ^ 2) ^ n) =
       e / (d * (π * ε ^ 2) ^ n) * c ^ (2 * n) * S ^ (2 * n) * A := by
-  have h : π * (ε / (c * S)) ^ 2 = (π * ε ^ 2) / ((c ^ 2) * (S ^ 2)) := by
-    rw [div_pow, mul_pow, mul_div_assoc]
-  rw [h, div_pow, mul_pow, pow_mul, pow_mul]
-  field_simp
-  rw [mul_pow]
+  simp only [div_eq_mul_inv, mul_inv, mul_pow, inv_pow, pow_mul, inv_inv]
   ring
 
 section Manifold
@@ -484,7 +488,7 @@ private theorem continuous_pointwiseNorm (s : Gromov.Section H m) :
     (Filter.eventuallyEq_of_mem hnhds fun y hy ↦ (pointwiseNorm_eq s hy).symm)
 
 /-- The volume measure is finite on a neighbourhood of every point. -/
-private theorem isLocallyFiniteMeasure_measure [MeasurableSpace M] [BorelSpace M]
+private theorem isLocallyFiniteMeasure_measure [MeasurableSpace M] [OpensMeasurableSpace M]
     (Ω : Gromov.PositiveVolume U) : IsLocallyFiniteMeasure Ω.measure := by
   refine ⟨fun x ↦ ?_⟩
   obtain ⟨i, hi⟩ := U.covers x
@@ -558,63 +562,76 @@ private theorem weight_rpow_le (H : Gromov.HermitianLines U l) (m : Fin l → �
 
 end Manifold
 
-/-- **Gromov's inequality.** On a nonempty compact complex manifold of dimension `n` with
-smooth positive volume form and a finite family of smooth Hermitian holomorphic line bundles,
+/-- **Gromov's inequality.** Let `M` be a compact space with a finite cover `U` by complex
+coordinate charts of dimension `n` from its complex-analytic maximal atlas, a measure with smooth
+positive densities in these charts (on a measurable space in which open sets are measurable), and
+a finite family of smooth Hermitian holomorphic line bundles presented in these charts. Then
 there is a constant `C > 0` depending only on these data. For every real `p > 0`, nonnegative
 multidegree `m`, and global holomorphic section `s` of the corresponding tensor product of
 powers, its pointwise tensor-metric norm to the power `p` is bounded everywhere by
 `C * (⌈p⌉)^(2n) * (1 + ∑ m)^(2n)` times the integral of that same power of the norm.
 
+Neither nonemptiness, nor the Hausdorff property, nor a global complex-manifold structure on `M`
+is needed: the finite cover by chart polydiscs comes from compactness alone. Moriwaki's
+Corollary 1.1.2, for a nonempty compact complex manifold with a smooth positive volume form and
+its Borel measure, is the special case.
+
 Source: A. Moriwaki, *Continuity of volumes on arithmetic varieties*, J. Algebraic Geom. 18 (2009),
 407–457, [arXiv:math/0612269v2](https://arxiv.org/abs/math/0612269v2), Corollary 1.1.2, p. 8. -/
 public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
-    [TopologicalSpace M] [T2Space M] [CompactSpace M] [Nonempty M]
-    [ChartedSpace (Fin n → ℂ) M] [IsManifold 𝓘(ℂ, Fin n → ℂ) ω M]
-    [MeasurableSpace M] [BorelSpace M] (U : Gromov.ChartCover n k M)
+    [TopologicalSpace M] [CompactSpace M]
+    [ChartedSpace (Fin n → ℂ) M]
+    [MeasurableSpace M] [OpensMeasurableSpace M] (U : Gromov.ChartCover n k M)
     (Ω : Gromov.PositiveVolume U) (H : Gromov.HermitianLines U l) :
     ∃ C : ℝ, 0 < C ∧ ∀ (p : ℝ), 0 < p → ∀ (m : Fin l → ℕ) (s : Gromov.Section H m) (x : M),
       Real.rpow (s.pointwiseNorm x) p ≤
         C * (⌈p⌉ : ℝ) ^ (2 * n) * (1 + ∑ a, (m a : ℝ)) ^ (2 * n) *
           ∫ y, Real.rpow (s.pointwiseNorm y) p ∂Ω.measure := by
   have := isLocallyFiniteMeasure_measure Ω
-  -- a shrinking of the chart cover with compact closures inside the chart sources
-  obtain ⟨V, hVcov, -, hVsub⟩ := exists_subset_iUnion_closure_subset isClosed_univ
-    (fun i ↦ (U.chart i).open_source) (fun _ _ ↦ Set.toFinite _)
-    (fun x _ ↦ Set.mem_iUnion.mpr (U.covers x))
-  have hKc : ∀ i, IsCompact (U.chart i '' closure (V i)) := fun i ↦
-    isClosed_closure.isCompact.image_of_continuousOn ((U.chart i).continuousOn.mono (hVsub i))
-  have hKt : ∀ i, U.chart i '' closure (V i) ⊆ (U.chart i).target := by
-    rintro i _ ⟨y, hy, rfl⟩
-    exact (U.chart i).map_source (hVsub i hy)
-  choose δ hδpos hδsub using fun i ↦
-    (hKc i).exists_cthickening_subset_open (U.chart i).open_target (hKt i)
-  have hK'c : ∀ i, IsCompact (cthickening (δ i) (U.chart i '' closure (V i))) :=
-    fun i ↦ (hKc i).cthickening
+  -- every point has a chart and a radius whose doubled closed ball lies in the chart target
+  have hloc : ∀ x : M, ∃ i : Fin k, ∃ ρ : ℝ, 0 < ρ ∧ x ∈ (U.chart i).source ∧
+      closedBall (U.chart i x) (2 * ρ) ⊆ (U.chart i).target := by
+    intro x
+    obtain ⟨i, hi⟩ := U.covers x
+    obtain ⟨r, hr, hrsub⟩ := Metric.isOpen_iff.mp (U.chart i).open_target _
+      ((U.chart i).map_source hi)
+    exact ⟨i, r / 4, by positivity, hi, (closedBall_subset_ball (by linarith)).trans hrsub⟩
+  choose ι δ hδpos hxsrc hδsub using hloc
+  -- finitely many of the open sets `source ∩ chart⁻¹' ball (chart q) (δ q)` cover `M`
+  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover
+    (fun q : M ↦ (U.chart (ι q)).source ∩ U.chart (ι q) ⁻¹' ball (U.chart (ι q) q) (δ q))
+    (fun q ↦ (U.chart (ι q)).isOpen_inter_preimage isOpen_ball)
+    (fun q _ ↦ Set.mem_iUnion.mpr ⟨q, hxsrc q, mem_ball_self (hδpos q)⟩)
+  have hK'c : ∀ q : T, IsCompact (closedBall (U.chart (ι q) q) (2 * δ q)) :=
+    fun q ↦ isCompact_closedBall _ _
   -- lower bounds for the densities
-  choose d hdpos hdle using fun i ↦ (hK'c i).exists_forall_le'
-    ((Ω.smooth i).continuousOn.mono (hδsub i)) fun z hz ↦ Ω.positive i z (hδsub i hz)
+  choose d hdpos hdle using fun q : T ↦ (hK'c q).exists_forall_le'
+    ((Ω.smooth (ι q)).continuousOn.mono (hδsub q)) fun z hz ↦
+      Ω.positive (ι q) z (hδsub q hz)
   -- bounds for the derivatives of the logarithms of the weights
   have hGsmooth : ∀ a i, ContDiffOn ℝ ∞
       (fun z ↦ Real.log (H.weight a i ((U.chart i).symm z))) (U.chart i).target :=
     fun a i ↦ (H.weight_smooth a i).log fun y hy ↦
       (H.weight_pos a i _ ((U.chart i).map_target hy)).ne'
-  choose L hL using fun a i ↦ (hK'c i).exists_bound_of_continuousOn
-    (((hGsmooth a i).continuousOn_fderiv_of_isOpen (U.chart i).open_target
-      (by simp)).mono (hδsub i))
+  choose L hL using fun a (q : T) ↦ (hK'c q).exists_bound_of_continuousOn
+    (((hGsmooth a (ι q)).continuousOn_fderiv_of_isOpen (U.chart (ι q)).open_target
+      (by simp)).mono (hδsub q))
   -- uniform constants
-  obtain ⟨L₀, hL₀pos, hL₀⟩ := exists_pos_forall_ge_of_finite fun q : Fin l × Fin k ↦ L q.1 q.2
+  obtain ⟨L₀, hL₀pos, hL₀⟩ := exists_pos_forall_ge_of_finite fun q : Fin l × T ↦ L q.1 q.2
   obtain ⟨d₀, hd₀pos, hd₀⟩ := exists_pos_forall_le_of_finite d hdpos
-  obtain ⟨t, htpos, htδ⟩ := exists_pos_forall_le_of_finite δ hδpos
+  obtain ⟨t, htpos, htδ⟩ := exists_pos_forall_le_of_finite (fun q : T ↦ δ q) fun q ↦ hδpos q
   set ε := min t L₀⁻¹
   have hεpos : 0 < ε := lt_min htpos (inv_pos.mpr hL₀pos)
   have hεL : ε * L₀ ≤ 1 :=
     (mul_le_mul_of_nonneg_right (min_le_right _ _) hL₀pos.le).trans_eq
       (inv_mul_cancel₀ hL₀pos.ne')
   refine ⟨Real.exp 1 / (d₀ * (Real.pi * ε ^ 2) ^ n), by positivity, fun p hp m s x ↦ ?_⟩
-  obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp (hVcov (Set.mem_univ x))
-  have hxs : x ∈ (U.chart i).source := hVsub i (subset_closure hxi)
+  obtain ⟨q₀, hq₀T, hxq⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
+  set q : T := ⟨q₀, hq₀T⟩
+  set i := ι q₀ with hi_def
+  have hxs : x ∈ (U.chart i).source := hxq.1
   set z₀ := U.chart i x with hz₀_def
-  have hz₀K : z₀ ∈ U.chart i '' closure (V i) := ⟨x, subset_closure hxi, rfl⟩
+  have hz₀q : dist z₀ (U.chart i q₀) < δ q₀ := hxq.2
   set S : ℝ := 1 + ∑ a, (m a : ℝ)
   have hS1 : 1 ≤ S := le_add_of_nonneg_right (Finset.sum_nonneg fun a _ ↦ (m a).cast_nonneg)
   have hceil : (1 : ℝ) ≤ ⌈p⌉ := by exact_mod_cast Int.one_le_ceil_iff.mpr hp
@@ -623,10 +640,12 @@ public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
   set r := ε / N with hr_def
   have hr : 0 < r := div_pos hεpos (by linarith)
   have hrε : r ≤ ε := div_le_self hεpos.le hN1
-  have hball : closedBall z₀ ε ⊆ cthickening (δ i) (U.chart i '' closure (V i)) :=
-    (closedBall_subset_cthickening hz₀K ε).trans
-      (cthickening_mono ((min_le_left _ _).trans (htδ i)) _)
-  have hballt : closedBall z₀ ε ⊆ (U.chart i).target := hball.trans (hδsub i)
+  have hball : closedBall z₀ ε ⊆ closedBall (U.chart (ι q) q) (2 * δ q) := by
+    refine closedBall_subset_closedBall' ?_
+    have h1 : ε ≤ δ q₀ := (min_le_left _ _).trans (htδ q)
+    change ε + dist z₀ (U.chart i q₀) ≤ 2 * δ q₀
+    linarith
+  have hballt : closedBall z₀ ε ⊆ (U.chart i).target := hball.trans (hδsub q)
   have hrball : closedBall z₀ r ⊆ closedBall z₀ ε := closedBall_subset_closedBall hrε
   set f : (Fin n → ℂ) → ℂ := fun z ↦ s.coord i ((U.chart i).symm z)
   set W : (Fin n → ℂ) → ℝ := fun z ↦ ∏ a, H.weight a i ((U.chart i).symm z) ^ m a
@@ -641,7 +660,7 @@ public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
     intro z hz
     have hz' : z ∈ closedBall z₀ ε := hrball hz
     refine (weight_rpow_le H m i (convex_closedBall z₀ ε) hballt
-      (fun a y hy ↦ (hL a i y (hball hy)).trans (hL₀ (a, i))) hp.le
+      (fun a y hy ↦ (hL a q y (hball hy)).trans (hL₀ (a, q))) hp.le
       (mem_closedBall_self hεpos.le) hz').trans ?_
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_)
       (Real.rpow_nonneg (hWnn z (hballt hz')) _)
@@ -657,7 +676,7 @@ public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
       _ = ε * L₀ := by rw [mul_right_comm, hNr]
       _ ≤ 1 := hεL
   -- the sub-mean-value inequality on the polydisc
-  have hpoly := volume_mul_le_setLIntegral_polydisc n hr hp
+  have hpoly := volume_mul_le_setLIntegral_polydisc n hp.le
     ((s.analytic i).mono (hrball.trans hballt))
   have hloc : volume (closedBall z₀ r) * ENNReal.ofReal (s.pointwiseNorm x ^ p) ≤
       ENNReal.ofReal (Real.exp 1) * ∫⁻ z in closedBall z₀ r,
@@ -691,7 +710,7 @@ public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
     calc ∫⁻ _ in A ∩ closedBall z₀ r, ENNReal.ofReal d₀
         ≤ ∫⁻ z in A ∩ closedBall z₀ r, ENNReal.ofReal (Ω.density i z) :=
           setLIntegral_mono' (hA.inter measurableSet_closedBall) fun z hz ↦
-            ENNReal.ofReal_le_ofReal ((hd₀ i).trans (hdle i z (hball (hrball hz.2))))
+            ENNReal.ofReal_le_ofReal ((hd₀ q).trans (hdle q z (hball (hrball hz.2))))
       _ ≤ _ := lintegral_mono_set (Set.inter_subset_inter_right _ (hrball.trans hballt))
   have hae : AEMeasurable (U.chart i) (Ω.measure.restrict (U.chart i).source) :=
     (U.chart i).continuousOn.aemeasurable (U.chart i).open_source.measurableSet
@@ -751,6 +770,6 @@ public theorem gromov_sup_pow_le_integral {n k l : ℕ} {M : Type*}
     rw [le_div_iff₀ hpos]; linarith
   refine h1.trans_eq ?_
   rw [hr_def, hN_def]
-  exact constant_eq n _ _ _ _ _ _ _ hεpos.ne' hd₀pos.ne' Real.pi_pos.ne'
+  exact constant_eq n _ _ _ _ _ _ _
 
 end MetaMathlibExt

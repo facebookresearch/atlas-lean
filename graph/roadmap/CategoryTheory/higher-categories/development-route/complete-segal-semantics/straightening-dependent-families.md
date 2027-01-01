@@ -5,9 +5,32 @@ Construct one-fold straightening and unstraightening for the marked Cartesian fi
 ## Depends on
 
 - [Cocartesian fibration](../../../../Topology/not-yet-classified/categorical-cocartesian-sections/cocartesian-fibration.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
+- [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Coherent change of indexing and base](../../../../Topology/homotopical-algebra/model-category-development/indexed-base-change.md)
+- [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)
+- [Marked simplicial sets](../../../../Topology/simplicial-homotopy-theory/marked-simplicial-sets/marked.md)
+- [The maximal marking functor](../../../../Topology/simplicial-homotopy-theory/marked-simplicial-sets/maximal.md)
+- [Simplicially enriched diagrams of marked simplicial sets](../../../../Topology/not-yet-classified/enriched-diagram/enriched-diagram-category.md)
+- [Quillen adjunctions](../../../../Topology/homotopical-algebra/quillen-adjunctions-and-quillen-functors/is-quillen-adjunction.md)
+- [Quillen equivalences](../../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [The derived adjunction for chosen replacements](../../../../Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/chosen-adjunction.md)
+- [Mates under adjunctions](../../../adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/mates-under-adjunctions/statement.md)
+- [Restriction of enriched diagrams](../../../../Topology/not-yet-classified/enriched-diagram/enriched-diagram-restrict.md)
+- [The enriched left Kan extension and restriction adjunction](../../../../Topology/not-yet-classified/enriched-left-kan-adjunction/adjunction.md)
+- [Evaluation of enriched diagrams](../../../../Topology/not-yet-classified/enriched-diagram/enriched-diagram-evaluation.md)
+- [Marked simplicial sets as objects over the point](../../../../Topology/not-yet-classified/coefficient-point-equivalence/coefficient-point-equivalence.md)
+
+## Proof depends on
+
+- [The derived unit in terms of the original unit](../../../../Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/unit-original-word.md)
+- [The derived counit in terms of the original counit](../../../../Topology/homotopical-algebra/the-derived-adjunction-of-the-original-separate/counit-original-word.md)
+- [Quillen equivalence and invertibility of the derived unit and counit](../../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence-iff-derived-unit.md)
+- [Conjugation of a natural isomorphism of left adjoints](../../../adjunctions-and-kan-extensions/mates-base-change-and-beck-chevalley/iterated-mates-and-uniqueness-of-composite-right/conjugate-equiv-eq-right-adjoint-uniq-of.md)
+- [Composition of enriched restriction functors](../../../../Topology/not-yet-classified/enriched-left-kan-composition/enriched-diagram-restrict-comp.md)
+- [Marking of a pullback](../../../../Topology/not-yet-classified/pullback-marking-iff.md)
+- [Evaluation under a cosmological biequivalence](one-fold-presentation-comparisons/cosmological-evaluation.md), for comparison of internal functor objects across presentations
+- [Quillen presentation comparisons and coherence](../../../../Topology/homotopical-algebra/model-category-development/presentation-comparisons.md), for the derived adjunction and its composition constraints
 
 ## Source-specific criteria
 

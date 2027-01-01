@@ -9,3 +9,5 @@ Congruences modulo ideals, quotients by powers of ideals, coprime elements and c
 - [Rings with finite quotients by nonzero ideals](rings-with-finite-quotients-by-nonzero-ideals/README.md)
 - [Powers of a finitely generated ideal of finite index have finite index](powers-of-a-finitely-generated-ideal-of-finite-i/README.md)
 - [Reduction between quotients by ideal powers](reduction-between-quotients-by-ideal-powers/README.md)
+- [Compatible congruences with moduli that need not be coprime](compatible-congruences-in-a-principal-ideal-domain.md)
+- [Units modulo a divisor lift to units in a principal ideal domain](units-modulo-a-divisor-lift-to-units.md)

@@ -1,5 +1,6 @@
 # Holomorphic self-maps of the upper half-plane
 
+- [Normalized Herglotz representations](normalized-herglotz-representations/README.md)
 - [Parabolic, strictly hyperbolic and elliptic Mobius transformations](parabolic-strictly-hyperbolic-and-elliptic-mobiu/README.md)
 - [Schwarz lemma on the upper half-plane](norm-le-norm-cayley-of-upper-half-plane.md)
 - [Two-sided continuation of a Borel transform detects gaps in the support](two-sided-continuation-across-a-gap-in-the-support.md)
@@ -16,3 +17,4 @@
 - [Boundary recovery of Herglotz measures](boundary-recovery-of-herglotz-measures/README.md)
 - [Pointwise density tests at the real boundary](pointwise-density-tests-at-the-real-boundary/README.md)
 - [Weyl boundary-limit existence is independent of the left angle](weyl-boundary-limit-existence-is-independent-of-left-angle.md)
+- [Uniform $L^p$ bounds at positive heights control the Herglotz measure](uniform-height-bounds-control-the-herglotz-measure-density.md)

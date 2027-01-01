@@ -1,5 +1,4 @@
-# Positive-definite quadratic form is positive off zero
+# Positive-definite matrix gives a strictly positive quadratic form on nonzero vectors
 
-Let $\iota$ be a finite index set and $R \in \mathbb{R}^{\iota\times\iota}$ positive definite. For every $w \in \mathbb{R}^\iota$ with $w \neq 0$,
-
-$$0 < w^{\mathsf T}Rw.$$
+Let $n$ be a finite type, $R$ a partially ordered star-ring, $M \in M_n(R)$ a positive-definite
+matrix, and $x \in R^n$ a nonzero vector. Then $0 < x^* M x$.

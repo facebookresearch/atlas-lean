@@ -84,7 +84,6 @@ def IsCocontinuous : Prop :=
 section Sheaves
 
 variable {A : Type 3} [Category A]
-  [HasSheafify (sourceTopology D X) A]
   (h : IsContinuous I D X RX S F)
 
 /-- Native restriction is the displayed source sheaf pushforward. -/

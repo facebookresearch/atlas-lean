@@ -8,4 +8,4 @@ automorphism $\varphi$ of $G$ with exactly $m$ fixed points, the derived length 
 $f(r, m)$, that is, the term $G^{(f(r, m))}$ of the derived series of $G$ is trivial, where
 $G^{(0)} = G$ and $G^{(i+1)} = [G^{(i)}, G^{(i)}]$.
 
-This is Kourovka Notebook Problem 13.56 (A. Shalev; E. I. Khukhro).
+This is Kourovka Notebook Problem 13.56 (A. Shalev; E. I. Khukhro) (not read; unverified).

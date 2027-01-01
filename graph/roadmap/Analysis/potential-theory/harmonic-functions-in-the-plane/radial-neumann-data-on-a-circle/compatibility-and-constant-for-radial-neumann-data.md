@@ -14,11 +14,14 @@ The datum determines $u$ only up to addition of a constant. The normalization $\
 
 ## Proof depends on
 
+
 - [Fourier series of a square-integrable function converge in L²](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the nonconstant circle characters have zero integral.
+- [Separated harmonic modes bounded at the center of the disc](../../poisson-integral-formula-on-a-disc/fourier-separation/separated-modes-bounded-at-the-center.md)
+- [Separated harmonic modes bounded at infinity](separated-modes-bounded-at-infinity.md)
 
 ## Expansion
 
-Attach the separated expansions regular at the center and bounded at infinity, including the absence of a logarithmic zero mode, used in (6.4.10)–(6.4.11) and (6.5.3), pp. 227, 230–232.
+Justify reconstruction from the separated modes for general harmonic functions regular at the center and for general exterior harmonic functions bounded at infinity. The resulting expansions (6.4.10)–(6.4.11) must have only a constant in the zero angular mode, with no logarithmic term in either case. Justify taking the boundary radial derivative of the interior expansion as used in (6.5.3).
 
 ## Sources
 

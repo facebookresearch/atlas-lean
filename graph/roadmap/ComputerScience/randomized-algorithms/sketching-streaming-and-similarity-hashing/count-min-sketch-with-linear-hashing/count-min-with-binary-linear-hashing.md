@@ -12,19 +12,6 @@ so $2 \le 2^m \varepsilon$ gives failure probability at most $2^{-d}$. Tables bu
 
 For $x \ne y$, $Ax = Ay$ iff $A(x - y) = 0$, which happens with probability $2^{-m}$ since $A(x-y)$ is uniform. The expected collision noise in one row is at most $\|f\|_1 / 2^m$; Markov's inequality bounds one row's failure by $1/(2^m\varepsilon)$, and independent rows multiply.
 
-## Depends on
-
-- [Weighted Freq](../streaming-and-memory-hierarchy-models/weighted-freq.md)
-- [Counter](../../../data-structures/hashing/count-min-sketch-deterministic-guarantees/counter.md)
-- [Seeded Estimate](../streaming-and-memory-hierarchy-models/seeded-estimate.md)
-- [Indexed universal hash family](../../../data-structures/hashing/universal-hashing/is-universal-on.md)
-- [Bits](../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/bits.md)
-
-## Proof depends on
-
-- [The Count-Min sketch](../streaming-and-memory-hierarchy-models/the-count-min-sketch.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
-
 ## Sources
 
 - G. Cormode and S. Muthukrishnan, "An Improved Data Stream Summary: The Count-Min Sketch and Its Applications", *Journal of Algorithms* 55(1):58–75, 2005, authors' copy <https://www.cs.ox.ac.uk/people/graham.cormode/pubs/papers/cm-full.pdf>, in its printed pagination: the sketch structure and its update in Section 3 (pp. 5–6), the minimum estimate in Section 4.1 (p. 6), and Theorem 1, its proof and the remark on an alternative width (p. 7). The source gives the standard Count-Min argument, not a theorem about this binary-linear implementation.

@@ -27,9 +27,10 @@ the natural-valued random variable.  The additive `1` makes the estimate valid a
 private theorem one_le_eight_mul_atomBound_mul_one_add_sqrt_variance
     (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (hLp : MemLp (fun n : ℕ => (n : ℝ)) 2 μ)
-    (p : ℝ) (hp : 0 ≤ p) (hatom : ∀ n : ℕ, μ.real {n} ≤ p) :
+    (p : ℝ) (hatom : ∀ n : ℕ, μ.real {n} ≤ p) :
     1 ≤ 8 * p * (1 + Real.sqrt
       (ProbabilityTheory.variance (fun n : ℕ => (n : ℝ)) μ)) := by
+  have hp : 0 ≤ p := measureReal_nonneg.trans (hatom 0)
   let m : ℝ := ∫ n : ℕ, (n : ℝ) ∂μ
   let v : ℝ := ProbabilityTheory.variance (fun n : ℕ => (n : ℝ)) μ
   let s : ℝ := Real.sqrt v
@@ -144,7 +145,7 @@ theorem wimanMajorant_le_eight_mul_maximumTerm
       8 * wimanMaximumTerm f (Real.exp x) *
         (1 + Real.sqrt (iteratedDeriv 2 (wimanGrowth f) x)) := by
   by_cases hne : ∃ n, wimanTaylorCoefficient f n ≠ 0
-  · rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf hne x]
+  · rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf x]
     let μ : Measure ℕ := wimanTiltedMeasure f x
     let _ : IsProbabilityMeasure μ := by
       dsimp [μ]
@@ -159,9 +160,6 @@ theorem wimanMajorant_le_eight_mul_maximumTerm
       htermPos.trans_le (wimanTerm_le_wimanMaximumTerm f hf (Real.exp x) n₀)
     let p : ℝ :=
       wimanMaximumTerm f (Real.exp x) / wimanMajorant f (Real.exp x)
-    have hp : 0 ≤ p := by
-      dsimp [p]
-      positivity
     have hLp : MemLp (fun n : ℕ => (n : ℝ)) 2 μ := by
       have h := ProbabilityTheory.memLp_tilted_mul
           (X := fun n : ℕ => (n : ℝ)) (μ := wimanCoefficientMeasure f)
@@ -181,7 +179,7 @@ theorem wimanMajorant_le_eight_mul_maximumTerm
       exact (div_le_div_iff_of_pos_right hmajorantPos).2
         (wimanTerm_le_wimanMaximumTerm f hf (Real.exp x) n)
     have hnormalized :=
-      one_le_eight_mul_atomBound_mul_one_add_sqrt_variance μ hLp p hp hatom
+      one_le_eight_mul_atomBound_mul_one_add_sqrt_variance μ hLp p hatom
     have hdiv :
         1 ≤
           (8 * wimanMaximumTerm f (Real.exp x) *

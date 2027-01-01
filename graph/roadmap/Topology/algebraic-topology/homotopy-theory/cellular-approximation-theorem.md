@@ -8,17 +8,29 @@ Induct on $n$: suppose $f$ is already cellular on $A \cup X^{n-1}$. For an $n$-c
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Cellular map between CW complexes: a continuous map $f\colon X \to Y$ with $f(X^n) \subseteq Y^n$ for every $n$; Homotopy relative to a subset $A$: a homotopy $H\colon X \times [0,1] \to Y$ between continuous maps of topological spaces with $H(a,t) = H(a,0)$ for all $a \in A$ and $t \in [0,1]$; Axiom of choice; Every compact subset of a CW complex meets only finitely many cells, and hence lies in a finite subcomplex; A subset of a CW complex is open (closed) iff its preimage under the characteristic map of every cell is open (closed) in the corresponding disc; Missing-a-point lemma: if $Y$ is obtained from a space $Z$ by attaching a cell $e^k$, every continuous map $f\colon I^n \to Y$ with $n < k$ is homotopic rel $f^{-1}(Z)$ to a map whose image misses a point of $e^k$; The product of two CW complexes, one of which is locally compact, is a CW complex in the product topology whose cells are the products of a cell of each factor.
+Two proof prerequisites remain to be linked:
+
+- Every compact subset of a CW complex meets only finitely many cells, and hence lies in a finite subcomplex.
+- Missing-a-point lemma: if $Y$ is obtained from a space $Z$ by attaching a cell $e^k$, every continuous map $f\colon I^n \to Y$ with $n < k$ is homotopic rel $f^{-1}(Z)$ to a map whose image misses a point of $e^k$.
 
 ## Depends on
 
 - [CW complexes](cw-complex.md)
 - [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](cw-subcomplex.md)
+- [Continuous maps](../../topological-spaces/continuous-map.md)
+- [Cellular maps between CW complexes](cellular-map.md)
+- [Homotopy relative to a subset](higher-homotopy-groups/homotopy-relative-subset.md)
+- [Maps homotopic relative to a subspace](homotopy-relative-to-a-subspace.md)
 
 ## Proof depends on
 
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
+- [The continuous image of a compact space is compact](../../compactness/compact-image.md)
+- [Axiom of choice for indexed families of sets](../../../SetTheory/sets-functions-relations/axiom-of-choice/choice-for-indexed-families.md)
+- [Weak topology: the characteristic disks present the CW complex as a quotient](../../not-yet-classified/circle-product/is-quotient-map-sigma-closed-ball.md)
+- [Products of CW complexes](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf#page=85), University of Chicago Press, 1999, author's revised PDF, Chapter 10, §4, corollary, p. 77 (the case $A=\emptyset$).

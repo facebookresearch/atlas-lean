@@ -8,6 +8,15 @@ Simons's identity and stability of minimal hypercones up to dimension $7$, the a
 - [Liokumovich–Marques–Neves Weyl law for the volume spectrum](liokumovich-marques-neves-weyl-law.md)
 - [Yau's conjecture, generic density, and Song's theorem on infinitely many minimal hypersurfaces](yau-conjecture-and-song-theorem.md)
 - [Alexandrov rigidity and Kapouleas constant-mean-curvature gluing constructions](cmc-gluing-constructions.md)
+- [Local holomorphicity of the Hopf coefficient](hopf-coefficient-holomorphicity.md)
+- [Cylindrical completion of a compact Riemannian manifold](cylindrical-completion.md)
+- [Relative p-width of a compact manifold with boundary](compact-relative-p-width.md)
+- [Monotonicity of compact relative widths under inclusion](compact-relative-width-monotonicity.md)
+- [The p-width of a complete noncompact manifold](exhaustion-p-width.md)
+- [Mod-2 almost minimization in concentric annuli](almost-minimizing-varifolds-in-annuli.md)
+- [Instability of a stationary varifold in k directions](varifold-k-instability.md)
+- [Varifold instability detects the Morse index of a smooth minimal hypersurface](unstable-variations-and-morse-index.md)
+- [Weighted area for prescribed mean curvature](prescribed-mean-curvature-functional.md)
 
 ## Sources
 

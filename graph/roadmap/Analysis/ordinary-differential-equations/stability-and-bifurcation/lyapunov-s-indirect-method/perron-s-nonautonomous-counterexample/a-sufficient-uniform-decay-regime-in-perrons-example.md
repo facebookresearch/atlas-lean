@@ -7,6 +7,7 @@ Here the bound $|h(t)-h(s)|\le\sqrt2\,|t-s|$ controls the linear propagator for 
 ## Depends on
 
 - [Perron’s triangular system](perrons-triangular-system.md)
+- [Linear propagator and decay from a fixed time](linear-propagator-and-decay-from-a-fixed-time.md)
 
 ## Proof depends on
 
@@ -15,10 +16,8 @@ Here the bound $|h(t)-h(s)|\le\sqrt2\,|t-s|$ controls the linear propagator for 
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): the derivative of $h$ is the sum of the sine and cosine of $\log t$, bounded in absolute value by $\sqrt2$.
 - [Variation of constants for time-varying linear systems](../../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
 - [Gronwall inequality in integral form](../../../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
-
-## Expansion
-
-Attach the local estimate $|u|^2\le\delta\|(u,v)\|$ for the quadratic term, and apply Theorem 3.26, (3.166)–(3.168), p. 101, with the uniform propagator bound from the Perron example on p. 102. For the variation-of-constants and Grönwall argument Teschl refers back to the proof of Theorem 3.20, p. 98.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): local existence of solutions.
+- [Compact return criterion for extending an ODE solution](../../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/compact-return-criterion-for-extending-an-ode-solution.md): continuation of a solution whose graph stays in a compact set.
 
 ## Sources
 

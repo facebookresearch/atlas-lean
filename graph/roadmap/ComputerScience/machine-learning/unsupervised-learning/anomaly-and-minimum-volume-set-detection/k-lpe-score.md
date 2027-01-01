@@ -18,14 +18,6 @@ $$
 \mathbf{1}\{R_S(\eta)\le R_i\}.
 $$
 
-## Depends on
-
-- [The `κ`-th nearest-neighbour distance](../../../../Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/knn-distance.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Zhao and V. Saligrama, [*Anomaly Detection with Score functions based on Nearest Neighbor Graphs*](https://proceedings.neurips.cc/paper_files/paper/2009/file/996a7fa078cc36c46d02f9af3bef918b-Paper.pdf), Advances in Neural Information Processing Systems 22 (2009), §2, nearest-neighbor graph and equation (1), pp. 2–3.

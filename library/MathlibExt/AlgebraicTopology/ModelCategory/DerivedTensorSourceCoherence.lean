@@ -231,7 +231,7 @@ theorem pentagon_natTrans :
       ofBifunctor.Pentagon.secondMap (tensor d) (derivedAssociator d) := by
   let _ : MonoidalCategoryStruct Ho := monoidalStruct d
   apply HomotopicalAlgebra.natTrans₄_ext_cofibrant
-  intro X₁ X₂ X₃ X₄ _ _ _ _
+  intro X₁ X₂ X₃ X₄ _ _ _ _ _ _ _ _
   change MonoidalCategory.Pentagon ((π).obj X₁) ((π).obj X₂)
     ((π).obj X₃) ((π).obj X₄)
   dsimp [MonoidalCategory.Pentagon]

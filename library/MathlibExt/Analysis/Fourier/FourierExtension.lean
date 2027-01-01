@@ -32,6 +32,10 @@ form of Fourier restriction estimates.
   against any measure on `ℝ^d`.
 * `fourierExtension`: the Fourier extension operator of a compact smooth hypersurface, given by
   the general one, with its specification.
+* `MathlibExt.Analysis.Fourier.IsTransversalHypersurfaceFamily`: `ν`-transversality of `d`
+  compact smooth hypersurface patches with unit normal fields.
+* `MathlibExt.Analysis.Fourier.multilinearExtensionGeometricMean`: the geometric-mean quantity
+  used in the `d`-linear restriction estimate, built from the `d` Fourier extensions.
 
 ## Implementation notes
 
@@ -142,3 +146,69 @@ public noncomputable def fourierExtension {d : ℕ} (_hd : 2 ≤ d)
       rfl⟩
 
 end MathlibExt.Analysis.FourierExtensionWanted
+
+namespace MathlibExt.Analysis.Fourier
+
+/-- **Transversal hypersurface patches.** Let `d ≥ 2` and `ν > 0`. For `j = 1, …, d` let
+`ιⱼ : Mⱼ → ℝ^d` be a smooth embedding of a `(d - 1)`-dimensional manifold with compact image, the
+patch `Sⱼ = Set.range ιⱼ`, and let `nⱼ` be a smooth unit normal vector field on `Sⱼ`: at each point
+it has norm one and is orthogonal to the image of the tangent space under the derivative of `ιⱼ`.
+The family `(S₁, …, S_d)` is `ν`-transversal if for every choice of points
+`ξⱼ ∈ Sⱼ`, the determinant of the matrix whose columns are `n₁(ξ₁), …, n_d(ξ_d)` has absolute
+value at least `ν`.
+
+The normal fields are ambient functions, of which only the values on the patches matter. The
+surface measures that equip the patches play no part in this condition; they enter the
+geometric mean of the `d` Fourier extensions, `multilinearExtensionGeometricMean`.
+
+Source: J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya
+conjectures*, Acta Math. 196 (2006), 261–302, §1,
+https://doi.org/10.1007/s11511-006-0006-4. -/
+def IsTransversalHypersurfaceFamily {d : ℕ} (_hd : 2 ≤ d) (ν : ℝ) (_hν : 0 < ν)
+    {H : Fin d → Type*} [∀ j, TopologicalSpace (H j)]
+    (I : ∀ j, ModelWithCorners ℝ (EuclideanSpace ℝ (Fin (d - 1))) (H j))
+    {M : Fin d → Type*} [∀ j, TopologicalSpace (M j)] [∀ j, ChartedSpace (H j) (M j)]
+    [∀ j, IsManifold (I j) ∞ (M j)]
+    (ι : ∀ j, M j → EuclideanSpace ℝ (Fin d))
+    (_hι : ∀ j, Manifold.IsSmoothEmbedding (I j) 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) ∞ (ι j))
+    (_hS : ∀ j, IsCompact (Set.range (ι j)))
+    (n : Fin d → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (_hn_unit : ∀ j (x : M j), ‖n j (ι j x)‖ = 1)
+    (_hn_normal : ∀ j (x : M j) (v : TangentSpace (I j) x),
+      inner ℝ (n j (ι j x)) (mfderiv (I j) 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) (ι j) x v) = 0)
+    (_hn_smooth : ∀ j, ContMDiff (I j) 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) ∞ (n j ∘ ι j)) : Prop :=
+  ∀ ξ : ∀ j, M j, ν ≤ |(Matrix.of fun i k => n k (ι k (ξ k)) i).det|
+
+/-- **The geometric mean of `d` Fourier extensions.** Let `d ≥ 2`. For `j = 1, …, d` let
+`Sⱼ = Set.range ιⱼ` be a compact smooth hypersurface patch of `ℝ^d` with finite smooth surface
+measure `σⱼ = βⱼ dH^{d-1}|_{Sⱼ}`, and let `gⱼ ∈ L²(Sⱼ, σⱼ)`. The geometric-mean quantity used in
+the `d`-linear restriction estimate sends `(g₁, …, g_d)` to the function on `ℝ^d` whose value at
+`x` is `∏ⱼ |E_{Sⱼ} gⱼ(x)|^{1/d}`, where `E_{Sⱼ}` is the Fourier extension operator of `Sⱼ`
+(`MathlibExt.Analysis.FourierExtensionWanted.fourierExtension`), applied to `gⱼ`, which is
+`σⱼ`-integrable since `σⱼ` is finite. The quantity is not linear in each input.
+
+Source: J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya
+conjectures*, Acta Math. 196 (2006), 261–302, §1,
+https://doi.org/10.1007/s11511-006-0006-4. -/
+noncomputable def multilinearExtensionGeometricMean {d : ℕ} (hd : 2 ≤ d)
+    {H : Fin d → Type*} [∀ j, TopologicalSpace (H j)]
+    (I : ∀ j, ModelWithCorners ℝ (EuclideanSpace ℝ (Fin (d - 1))) (H j))
+    {M : Fin d → Type*} [∀ j, TopologicalSpace (M j)] [∀ j, ChartedSpace (H j) (M j)]
+    [∀ j, IsManifold (I j) ∞ (M j)]
+    (ι : ∀ j, M j → EuclideanSpace ℝ (Fin d))
+    (hι : ∀ j, Manifold.IsSmoothEmbedding (I j) 𝓘(ℝ, EuclideanSpace ℝ (Fin d)) ∞ (ι j))
+    (hS : ∀ j, IsCompact (Set.range (ι j)))
+    (β : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
+    (hβ_nonneg : ∀ j, ∀ ξ ∈ Set.range (ι j), 0 ≤ β j ξ)
+    (hβ_smooth : ∀ j, ContMDiff (I j) 𝓘(ℝ, ℝ) ∞ (β j ∘ ι j))
+    (hβ_support : ∀ j, HasCompactSupport (β j ∘ ι j))
+    (σ : Fin d → Measure (EuclideanSpace ℝ (Fin d))) [∀ j, IsFiniteMeasure (σ j)]
+    (hσ : ∀ j, σ j = ((Measure.hausdorffMeasure ((d - 1 : ℕ) : ℝ)).restrict
+      (Set.range (ι j))).withDensity (fun ξ ↦ ENNReal.ofReal (β j ξ)))
+    (g : Fin d → EuclideanSpace ℝ (Fin d) → ℂ) (hg : ∀ j, MemLp (g j) 2 (σ j))
+    (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  ∏ j, ‖(MathlibExt.Analysis.FourierExtensionWanted.fourierExtension hd (I j) (ι j) (hι j)
+      (hS j) (β j) (hβ_nonneg j) (hβ_smooth j) (hβ_support j) (σ j) (hσ j)).1
+      ⟨g j, (hg j).integrable one_le_two⟩ x‖ ^ ((1 : ℝ) / d)
+
+end MathlibExt.Analysis.Fourier

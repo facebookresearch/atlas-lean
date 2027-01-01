@@ -183,14 +183,6 @@ theorem hodgeTateAction_mem_grade_iff (σ : Galois p) (f : ℂ_[p][T;T⁻¹]) (i
 
 /-! ### The invariants of `B_HT` -/
 
-/-- Tate's theorem `ℂ_p(i)^{G_K} = 0` for `i ≠ 0`, elementwise. -/
-private theorem eq_zero_of_twist_fixed (K : IntermediateField ℚ_[p] (PadicAlgCl p))
-    [FiniteDimensional ℚ_[p] K] {i : ℤ} (hi : i ≠ 0) {x : ℂ_[p]}
-    (hx : ∀ σ ∈ K.fixingSubgroup, cyclotomicScalar p σ ^ i • completionGalois p σ x = x) :
-    x = 0 :=
-  eq_zero_of_forall_mem_fixingSubgroup_cyclotomicScalar_zpow_smul_completionGalois_eq_self
-    p K hi hx
-
 /-- **`B_HT^{G_K} = K`, elementwise**: for `K` finite over `ℚ_p` inside `ℚ̄_p`, an element
 `f ∈ B_HT` is fixed by every `σ ∈ Gal(ℚ̄_p / K)` if and only if `f` is a constant `c ∈ ℂ_p` with
 `c` the image of an element of `K`. The coefficients `fₙ` of an invariant `f` satisfy
@@ -211,7 +203,9 @@ theorem forall_hodgeTateAction_eq_self_iff (K : IntermediateField ℚ_[p] (Padic
     split_ifs with hn
     · rw [hn]
       exact hy
-    · exact (eq_zero_of_twist_fixed p K hn fun σ hσ => hcoeff σ hσ n).symm
+    · exact
+        (eq_zero_of_forall_mem_fixingSubgroup_cyclotomicScalar_zpow_smul_completionGalois_eq_self
+          p K hn fun σ hσ => hcoeff σ hσ n).symm
   · rintro ⟨y, rfl⟩ σ hσ
     rw [hodgeTateAction_C, (forall_completionGalois_eq_self_iff_mem_range p K _).2 ⟨y, rfl⟩ σ hσ]
 
@@ -294,7 +288,9 @@ theorem eq_single_of_forall_exists_smul_eq (K : IntermediateField ℚ_[p] (Padic
   split_ifs with hkn
   · rw [hkn]
   · have hq : b.coeff n / b.coeff k = 0 := by
-      refine eq_zero_of_twist_fixed p K (sub_ne_zero.2 (Ne.symm hkn)) fun σ hσ => ?_
+      refine
+        eq_zero_of_forall_mem_fixingSubgroup_cyclotomicScalar_zpow_smul_completionGalois_eq_self
+          p K (sub_ne_zero.2 (Ne.symm hkn)) fun σ hσ => ?_
       obtain ⟨u, hu⟩ := h σ hσ
       have hn := congrArg (fun f => f.coeff n) hu
       have hk' := congrArg (fun f => f.coeff k) hu

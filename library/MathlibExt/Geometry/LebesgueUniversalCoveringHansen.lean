@@ -57,18 +57,11 @@ private theorem exists_complete {K : Set Plane} (hK : PairwiseUnitBound K) :
     · exact hc hA x hx y (hBA hy)) K hK
   refine ⟨L, hKL, hL.prop, fun z hz => ?_⟩
   have hins : PairwiseUnitBound (insert z L) := by
-    intro x hx y hy
-    rcases mem_insert_iff.1 hx with hzx | hx
-    · subst x
-      rcases mem_insert_iff.1 hy with hzy | hy
-      · subst y
-        simp
-      · exact hz _ hy
-    · rcases (mem_insert_iff.1 hy : y = z ∨ y ∈ L) with hzy | hy
-      · subst y
-        rw [norm_sub_rev]
-        exact hz _ hx
-      · exact hL.prop _ hx _ hy
+    rintro x (rfl | hx) y (rfl | hy)
+    · simp
+    · exact hz _ hy
+    · exact norm_sub_rev x y ▸ hz _ hx
+    · exact hL.prop _ hx _ hy
   have h := hL.eq_of_subset hins (subset_insert z L)
   exact h ▸ mem_insert z L
 
@@ -78,11 +71,6 @@ private theorem complete_eq_iInter_closedBall {L : Set Plane} (hL : PairwiseUnit
   ext z
   simp only [mem_iInter, Metric.mem_closedBall, dist_eq_norm]
   exact ⟨fun hz y hy => hL _ hz _ hy, hcomplete z⟩
-
-private theorem norm_sub_sq_le_one {x y : Plane} (h : ‖x - y‖ ≤ 1) :
-    ‖x - y‖ ^ 2 ≤ 1 := by
-  have hn := norm_nonneg (x - y)
-  nlinarith
 
 /-- At a supporting point `p` with unit normal `u`, the opposite point `p - u` belongs to
 the completion. If some `x` is too far from `p - u`, a short step from `p` toward a positive
@@ -118,8 +106,8 @@ private theorem complete_antipode {L : Set Plane} (hL : PairwiseUnitBound L)
   have hnew : p + t • d ∈ L := by
     apply hcomplete
     intro y hy
-    have hpysq := norm_sub_sq_le_one (hL p hp y hy)
-    have hxysq := norm_sub_sq_le_one (hL x hx y hy)
+    have hpysq := pow_le_one₀ (n := 2) (norm_nonneg _) (hL p hp y hy)
+    have hxysq := pow_le_one₀ (n := 2) (norm_nonneg _) (hL x hx y hy)
     rw [show x - y = (p - y) - (p - x) by abel, norm_sub_sq_real] at hxysq
     have hinner := real_inner_le_norm (p - y) u
     rw [hu, mul_one] at hinner
@@ -169,50 +157,24 @@ private theorem norm_one_coords {p : Plane} (hp : p 0 ^ 2 + p 1 ^ 2 = 1) : ‖p�
   rw [← norm_sq_coords] at hp
   nlinarith
 
-/-- In coordinates the transpose of an orthogonal matrix is its inverse. -/
+/-- The linear isometry of the plane with matrix rows `(a, b)` and `(c, d)`, whose columns are
+orthonormal: `h₁` and `h₂` say that the columns have norm one and `h₃` that they are orthogonal. -/
 private noncomputable def matrixIsometry (a b c d : ℝ)
-    (h₁ : a ^ 2 + c ^ 2 = 1) (h₂ : b ^ 2 + d ^ 2 = 1)
-    (h₃ : a * b + c * d = 0) (h₄ : a ^ 2 + b ^ 2 = 1)
-    (h₅ : c ^ 2 + d ^ 2 = 1) (h₆ : a * c + b * d = 0) :
-    Plane ≃ₗᵢ[ℝ] Plane where
-  toFun p := pt (a * p 0 + b * p 1) (c * p 0 + d * p 1)
-  invFun p := pt (a * p 0 + c * p 1) (b * p 0 + d * p 1)
-  left_inv p := by
-    apply plane_ext
-    · change a * (a * p 0 + b * p 1) + c * (c * p 0 + d * p 1) = p 0
-      linear_combination p 0 * h₁ + p 1 * h₃
-    · change b * (a * p 0 + b * p 1) + d * (c * p 0 + d * p 1) = p 1
-      linear_combination p 0 * h₃ + p 1 * h₂
-  right_inv p := by
-    apply plane_ext
-    · change a * (a * p 0 + c * p 1) + b * (b * p 0 + d * p 1) = p 0
-      linear_combination p 0 * h₄ + p 1 * h₆
-    · change c * (a * p 0 + c * p 1) + d * (b * p 0 + d * p 1) = p 1
-      linear_combination p 0 * h₆ + p 1 * h₅
-  map_add' p q := by
-    apply plane_ext
-    · change a * (p 0 + q 0) + b * (p 1 + q 1) =
-        a * p 0 + b * p 1 + (a * q 0 + b * q 1)
-      ring
-    · change c * (p 0 + q 0) + d * (p 1 + q 1) =
-        c * p 0 + d * p 1 + (c * q 0 + d * q 1)
-      ring
-  map_smul' t p := by
-    apply plane_ext
-    · change a * (t * p 0) + b * (t * p 1) = t * (a * p 0 + b * p 1)
-      ring
-    · change c * (t * p 0) + d * (t * p 1) = t * (c * p 0 + d * p 1)
-      ring
-  norm_map' p := by
-    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1
-    simp only [norm_sq_coords]
-    change (a * p 0 + b * p 1) ^ 2 + (c * p 0 + d * p 1) ^ 2 = p 0 ^ 2 + p 1 ^ 2
-    linear_combination p 0 ^ 2 * h₁ + p 1 ^ 2 * h₂ + 2 * p 0 * p 1 * h₃
+    (h₁ : a ^ 2 + c ^ 2 = 1) (h₂ : b ^ 2 + d ^ 2 = 1) (h₃ : a * b + c * d = 0) :
+    Plane ≃ₗᵢ[ℝ] Plane :=
+  LinearIsometry.toLinearIsometryEquiv
+    { toFun p := pt (a * p 0 + b * p 1) (c * p 0 + d * p 1)
+      map_add' p q := by apply plane_ext <;> dsimp [pt] <;> ring
+      map_smul' t p := by apply plane_ext <;> dsimp [pt] <;> ring
+      norm_map' p := by
+        apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1
+        simp only [norm_sq_coords]
+        change (a * p 0 + b * p 1) ^ 2 + (c * p 0 + d * p 1) ^ 2 = p 0 ^ 2 + p 1 ^ 2
+        linear_combination p 0 ^ 2 * h₁ + p 1 ^ 2 * h₂ + 2 * p 0 * p 1 * h₃ } rfl
 
 private noncomputable def rotate (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
     Plane ≃ₗᵢ[ℝ] Plane :=
   matrixIsometry c (-s) s c h (by linear_combination h) (by ring)
-    (by linear_combination h) (by linear_combination h) (by ring)
 
 private theorem rotate_apply (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (p : Plane) :
     rotate c s h p = pt (c * p 0 - s * p 1) (s * p 0 + c * p 1) := by
@@ -223,13 +185,8 @@ private theorem rotate_apply (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (p : Plane) :
 
 private theorem continuous_pt {α : Type*} [TopologicalSpace α] {x y : α → ℝ}
     (hx : Continuous x) (hy : Continuous y) : Continuous fun t => pt (x t) (y t) := by
-  change Continuous ((WithLp.toLp 2) ∘ fun t => ![x t, y t])
-  apply (PiLp.continuous_toLp _ _).comp
-  rw [continuous_pi_iff]
-  intro i
-  fin_cases i
-  · exact hx
-  · exact hy
+  unfold pt
+  fun_prop
 
 private noncomputable def support (K : Set Plane) (u : Plane) :=
   sSup ((fun p => ⟪u, p⟫_ℝ) '' K)
@@ -331,19 +288,9 @@ private theorem exists_image_subset_hexagon {K : Set Plane} (hn : K.Nonempty)
   have hf : Continuous f := continuous_finsetSum _ (fun i _ =>
     (hsup.comp (hR i)).sub continuous_const)
   have h0 (p : Plane) : R 0 p = p := by
-    simp only [R, rotate_apply]
-    apply plane_ext
-    · change Real.cos 0 * p 0 - Real.sin 0 * p 1 = p 0
-      simp
-    · change Real.sin 0 * p 0 + Real.cos 0 * p 1 = p 1
-      simp
+    apply plane_ext <;> simp [R, rotate_apply, pt]
   have hpi (p : Plane) : R Real.pi p = -p := by
-    simp only [R, rotate_apply]
-    apply plane_ext
-    · change Real.cos Real.pi * p 0 - Real.sin Real.pi * p 1 = -p 0
-      simp
-    · change Real.sin Real.pi * p 0 + Real.cos Real.pi * p 1 = -p 1
-      simp
+    apply plane_ext <;> simp [R, rotate_apply, pt]
   have hsign : f Real.pi = -f 0 := by
     simp only [f, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -389,57 +336,40 @@ private noncomputable def rotateSixty : Plane ≃ₗᵢ[ℝ] Plane :=
 private noncomputable def reflectDE : Plane ≃ₗᵢ[ℝ] Plane :=
   matrixIsometry (-1 / 2) (g / 2) (g / 2) (1 / 2)
     (by linear_combination hg_sq / 4) (by linear_combination hg_sq / 4) (by ring)
-    (by linear_combination hg_sq / 4) (by linear_combination hg_sq / 4) (by ring)
+
+/-- For every point `p`, the inner product of the hexagon normal `i` with the rotated point
+`rotateSixty p` is minus the inner product of the normal `i + 2`, modulo three, with `p`. -/
+private theorem inner_hexNormal_rotateSixty (i : Fin 3) (p : Plane) :
+    ⟪hexNormal i, rotateSixty p⟫_ℝ = -⟪hexNormal (i + 2), p⟫_ℝ := by
+  simp only [inner_coords, rotateSixty, rotate_apply]
+  fin_cases i <;> dsimp [hexNormal, pt]
+  · ring
+  · linear_combination -p 0 * hg_sq / 4
+  · linear_combination p 0 * hg_sq / 4
 
 private theorem rotateSixty_mem_hexagon {p : Plane} (hp : p ∈ hexagon) :
     rotateSixty p ∈ hexagon := by
   intro i
-  have h (j : Fin 3) := hp j
-  fin_cases i
-  · have he : ⟪hexNormal 0, rotateSixty p⟫_ℝ = -⟪hexNormal 2, p⟫_ℝ := by
-      simp only [rotateSixty, rotate_apply, inner_coords]
-      change 1 * (1 / 2 * p 0 - (-g / 2) * p 1) + 0 * _ = -((-1 / 2) * p 0 + (-g / 2) * p 1)
-      ring
-    simpa [he] using h 2
-  · have he : ⟪hexNormal 1, rotateSixty p⟫_ℝ = -⟪hexNormal 0, p⟫_ℝ := by
-      simp only [rotateSixty, rotate_apply, inner_coords]
-      change (-1 / 2) * (1 / 2 * p 0 - (-g / 2) * p 1) +
-        (g / 2) * ((-g / 2) * p 0 + 1 / 2 * p 1) = -(1 * p 0 + 0 * p 1)
-      linear_combination -p 0 * hg_sq / 4
-    simpa [he] using h 0
-  · have he : ⟪hexNormal 2, rotateSixty p⟫_ℝ = -⟪hexNormal 1, p⟫_ℝ := by
-      simp only [rotateSixty, rotate_apply, inner_coords]
-      change (-1 / 2) * (1 / 2 * p 0 - (-g / 2) * p 1) + (-g / 2) * ((-g / 2) * p 0 + 1 / 2 * p 1) =
-        -((-1 / 2) * p 0 + (g / 2) * p 1)
-      linear_combination p 0 * hg_sq / 4
-    simpa [he] using h 1
+  rw [inner_hexNormal_rotateSixty, abs_neg]
+  exact hp _
 
 private theorem reflectDE_apply (p : Plane) :
     reflectDE p = pt ((-1 / 2) * p 0 + (g / 2) * p 1) ((g / 2) * p 0 + (1 / 2) * p 1) := rfl
 
+/-- For every point `p`, the inner product of the hexagon normal `i` with the reflected point
+`reflectDE p` is the inner product of the normal `1 - i`, modulo three, with `p`. -/
+private theorem inner_hexNormal_reflectDE (i : Fin 3) (p : Plane) :
+    ⟪hexNormal i, reflectDE p⟫_ℝ = ⟪hexNormal (1 - i), p⟫_ℝ := by
+  simp only [inner_coords, reflectDE_apply]
+  fin_cases i <;> dsimp [hexNormal, pt]
+  · ring
+  · linear_combination p 0 * hg_sq / 4
+  · linear_combination -p 0 * hg_sq / 4
+
 private theorem reflect_hex {p : Plane} (hp : p ∈ hexagon) : reflectDE p ∈ hexagon := by
   intro i
-  have h (j : Fin 3) := hp j
-  fin_cases i
-  · change |⟪hexNormal 0, reflectDE p⟫_ℝ| ≤ 1 / 2
-    have he : ⟪hexNormal 0, reflectDE p⟫_ℝ = ⟪hexNormal 1, p⟫_ℝ := by
-      simp only [reflectDE_apply, inner_coords]
-      change 1 * ((-1 / 2) * p 0 + (g / 2) * p 1) + 0 * _ = (-1 / 2) * p 0 + (g / 2) * p 1
-      ring
-    rw [he]
-    exact h 1
-  · have he : ⟪hexNormal 1, reflectDE p⟫_ℝ = ⟪hexNormal 0, p⟫_ℝ := by
-      simp only [reflectDE_apply, inner_coords]
-      change (-1 / 2) * ((-1 / 2) * p 0 + (g / 2) * p 1) +
-        (g / 2) * ((g / 2) * p 0 + 1 / 2 * p 1) = 1 * p 0 + 0 * p 1
-      linear_combination p 0 * hg_sq / 4
-    simpa [he] using h 0
-  · have he : ⟪hexNormal 2, reflectDE p⟫_ℝ = ⟪hexNormal 2, p⟫_ℝ := by
-      simp only [reflectDE_apply, inner_coords]
-      change (-1 / 2) * ((-1 / 2) * p 0 + (g / 2) * p 1) +
-        (-g / 2) * ((g / 2) * p 0 + 1 / 2 * p 1) = (-1 / 2) * p 0 + (-g / 2) * p 1
-      linear_combination -p 0 * hg_sq / 4
-    simpa [he] using h 2
+  rw [inner_hexNormal_reflectDE]
+  exact hp _
 
 -- Sine and cosine of the slant, using the rational half-angle parameter 1 / 88.
 
@@ -519,17 +449,13 @@ private theorem exists_image_subset_truncated {K : Set Plane} (hK : PairwiseUnit
       (h₄ : insideCorner K (4 + cornerShift n)) :
       ∃ e : Plane ≃ᵢ Plane, e '' K ⊆ hexagon ∧
         insideCorner (e '' K) 2 ∧ insideCorner (e '' K) 4 := by
-    refine ⟨(rotateBySteps n).toIsometryEquiv, ?_, ?_, ?_⟩
-    · rintro _ ⟨p, hp, rfl⟩
-      exact rotateBySteps_mem_hexagon n (hHex hp)
-    · rintro _ ⟨p, hp, rfl⟩
-      change ⟪cornerNormal 2, rotateBySteps n p⟫_ℝ ≤ 1 / 2
-      rw [inner_cornerNormal_rotateBySteps]
-      exact h₂ p hp
-    · rintro _ ⟨p, hp, rfl⟩
-      change ⟪cornerNormal 4, rotateBySteps n p⟫_ℝ ≤ 1 / 2
-      rw [inner_cornerNormal_rotateBySteps]
-      exact h₄ p hp
+    have hin {i : Fin 6} (h : insideCorner K (i + cornerShift n)) :
+        insideCorner (rotateBySteps n '' K) i := by
+      rintro _ ⟨p, hp, rfl⟩
+      exact (inner_cornerNormal_rotateBySteps n i p).trans_le (h p hp)
+    refine ⟨(rotateBySteps n).toIsometryEquiv, ?_, hin h₂, hin h₄⟩
+    rintro _ ⟨p, hp, rfl⟩
+    exact rotateBySteps_mem_hexagon n (hHex hp)
   rcases h with ⟨h₂, h₄⟩ | ⟨h₁, h₃⟩ | ⟨h₀, h₂⟩ |
     ⟨h₅, h₁⟩ | ⟨h₄, h₀⟩ | ⟨h₃, h₅⟩
   · exact hplace 0 h₂ h₄
@@ -551,25 +477,9 @@ private theorem hgr : g * r = 1 := by
   linear_combination hg_sq / 3
 
 private theorem r_bounds : rlo ≤ r ∧ r ≤ rhi := by
-  have hg0 := hg_pos
-  have hg2 := hg_sq
-  constructor
-  · by_contra! h
-    have hlt := (div_lt_iff₀ (by norm_num : (0 : ℝ) < 3)).1 h
-    have hh : (3 * rlo - g) * (3 * rlo + g) > 0 := by
-      apply mul_pos (sub_pos.mpr (by linarith only [hlt]))
-      dsimp [rlo]
-      linarith
-    norm_num [rlo] at hh
-    nlinarith only [hh, hg2]
-  · by_contra! h
-    have hlt := (lt_div_iff₀ (by norm_num : (0 : ℝ) < 3)).1 h
-    have hh : (g - 3 * rhi) * (g + 3 * rhi) > 0 := by
-      apply mul_pos (sub_pos.mpr (by linarith only [hlt]))
-      dsimp [rhi]
-      linarith
-    norm_num [rhi] at hh
-    nlinarith only [hh, hg2]
+  have h₁ : 3 * rlo ≤ g := Real.le_sqrt_of_sq_le (by norm_num [rlo])
+  have h₂ : g ≤ 3 * rhi := Real.sqrt_le_iff.2 (by norm_num [rhi])
+  constructor <;> dsimp [r] <;> linarith only [h₁, h₂]
 
 private theorem hexCoords {p : Plane} (hp : p ∈ hexagon) :
     |p 0| ≤ 1 / 2 ∧ -r * (1 - p 0) ≤ p 1 ∧ -r * (1 + p 0) ≤ p 1 ∧
@@ -593,32 +503,25 @@ private theorem hexCoords {p : Plane} (hp : p ∈ hexagon) :
   · have hh := mul_le_mul_of_nonneg_left h1.2 hr_pos.le
     linear_combination 2 * hh - p 1 * hgr
 
+/-- Let `K` be a nonempty subset of the hexagon whose points are pairwise at distance at most one,
+and suppose `K` contains every point at distance at most one from all of `K`. Then, for each
+hexagon normal, `K` has points whose inner products with it are `1 / 2` and `-(1 / 2)`. -/
 private theorem support_side {K : Set Plane} (hn : K.Nonempty) (hK : PairwiseUnitBound K)
     (hcomplete : ∀ z, (∀ y ∈ K, ‖z - y‖ ≤ 1) → z ∈ K)
     (hhex : K ⊆ hexagon) (i : Fin 3) :
-    ∃ p ∈ K, ⟪hexNormal i, p⟫_ℝ = 1 / 2 := by
-  obtain ⟨p, hp, hpmax, _⟩ := support_attained (compact_complete hn hK hcomplete) hn (hexNormal i)
-  obtain ⟨q, hq, hqmin⟩ :=
-    support_lower_attained (compact_complete hn hK hcomplete) hn hK hcomplete (hexNormal_norm i)
-  refine ⟨p, hp, ?_⟩
+    (∃ p ∈ K, ⟪hexNormal i, p⟫_ℝ = 1 / 2) ∧ ∃ q ∈ K, ⟪hexNormal i, q⟫_ℝ = -(1 / 2) := by
+  have hc := compact_complete hn hK hcomplete
+  obtain ⟨p, hp, hpmax, _⟩ := support_attained hc hn (hexNormal i)
+  obtain ⟨q, hq, hqmin⟩ := support_lower_attained hc hn hK hcomplete (hexNormal_norm i)
   have h1 := (abs_le.1 (hhex hp i)).2
   have h2 := (abs_le.1 (hhex hq i)).1
-  rw [hqmin, hpmax] at h2
-  linarith
+  exact ⟨⟨p, hp, by linarith⟩, q, hq, by linarith⟩
 
 private theorem support_CD {K : Set Plane} (hn : K.Nonempty) (hK : PairwiseUnitBound K)
     (hcomplete : ∀ z, (∀ y ∈ K, ‖z - y‖ ≤ 1) → z ∈ K)
     (hhex : K ⊆ hexagon) :
     ∃ q ∈ K, q 1 = r * (q 0 - 1) := by
-  obtain ⟨p, hp, hpmax, hpbound⟩ :=
-    support_attained (compact_complete hn hK hcomplete) hn (hexNormal 1)
-  obtain ⟨q, hq, hqmin⟩ :=
-    support_lower_attained (compact_complete hn hK hcomplete) hn hK hcomplete (hexNormal_norm 1)
-  have h1 := (abs_le.1 (hhex hp 1)).2
-  have h2 := (abs_le.1 (hhex hq 1)).1
-  have hqeq : ⟪hexNormal 1, q⟫_ℝ = -(1 / 2) := by
-    rw [hqmin, hpmax]
-    linarith [hqmin, hpmax]
+  obtain ⟨q, hq, hqeq⟩ := (support_side hn hK hcomplete hhex 1).2
   refine ⟨q, hq, ?_⟩
   rw [inner_coords] at hqeq
   change (-1 / 2) * q 0 + (g / 2) * q 1 = -(1 / 2) at hqeq
@@ -628,7 +531,7 @@ private theorem support_DE {K : Set Plane} (hn : K.Nonempty) (hK : PairwiseUnitB
     (hcomplete : ∀ z, (∀ y ∈ K, ‖z - y‖ ≤ 1) → z ∈ K)
     (hhex : K ⊆ hexagon) :
     ∃ q ∈ K, q 1 = r * (-q 0 - 1) := by
-  obtain ⟨q, hq, hqeq⟩ := support_side hn hK hcomplete hhex 2
+  obtain ⟨q, hq, hqeq⟩ := (support_side hn hK hcomplete hhex 2).1
   refine ⟨q, hq, ?_⟩
   rw [inner_coords] at hqeq
   change (-1 / 2) * q 0 + (-g / 2) * q 1 = 1 / 2 at hqeq
@@ -812,17 +715,9 @@ private theorem rounded_cap {p : Plane} {a b a' b' : ℝ}
     (hx : |p 0| ≤ 1) (hy : |p 1| ≤ 1)
     (ha : |a' - a| ≤ 0.000000001) (hb : |b' - b| ≤ 0.000000001)
     (hc : a * p 0 + b * p 1 ≤ 1 / 2) : a' * p 0 + b' * p 1 ≤ 0.500000002 := by
-  have h₁ : (a'-a) * p 0 ≤ 0.000000001 := calc
-    _ ≤ |(a'-a) * p 0| := le_abs_self _
-    _ = |a'-a| * |p 0| := abs_mul _ _
-    _ ≤ 0.000000001 * 1 := mul_le_mul ha hx (abs_nonneg _) (by norm_num)
-    _ = _ := by ring
-  have h₂ : (b'-b) * p 1 ≤ 0.000000001 := calc
-    _ ≤ |(b'-b) * p 1| := le_abs_self _
-    _ = |b'-b| * |p 1| := abs_mul _ _
-    _ ≤ 0.000000001 * 1 := mul_le_mul hb hy (abs_nonneg _) (by norm_num)
-    _ = _ := by ring
-  linarith only [h₁, h₂, hc]
+  have h {u v : ℝ} (hu : |u| ≤ 0.000000001) (hv : |v| ≤ 1) : u * v ≤ 0.000000001 :=
+    (le_abs_self _).trans (by rw [abs_mul]; nlinarith only [abs_nonneg u, hu, hv])
+  linarith only [h ha hx, h hb hy, hc]
 
 private theorem cap_enclosure {p : Plane} (hp : p ∈ hexagon)
     (hC : ⟪cornerNormal 2, p⟫_ℝ ≤ 1 / 2) (hE : ⟪cornerNormal 4, p⟫_ℝ ≤ 1 / 2) :
@@ -924,23 +819,10 @@ private theorem mem_cover {K : Set Plane} (hK : PairwiseUnitBound K) (hhex : K �
   refine ⟨hx, ?_, ?_⟩
   · intro i
     fin_cases i
-    · exact h₀'
-    · exact ho 0
-    · exact ho 1
-    · exact ho 2
-    · exact ho 3
-    · exact hcut
-    · exact hn 0
-    · exact hn 1
-    · exact hn 2
-    · exact hn 3
-    · exact h₁'
+    exacts [h₀', ho 0, ho 1, ho 2, ho 3, hcut, hn 0, hn 1, hn 2, hn 3, h₁']
   · intro i
     fin_cases i
-    · exact h₀
-    · exact h₁
-    · exact h₂
-    · exact h₃
+    exacts [h₀, h₁, h₂, h₃]
 
 /-- Apply the three-way reflection argument from Reduction 3. The final half-space follows
 from the missing reflected corner B, the cut from L, or the cut from M. In the last case
@@ -992,31 +874,15 @@ private theorem zero_mem_cover : (0 : Plane) ∈ cover := by
     norm_num [upper, lower, slope, rhi]
 
 private theorem convex_cover : Convex ℝ cover := by
-  intro p hp q hq a b ha hb hab
-  obtain ⟨hpx, hpu, hpl⟩ := hp
-  obtain ⟨hqx, hqu, hql⟩ := hq
-  refine ⟨?_, ?_, ?_⟩
-  · change |a * p 0 + b * q 0| ≤ 1 / 2
-    have hp' := abs_le.mp hpx
-    have hq' := abs_le.mp hqx
-    apply abs_le.2
-    refine ⟨?_, ?_⟩
-    · have h₁ := mul_le_mul_of_nonneg_left hp'.1 ha
-      have h₂ := mul_le_mul_of_nonneg_left hq'.1 hb
-      linear_combination h₁ + h₂ + hab / 2
-    · have h₁ := mul_le_mul_of_nonneg_left hp'.2 ha
-      have h₂ := mul_le_mul_of_nonneg_left hq'.2 hb
-      linear_combination h₁ + h₂ + hab / 2
-  · intro i
-    change a * p 1 + b * q 1 ≤ (upper i).1 * (a * p 0 + b * q 0) + (upper i).2
-    have hp' := mul_le_mul_of_nonneg_left (hpu i) ha
-    have hq' := mul_le_mul_of_nonneg_left (hqu i) hb
-    linear_combination hp' + hq' + (upper i).2 * hab
-  · intro i
-    change (lower i).1 * (a * p 0 + b * q 0) + (lower i).2 ≤ a * p 1 + b * q 1
-    have hp' := mul_le_mul_of_nonneg_left (hpl i) ha
-    have hq' := mul_le_mul_of_nonneg_left (hql i) hb
-    linear_combination hp' + hq' - (lower i).2 * hab
+  rintro p ⟨hpx, hpu, hpl⟩ q ⟨hqx, hqu, hql⟩ a b ha hb hab
+  have h {u v u' v' : ℝ} (h₁ : u ≤ v) (h₂ : u' ≤ v') : a * u + b * u' ≤ a * v + b * v' :=
+    add_le_add (mul_le_mul_of_nonneg_left h₁ ha) (mul_le_mul_of_nonneg_left h₂ hb)
+  rw [abs_le] at hpx hqx
+  refine ⟨abs_le.2 ⟨?_, ?_⟩, fun i => ?_, fun i => ?_⟩ <;> dsimp
+  · linear_combination h hpx.1 hqx.1 + hab / 2
+  · linear_combination h hpx.2 hqx.2 + hab / 2
+  · linear_combination h (hpu i) (hqu i) + (upper i).2 * hab
+  · linear_combination h (hpl i) (hql i) - (lower i).2 * hab
 
 private theorem universal_cover : IsUniversalConvexCover cover := by
   refine ⟨⟨0, zero_mem_cover⟩, convex_cover, ?_⟩

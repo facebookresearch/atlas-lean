@@ -11,7 +11,7 @@ module
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Kraus
 public import MathlibExt.Quantum.PauliExpansion
 public import QuantumInfo.Channels.Bundled
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+import MathlibExt.Analysis.Fourier.ZModAddCharSum
 
 
 /-!
@@ -53,15 +53,8 @@ private theorem sign_two (x : ZMod 2) : ZMod.stdAddChar x = (-1 : ℂ) ^ x.val :
   rcases (show ∀ y : ZMod 2, y = 0 ∨ y = 1 by decide) x with rfl | rfl
   · simp only [AddChar.map_zero_eq_one, ZMod.val_zero, pow_zero]
   · simp only [h, ZMod.val_one, pow_one]
-private noncomputable def sympChar {n : ℕ} (p : Label n) : AddChar (Label n) ℂ where
-  toFun q := ZMod.stdAddChar (q.2 ⬝ᵥ p.1 + p.2 ⬝ᵥ q.1)
-  map_zero_eq_one' := by simp
-  map_add_eq_mul' q r := by
-    change ZMod.stdAddChar ((q.2 + r.2) ⬝ᵥ p.1 + p.2 ⬝ᵥ (q.1 + r.1)) = _
-    rw [add_dotProduct, dotProduct_add]
-    rw [← AddChar.map_add_eq_mul]
-    congr 1
-    abel
+private noncomputable def sympChar {n : ℕ} (p q : Label n) : ℂ :=
+  ZMod.stdAddChar (q.2 ⬝ᵥ p.1 + p.2 ⬝ᵥ q.1)
 private theorem pauli_commute {n : ℕ} (p q : Label n) :
     pauli q * pauli p = sympChar p q • (pauli p * pauli q) := by
   have hs (x : ZMod 2) : ZMod.stdAddChar x * ZMod.stdAddChar x = 1 := by
@@ -69,9 +62,7 @@ private theorem pauli_commute {n : ℕ} (p q : Label n) :
   simp only [pauli, hermPauli, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     pauliXZ_mul]
   rw [add_comm q.1 p.1, add_comm q.2 p.2, ← sign_two, ← sign_two]
-  unfold sympChar
-  change _ = (ZMod.stdAddChar (q.2 ⬝ᵥ p.1 + p.2 ⬝ᵥ q.1) * _) • _
-  rw [AddChar.map_add_eq_mul]
+  rw [sympChar, AddChar.map_add_eq_mul]
   congr 1
   linear_combination -(Complex.I ^ (∑ i, (p.1 i).val * (p.2 i).val) *
     Complex.I ^ (∑ i, (q.1 i).val * (q.2 i).val) *
@@ -80,39 +71,17 @@ private theorem pauli_conj {n : ℕ} (p q : Label n) :
     pauli q * pauli p * pauli q = sympChar p q • pauli p := by
   rw [pauli_commute, Matrix.smul_mul, Matrix.mul_assoc, hermPauli_mul_self,
     Matrix.mul_one]
-private theorem sympChar_zero_iff {n : ℕ} (p : Label n) :
-    sympChar p = 0 ↔ p = 0 := by
-  classical
-  constructor
-  · intro h
-    have hv (q : Label n) : q.2 ⬝ᵥ p.1 + p.2 ⬝ᵥ q.1 = 0 := by
-      apply ZMod.injective_stdAddChar
-      simpa [sympChar] using congrArg (fun χ : AddChar (Label n) ℂ => χ q) h
-    apply Prod.ext <;> funext i
-    · simpa using hv (0, Pi.single i 1)
-    · simpa using hv (Pi.single i 1, 0)
-  · rintro rfl
-    ext q
-    simp [sympChar]
 private theorem symp_orth {n : ℕ} (p p' : Label n) :
     (∑ q, sympChar p q * sympChar p' q) =
       if p = p' then (4 : ℂ) ^ n else 0 := by
-  classical
-  have hc : Fintype.card (Label n) = 4 ^ n := by
-    simp [Label, Fintype.card_prod, ZMod.card, ← mul_pow]
-  have hm (q : Label n) : sympChar p q * sympChar p' q = sympChar (p + p') q := by
-    change ZMod.stdAddChar (_ + _) * ZMod.stdAddChar (_ + _) = _
-    rw [← AddChar.map_add_eq_mul]
-    change _ = ZMod.stdAddChar (q.2 ⬝ᵥ (p.1 + p'.1) + (p.2 + p'.2) ⬝ᵥ q.1)
-    rw [dotProduct_add, add_dotProduct]
-    congr 1
-    abel
-  simp_rw [hm]
-  have he : p + p' = 0 ↔ p = p' := by
-    simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add, Prod.fst_zero, Prod.snd_zero,
-      funext_iff, Pi.add_apply, Pi.zero_apply, CharTwo.add_eq_zero]
-  simp only [AddChar.sum_eq_ite, sympChar_zero_iff, he, hc]
-  norm_cast
+  have hm (q : Label n) : sympChar p q * sympChar p' q =
+      ZMod.stdAddChar ((p.2 + p'.2) ⬝ᵥ q.1) * ZMod.stdAddChar ((p.1 + p'.1) ⬝ᵥ q.2) := by
+    simp only [sympChar, AddChar.map_add_eq_mul, add_dotProduct, dotProduct_comm q.2]
+    ring
+  simp_rw [hm, Fintype.sum_prod_type, ← Fintype.sum_mul_sum, dotProduct,
+    MetaMathlibExt.sum_stdAddChar_dot]
+  have h4 : (2 : ℂ) ^ n * 2 ^ n = 4 ^ n := by rw [← mul_pow]; norm_num
+  simp [Prod.ext_iff, funext_iff, CharTwo.add_eq_zero, h4, ← ite_and]
 private theorem pauli_expansion {n : ℕ}
     (A : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) :
     ∑ p : Label n, coeff A p • pauli p = A := by
@@ -179,10 +148,6 @@ private theorem kraus_twirl {n : ℕ} {r : Type*} [Fintype r]
   apply Finset.sum_congr rfl
   intro p _
   rw [← Finset.sum_smul, Complex.ofReal_sum]
-private theorem trace_conj {n : ℕ} (q : Label n)
-    (ρ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) :
-    Matrix.trace (pauli q * ρ * pauli q) = Matrix.trace ρ := by
-  rw [Matrix.trace_mul_cycle, hermPauli_mul_self, Matrix.one_mul]
 private theorem normalized_twirl {n : ℕ} {r : Type*} [Fintype r]
     (Λ : CPTPMap (Fin n → ZMod 2) (Fin n → ZMod 2))
     (A : r → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
@@ -202,36 +167,15 @@ private theorem weight_total {n : ℕ} {r : Type*} [Fintype r]
     (A : r → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
     (hΛ : Λ.map = CompletelyPositiveMap.krausLinearMap A) :
     ∑ a, ∑ b, ∑ l, ‖pauliCoeff (A l) a b‖ ^ 2 = 1 := by
-  classical
-  have hcard : (Fintype.card (Fin n → ZMod 2) : ℂ) = (2 : ℂ) ^ n := by
-    simp [ZMod.card]
-  have htr : Matrix.trace (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) =
-      (2 : ℂ) ^ n := by
-    simpa only [Matrix.trace_one] using hcard
-  have htp : Matrix.trace (Λ.map 1) =
-      Matrix.trace (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) := Λ.TP 1
-  have hleft : Matrix.trace ((1 / 4 ^ n : ℂ) • ∑ c, ∑ d,
-      hermPauli c d * Λ.map (hermPauli c d * 1 * hermPauli c d) * hermPauli c d) =
-        (2 : ℂ) ^ n := by
-    simp only [Matrix.trace_smul, Matrix.trace_sum, Matrix.mul_one, hermPauli_mul_self]
-    simp only [trace_conj (n := n) (_, _), htp, htr, smul_eq_mul, Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul, hcard]
-    have hpow : (4 : ℂ) ^ n = (2 : ℂ) ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
-    rw [hpow]
-    field_simp
-  have hright : Matrix.trace (∑ a, ∑ b,
-      ((∑ l, ‖pauliCoeff (A l) a b‖ ^ 2 : ℝ) : ℂ) •
-        (hermPauli a b * (1 : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) * hermPauli a b)) =
-      ((∑ a, ∑ b, ∑ l, ‖pauliCoeff (A l) a b‖ ^ 2 : ℝ) : ℂ) * (2 : ℂ) ^ n := by
-    simp only [Matrix.trace_sum, Matrix.trace_smul, Matrix.mul_one,
-      hermPauli_mul_self, htr, smul_eq_mul, ← Finset.sum_mul, ← Complex.ofReal_sum]
-  have ht := congrArg Matrix.trace (normalized_twirl Λ A hΛ 1)
-  rw [hleft, hright] at ht
-  have hne : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hw : ((∑ a, ∑ b, ∑ l, ‖pauliCoeff (A l) a b‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    apply mul_right_cancel₀ hne
-    simpa only [one_mul] using ht.symm
-  exact_mod_cast hw
+  have h : Matrix.trace (Λ.map 1) = Matrix.trace 1 := Λ.TP 1
+  rw [hΛ, CompletelyPositiveMap.krausLinearMap_apply, Matrix.trace_sum, Matrix.trace_one] at h
+  simp only [Matrix.mul_one, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Complex.star_def, Complex.mul_conj', Fintype.card_fun,
+    ZMod.card, Fintype.card_fin] at h
+  rw [(Finset.sum_congr rfl fun _ _ => Finset.sum_comm).trans Finset.sum_comm]
+  simp_rw [sum_norm_sq_pauliCoeff, ← Finset.sum_div]
+  rw [div_eq_one_iff_eq (by positivity)]
+  exact_mod_cast h
 
 /-- **The Pauli twirl of a channel is a Pauli channel.** Let `Λ` be a quantum channel (a
 `CPTPMap`) on `n` qubits, with basis states indexed by bitstrings `Fin n → ZMod 2`. Suppose `Λ` has

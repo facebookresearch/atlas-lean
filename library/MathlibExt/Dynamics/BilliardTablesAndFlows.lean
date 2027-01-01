@@ -188,19 +188,12 @@ private theorem IsInwardUnitNormal.eventually_mem_iff {q n w : Plane}
   rw [hD] at hslope
   constructor
   · intro hw
-    have hlim : 0 < c * inner ℝ n w := mul_pos hc hw
-    filter_upwards [hslope.eventually (lt_mem_nhds hlim), hU', hpos] with ε hε hεU hε0
-    have : 0 < f (q + ε • w) := by
-      have := mul_pos hε0 hε
-      rwa [← mul_assoc, mul_inv_cancel₀ hε0.ne', one_mul] at this
-    exact (hfB _ hεU).mpr this
+    filter_upwards [hslope.eventually (lt_mem_nhds (mul_pos hc hw)), hU', hpos] with ε hε hεU hε0
+    exact (hfB _ hεU).mpr ((mul_pos_iff_of_pos_left (inv_pos.mpr hε0)).mp hε)
   · intro hw
-    have hlim : c * inner ℝ n w < 0 := mul_neg_of_pos_of_neg hc hw
-    filter_upwards [hslope.eventually (gt_mem_nhds hlim), hU', hpos] with ε hε hεU hε0 hεB
-    have h1 : 0 < f (q + ε • w) := (hfB _ hεU).mp hεB
-    have h2 : ε * (ε⁻¹ * f (q + ε • w)) < 0 := mul_neg_of_pos_of_neg hε0 hε
-    rw [← mul_assoc, mul_inv_cancel₀ hε0.ne', one_mul] at h2
-    linarith
+    filter_upwards [hslope.eventually (gt_mem_nhds (mul_neg_of_pos_of_neg hc hw)), hU', hpos]
+      with ε hε hεU hε0 hεB
+    exact (mul_pos (inv_pos.mpr hε0) ((hfB _ hεU).mp hεB)).not_gt hε
 
 -- The inward unit normal at a boundary point is unique.
 private theorem IsInwardUnitNormal.unique {q n₁ n₂ : Plane} (h₁ : IsInwardUnitNormal B q n₁)
@@ -232,34 +225,47 @@ private theorem reflect_reflect {n v : Plane} (hn : ‖n‖ = 1) :
 
 namespace RegularPath
 
--- Near a time at which the position lies in the (open) table, a regular path moves along a
--- straight line with constant velocity.
-private theorem exists_straight (hB : IsOpen B) (γ : RegularPath B) {t : ℝ}
-    (ht : t ∈ γ.timeDomain) (htB : γ.position t ∈ B) :
-    ∃ ε > 0, ∀ u ∈ Ioo (t - ε) (t + ε), u ∈ γ.timeDomain ∧ γ.position u ∈ B ∧
-      γ.position u = γ.position t + (u - t) • γ.velocity t ∧ γ.velocity u = γ.velocity t := by
-  have hcont : ContinuousAt γ.position t :=
-    γ.continuous_position.continuousAt (γ.open_timeDomain.mem_nhds ht)
-  have hW : γ.timeDomain ∩ γ.position ⁻¹' B ∈ 𝓝 t :=
-    Filter.inter_mem (γ.open_timeDomain.mem_nhds ht) (hcont.preimage_mem_nhds (hB.mem_nhds htB))
-  obtain ⟨ε', hε', hball⟩ := Metric.mem_nhds_iff.mp hW
-  have hsub : ∀ u ∈ Ioo (t - ε') (t + ε'), u ∈ γ.timeDomain ∧ γ.position u ∈ B := by
-    intro u hu
-    have : u ∈ Metric.ball t ε' := by
-      rw [Real.ball_eq_Ioo]
-      exact hu
-    exact hball this
-  refine ⟨ε' / 2, by positivity, fun u hu => ?_⟩
-  have ha := hsub (t - ε' / 2) ⟨by linarith, by linarith⟩
-  have hb := hsub (t + ε' / 2) ⟨by linarith, by linarith⟩
-  obtain ⟨-, hrest⟩ := γ.free_flight (t - ε' / 2) ha.1 (t + ε' / 2) hb.1 (by linarith)
-    (fun s hs => (hsub s ⟨by linarith [hs.1], by linarith [hs.2]⟩).2)
-  obtain ⟨hqt, hvt⟩ := hrest t ⟨by linarith, by linarith⟩
-  obtain ⟨hqu, hvu⟩ := hrest u ⟨by linarith [hu.1], by linarith [hu.2]⟩
-  refine ⟨(hsub u ⟨by linarith [hu.1], by linarith [hu.2]⟩).1,
-    (hsub u ⟨by linarith [hu.1], by linarith [hu.2]⟩).2, ?_, by rw [hvu, hvt]⟩
-  rw [hqu, hqt, hvt]
-  module
+/-- The motion of a regular path `γ` in an open set `B` near a time `t` of its time interval.
+There are vectors `n` and `i` such that `n` is an inward unit normal of `B` at the position of `γ`
+at time `t`, or that position is not in `∂B` and `n = 0`; `i` and the velocity `v` at time `t` are
+exchanged by `w ↦ w - 2 ⟨w, n⟩ n`; and at every time `u` near `t` the path is defined, has
+velocity `i` for `u < t` and `v` for `u ≥ t`, and has moved from time `t` along a straight line
+with that velocity. -/
+private theorem exists_eventually_eq (hB : IsOpen B) (γ : RegularPath B) {t : ℝ}
+    (ht : t ∈ γ.timeDomain) : ∃ n i : Plane,
+      (γ.position t ∉ frontier B ∧ n = 0 ∨ IsInwardUnitNormal B (γ.position t) n) ∧
+      i = γ.velocity t - (2 * inner ℝ (γ.velocity t) n) • n ∧
+      γ.velocity t = i - (2 * inner ℝ i n) • n ∧
+      ∀ᶠ u in 𝓝 t, u ∈ γ.timeDomain ∧
+        γ.position u = γ.position t + (u - t) • γ.velocity u ∧
+        γ.velocity u = if u < t then i else γ.velocity t := by
+  have hdom := γ.open_timeDomain.mem_nhds ht
+  by_cases hfr : γ.position t ∈ frontier B
+  · obtain ⟨δ, hδ, i, o, n, -, -, hn, hr, -, hv, hb, ha⟩ := γ.collision t ht hfr
+    refine ⟨n, i, .inr hn, by rw [hv, hr, reflect_reflect hn.2.1], hv.trans hr, ?_⟩
+    filter_upwards [hdom, Ioo_mem_nhds (sub_lt_self t hδ) (lt_add_of_pos_right t hδ)] with u hu hut
+    rcases lt_trichotomy u t with h | rfl | h
+    · obtain ⟨-, hq, hw⟩ := hb u ⟨hu, hut.1, h⟩
+      exact ⟨hu, by rw [hw, hq], by rw [ite_eq_left h, hw]⟩
+    · simp [hu]
+    · obtain ⟨-, hq, hw⟩ := ha u ⟨hu, h, hut.2⟩
+      exact ⟨hu, by rw [hw, hq], by rw [ite_eq_right h.not_gt, hw, hv]⟩
+  · have htB : γ.position t ∈ B := by
+      have := γ.position_mem t ht
+      rw [closure_eq_self_union_frontier] at this
+      exact this.resolve_right hfr
+    obtain ⟨l, r, ⟨hl, hr⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.mp (inter_mem hdom
+      ((γ.continuous_position.continuousAt hdom).preimage_mem_nhds (hB.mem_nhds htB)))
+    obtain ⟨a, hla, hat⟩ := exists_between hl
+    obtain ⟨b, htb, hbr⟩ := exists_between hr
+    obtain ⟨-, h⟩ := γ.free_flight a (hsub ⟨hla, hat.trans hr⟩).1 b (hsub ⟨hl.trans htb, hbr⟩).1
+      (hat.trans htb) fun s hs => (hsub ⟨hla.trans hs.1, hs.2.trans hbr⟩).2
+    obtain ⟨hqt, hvt⟩ := h t ⟨hat.le, htb⟩
+    refine ⟨0, γ.velocity t, .inl ⟨hfr, rfl⟩, by simp, by simp, ?_⟩
+    filter_upwards [Ioo_mem_nhds hat htb] with u hu
+    obtain ⟨hqu, hvu⟩ := h u ⟨hu.1.le, hu.2⟩
+    exact ⟨(hsub ⟨hla.trans hu.1, hu.2.trans hbr⟩).1, by rw [hqu, hvu, hqt]; module,
+      by rw [ite_self, hvu, hvt]⟩
 
 -- Two regular paths with the same position and velocity at a common time have the same
 -- position and velocity at every common time.
@@ -268,111 +274,30 @@ private theorem eq_of_eq (hB : IsOpen B) (γ₁ γ₂ : RegularPath B) {s₀ : �
     (hq : γ₁.position s₀ = γ₂.position s₀) (hv : γ₁.velocity s₀ = γ₂.velocity s₀) :
     ∀ t ∈ γ₁.timeDomain ∩ γ₂.timeDomain,
       γ₁.position t = γ₂.position t ∧ γ₁.velocity t = γ₂.velocity t := by
-  set J := γ₁.timeDomain ∩ γ₂.timeDomain with hJ_def
-  set A := {t | t ∈ J ∧ γ₁.position t = γ₂.position t ∧ γ₁.velocity t = γ₂.velocity t}
-    with hA_def
-  have hJo : IsOpen J := γ₁.open_timeDomain.inter γ₂.open_timeDomain
-  have hJc : IsPreconnected J :=
-    (γ₁.interval_timeDomain.inter γ₂.interval_timeDomain).isPreconnected
-  have hcases : ∀ t ∈ J, γ₁.position t ∈ B ∨ γ₁.position t ∈ frontier B := fun t ht => by
-    have := γ₁.position_mem t ht.1
-    rwa [closure_eq_self_union_frontier] at this
-  -- Agreement at one time of `J` propagates to a neighbourhood of that time.
-  have hopen : IsOpen A := by
-    rw [Metric.isOpen_iff]
-    rintro t ⟨htJ, hqt, hvt⟩
-    obtain ⟨ε₀, hε₀, hball⟩ := Metric.isOpen_iff.mp hJo t htJ
-    rcases hcases t htJ with hin | hfr
-    · obtain ⟨ε₁, hε₁, h1⟩ := exists_straight hB γ₁ htJ.1 hin
-      obtain ⟨ε₂, hε₂, h2⟩ := exists_straight hB γ₂ htJ.2 (hqt ▸ hin)
-      refine ⟨min ε₀ (min ε₁ ε₂), by positivity, fun u hu => ?_⟩
-      rw [Metric.mem_ball, Real.dist_eq, lt_min_iff, lt_min_iff, abs_lt] at hu
-      have huJ : u ∈ J := hball (by
-        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-        constructor <;> linarith [hu.1])
-      have hu₁ := abs_lt.mp hu.2.1
-      have hu₂ := abs_lt.mp hu.2.2
-      obtain ⟨-, -, hq1, hv1⟩ := h1 u ⟨by linarith, by linarith⟩
-      obtain ⟨-, -, hq2, hv2⟩ := h2 u ⟨by linarith, by linarith⟩
-      exact ⟨huJ, by rw [hq1, hq2, hqt, hvt], by rw [hv1, hv2, hvt]⟩
-    · obtain ⟨δ₁, hδ₁, i₁, o₁, n₁, -, -, hn₁, hr₁, -, hv₁, hb₁, ha₁⟩ :=
-        γ₁.collision t htJ.1 hfr
-      obtain ⟨δ₂, hδ₂, i₂, o₂, n₂, -, -, hn₂, hr₂, -, hv₂, hb₂, ha₂⟩ :=
-        γ₂.collision t htJ.2 (hqt ▸ hfr)
-      have hn : n₁ = n₂ := hn₁.unique (by rw [hqt]; exact hn₂)
-      have ho : o₁ = o₂ := by rw [← hv₁, ← hv₂, hvt]
-      have hi : i₁ = i₂ := by
-        have e₁ : i₁ = o₁ - (2 * inner ℝ o₁ n₁) • n₁ := by rw [hr₁, reflect_reflect hn₁.2.1]
-        have e₂ : i₂ = o₂ - (2 * inner ℝ o₂ n₂) • n₂ := by rw [hr₂, reflect_reflect hn₂.2.1]
-        rw [e₁, e₂, ho, hn]
-      refine ⟨min ε₀ (min δ₁ δ₂), by positivity, fun u hu => ?_⟩
-      rw [Metric.mem_ball, Real.dist_eq, lt_min_iff, lt_min_iff] at hu
-      have huJ : u ∈ J := hball (by rw [Metric.mem_ball, Real.dist_eq]; exact hu.1)
-      have hu₁ := abs_lt.mp hu.2.1
-      have hu₂ := abs_lt.mp hu.2.2
-      refine ⟨huJ, ?_⟩
-      rcases lt_trichotomy u t with hut | rfl | hut
-      · obtain ⟨-, hq1, hv1⟩ := hb₁ u ⟨huJ.1, by linarith, hut⟩
-        obtain ⟨-, hq2, hv2⟩ := hb₂ u ⟨huJ.2, by linarith, hut⟩
-        exact ⟨by rw [hq1, hq2, hqt, hi], by rw [hv1, hv2, hi]⟩
-      · exact ⟨hqt, hvt⟩
-      · obtain ⟨-, hq1, hv1⟩ := ha₁ u ⟨huJ.1, hut, by linarith⟩
-        obtain ⟨-, hq2, hv2⟩ := ha₂ u ⟨huJ.2, hut, by linarith⟩
-        exact ⟨by rw [hq1, hq2, hqt, ho], by rw [hv1, hv2, ho]⟩
-  -- A limit of times of agreement inside `J` is a time of agreement.
-  have hclosed : closure A ∩ J ⊆ A := by
-    rintro t ⟨htc, htJ⟩
-    have hqt : γ₁.position t = γ₂.position t := by
-      have : (𝓝[A] t).NeBot := mem_closure_iff_nhdsWithin_neBot.mp htc
-      have hc1 : Tendsto γ₁.position (𝓝[A] t) (𝓝 (γ₁.position t)) :=
-        (γ₁.continuous_position.continuousAt
-          (γ₁.open_timeDomain.mem_nhds htJ.1)).tendsto.mono_left nhdsWithin_le_nhds
-      have hc2 : Tendsto γ₂.position (𝓝[A] t) (𝓝 (γ₂.position t)) :=
-        (γ₂.continuous_position.continuousAt
-          (γ₂.open_timeDomain.mem_nhds htJ.2)).tendsto.mono_left nhdsWithin_le_nhds
-      have heq : γ₁.position =ᶠ[𝓝[A] t] γ₂.position :=
-        eventually_nhdsWithin_of_forall fun u hu => hu.2.1
-      exact tendsto_nhds_unique hc1 (hc2.congr' heq.symm)
-    refine ⟨htJ, hqt, ?_⟩
-    rcases hcases t htJ with hin | hfr
-    · obtain ⟨ε₁, hε₁, h1⟩ := exists_straight hB γ₁ htJ.1 hin
-      obtain ⟨ε₂, hε₂, h2⟩ := exists_straight hB γ₂ htJ.2 (hqt ▸ hin)
-      obtain ⟨u, huA, hu⟩ := Metric.mem_closure_iff.mp htc (min ε₁ ε₂) (by positivity)
-      rw [Real.dist_eq, lt_min_iff] at hu
-      have hu₁ := abs_lt.mp hu.1
-      have hu₂ := abs_lt.mp hu.2
-      obtain ⟨-, -, -, hv1⟩ := h1 u ⟨by linarith, by linarith⟩
-      obtain ⟨-, -, -, hv2⟩ := h2 u ⟨by linarith, by linarith⟩
-      rw [← hv1, ← hv2, huA.2.2]
-    · obtain ⟨δ₁, hδ₁, i₁, o₁, n₁, -, -, hn₁, hr₁, -, hv₁, hb₁, ha₁⟩ :=
-        γ₁.collision t htJ.1 hfr
-      obtain ⟨δ₂, hδ₂, i₂, o₂, n₂, -, -, hn₂, hr₂, -, hv₂, hb₂, ha₂⟩ :=
-        γ₂.collision t htJ.2 (hqt ▸ hfr)
-      have hn : n₁ = n₂ := hn₁.unique (by rw [hqt]; exact hn₂)
-      obtain ⟨u, huA, hu⟩ := Metric.mem_closure_iff.mp htc (min δ₁ δ₂) (by positivity)
-      rw [Real.dist_eq, lt_min_iff] at hu
-      have hu₁ := abs_lt.mp hu.1
-      have hu₂ := abs_lt.mp hu.2
-      rcases lt_trichotomy u t with hut | rfl | hut
-      · obtain ⟨-, -, hv1⟩ := hb₁ u ⟨huA.1.1, by linarith, hut⟩
-        obtain ⟨-, -, hv2⟩ := hb₂ u ⟨huA.1.2, by linarith, hut⟩
-        have hi : i₁ = i₂ := by rw [← hv1, ← hv2, huA.2.2]
-        rw [hv₁, hv₂, hr₁, hr₂, hi, hn]
-      · exact huA.2.2
-      · obtain ⟨-, -, hv1⟩ := ha₁ u ⟨huA.1.1, hut, by linarith⟩
-        obtain ⟨-, -, hv2⟩ := ha₂ u ⟨huA.1.2, hut, by linarith⟩
-        rw [hv₁, hv₂, ← hv1, ← hv2, huA.2.2]
-  -- `J` is connected, so the open and relatively closed set `A` is all of `J`.
-  have hsub : J ⊆ A := by
-    refine hJc.subset_left_of_subset_union hopen
-      (hJo.inter (isClosed_closure (s := A)).isOpen_compl)
-      ?_ ?_ ⟨s₀, ⟨h₁, h₂⟩, ⟨h₁, h₂⟩, hq, hv⟩
-    · exact Set.disjoint_left.mpr fun u huA hu => hu.2 (subset_closure huA)
-    · intro u hu
-      by_cases huc : u ∈ closure A
-      · exact Or.inl (hclosed ⟨huc, hu⟩)
-      · exact Or.inr ⟨hu, huc⟩
-  exact fun t ht => (hsub ht).2
+  have hJ := (γ₁.interval_timeDomain.inter γ₂.interval_timeDomain).isPreconnected
+  -- Near each common time `x`, the paths agree at `x` exactly when they agree at the nearby times.
+  refine fun t ht => (hJ.induction₂
+    (fun x y => (γ₁.position x = γ₂.position x ∧ γ₁.velocity x = γ₂.velocity x) ↔
+      (γ₁.position y = γ₂.position y ∧ γ₁.velocity y = γ₂.velocity y))
+    (fun x hx => Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_)
+    (fun _ _ _ _ _ _ => Iff.trans) (fun _ _ _ _ => Iff.symm) ⟨h₁, h₂⟩ ht).mp ⟨hq, hv⟩
+  by_cases hqx : γ₁.position x = γ₂.position x
+  · obtain ⟨n₁, i₁, hn₁, hi₁, ho₁, e₁⟩ := exists_eventually_eq hB γ₁ hx.1
+    obtain ⟨n₂, i₂, hn₂, hi₂, ho₂, e₂⟩ := exists_eventually_eq hB γ₂ hx.2
+    have hn : n₁ = n₂ := by
+      rw [← hqx] at hn₂
+      rcases hn₁ with ⟨h, rfl⟩ | hn₁ <;> rcases hn₂ with ⟨h', rfl⟩ | hn₂
+      exacts [rfl, absurd hn₂.1 h, absurd hn₁.1 h', hn₁.unique hn₂]
+    filter_upwards [e₁, e₂] with u ⟨_, hq₁, hv₁⟩ ⟨_, hq₂, hv₂⟩
+    have hvu : γ₁.velocity x = γ₂.velocity x ↔ γ₁.velocity u = γ₂.velocity u := by
+      rw [hv₁, hv₂]
+      split_ifs
+      exacts [⟨fun h => by rw [hi₁, hi₂, h, hn], fun h => by rw [ho₁, ho₂, h, hn]⟩, Iff.rfl]
+    exact ⟨fun h => ⟨by rw [hq₁, hq₂, hqx, hvu.mp h.2], hvu.mp h.2⟩, fun h => ⟨hqx, hvu.mpr h.2⟩⟩
+  · have hc := (γ₁.continuous_position.continuousAt (γ₁.open_timeDomain.mem_nhds hx.1)).sub
+      (γ₂.continuous_position.continuousAt (γ₂.open_timeDomain.mem_nhds hx.2))
+    filter_upwards [hc.eventually_ne (sub_ne_zero.mpr hqx)] with u hu
+    exact iff_of_false (fun h => hqx h.1) fun h => hu (sub_eq_zero.mpr h.1)
 
 -- A short straight segment through a point of the (open) table is a regular path.
 private def segment (hB : IsOpen B) (q v : Plane) (hv : ‖v‖ = 1) (ε : ℝ)
@@ -425,217 +350,108 @@ private def shift (γ : RegularPath B) (c : ℝ) : RegularPath B where
   collision := fun t ht hfr => by
     obtain ⟨δ, hδ, i, o, n, hi, ho, hn, hr, hang, hv, hb, ha⟩ := γ.collision (t + c) ht hfr
     refine ⟨δ, hδ, i, o, n, hi, ho, hn, hr, hang, hv, fun s hs => ?_, fun s hs => ?_⟩
-    · obtain ⟨h1, h2, h3⟩ := hb (s + c) ⟨hs.1, by linarith [hs.2.1], by linarith [hs.2.2]⟩
-      refine ⟨h1, ?_, h3⟩
-      rw [h2, show s + c - (t + c) = s - t by ring]
-    · obtain ⟨h1, h2, h3⟩ := ha (s + c) ⟨hs.1, by linarith [hs.2.1], by linarith [hs.2.2]⟩
-      refine ⟨h1, ?_, h3⟩
-      rw [h2, show s + c - (t + c) = s - t by ring]
+    · simpa only [add_sub_add_right_eq_sub] using
+        hb (s + c) ⟨hs.1, by linarith [hs.2.1], by linarith [hs.2.2]⟩
+    · simpa only [add_sub_add_right_eq_sub] using
+        ha (s + c) ⟨hs.1, by linarith [hs.2.1], by linarith [hs.2.2]⟩
 
-open scoped Classical in
--- The position of the path glued from `γ₁` and `γ₂`.
-private noncomputable def gluePosition (γ₁ γ₂ : RegularPath B) (t : ℝ) : Plane :=
-  if t ∈ γ₁.timeDomain then γ₁.position t else γ₂.position t
-
-open scoped Classical in
--- The velocity of the path glued from `γ₁` and `γ₂`.
-private noncomputable def glueVelocity (γ₁ γ₂ : RegularPath B) (t : ℝ) : Plane :=
-  if t ∈ γ₁.timeDomain then γ₁.velocity t else γ₂.velocity t
-
-private theorem gluePosition_of_mem₁ {γ₁ γ₂ : RegularPath B} {t : ℝ}
-    (ht : t ∈ γ₁.timeDomain) : gluePosition γ₁ γ₂ t = γ₁.position t := by
-  simp [gluePosition, ht]
-
-private theorem glueVelocity_of_mem₁ {γ₁ γ₂ : RegularPath B} {t : ℝ}
-    (ht : t ∈ γ₁.timeDomain) : glueVelocity γ₁ γ₂ t = γ₁.velocity t := by
-  simp [glueVelocity, ht]
-
-private theorem gluePosition_of_mem₂ {γ₁ γ₂ : RegularPath B}
+/-- Two regular paths `γ₁` and `γ₂` in an open set `B` that have equal positions and equal
+velocities at every common time, and that have a common time, glue: some regular path in `B` has
+the union of their time intervals as its time interval and has the position and velocity of `γ₁`
+at the times of `γ₁` and those of `γ₂` at the times of `γ₂`. -/
+private theorem exists_glue (hB : IsOpen B) (γ₁ γ₂ : RegularPath B)
     (hagree : ∀ t ∈ γ₁.timeDomain ∩ γ₂.timeDomain,
       γ₁.position t = γ₂.position t ∧ γ₁.velocity t = γ₂.velocity t)
-    {t : ℝ} (ht : t ∈ γ₂.timeDomain) : gluePosition γ₁ γ₂ t = γ₂.position t := by
-  by_cases h : t ∈ γ₁.timeDomain
-  · rw [gluePosition_of_mem₁ h]
-    exact (hagree t ⟨h, ht⟩).1
-  · simp [gluePosition, h]
-
-private theorem glueVelocity_of_mem₂ {γ₁ γ₂ : RegularPath B}
-    (hagree : ∀ t ∈ γ₁.timeDomain ∩ γ₂.timeDomain,
-      γ₁.position t = γ₂.position t ∧ γ₁.velocity t = γ₂.velocity t)
-    {t : ℝ} (ht : t ∈ γ₂.timeDomain) : glueVelocity γ₁ γ₂ t = γ₂.velocity t := by
-  by_cases h : t ∈ γ₁.timeDomain
-  · rw [glueVelocity_of_mem₁ h]
-    exact (hagree t ⟨h, ht⟩).2
-  · simp [glueVelocity, h]
-
--- Free flight of a regular path, transferred to functions equal to its position and velocity on
--- the closed time interval.
-private theorem free_flight_transfer {P V : ℝ → Plane} (γ : RegularPath B) {a b : ℝ}
-    (ha : a ∈ γ.timeDomain) (hb : b ∈ γ.timeDomain) (hab : a < b)
-    (hP : ∀ t ∈ Icc a b, P t = γ.position t) (hV : ∀ t ∈ Icc a b, V t = γ.velocity t)
-    (hB' : ∀ t ∈ Ioo a b, P t ∈ B) :
-    P b = P a + (b - a) • V a ∧ ∀ t ∈ Ico a b, P t = P a + (t - a) • V a ∧ V t = V a := by
-  obtain ⟨h1, h2⟩ := γ.free_flight a ha b hb hab fun t ht => by
-    rw [← hP t (Ioo_subset_Icc_self ht)]
-    exact hB' t ht
-  have ea := hP a (left_mem_Icc.mpr hab.le)
-  have eva := hV a (left_mem_Icc.mpr hab.le)
-  refine ⟨by rw [hP b (right_mem_Icc.mpr hab.le), ea, eva, h1], fun t ht => ?_⟩
-  obtain ⟨h3, h4⟩ := h2 t ht
-  rw [hP t (Ico_subset_Icc_self ht), hV t (Ico_subset_Icc_self ht), ea, eva]
-  exact ⟨h3, h4⟩
-
--- Free flight on `[a, m')` and on `[m, b]` with `a ≤ m < m'` gives free flight on `[a, b]`.
-private theorem free_flight_concat {P V : ℝ → Plane} {a m m' b : ℝ} (ham : a ≤ m)
-    (hmm' : m < m')
-    (h1 : ∀ t ∈ Ico a m', P t = P a + (t - a) • V a ∧ V t = V a)
-    (h2 : P b = P m + (b - m) • V m ∧ ∀ t ∈ Ico m b, P t = P m + (t - m) • V m ∧ V t = V m) :
-    P b = P a + (b - a) • V a ∧ ∀ t ∈ Ico a b, P t = P a + (t - a) • V a ∧ V t = V a := by
-  obtain ⟨hPm, hVm⟩ := h1 m ⟨ham, hmm'⟩
-  refine ⟨by rw [h2.1, hPm, hVm]; module, fun t ht => ?_⟩
-  by_cases htm : t < m'
-  · exact h1 t ⟨ht.1, htm⟩
-  · obtain ⟨hPt, hVt⟩ := h2.2 t ⟨by linarith [not_lt.mp htm], ht.2⟩
-    exact ⟨by rw [hPt, hPm, hVm]; module, by rw [hVt, hVm]⟩
-
--- Free flight of a path glued from `γ` and `γ'` across the two time intervals.
-private theorem free_flight_cross {P V : ℝ → Plane} (γ γ' : RegularPath B) {a b x : ℝ}
-    (hP : ∀ t ∈ γ.timeDomain, P t = γ.position t) (hV : ∀ t ∈ γ.timeDomain, V t = γ.velocity t)
-    (hP' : ∀ t ∈ γ'.timeDomain, P t = γ'.position t)
-    (hV' : ∀ t ∈ γ'.timeDomain, V t = γ'.velocity t)
-    (ha : a ∈ γ.timeDomain) (ha' : a ∉ γ'.timeDomain) (hb' : b ∈ γ'.timeDomain)
-    (hb : b ∉ γ.timeDomain) (hx : x ∈ γ.timeDomain) (hx' : x ∈ γ'.timeDomain) (hab : a < b)
-    (hB' : ∀ t ∈ Ioo a b, P t ∈ B) :
-    P b = P a + (b - a) • V a ∧ ∀ t ∈ Ico a b, P t = P a + (t - a) • V a ∧ V t = V a := by
-  have hax : a < x := by
-    by_contra h
-    exact ha' (γ'.interval_timeDomain.out hx' hb' ⟨not_lt.mp h, hab.le⟩)
-  have hxb : x < b := by
-    by_contra h
-    exact hb (γ.interval_timeDomain.out ha hx ⟨hab.le, not_lt.mp h⟩)
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp γ.open_timeDomain x hx
-  set m' := min (x + ε / 2) ((x + b) / 2) with hm'_def
-  have hxm' : x < m' := lt_min (by linarith) (by linarith)
-  have hm'x : m' - x < ε := by linarith [min_le_left (x + ε / 2) ((x + b) / 2)]
-  have hm'b : m' < b := by linarith [min_le_right (x + ε / 2) ((x + b) / 2)]
-  have hm' : m' ∈ γ.timeDomain := hball (by
-    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-    constructor <;> linarith)
-  have hsub := γ.interval_timeDomain.out ha hm'
-  have hsub' := γ'.interval_timeDomain.out hx' hb'
-  have f1 := free_flight_transfer γ ha hm' (by linarith) (fun t ht => hP t (hsub ht))
-    (fun t ht => hV t (hsub ht)) (fun t ht => hB' t ⟨ht.1, by linarith [ht.2]⟩)
-  have f2 := free_flight_transfer γ' hx' hb' hxb (fun t ht => hP' t (hsub' ht))
-    (fun t ht => hV' t (hsub' ht)) (fun t ht => hB' t ⟨by linarith [ht.1], ht.2⟩)
-  exact free_flight_concat hax.le hxm' f1.2 f2
-
--- The collision clause of a regular path, transferred to functions equal to its position and
--- velocity on its time interval, for any set of times.
-private theorem collision_transfer {P V : ℝ → Plane} (D : Set ℝ) (γ : RegularPath B) {t : ℝ}
-    (ht : t ∈ γ.timeDomain) (hP : ∀ s ∈ γ.timeDomain, P s = γ.position s)
-    (hV : ∀ s ∈ γ.timeDomain, V s = γ.velocity s) (hfr : P t ∈ frontier B) :
-    ∃ δ : ℝ, 0 < δ ∧ ∃ incoming outgoing n : Plane,
-      ‖incoming‖ = 1 ∧ ‖outgoing‖ = 1 ∧ IsInwardUnitNormal B (P t) n ∧
-      outgoing = incoming - (2 * inner ℝ incoming n) • n ∧
-      InnerProductGeometry.angle (-incoming) n = InnerProductGeometry.angle outgoing n ∧
-      V t = outgoing ∧
-      (∀ s ∈ D ∩ Ioo (t - δ) t, P s ∈ B ∧ P s = P t + (s - t) • incoming ∧ V s = incoming) ∧
-      (∀ s ∈ D ∩ Ioo t (t + δ), P s ∈ B ∧ P s = P t + (s - t) • outgoing ∧ V s = outgoing) := by
-  rw [hP t ht] at hfr ⊢
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp γ.open_timeDomain t ht
-  obtain ⟨δ, hδ, i, o, n, hi, ho, hn, hr, hang, hv, hb, ha⟩ := γ.collision t ht hfr
-  refine ⟨min δ ε, lt_min hδ hε, i, o, n, hi, ho, hn, hr, hang, by rw [hV t ht, hv],
-    fun s hs => ?_, fun s hs => ?_⟩
-  · have hsI : s ∈ γ.timeDomain := hball (by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hs.2.1, hs.2.2, min_le_right δ ε])
-    obtain ⟨h1, h2, h3⟩ := hb s ⟨hsI, by linarith [hs.2.1, min_le_left δ ε], hs.2.2⟩
-    rw [hP s hsI, hV s hsI]
-    exact ⟨h1, h2, h3⟩
-  · have hsI : s ∈ γ.timeDomain := hball (by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      constructor <;> linarith [hs.2.1, hs.2.2, min_le_right δ ε])
-    obtain ⟨h1, h2, h3⟩ := ha s ⟨hsI, hs.2.1, by linarith [hs.2.2, min_le_left δ ε]⟩
-    rw [hP s hsI, hV s hsI]
-    exact ⟨h1, h2, h3⟩
-
--- Two regular paths that agree on the overlap of their time intervals, which is nonempty, glue
--- to a regular path on the union.
-private noncomputable def glue (γ₁ γ₂ : RegularPath B)
-    (hagree : ∀ t ∈ γ₁.timeDomain ∩ γ₂.timeDomain,
-      γ₁.position t = γ₂.position t ∧ γ₁.velocity t = γ₂.velocity t)
-    (hne : (γ₁.timeDomain ∩ γ₂.timeDomain).Nonempty) : RegularPath B where
-  timeDomain := γ₁.timeDomain ∪ γ₂.timeDomain
-  open_timeDomain := γ₁.open_timeDomain.union γ₂.open_timeDomain
-  interval_timeDomain := by
+    (hne : (γ₁.timeDomain ∩ γ₂.timeDomain).Nonempty) :
+    ∃ γ : RegularPath B, γ.timeDomain = γ₁.timeDomain ∪ γ₂.timeDomain ∧
+      (∀ t ∈ γ₁.timeDomain, γ.position t = γ₁.position t ∧ γ.velocity t = γ₁.velocity t) ∧
+      ∀ t ∈ γ₂.timeDomain, γ.position t = γ₂.position t ∧ γ.velocity t = γ₂.velocity t := by
+  classical
+  obtain ⟨P, V, h₁, h₂⟩ : ∃ P V : ℝ → Plane,
+      (∀ t ∈ γ₁.timeDomain, P t = γ₁.position t ∧ V t = γ₁.velocity t) ∧
+      ∀ t ∈ γ₂.timeDomain, P t = γ₂.position t ∧ V t = γ₂.velocity t := by
+    refine ⟨γ₁.timeDomain.piecewise γ₁.position γ₂.position,
+      γ₁.timeDomain.piecewise γ₁.velocity γ₂.velocity, fun t ht => by simp [ht], fun t ht => ?_⟩
+    by_cases h : t ∈ γ₁.timeDomain
+    · simpa [h] using hagree t ⟨h, ht⟩
+    · simp [h]
+  -- Near each of its times the glued path is one of the two given paths.
+  have hloc : ∀ t ∈ γ₁.timeDomain ∪ γ₂.timeDomain, ∃ γ : RegularPath B, t ∈ γ.timeDomain ∧
+      ∀ s ∈ γ.timeDomain, P s = γ.position s ∧ V s = γ.velocity s := by
+    rintro t (h | h)
+    exacts [⟨γ₁, h, h₁⟩, ⟨γ₂, h, h₂⟩]
+  have hord : OrdConnected (γ₁.timeDomain ∪ γ₂.timeDomain) := by
     obtain ⟨x, hx₁, hx₂⟩ := hne
     exact isPreconnected_iff_ordConnected.mp (IsPreconnected.union x hx₁ hx₂
       γ₁.interval_timeDomain.isPreconnected γ₂.interval_timeDomain.isPreconnected)
-  position := gluePosition γ₁ γ₂
-  velocity := glueVelocity γ₁ γ₂
-  continuous_position := by
-    intro t ht
-    apply ContinuousAt.continuousWithinAt
-    rcases ht with h | h
-    · exact (γ₁.continuous_position.continuousAt (γ₁.open_timeDomain.mem_nhds h)).congr
-        (Filter.eventually_of_mem (γ₁.open_timeDomain.mem_nhds h)
-          fun u hu => (gluePosition_of_mem₁ hu).symm)
-    · exact (γ₂.continuous_position.continuousAt (γ₂.open_timeDomain.mem_nhds h)).congr
-        (Filter.eventually_of_mem (γ₂.open_timeDomain.mem_nhds h)
-          fun u hu => (gluePosition_of_mem₂ hagree hu).symm)
-  position_mem := by
-    rintro t (h | h)
-    · rw [gluePosition_of_mem₁ h]
-      exact γ₁.position_mem t h
-    · rw [gluePosition_of_mem₂ hagree h]
-      exact γ₂.position_mem t h
-  unit_speed := by
-    rintro t (h | h)
-    · rw [glueVelocity_of_mem₁ h]
-      exact γ₁.unit_speed t h
-    · rw [glueVelocity_of_mem₂ hagree h]
-      exact γ₂.unit_speed t h
-  avoids_singularities := by
-    rintro t (h | h)
-    · rw [gluePosition_of_mem₁ h]
-      exact γ₁.avoids_singularities t h
-    · rw [gluePosition_of_mem₂ hagree h]
-      exact γ₂.avoids_singularities t h
-  free_flight := by
-    intro a ha b hb hab hB'
-    have hP₁ : ∀ t ∈ γ₁.timeDomain, gluePosition γ₁ γ₂ t = γ₁.position t :=
-      fun _ ht => gluePosition_of_mem₁ ht
-    have hV₁ : ∀ t ∈ γ₁.timeDomain, glueVelocity γ₁ γ₂ t = γ₁.velocity t :=
-      fun _ ht => glueVelocity_of_mem₁ ht
-    have hP₂ : ∀ t ∈ γ₂.timeDomain, gluePosition γ₁ γ₂ t = γ₂.position t :=
-      fun _ ht => gluePosition_of_mem₂ hagree ht
-    have hV₂ : ∀ t ∈ γ₂.timeDomain, glueVelocity γ₁ γ₂ t = γ₂.velocity t :=
-      fun _ ht => glueVelocity_of_mem₂ hagree ht
-    by_cases hab₁ : a ∈ γ₁.timeDomain ∧ b ∈ γ₁.timeDomain
-    · have hsub := γ₁.interval_timeDomain.out hab₁.1 hab₁.2
-      exact free_flight_transfer γ₁ hab₁.1 hab₁.2 hab (fun t ht => hP₁ t (hsub ht))
-        (fun t ht => hV₁ t (hsub ht)) hB'
-    by_cases hab₂ : a ∈ γ₂.timeDomain ∧ b ∈ γ₂.timeDomain
-    · have hsub := γ₂.interval_timeDomain.out hab₂.1 hab₂.2
-      exact free_flight_transfer γ₂ hab₂.1 hab₂.2 hab (fun t ht => hP₂ t (hsub ht))
-        (fun t ht => hV₂ t (hsub ht)) hB'
-    obtain ⟨x, hx₁, hx₂⟩ := hne
-    by_cases ha₁ : a ∈ γ₁.timeDomain
-    · have hb₁ : b ∉ γ₁.timeDomain := fun hb₁ => hab₁ ⟨ha₁, hb₁⟩
-      have hb₂ : b ∈ γ₂.timeDomain := hb.resolve_left hb₁
-      have ha₂ : a ∉ γ₂.timeDomain := fun ha₂ => hab₂ ⟨ha₂, hb₂⟩
-      exact free_flight_cross γ₁ γ₂ hP₁ hV₁ hP₂ hV₂ ha₁ ha₂ hb₂ hb₁ hx₁ hx₂ hab hB'
-    · have ha₂ : a ∈ γ₂.timeDomain := ha.resolve_left ha₁
-      have hb₂ : b ∉ γ₂.timeDomain := fun hb₂ => hab₂ ⟨ha₂, hb₂⟩
-      have hb₁ : b ∈ γ₁.timeDomain := hb.resolve_right hb₂
-      exact free_flight_cross γ₂ γ₁ hP₂ hV₂ hP₁ hV₁ ha₂ ha₁ hb₁ hb₂ hx₂ hx₁ hab hB'
-  collision := by
-    intro t ht hfr
-    rcases ht with h | h
-    · exact collision_transfer _ γ₁ h (fun _ hs => gluePosition_of_mem₁ hs)
-        (fun _ hs => glueVelocity_of_mem₁ hs) hfr
-    · exact collision_transfer _ γ₂ h (fun _ hs => gluePosition_of_mem₂ hagree hs)
-        (fun _ hs => glueVelocity_of_mem₂ hagree hs) hfr
+  refine ⟨{ timeDomain := γ₁.timeDomain ∪ γ₂.timeDomain
+            open_timeDomain := γ₁.open_timeDomain.union γ₂.open_timeDomain
+            interval_timeDomain := hord
+            position := P
+            velocity := V
+            continuous_position := fun t ht => ?_
+            position_mem := fun t ht => ?_
+            unit_speed := fun t ht => ?_
+            avoids_singularities := fun t ht => ?_
+            free_flight := fun a ha b hb hab hB' => ?_
+            collision := fun t ht hfr => ?_ }, rfl, h₁, h₂⟩
+  · obtain ⟨γ, h, e⟩ := hloc t ht
+    have hdom := γ.open_timeDomain.mem_nhds h
+    exact ((γ.continuous_position.continuousAt hdom).congr
+      (Filter.eventually_of_mem hdom fun u hu => (e u hu).1.symm)).continuousWithinAt
+  · obtain ⟨γ, h, e⟩ := hloc t ht
+    exact (e t h).1 ▸ γ.position_mem t h
+  · obtain ⟨γ, h, e⟩ := hloc t ht
+    exact (e t h).2 ▸ γ.unit_speed t h
+  · obtain ⟨γ, h, e⟩ := hloc t ht
+    exact (e t h).1 ▸ γ.avoids_singularities t h
+  · have hev : ∀ t ∈ Icc a b, ∃ i, (P t ∉ frontier B → i = V t) ∧
+        ∀ᶠ u in 𝓝 t, P u = P t + (u - t) • V u ∧ V u = if u < t then i else V t := fun t ht => by
+      obtain ⟨γ, h, e⟩ := hloc t (hord.out ha hb ht)
+      obtain ⟨n, i, hn, hi, -, he⟩ := exists_eventually_eq hB γ h
+      rw [(e t h).1, (e t h).2]
+      refine ⟨i, fun hfr => ?_, he.mono fun u hu => by rw [(e u hu.1).1, (e u hu.1).2]; exact hu.2⟩
+      rcases hn with ⟨-, rfl⟩ | hn
+      exacts [by simpa using hi, absurd hn.1 hfr]
+    -- Inside `B` there is no reflection, so the straight motion from time `a` continues up to `b`.
+    have key : ∀ t ∈ Ico a b, P t = P a + (t - a) • V a ∧ V t = V a := fun t ht => by
+      refine isPreconnected_Ico.induction₂ (fun x y => P y = P x + (y - x) • V x ∧ V y = V x)
+        (fun x hx => ?_) (fun x y z _ _ _ h h' => ⟨?_, h'.2.trans h.2⟩)
+        (fun x y _ _ h => ⟨?_, h.2.symm⟩) (left_mem_Ico.mpr hab) ht
+      · obtain ⟨i, hi, he⟩ := hev x (Ico_subset_Icc_self hx)
+        filter_upwards [nhdsWithin_le_nhds he, self_mem_nhdsWithin] with y ⟨hP, hV⟩ hy
+        have hVy : V y = V x := by
+          rw [hV]
+          split_ifs with hyx
+          · exact hi fun hfr => Set.eq_empty_iff_forall_notMem.mp hB.inter_frontier_eq _
+              ⟨hB' x ⟨hy.1.trans_lt hyx, hx.2⟩, hfr⟩
+          · rfl
+        exact ⟨hVy ▸ hP, hVy⟩
+      · rw [h'.1, h.1, h.2]; module
+      · rw [h.1, h.2]; module
+    obtain ⟨i, -, he⟩ := hev b (right_mem_Icc.mpr hab.le)
+    obtain ⟨u, ⟨hP, -⟩, hu⟩ :=
+      ((he.filter_mono nhdsWithin_le_nhds).and (Ioo_mem_nhdsLT hab)).exists
+    obtain ⟨hPu, hVu⟩ := key u (Ioo_subset_Ico_self hu)
+    refine ⟨?_, key⟩
+    rw [hPu, hVu] at hP
+    rw [← sub_eq_iff_eq_add.mpr hP]
+    module
+  · obtain ⟨γ, h, e⟩ := hloc t ht
+    rw [(e t h).1] at hfr ⊢
+    obtain ⟨δ, hδ, i, o, n, hi, ho, hn, hr, hang, hv, hb, ha⟩ := γ.collision t h hfr
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp γ.open_timeDomain t h
+    rw [Real.ball_eq_Ioo] at hball
+    have hδε := min_le_left δ ε
+    have hεδ := min_le_right δ ε
+    refine ⟨min δ ε, lt_min hδ hε, i, o, n, hi, ho, hn, hr, hang, (e t h).2.trans hv,
+      fun s ⟨_, hs⟩ => ?_, fun s ⟨_, hs⟩ => ?_⟩
+    · have hsI : s ∈ γ.timeDomain := hball ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      rw [(e s hsI).1, (e s hsI).2]
+      exact hb s ⟨hsI, by linarith [hs.1], hs.2⟩
+    · have hsI : s ∈ γ.timeDomain := hball ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      rw [(e s hsI).1, (e s hsI).2]
+      exact ha s ⟨hsI, hs.1, by linarith [hs.2]⟩
 
 end RegularPath
 
@@ -679,44 +495,20 @@ public theorem billiard_flow (B : Set Plane) (_hB : IsBilliardTable B) :
     rw [hgraph] at h₁ h₂ ⊢
     obtain ⟨γ₁, h0₁, hs₁, hq₁, hv₁, hqs₁, hvs₁⟩ := h₁
     obtain ⟨γ₂, h0₂, ht₂, hq₂, hv₂, hqt₂, hvt₂⟩ := h₂
-    have hs₂ : s ∈ (γ₂.shift (-s)).timeDomain := by
-      change s + -s ∈ γ₂.timeDomain
-      simpa using h0₂
-    have hst₂ : s + t ∈ (γ₂.shift (-s)).timeDomain := by
-      change s + t + -s ∈ γ₂.timeDomain
-      simpa using ht₂
-    have hagree := RegularPath.eq_of_eq hB γ₁ (γ₂.shift (-s)) hs₁ hs₂
-      (by rw [hqs₁]; change _ = γ₂.position (s + -s); simp [hq₂])
-      (by rw [hvs₁]; change _ = γ₂.velocity (s + -s); simp [hv₂])
-    refine ⟨RegularPath.glue γ₁ (γ₂.shift (-s)) hagree ⟨s, hs₁, hs₂⟩, Or.inl h0₁, Or.inr hst₂,
-      ?_, ?_, ?_, ?_⟩
-    · change RegularPath.gluePosition γ₁ (γ₂.shift (-s)) 0 = _
-      rw [RegularPath.gluePosition_of_mem₁ h0₁, hq₁]
-    · change RegularPath.glueVelocity γ₁ (γ₂.shift (-s)) 0 = _
-      rw [RegularPath.glueVelocity_of_mem₁ h0₁, hv₁]
-    · change RegularPath.gluePosition γ₁ (γ₂.shift (-s)) (s + t) = _
-      rw [RegularPath.gluePosition_of_mem₂ hagree hst₂]
-      change γ₂.position (s + t + -s) = _
-      simpa using hqt₂
-    · change RegularPath.glueVelocity γ₁ (γ₂.shift (-s)) (s + t) = _
-      rw [RegularPath.glueVelocity_of_mem₂ hagree hst₂]
-      change γ₂.velocity (s + t + -s) = _
-      simpa using hvt₂
+    have hs₂ : s ∈ (γ₂.shift (-s)).timeDomain := by simpa [RegularPath.shift] using h0₂
+    have hst₂ : s + t ∈ (γ₂.shift (-s)).timeDomain := by simpa [RegularPath.shift] using ht₂
+    obtain ⟨γ, hγ, e₁, e₂⟩ := RegularPath.exists_glue hB γ₁ (γ₂.shift (-s))
+      (RegularPath.eq_of_eq hB γ₁ (γ₂.shift (-s)) hs₁ hs₂
+        (by simp [RegularPath.shift, hqs₁, hq₂]) (by simp [RegularPath.shift, hvs₁, hv₂]))
+      ⟨s, hs₁, hs₂⟩
+    exact ⟨γ, hγ ▸ Or.inl h0₁, hγ ▸ Or.inr hst₂, (e₁ 0 h0₁).1.trans hq₁, (e₁ 0 h0₁).2.trans hv₁,
+      (e₂ _ hst₂).1.trans (by simpa [RegularPath.shift] using hqt₂),
+      (e₂ _ hst₂).2.trans (by simpa [RegularPath.shift] using hvt₂)⟩
   · intro t z z' h
     rw [hgraph] at h ⊢
     obtain ⟨γ, h0, ht, hq, hv, hqt, hvt⟩ := h
-    refine ⟨γ.shift t, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · change 0 + t ∈ γ.timeDomain
-      simpa using ht
-    · change -t + t ∈ γ.timeDomain
-      simpa using h0
-    · change γ.position (0 + t) = _
-      simpa using hqt
-    · change γ.velocity (0 + t) = _
-      simpa using hvt
-    · change γ.position (-t + t) = _
-      simpa using hq
-    · change γ.velocity (-t + t) = _
-      simpa using hv
+    exact ⟨γ.shift t, by simpa [RegularPath.shift] using ht, by simpa [RegularPath.shift] using h0,
+      by simpa [RegularPath.shift] using hqt, by simpa [RegularPath.shift] using hvt,
+      by simpa [RegularPath.shift] using hq, by simpa [RegularPath.shift] using hv⟩
 
 end WantedExt.Dynamics.BilliardTablesAndFlows

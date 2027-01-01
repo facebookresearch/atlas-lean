@@ -1,6 +1,6 @@
 # Distinct edge weights give a unique minimum spanning tree
 
-If $G$ is a finite connected simple graph whose edge weights are pairwise distinct, then $G$ has exactly one minimum spanning tree. This uniqueness is what makes fragment-merging algorithms such as Borůvka's and the distributed Gallager-Humblet-Spira algorithm well defined: all fragments merging along their MOEs in any order build the same tree.
+If $G$ is a finite connected simple graph whose real edge weights are pairwise distinct, then $G$ has exactly one minimum spanning tree. This uniqueness is what makes fragment-merging algorithms such as Borůvka's and the distributed Gallager-Humblet-Spira algorithm well defined: all fragments (the subtrees built so far) merging along their minimum-weight outgoing edges (MOEs) in any order build the same tree.
 
 ## Proof sketch
 
@@ -9,6 +9,7 @@ Every edge of an MST $T$ is the MOE of one side of the cut obtained by deleting 
 ## Depends on
 
 - [Minimum-weight outgoing edges of a vertex set](minimum-weight-outgoing-edge.md)
+- [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
 
 ## Proof depends on
 

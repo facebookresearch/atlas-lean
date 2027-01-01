@@ -72,10 +72,6 @@ private theorem cube_zero_pow_four (R : Type*) [CommRing R] (t : R) (ht : t ^ 3 
   have : t ^ 4 = t * t ^ 3 := by ring
   rw [this, ht, mul_zero]
 
-private theorem cube_zero_sq_mul (R : Type*) [CommRing R] (t z : R) (ht : t ^ 3 = 0) :
-    t ^ 2 * (t * z) = 0 := by
-  have h : t ^ 2 * (t * z) = t ^ 3 * z := by ring
-  rw [h, ht, zero_mul]
 
 -- Helper: (1 + 5b^2)(1 - 5b^2) = 1 when b^4 = 0 (Step 2a unit fact).
 private theorem one_add_five_sq_unit (R : Type*) [CommRing R] (b : R) (hb : b ^ 4 = 0) :

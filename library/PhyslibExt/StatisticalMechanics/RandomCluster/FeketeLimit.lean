@@ -78,19 +78,13 @@ lemma fkl_superMultiplicative_satisfiable :
       c ≠ 0 ∧ BddBelow (Set.range fun n => u n / n)
         ∧ Tendsto (fun n => e n / n) atTop (𝓝 c)
         ∧ Tendsto (fun n => u n / e n) atTop (𝓝 (hsub.lim / c)) := by
-  refine ⟨fun _ => (0:ℝ), fkl_subadditive_zero, fun n => (n:ℝ), 1, one_ne_zero, ?_, ?_, ?_⟩
-  · exact ⟨0, by rintro x ⟨n, rfl⟩; simp⟩
-  · refine Filter.Tendsto.congr' ?_ (tendsto_const_nhds (x := (1:ℝ)))
-    filter_upwards [eventually_ne_atTop 0] with n hn
-    have : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-    field_simp
-  · exact fkl_tendsto_div_of_subadditive _ fkl_subadditive_zero ⟨0, by rintro x ⟨n, rfl⟩; simp⟩
-      (fun n => (n:ℝ)) 1 one_ne_zero
-      (by
-        refine Filter.Tendsto.congr' ?_ (tendsto_const_nhds (x := (1:ℝ)))
-        filter_upwards [eventually_ne_atTop 0] with n hn
-        have : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-        field_simp)
+  have hbdd : BddBelow (Set.range fun n : ℕ => (0:ℝ) / n) := ⟨0, by rintro x ⟨n, rfl⟩; simp⟩
+  have hnormalizer_tendsto_one : Tendsto (fun n : ℕ => (n:ℝ) / n) atTop (𝓝 1) := by
+    simpa only [add_zero] using (tendsto_natCast_div_add_atTop (0 : ℝ))
+  exact ⟨fun _ => (0:ℝ), fkl_subadditive_zero, fun n => (n:ℝ), 1, one_ne_zero, hbdd,
+    hnormalizer_tendsto_one,
+    fkl_tendsto_div_of_subadditive _ fkl_subadditive_zero hbdd (fun n => (n:ℝ)) 1 one_ne_zero
+      hnormalizer_tendsto_one⟩
 
 end FK
 

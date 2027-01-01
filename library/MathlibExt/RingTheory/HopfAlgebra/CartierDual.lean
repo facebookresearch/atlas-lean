@@ -59,6 +59,20 @@ namespace CartierDual
 
 noncomputable section
 
+/-- Let `R` be a commutative ring, let `M`, `N`, `P`, `Q` be `R`-modules, let `f : M → P` and
+`g : N → Q` be `R`-linear maps, and let `w` be a tensor in `P* ⊗ Q*`. The functional on `M ⊗ N`
+given by the image of `w` under the tensor product of the transposes of `f` and `g` is the
+functional on `P ⊗ Q` given by `w`, composed with `f ⊗ g`. -/
+private theorem dualDistrib_map_dualMap {R M N P Q : Type*} [CommRing R]
+    [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [AddCommMonoid Q]
+    [Module R M] [Module R N] [Module R P] [Module R Q]
+    (f : M →ₗ[R] P) (g : N →ₗ[R] Q) (w : Module.Dual R P ⊗[R] Module.Dual R Q) :
+    TensorProduct.dualDistrib R M N (TensorProduct.map f.dualMap g.dualMap w) =
+      TensorProduct.dualDistrib R P Q w ∘ₗ TensorProduct.map f g := by
+  induction w with
+  | tmul p q => exact TensorProduct.ext' fun _ _ => rfl
+  | add w₁ w₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂, LinearMap.add_comp]
+
 section TransposeOfComul
 
 variable (R : Type u) (A : Type v) [CommRing R] [AddCommMonoid A] [Module R A] [Coalgebra R A]
@@ -155,14 +169,7 @@ def dualOneEquiv : Module.Dual R R ≃ₗ[R] R := LinearMap.ringLmapEquivSelf R 
 
 theorem dualOneEquiv_apply (ψ : Module.Dual R R) : dualOneEquiv R ψ = ψ 1 := rfl
 
-theorem dualOneEquiv_symm_apply (r x : R) : (dualOneEquiv R).symm r x = x * r := by
-  have h1 : ((dualOneEquiv R).symm r) 1 = r := by
-    have h := (dualOneEquiv R).apply_symm_apply r
-    rwa [dualOneEquiv_apply] at h
-  calc ((dualOneEquiv R).symm r) x = ((dualOneEquiv R).symm r) (x • (1 : R)) := by
-        rw [smul_eq_mul, mul_one]
-    _ = x • ((dualOneEquiv R).symm r) 1 := map_smul _ x 1
-    _ = x * r := by rw [h1, smul_eq_mul]
+theorem dualOneEquiv_symm_apply (r x : R) : (dualOneEquiv R).symm r x = x * r := rfl
 
 def dualCounit : Module.Dual R A →ₗ[R] R :=
   (dualOneEquiv R).toLinearMap ∘ₗ (Algebra.linearMap R A).dualMap
@@ -434,7 +441,6 @@ section Multiplicativity
 variable [Bialgebra R A] [Module.Finite R A] [Module.Free R A]
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_map_dualMul_dualMul
     (T : (Module.Dual R A ⊗[R] Module.Dual R A) ⊗[R]
       (Module.Dual R A ⊗[R] Module.Dual R A)) (a b : A) :
@@ -443,12 +449,9 @@ theorem dualDistrib_map_dualMul_dualMul
       TensorProduct.dualDistrib R (A ⊗[R] A) (A ⊗[R] A)
         (TensorProduct.map (TensorProduct.dualDistrib R A A) (TensorProduct.dualDistrib R A A) T)
         (Coalgebra.comul a ⊗ₜ[R] Coalgebra.comul b) := by
-  induction T using TensorProduct.induction_on with
-  | zero => simp
-  | tmul s t =>
-      simp only [TensorProduct.map_tmul, TensorProduct.dualDistrib_apply,
-        dualMul_apply_eq_pairing]
-  | add T₁ T₂ ih₁ ih₂ => simp only [map_add, LinearMap.add_apply, ih₁, ih₂]
+  rw [show TensorProduct.map (dualMul R A) (dualMul R A) T = _ from
+    LinearMap.congr_fun (TensorProduct.map_comp _ _ _ _) T]
+  exact LinearMap.congr_fun (dualDistrib_map_dualMap _ _ _) (a ⊗ₜ[R] b)
 
 omit [Module.Finite R A] [Module.Free R A] in
 theorem dualDistrib_map_dualDistrib_ttcomm :
@@ -488,19 +491,13 @@ theorem dualDistrib_map_dualDistrib_ttcomm_apply
     LinearMap.dualMap_apply] using h
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_dualMap_mul'_tmul (f g : Module.Dual R A)
     (W : (A ⊗[R] A) ⊗[R] (A ⊗[R] A)) :
     TensorProduct.dualDistrib R (A ⊗[R] A) (A ⊗[R] A)
         (((LinearMap.mul' R A).dualMap f) ⊗ₜ[R] ((LinearMap.mul' R A).dualMap g)) W =
       TensorProduct.dualDistrib R A A (f ⊗ₜ[R] g)
-        (TensorProduct.map (LinearMap.mul' R A) (LinearMap.mul' R A) W) := by
-  induction W using TensorProduct.induction_on with
-  | zero => simp
-  | tmul Z W' =>
-      simp only [TensorProduct.dualDistrib_apply, LinearMap.dualMap_apply,
-        TensorProduct.map_tmul]
-  | add W₁ W₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂]
+        (TensorProduct.map (LinearMap.mul' R A) (LinearMap.mul' R A) W) :=
+  LinearMap.congr_fun (dualDistrib_map_dualMap _ _ (f ⊗ₜ[R] g)) W
 
 omit [Module.Finite R A] [Module.Free R A] in
 
@@ -545,34 +542,18 @@ section HopfDischarge
 variable [HopfAlgebra R A] [Module.Finite R A] [Module.Free R A]
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_rTensor_dualMap (S : A →ₗ[R] A)
     (w : Module.Dual R A ⊗[R] Module.Dual R A) :
     TensorProduct.dualDistrib R A A ((S.dualMap).rTensor (Module.Dual R A) w) =
-      (TensorProduct.dualDistrib R A A w) ∘ₗ (S.rTensor A) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp
-  | tmul f g =>
-      apply TensorProduct.ext'
-      intro x y
-      simp only [LinearMap.rTensor_tmul, TensorProduct.dualDistrib_apply, LinearMap.comp_apply,
-        LinearMap.dualMap_apply]
-  | add w₁ w₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂, LinearMap.add_comp]
+      (TensorProduct.dualDistrib R A A w) ∘ₗ (S.rTensor A) :=
+  dualDistrib_map_dualMap S .id w
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_lTensor_dualMap (S : A →ₗ[R] A)
     (w : Module.Dual R A ⊗[R] Module.Dual R A) :
     TensorProduct.dualDistrib R A A ((S.dualMap).lTensor (Module.Dual R A) w) =
-      (TensorProduct.dualDistrib R A A w) ∘ₗ (S.lTensor A) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp
-  | tmul f g =>
-      apply TensorProduct.ext'
-      intro x y
-      simp only [LinearMap.lTensor_tmul, TensorProduct.dualDistrib_apply, LinearMap.comp_apply,
-        LinearMap.dualMap_apply]
-  | add w₁ w₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂, LinearMap.add_comp]
+      (TensorProduct.dualDistrib R A A w) ∘ₗ (S.lTensor A) :=
+  dualDistrib_map_dualMap .id S w
 
 theorem dualMul_antipode_rTensor_dualComul (φ : Module.Dual R A) :
     dualMul R A
@@ -771,28 +752,16 @@ theorem dualConv_mul'_antipode_rTensor_dualComul :
         ((HopfAlgebra.antipode R (A := A)).dualMap).rTensor (Module.Dual R A) ∘ₗ
         dualComul R A =
       Algebra.linearMap R (Module.Dual R A) ∘ₗ dualCounit R A := by
-  refine LinearMap.ext fun φ => ?_
-  simp only [LinearMap.comp_apply]
-  show LinearMap.mul' R (Module.Dual R A)
-      (((HopfAlgebra.antipode R (A := A)).dualMap).rTensor (Module.Dual R A)
-        (dualComul R A φ)) =
-    dualUnit R A (dualCounit R A φ)
   rw [mul'_eq_dualMul R A]
-  exact dualMul_antipode_rTensor_dualComul R A φ
+  exact LinearMap.ext (dualMul_antipode_rTensor_dualComul R A)
 
 theorem dualConv_mul'_antipode_lTensor_dualComul :
     LinearMap.mul' R (Module.Dual R A) ∘ₗ
         ((HopfAlgebra.antipode R (A := A)).dualMap).lTensor (Module.Dual R A) ∘ₗ
         dualComul R A =
       Algebra.linearMap R (Module.Dual R A) ∘ₗ dualCounit R A := by
-  refine LinearMap.ext fun φ => ?_
-  simp only [LinearMap.comp_apply]
-  show LinearMap.mul' R (Module.Dual R A)
-      (((HopfAlgebra.antipode R (A := A)).dualMap).lTensor (Module.Dual R A)
-        (dualComul R A φ)) =
-    dualUnit R A (dualCounit R A φ)
   rw [mul'_eq_dualMul R A]
-  exact dualMul_antipode_lTensor_dualComul R A φ
+  exact LinearMap.ext (dualMul_antipode_lTensor_dualComul R A)
 
 @[reducible] def dualHopfAlgebraOfFiniteFree : HopfAlgebra R (Module.Dual R A) where
   toBialgebra := dualBialgebraOfFiniteFree R A
@@ -819,14 +788,8 @@ variable (R : Type u) (A : Type v) [CommRing R] [AddCommMonoid A] [Module R A]
 theorem dualDistrib_comm_apply (w : Module.Dual R A ⊗[R] Module.Dual R A) (a b : A) :
     TensorProduct.dualDistrib R A A
         (TensorProduct.comm R (Module.Dual R A) (Module.Dual R A) w) (a ⊗ₜ[R] b) =
-      TensorProduct.dualDistrib R A A w (b ⊗ₜ[R] a) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp
-  | tmul f g =>
-      rw [TensorProduct.comm_tmul, TensorProduct.dualDistrib_apply,
-        TensorProduct.dualDistrib_apply]
-      exact mul_comm (g a) (f b)
-  | add w₁ w₂ ih₁ ih₂ => simp only [map_add, LinearMap.add_apply, ih₁, ih₂]
+      TensorProduct.dualDistrib R A A w (b ⊗ₜ[R] a) :=
+  (TensorProduct.dualDistrib_apply_comm w (a ⊗ₜ[R] b)).symm
 
 end PairingSwap
 
@@ -859,13 +822,9 @@ theorem comm_comp_dualComul :
 
 theorem dualCoalgebraOfFiniteFree_isCocomm :
     letI : Coalgebra R (Module.Dual R A) := dualCoalgebraOfFiniteFree R A
-    Coalgebra.IsCocomm R (Module.Dual R A) := by
+    Coalgebra.IsCocomm R (Module.Dual R A) :=
   letI : Coalgebra R (Module.Dual R A) := dualCoalgebraOfFiniteFree R A
-  refine ⟨LinearMap.ext fun φ => ?_⟩
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  show TensorProduct.comm R (Module.Dual R A) (Module.Dual R A) (dualComul R A φ) =
-    dualComul R A φ
-  exact comm_dualComul R A φ
+  ⟨comm_comp_dualComul R A⟩
 
 end Cocomm
 
@@ -894,13 +853,8 @@ theorem dualCommBialgebraOfFiniteFree_eq_dualBialgebraOfFiniteFree :
 
 theorem dualCommBialgebraOfFiniteFree_isCocomm :
     letI : Coalgebra R (Module.Dual R A) := (dualCommBialgebraOfFiniteFree R A).toCoalgebra
-    Coalgebra.IsCocomm R (Module.Dual R A) := by
-  letI : Coalgebra R (Module.Dual R A) := (dualCommBialgebraOfFiniteFree R A).toCoalgebra
-  refine ⟨LinearMap.ext fun φ => ?_⟩
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  show TensorProduct.comm R (Module.Dual R A) (Module.Dual R A) (dualComul R A φ) =
-    dualComul R A φ
-  exact comm_dualComul R A φ
+    Coalgebra.IsCocomm R (Module.Dual R A) :=
+  dualCoalgebraOfFiniteFree_isCocomm R A
 
 end CommBialgebraPackage
 
@@ -1007,6 +961,12 @@ theorem algebraMap_def (r : R) :
     algebraMap R (CartierDual R A) r a = Coalgebra.counit (R := R) a * r :=
   dualUnit_apply R A r a
 
+/-- Let `R` and `A` be commutative rings and `A` an `R`-bialgebra. The tensor square of the
+identification of the Cartier dual of `A` with the linear dual of `A` fixes every tensor. -/
+private theorem map_toDual_toDual (x : CartierDual R A ⊗[R] CartierDual R A) :
+    TensorProduct.map (toDual R A).toLinearMap (toDual R A).toLinearMap x = x :=
+  LinearMap.congr_fun (TensorProduct.map_id (R := R) (M := Module.Dual R A)) x
+
 variable (R A)
 variable [Module.Finite R A] [Module.Free R A]
 
@@ -1032,13 +992,8 @@ variable {R A}
 theorem comul_def (φ : CartierDual R A) :
     TensorProduct.map (toDual R A).toLinearMap (toDual R A).toLinearMap
         (Coalgebra.comul (R := R) φ) =
-      dualComul R A (toDual R A φ) := by
-  have hid : TensorProduct.map (toDual R A).toLinearMap (toDual R A).toLinearMap =
-      (LinearMap.id : Module.Dual R A ⊗[R] Module.Dual R A →ₗ[R]
-        Module.Dual R A ⊗[R] Module.Dual R A) :=
-    TensorProduct.ext' fun _ _ => rfl
-  rw [hid]
-  rfl
+      dualComul R A (toDual R A φ) :=
+  map_toDual_toDual _
 
 theorem comul_pairing (φ : CartierDual R A) (a b : A) :
     TensorProduct.dualDistrib R A A
@@ -1062,15 +1017,9 @@ theorem tmul_eq_of_pairing_eq {x y : CartierDual R A ⊗[R] CartierDual R A}
       TensorProduct.dualDistrib R A A
           (TensorProduct.map (toDual R A).toLinearMap (toDual R A).toLinearMap y) (a ⊗ₜ[R] b)) :
     x = y := by
-  have hid : TensorProduct.map (toDual R A).toLinearMap (toDual R A).toLinearMap =
-      (LinearMap.id : Module.Dual R A ⊗[R] Module.Dual R A →ₗ[R]
-        Module.Dual R A ⊗[R] Module.Dual R A) :=
-    TensorProduct.ext' fun _ _ => rfl
-  rw [hid] at h
-  have hinj : Function.Injective (TensorProduct.dualDistrib R A A) := by
-    rw [← TensorProduct.toLinearMap_dualDistribEquiv]
-    exact (TensorProduct.dualDistribEquiv R A A).injective
-  exact hinj (TensorProduct.ext' fun a b => h a b)
+  simp only [map_toDual_toDual] at h
+  exact (TensorProduct.dualDistribEquiv R A A).injective ((dualDistribEquiv_apply_eq R A x).trans
+    ((TensorProduct.ext' h).trans (dualDistribEquiv_apply_eq R A y).symm))
 
 @[simp] theorem counit_apply (φ : CartierDual R A) : Coalgebra.counit (R := R) φ = φ 1 :=
   dualCounit_apply R A _
@@ -1143,11 +1092,8 @@ theorem dualDistrib_map_map (f : A →ₐc[R] B) (φ ψ : CartierDual R B) (z : 
     TensorProduct.dualDistrib R B B (toDual R B φ ⊗ₜ[R] toDual R B ψ)
         (TensorProduct.map (f : A →ₗ[R] B) (f : A →ₗ[R] B) z) =
       TensorProduct.dualDistrib R A A
-        (toDual R A (mapLinear f φ) ⊗ₜ[R] toDual R A (mapLinear f ψ)) z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
-  | tmul a b => rfl
-  | add x y hx hy => simp only [map_add, hx, hy]
+        (toDual R A (mapLinear f φ) ⊗ₜ[R] toDual R A (mapLinear f ψ)) z :=
+  (LinearMap.congr_fun (dualDistrib_map_dualMap _ _ (toDual R B φ ⊗ₜ[R] toDual R B ψ)) z).symm
 
 omit [Module.Finite R A] [Module.Free R A] [Module.Finite R B] [Module.Free R B] in
 theorem mapLinear_mul (f : A →ₐc[R] B) (φ ψ : CartierDual R B) :
@@ -1179,10 +1125,9 @@ theorem dualDistrib_map_mapAlgHom (f : A →ₐc[R] B)
       TensorProduct.dualDistrib R B B
         (TensorProduct.map (toDual R B).toLinearMap (toDual R B).toLinearMap w)
         (f a ⊗ₜ[R] f b) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
-  | tmul φ ψ => rfl
-  | add x y hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
+  rw [map_toDual_toDual, map_toDual_toDual]
+  exact LinearMap.congr_fun (dualDistrib_map_dualMap (f : A →ₗ[R] B) (f : A →ₗ[R] B) w)
+    (a ⊗ₜ[R] b)
 
 theorem counit_comp_mapAlgHom (f : A →ₐc[R] B) :
     (Bialgebra.counitAlgHom R (CartierDual R A)).comp (mapAlgHom f) =

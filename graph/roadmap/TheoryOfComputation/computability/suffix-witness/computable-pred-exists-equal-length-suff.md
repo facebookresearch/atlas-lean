@@ -5,4 +5,4 @@ binary words, then it is decidable whether some word $y$ with $|y|=|x|$ has $F(x
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Decidability of equal-length binary extension is proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Decidability of equal-length binary extension is proved here.

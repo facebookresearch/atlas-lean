@@ -159,9 +159,9 @@ theorem cumulativeRegret_nonneg [NeZero k] (ν : StochasticBandit k) {n : ℕ} (
     0 ≤ cumulativeRegret ν h :=
   sum_nonneg fun t _ ↦ sub_nonneg.2 (ν.mean_le_maxMean (h t).1)
 
-/- The simple regret is integrable under every probability measure, being bounded by the sum of
-the absolute gaps. -/
-private theorem integrable_simpleRegret [NeZero k] (ν : StochasticBandit k) {n : ℕ}
+-- The simple regret is integrable under every probability measure, being bounded by the sum of
+-- the absolute gaps.
+theorem integrable_simpleRegret [NeZero k] (ν : StochasticBandit k) {n : ℕ}
     (μ : Measure (History k n × Fin k)) [IsFiniteMeasure μ] :
     Integrable (simpleRegret ν) μ := by
   refine (integrable_const (∑ j, |ν.maxMean - ν.mean j|)).mono'

@@ -316,15 +316,6 @@ private theorem expectedGain_lipschitz (hy : y ∈ p.men.types) (c c' : ℝ) :
     _ = p.discount * |c - c'| := by
         rw [integral_const_mul, Population.integral_marginal, mul_one]
 
-private theorem continuous_expectedGain (hy : y ∈ p.men.types) :
-    Continuous (expectedGain (p := p) (W := W) (y := y)) := by
-  refine Metric.continuous_iff.2 fun c ε hε => ⟨ε, hε, fun c' hc' => ?_⟩
-  rw [Real.dist_eq] at hc' ⊢
-  have := expectedGain_lipschitz (W := W) hy c' c
-  have hβ := p.discount_lt_one
-  have hβ' := p.discount_pos
-  nlinarith [abs_nonneg (c' - c)]
-
 -- The continuation value solves `(1 - β) c = G(c)`, which has exactly one root.
 private theorem exists_root (hy : y ∈ p.men.types) :
     ∃ c, 0 ≤ c ∧ (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c := by
@@ -333,7 +324,8 @@ private theorem exists_root (hy : y ∈ p.men.types) :
   have hc₁ : 0 ≤ c₁ := div_nonneg (expectedGain_nonneg 0) (by linarith)
   have hcont : ContinuousOn (fun c => (1 - p.discount) * c -
       expectedGain (p := p) (W := W) (y := y) c) (Icc 0 c₁) :=
-    ((continuous_const.mul continuous_id).sub (continuous_expectedGain hy)).continuousOn
+    ((continuous_const.mul continuous_id).sub (LipschitzWith.of_dist_le'
+      fun a b => expectedGain_lipschitz hy a b).continuous).continuousOn
   have h0 : (0 : ℝ) ∈ Icc ((1 - p.discount) * 0 - expectedGain (p := p) (W := W) (y := y) 0)
       ((1 - p.discount) * c₁ - expectedGain (p := p) (W := W) (y := y) c₁) := by
     constructor
@@ -467,19 +459,9 @@ end Positivity
 
 /-! ### The marriage payoff increases with the signal -/
 
-private theorem div_one_sub_continuous' (β : ℝ) : Continuous fun x : ℝ => x / (1 - β) :=
-  continuous_id.div_const _
-
 section Increasing
 
 variable {p : Market} {W : StationaryProfile} {y : ℝ}
-
--- The swap of the plane preserves Lebesgue measure.
-private theorem volume_preimage_swap (S : Set (ℝ × ℝ)) (hS : MeasurableSet S) :
-    volume (Prod.swap ⁻¹' S) = volume S := by
-  rw [Measure.volume_eq_prod]
-  exact (Measure.measurePreserving_swap (μ := (volume : Measure ℝ))
-    (ν := (volume : Measure ℝ))).measure_preimage hS.nullMeasurableSet
 
 -- The set of pairs `s < t` of types where both partners accept with positive probability has
 -- positive measure.
@@ -519,7 +501,8 @@ private theorem volume_pos_pairs (hW : AcceptsSome p W) (hy : y ∈ p.men.types)
   have hT0 : volume T = 0 := le_antisymm hT zero_le
   have : volume (E ×ˢ E) = 0 := by
     refine measure_mono_null hEE (measure_union_null (measure_union_null hT0 ?_) hdiag)
-    rw [volume_preimage_swap T hTm, hT0]
+    rw [Measure.volume_eq_prod, Measure.measurePreserving_swap.measure_preimage
+      hTm.nullMeasurableSet, ← Measure.volume_eq_prod, hT0]
   rw [Measure.volume_eq_prod, Measure.prod_prod] at this
   exact (mul_eq_zero.1 this).elim hEpos.ne' hEpos.ne'
 
@@ -554,9 +537,7 @@ private theorem marriagePayoff_strictMonoOn (hW : AcceptsSome p W) (hy : y ∈ p
   set k' := fun x => p.women.posterior x θ'
   have e := MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals
     p.women.typeLower p.women.typeUpper (fun x => x / (1 - β)) (fun x => P x * k' x)
-    (fun x => P x * k x) (fun _ => 1) ((continuous_id.div_const _).integrableOn_Icc)
-    (integrableOn_acceptance' _ _ W hy hθ') (integrableOn_acceptance' _ _ W hy hθ)
-    (integrableOn_const measure_Icc_lt_top.ne)
+    (fun x => P x * k x) (fun _ => 1)
     (integrableOn_acceptance _ _ W hy hθ' (continuous_id.div_const _).continuousOn)
     (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
     (integrableOn_acceptance _ _ W hy hθ (continuous_id.div_const _).continuousOn)
@@ -598,8 +579,10 @@ private theorem marriagePayoff_strictMonoOn (hW : AcceptsSome p W) (hy : y ∈ p
           IntegrableOn (fun q : ℝ × ℝ => F₁ q.1 * F₂ q.2) (S ×ˢ S) := fun h₁ h₂ => by
         rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict]
         exact Integrable.mul_prod (μ := volume.restrict S) (ν := volume.restrict S) h₁ h₂
-      have hfg := integrableOn_acceptance _ _ W hy hθ' (div_one_sub_continuous' β).continuousOn
-      have hfh := integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous' β).continuousOn
+      have hfg := integrableOn_acceptance _ _ W hy hθ'
+        (continuous_id'.div_const (1 - β)).continuousOn
+      have hfh := integrableOn_acceptance _ _ W hy hθ
+        (continuous_id'.div_const (1 - β)).continuousOn
       have hg := integrableOn_acceptance' _ _ W hy hθ'
       have hh := integrableOn_acceptance' _ _ W hy hθ
       have hsum := (((hsq hfg hh).sub (hsq hfh hg)).sub (hsq hg hfh)).add (hsq hh hfg)
@@ -799,24 +782,13 @@ private instance (p : Market) (n : ℕ) : IsProbabilityMeasure (histLaw p n) := 
   unfold histLaw
   infer_instance
 
-private theorem historyMeasure_eq (p : Market) (t : ℕ) :
-    historyMeasure p.women t = histLaw p (t + 1) := rfl
-
 -- Integrating over `n + 1` meetings: over the last one and over the first `n`.
 private theorem integral_histLaw_succ (p : Market) (n : ℕ) (F : (Fin (n + 1) → ℝ × ℝ) → ℝ) :
     ∫ h, F h ∂histLaw p (n + 1) =
       ∫ q, F (Fin.snoc q.2 q.1) ∂((draw p).prod (histLaw p n)) := by
-  set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ × ℝ) (Fin.last n)
-  have hmp : MeasurePreserving e (histLaw p (n + 1)) ((draw p).prod (histLaw p n)) :=
-    measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => draw p) (Fin.last n)
-  rw [← hmp.integral_comp' (fun q => F (Fin.snoc q.2 q.1))]
-  congr 1
-  funext h
-  congr 1
-  have := e.symm_apply_apply h
-  simp only [e, MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply,
-    Fin.insertNth_last'] at this
-  exact this.symm
+  have h := ((measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => draw p)
+    (Fin.last n)).symm _).integral_comp' F
+  simpa [histLaw, Fin.insertNthEquiv_apply, Fin.insertNth_last'] using h.symm
 
 -- Almost surely every meeting's signal lies in the signals.
 private theorem ae_histLaw_mem (p : Market) (n : ℕ) :
@@ -884,21 +856,12 @@ private theorem measurable_stay (hy : y ∈ p.men.types) {π : Policy} (hπ : Ad
   exact Measurable.ite hset (measurable_const.sub ((measurable_accM hy).comp
     ((measurable_pi_apply i).fst))) measurable_const
 
-private theorem measurable_snoc (t : ℕ) :
-    Measurable fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ) := by
-  set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (t + 1) => ℝ × ℝ) (Fin.last t)
-  have : (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) =
-      e.symm := by
-    funext q
-    simp only [e, MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply,
-      Fin.insertNth_last']
-  rw [this]
-  exact e.symm.measurable
-
 private theorem measurableSet_policy_snoc {π : Policy} (hπ : Admissible π) (t : ℕ) :
     MeasurableSet {q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) |
-      π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) = true} :=
-  measurable_snoc t (measurableSet_policy hπ t)
+      π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) = true} := by
+  have h := (MeasurableEquiv.piFinSuccAbove (fun _ => ℝ × ℝ) (Fin.last t)).symm.measurable
+    (measurableSet_policy hπ t)
+  simpa [Set.preimage, Fin.insertNthEquiv_apply, Fin.insertNth_last'] using h
 
 -- The survival probability `J t` after `t` meetings.
 private def J (π : Policy) (t : ℕ) : ℝ :=
@@ -929,7 +892,8 @@ private theorem periodPayoff_eq (π : Policy) (t : ℕ) :
       ∫ q, stay (p := p) (W := W) (y := y) π t q.2 *
         (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then payM p W y q.1.1 else 0)
         ∂((draw p).prod (histLaw p t)) := by
-  rw [periodPayoff, historyMeasure_eq, integral_histLaw_succ]
+  rw [periodPayoff]
+  refine (congrArg _ (integral_histLaw_succ p t _)).trans ?_
   congr 1
   refine integral_congr_ae ?_
   have h1 : ∀ᵐ q ∂((draw p).prod (histLaw p t)), q.1.1 ∈ p.women.signals :=
@@ -971,9 +935,6 @@ section Verification
 
 variable {p : Market} {W : StationaryProfile} {y : ℝ}
 
-private theorem payM_nonneg (hy : y ∈ p.men.types) (θ : ℝ) : 0 ≤ payM p W y θ :=
-  (payM_mem (W := W) hy θ).1
-
 private theorem measurable_dec {π : Policy} (hπ : Admissible π) (t : ℕ) {u v : ℝ × ℝ → ℝ}
     (hu : Measurable u) (hv : Measurable v) :
     Measurable fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) =>
@@ -987,7 +948,7 @@ private theorem periodPayoff_nonneg (hy : y ∈ p.men.types) (π : Policy) (t : 
   refine mul_nonneg (pow_nonneg p.discount_pos.le t) (integral_nonneg fun q => ?_)
   refine mul_nonneg (stay_mem hy π q.2).1 ?_
   split_ifs
-  · exact payM_nonneg hy _
+  · exact (payM_mem hy _).1
   · exact le_rfl
 
 -- The expected value of `β c + gain(c, θ)` over one meeting.

@@ -12,11 +12,13 @@ For full $\mathrm{CTL}_{\mathcal{ALC}}$ with rigid roles, concept satisfiability
 
 ## Proof depends on
 
-None.
+
+- [Eventuality-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ef-empty-tbox-nonelementary.md)
+- [Next-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ex-empty-tbox-nonelementary.md)
 
 ## Expansion
 
-The upper bound uses a variant of the quasimodel construction for many-dimensional modal logics. The lower bound uses the nonelementary satisfiability bounds for the [product logics](../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md) $\mathbf{S4}\times\mathbf K$ and $\mathbf K\times\mathbf K$, corresponding in the paper to the fragments with only $\mathsf{EF}$ and only $\mathsf{EX}$, respectively. A further expansion should identify the quasimodel existence and decision results and link the product lower bounds and the translations used for the lower bound. It should also link a definition of elementary time bounds, which no page yet gives: membership in $\mathrm{DTIME}$ of a $k$-fold exponential for some fixed $k$.
+The [eventuality-only](ctl-alc-ef-empty-tbox-nonelementary.md) and [next-only](ctl-alc-ex-empty-tbox-nonelementary.md) lower bounds give independent routes to nonelementary complexity: full branching-time $\mathcal{ALC}$ contains both fragments, and the empty TBox is acyclic. A full account of the lower bound needs the product satisfiability theorems, the translations to the two fragments, and a definition of elementary time. The decidability argument needs the quasimodel existence and decision results for acyclic TBoxes.
 
 ## Sources
 

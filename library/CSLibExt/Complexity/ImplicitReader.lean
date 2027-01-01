@@ -113,7 +113,6 @@ private theorem mono {Q R P x B D q v a} (h : @Run Q R P x B q v a) (le : B ≤ 
   | read op bd _ ih => exact .read op (fun i => (bd i).trans le) ih
 
 variable {P Q R S : Type}
-private abbrev Label (P Q : Type) := Q ⊕ ((Option Bool → Q) × P)
 private abbrev join (v : S → ℕ) (w : R → ℕ) : S ⊕ R → ℕ := Sum.elim v w
 private def boot (i : S) : S ⊕ R → Arg (S ⊕ R) := Sum.elim (fun j => .copy (.inl j))
   (fun _ => .copy (.inl i))

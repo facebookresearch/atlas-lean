@@ -8,4 +8,6 @@
 - [Positive state prices give a positive risk-free discount factor](risk-free-discount-factor-pos.md)
 - [Positive state prices divided by their sum form a probability vector](risk-neutral-weights-pos-and-sum-eq-one.md)
 - [Risk-neutral default probability as a sum of state weights](risk-neutral-default-prob-eq-sum-div.md)
+- [Defaultable zero-coupon bond with recovery of face value](recovery-of-face-value.md)
+- [Defaultable zero-coupon bond with recovery of treasury](recovery-of-treasury.md)
 - [Effect of paying recovery at default instead of at maturity](value-of-recovery-timing.md)

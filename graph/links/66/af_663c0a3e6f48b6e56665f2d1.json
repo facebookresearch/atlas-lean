@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/delayed-tumour-immune-chemotherapy-model/cell-rates.md"}], "id": "af_663c0a3e6f48b6e56665f2d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Dynamics.DelayedTumourImmune.cellRates"}}]}

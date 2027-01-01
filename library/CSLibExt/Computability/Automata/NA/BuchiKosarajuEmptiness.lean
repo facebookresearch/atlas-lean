@@ -539,15 +539,9 @@ SCC partition (`IsSCCPartition.blocksNodup` in `kosaraju_correct_wanted`). -/
 theorem blockCyclicB_eq_true {V : Type*} [DecidableEq V]
     (graph : DirectedAdjacency V) (block : List V) (hNodup : block.Nodup) :
     blockCyclicB graph block = true ↔ blockCyclic graph block := by
-  simp only [blockCyclicB, Bool.or_eq_true, List.any_eq_true]
-  constructor
-  · rintro (hlen | ⟨s, hs, hself⟩)
-    · exact Or.inl (nodup_two_distinct_of_length hNodup (of_decide_eq_true hlen))
-    · exact Or.inr ⟨s, hs, (DirectedAdjacency.hasEdge_eq_true graph s s).mp hself⟩
-  · rintro (⟨s, hs, t, ht, hne⟩ | ⟨s, hs, hself⟩)
-    · have h2 := two_le_length_of_two_distinct ⟨s, hs, t, ht, hne⟩
-      exact Or.inl (by simp [h2])
-    · exact Or.inr ⟨s, hs, (DirectedAdjacency.hasEdge_eq_true graph s s).mpr hself⟩
+  simp only [blockCyclicB, blockCyclic, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true,
+    DirectedAdjacency.hasEdge_eq_true]
+  exact or_congr ⟨nodup_two_distinct_of_length hNodup, two_le_length_of_two_distinct⟩ Iff.rfl
 
 /-- Costed list-membership test: the same `Bool` as `decide (t ∈ l)`, plus
 the number of entries examined. It stops at the first matching entry
@@ -596,18 +590,8 @@ theorem anySelfLoopC_fst {V : Type*} [DecidableEq V] (graph : DirectedAdjacency 
   | cons s rest ih =>
     have hmem : (listMemC s (graph.adjacency s)).1 = graph.hasEdge s s := by
       rw [listMemC_fst]; rfl
-    cases hb : (listMemC s (graph.adjacency s)).1
-    · have h1 : anySelfLoopC graph (s :: rest) =
-          ((anySelfLoopC graph rest).1,
-            (listMemC s (graph.adjacency s)).2 + (anySelfLoopC graph rest).2) := by
-        simp [anySelfLoopC, hb]
-      rw [h1, ih]
-      simp [List.any_cons, ← hmem, hb]
-    · have h1 : anySelfLoopC graph (s :: rest) =
-          (true, (listMemC s (graph.adjacency s)).2) := by
-        simp [anySelfLoopC, hb]
-      rw [h1]
-      simp [List.any_cons, ← hmem, hb]
+    rw [List.any_cons, ← hmem]
+    cases hb : (listMemC s (graph.adjacency s)).1 <;> simp [anySelfLoopC, hb, ih]
 
 /-- The costed self-loop scan's adjacency-entry scans are bounded by the
 sum of the block's adjacency lengths. -/
@@ -716,34 +700,10 @@ theorem scanBlocksC_fst {V : Type*} [DecidableEq V] [BEq V] [Hashable V]
   induction blocks with
   | nil => rfl
   | cons block rest ih =>
-    have hcf := blockCyclicBC_fst graph block
-    have haf := anyAcceptReachC_fst reachSet accept block
+    rw [List.any_cons, ← blockCyclicBC_fst, ← anyAcceptReachC_fst reachSet accept block]
     cases hcyc : (blockCyclicBC graph block).1 <;>
-      cases hacc : (anyAcceptReachC reachSet accept block).1
-    · have hb : blockCyclicB graph block = false := by rw [← hcf, hcyc]
-      have ha : (block.any fun s => decide (accept s) && reachSet.contains s) = false := by
-        rw [← haf]; exact hacc
-      simp only [scanBlocksC, hcyc, hacc, ih, hb, ha, List.any_cons,
-        Bool.false_eq_true, ite_false,
-        Bool.false_and, Bool.false_or]
-    · have hb : blockCyclicB graph block = false := by rw [← hcf, hcyc]
-      have ha : (block.any fun s => decide (accept s) && reachSet.contains s) = true := by
-        rw [← haf]; exact hacc
-      simp only [scanBlocksC, hcyc, hacc, ih, hb, ha, List.any_cons,
-        Bool.false_eq_true, ite_false, ite_true,
-        Bool.false_and, Bool.false_or]
-    · have hb : blockCyclicB graph block = true := by rw [← hcf, hcyc]
-      have ha : (block.any fun s => decide (accept s) && reachSet.contains s) = false := by
-        rw [← haf]; exact hacc
-      simp only [scanBlocksC, hcyc, hacc, ih, hb, ha, List.any_cons,
-        Bool.false_eq_true, ite_false, ite_true,
-        Bool.true_and, Bool.false_or]
-    · have hb : blockCyclicB graph block = true := by rw [← hcf, hcyc]
-      have ha : (block.any fun s => decide (accept s) && reachSet.contains s) = true := by
-        rw [← haf]; exact hacc
-      simp only [scanBlocksC, hcyc, hacc, ih, hb, ha, List.any_cons,
-        ite_true,
-        Bool.true_and, Bool.true_or]
+      cases hacc : (anyAcceptReachC reachSet accept block).1 <;>
+      simp [scanBlocksC, hcyc, hacc, ih]
 
 /-- The costed block scan's cost is bounded by the per-block budget: one
 length test plus the block's adjacency-entry scans plus two tests per
@@ -760,25 +720,10 @@ theorem scanBlocksC_cost_le {V : Type*} [DecidableEq V] [BEq V] [Hashable V]
   | cons block rest ih =>
     have hc := blockCyclicBC_cost_le graph block
     have ha := anyAcceptReachC_cost_le reachSet accept block
-    have hmid : (scanBlocksC graph reachSet accept (block :: rest)).2 ≤
-        (1 + (block.map fun s => (graph.adjacency s).length).sum +
-          2 * block.length) +
-        (scanBlocksC graph reachSet accept rest).2 := by
-      cases hcyc : (blockCyclicBC graph block).1 <;>
-        cases hacc : (anyAcceptReachC reachSet accept block).1 <;>
-        simp only [scanBlocksC, hcyc, hacc, Bool.false_eq_true,
-          ite_false, ite_true] <;> omega
-    have hsplit : ((block :: rest).map fun b => 1 +
-        (b.map fun s => (graph.adjacency s).length).sum +
-        2 * b.length).sum =
-        (1 + (block.map fun s => (graph.adjacency s).length).sum +
-          2 * block.length) +
-        (rest.map fun b => 1 +
-          (b.map fun s => (graph.adjacency s).length).sum +
-          2 * b.length).sum := by
-      simp [List.map_cons, List.sum_cons]
-    rw [hsplit]
-    exact le_trans hmid (by omega)
+    rw [List.map_cons, List.sum_cons]
+    cases hcyc : (blockCyclicBC graph block).1 <;>
+      cases hacc : (anyAcceptReachC reachSet accept block).1 <;>
+      simp only [scanBlocksC, hcyc, hacc, Bool.false_eq_true, ite_false, ite_true] <;> omega
 
 /-- **Computable Büchi emptiness decision via Kosaraju.** With decidable
 `start` and `accept` membership (the `DecidablePred` instances that
@@ -824,50 +769,13 @@ theorem kosarajuIsEmptyB_iff {State Symbol : Type*} [Fintype Symbol]
     kosarajuIsEmptyB vertices vertices_nodup vertices_complete na graph hgraph = true ↔
       ¬ ∃ block ∈ kosarajuSCCs graph, ∃ s ∈ block, s ∈ na.accept ∧
         blockCyclic graph block ∧ (∃ s₀, s₀ ∈ na.start ∧ graph.Reachable s₀ s) := by
-  constructor
-  · intro h hex
-    obtain ⟨block, hblock, s, hs, hacc, hcyc, s₀, hs₀, hreach⟩ := hex
-    have htrue : (kosarajuSCCs graph).any (fun block =>
-        blockCyclicB graph block &&
-          block.any fun s => decide (s ∈ na.accept) &&
-            (startReachableSet (· ∈ na.start) graph).contains s) = true := by
-      refine List.any_eq_true.mpr ⟨block, hblock, ?_⟩
-      have h1 : blockCyclicB graph block = true :=
-        (blockCyclicB_eq_true graph block (hNodup block hblock)).mpr hcyc
-      have h2 : (block.any fun s => decide (s ∈ na.accept) &&
-          (startReachableSet (· ∈ na.start) graph).contains s) = true := by
-        refine List.any_eq_true.mpr ⟨s, hs, ?_⟩
-        rw [Bool.and_eq_true]
-        exact ⟨by simp [hacc], (startReachableSet_contains (· ∈ na.start) graph s).mpr
-          ⟨s₀, hs₀, hreach⟩⟩
-      rw [Bool.and_eq_true, h1, h2]
-      exact ⟨rfl, rfl⟩
-    rw [show kosarajuIsEmptyB vertices vertices_nodup vertices_complete na graph hgraph =
-        !((kosarajuSCCs graph).any fun block =>
-          blockCyclicB graph block &&
-            block.any fun s => decide (s ∈ na.accept) &&
-              (startReachableSet (· ∈ na.start) graph).contains s) from rfl,
-      htrue] at h
-    exact Bool.false_ne_true h
-  · intro h
-    rw [show kosarajuIsEmptyB vertices vertices_nodup vertices_complete na graph hgraph =
-        !((kosarajuSCCs graph).any fun block =>
-          blockCyclicB graph block &&
-            block.any fun s => decide (s ∈ na.accept) &&
-              (startReachableSet (· ∈ na.start) graph).contains s) from rfl,
-      Bool.not_eq_true', Bool.eq_false_iff]
-    intro hfalse
-    obtain ⟨block, hblock, hpred⟩ := List.any_eq_true.mp hfalse
-    simp only [Bool.and_eq_true] at hpred
-    obtain ⟨h1, h2⟩ := hpred
-    obtain ⟨s, hs, hpair⟩ := List.any_eq_true.mp h2
-    simp only [Bool.and_eq_true] at hpair
-    obtain ⟨hacc, hreach'⟩ := hpair
-    have hacc' : s ∈ na.accept := of_decide_eq_true hacc
-    obtain ⟨s₀, hs₀, hreach⟩ :=
-      (startReachableSet_contains (· ∈ na.start) graph s).mp hreach'
-    exact h ⟨block, hblock, s, hs, hacc',
-      (blockCyclicB_eq_true graph block (hNodup block hblock)).mp h1, s₀, hs₀, hreach⟩
+  simp only [kosarajuIsEmptyB, Bool.not_eq_true', Bool.eq_false_iff]
+  apply not_congr
+  simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, startReachableSet_contains]
+  refine exists_congr fun block => and_congr_right fun hblock => ?_
+  rw [blockCyclicB_eq_true graph block (hNodup block hblock)]
+  exact ⟨fun ⟨hcyc, s, hs, hacc, hreach⟩ => ⟨s, hs, hacc, hcyc, hreach⟩,
+    fun ⟨s, hs, hacc, hcyc, hreach⟩ => ⟨hcyc, s, hs, hacc, hreach⟩⟩
 
 /-- Costed Büchi emptiness scanner: the same `Bool` as `kosarajuIsEmptyB`,
 plus the cost. The reachable preorder is bound once (`reachPre`); the

@@ -22,6 +22,7 @@ Undergraduate biochemistry. Because duplex formation is bimolecular, $T_M$ rises
 ## Depends on
 
 - [Nearest-neighbor model of DNA duplex stability](nearest-neighbor-model-of-duplex-stability.md)
+- [Strand-count midpoint of oligonucleotide duplex formation](duplex-strand-count-midpoint.md)
 
 ## Proof depends on
 
@@ -29,9 +30,8 @@ None.
 
 ## Expansion
 
-Proof: at the defined midpoint the composition is fixed. Self-complementary: $[A]=C_T/2$, $[A_2]=C_T/4$, so $K^\circ=c^\circ/C_T$. Equal non-self-complementary strands: $[A]=[B]=[AB]=C_T/4$, so $K^\circ=4c^\circ/C_T$. Unequal strands: $[AB]=[B]=C_B/2$, $[A]=C_A-C_B/2$, so $K^\circ=c^\circ/(C_A-C_B/2)$. In each case $K^\circ=c^\circ/C_{\mathrm{eff}}$, and $\Delta H^\circ-T_M\Delta S^\circ=RT_M\ln(C_{\mathrm{eff}}/c^\circ)$ gives the formula. The nearest-neighbor page is linked only for the convention that the symmetry term sits in $\Delta S^\circ$; the formula holds for any $\Delta H^\circ,\Delta S^\circ$.
 
-Remaining decomposition before the page can be marked ready: a definition page for ideal bimolecular two-state association with the standard-state convention (the analogue of the unimolecular two-state definition needed by the [two-state unfolding page](two-state-unfolding-and-the-van-t-hoff-slope.md)), and the mass balances at the midpoint as lemmas.
+The [strand-count midpoint](duplex-strand-count-midpoint.md) gives the counting condition for self-complementary and equimolar duplexes. In the self-complementary case it gives $[A_2]=C_T/4$ and $[A]=C_T/2$, hence $K^\circ=c^\circ/C_T$. For equal totals of distinct complementary strands, $[A]=[B]=[AB]=C_T/4$, hence $K^\circ=4c^\circ/C_T$. For unequal totals, the limiting-strand midpoint instead gives $[AB]=[B]=C_B/2$ and $[A]=C_A-C_B/2$, hence $K^\circ=c^\circ/(C_A-C_B/2)$. In each case, substituting $K^\circ=c^\circ/C_{\mathrm{eff}}$ into the standard free-energy identity gives the stated temperature formula. The nearest-neighbor model supplies the symmetry convention, not the midpoint calculation. The ideal bimolecular association model with its standard-state convention and the three midpoint mass balances still need separate prerequisite pages.
 
 ## Sources
 

@@ -5,15 +5,5 @@ In the [on-the-job search economy](on-the-job-search-economy-with-a-given-wage-d
 
 A strategy of a player in this game specifies an action (an offer, or acceptance or rejection) after every history of offers and responses, and a *subgame perfect equilibrium* is a pair of strategies such that after every history each player's continuation strategy maximizes that player's expected payoff given the other's. An assignment of wages $W(j)$ to firms, inducing the distribution $F$, is a *market equilibrium* if for every $\varepsilon > 0$ and every firm $j$ there is $\delta > 0$ such that the bargaining game with breakdown probability $\delta$ has a subgame perfect equilibrium whose agreed wage lies within $\varepsilon$ of $W(j)$.
 
-## Depends on
-
-- [On-the-job search economy with a given wage distribution](on-the-job-search-economy-with-a-given-wage-distribution.md)
-
-Subgame perfection is defined on this page for the bargaining game itself; the graph's subgame-perfection pages concern finite perfect-information trees and do not cover this infinite game with breakdown risk.
-
-## Proof depends on
-
-None: this page is a definition and states no result to prove.
-
 ## Sources
 - R. Shimer, "On-the-job search and strategic bargaining", *European Economic Review* 50(4):811–830, 2006, <https://doi.org/10.1016/j.euroecorev.2006.01.008>: Section 2.2 (wage bargaining protocol, the alternating-offer game with exogenous risk of breakdown, and the definition of market equilibrium).

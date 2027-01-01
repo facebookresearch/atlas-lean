@@ -6,3 +6,5 @@ Evolutionary distance between two copy-number profiles (CNPs) measured as the ch
 - [Strong NP-hardness of copy-number profile transformation, unary form](strongly-nphard-transformation.md)
 - [Strong NP-hardness of the copy-number profile transformation problem](strong-np-hardness-of-copy-number-profile-transformation.md)
 - [Flat-interval 2-approximation of copy-number profile distance](flat-interval-2-approximation-of-copy-number-profile-distance.md)
+- [The MEDICC distance between profiles without null positions](mdc-distance-without-null-positions.md)
+- [Cheapest common ancestors of copy-number profiles with the same null positions](common-ancestors-of-profiles-without-null-positions.md)

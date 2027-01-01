@@ -20,3 +20,4 @@ This applies in particular at a hypothetical positive maximum of $D_m$; the ineq
 
 - [Feasible score perturbation and second variation of the actual deficit](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/SecondVariation.lean#L21-L107).
 - [Score and covariance action](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/MatchingCovariance.lean#L145-L184); [`matching_covariance_second_variation`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/MatchingCovariance.lean#L203-L243).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

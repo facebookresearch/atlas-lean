@@ -15,19 +15,17 @@ Exactness with the true slope: suppose that, for $s$ in the window $\{\lVert s-s
 ## Depends on
 
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
+- [Weighted residual sum of squares](../../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/generalized-linear-models/wrss.md)
+- [Weighted Gram matrix](../../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/generalized-linear-models/weighted-gram.md)
 
 ## Proof depends on
 
-- [Weighted means and scatter matrices](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/README.md)
-
-## Expansion
-
-A full proof page must establish:
-
-- Existence and uniqueness of the weighted least-squares solution under invertibility of the weighted Gram matrix.
-- The case $b=0$ recovers kernel rejection ABC.
-- Exactness with the true slope under the affine-mean, location-residual hypothesis.
-- A counterexample with a nonlinear conditional mean for which the adjusted sample is biased.
+- [Least-squares estimates exist](../../supervised-learning/least-squares-ridge-and-lasso-regression/exists-normal.md)
+- [Least squares and the normal equations](../../supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md)
+- [Positive definiteness of weighted Gram matrices](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/pos-def-mul-diagonal-mul-transpose-iff.md)
+- [Existence and uniqueness of the least-squares solution](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/exists-unique-rss-le.md)
+- [When fixed-slope kernel adjustment gives the target law](when-fixed-slope-kernel-adjustment-gives-the-target-law.md): zero slope and the affine location model
+- [Finite-sample bias of ABC adjustment for three summary values](abc-three-point-adjustment-bias.md): nonlinear conditional means
 
 ## Sources
 

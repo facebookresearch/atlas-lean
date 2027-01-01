@@ -107,24 +107,6 @@ private theorem getElem?_flatten_replicate_pair (x y : α) (k p : ℕ) :
       have h₂ : (p + 1 + 1) % 2 = p % 2 := by omega
       simp only [List.cons_append, List.nil_append, List.getElem?_cons_succ, ih, h₁, h₂]
 
-private theorem getElem?_flatten_replicate_pair_of_even {x y : α} {k p : ℕ} (hp : p < 2 * k)
-    (h₂ : p % 2 = 0) : ((List.replicate k [x, y]).flatten)[p]? = some x := by
-  simp [getElem?_flatten_replicate_pair, hp, h₂]
-
-private theorem getElem?_flatten_replicate_pair_of_odd {x y : α} {k p : ℕ} (hp : p < 2 * k)
-    (h₂ : p % 2 = 1) : ((List.replicate k [x, y]).flatten)[p]? = some y := by
-  have h₂' : p % 2 ≠ 0 := by omega
-  simp [getElem?_flatten_replicate_pair, hp, h₂']
-
-private theorem length_flatten_replicate_pair (x y : α) (k : ℕ) :
-    ((List.replicate k [x, y]).flatten).length = 2 * k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [List.replicate_succ, List.flatten_cons, List.length_append, ih]
-    simp only [List.length_cons, List.length_nil]
-    omega
-
 section DecidableEq
 
 variable [DecidableEq α]
@@ -241,62 +223,16 @@ theorem isMaximalMatch_flatten_replicate_iff {a b c : α} (hab : a ≠ b) (hac :
     IsMaximalMatch [] (List.replicate k [b, a]).flatten (List.replicate l [c, a]).flatten 1 i j
         len ↔
       ∃ s < k, ∃ t < l, 2 * s + 1 = i ∧ 2 * t + 1 = j ∧ 1 = len := by
-  set R := (List.replicate k [b, a]).flatten with hRdef
-  set Q := (List.replicate l [c, a]).flatten with hQdef
-  have hReven {p : ℕ} (hp : p < 2 * k) (h₂ : p % 2 = 0) : R[p]? = some b :=
-    getElem?_flatten_replicate_pair_of_even hp h₂
-  have hRodd {p : ℕ} (hp : p < 2 * k) (h₂ : p % 2 = 1) : R[p]? = some a :=
-    getElem?_flatten_replicate_pair_of_odd hp h₂
-  have hQeven {p : ℕ} (hp : p < 2 * l) (h₂ : p % 2 = 0) : Q[p]? = some c :=
-    getElem?_flatten_replicate_pair_of_even hp h₂
-  have hQodd {p : ℕ} (hp : p < 2 * l) (h₂ : p % 2 = 1) : Q[p]? = some a :=
-    getElem?_flatten_replicate_pair_of_odd hp h₂
-  have hRlen : R.length = 2 * k := length_flatten_replicate_pair b a k
-  have hQlen : Q.length = 2 * l := length_flatten_replicate_pair c a l
+  have hlen (x y : α) (n : ℕ) : (List.replicate n [x, y]).flatten.length = 2 * n := by
+    simp [Nat.mul_comm]
+  simp only [IsMaximalMatch, take_drop_eq_take_drop_iff, getElem?_flatten_replicate_pair, hlen]
   constructor
-  · rintro ⟨hpos, hi, hj, hw, -, -, -, -⟩
-    rw [hRlen] at hi
-    rw [hQlen] at hj
-    have hw' := take_drop_eq_take_drop_iff.mp hw
-    have h₀ : R[i]? = Q[j]? := by simpa using hw' 0 hpos
-    have hiodd : i % 2 = 1 := by
-      by_contra hne
-      rw [hReven (by omega) (by omega)] at h₀
-      rcases Nat.mod_two_eq_zero_or_one j with hj₂ | hj₂
-      · rw [hQeven (by omega) hj₂] at h₀
-        exact hbc (Option.some_inj.mp h₀)
-      · rw [hQodd (by omega) hj₂] at h₀
-        exact hab (Option.some_inj.mp h₀).symm
-    have hjodd : j % 2 = 1 := by
-      by_contra hne
-      rw [hRodd (by omega) hiodd, hQeven (by omega) (by omega)] at h₀
-      exact hac (Option.some_inj.mp h₀)
-    have hlen : len = 1 := by
-      by_contra hne
-      have h₁ := hw' 1 (by omega)
-      rw [hReven (by omega) (by omega), hQeven (by omega) (by omega)] at h₁
-      exact hbc (Option.some_inj.mp h₁)
-    exact ⟨i / 2, by omega, j / 2, by omega, by omega, by omega, hlen.symm⟩
+  · rintro ⟨hpos, hi, hj, hw, -⟩
+    have h₀ := hw 0 hpos
+    have h₁ := hw 1
+    exact ⟨i / 2, by omega, j / 2, by omega, by grind⟩
   · rintro ⟨s, hs, t, ht, rfl, rfl, rfl⟩
-    refine ⟨Nat.one_pos, by omega, by omega, ?_, ?_, ?_, le_rfl, by simp⟩
-    · rw [take_drop_eq_take_drop_iff]
-      intro u hu
-      obtain rfl : u = 0 := by omega
-      rw [hRodd (by omega) (by omega), hQodd (by omega) (by omega)]
-    · right
-      right
-      rw [Nat.add_sub_cancel, Nat.add_sub_cancel, hReven (by omega) (by omega),
-        hQeven (by omega) (by omega)]
-      exact fun h => hbc (Option.some_inj.mp h)
-    · rw [hRlen, hQlen]
-      by_cases hsk : 2 * s + 1 + 1 = 2 * k
-      · exact Or.inl hsk
-      by_cases htl : 2 * t + 1 + 1 = 2 * l
-      · exact Or.inr (Or.inl htl)
-      right
-      right
-      rw [hReven (by omega) (by omega), hQeven (by omega) (by omega)]
-      exact fun h => hbc (Option.some_inj.mp h)
+    grind
 
 /-- **Quadratically many maximal exact matches.** Let $a$, $b$ and $c$ be pairwise distinct
 elements of a type with decidable equality and let $k$ and $l$ be natural numbers. For the
@@ -354,38 +290,13 @@ private theorem right_iff_lcp_eq {R Q : List α} {i j len : ℕ} (hi : i + len �
     (hj : j + len ≤ Q.length) (hw : (R.drop i).take len = (Q.drop j).take len) :
     (i + len = R.length ∨ j + len = Q.length ∨ R[i + len]? ≠ Q[j + len]?) ↔
       lcp (suffix R i) (suffix Q j) = len := by
-  have hge : len ≤ lcp (suffix R i) (suffix Q j) := by
-    rw [le_lcp_iff]
-    refine ⟨?_, hw⟩
-    simp only [suffix, List.length_drop]
-    omega
-  constructor
-  · intro hright
-    refine le_antisymm ?_ hge
-    by_contra hlt
-    obtain ⟨hmin, htake⟩ := le_lcp_iff.mp (Nat.succ_le_of_lt (not_le.mp hlt))
-    simp only [suffix, List.length_drop] at hmin htake
-    have hnext := take_drop_eq_take_drop_iff.mp htake len (Nat.lt_succ_self len)
-    rcases hright with h | h | h
-    · omega
-    · omega
-    · exact h hnext
-  · intro heq
-    by_contra hcon
-    simp only [not_or, ne_eq, not_not] at hcon
-    obtain ⟨hRend, hQend, hnext⟩ := hcon
-    have hsucc : len + 1 ≤ lcp (suffix R i) (suffix Q j) := by
-      rw [le_lcp_iff]
-      refine ⟨?_, ?_⟩
-      · simp only [suffix, List.length_drop]
-        omega
-      · simp only [suffix]
-        rw [take_drop_eq_take_drop_iff]
-        intro t ht
-        rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht | rfl
-        · exact take_drop_eq_take_drop_iff.mp hw t ht
-        · exact hnext
-    omega
+  have hlcp (q : ℕ) : q ≤ lcp (suffix R i) (suffix Q j) ↔
+      q ≤ min (R.length - i) (Q.length - j) ∧ ∀ t < q, R[i + t]? = Q[j + t]? := by
+    rw [le_lcp_iff, suffix, suffix, take_drop_eq_take_drop_iff, List.length_drop, List.length_drop]
+  have hge := (hlcp len).mpr ⟨by omega, take_drop_eq_take_drop_iff.mp hw⟩
+  have hsucc := hlcp (len + 1)
+  rw [Nat.forall_lt_succ_right] at hsucc
+  grind
 
 /-- **Maximal exact matches from the suffix array of the reference.** Let $R$ and $Q$ be lists
 over a linearly ordered alphabet, $Q$ of length $m$, let $L \ge 1$ and $j$ be natural numbers, and

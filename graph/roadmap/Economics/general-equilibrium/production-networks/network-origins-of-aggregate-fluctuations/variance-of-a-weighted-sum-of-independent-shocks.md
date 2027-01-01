@@ -28,16 +28,6 @@ Summing the two kinds gives the formula. ∎
 
 In Mathlib, this follows directly from `ProbabilityTheory.IndepFun.variance_sum` and `ProbabilityTheory.variance_const_mul` (`Mathlib.Probability.Moments.Variance`).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Variance of a finite sum](../../../../Probability/moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
-- [Variance of an affine image](../../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/scales-of-measurement/variance-const-mul-add-const.md)
-- [Expectation of a product of independent functions factors](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md)
-
 ## Sources
 
 - D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", *Econometrica* 80(5):1977–2016, 2012, <https://doi.org/10.3982/ECTA9623>: Section 3.1, the formula for aggregate volatility before equation (6), p. 1988.

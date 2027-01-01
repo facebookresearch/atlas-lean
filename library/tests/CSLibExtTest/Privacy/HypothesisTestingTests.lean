@@ -364,13 +364,13 @@ private theorem test_rr_tradeoff_zero_half_quarter (hδ0 : (0:ℝ) ≤ 1/2)
     tradeoff (Fin 4) (rrR0 0 (1/2) hδ0 hδ1) (rrR1 0 (1/2) hδ0 hδ1)
       (1/4) = 1/4 := by
   rw [rr_tradeoff_eq_fEpsDelta 0 (1/2) (1/4) (by norm_num) hδ0 hδ1
-    (by norm_num) (by norm_num)]
+    (by norm_num)]
   exact test_rr_fEpsDelta_zero_half_quarter
 
 private theorem test_rr_tradeoff_delta_one (eps : ℝ) (hε : 0 ≤ eps)
     (hδ0 : (0:ℝ) ≤ 1) (hδ1 : (1:ℝ) ≤ 1) :
     tradeoff (Fin 4) (rrR0 eps 1 hδ0 hδ1) (rrR1 eps 1 hδ0 hδ1) 0 = 0 := by
-  rw [rr_tradeoff_eq_fEpsDelta eps 1 0 hε hδ0 hδ1 (by norm_num) (by norm_num)]
+  rw [rr_tradeoff_eq_fEpsDelta eps 1 0 hε hδ0 hδ1 (by norm_num)]
   exact test_rr_fEpsDelta_delta_one eps
 
 private theorem test_rr_tradeoff_log3_half_zero (hδ0 : (0:ℝ) ≤ 1/2)
@@ -378,7 +378,7 @@ private theorem test_rr_tradeoff_log3_half_zero (hδ0 : (0:ℝ) ≤ 1/2)
     tradeoff (Fin 4) (rrR0 (Real.log 3) (1/2) hδ0 hδ1)
       (rrR1 (Real.log 3) (1/2) hδ0 hδ1) 0 = 1/2 := by
   rw [rr_tradeoff_eq_fEpsDelta (Real.log 3) (1/2) 0 test_rr_log3_nonneg hδ0
-    hδ1 (by norm_num) (by norm_num)]
+    hδ1 (by norm_num)]
   exact test_rr_fEpsDelta_log3_half_zero
 
 private theorem test_rr_tradeoff_log3_half_eighth (hδ0 : (0:ℝ) ≤ 1/2)
@@ -386,7 +386,7 @@ private theorem test_rr_tradeoff_log3_half_eighth (hδ0 : (0:ℝ) ≤ 1/2)
     tradeoff (Fin 4) (rrR0 (Real.log 3) (1/2) hδ0 hδ1)
       (rrR1 (Real.log 3) (1/2) hδ0 hδ1) (1/8) = 1/8 := by
   rw [rr_tradeoff_eq_fEpsDelta (Real.log 3) (1/2) (1/8) test_rr_log3_nonneg
-    hδ0 hδ1 (by norm_num) (by norm_num)]
+    hδ0 hδ1 (by norm_num)]
   exact test_rr_fEpsDelta_log3_half_eighth
 
 private theorem test_rr_tradeoff_log3_half_half (hδ0 : (0:ℝ) ≤ 1/2)
@@ -394,7 +394,7 @@ private theorem test_rr_tradeoff_log3_half_half (hδ0 : (0:ℝ) ≤ 1/2)
     tradeoff (Fin 4) (rrR0 (Real.log 3) (1/2) hδ0 hδ1)
       (rrR1 (Real.log 3) (1/2) hδ0 hδ1) (1/2) = 0 := by
   rw [rr_tradeoff_eq_fEpsDelta (Real.log 3) (1/2) (1/2) test_rr_log3_nonneg
-    hδ0 hδ1 (by norm_num) (by norm_num)]
+    hδ0 hδ1 (by norm_num)]
   exact test_rr_fEpsDelta_log3_half_half
 
 private theorem test_rr_tradeoff_log3_half_one (hδ0 : (0:ℝ) ≤ 1/2)
@@ -402,7 +402,7 @@ private theorem test_rr_tradeoff_log3_half_one (hδ0 : (0:ℝ) ≤ 1/2)
     tradeoff (Fin 4) (rrR0 (Real.log 3) (1/2) hδ0 hδ1)
       (rrR1 (Real.log 3) (1/2) hδ0 hδ1) 1 = 0 := by
   rw [rr_tradeoff_eq_fEpsDelta (Real.log 3) (1/2) 1 test_rr_log3_nonneg hδ0
-    hδ1 (by norm_num) (by norm_num)]
+    hδ1 (by norm_num)]
   exact test_rr_fEpsDelta_log3_half_one
 
 private theorem test_rr_bool_kovpair_half :
@@ -445,7 +445,7 @@ private theorem test_rr_tradeoff_bool_eighth : tradeoff Bool PH5 QH5 (1/8 : ℝ)
     (fun w => if w = true then (0:ℝ) else 1/2) (by norm_num) hphi (le_of_eq hα)
   rw [hβ] at hub
   have hlow := kovpair_forward_tradeoff_ge Bool PH5 QH5 (Real.log 3) 0 (1/8)
-    kovpair_PH5_QH5 (by norm_num) (by norm_num)
+    kovpair_PH5_QH5 (by norm_num)
   rw [test_rr_fEpsDelta_log3_zero_eighth] at hlow
   exact le_antisymm hub hlow
 
@@ -464,7 +464,7 @@ private theorem test_rr_le_of_kovpair_inst (hδ0 : (0:ℝ) ≤ 1/2) (hδ1 : (1/2
           (rrR1 (Real.log 3) (1/2) hδ0 hδ1) (1/8) ≤
       tradeoff Bool PH5 QH5 (1/8) :=
   rr_tradeoff_le_of_kovpair Bool PH5 QH5 (Real.log 3) (1/2) (1/8) hδ0 hδ1
-    test_rr_bool_kovpair_half (by norm_num) (by norm_num)
+    test_rr_bool_kovpair_half (by norm_num)
 
 #print axioms rr_kovpair
 #print axioms rr_tradeoff_le_fEpsDelta

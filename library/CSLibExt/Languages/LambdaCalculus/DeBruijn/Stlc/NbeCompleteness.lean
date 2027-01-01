@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `7f0f951227ee766bba21a6d5a5e56d9065fe85aa`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -476,11 +475,6 @@ theorem normalForm_rename (ρ : Ren Γ Δ) (q : BetaEtaClass Base Γ A) :
     normalForm (rename ρ q) = (normalForm q).rename ρ := by
   induction q using Quotient.inductionOn with
   | _ t => exact normalizeNf_rename t ρ
-
-/-- Equality in the beta-eta quotient implies equality of normal-form
-observations. -/
-theorem normalForm_congr {q r : BetaEtaClass Base Γ A} (h : q = r) :
-    normalForm q = normalForm r := congrArg normalForm h
 
 /-- The beta equation is preserved by every further renaming. -/
 theorem rename_beta (ρ : Ren Γ Δ)

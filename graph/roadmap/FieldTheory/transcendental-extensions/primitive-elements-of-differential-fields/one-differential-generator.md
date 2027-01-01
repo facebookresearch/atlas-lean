@@ -19,10 +19,13 @@ The nonconstant $b$ need not belong to $k$: the conclusion applies even if $D$ v
 - Theorem 1 combines two differential generators, one nonconstant, by a polynomial perturbation that retains their ordinary transcendence degree; the reduction in the proof of Theorem 2 gives $u\in E$ with $\operatorname{trdeg}_k k\langle u\rangle=\operatorname{trdeg}_k E$ (pp. 1–3).
 - The remaining generators are algebraic over $k\langle u\rangle$, so adjoining them as field elements gives a finite separable extension already closed under $D$ by differentiation of their minimal polynomials, and the [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md) gives $v$ with $E=k\langle u\rangle(v)$ (p. 3).
 - Pogudin's Wronskian argument (Lemmas 6–9) allows constant coefficients in a polynomial $P$ to be chosen so that $v+P(u)$ distinguishes $(u,v)$ from its other differential conjugates, which makes it a differential generator by Kolchin's embedding criterion as recalled in Lemma 5 (pp. 3–6).
+- [A polynomial perturbation preserving transcendence degree](transcendence-degree-preserving-perturbation.md)
+- [Differential embeddings detect a primitive element](differential-embedding-criterion.md)
 
 ## Expansion
 
-Formalize generation by iterates of a single derivation and the separation of differential embeddings needed to obtain one generator for the original extension.
+
+The initial-derivative bound and polynomial specialization support the perturbation that preserves ordinary transcendence degree. The embedding criterion identifies what the final generator must distinguish. The remaining steps are to reduce a finite generating family to a finite separable extension of a singly generated differential subfield, then develop the Wronskian rank bounds and the choice of coefficients that separates distinct differential conjugates.
 
 ## Related results
 

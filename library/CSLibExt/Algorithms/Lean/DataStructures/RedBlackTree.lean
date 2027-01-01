@@ -347,10 +347,6 @@ theorem ordered_of_pairwise_inorder {α : Type u} [LinearOrder α]
         hCross y (mem_inorder.mpr hy) key (by simp)
     · exact all_iff_forall_mem.mpr fun y hy => hCons.1 y (mem_inorder.mpr hy)
 
-private theorem balance_red {α : Type u} {left right : Tree α} {key : α} :
-    balance .red left key right = .node .red left key right :=
-  rfl
-
 private theorem inorder_balance {α : Type u} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
     inorder (balance color left key right) =

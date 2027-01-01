@@ -11,7 +11,7 @@ module
 public import Domains.Biology.Dynamics.Replicator
 public import MathlibExt.Probability.Distributions.GaussianErfIntervals
 public import Mathlib.Data.Set.Card
-public import Mathlib.LinearAlgebra.Matrix.Notation
+public import MathlibExt.LinearAlgebra.Matrix.SymmetricSwitch
 import MathlibExt.Algebra.QuadraticPositiveRoots
 
 /-!
@@ -127,7 +127,7 @@ Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibri
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
 114565 (preprint arXiv:2303.16558), Section 2.2 (`q₁₁ = q₂₂ = 1 - q` and `q₁₂ = q₂₁ = q`, with
 `0 ≤ q ≤ 1/2` in the published version) and Section 3.1. -/
-def mutation (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - q, q; q, 1 - q]
+abbrev mutation (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.symmetricSwitch q
 
 /-- **Equilibria of a replicator–mutator social dilemma.** For a temptation `T`, a sucker's payoff
 `S` and a real `q`, the cooperator frequencies `x ∈ [0, 1]` at which both components of the
@@ -195,16 +195,16 @@ theorem replicatorMutatorField_zero (T S q x : ℝ) :
     replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] 0 =
       (T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
         (S + q * (T - S)) * x := by
-  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two]
+  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.symmetricSwitch,
+    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
 theorem replicatorMutatorField_one (T S q x : ℝ) :
     replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] 1 =
       -((T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
         (S + q * (T - S)) * x) := by
-  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two]
+  simp [replicatorMutatorField, meanFitness, payoff, mutation, Matrix.symmetricSwitch,
+    Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
 theorem mem_equilibria_iff {T S q x : ℝ} :
@@ -376,17 +376,9 @@ private theorem dT_eq_zero_iff (hq0 : 0 < q) (hq1 : q < 1 / 2) : dT S q = 0 ↔ 
   rw [dT_eq_mul, mul_eq_zero, or_iff_right hk, sub_eq_zero, s₂, eq_div_iff (by linarith)]
 
 private theorem dT_neg_iff (hq0 : 0 < q) (hq1 : q < 1 / 2) : dT S q < 0 ↔ s₂ q < S := by
-  constructor
-  · intro h
-    rcases lt_trichotomy S (s₂ q) with hS | hS | hS
-    · linarith [(dT_pos_iff hq0 hq1).mpr hS]
-    · linarith [(dT_eq_zero_iff hq0 hq1).mpr hS]
-    · exact hS
-  · intro h
-    rcases lt_trichotomy (dT S q) 0 with hD | hD | hD
-    · exact hD
-    · linarith [(dT_eq_zero_iff hq0 hq1).mp hD]
-    · linarith [(dT_pos_iff hq0 hq1).mp hD]
+  have hk : 0 < q * (1 - 2 * q) := mul_pos hq0 (by linarith)
+  rw [dT_eq_mul, ← not_le, mul_nonneg_iff_of_pos_left hk, not_le, sub_neg, s₂,
+    div_lt_iff_of_neg (by linarith)]
 
 private theorem u₃_lt_iff (hq0 : 0 < q) (hq1 : q < 1 / 2) :
     (1 - q) ^ 2 * T₃ S q + bT S q < 2 * q ^ 2 ↔ s₁ q < S := by
@@ -435,13 +427,7 @@ private theorem cTerm_eq_zero_iff (hq : 0 < q) : cTerm T S q = 0 ↔ T = T₃ S 
   rw [cTerm_eq hq, mul_eq_zero, or_iff_right hq.ne', sub_eq_zero]
 
 private theorem cTerm_neg_iff (hq : 0 < q) : cTerm T S q < 0 ↔ T < T₃ S q := by
-  rw [cTerm_eq hq]
-  constructor
-  · intro h
-    by_contra h'
-    nlinarith
-  · intro h
-    exact mul_neg_of_pos_of_neg hq (sub_neg.mpr h)
+  rw [cTerm_eq hq, ← not_le, mul_nonneg_iff_of_pos_left hq, not_le, sub_neg]
 
 -- For `0 < q < 1/2` and `S > s₁`, `X < 0` whenever `T ≤ T₃`.
 private theorem xTerm_neg_of_le_T₃ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : s₁ q < S)
@@ -499,24 +485,24 @@ private theorem delta_pos_of_s₂_lt (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : s₂ 
     nlinarith [sq_nonneg ((1 - q) ^ 2 * T + bT S q)]
   exact pos_of_mul_pos_right h1 hpos.le
 
+/-- For `d ≥ 0`, factor the squared affine expression minus `4d` at points `l` and `r`
+where the affine expression takes the values `-2√d` and `2√d`, respectively. -/
+private theorem factor_affine_sq {a b d l r : ℝ} (hd : 0 ≤ d)
+    (hl : a * l + b = -2 * √d) (hr : a * r + b = 2 * √d) (x : ℝ) :
+    (a * x + b) ^ 2 - 4 * d = a ^ 2 * (x - l) * (x - r) := by
+  calc
+    _ = (a * x + b - (a * l + b)) * (a * x + b - (a * r + b)) := by
+      rw [hl, hr]
+      linear_combination 4 * Real.sq_sqrt hd
+    _ = _ := by ring
+
 -- For `0 < q < 1/2` and `S ≤ s₂`, `Δ = (1 - q)² (T - T₁) (T - T₂)`.
 private theorem delta_eq_mul (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S ≤ s₂ q) :
     delta T S q = (1 - q) ^ 2 * (T - T₁ S q) * (T - T₂ S q) := by
-  have hr2 := Real.sq_sqrt (dT_nonneg hq0 hq1 hS)
-  have h1 := one_sub_sq_mul_T₁ (S := S) hq1
-  have h2 := one_sub_sq_mul_T₂ (S := S) hq1
-  have h := delta_eq (T := T) (S := S) (q := q)
-  have hpos := one_sub_sq_pos hq1
-  apply mul_left_cancel₀ hpos.ne'
-  have e1 : (1 - q) ^ 2 * (T - T₁ S q) = (1 - q) ^ 2 * T + bT S q + 2 * √(dT S q) := by
-    linear_combination -h1
-  have e2 : (1 - q) ^ 2 * (T - T₂ S q) = (1 - q) ^ 2 * T + bT S q - 2 * √(dT S q) := by
-    linear_combination -h2
-  calc (1 - q) ^ 2 * delta T S q = ((1 - q) ^ 2 * T + bT S q) ^ 2 - 4 * dT S q := h
-    _ = ((1 - q) ^ 2 * T + bT S q + 2 * √(dT S q)) *
-        ((1 - q) ^ 2 * T + bT S q - 2 * √(dT S q)) := by linear_combination 4 * hr2
-    _ = ((1 - q) ^ 2 * (T - T₁ S q)) * ((1 - q) ^ 2 * (T - T₂ S q)) := by rw [e1, e2]
-    _ = (1 - q) ^ 2 * ((1 - q) ^ 2 * (T - T₁ S q) * (T - T₂ S q)) := by ring
+  apply mul_left_cancel₀ (one_sub_sq_pos hq1).ne'
+  rw [delta_eq, factor_affine_sq (l := T₁ S q) (r := T₂ S q) (dT_nonneg hq0 hq1 hS)
+    (by rw [one_sub_sq_mul_T₁ hq1]; ring) (by rw [one_sub_sq_mul_T₂ hq1]; ring)]
+  ring
 
 -- For `0 < q < 1/2` and `S < s₂`, `T₁ < T₂`.
 theorem T₁_lt_T₂ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S < s₂ q) :
@@ -577,22 +563,41 @@ theorem T₁_eq_T₂_of_eq_s₂ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S = s₂ q
 
 /-! ### The number of equilibria as a function of the temptation -/
 
+/-- For `0 < q < 1/2` and `S ≤ s₂`, `Δ` is positive exactly when `T` lies outside `[T₁, T₂]`
+and negative exactly when `T` lies strictly between the thresholds. -/
+private theorem delta_signs (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S ≤ s₂ q) (T : ℝ) :
+    (0 < delta T S q ↔ T < T₁ S q ∨ T₂ S q < T) ∧
+    (delta T S q < 0 ↔ T₁ S q < T ∧ T < T₂ S q) := by
+  rw [delta_eq_mul hq0 hq1 hS, mul_assoc]
+  have hpos := one_sub_sq_pos hq1
+  have h12 := T₁_le_T₂ (S := S) hq1
+  constructor
+  · rw [mul_pos_iff_of_pos_left hpos, sub_mul_sub_pos_iff T h12]
+  · rw [← not_le, mul_nonneg_iff_of_pos_left hpos, not_le, sub_mul_sub_neg_iff T h12]
+
+/-- For `0 < q < 1/2` and `s₁ < S`, there are two equilibria when `T ≥ T₃`. Below `T₃`
+there are three, two or one according as `Δ` is positive, zero or negative. -/
+private theorem numEquilibria_of_s₁_lt (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : s₁ q < S) (T : ℝ) :
+    numEquilibria T S q = if T < T₃ S q then
+      (if 0 < delta T S q then 3 else if delta T S q < 0 then 1 else 2) else 2 := by
+  rw [numEquilibria_eq hq0]
+  rcases lt_trichotomy T (T₃ S q) with hT | hT | hT
+  · have hc := (cTerm_neg_iff hq0).mpr hT
+    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hS hT.le
+    rcases lt_trichotomy (delta T S q) 0 with hd | hd | hd
+    · simp [hc.not_gt, hc.ne, hx, hT, hd, hd.not_gt, hd.ne]
+    · simp [hc.not_gt, hc.ne, hx, hT, hd]
+    · simp [hc.not_gt, hc.ne, hx, hT, hd]
+  · have hc := (cTerm_eq_zero_iff hq0).mpr hT
+    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hS hT.le
+    simp [hc, hx, not_lt.mpr hT.ge]
+  · simp [(cTerm_pos_iff hq0).mpr hT, hT.not_gt]
+
 -- For `0 < q < 1/2` and `S > s₂`: three equilibria for `T < T₃` and two for `T ≥ T₃`.
 theorem numEquilibria_of_s₂_lt (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : s₂ q < S) (T : ℝ) :
     numEquilibria T S q = if T < T₃ S q then 3 else 2 := by
-  have hΔ := delta_pos_of_s₂_lt (T := T) hq0 hq1 hS
-  have hs₁ : s₁ q < S := (s₁_lt_s₂ hq0 hq1).trans hS
-  rw [numEquilibria_eq hq0]
-  rcases lt_trichotomy T (T₃ S q) with hT | hT | hT
-  · have hc := (cTerm_neg_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hs₁ hT.le
-    simp [hc.not_gt, hc.ne, hx, hΔ, hT]
-  · have hc := (cTerm_eq_zero_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hs₁ hT.le
-    subst hT
-    simp [hc, hx]
-  · have hc := (cTerm_pos_iff (S := S) hq0).mpr hT
-    simp [hc, hT.not_gt]
+  rw [numEquilibria_of_s₁_lt hq0 hq1 ((s₁_lt_s₂ hq0 hq1).trans hS),
+    ite_eq_left (delta_pos_of_s₂_lt hq0 hq1 hS)]
 
 -- For `0 < q < 1/2` and `S = s₂` (where `T₁ = T₂`): three equilibria for `T < T₃` with `T ≠ T₁`,
 -- two otherwise.
@@ -600,25 +605,12 @@ theorem numEquilibria_of_eq_s₂ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S = s₂ 
     numEquilibria T S q = if T < T₃ S q ∧ T ≠ T₁ S q then 3 else 2 := by
   have hs₁ : s₁ q < S := hS ▸ s₁_lt_s₂ hq0 hq1
   have h12 := T₁_eq_T₂_of_eq_s₂ hq0 hq1 hS
-  have hΔ := delta_eq_mul (T := T) hq0 hq1 hS.le
-  rw [numEquilibria_eq hq0]
-  rcases lt_trichotomy T (T₃ S q) with hT | hT | hT
-  · have hc := (cTerm_neg_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hs₁ hT.le
-    by_cases h1 : T = T₁ S q
-    · have hd : delta T S q = 0 := by rw [hΔ, h1]; ring
-      subst h1
-      simp [hc.not_gt, hc.ne, hx, hd]
-    · have hd : 0 < delta T S q := by
-        rw [hΔ, ← h12, mul_assoc]
-        exact mul_pos (one_sub_sq_pos hq1) (mul_self_pos.mpr (sub_ne_zero.mpr h1))
-      simp [hc.not_gt, hc.ne, hx, hd, hT, h1]
-  · have hc := (cTerm_eq_zero_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hs₁ hT.le
-    subst hT
-    simp [hc, hx]
-  · have hc := (cTerm_pos_iff (S := S) hq0).mpr hT
-    simp [hc, hT.not_gt]
+  obtain ⟨hpos, hneg⟩ := delta_signs hq0 hq1 hS.le T
+  have hn : ¬ delta T S q < 0 := by
+    rw [hneg, ← h12]
+    exact fun h => h.1.not_gt h.2
+  simp only [numEquilibria_of_s₁_lt hq0 hq1 hs₁, hpos, hn, ite_false, ← h12,
+    ← ne_iff_lt_or_gt, ite_and]
 
 -- For `0 < q < 1/2` and `s₁ < S < s₂`: three equilibria for `T < T₁` or `T₂ < T < T₃`, one for
 -- `T₁ < T < T₂`, two otherwise.
@@ -629,38 +621,12 @@ theorem numEquilibria_of_s₁_lt_of_lt_s₂ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS�
       else if T₁ S q < T ∧ T < T₂ S q then 1 else 2 := by
   have h12 := T₁_lt_T₂ hq0 hq1 hS₂
   have h23 := T₂_lt_T₃ hq0 hq1 hS₁ hS₂.le
-  have hΔ := delta_eq_mul (T := T) hq0 hq1 hS₂.le
-  have hpos := one_sub_sq_pos hq1
-  rw [numEquilibria_eq hq0]
-  rcases lt_trichotomy T (T₃ S q) with hT | hT | hT
-  · have hc := (cTerm_neg_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hS₁ hT.le
-    rcases lt_trichotomy T (T₁ S q) with h1 | h1 | h1
-    · have hd : 0 < delta T S q := by
-        rw [hΔ, mul_assoc]
-        exact mul_pos hpos (mul_pos_of_neg_of_neg (by linarith) (by linarith))
-      simp [hc.not_gt, hc.ne, hx, hd, h1]
-    · have hd : delta T S q = 0 := by rw [hΔ, h1]; ring
-      subst h1
-      simp [hc.not_gt, hc.ne, hx, hd, h12.not_gt]
-    · rcases lt_trichotomy T (T₂ S q) with h2 | h2 | h2
-      · have hd : delta T S q < 0 := by
-          rw [hΔ, mul_assoc]
-          exact mul_neg_of_pos_of_neg hpos (mul_neg_of_pos_of_neg (by linarith) (by linarith))
-        simp [hc.not_gt, hc.ne, hd.not_gt, hd.ne, h1, h2, h1.not_gt, h2.not_gt]
-      · have hd : delta T S q = 0 := by rw [hΔ, h2]; ring
-        subst h2
-        simp [hc.not_gt, hc.ne, hx, hd, h12.not_gt, h12]
-      · have hd : 0 < delta T S q := by
-          rw [hΔ, mul_assoc]
-          exact mul_pos hpos (mul_pos (by linarith) (by linarith))
-        simp [hc.not_gt, hc.ne, hx, hd, h1.not_gt, h2, hT]
-  · have hc := (cTerm_eq_zero_iff (S := S) hq0).mpr hT
-    have hx := xTerm_neg_of_le_T₃ hq0 hq1 hS₁ hT.le
-    subst hT
-    simp [hc, hx, (h12.trans h23).not_gt, h23.not_gt]
-  · have hc := (cTerm_pos_iff (S := S) hq0).mpr hT
-    simp [hc, hT.not_gt, (h12.trans (h23.trans hT)).not_gt, (h23.trans hT).not_gt]
+  obtain ⟨hpos, hneg⟩ := delta_signs hq0 hq1 hS₂.le T
+  simp only [numEquilibria_of_s₁_lt hq0 hq1 hS₁, hpos, hneg]
+  by_cases hT : T < T₃ S q
+  · simp [hT]
+  · have h2 := h23.trans_le (le_of_not_gt hT)
+    simp [hT, h2.not_gt, (h12.trans h2).not_gt]
 
 -- For `0 < q < 1/2` and `S ≤ s₁`: three equilibria for `T < T₁`, two for `T = T₁` and for
 -- `T > T₃`, one for `T₁ < T ≤ T₃`.
@@ -670,25 +636,19 @@ theorem numEquilibria_of_le_s₁ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hS : S ≤ s�
   have hS₂ : S < s₂ q := hS.trans_lt (s₁_lt_s₂ hq0 hq1)
   have h12 := T₁_lt_T₂ hq0 hq1 hS₂
   have h23 := T₂_le_T₃ hq0 hq1 hS₂.le
-  have hΔ := delta_eq_mul (T := T) hq0 hq1 hS₂.le
-  have hpos := one_sub_sq_pos hq1
+  obtain ⟨hpos, hneg⟩ := delta_signs hq0 hq1 hS₂.le T
   rw [numEquilibria_eq hq0]
   rcases lt_trichotomy T (T₃ S q) with hT | hT | hT
   · have hc := (cTerm_neg_iff (S := S) hq0).mpr hT
     rcases lt_trichotomy T (T₁ S q) with h1 | h1 | h1
     · have hx := xTerm_neg_of_le_T₁ hq0 hq1 h1.le
-      have hd : 0 < delta T S q := by
-        rw [hΔ, mul_assoc]
-        exact mul_pos hpos (mul_pos_of_neg_of_neg (by linarith) (by linarith))
-      simp [hc.not_gt, hc.ne, hx, hd, h1]
+      simp [hc.not_gt, hc.ne, hx, hpos.mpr (.inl h1), h1]
     · have hx := xTerm_neg_of_le_T₁ hq0 hq1 h1.le
-      have hd : delta T S q = 0 := by rw [hΔ, h1]; ring
+      have hd : delta T S q = 0 := by simp [delta_eq_mul hq0 hq1 hS₂.le, h1]
       subst h1
       simp [hc.not_gt, hc.ne, hx, hd]
     · rcases lt_or_ge T (T₂ S q) with h2 | h2
-      · have hd : delta T S q < 0 := by
-          rw [hΔ, mul_assoc]
-          exact mul_neg_of_pos_of_neg hpos (mul_neg_of_pos_of_neg (by linarith) (by linarith))
+      · have hd := hneg.mpr ⟨h1, h2⟩
         simp [hc.not_gt, hc.ne, hd.not_gt, hd.ne, h1.not_gt, h1.ne', hT.not_gt]
       · have hx := xTerm_nonneg_of_T₂_le hq0 hq1 hS h2
         simp [hc.not_gt, hc.ne, hx.not_gt, h1.not_gt, h1.ne', hT.not_gt]
@@ -1001,18 +961,8 @@ private theorem delta_eq_S :
 
 private theorem delta_eq_mul_S (hq0 : 0 < q) (hq1 : q < 1 / 2) (hT : 0 ≤ T₀) :
     delta T₀ S q = q ^ 2 * (S - S₁ T₀ q) * (S - S₂ T₀ q) := by
-  have hρ := Real.sq_sqrt (by nlinarith : 0 ≤ T₀ - 2 * q * T₀)
-  have h1 := q_mul_S₁ (T₀ := T₀) hq0
-  have h2 := q_mul_S₂ (T₀ := T₀) hq0
-  have e1 : q * (S - S₁ T₀ q) = q * S + (1 - q) * (T₀ + 1) + 2 * √(T₀ - 2 * q * T₀) := by
-    linear_combination -h1
-  have e2 : q * (S - S₂ T₀ q) = q * S + (1 - q) * (T₀ + 1) - 2 * √(T₀ - 2 * q * T₀) := by
-    linear_combination -h2
-  calc delta T₀ S q = (q * S + (1 - q) * (T₀ + 1)) ^ 2 - 4 * (T₀ - 2 * q * T₀) := delta_eq_S
-    _ = (q * S + (1 - q) * (T₀ + 1) + 2 * √(T₀ - 2 * q * T₀)) *
-        (q * S + (1 - q) * (T₀ + 1) - 2 * √(T₀ - 2 * q * T₀)) := by linear_combination 4 * hρ
-    _ = (q * (S - S₁ T₀ q)) * (q * (S - S₂ T₀ q)) := by rw [e1, e2]
-    _ = q ^ 2 * (S - S₁ T₀ q) * (S - S₂ T₀ q) := by ring
+  rw [delta_eq_S]
+  exact factor_affine_sq (by nlinarith) (q_mul_S₁ hq0) (q_mul_S₂ hq0) S
 
 private theorem delta_pos_S (hq1 : q < 1 / 2) (hT : T₀ < 0) : 0 < delta T₀ S q := by
   rw [delta_eq_S]
@@ -1048,14 +998,7 @@ theorem S₂_le_S₃ (hq0 : 0 < q) (hq1 : q < 1 / 2) (hT : 0 ≤ T₀) :
   nlinarith
 
 private theorem cTerm_neg_iff_S (hq : q < 1) : cTerm T₀ S q < 0 ↔ S < S₃ T₀ q := by
-  have h1q : 0 < 1 - q := by linarith
-  rw [cTerm_eq_S hq]
-  constructor
-  · intro h
-    by_contra h'
-    nlinarith
-  · intro h
-    exact mul_neg_of_pos_of_neg h1q (sub_neg.mpr h)
+  rw [cTerm_eq_S hq, ← not_le, mul_nonneg_iff_of_pos_left (sub_pos.mpr hq), not_le, sub_neg]
 
 private theorem cTerm_pos_iff_S (hq : q < 1) : 0 < cTerm T₀ S q ↔ S₃ T₀ q < S := by
   rw [cTerm_eq_S hq, mul_pos_iff_of_pos_left (by linarith), sub_pos]
@@ -1081,6 +1024,24 @@ theorem numEquilibria_eq_three_iff {q : ℝ} (hq : 0 < q) (T S : ℝ) :
   · rw [ite_eq_left hc]
     exact ⟨fun h => absurd h (by norm_num), fun h => absurd h.1 hc.not_gt⟩
 
+/-- For `0 < q < 1/2` and `T₀ ≥ 0`, three equilibria occur exactly below `S₁` or
+strictly between `S₂` and `S₃` with `X < 0`. -/
+private theorem three_iff_sucker_intervals (hq0 : 0 < q) (hq1 : q < 1 / 2) (hT : 0 ≤ T₀) (S : ℝ) :
+    numEquilibria T₀ S q = 3 ↔ S < S₁ T₀ q ∨ (S₂ T₀ q < S ∧ S < S₃ T₀ q ∧ xTerm T₀ S q < 0) := by
+  have h12 := S₁_le_S₂ (T₀ := T₀) hq0
+  rw [numEquilibria_eq_three_iff hq0, cTerm_neg_iff_S (by linarith), delta_eq_mul_S hq0 hq1 hT,
+    mul_assoc, mul_pos_iff_of_pos_left (pow_pos hq0 2), sub_mul_sub_pos_iff S h12]
+  constructor
+  · rintro ⟨h3, hx, h1 | h2⟩
+    · exact .inl h1
+    · exact .inr ⟨h2, h3, hx⟩
+  · rintro (h1 | ⟨h2, h3, hx⟩)
+    · refine ⟨h1.trans_le (h12.trans (S₂_le_S₃ hq0 hq1 hT)), ?_, .inl h1⟩
+      rw [xTerm_eq_S]
+      linarith [mul_lt_mul_of_pos_left h1 hq0, q_mul_S₁ (T₀ := T₀) hq0,
+        Real.sqrt_nonneg (T₀ - 2 * q * T₀)]
+    · exact ⟨h3, hx, .inr h2⟩
+
 -- For `0 < q < 1/2` and `T₀ ≥ (1 - q)² / (1 - 2 q)`: three equilibria exactly when `S < S₁`.
 theorem numEquilibria_eq_three_iff_of_le_T₀ (hq0 : 0 < q) (hq1 : q < 1 / 2)
     (hT : (1 - q) ^ 2 / (1 - 2 * q) ≤ T₀) (S : ℝ) :
@@ -1088,33 +1049,15 @@ theorem numEquilibria_eq_three_iff_of_le_T₀ (hq0 : 0 < q) (hq1 : q < 1 / 2)
   have h1q : 0 < 1 - q := by linarith
   have h12q : 0 < 1 - 2 * q := by linarith
   have hT0 : 0 ≤ T₀ := le_trans (by positivity) hT
-  have hw := w₃_eq (T₀ := T₀) (by linarith : q < 1)
   have hT' : (1 - q) ^ 2 ≤ (1 - 2 * q) * T₀ := by rwa [div_le_iff₀ h12q, mul_comm] at hT
-  have hρ2 := Real.sq_sqrt (by nlinarith : 0 ≤ T₀ - 2 * q * T₀)
   have hρ : 1 - q ≤ √(T₀ - 2 * q * T₀) := by
     rw [Real.le_sqrt h1q.le (by nlinarith)]
     nlinarith
-  have h1 := q_mul_S₁ (T₀ := T₀) hq0
-  have h2 := q_mul_S₂ (T₀ := T₀) hq0
-  have h12 := S₁_le_S₂ (T₀ := T₀) hq0
-  have h23 := S₂_le_S₃ hq0 hq1 hT0
-  rw [numEquilibria_eq_three_iff hq0, cTerm_neg_iff_S (by linarith), xTerm_eq_S,
-    delta_eq_mul_S hq0 hq1 hT0]
-  constructor
-  · rintro ⟨_, hx, hd⟩
-    refine lt_of_not_ge fun hS => ?_
-    have hS2 : S₂ T₀ q < S := by
-      refine lt_of_not_ge fun h' => ?_
-      have : q ^ 2 * (S - S₁ T₀ q) * (S - S₂ T₀ q) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
-      linarith
-    nlinarith [mul_lt_mul_of_pos_left hS2 hq0]
-  · intro hS
-    refine ⟨hS.trans_le (h12.trans h23), ?_, ?_⟩
-    · nlinarith [mul_lt_mul_of_pos_left hS hq0, Real.sqrt_nonneg (T₀ - 2 * q * T₀)]
-    · rw [mul_assoc]
-      exact mul_pos (pow_pos hq0 2)
-        (mul_pos_of_neg_of_neg (sub_neg.mpr hS) (sub_neg.mpr (hS.trans_le h12)))
+  rw [three_iff_sucker_intervals hq0 hq1 hT0]
+  apply or_iff_left
+  rintro ⟨h2, _, hx⟩
+  rw [xTerm_eq_S] at hx
+  linarith [mul_lt_mul_of_pos_left h2 hq0, q_mul_S₂ (T₀ := T₀) hq0]
 
 -- For `0 < q < 1/2` and `0 ≤ T₀ ≤ (1 - q)² / (1 - 2 q)`: three equilibria exactly when `S < S₁`
 -- or `S₂ < S < S₃`.
@@ -1125,30 +1068,10 @@ theorem numEquilibria_eq_three_iff_of_T₀_le (hq0 : 0 < q) (hq1 : q < 1 / 2) (h
   have hw := w₃_eq (T₀ := T₀) (by linarith : q < 1)
   have hT' : (1 - 2 * q) * T₀ ≤ (1 - q) ^ 2 := by rwa [le_div_iff₀ h12q, mul_comm] at hT
   have hw3 : q * S₃ T₀ q + (1 - q) * (T₀ + 1) ≤ 2 * (1 - q) := by nlinarith
-  have h12 := S₁_le_S₂ (T₀ := T₀) hq0
-  have h23 := S₂_le_S₃ hq0 hq1 hT0
-  rw [numEquilibria_eq_three_iff hq0, cTerm_neg_iff_S (by linarith), xTerm_eq_S,
-    delta_eq_mul_S hq0 hq1 hT0]
-  constructor
-  · rintro ⟨hc, _, hd⟩
-    rcases lt_or_ge S (S₁ T₀ q) with h | h
-    · exact Or.inl h
-    · refine Or.inr ⟨lt_of_not_ge fun h' => ?_, hc⟩
-      have : q ^ 2 * (S - S₁ T₀ q) * (S - S₂ T₀ q) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
-      linarith
-  · rintro (hS | ⟨hS2, hS3⟩)
-    · have hS3 : S < S₃ T₀ q := hS.trans_le (h12.trans h23)
-      refine ⟨hS3, ?_, ?_⟩
-      · nlinarith [mul_lt_mul_of_pos_left hS3 hq0]
-      · rw [mul_assoc]
-        exact mul_pos (pow_pos hq0 2)
-          (mul_pos_of_neg_of_neg (sub_neg.mpr hS) (sub_neg.mpr (hS.trans_le h12)))
-    · refine ⟨hS3, ?_, ?_⟩
-      · nlinarith [mul_lt_mul_of_pos_left hS3 hq0]
-      · rw [mul_assoc]
-        exact mul_pos (pow_pos hq0 2)
-          (mul_pos (sub_pos.mpr (h12.trans_lt hS2)) (sub_pos.mpr hS2))
+  rw [three_iff_sucker_intervals hq0 hq1 hT0]
+  refine or_congr Iff.rfl (and_congr Iff.rfl (and_iff_left_of_imp fun h3 => ?_))
+  rw [xTerm_eq_S]
+  linarith [mul_lt_mul_of_pos_left h3 hq0]
 
 -- For `0 < q < 1/2`, away from `S₁`, `S₂` and `S₃`, there are two equilibria exactly when
 -- `S > S₃`.

@@ -80,7 +80,8 @@ example : (∀ z ∈ closedBall (0:ℝ) 1, (0:ℝ)-(-2*z) ≤ 2) ∧
 example (g : ℕ → ℝ → ℝ) (lim : TendstoLocallyUniformly g abs atTop) {y q : ℕ → ℝ} {p : ℝ}
     (hy : Tendsto y atTop (𝓝 0)) (hq : Tendsto q atTop (𝓝 p))
     (hs : ∀ᶠ n in atTop, Contact (g n) (y n) (q n)) : |p| ≤ 1 := by
-  have h := real_contact.mp (limit_support g abs lim continuous_abs.continuousAt hy hq hs)
+  have h := real_contact.mp
+    (limit_support g abs lim continuous_abs.continuousAt.lowerSemicontinuousAt hy hq hs)
   have a := h 1; have b := h (-1); norm_num at a b; exact abs_le.mpr ⟨by linarith, a⟩
 
 private noncomputable def rounded (c x : ℝ) := Real.sqrt (x^2+c^2)
@@ -110,7 +111,8 @@ example : ∃ g : ℕ → ℝ → ℝ, (∀ n, Differentiable ℝ (g n)) ∧ Ten
   refine ⟨fun n ↦ rounded (c n), fun n z ↦ ?_, uni, not_differentiableAt_abs_zero, fun p hp ↦ ?_⟩
   · exact (by fun_prop : DifferentiableAt ℝ (fun z : ℝ ↦ z^2 + (c n)^2) z).sqrt (by positivity)
   · simpa only [Contact, zero_add] using
-      (diagonal_limit_iff _ abs (fun n ↦ cv_rounded (c n)) uni.tendstoLocallyUniformly 0 p).mp
+      (diagonal_limit_iff _ abs (Eventually.of_forall fun n ↦ cv_rounded (c n))
+        uni.tendstoLocallyUniformly 0 p).mp
         (modulus_support hp)
 
 end SubgradientRecoveryTest

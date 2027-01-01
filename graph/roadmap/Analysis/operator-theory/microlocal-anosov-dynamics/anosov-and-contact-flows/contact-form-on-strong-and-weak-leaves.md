@@ -10,16 +10,14 @@ The last two vanishings concern pairs of vectors tangent to the same weak leaf, 
 
 ## Depends on
 
-- [Contact Anosov flow](contact-anosov-flow.md)
-- [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md)
+- [Contact Anosov flow](contact-anosov-flow.md): the Reeb generator $X$ satisfies $d\alpha(X,\cdot)=0$.
+- [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md): the strong tangent spaces are $E_s$ and $E_u$; the corresponding weak spaces add the direction $\mathbb R X$.
 
 ## Proof depends on
 
-- [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
-
-## Expansion
-
-Record preservation of $\alpha$ and $d\alpha$ by the Reeb flow. Use uniform bounds on these forms, contraction in the appropriate time direction and $d\alpha(X,\cdot)=0$ for the flow component of a weak tangent vector.
+- [Preservation of the contact form and its derivative](geodesic-vector-field-is-reeb-field.md): clause 2 applies to any contact Anosov flow on a closed manifold and gives $\varphi_t^*\alpha=\alpha$ and $\varphi_t^*(d\alpha)=d\alpha$.
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous pointwise norms of the two forms are bounded on the compact manifold.
+- [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md): for $t\ge0$, $d\varphi_t$ contracts stable vectors exponentially and $d\varphi_{-t}$ contracts unstable vectors exponentially.
 
 ## Sources
 

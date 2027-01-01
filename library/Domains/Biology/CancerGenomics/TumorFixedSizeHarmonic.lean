@@ -32,8 +32,8 @@ on the line `ℓ + m = N`. This file works with the system itself; the jump chai
 This file defines the system (`IsFixedSizeHarmonic`), proves its maximum principle, and shows that
 for `p ≥ 0` it has exactly one solution on `S_N` (`absorptionProb`), with values in `[0, 1]` for
 `p < 1` and summing to `1` over the targets of `A`. Proposition 2(2) states that the expected
-fixed-size spectrum is `(w / q₀) · fixedSizeSpectrum N p₀ j`; this stochastic statement is in
-`WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`. For `p = 0` and the targets
+fixed-size spectrum is `(w / q₀) · fixedSizeSpectrum N p₀ j`; this stochastic statement is proved in
+`Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrumHittingTime`. For `p = 0` and the targets
 `(r, N - r)` with `1 ≤ r ≤ N - 1` the solution has an explicit factorial form (`polya`), and
 `fixedSizeSpectrum_zero` shows `fixedSizeSpectrum N 0 j = N / (j (j+1))` for `1 ≤ j ≤ N - 1`.
 

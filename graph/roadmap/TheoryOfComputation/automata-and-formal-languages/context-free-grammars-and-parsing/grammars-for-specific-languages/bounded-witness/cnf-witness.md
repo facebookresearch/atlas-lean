@@ -9,4 +9,4 @@ right-hand sides supply nothing. Neither alphabet needs an enumeration for this 
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The iteration producing a candidate word for each nonterminal is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The iteration producing a candidate word for each nonterminal is defined here.

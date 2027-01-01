@@ -5,4 +5,4 @@ the word in right-to-left order and test whether the resulting expression matche
 
 ## Sources
 
-- B. Barak, [*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023, Algorithm 6.14, p. 235.
+- B. Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, Algorithm 6.14, p. 235.

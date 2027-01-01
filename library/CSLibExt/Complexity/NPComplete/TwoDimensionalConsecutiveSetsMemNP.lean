@@ -17,7 +17,7 @@ import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.SSVerifierSum
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Logics.Propositional.CookReckhowProperties
@@ -342,13 +342,16 @@ private theorem nodupRaw_eq {S : List Bool} {l : List ℕ} (h : bitDecode S = so
 -- type, certificate type and raw check.
 /-- The verifier for instances of type `α`, certificates of type `β` and the raw check
 `checkRaw`: the instance and the certificate decode, and the raw check passes. -/
-private def verifyOf (α β : Type) [BitstringEncoding α] [BitstringEncoding β]
+def verifyOf (α β : Type) [BitstringEncoding α] [BitstringEncoding β]
     (checkRaw : List Bool → List Bool → Bool) (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := α) q.1).isSome && (bitDecode (α := β) q.2).isSome && checkRaw q.1 q.2
 
 -- Adapted from the private `polyVerify` of `ConjunctiveBooleanQueryMemNP.lean`, for any instance
 -- type, certificate type and raw check.
-private theorem polyVerifyOf {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+/-- If successful decoding of `α` and `β` is polynomial-time testable and `checkRaw` runs in
+polynomial time on any two polynomial-time bit-string maps, `verifyOf α β checkRaw` runs in
+polynomial time on pairs of bit strings. -/
+theorem polyVerifyOf {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (hα : PolyDecodable α) (hβ : PolyDecodable β) {checkRaw : List Bool → List Bool → Bool}
     (hc : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
       IsPolyTime fun s => checkRaw (X s) (W s)) :

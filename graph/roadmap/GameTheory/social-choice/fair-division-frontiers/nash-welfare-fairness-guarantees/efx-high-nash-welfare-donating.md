@@ -14,7 +14,8 @@ Start from a maximum Nash welfare allocation and never move goods between bundle
 ## Proof depends on
 
 - [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
-- [Envy graph and most envious agent of a partial allocation](../efx-allocations-charity-and-counterexamples/envy-graph-most-envious-agent.md)
+- [Envy graph](../../../not-yet-classified/part-02/envy-graph/envy-graph.md)
+- [Most envious agent](../../../not-yet-classified/part-02/envy-graph/is-most-envious-agent.md)
 
 ## Sources
 

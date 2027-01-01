@@ -8,11 +8,17 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 - [Homotopy invariance of singular cohomology](cohomology-homotopy-invariance.md) compares the restrictions at the ends of a constant side of a homotopy square.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
+- [The first page of the Serre filtration over characteristic disks](serre-first-page-over-characteristic-disks.md) splits the first page into one copy of the fibre homology per cell.
+- [The first differential of the Serre spectral sequence is the cellular boundary](serre-first-differential-is-cellular-boundary.md) identifies the first differential with the cellular boundary.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.
-- [Products on the Serre pages and the sign on the second page](signed-product-on-the-serre-second-page.md)
+- [Filtered cup products on the cohomological Serre pages](filtered-cup-products-on-the-cohomological-serre-pages.md)
+- [The fibre-to-base interchange sign on the Serre second page](the-fibre-to-base-interchange-sign-on-the-serre-second-page.md)
 - [The total-degree Leibniz rule for Serre differentials](serre-differentials-as-derivations.md)
 - [The Serre filtration and the associated graded cup product](serre-filtration-and-the-associated-graded-cup-product.md)
 - [Worked example: the Hopf fibration](worked-hopf-fibration.md) determines a transgression from a four-entry integral page.
+- [Generalized homology and cohomology of a skeletal cofiber](skeletal-cofiber-groups.md): the contribution of each cell to the first page.
+- [Cellular cochains compute singular cohomology](cellular-cochain-comparison.md): the comparison for a row of cellular cochains.
+- [Abutment filtrations for a finite CW filtration](finite-filtration-abutments.md): the subquotients computed by the limiting page.
 - [Atiyah–Hirzebruch spectral sequence](atiyah-hirzebruch-spectral-sequence.md) uses the skeleta of a space to compute a generalized theory.
 
 The [Leibniz rule](serre-differentials-as-derivations.md) lets one compute a differential on products from its values on generators. In the [Hopf fibration](worked-hopf-fibration.md), the transgression goes from the fibre edge to the base edge. More generally, let $R$ be a commutative ring. For an $R$-oriented spherical fibration with fibre an $R$-homology $(n-1)$-sphere, $n\ge 2$, the differential $d_n$ on the orientation class in bidegree $(0,n-1)$ gives the Euler class in bidegree $(n,0)$ (Miller, §29, p. 102).

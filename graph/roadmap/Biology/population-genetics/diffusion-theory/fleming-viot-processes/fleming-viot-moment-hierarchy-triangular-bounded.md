@@ -13,20 +13,26 @@ No commutation of the semigroup $e^{tB^{(n)}}$ with the diagonal maps $\Phi_{ij}
 ## Depends on
 
 - [Bounded-rate jump Markov process on a compact space by uniformization](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/bounded-rate-jump-markov-process-on-a-compact-sp.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md)
+- [Exponential of a bounded operator on a Banach space](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
+- [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
+- [Continuous maps on a compact space are bounded](../../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Completeness of bounded continuous maps into a closed Euclidean set](../../../../Topology/function-spaces/completeness-of-bounded-continuous-maps.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [The bounded operators into a Banach space form a Banach space](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-operators-into-a-banach-space-form-a-banach-space.md)
+- [The operator norm is submultiplicative](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Gronwall inequality (integral form)](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Duhamel's formula (variation of constants)](../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md)
-
-## Expansion
-
-A full proof page must still establish:
-
-- uniqueness by induction on $n$ and Gronwall's inequality in the dual norm, and the variation-of-constants formula;
-- the case $n = 1$ and the non-commutation example.
-
-Unbounded Feller mutation is a separate target, since it needs an approximation of the diagonal maps on the graph of the generator.
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Continuous linear maps commute with interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 

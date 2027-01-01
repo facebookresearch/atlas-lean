@@ -8,8 +8,6 @@ Witten's conjecture, proved by Kontsevich (1992), states that the generating fun
 2. $Z_{\mathrm{WK}}$ satisfies the string equation $L_{-1} Z_{\mathrm{WK}} = 0$ and the complete Virasoro constraints $L_m Z_{\mathrm{WK}} = 0$ for every integer $m \ge -1$;
 3. all intersection numbers $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_g$ are uniquely determined by the DVV recursion from $\langle \tau_0^3 \rangle_0 = 1$.
 
-Independent refereed proofs were subsequently given by Okounkov–Pandharipande (via Hurwitz numbers and the ELSV formula), Mirzakhani (via Weil–Petersson volumes of hyperbolic bordered surfaces), and Kazarian–Lando (via ELSV and KP).
-
 ## Depends on
 
 - [Witten's free energy $F(t_0, t_1, \dots)$ and partition function $Z_{\mathrm{WK}}$](witten-free-energy-and-tau-function.md)
@@ -25,14 +23,18 @@ Independent refereed proofs were subsequently given by Okounkov–Pandharipande 
 - [Dijkgraaf–Verlinde–Verlinde recursion and uniqueness of Virasoro solutions](dvv-recursion-from-virasoro-constraints.md)
 - [Kontsevich's matrix Airy identity and identification with Witten's free energy](matrix-airy-identity-and-kontsevich-expansion.md)
 - [Equivalence of the KdV hierarchy plus string equation with Virasoro constraints](kdv-and-string-equivalence-with-virasoro.md)
+- [The τ-function in Miwa variables is a quotient of determinants](tau-function-in-miwa-variables.md)
+- [Kac–Schwarz operator and Sato Grassmannian characterization of the Airy $\tau$-function](sato-grassmannian-and-kac-schwarz-point.md)
+- [The descendant free energy as the stable Hurwitz constant term](descendant-free-energy-as-stable-hurwitz-constant-term.md)
+- [The first Hurwitz KP equation in stable descendant coordinates](first-hurwitz-kp-equation-in-stable-descendant-coordinates.md)
 
-## Expansion
+## Remarks
 
-This landmark umbrella theorem is still to be expanded through its complete proof chains:
+The source's claims beyond the statement above.
 
-- Kontsevich's ribbon-graph and matrix-Airy proof: verifying that $Z_K(\Lambda)$ matches $Z_{\mathrm{WK}}$ in Miwa variables and lies at the Kac–Schwarz Airy point of the Sato Grassmannian (Kontsevich 1992, Main Theorem);
-- Kazarian–Lando (2007) and Okounkov–Pandharipande (2009) proofs from the ELSV formula: applying the Lambert Laplace transform to Hurwitz numbers and extracting the leading homogeneous $\psi$-class asymptotics as $\mu_i \to \infty$ to perform a $2$-reduction from KP to KdV (or directly recovering Kontsevich's ribbon-graph formula);
-- independent proof via Mirzakhani's Weil–Petersson volume recursion and leading-degree asymptotics of $V_{g,n}(L_1, \dots, L_n)$ (Mirzakhani 2007, Theorem 1.2).
+- Independent refereed proofs were subsequently given by Okounkov–Pandharipande (Theorem 1, via Hurwitz numbers and the ELSV formula), Mirzakhani (Theorem 1.2, via Weil–Petersson volumes of hyperbolic bordered surfaces), and Kazarian–Lando (Theorem 1.2, via ELSV and KP).
+
+Kazarian–Lando distinguish their approach from the large-profile asymptotics of Okounkov–Pandharipande: they use [finite ELSV inversion](finite-elsv-inversion-for-descendant-intersections.md) to isolate pure $\psi$ intersections (Kazarian–Lando, arXiv:math/0601760v1, §§2.1–2.2, Eq. (6) and Theorem 2.1). The same cancellation identifies the [stable Hurwitz constant term](descendant-free-energy-as-stable-hurwitz-constant-term.md) with the descendant free energy. Taking the constant term of the [transformed first KP equation](first-hurwitz-kp-equation-in-stable-descendant-coordinates.md) and differentiating in $t_0$ gives the first KdV flow (ibid., §1, Eq. (2), and §§2.2–2.3, Eqs. (6)–(9)). The remaining steps in this chain are the cut-and-join and Grassmannian derivation of the Hurwitz KP input and the passage from the first KdV flow to the full hierarchy using the string and dilaton equations (ibid., §1 and §§3.2–3.3). The complete Kontsevich matrix-Airy, Okounkov–Pandharipande Hurwitz-asymptotic, and Mirzakhani Weil–Petersson proof chains are separate expansions.
 
 ## Sources
 

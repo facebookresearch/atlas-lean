@@ -12,16 +12,18 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Electric-slab and magnetic-circle deflection
 
 The theorem gives the electric slab trajectory and outgoing line, the complete magnetic
 circle, and the reconstruction formulas under the hypotheses stated on the theorem.
-Electric endpoint values follow from continuity. Magnetic uniqueness follows from the
-squared velocity difference, and the complex argument supplies every point on the circle.
+Integrating the acceleration determines the velocity through the slab and beyond.
+ODE uniqueness fixes the magnetic velocity, and the complex argument covers the circle.
 
 Source: H. Becquerel, “Déviation du rayonnement du radium dans un champ électrique”,
 *Comptes rendus hebdomadaires des séances de l'Académie des sciences* 130 (1900), 809–815,
@@ -31,44 +33,12 @@ especially 811–812. Historical charge measurements: P. Curie and M. P. Curie, 
 
 open Set Matrix Real
 
-private theorem slab_velocity {τ : ℝ} (hτ : 0 < τ)
-    (u : ℝ → Fin 3 → ℝ) (a : Fin 3 → ℝ)
-    (hu : ContinuousOn u (Ici 0))
-    (hd : ∀ t ∈ Ioo 0 τ, HasDerivAt u a t) :
-    ∀ t ∈ Icc 0 τ, u t = u 0 + t • a := by
-  let f : ℝ → Fin 3 → ℝ := fun t => u t - t • a
-  have hf : ∀ t ∈ Ioo 0 τ, HasDerivAt f 0 t := by
-    intro t ht
-    simpa [f] using (hd t ht).fun_sub ((hasDerivAt_id t).smul_const a)
-  obtain ⟨c, hc⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero
-    (convex_Ioo (0 : ℝ) τ).isPreconnected
-    (fun t ht => (hf t ht).differentiableAt.differentiableWithinAt)
-    (fun t ht => (hf t ht).deriv)
-  have hc' : EqOn f (fun _ => c) (Icc 0 τ) :=
-    Set.EqOn.of_subset_closure hc ((hu.mono Icc_subset_Ici_self).sub
-      (continuous_id.smul continuous_const).continuousOn) continuousOn_const
-      Ioo_subset_Icc_self (by rw [closure_Ioo hτ.ne])
-  have hc₀ := hc' (left_mem_Icc.mpr hτ.le)
-  simp only [f, zero_smul, sub_zero] at hc₀
-  intro t ht
-  have ht' := hc' ht
-  change u t - t • a = c at ht'
-  rw [← hc₀] at ht'
-  exact sub_eq_iff_eq_add.mp ht'
-
-private theorem free_velocity {τ : ℝ} (hτ : 0 ≤ τ)
-    (u : ℝ → Fin 3 → ℝ) (hu : ContinuousOn u (Ici 0))
-    (hd : ∀ t ∈ Ioi τ, HasDerivAt u 0 t) :
-    ∀ t ∈ Ici τ, u t = u τ := by
-  obtain ⟨c, hc⟩ := isOpen_Ioi.exists_is_const_of_deriv_eq_zero
-    (convex_Ioi τ).isPreconnected
-    (fun t ht => (hd t ht).differentiableAt.differentiableWithinAt)
-    (fun t ht => (hd t ht).deriv)
-  have hc' : EqOn u (fun _ => c) (Ici τ) :=
-    Set.EqOn.of_subset_closure hc (hu.mono (Ici_subset_Ici.mpr hτ)) continuousOn_const
-      Ioi_subset_Ici_self (by rw [closure_Ioi])
-  intro t ht
-  exact (hc' ht).trans (hc' self_mem_Ici).symm
+private theorem eq_add_smul_of_const_deriv {s t : ℝ} {u : ℝ → Fin 3 → ℝ} {a : Fin 3 → ℝ}
+    (hst : s ≤ t) (hu : ContinuousOn u (Icc s t))
+    (hd : ∀ r ∈ Ioo s t, HasDerivAt u a r) : u t = u s + (t - s) • a := by
+  apply sub_eq_iff_eq_add'.mp
+  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (f' := fun _ => a) hst hu hd
+    intervalIntegrable_const, intervalIntegral.integral_const]
 
 private theorem slab_position {τ : ℝ}
     (x u : ℝ → Fin 3 → ℝ) (a : Fin 3 → ℝ)
@@ -96,49 +66,20 @@ private theorem free_position {τ : ℝ} (hτ : 0 ≤ τ)
     (hu : ∀ t ∈ Ici τ, u t = u τ) :
     ∀ t ∈ Ici τ, x t = x τ + (t - τ) • u τ := by
   intro t ht
-  let X : ℝ → Fin 3 → ℝ := fun s => x τ + (s - τ) • u τ
-  have hX : ∀ s, HasDerivAt X (u τ) s := by
-    intro s
-    simpa [X] using (hasDerivAt_const s (x τ)).fun_add
-      (((hasDerivAt_id s).sub_const τ).smul_const (u τ))
-  exact eq_of_has_deriv_right_eq
-    (fun s hs => (hu s hs.1) ▸
-      (hx s (hτ.trans hs.1)).mono (Ici_subset_Ici.mpr (hτ.trans hs.1)))
-    (fun s _ => (hX s).hasDerivWithinAt)
-    (fun s hs => (hx s (hτ.trans hs.1)).continuousWithinAt.mono
-      (fun z hz => hτ.trans hz.1))
-    (fun s _ => (hX s).continuousAt.continuousWithinAt)
-    (by simp [X]) t (right_mem_Icc.mpr ht)
+  apply eq_add_smul_of_const_deriv ht
+  · exact fun s hs => (hx s (hτ.trans hs.1)).continuousWithinAt.mono (fun _ hz => hτ.trans hz.1)
+  · intro s hs
+    rw [← hu s hs.1.le]
+    exact (hx s (hτ.trans hs.1.le)).hasDerivAt (Ici_mem_nhds (hτ.trans_lt hs.1))
 
 private theorem magnetic_unique (α : ℝ) (b : Fin 3 → ℝ)
     (w W : ℝ → Fin 3 → ℝ) (h₀ : w 0 = W 0)
     (hw : ∀ t, HasDerivAt w (α • (w t ⨯₃ b)) t)
     (hW : ∀ t, HasDerivAt W (α • (W t ⨯₃ b)) t) : w = W := by
-  let d : ℝ → Fin 3 → ℝ := fun t => w t - W t
-  have hd : ∀ t, HasDerivAt d (α • (d t ⨯₃ b)) t := by
-    intro t
-    convert! (hw t).fun_sub (hW t) using 1
-    ext i
-    fin_cases i <;> simp [d, cross_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> ring
-  let F : ℝ → ℝ := fun t => (d t 0) ^ 2 + (d t 1) ^ 2 + (d t 2) ^ 2
-  have hF : ∀ t, HasDerivAt F 0 t := by
-    intro t
-    have h := hasDerivAt_pi.mp (hd t)
-    convert! ((h 0).pow 2 |>.fun_add ((h 1).pow 2)).fun_add ((h 2).pow 2) using 1
-    simp [Pi.smul_apply, smul_eq_mul, cross_apply]
-    ring
-  have hF₀ : F 0 = 0 := by simp [F, d, h₀]
-  have hFt : ∀ t, F t = 0 := fun t =>
-    (is_const_of_deriv_eq_zero (fun s => (hF s).differentiableAt)
-      (fun s => (hF s).deriv) t 0).trans hF₀
-  funext t
-  have h := hFt t
-  dsimp [F] at h
-  have h0 : d t 0 = 0 := by nlinarith [sq_nonneg (d t 1), sq_nonneg (d t 2)]
-  have h1 : d t 1 = 0 := by nlinarith [sq_nonneg (d t 0), sq_nonneg (d t 2)]
-  have h2 : d t 2 = 0 := by nlinarith [sq_nonneg (d t 0), sq_nonneg (d t 1)]
-  have he : d t = 0 := by ext i; fin_cases i <;> assumption
-  exact sub_eq_zero.mp he
+  let F := LinearMap.toContinuousLinearMap (α • crossProduct.flip b)
+  exact ODE_solution_unique_univ (v := fun _ => F) (s := fun _ => univ)
+    (fun _ => F.lipschitzWith.lipschitzOnWith)
+    (fun t => ⟨hw t, mem_univ _⟩) (fun t => ⟨hW t, mem_univ _⟩) h₀
 
 private theorem magnetic_velocity {q m v B : ℝ} (hm : m ≠ 0) (hB : B ≠ 0)
     (b : Fin 3 → ℝ) (hb₀ : b 0 = 0) (hb : b 1 ^ 2 + b 2 ^ 2 = B ^ 2)
@@ -361,7 +302,10 @@ public theorem electric_magnetic_deflection {q m v ℓ h E B τ : ℝ}
     := by
   dsimp only
   let a := q * E / m
-  have hU := slab_velocity hτ u ((q * E / m) • ![0, 1, 0]) hu hElectric
+  have hU : ∀ t ∈ Icc 0 τ, u t = u 0 + t • (a • ![0, 1, 0]) := by
+    intro t ht
+    simpa only [sub_zero] using eq_add_smul_of_const_deriv ht.1 (hu.mono Icc_subset_Ici_self)
+      (fun s hs => hElectric s ⟨hs.1, hs.2.trans_le ht.2⟩)
   have hX := slab_position x u ((q * E / m) • ![0, 1, 0]) hx hU hx₀
   have hUs : ∀ t ∈ Icc 0 τ, u t = ![v, a * t, 0] := by
     intro t ht
@@ -378,7 +322,10 @@ public theorem electric_magnetic_deflection {q m v ℓ h E B τ : ℝ}
   have hXt := hXs τ (right_mem_Icc.mpr hτ.le)
   have hvt : v * τ = ℓ := by simpa [hXt] using hExit
   have htime : τ = ℓ / v := (eq_div_iff hv.ne').mpr (by nlinarith only [hvt])
-  have hUf := free_velocity hτ.le u hu hFree
+  have hUf : ∀ t ∈ Ici τ, u t = u τ := by
+    intro t ht
+    simpa using eq_add_smul_of_const_deriv ht (hu.mono fun _ hs => hτ.le.trans hs.1)
+      (fun s hs => hFree s hs.1)
   have hXf := free_position hτ.le x u hx hUf
   have htangent : tan (arctan (u τ 1 / u τ 0)) = q * E * ℓ / (m * v ^ 2) := by
     rw [tan_arctan, hUt, htime]

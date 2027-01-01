@@ -14,6 +14,10 @@ Suh and Cheng review excess-risk results for neural networks and note that resul
 
 This page records a research direction and asserts no theorem or present-status certification.
 
+## Expansion
+
+- For a specific XOR detection distribution family, Brutzkus and Globerson prove a [zero test error guarantee for a trained convolutional network](xor-detection-zero-test-error.md) using one example per class. The confidence bound depends on the two class-conditional diversity probabilities. This is a case study, not a resolution of the broader research direction. See A. Brutzkus and A. Globerson, [*Why do Larger Models Generalize Better? A Theoretical Perspective via the XOR Problem*](https://proceedings.mlr.press/v97/brutzkus19b/brutzkus19b.pdf), ICML 2019, PMLR 97, §§6.1 and 6.3, Theorems 6.3 and 6.5 (large-network guarantee), and [supplement](https://proceedings.mlr.press/v97/brutzkus19b/brutzkus19b-supp.pdf), §G, first two sentences.
+
 ## Sources
 
 - N. Suh and G. Cheng, "A survey on statistical theory of deep learning: approximation, training dynamics, and generative models", preprint version 3, abstract. <https://arxiv.org/abs/2401.07187>

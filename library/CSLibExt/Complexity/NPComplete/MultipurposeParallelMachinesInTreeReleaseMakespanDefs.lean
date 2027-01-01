@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.ParallelMachinesInTreeReleaseMakesp
 /-!
 # MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max`: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelMachinesInTreeReleaseMakespanWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the NP membership proof and the reduction from SAT in
+`MultipurposeParallelMachinesInTreeReleaseMakespanHardness`.
 
 INSTANCE: identical parallel machines `M_1, …, M_m` (`m ≥ 1` part of the input); jobs
 `1, …, n`, each with processing time `p_i = 1`, a release date `r_i ∈ ℤ₀⁺` and a nonempty set

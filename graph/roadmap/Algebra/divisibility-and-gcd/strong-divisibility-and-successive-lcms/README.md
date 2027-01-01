@@ -2,9 +2,19 @@
 
 The lcm of the first $n$ terms records the common multiples of that prefix. For a strong divisibility sequence, dividing consecutive prefix lcms isolates the factor indexed by $n$. Multiplying those factors over **divisors** of $n$ reconstructs the original term up to a unit.
 
-- [Strong divisibility in a gcd-domain](strong-divisibility.md)
+- [The gcd of two positive indices](gcd-of-positive-indices.md)
+- [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
+- [A finite lcm from complementary divisors](finite-lcm-from-complementary-divisors.md)
+- [The least multiplier when appending a term](least-multiplier-when-appending-a-term.md)
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 - [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
+- [Positive divisors of a natural number](positive-divisors-of-a-natural-number.md)
+- [Gcd monoid structure](gcd-monoid.md)
+- [Product over a finite set difference](product-over-a-set-difference.md)
+- [Extracting a common factor from a gcd](extracting-a-common-factor-from-a-gcd.md)
+- [Unit gcd and relative primality](unit-gcd-and-relative-primality.md)
+- [A gcd with a product divides the product of the gcds](gcd-with-a-product.md)
+- [Extending a factorization from proper divisors](extending-a-factorization-from-proper-divisors.md)
 - [Relative primality at incomparable divisor indices](incomparable-indices.md)
 - [The prefix lcm criterion for strong divisibility](reconstruction.md)
 - [Cyclotomic polynomials as successive monic lcm quotients](cyclotomic-quotients.md)

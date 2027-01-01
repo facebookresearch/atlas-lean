@@ -65,8 +65,6 @@ private def init {Q k} (M : Machine Q k) (x : List Bool) : State Q k :=
 private def pack {Q k} (s : State Q k) (j : ℕ) : Cell k := (j == 0,s.2.2 j,marked s.2.1 j)
 private def cols {A : Type} (f : ℕ → A) : ℕ → ℕ → List A
   | _,0 => [] | j,n+1 => f j :: cols f (j+1) n
-private theorem cols_len {A} (f : ℕ → A) (j n) : (cols f j n).length = n := by
-  induction n generalizing j with | zero => rfl | succ n ih => simp [cols,ih]
 private theorem snoc {A} (f : ℕ → A) (j n) : cols f j (n+1) = cols f j n ++ [f (j+n)] := by
   induction n generalizing j with
   | zero => simp [cols]

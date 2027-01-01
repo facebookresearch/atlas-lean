@@ -128,13 +128,6 @@ lemma ons_decFormalBucket_eval_div_eq_loopSum
   intro m
   ring
 
-lemma ons_tsum_finite_exponent_buckets_real
-    {I E : Type*} [Fintype I] [DecidableEq E]
-    (exponent : I → E) (scalar : I → ℝ) :
-    (∑' m : E, ∑ i : I,
-      if exponent i = m then scalar i else 0) = ∑ i : I, scalar i :=
-  (hasSum_exponent_buckets exponent scalar).tsum_eq
-
 /-! ## B. Absolute convergence -/
 
 /-- The term of the evaluated formal logarithm from closed walks of length `r + 1` with exponent

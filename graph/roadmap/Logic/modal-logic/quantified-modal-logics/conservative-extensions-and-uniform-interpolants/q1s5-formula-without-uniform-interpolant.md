@@ -16,11 +16,10 @@ The source's claims beyond the statement above. The source states this result as
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The source's proof (p. 6:28) has four steps, each of which a good expansion states on a page of its own: that $\models_{\mathsf{Q^1S5}} a \wedge \varphi_0 \to \Diamond\chi_r$ for every $r > 0$, where $\chi_0 = \top$ and $\chi_{r+1} = p_1 \wedge \exists(p_2 \wedge \Diamond\chi_r)$; that the model $\mathfrak M_r$ with $W_r = D_r = \{0, \dots, r-1\}$, in which $a$ is true at $(0, 0)$, $p_1$ at $(k, k-1)$ and $p_2$ at $(k, k)$ for $0 < k < r$, satisfies $\Diamond\chi_{r'}$ at $(0, 0)$ for every $r' < r$ but not $\Diamond\chi_r$; that an ultraproduct of the models $\mathfrak M_r$ over a non-principal ultrafilter on $\omega \setminus \{0\}$ makes $a \wedge \neg\varrho$ true at the point given by $(0, 0)$, by the properties of ultraproducts the source cites from C. C. Chang and H. J. Keisler, *Model Theory*, Elsevier, 1998; and that $b$ can be interpreted in that ultraproduct so as to make $\varphi_0$ true there. No page states Łoś's theorem for constant-domain models. Mathlib states it for first-order structures as `FirstOrder.Language.Ultraproduct.realize_formula_cast` in `Mathlib.ModelTheory.Ultraproducts`, and the source's standard translation of these formulas into first-order logic (Section 2, p. 6:6) connects the two.
+- [Chain formulas entailed by a ∧ φ₀ in Q¹S5](chain-formulas-entailed-by-a-and-phi-0-in-q1s5.md)
+- [Chain formulas in the finite chain models of Q¹S5](chain-formulas-in-finite-q1s5-chain-models.md)
+- [Łoś's theorem for one-variable formulas in constant-domain models](../los-theorem-for-constant-domain-models.md)
+- [An ultraproduct of the finite chain models satisfies a ∧ φ₀ for a suitable b](ultraproduct-of-finite-q1s5-chain-models.md)
 
 ## Sources
 

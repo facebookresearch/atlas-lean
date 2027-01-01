@@ -1,6 +1,9 @@
 # Minimum uncovering branching
 
-- [Minimum uncovering branching: antichain bounds and polynomial time for bounded width](minimum-uncovering-branching-bounds-and-bounded-width-algorithm.md)
+- [Antichain lower bounds on the uncovering number](antichain-lower-bounds-on-the-uncovering-number.md)
+- [Computing the antichain lower bound alpha_w](computing-the-antichain-lower-bound-alpha-w.md)
+- [MUB when the width equals the number of maxima](mub-when-the-width-equals-the-number-of-maxima.md)
+- [Polynomial-time MUB for bounded width](polynomial-time-mub-for-bounded-width.md)
 - [Subclonal trees and copy-number decomposition](subclonal-trees-and-copy-number-decomposition/README.md)
 - [Conflict-free row splits of tumor mixture matrices](conflict-free-row-splits-of-tumor-mixture-matrices/README.md)
 - [Multi-state perfect phylogeny mixtures](multi-state-perfect-phylogeny-mixtures/README.md)
@@ -43,7 +46,6 @@
 - [Cumulative frequencies are subtree usages](cum-freq-eq-sum-subtree.md)
 - [Uniqueness of the usage matrix among matrices with unit row sums](eq-usage-of-generated-by-of-sum.md)
 - [Lemma 1, uniqueness](eq-usage-of-generated-by.md)
-- [Theorem 1 (multi-state sum condition)](generates-iff-mssc.md)
 - [Two states: descendant sets are singletons](desc-set-eq-singleton-of-two.md)
 - [Two states: cumulative frequencies are state-`1` frequencies](cum-freq-some-of-two.md)
 - [Two states: the multi-state sum condition is the sum condition](mssc-iff-of-two.md)

@@ -36,20 +36,18 @@ Section 2 (arXiv:2308.12872v1, Section 2.3). -/
 public def DescLexLT (ε ε' : ℕ → ℕ) : Prop :=
   ∃ k, ε k < ε' k ∧ ∀ j, j < k → ε j = ε' j
 
--- The source's standing hypotheses and the vanishing assumption are not needed:
--- strict inequality already puts the first differing index at or above the block start.
-set_option linter.unusedVariables false in
-/-- **Proper blocks below a maximal block.** Let $L = (e_1, \dots, e_N)$ with $N \ge 2$ and
-$e_1 \ne 0$, let $\varepsilon \colon \mathbb{N} \to \mathbb{N}$ and $b \in \mathbb{N}$ with
-$\varepsilon_i = 0$ for all $i < b$, and let $\bar\beta$ be the maximal $L^*$-block starting at
+/-- **Proper blocks below a maximal block.** Let $L$ be a list of natural numbers, let
+$\varepsilon \colon \mathbb{N} \to \mathbb{N}$ and $b \in \mathbb{N}$, and let $\bar\beta$ be the
+maximal $L^*$-block starting at
 index $b$. Then $\varepsilon <_d \bar\beta$ in the descending lexicographic order if and only if
 there is $k \ge b$ such that the function equal to $\varepsilon_i$ for $i \le k$ and to $0$ for
 $i > k$ is a proper $L^*$-block with support interval $[b, k]$.
 
 Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 8 (`integers-2025-A25-lem-8`; arXiv:2308.12872v1, Section 3.3). -/
-public theorem descLexLT_maxLStarBlock_iff (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) {ε : ℕ → ℕ} {b : ℕ} (hε : ∀ i, i < b → ε i = 0) :
+Lemma 8 (`integers-2025-A25-lem-8`; arXiv:2308.12872v1, Section 3.3).
+The source assumes $N \ge 2$, $e_1 \ne 0$ (where $L = (e_1, \dots, e_N)$), and $\varepsilon_i = 0$ for $i < b$; the general case
+is derived here. -/
+public theorem descLexLT_maxLStarBlock_iff (L : List ℕ) {ε : ℕ → ℕ} {b : ℕ} :
     DescLexLT ε (maxLStarBlock L b) ↔
       ∃ k, b ≤ k ∧ IsProperLStarBlock L (fun i => if i ≤ k then ε i else 0) b k := by
   unfold DescLexLT IsProperLStarBlock

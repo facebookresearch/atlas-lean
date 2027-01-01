@@ -19,10 +19,16 @@ the eigenvalues are $n(n+1)$ for $n=m,m+1,\ldots$, with corresponding eigenfunct
 - [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 
+## Proof depends on
+
+- [Differential equation for associated Legendre functions of positive order](positive-order-legendre-differential-equation.md)
+- [Finite energy of the positive-order Legendre modes](finite-energy-of-positive-order-legendre-modes.md)
+
 ## Expansion
 
-Attach the positive-order Legendre differential identity and the finite-energy selection of the allowable degrees stated in Example 10.32, p. 272.
+Attach the converse: if a nonzero solution has finite energy, then $\lambda=n(n+1)$ for some integer $n\ge m$. For $\lambda=\nu(\nu+1)$ with $\nu\in\mathbb C$, show why finite energy forces the solution that decays at each endpoint, up to a scalar. Link the criterion for the two endpoint solutions to be linearly dependent (DLMF §14.2(iii)).
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, positive-order problem, eigenvalues and associated Legendre eigenfunctions after (10.39).
+- NIST, *Digital Library of Mathematical Functions*, release 1.2.9 (15 December 2026), [§14.2(iii)](https://dlmf.nist.gov/14.2.iii), the dependence criterion for the Ferrers solutions $\mathsf{P}_\nu^{-m}(x)$ and $\mathsf{P}_\nu^{-m}(-x)$, not a finite-energy criterion.

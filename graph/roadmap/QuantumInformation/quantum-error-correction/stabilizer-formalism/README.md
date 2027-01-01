@@ -28,6 +28,9 @@ definition of the Clifford group are on the pages linked under related topics.
 - [Graph state](graph-state.md)
 - [Every stabilizer state is local-Clifford equivalent to a graph state](every-stabilizer-state-is-local-clifford-equivalent-to-a-graph-state.md)
 - [Qudit Pauli operators over a finite field](qudit-pauli-operators-over-a-finite-field.md)
+- [Qudit shift matrix](qudit-shift-matrix.md)
+- [Qudit clock matrix](qudit-clock-matrix.md)
+- [Unphased tensor-product Pauli matrix](qudit-tensor-pauli-matrix.md)
 - [Qudit stabilizer codes correspond to symplectic self-orthogonal additive codes](qudit-stabilizer-codes-from-symplectic-self-orthogonal-codes.md)
 
 ## Related topics

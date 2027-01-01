@@ -20,4 +20,4 @@ Here $n$ runs through the positive integers.
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=46), MAT 205A, revision of May 14, 2020, §14, Corollary 10, printed p. 43, following Lemmas 6–7, pp. 42–43.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §14, Corollary 10, printed p. 43, following Lemmas 6–7, pp. 42–43.

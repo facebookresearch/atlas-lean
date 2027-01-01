@@ -15,3 +15,4 @@ internal model at OpenAI" (page read 9 December 2026).
 ## Sources
 
 - Erdős Problems #180, https://www.erdosproblems.com/180 (read 9 December 2026); OpenAI, Ten Advances in Mathematics and Theoretical Computer Science, Chapter 10, Theorem 1.1, p. 237 (not read; unverified), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.

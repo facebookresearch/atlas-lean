@@ -10,14 +10,15 @@ Let $\mathcal H_d(s,H)$ consist of the degree-$d$ integer polynomials of height 
 
 - [The two coefficient boxes for counting Eisenstein polynomials](coefficient-boxes.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Degree from the largest exponent](../../univariate-polynomial-arithmetic/degree-from-the-largest-exponent/statement.md)
+- [Leading coefficient of a polynomial](../../univariate-polynomial-arithmetic/degree-from-the-largest-exponent/leading-coefficient-of-a-polynomial.md)
+- [Monicity over a semiring](../../reciprocal-0-1-polynomials/littlewood-divisors-with-newman-multiples/monic-over-a-semiring.md)
+- [Divisibility in a semigroup](../../../divisibility-and-gcd/divisibility-in-a-semigroup/statement.md), for the lower coefficients.
+- [Recognizing a Bézout identity by the gcd](../../../../RingTheory/commutative-rings/congruences-and-the-chinese-remainder-theorem/b-zout-coprimality-of-integers-is-equivalent-to/recognizing-a-b-zout-identity-by-the-gcd.md), for the integer coprimality tests on $a_0/s$ and $a_d$.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Set up the classes for a general integer modulus. Keep the coprimality test on the quotient of the constant coefficient by the modulus, not on the constant coefficient itself.
 
 ## Sources
 

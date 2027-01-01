@@ -12,7 +12,9 @@ Let $d$ be a face with four boundary edges in the blue arrangement and exactly t
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](../blue-circles-cross-only-at-blue-vertices.md)
+- [Corner incidences of two-diagonal blue quadrangles](two-diagonal-quadrangle-corner-incidences.md)
 - [Three half-weight corner sums force the fourth side-weight sum](three-half-weight-corners.md)
+- [A good corner makes two blue weights sum to less than one half](good-corner-blue-weight-sum-below-half.md)
 
 ## Expansion
 

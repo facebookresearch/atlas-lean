@@ -183,22 +183,28 @@ private theorem rep_append_incomp {a b : ℕ} (hab : a < b) (r s : List Bool) :
 private theorem rule_self_of_incomp {a b w : List Bool} (ha : Incomp w a) (hb : Incomp w b) :
     Rule (swapCones a b) w w := by
   intro q
-  refine swapCones_of_ne ?_ ?_
-  · intro h
-    rcases prefix_or_prefix_of_take h (take_pre w q) with h' | h'
-    · exact ha.2 h'
-    · exact ha.1 h'
-  · intro h
-    rcases prefix_or_prefix_of_take h (take_pre w q) with h' | h'
-    · exact hb.2 h'
-    · exact hb.1 h'
+  have ne {v : List Bool} (hv : Incomp w v) : take v.length (pre w q) ≠ v := fun h =>
+    (prefix_or_prefix_of_take h (take_pre w q)).elim hv.2 hv.1
+  exact swapCones_of_ne (ne ha) (ne hb)
 
-private theorem vineLeaf_of_lt {c i : ℕ} (h : i < c) :
-    vineLeaf c i = List.replicate i true ++ false :: [] := by
-  simp [vineLeaf, h]
+private theorem vineLeaf_incomp {c : ℕ} {i j : Fin (c + 1)} (hne : i ≠ j) :
+    Incomp (vineLeaf c i) (vineLeaf c j) := by
+  have aux (a b : Fin (c + 1)) (h : a < b) : Incomp (vineLeaf c a) (vineLeaf c b) := by
+    rw [vineLeaf, ite_eq_left (by omega), vineLeaf]
+    split
+    · exact rep_append_incomp h _ _
+    · simpa using rep_append_incomp (show (a : ℕ) < c by omega) [] []
+  exact (lt_or_gt_of_ne hne).elim (aux i j) (fun h => (aux j i h).symm)
 
-private theorem vineLeaf_self (c : ℕ) : vineLeaf c c = List.replicate c true ++ [] := by
-  simp [vineLeaf]
+private theorem permRule_swap {c : ℕ} (i j : Fin (c + 1)) (hne : i ≠ j) :
+    PermRule (swapCones (vineLeaf c i) (vineLeaf c j)) c (Equiv.swap i j) := by
+  intro k
+  by_cases hi : k = i
+  · rw [hi, Equiv.swap_apply_left]; exact swapCones_pre_left (vineLeaf_incomp hne)
+  by_cases hj : k = j
+  · rw [hj, Equiv.swap_apply_right]; exact swapCones_pre_right (vineLeaf_incomp hne)
+  rw [Equiv.swap_apply_of_ne_of_ne hi hj]
+  exact rule_self_of_incomp (vineLeaf_incomp hi) (vineLeaf_incomp hj)
 
 private theorem rep_succ_append (m : ℕ) (r : List Bool) :
     List.replicate m true ++ true :: r = List.replicate (m + 1) true ++ r := by
@@ -213,61 +219,18 @@ with more than `m + 2` leaves. -/
 theorem permRule_swap_t {c m : ℕ} (hm : m + 2 ≤ c) :
     PermRule (iota (List.replicate m true) t0) c
       (Equiv.swap ⟨m, by omega⟩ ⟨m + 1, by omega⟩) := by
-  have hi := incomp_t0.append (List.replicate m true)
-  rw [t0, iota_swapCones incomp_t0]
-  rw [rep_succ_append] at hi ⊢
-  intro i
-  by_cases h1 : (i : ℕ) = m
-  · have : i = ⟨m, by omega⟩ := Fin.ext h1
-    rw [this]
-    rw [Equiv.swap_apply_left]
-    simp only [vineLeaf_of_lt (show m < c by omega), vineLeaf_of_lt (show m + 1 < c by omega)]
-    exact swapCones_pre_left hi
-  by_cases h2 : (i : ℕ) = m + 1
-  · have : i = ⟨m + 1, by omega⟩ := Fin.ext h2
-    rw [this]
-    rw [Equiv.swap_apply_right]
-    simp only [vineLeaf_of_lt (show m < c by omega), vineLeaf_of_lt (show m + 1 < c by omega)]
-    exact swapCones_pre_right hi
-  rw [Equiv.swap_apply_of_ne_of_ne (fun h => h1 (by rw [h])) (fun h => h2 (by rw [h]))]
-  have hic := i.2
-  rcases lt_or_ge (i : ℕ) m with h | h
-  · rw [vineLeaf_of_lt (show (i : ℕ) < c by omega)]
-    exact rule_self_of_incomp (rep_append_incomp h _ _) (rep_append_incomp (by omega) _ _)
-  · by_cases h3 : (i : ℕ) < c
-    · rw [vineLeaf_of_lt h3]
-      exact rule_self_of_incomp (rep_append_incomp (by omega) _ _).symm
-        (rep_append_incomp (by omega) _ _).symm
-    · rw [show (i : ℕ) = c by omega, vineLeaf_self]
-      exact rule_self_of_incomp (rep_append_incomp (by omega) _ _).symm
-        (rep_append_incomp (by omega) _ _).symm
+  rw [t0, iota_swapCones incomp_t0, rep_succ_append]
+  simpa [vineLeaf, show m < c by omega, show m + 1 < c by omega] using
+    permRule_swap (c := c) ⟨m, by omega⟩ ⟨m + 1, by omega⟩ (by simp)
 
 /- The swap of the cones `1ᵐ0` and `1ᵐ⁺¹` exchanges the last two leaves of the right vine with
 `m + 2` leaves. -/
 theorem permRule_swap_u (m : ℕ) :
     PermRule (iota (List.replicate m true) u0) (m + 1)
       (Equiv.swap ⟨m, by omega⟩ ⟨m + 1, by omega⟩) := by
-  have hi := incomp_u0.append (List.replicate m true)
-  rw [u0, iota_swapCones incomp_u0]
-  rw [rep_succ_append] at hi ⊢
-  intro i
-  by_cases h1 : (i : ℕ) = m
-  · have : i = ⟨m, by omega⟩ := Fin.ext h1
-    rw [this]
-    rw [Equiv.swap_apply_left]
-    simp only [vineLeaf_of_lt (show m < m + 1 by omega), vineLeaf_self]
-    exact swapCones_pre_left hi
-  by_cases h2 : (i : ℕ) = m + 1
-  · have : i = ⟨m + 1, by omega⟩ := Fin.ext h2
-    rw [this]
-    rw [Equiv.swap_apply_right]
-    simp only [vineLeaf_of_lt (show m < m + 1 by omega), vineLeaf_self]
-    exact swapCones_pre_right hi
-  rw [Equiv.swap_apply_of_ne_of_ne (fun h => h1 (by rw [h])) (fun h => h2 (by rw [h]))]
-  have hic := i.2
-  rw [vineLeaf_of_lt (show (i : ℕ) < m + 1 by omega)]
-  exact rule_self_of_incomp (rep_append_incomp (by omega) _ _)
-    (rep_append_incomp (by omega) _ _)
+  rw [u0, iota_swapCones incomp_u0, rep_succ_append]
+  simpa [vineLeaf] using
+    permRule_swap (c := m + 1) ⟨m, by omega⟩ ⟨m + 1, by omega⟩ (by simp)
 
 /- **The permutation elements in the model.** If `φ` sends `g` to the model generators and `g`
 satisfies the relation families `ThompsonV.Gens.Families`, then `φ (S σ)` permutes the leaf cones

@@ -450,10 +450,6 @@ private lemma boolSum_le_length (bits : List Bool) :
   | nil => simp
   | cons bit bits ih => cases bit <;> simp_all <;> omega
 
-private lemma vector_eq_of_toList_eq {k : Nat} (left right : Vector Bool k)
-    (h : left.toList = right.toList) : left = right := by
-  exact Vector.toList_inj.mp h
-
 /-- **Resetting a binary counter.** Resetting a bit vector $b$ of width $k$ returns the
 all-false bit vector of width $k$ and charges cost $1$ for each position of $b$ that holds
 true, that is, for each bit it changes from true to false. -/
@@ -526,7 +522,7 @@ public theorem reset_time_replicate_false (k : Nat) :
 resetting $b$ returns the same counter as resetting $b$ once. -/
 public theorem reset_ret_idempotent {k : Nat} (bits : Vector Bool k) :
     (reset (reset bits).ret).ret = (reset bits).ret := by
-  apply vector_eq_of_toList_eq
+  apply Vector.toList_inj.mp
   rw [reset_toList, reset_toList]
 
 /-- **A second reset costs nothing.** For every $k$-bit counter $b$, resetting the counter

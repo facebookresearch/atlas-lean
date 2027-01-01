@@ -23,13 +23,12 @@ is malformed and rejected. A further test takes the polynomial and the verifier 
 membership provides: the verifier accepts some certificate within the polynomial length bound for
 the first instance and none within that bound for the second.
 
-The check that the verifier runs, `checkRaw`, accepts the encoded certificate that lists the cycle
-`(0, 0)`, `(1, 0)`, `(0, 1)` with the row count `2`, the number `2` of triangles per row and the
-indices `0, 1`, both for the first instance and for the instance with two rows of length one and no
-clues. For the first instance it rejects the certificate whose third vertex `(1, 1)` is not
-adjacent to `(0, 0)`, and the bit string `[true]`, which encodes no certificate; the verifier
-rejects `[true]` as well. For the instance without clues it rejects the certificate whose vertex
-list visits `(1, 0)` twice.
+The check that the verifier runs on a decoded instance and a decoded certificate, `check`, accepts
+the certificate that lists the cycle `(0, 0)`, `(1, 0)`, `(0, 1)`, both for the first instance and
+for the instance with two rows of length one and no clues, and rejects it for the second instance.
+For the first instance it rejects the certificate whose third vertex `(1, 1)` is not adjacent to
+`(0, 0)`. For the instance without clues it rejects the certificate whose vertex list visits
+`(1, 0)` twice.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.TriangularSlitherLinkMemNP
@@ -100,30 +99,21 @@ example : ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool → Bool,
   | false => rfl
   | true => simpa [fourSides_rejected] using (hspec _).mpr ⟨c, hc, hv⟩
 
-/-! ### The check on encoded certificates -/
+/-! ### The check on decoded certificates -/
 
--- The cycle `(0, 0)`, `(1, 0)`, `(0, 1)` around triangle `0` of row `0`, with the row count, the
--- number of triangles per row and the row and triangle indices.
-private def aroundOneCert : ℕ × ℕ × List ℕ × List ℕ × List (ℕ × ℕ) :=
-  (2, 2, [0, 1], [0, 1], [(0, 0), (1, 0), (0, 1)])
+-- The cycle `(0, 0)`, `(1, 0)`, `(0, 1)` around triangle `0` of row `0`.
+private def aroundOneCert : List (ℕ × ℕ) := [(0, 0), (1, 0), (0, 1)]
 
-example : checkRaw (bitEncode aroundOne) (bitEncode aroundOneCert) = true := by decide +kernel
+example : check (aroundOne, aroundOneCert) = true := by decide +kernel
+
+example : check (fourSides, aroundOneCert) = false := by decide +kernel
 
 -- The last step, from `(1, 1)` back to `(0, 0)`, is not a side of the grid.
-example : checkRaw (bitEncode aroundOne)
-    (bitEncode ((2, 2, [0, 1], [0, 1], [(0, 0), (1, 0), (1, 1)]) :
-      ℕ × ℕ × List ℕ × List ℕ × List (ℕ × ℕ))) = false := by decide +kernel
+example : check (aroundOne, [(0, 0), (1, 0), (1, 1)]) = false := by decide +kernel
 
-example : checkRaw (bitEncode ([[0, 0], [0, 0]] : TriangularSlitherLinkInstance))
-    (bitEncode aroundOneCert) = true := by decide +kernel
+example : check ([[0, 0], [0, 0]], aroundOneCert) = true := by decide +kernel
 
 -- Without clues every step is a side, but the vertex `(1, 0)` occurs twice.
-example : checkRaw (bitEncode ([[0, 0], [0, 0]] : TriangularSlitherLinkInstance))
-    (bitEncode ((2, 2, [0, 1], [0, 1], [(1, 0), (0, 0), (1, 0), (0, 1)]) :
-      ℕ × ℕ × List ℕ × List ℕ × List (ℕ × ℕ))) = false := by decide +kernel
-
-example : checkRaw (bitEncode aroundOne) [true] = false := by decide +kernel
-
-example : verify (bitEncode aroundOne, [true]) = false := by decide +kernel
+example : check ([[0, 0], [0, 0]], [(1, 0), (0, 0), (1, 0), (0, 1)]) = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.TriangularSlitherLinkMemNP

@@ -286,46 +286,13 @@ private theorem wthMat_mulVec {ι G : Type*} [Fintype ι] [DecidableEq G] [Decid
     (wthMat grp *ᵥ x) i = x i - groupMean grp x (grp i) := by
   simp only [wthMat, Matrix.sub_mulVec, Pi.sub_apply, Matrix.one_mulVec, cellMat_mulVec]
 
-private theorem eigenvalues_zero_or_one {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (hAA : A * A = A) (j : ι) :
-    hA.eigenvalues j = 0 ∨ hA.eigenvalues j = 1 := by
-  set v := (hA.eigenvectorBasis j).ofLp with hv
-  set lam := hA.eigenvalues j with hlam
-  have hAv : A *ᵥ v = lam • v := hA.mulVec_eigenvectorBasis j
-  have hbasis0 : hA.eigenvectorBasis j ≠ 0 := hA.eigenvectorBasis.orthonormal.ne_zero j
-  have hv0 : v ≠ 0 := fun e => hbasis0 (WithLp.ofLp_injective 2 e)
-  have h1 : (A * A) *ᵥ v = A *ᵥ v := by rw [hAA]
-  rw [← Matrix.mulVec_mulVec, hAv, Matrix.mulVec_smul, hAv] at h1
-  obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
-    obtain ⟨i, hii⟩ := Function.ne_iff.mp hv0
-    exact ⟨i, by simpa using hii⟩
-  have hcoord : lam * (lam * v i) = lam * v i := by
-    have hci := congrArg (fun w : ι → ℝ => w i) h1
-    simpa [Pi.smul_apply, smul_eq_mul] using hci
-  have hring : lam * (lam * v i) = lam ^ 2 * v i := by ring
-  rw [hring] at hcoord
-  have hlam2 : lam ^ 2 = lam := mul_right_cancel₀ hi hcoord
-  have hfac : lam * (lam - 1) = 0 := by linear_combination hlam2
-  rcases mul_eq_zero.mp hfac with h0 | h1'
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.mp h1')
-private theorem rank_eq_trace_of_idem {ι : Type*} [Fintype ι]
-    {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (hAA : A * A = A) :
-    (A.rank : ℝ) = A.trace := by
+open LinearMap in
+private theorem rank_eq_of_idem_of_trace {ι : Type*} [Fintype ι]
+    {A : Matrix ι ι ℝ} (hAA : A * A = A) {n : ℕ} (htr : A.trace = n) : A.rank = n := by
   classical
-  have h01 : ∀ i, hA.eigenvalues i = 0 ∨ hA.eigenvalues i = 1 :=
-    fun j => eigenvalues_zero_or_one hA hAA j
-  rw [hA.rank_eq_card_non_zero_eigs, hA.trace_eq_sum_eigenvalues]
-  simp only [RCLike.ofReal_real_eq_id, id_eq]
-  have hterm : ∀ i : ι, (if hA.eigenvalues i ≠ 0 then (1 : ℝ) else 0) = hA.eigenvalues i := by
-    intro i
-    rcases h01 i with h0 | h1
-    · simp [h0]
-    · simp [h1]
-  calc ((Fintype.card {i // hA.eigenvalues i ≠ 0} : ℕ) : ℝ)
-      = ∑ i, (if hA.eigenvalues i ≠ 0 then (1 : ℝ) else 0) := by
-        rw [Fintype.card_subtype, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
-    _ = ∑ i, hA.eigenvalues i := Finset.sum_congr rfl fun i _ => hterm i
+  have h : IsIdempotentElem A.mulVecLin := (mulVecLin_mul A A).symm.trans (congrArg mulVecLin hAA)
+  have hr : (A.rank : ℝ) = A.trace := h.isProj_range.trace.symm.trans (trace_toLin'_eq A)
+  exact Nat.cast_injective (hr.trans htr)
 
 private theorem trace_cellMat {ι G : Type*} [Fintype ι] [Fintype G] [DecidableEq G]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g) : (cellMat grp).trace = (Fintype.card G : ℝ) := by
@@ -367,26 +334,15 @@ private theorem trace_wthMat {ι G : Type*} [Fintype ι] [Fintype G] [DecidableE
 private theorem rank_btwMat {ι G : Type*} [Fintype ι] [Fintype G] [DecidableEq G]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g) (hn : 0 < Fintype.card ι)
     (hG : 2 ≤ Fintype.card G) : (btwMat grp).rank = Fintype.card G - 1 := by
-  classical
-  have hrt := rank_eq_trace_of_idem (btwMat_hermitian grp) (btwMat_idem grp hne hn)
-  rw [trace_btwMat grp hne hn] at hrt
-  have h1 : 1 ≤ Fintype.card G := by omega
-  have hcast : ((Fintype.card G - 1 : ℕ) : ℝ) = (Fintype.card G : ℝ) - 1 := by
-    rw [Nat.cast_sub h1, Nat.cast_one]
-  rw [← hcast] at hrt
-  exact Nat.cast_injective hrt
+  apply rank_eq_of_idem_of_trace (btwMat_idem grp hne hn)
+  rw [trace_btwMat grp hne hn, Nat.cast_sub (by omega : 1 ≤ Fintype.card G), Nat.cast_one]
 
 private theorem rank_wthMat {ι G : Type*} [Fintype ι] [Fintype G] [DecidableEq G] [DecidableEq ι]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g)
     (hι : Fintype.card G < Fintype.card ι) :
     (wthMat grp).rank = Fintype.card ι - Fintype.card G := by
-  have hrt := rank_eq_trace_of_idem (wthMat_hermitian grp) (wthMat_idem grp hne)
-  rw [trace_wthMat grp hne] at hrt
-  have hle : Fintype.card G ≤ Fintype.card ι := le_of_lt hι
-  have hcast : ((Fintype.card ι - Fintype.card G : ℕ) : ℝ)
-      = (Fintype.card ι : ℝ) - (Fintype.card G : ℝ) := Nat.cast_sub hle
-  rw [← hcast] at hrt
-  exact Nat.cast_injective hrt
+  apply rank_eq_of_idem_of_trace (wthMat_idem grp hne)
+  rw [trace_wthMat grp hne, Nat.cast_sub hι.le]
 
 private theorem meas_quad {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
     Measurable (fun x : ι → ℝ => x ⬝ᵥ M *ᵥ x) := by

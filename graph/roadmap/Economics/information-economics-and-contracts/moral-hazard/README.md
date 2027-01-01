@@ -4,7 +4,7 @@ Contracts for an agent whose effort the principal cannot observe: when the first
 
 - [Linearized sufficient condition for global incentive compatibility](linearized-sufficient-condition-for-global-incentive-compatibility.md)
 - [Multiplicative separability iff incentives are ordered](multiplicative-separability-iff-incentives-are-ordered.md)
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md)
+- [Screening with moral hazard under limited liability](screening-moral-hazard/README.md)
 - [A single contract dominates any bounded menu under multiplicative separability](single-contract-dominates-bounded-menus.md)
 - [Large payments are never optimal](large-payments-are-never-optimal.md)
 - [An optimal single contract pays only at an extreme likelihood ratio](optimal-single-contract-pays-at-an-extreme-likelihood-ratio.md)
@@ -13,3 +13,5 @@ Contracts for an agent whose effort the principal cannot observe: when the first
 - [Under bilateral free disposal a single contract dominates a menu whose working types have a least element](bilateral-free-disposal-single-contract-dominance.md)
 - [Flexible moral hazard](flexible-moral-hazard/README.md)
 - [Robust incentives for teams](robust-team-incentives/README.md)
+- [Wage contract](wage-contract.md)
+- [Contract model data](contract-model-data.md)

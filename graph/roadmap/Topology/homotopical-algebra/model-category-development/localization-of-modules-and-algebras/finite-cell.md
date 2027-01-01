@@ -16,6 +16,7 @@ $E$-localization of $M$ in $R$-modules.
 ## Proof depends on
 
 - [Derived mapping objects and stable invariants](../derived-mappings.md)
+- [Stable exactness and long exact sequences](../stable-exactness.md): cofiber sequences of modules, their long exact sequences of maps and exactness of the derived smash with $R_E$.
 
 ## Sources
 

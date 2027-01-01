@@ -8,4 +8,4 @@ function.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The existence of a short decodable payload for the specified bounded circuits is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The existence of a short decodable payload for the specified bounded circuits is proved here.

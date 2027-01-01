@@ -9,3 +9,5 @@ For $R=\mathbb Z$ and $S$ consisting of the prime over 2, a reduced fraction can
 ## Statements
 
 - [Integrality outside a set of height-one primes (`Set.integer`)](integrality-outside-a-set-of-height-one-primes.md)
+- [Allowing no prime denominators recovers the Dedekind domain](s-integers-for-the-empty-set.md)
+- [Allowing all height-one primes in denominators gives the fraction field](s-integers-for-all-height-one-primes.md)

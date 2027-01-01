@@ -2,6 +2,7 @@
 
 Beta and Dirichlet laws with densities, distribution functions, tails, moments, measurability and beta-function identities; order statistics and maxima of independent variables, the uniform order-statistic p-value, and moments of uniform laws on an interval.
 
+- [Beta measure on the real line](beta-measure.md)
 - [Moments of the beta distribution](beta-distribution/README.md)
 - [Dirichlet distribution](dirichlet-distribution/README.md)
 - [Moments of a uniform law on a real interval](moments-of-a-uniform-law-on-a-real-interval/README.md)

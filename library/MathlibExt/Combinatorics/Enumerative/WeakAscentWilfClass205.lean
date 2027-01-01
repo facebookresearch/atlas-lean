@@ -26,6 +26,7 @@ namespace MetaMathlibExt
 namespace weakAscent_wilf_class205
 
 open List
+open weakAscent_wilf_class93 (contains_triple pair_append triple_append)
 
 private def patterns : Bool → Finset (List ℕ)
   | false => {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 0, 1]}
@@ -35,31 +36,11 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
   (b < a ∧ a < c) ∨ (c < a ∧ a < b) ∨ (b < c ∧ c < a) ∨
     (if side then a = b ∧ c < a else b = c ∧ b < a)
 
-private def Avoid (side : Bool) (w : List ℕ) : Prop :=
-  ∀ ⦃a b c⦄, [a, b, c] <+ w → ¬ Bad side a b c
-
-private theorem contains_triple {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, s = [a, b, c] := by
-      exact List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+private abbrev Avoid (s : Bool) := AvoidsWordTriples (Bad s)
 
 private theorem avoid_iff (s : Bool) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
-
-private theorem Avoid.sub {s : Bool} {u w : List ℕ} (h : Avoid s w) (hs : u <+ w) :
-    Avoid s u := fun _ _ _ ht => h (ht.trans hs)
+  cases s <;> simp [patterns, contains_triple, Avoid, AvoidsWordTriples, Bad] <;> grind
 
 private theorem avoid_cons_min {s : Bool} {a : ℕ} {w : List ℕ} (h : Avoid s w)
     (hm : ∀ x ∈ w, a ≤ x) : Avoid s (a :: w) := by
@@ -117,22 +98,11 @@ private theorem turn_block (p v : List ℕ) (H m k : ℕ) (hp : ∀ a ∈ p, a <
     takeWhile_append_of_pos hp']
   simp [reverse_append, dropWhile_append_of_pos hk, takeWhile_append_of_pos hk, hm.ne]
 
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
-private theorem pair_append {a b : ℕ} {u v : List ℕ} :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
 private theorem sorted_before_max {s : Bool} {p tail : List ℕ} {H : ℕ}
     (hp : ∀ a ∈ p, a < H) (hw : Avoid s (p ++ H :: tail)) : p.Pairwise (· ≤ ·) := by
   apply pairwise_of_forall_sublist
   intro a b hab
-  have h := hw (triple_append.mpr (Or.inr (Or.inl ⟨hab, mem_cons_self⟩)))
+  have h := hw ((triple_append ..).mpr (Or.inr (Or.inl ⟨hab, mem_cons_self⟩)))
   have ha := hp a (hab.subset (by simp))
   dsimp [Bad] at h
   omega
@@ -157,18 +127,18 @@ private theorem block_constraints {s : Bool} {p v : List ℕ} {H m k : ℕ}
     (∀ x ∈ p, x ≤ m) ∧ (∀ x ∈ v, m ≤ x) ∧ v.Pairwise (· ≥ ·) ∧
       (k ≠ 0 → ∀ x ∈ v, x = m ∨ x = H) := by
   have hb : Avoid s (block H m v) :=
-    (hw.sub (sublist_append_right ..)).sub (sublist_append_left ..)
+    (hw.sublist (sublist_append_right ..)).sublist (sublist_append_left ..)
   have hlow (x) (hx : x ∈ v) : m ≤ x := by
     have ht : [H, x, m] <+ block H m v := by
       apply Sublist.cons_cons
-      exact pair_append.mpr (.inr (.inl ⟨hx, by simp⟩))
+      exact (pair_append ..).mpr (.inr (.inl ⟨hx, by simp⟩))
     have := hb ht
     dsimp [Bad] at this
     omega
   refine ⟨?_, hlow, pairwise_of_forall_sublist ?_, ?_⟩
   · intro x hx
     have ht : [H, m] <+ block H m v := by simp [block]
-    have h := hw (triple_append.mpr (.inr (.inr (.inl
+    have h := hw ((triple_append ..).mpr (.inr (.inr (.inl
       ⟨hx, sublist_append_of_sublist_left ht⟩))))
     have := hp x hx
     dsimp [Bad] at h
@@ -179,17 +149,17 @@ private theorem block_constraints {s : Bool} {p v : List ℕ} {H m k : ℕ}
     -- A rise below the maximum gives 201. A rise back to the maximum gives 120,
     -- unless it starts at the minimum, in which case 100 or 110 occurs.
     have h₁ := hb (Sublist.cons_cons H (sublist_append_of_sublist_left hab))
-    have h₂ := hb ((triple_append.mpr (.inr (.inl ⟨hab, (by simp : m ∈ [m])⟩))).cons H)
+    have h₂ := hb (((triple_append ..).mpr (.inr (.inl ⟨hab, (by simp : m ∈ [m])⟩))).cons H)
     have h₃ := hb (Sublist.cons_cons H
-      (pair_append.mpr (.inr (.inl ⟨hab.subset (by simp : a ∈ [a, b]), (by simp : m ∈ [m])⟩))))
+      ((pair_append ..).mpr (.inr (.inl ⟨hab.subset (by simp : a ∈ [a, b]), (by simp : m ∈ [m])⟩))))
     have h₄ := hb (Sublist.cons_cons H
-      (pair_append.mpr (.inr (.inl ⟨hab.subset (by simp : b ∈ [a, b]), (by simp : m ∈ [m])⟩))))
+      ((pair_append ..).mpr (.inr (.inl ⟨hab.subset (by simp : b ∈ [a, b]), (by simp : m ∈ [m])⟩))))
     cases s <;> simp only [Bad, Bool.false_eq_true, ite_false, ite_true] at * <;> omega
   · intro hk x hx
     have hpair : [x, m] <+ block H m v :=
-      (pair_append.mpr (.inr (.inl ⟨hx, by simp⟩))).cons H
-    have ht := hw.sub (sublist_append_right ..)
-    have h := ht (triple_append.mpr (.inr (.inl ⟨hpair, mem_replicate.mpr ⟨hk, rfl⟩⟩)))
+      ((pair_append ..).mpr (.inr (.inl ⟨hx, by simp⟩))).cons H
+    have ht := hw.sublist (sublist_append_right ..)
+    have h := ht ((triple_append ..).mpr (.inr (.inl ⟨hpair, mem_replicate.mpr ⟨hk, rfl⟩⟩)))
     have := hv x hx
     have := hlow x hx
     dsimp [Bad] at h
@@ -234,7 +204,7 @@ private theorem avoid_attach_max {s : Bool} {H m k : ℕ} {u : List ℕ} (hm : m
     (hu : Avoid s u) (hb : k ≠ 0 → ∀ x ∈ u, x = m ∨ x = H) :
     Avoid s (u ++ replicate k H) := by
   intro a b c ht
-  rcases triple_append.mp ht with ht | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | ht
+  rcases (triple_append ..).mp ht with ht | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | ht
   · exact hu ht
   · obtain ⟨hk, rfl⟩ := mem_replicate.mp hc
     have := hb hk a (hab.subset (by simp))
@@ -248,13 +218,6 @@ private theorem avoid_attach_max {s : Bool} {H m k : ℕ} {u : List ℕ} (hm : m
     have := eq_of_mem_replicate (ht.subset (by simp : b ∈ [a, b, c]))
     have := eq_of_mem_replicate (ht.subset (by simp : c ∈ [a, b, c]))
     cases s <;> simp [Bad] <;> omega
-
-private theorem weakAscents_le_append (p v : List ℕ) :
-    wordWeakAscents p ≤ wordWeakAscents (p ++ v) := by
-  induction p using wordWeakAscents.induct with
-  | case1 => exact Nat.zero_le _
-  | case2 => exact Nat.zero_le _
-  | case3 a b p ih => simpa only [cons_append, wordWeakAscents, Nat.add_le_add_iff_left] using ih
 
 /-- Once a permitted maximum has appeared, any continuation bounded by it
 satisfies the weak-ascent inequalities. -/
@@ -288,7 +251,7 @@ private theorem weak_replace {p w v : List ℕ} {H : ℕ} (hw : IsWeakAscentSeq 
         omega
       obtain ⟨r, hr⟩ := hp
       rw [← hr]
-      have := weakAscents_le_append p r
+      have := wordWeakAscents_le_append p r
       omega
 
 private theorem turn_on_block {s : Bool} {p v : List ℕ} {H m k : ℕ}
@@ -325,7 +288,7 @@ private theorem turn_on_block {s : Bool} {p v : List ℕ} {H m k : ℕ}
               ⟨hv, hm.le, hdec, hmin⟩)
         · simp only [block, mem_cons, mem_append]
           grind
-        · exact (hw.sub (sublist_append_right ..)).sub (sublist_append_left ..)
+        · exact (hw.sublist (sublist_append_right ..)).sublist (sublist_append_left ..)
       · intro hk x hx
         simp only [block, mem_cons, mem_append, mem_nil_iff, or_false, reflect, mem_map,
           mem_reverse] at hx

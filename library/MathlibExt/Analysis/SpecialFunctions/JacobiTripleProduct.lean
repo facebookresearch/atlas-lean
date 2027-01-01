@@ -1074,19 +1074,6 @@ private lemma jtpHub_u2 (Q w : ℂ) (hq : ‖Q‖ < 1) :
   rw [norm_mul, norm_pow, norm_inv, pow_succ']
   ring
 
-private lemma jtpHub_multipliable (Q w : ℂ) (hq : ‖Q‖ < 1) :
-    Multipliable (jtpHub Q w) := by
-  have hu1 := jtpHub_u1 Q w hq
-  have hu2 := jtpHub_u2 Q w hq
-  have hu : Multipliable
-      (fun m : ℕ => ((1 : ℂ) - w * Q ^ m) * (1 - w⁻¹ * Q ^ (m + 1))) :=
-    hu1.mul hu2
-  have hP := jtpPoch_multipliable Q hq
-  have hmul := hP.mul hu
-  refine hmul.congr (fun m => ?_)
-  simp only [jtpHub]
-  ring
-
 private lemma jtpHub_hasSum (Q w : ℂ) (hQ : Q ≠ 0) (hw : w ≠ 0) (hq : ‖Q‖ < 1) :
     HasSum (jtpTheta Q w) (∏' m : ℕ, jtpHub Q w m) := by
   have hu1 := jtpHub_u1 Q w hq

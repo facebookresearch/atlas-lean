@@ -26,10 +26,12 @@ Here $dA$ is ordinary planar area. The second integral is the limit obtained by 
 - [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): parametrizing the positively oriented inner circle turns its Cauchy integral, divided by $2\pi i$, into the circle average of $f$, which tends to $f(z)$ by continuity.
 - [Locally Integrable cauchy Green Kernel](locally-integrable-cauchy-green-kernel.md): the translated reciprocal kernel is locally integrable. The barred derivative is bounded near $z$, so removing the small disc gives the stated improper integral.
 - [Vanishing of the Wirtinger derivative at points of complex differentiability](../../several-complex-variables/hartogs-extension-theorem/bar-deriv-eq-zero-of-differentiable-at.md): this removes the area term in the holomorphic case.
+- [The Cauchy–Pompeiu identity after disc excision](cauchy-pompeiu-identity-after-disc-excision.md): gives the contour–area identity at a fixed positive radius, before taking the circle-average and area-integral limits.
 
 ## Expansion
 
-Attach Green’s theorem for a cycle whose index is zero or one (Lebl, Theorem 4.6.1, p. 114), applied to the cycle obtained by subtracting a small positive circle about the evaluation point.
+
+The disc-excision identity gives the finite-radius step in Lebl’s proof of Theorem 4.6.3 (§4.6.2, pp. 115–116). The remaining prerequisite is a proof of [Green’s identities on the winding-one region of a plane cycle](green-identities-on-the-winding-one-region-of-a-cycle.md) in the cycle generality used there; Lebl states this version without proof (§4.6.1, Theorem 4.6.1, p. 114).
 
 ## Related topics
 

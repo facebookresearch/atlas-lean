@@ -25,8 +25,9 @@ sign s_{p,q}=c_p(-1)^{pq}. Define horizontal arrows by U_{p+1} followed by the C
 map and U_p⁻¹. These arrows form a bicomplex, and the U_p give its isomorphism to the Connes
 bicomplex.
 
-If C has finite coproducts, totalization on the finite diagonals p+q=n carries this isomorphism
-to a total-complex isomorphism. Every cell injection is transported by the same cell sign.
+Whenever both bicomplexes admit totalization on the finite diagonals p+q=n (for instance when C
+has finite coproducts), totalization carries this isomorphism to a total-complex isomorphism.
+Every cell injection is transported by the same cell sign.
 -/
 
 @[expose] public section
@@ -158,15 +159,17 @@ theorem lodayBCBicomplexIso_hom_f_f (p q : ℕ) :
 
 section Total
 
-variable [CategoryTheory.Limits.HasFiniteCoproducts C]
+variable [M.lodayBCBicomplex.HasTotal (ComplexShape.down ℕ)]
+  [M.connesBicomplex.HasTotal (ComplexShape.down ℕ)]
 
 /-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
 with underlying nonnegative chain differential b and degree-raising operator B. Write C_can for
 the Connes bicomplex of M. Put c₀=1, c_{p+1}=c_p(-1)^p, and s_{p,q}=c_p(-1)^{pq}, as integer
 units. Write C_can for the Connes bicomplex, and C_BC for the bicomplex whose p-th column is its
 signed row. The column isomorphism U_p:C_BC(p)≅C_can(p) has degree-q component s_{p,q}•id.
-Assume C has finite coproducts. Totalization gives V:Tot(C_BC)≅Tot(C_can) as nonnegative chain
-complexes, using the finite fibre p+q=n in degree n. -/
+Assume C_BC and C_can have totalizations, i.e. the coproduct over each finite fibre p+q=n exists;
+this holds in particular when C has finite coproducts. Totalization gives V:Tot(C_BC)≅Tot(C_can)
+as nonnegative chain complexes, using the finite fibre p+q=n in degree n. -/
 def lodayBCTotalIso : M.lodayBCBicomplex.total (ComplexShape.down ℕ) ≅
     M.connesBicomplex.total (ComplexShape.down ℕ) :=
   HomologicalComplex₂.total.mapIso M.lodayBCBicomplexIso (ComplexShape.down ℕ)
@@ -175,9 +178,10 @@ def lodayBCTotalIso : M.lodayBCBicomplex.total (ComplexShape.down ℕ) ≅
 with underlying nonnegative chain differential b and degree-raising operator B. Write C_can for
 the Connes bicomplex of M. Put c₀=1, c_{p+1}=c_p(-1)^p, and s_{p,q}=c_p(-1)^{pq}, as integer
 units. Write C_can for the Connes bicomplex, and C_BC for the bicomplex whose p-th column is its
-signed row. The column isomorphism U_p:C_BC(p)≅C_can(p) has degree-q component s_{p,q}•id. With
-finite coproducts, for p,q,n∈ℕ and p+q=n, ι^BC_{p,q,n}≫V_n=s_{p,q}•id≫ι^can_{p,q,n}. Thus the
-total isomorphism retains the full sign on each summand. -/
+signed row. The column isomorphism U_p:C_BC(p)≅C_can(p) has degree-q component s_{p,q}•id.
+Assume C_BC and C_can have totalizations (in particular, C may have finite coproducts). For
+p,q,n∈ℕ and p+q=n, ι^BC_{p,q,n}≫V_n=s_{p,q}•id≫ι^can_{p,q,n}. Thus the total isomorphism
+retains the full sign on each summand. -/
 @[reassoc]
 theorem lodayBCTotalIso_ι (p q n : ℕ) (h : p + q = n) :
     M.lodayBCBicomplex.ιTotal (ComplexShape.down ℕ) p q n h ≫ M.lodayBCTotalIso.hom.f n =

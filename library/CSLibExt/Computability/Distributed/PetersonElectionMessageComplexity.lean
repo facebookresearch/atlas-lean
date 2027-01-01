@@ -222,112 +222,58 @@ namespace Cslib.Distributed.PetersonElection
 
 open ChangRoberts (succ pred gap travelled)
 
+variable {n : ℕ} {v : Fin (n + 1) → ℕ} {s s' t : State n} {T T' F F' : Fin (n + 1) → ℕ → ℕ}
+  {c c' : Fin (n + 1) → ℕ} {P : Fin (n + 1) → Prop} {u k m : Fin (n + 1)} {x : ℕ}
+  {rest ys : List ℕ}
+
 /-! ### Ring arithmetic -/
 
-private theorem gap_lt {n : ℕ} (a b : Fin (n + 1)) : gap a b < n + 1 :=
-  Nat.lt_succ_of_le (ChangRoberts.gap_le a b)
-
-private theorem gap_add {n : ℕ} (a b c : Fin (n + 1)) :
+private theorem gap_add (a b c : Fin (n + 1)) :
     gap a b + gap b c = gap a c ∨ gap a b + gap b c = gap a c + (n + 1) := by
-  have := a.isLt; have := b.isLt; have := c.isLt
-  unfold gap; split_ifs <;> omega
-
-private theorem gap_eq_zero_iff {n : ℕ} {a b : Fin (n + 1)} : gap a b = 0 ↔ b = a :=
-  ⟨ChangRoberts.eq_of_gap_eq_zero, fun h => h ▸ ChangRoberts.gap_self a⟩
-
-private theorem gap_ne_zero {n : ℕ} {a b : Fin (n + 1)} (h : b ≠ a) : gap a b ≠ 0 :=
-  fun h0 => h (gap_eq_zero_iff.mp h0)
-
-private theorem gap_inj_left {n : ℕ} {a a' b : Fin (n + 1)} (h : gap a b = gap a' b) :
-    a = a' := by
-  have := a.isLt; have := a'.isLt; have := b.isLt
-  unfold gap at h; apply Fin.ext; split_ifs at h <;> omega
-
-private theorem travelled_eq {n : ℕ} (j k : Fin (n + 1)) :
-    travelled j k = if k = j then n + 1 else gap j k := rfl
-
-private theorem gap_succ_self {n : ℕ} {k : Fin (n + 1)} (h : succ k ≠ k) : gap k (succ k) = 1 := by
-  have hk := k.isLt
-  have hv : (succ k).val ≠ k.val := fun e => h (Fin.ext e)
-  unfold gap
-  rw [ChangRoberts.succ_val] at hv ⊢
-  split_ifs at hv ⊢ <;> omega
+  grind [gap]
 
 -- `m` lies strictly after `j` and strictly before `k` on the way from `j` to `k`.
 private def Between {n : ℕ} (j k m : Fin (n + 1)) : Prop := m ≠ j ∧ gap j m < travelled j k
 
-private theorem between_succ {n : ℕ} {u k m : Fin (n + 1)} (hk : k ≠ u) :
-    Between u (succ k) m ↔ Between u k m ∨ m = k := by
+private theorem between_succ (hk : k ≠ u) : Between u (succ k) m ↔ Between u k m ∨ m = k := by
   unfold Between
   rw [ChangRoberts.travelled_succ hk, ChangRoberts.travelled_of_ne hk]
-  constructor
-  · rintro ⟨hm, hlt⟩
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with hlt | heq
-    · exact Or.inl ⟨hm, hlt⟩
-    · exact Or.inr (ChangRoberts.eq_of_gap_eq heq)
-  · rintro (⟨hm, hlt⟩ | rfl)
-    · exact ⟨hm, Nat.lt_succ_of_lt hlt⟩
-    · exact ⟨hk, Nat.lt_succ_self _⟩
+  grind [ChangRoberts.eq_of_gap_eq]
 
-private theorem not_between_succ_self {n : ℕ} {k m : Fin (n + 1)} (h : succ k ≠ k) :
-    ¬ Between k (succ k) m := by
+private theorem not_between_pred : ¬ Between (pred k) k m := by
   rintro ⟨hm, hlt⟩
-  rw [ChangRoberts.travelled_of_ne h, gap_succ_self h] at hlt
-  exact hm (gap_eq_zero_iff.mp (Nat.lt_one_iff.mp hlt))
+  rw [ChangRoberts.travelled_pred] at hlt
+  exact hm (ChangRoberts.eq_of_gap_eq_zero (Nat.lt_one_iff.mp hlt))
 
-private theorem between_self {n : ℕ} {k m : Fin (n + 1)} : Between k k m ↔ m ≠ k := by
+private theorem not_between_succ : ¬ Between k (succ k) m := by
+  simpa only [ChangRoberts.pred_succ] using not_between_pred (k := succ k) (m := m)
+
+private theorem between_self : Between k k m ↔ m ≠ k := by
   unfold Between
   rw [ChangRoberts.travelled_self]
-  exact ⟨fun h => h.1, fun h => ⟨h, gap_lt k m⟩⟩
+  exact ⟨fun h => h.1, fun h => ⟨h, Nat.lt_succ_of_le (ChangRoberts.gap_le k m)⟩⟩
 
 -- Two nearest upstream witnesses of the same property coincide.
-private theorem upstream_unique {n : ℕ} {P : Fin (n + 1) → Prop} {k j j' : Fin (n + 1)}
-    (hj : P j) (hj' : P j') (h : ∀ m, Between j k m → ¬ P m) (h' : ∀ m, Between j' k m → ¬ P m) :
-    j = j' := by
+private theorem upstream_unique {k j j' : Fin (n + 1)} (hj : P j) (hj' : P j')
+    (h : ∀ m, Between j k m → ¬ P m) (h' : ∀ m, Between j' k m → ¬ P m) : j = j' := by
   by_contra hne
   have key : Between j k j' ∨ Between j' k j := by
     unfold Between
-    rw [travelled_eq, travelled_eq]
-    have h1 := gap_add j j' k
-    have h2 := gap_add j' j k
-    have h3 := gap_lt j j'; have h4 := gap_lt j' j
-    have h5 := gap_lt j k; have h6 := gap_lt j' k
-    have h7 := gap_ne_zero (Ne.symm hne); have h8 := gap_ne_zero hne
-    by_cases hkj : k = j
-    · subst hkj; left; simp only [ite_true]; exact ⟨Ne.symm hne, h3⟩
-    by_cases hkj' : k = j'
-    · subst hkj'; right; simp only [ite_true]; exact ⟨hne, h4⟩
-    simp only [hkj, hkj', ite_false]
-    have h9 := gap_ne_zero hkj; have h10 := gap_ne_zero hkj'
-    have h11 : gap j k ≠ gap j' k := fun e => hne (gap_inj_left e)
-    omega
-  rcases key with hb | hb
-  · exact h j' hb hj'
-  · exact h' j hb hj
+    grind [travelled, gap_add, ChangRoberts.gap_le, ChangRoberts.gap_pos]
+  grind
 
 -- Two processes with the same nearest upstream witness coincide.
-private theorem upstream_inj {n : ℕ} {P : Fin (n + 1) → Prop} {k k' j : Fin (n + 1)}
-    (hk : P k) (hk' : P k') (h : ∀ m, Between j k m → ¬ P m) (h' : ∀ m, Between j k' m → ¬ P m) :
-    k = k' := by
+private theorem upstream_inj {k k' j : Fin (n + 1)} (hk : P k) (hk' : P k')
+    (h : ∀ m, Between j k m → ¬ P m) (h' : ∀ m, Between j k' m → ¬ P m) : k = k' := by
   by_contra hne
   have key : Between j k k' ∨ Between j k' k := by
     unfold Between
-    rw [travelled_eq, travelled_eq]
-    have h3 := gap_lt j k; have h4 := gap_lt j k'
-    have h11 : gap j k ≠ gap j k' := fun e => hne (ChangRoberts.eq_of_gap_eq e)
-    by_cases hkj : k = j
-    · subst hkj; left; simp only [ite_true]; exact ⟨Ne.symm hne, h4⟩
-    by_cases hkj' : k' = j
-    · subst hkj'; right; simp only [ite_true]; exact ⟨hne, h3⟩
-    simp only [hkj, hkj', ite_false]
-    omega
-  rcases key with hb | hb
-  · exact h k' hb hk'
-  · exact h' k hb hk
+    grind [gap, travelled]
+  grind
 
 -- The nearest process downstream of `a` with a property.
-private theorem exists_next {n : ℕ} {P : Fin (n + 1) → Prop} {a j : Fin (n + 1)}
-    (hj : P j) (hja : j ≠ a) : ∃ b, b ≠ a ∧ P b ∧ ∀ m, Between a b m → ¬ P m := by
+private theorem exists_next {a j : Fin (n + 1)} (hj : P j) (hja : j ≠ a) :
+    ∃ b, b ≠ a ∧ P b ∧ ∀ m, Between a b m → ¬ P m := by
   classical
   obtain ⟨b, hb, hmin⟩ := Finset.exists_min_image (Finset.univ.filter fun m => m ≠ a ∧ P m)
     (gap a) ⟨j, by simp [hja, hj]⟩
@@ -337,54 +283,6 @@ private theorem exists_next {n : ℕ} {P : Fin (n + 1) → Prop} {a j : Fin (n +
   have h2 := hm.2
   rw [ChangRoberts.travelled_of_ne hb.1] at h2
   omega
-
-/-! ### The delivery cases -/
-
-private theorem deliver_some {n : ℕ} {v : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)}
-    (h : deliver v s k = some t) :
-    ∃ x rest, s.chan k = x :: rest ∧ s.mode k ≠ .elected ∧
-      ((x = v k ∧ t = { s with
-          chan := Function.update s.chan k rest
-          mode := Function.update s.mode k .elected }) ∨
-       (x ≠ v k ∧ ∃ tid, s.mode k = .waitFirst tid ∧ t = { s with
-          chan := Function.update (Function.update s.chan k rest) (succ k)
-            (Function.update s.chan k rest (succ k) ++ [max tid x])
-          mode := Function.update s.mode k (.waitSecond tid x)
-          sent := s.sent + 1 }) ∨
-       (x ≠ v k ∧ ∃ tid ntid, s.mode k = .waitSecond tid ntid ∧ max tid x ≤ ntid ∧ t =
-          { chan := Function.update (Function.update s.chan k rest) (succ k)
-              (Function.update s.chan k rest (succ k) ++ [ntid])
-            mode := Function.update s.mode k (.waitFirst ntid)
-            phase := Function.update s.phase k (s.phase k + 1)
-            sent := s.sent + 1 }) ∨
-       (x ≠ v k ∧ ∃ tid ntid, s.mode k = .waitSecond tid ntid ∧ ¬ max tid x ≤ ntid ∧
-          t = { s with
-            chan := Function.update s.chan k rest
-            mode := Function.update s.mode k .relay }) ∨
-       (x ≠ v k ∧ s.mode k = .relay ∧ t = { s with
-          chan := Function.update (Function.update s.chan k rest) (succ k)
-            (Function.update s.chan k rest (succ k) ++ [x])
-          sent := s.sent + 1 })) := by
-  unfold deliver at h
-  split at h
-  · simp at h
-  · simp at h
-  · rename_i _ _ x rest hm hne
-    refine ⟨x, rest, hm, hne, ?_⟩
-    simp only at h
-    split_ifs at h with hx
-    · exact Or.inl ⟨hx, (Option.some.inj h).symm⟩
-    · right
-      split at h
-      · rename_i tid hmd
-        exact Or.inl ⟨hx, tid, hmd, (Option.some.inj h).symm⟩
-      · rename_i tid ntid hmd
-        split_ifs at h with hle
-        · exact Or.inr (Or.inl ⟨hx, tid, ntid, hmd, hle, (Option.some.inj h).symm⟩)
-        · exact Or.inr (Or.inr (Or.inl ⟨hx, tid, ntid, hmd, hle, (Option.some.inj h).symm⟩))
-      · rename_i hmd
-        exact Or.inr (Or.inr (Or.inr ⟨hx, hmd, (Option.some.inj h).symm⟩))
-      · simp at h
 
 /-! ### The invariant -/
 
@@ -492,62 +390,53 @@ private structure Inv {n : ℕ} (v : Fin (n + 1) → ℕ) (s : State n) (T F : F
 
 /-! ### Consequences of the invariant -/
 
-private theorem upstream_unique' {n : ℕ} {s : State n} {q : ℕ} {k j j' : Fin (n + 1)}
-    (hj : q ≤ s.phase j) (h : ∀ m, Between j k m → s.phase m < q) (h' : Upstream s q k j') :
-    j = j' :=
+private theorem upstream_unique' {q : ℕ} {k j j' : Fin (n + 1)} (hj : q ≤ s.phase j)
+    (h : ∀ m, Between j k m → s.phase m < q) (h' : Upstream s q k j') : j = j' :=
   upstream_unique (P := fun m => q ≤ s.phase m) hj h'.1 (fun m hm => not_le.mpr (h m hm))
     (fun m hm => not_le.mpr (h'.2 m hm).2)
 
-private theorem upstream_unique'' {n : ℕ} {s : State n} {q : ℕ} {k j j' : Fin (n + 1)}
-    (h : Upstream s q k j) (h' : Upstream s q k j') : j = j' :=
+private theorem upstream_unique'' {q : ℕ} {k j j' : Fin (n + 1)} (h : Upstream s q k j)
+    (h' : Upstream s q k j') : j = j' :=
   upstream_unique' h.1 (fun m hm => (h.2 m hm).2) h'
 
-private theorem outCount_ge {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n} {T F : Fin (n + 1) → ℕ → ℕ}
-    {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) (k : Fin (n + 1)) :
+private theorem outCount_ge (hI : Inv v s T F c) (k : Fin (n + 1)) :
     2 * s.phase k ≤ outCount s c k + 1 := by
   have h := hI.mode k
   unfold ModeOK at h
   split at h <;> omega
 
-private theorem sentSecond_of_lt {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    {r : ℕ} (h : r < s.phase k) : SentSecond s c k r :=
+private theorem sentSecond_of_lt (hI : Inv v s T F c) {r : ℕ} (h : r < s.phase k) :
+    SentSecond s c k r :=
   ⟨h.le, by have := outCount_ge hI k; omega⟩
 
-private theorem sentSecond_of_waitSecond {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    {t x : ℕ} (h : s.mode k = .waitSecond t x) : SentSecond s c k (s.phase k) := by
+private theorem sentSecond_of_waitSecond (hI : Inv v s T F c) {t x : ℕ}
+    (h : s.mode k = .waitSecond t x) : SentSecond s c k (s.phase k) := by
   have hm := hI.mode k
   unfold ModeOK at hm
   rw [h] at hm
   exact ⟨le_rfl, hm.2.2.2.ge⟩
 
-private theorem sentSecond_of_relay {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    (h : s.mode k = .relay) : SentSecond s c k (s.phase k) := by
+private theorem sentSecond_of_relay (hI : Inv v s T F c) (h : s.mode k = .relay) :
+    SentSecond s c k (s.phase k) := by
   have hm := hI.mode k
   unfold ModeOK at hm
   rw [h] at hm
   exact ⟨le_rfl, by omega⟩
 
-private theorem tid_le {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n} {T F : Fin (n + 1) → ℕ → ℕ}
-    {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {M q : ℕ} (hM : ∀ m, v m ≤ M) (hq : 1 ≤ q)
+private theorem tid_le (hI : Inv v s T F c) {M q : ℕ} (hM : ∀ m, v m ≤ M) (hq : 1 ≤ q)
     {j : Fin (n + 1)} (hj : q ≤ s.phase j) : T j q ≤ M := by
   obtain ⟨o, ho, -⟩ := hI.arc j q hq hj
   rw [← ho]; exact hM o
 
-private theorem fst_le {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n} {T F : Fin (n + 1) → ℕ → ℕ}
-    {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {M q : ℕ} (hM : ∀ m, v m ≤ M) (hq : 1 ≤ q)
+private theorem fst_le (hI : Inv v s T F c) {M q : ℕ} (hM : ∀ m, v m ≤ M) (hq : 1 ≤ q)
     {j : Fin (n + 1)} (hj : SentSecond s c j q) : F j q ≤ M := by
   obtain ⟨i, -, hup, he, -⟩ := hI.first j q hq hj
   rw [he]; exact tid_le hI hM hq hup.1
 
 -- If every process that has not started phase `q` is frozen, some process that has started it
 -- holds the largest initial value as its temporary value in phase `q`.
-private theorem exists_max_tid {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    (hI : Inv v s T F c) (q : ℕ) (hq : 1 ≤ q) (hex : ∃ j, q ≤ s.phase j)
-    (hfr : ∀ m, s.phase m < q → Frozen (s.mode m)) :
+private theorem exists_max_tid (hv : Function.Injective v) (hI : Inv v s T F c) (q : ℕ) (hq : 1 ≤ q)
+    (hex : ∃ j, q ≤ s.phase j) (hfr : ∀ m, s.phase m < q → Frozen (s.mode m)) :
     ∃ h, q ≤ s.phase h ∧ ∀ m, v m ≤ T h q := by
   induction q, hq using Nat.le_induction with
   | base =>
@@ -568,9 +457,7 @@ private theorem exists_max_tid {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
     by_cases hgq : q + 1 ≤ s.phase g
     · obtain ⟨jg, -, hupg, hFg, -⟩ := hI.first g q hq (sentSecond_of_lt hI (by omega))
       obtain ⟨-, -, -, -, -, hTg⟩ := hI.surv g q hq (by omega)
-      have e : h = jg := upstream_unique' hh hbtw' hupg
-      refine ⟨g, hgq, fun m => ?_⟩
-      rw [hTg, hFg, ← e]; exact hmax m
+      grind [upstream_unique']
     · exfalso
       have hpg : s.phase g = q := by omega
       have hgfr := hfr g (by omega)
@@ -592,7 +479,7 @@ private theorem exists_max_tid {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
         have hog : o = g := hv (le_antisymm (hvg o) (by rw [ho]; exact hmax g))
         subst hog
         have hpos : gap o o < gap o h := by
-          rw [ChangRoberts.gap_self]; exact Nat.pos_of_ne_zero (gap_ne_zero (Ne.symm hgh))
+          rw [ChangRoberts.gap_self]; exact ChangRoberts.gap_pos (Ne.symm hgh)
         have := (harc o hpos).2
         omega
       · have hm := hI.mode g
@@ -610,86 +497,31 @@ private theorem exists_max_tid {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
 
 /-! ### Ring arithmetic for paths -/
 
-private theorem gap_lt_of_not_between {n : ℕ} {u k m : Fin (n + 1)} (hmu : m ≠ u)
-    (h : ¬ Between u k m) : gap k m < gap k u := by
+private theorem gap_lt_of_not_between (hmu : m ≠ u) (h : ¬ Between u k m) : gap k m < gap k u := by
   unfold Between at h
-  rw [travelled_eq] at h
-  have h1 := gap_add u k m
-  have h2 := gap_add k u k
-  rw [ChangRoberts.gap_self] at h2
-  have := gap_lt u m; have := gap_lt k m; have := gap_lt u k; have := gap_lt k u
-  by_cases hku : k = u
-  · subst hku; simp only [ite_true] at h; exact absurd ⟨hmu, gap_lt k m⟩ h
-  · simp only [hku, ite_false] at h
-    have := gap_ne_zero hku
-    have := gap_ne_zero (Ne.symm hku)
-    have hg : gap u k ≤ gap u m := by
-      by_contra hc; exact h ⟨hmu, by omega⟩
-    omega
+  grind [travelled, gap_add, ChangRoberts.gap_le, ChangRoberts.gap_pos]
 
-private theorem gap_lt_of_not_between_two {n : ℕ} {i u k m : Fin (n + 1)} (hiu : i ≠ u)
-    (hmi : m ≠ i) (hmu : m ≠ u) (h1 : ¬ Between i u m) (h2 : ¬ Between u k m) :
-    gap k m < gap k i := by
+private theorem gap_lt_of_not_between_two {i u k m : Fin (n + 1)} (hiu : i ≠ u) (hmi : m ≠ i)
+    (hmu : m ≠ u) (h1 : ¬ Between i u m) (h2 : ¬ Between u k m) : gap k m < gap k i := by
   unfold Between at h1 h2
-  rw [travelled_eq] at h1 h2
-  have hui : u ≠ i := Ne.symm hiu
-  simp only [hui, ite_false] at h1
-  have g1 : gap i u ≤ gap i m := by by_contra hc; exact h1 ⟨hmi, by omega⟩
-  have g2 : gap i m ≠ gap i u := fun e => hmu (ChangRoberts.eq_of_gap_eq e)
-  by_cases hku : k = u
-  · subst hku; simp only [ite_true] at h2; exact absurd ⟨hmu, gap_lt k m⟩ h2
-  simp only [hku, ite_false] at h2
-  have g3 : gap u k ≤ gap u m := by by_contra hc; exact h2 ⟨hmu, by omega⟩
-  have a1 := gap_add i u m
-  have a2 := gap_add i u k
-  have a3 := gap_add i k m
-  have a4 := gap_add k i k
-  rw [ChangRoberts.gap_self] at a4
-  have := gap_lt i m; have := gap_lt u m; have := gap_lt i u; have := gap_lt u k
-  have := gap_lt i k; have := gap_lt k m; have := gap_lt k i
-  have := gap_ne_zero hui
-  by_cases hki : k = i
-  · subst hki
-    rw [ChangRoberts.gap_self] at a2
-    omega
-  · have := gap_ne_zero hki
-    have := gap_ne_zero (Ne.symm hki)
-    omega
+  grind [travelled, gap_add, ChangRoberts.gap_le, ChangRoberts.gap_pos]
 
-private theorem lt_or_eq_or_between {n : ℕ} {o u k m : Fin (n + 1)} (huk : u ≠ k)
-    (h : gap o m < gap o k) : gap o m < gap o u ∨ m = u ∨ Between u k m := by
-  have e1 : gap o u ≠ gap o k := fun e => huk (ChangRoberts.eq_of_gap_eq e)
-  rcases lt_trichotomy (gap o m) (gap o u) with hlt | heq | hgt
-  · exact Or.inl hlt
-  · exact Or.inr (Or.inl (ChangRoberts.eq_of_gap_eq heq))
-  · right; right
-    have hmu : m ≠ u := fun e => by rw [e] at hgt; exact lt_irrefl _ hgt
-    refine ⟨hmu, ?_⟩
-    rw [ChangRoberts.travelled_of_ne (Ne.symm huk)]
-    have a1 := gap_add o u m
-    have a2 := gap_add o u k
-    have := gap_lt o m; have := gap_lt u m; have := gap_lt o u; have := gap_lt u k
-    have := gap_lt o k
-    omega
+private theorem lt_or_eq_or_between {o : Fin (n + 1)} (h : gap o m < gap o k) :
+    gap o m < gap o u ∨ m = u ∨ Between u k m := by
+  unfold Between
+  grind [gap, travelled]
 
 /-! ### A process that receives its own initial value -/
 
 -- A process that receives its own initial value has the largest one.
-private theorem max_of_receive_own {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x : ℕ} {rest : List ℕ}
+private theorem max_of_receive_own (hv : Function.Injective v) (hI : Inv v s T F c)
     (hchan : s.chan k = x :: rest) (hx : x = v k) : ∀ m, v m ≤ v k := by
   obtain ⟨u, hup, -, heven, hodd⟩ := hI.msg k 0 x (by simp [hchan])
   set q := (c k + 0) / 2 + 1 with hqdef
   have hq : 1 ≤ q := by omega
   -- the value is the temporary value of `u`, or the one `u` received first
   have hcases : x = T u q ∨ (x = F u q ∧ T u q ≤ x ∧ SentSecond s c u q) := by
-    rcases Nat.mod_two_eq_zero_or_one (c k + 0) with h0 | h1
-    · exact Or.inl (heven h0)
-    · obtain ⟨hxv, hpf⟩ := hodd h1
-      rcases max_choice (T u q) (F u q) with hm | hm
-      · exact Or.inl (hxv.trans hm)
-      · exact Or.inr ⟨hxv.trans hm, hxv ▸ le_max_left _ _, hpf⟩
+    grind
   rcases hcases with hxT | ⟨hxF, hTx, hpf⟩
   · obtain ⟨o, ho, harc⟩ := hI.arc u q hq hup.1
     have hok : o = k := hv (by rw [ho, ← hxT, hx])
@@ -733,10 +565,9 @@ private theorem max_of_receive_own {n : ℕ} {v : Fin (n + 1) → ℕ} {s : Stat
     intro m; rw [← hx]; exact (hmax m).trans hhx
 
 -- The first message of a phase never comes back to its own sender.
-private theorem first_ne_self {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x : ℕ} (hx : x ≠ v k) {r : ℕ} (hr : 1 ≤ r)
-    (hup : Upstream s r k k) (hval : x = T k r) (hpath : ∀ m, Between k k m → v m ≠ x) : False := by
+private theorem first_ne_self (hv : Function.Injective v) (hI : Inv v s T F c) (hx : x ≠ v k)
+    {r : ℕ} (hr : 1 ≤ r) (hup : Upstream s r k k) (hval : x = T k r)
+    (hpath : ∀ m, Between k k m → v m ≠ x) : False := by
   have hall : ∀ m, m ≠ k → FrozenBefore s r m := fun m hm => hup.2 m (between_self.mpr hm)
   obtain ⟨h, hh, hmax⟩ := exists_max_tid hv hI r hr ⟨k, hup.1⟩ (fun m hm => by
     by_cases hmk : m = k
@@ -755,7 +586,7 @@ private theorem first_ne_self {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
 
 /-! ### Transfer along a step -/
 
-private theorem succ_inj {n : ℕ} {a b : Fin (n + 1)} : succ a = succ b ↔ a = b :=
+private theorem succ_inj {a b : Fin (n + 1)} : succ a = succ b ↔ a = b :=
   ⟨fun h => by simpa [ChangRoberts.pred_succ] using congrArg pred h, fun h => h ▸ rfl⟩
 
 -- What a step keeps of the old state and ghost data.
@@ -767,299 +598,200 @@ private structure Mono {n : ℕ} (s s' : State n) (T T' F F' : Fin (n + 1) → �
   tid : ∀ j q, q ≤ s.phase j → T' j q = T j q
   fst : ∀ j q, SentSecond s c j q → F' j q = F j q
 
-private theorem Mono.upstream {n : ℕ} {s s' : State n} {T T' F F' : Fin (n + 1) → ℕ → ℕ}
-    {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c') {q : ℕ} {k j : Fin (n + 1)}
+private theorem Mono.upstream (M : Mono s s' T T' F F' c c') {q : ℕ} {k j : Fin (n + 1)}
     (h : Upstream s q k j) : Upstream s' q k j :=
   ⟨h.1.trans (M.phase_le j), fun m hm => M.frozen q m (h.2 m hm)⟩
 
-private theorem Mono.msg {n : ℕ} {v : Fin (n + 1) → ℕ} {s s' : State n}
-    {T T' F F' : Fin (n + 1) → ℕ → ℕ} {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c')
-    {k : Fin (n + 1)} {idx y : ℕ} (h : MsgOK v s T F c k idx y) : MsgOK v s' T' F' c' k idx y := by
+private theorem Mono.msg (M : Mono s s' T T' F F' c c') {idx y : ℕ} (h : MsgOK v s T F c k idx y) :
+    MsgOK v s' T' F' c' k idx y := by
   obtain ⟨j, hup, hpath, he, ho⟩ := h
   refine ⟨j, M.upstream hup, hpath, fun h0 => ?_, fun h1 => ?_⟩
   · rw [M.tid j _ hup.1]; exact he h0
   · obtain ⟨hy, hpf⟩ := ho h1
     rw [M.tid j _ hup.1, M.fst j _ hpf]; exact ⟨hy, M.sentSecond j _ hpf⟩
 
-private theorem Mono.first {n : ℕ} {v : Fin (n + 1) → ℕ} {s s' : State n}
-    {T T' F F' : Fin (n + 1) → ℕ → ℕ} {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c')
-    {k : Fin (n + 1)} {r : ℕ} (hpf : SentSecond s c k r) (h : FirstOK v s T F k r) :
-    FirstOK v s' T' F' k r := by
+private theorem Mono.first (M : Mono s s' T T' F F' c c') {r : ℕ} (hpf : SentSecond s c k r)
+    (h : FirstOK v s T F k r) : FirstOK v s' T' F' k r := by
   obtain ⟨j, hjk, hup, he, hne⟩ := h
   refine ⟨j, hjk, M.upstream hup, ?_, ?_⟩
   · rw [M.fst k r hpf, M.tid j r hup.1]; exact he
   · rw [M.fst k r hpf]; exact hne
 
-private theorem Mono.surv {n : ℕ} {s s' : State n} {T T' F F' : Fin (n + 1) → ℕ → ℕ}
-    {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c') {k : Fin (n + 1)} {r : ℕ}
-    (hr : r < s.phase k) (hpf : SentSecond s c k r) (h : SurvOK s T F c k r) :
-    SurvOK s' T' F' c' k r := by
+private theorem Mono.surv (M : Mono s s' T T' F F' c c') {r : ℕ} (hr : r < s.phase k)
+    (hpf : SentSecond s c k r) (h : SurvOK s T F c k r) : SurvOK s' T' F' c' k r := by
   obtain ⟨j, hup, hpfj, h1, h2, h3⟩ := h
   refine ⟨j, M.upstream hup, M.sentSecond j r hpfj, ?_, ?_, ?_⟩
   · rw [M.fst j r hpfj, M.tid j r hup.1]; exact h1
   · rw [M.tid k r hr.le, M.fst k r hpf]; exact h2
   · rw [M.tid k (r + 1) hr, M.fst k r hpf]; exact h3
 
-private theorem Mono.relay {n : ℕ} {s s' : State n} {T T' F F' : Fin (n + 1) → ℕ → ℕ}
-    {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c') {k : Fin (n + 1)}
-    (hph : s'.phase k = s.phase k) (hpf : SentSecond s c k (s.phase k)) (h : RelayOK s T F c k) :
-    RelayOK s' T' F' c' k := by
+private theorem Mono.relay (M : Mono s s' T T' F F' c c') (hph : s'.phase k = s.phase k)
+    (hpf : SentSecond s c k (s.phase k)) (h : RelayOK s T F c k) : RelayOK s' T' F' c' k := by
   obtain ⟨j, hup, hpfj, hlt⟩ := h
   unfold RelayOK
   rw [hph]
   refine ⟨j, M.upstream hup, M.sentSecond j _ hpfj, ?_⟩
   rw [M.fst k _ hpf, M.tid k _ le_rfl, M.tid j _ hup.1, M.fst j _ hpfj]; exact hlt
 
-private theorem Mono.arc {n : ℕ} {v : Fin (n + 1) → ℕ} {s s' : State n}
-    {T T' F F' : Fin (n + 1) → ℕ → ℕ} {c c' : Fin (n + 1) → ℕ} (M : Mono s s' T T' F F' c c')
-    {j : Fin (n + 1)} {q : ℕ} (hq : q ≤ s.phase j) (h : ArcOK v s T j q) : ArcOK v s' T' j q := by
+private theorem Mono.arc (M : Mono s s' T T' F F' c c') {j : Fin (n + 1)} {q : ℕ}
+    (hq : q ≤ s.phase j) (h : ArcOK v s T j q) : ArcOK v s' T' j q := by
   obtain ⟨o, ho, harc⟩ := h
   exact ⟨o, by rw [M.tid j q hq]; exact ho, fun m hm => M.frozen q m (harc m hm)⟩
 
--- The channels after a step at `k` that removes the head of the channel into `k` and appends
--- `ys` to the channel into its successor.
-private theorem chan_step {n : ℕ} {s s' : State n} {k : Fin (n + 1)} {rest ys : List ℕ}
-    (hsk : ys ≠ [] → succ k ≠ k)
-    (hchan' : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
-      (Function.update s.chan k rest (succ k) ++ ys)) :
-    s'.chan k = rest ∧ (ys ≠ [] → s'.chan (succ k) = s.chan (succ k) ++ ys) ∧
-      (∀ m, m ≠ k → m ≠ succ k → s'.chan m = s.chan m) ∧
-      (ys = [] → s'.chan (succ k) = Function.update s.chan k rest (succ k)) := by
-  refine ⟨?_, fun hys0 => ?_, fun m h1 h2 => ?_, fun hys0 => ?_⟩
-  · rw [hchan']
-    by_cases hys0 : ys = []
-    · subst hys0; simp
-    · rw [Function.update_of_ne (Ne.symm (hsk hys0)), Function.update_self]
-  · rw [hchan', Function.update_self, Function.update_of_ne (hsk hys0)]
-  · rw [hchan', Function.update_of_ne h2, Function.update_of_ne h1]
-  · subst hys0; rw [hchan']; simp
+-- A step from `s` to `s'` at `k`: `k` receives the head `x` of its channel, with `rest` left, and
+-- appends `ys` to the channel into its successor; the other modes and phases do not change.
+private structure Step {n : ℕ} (s s' : State n) (k : Fin (n + 1)) (x : ℕ) (rest ys : List ℕ) :
+    Prop where
+  head : s.chan k = x :: rest
+  succ_ne : ys ≠ [] → succ k ≠ k := by simp
+  length_le : ys.length ≤ 1 := by simp
+  chan : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
+    (Function.update s.chan k rest (succ k) ++ ys) := by simp
+  sent : s'.sent = s.sent + ys.length := by simp
+  mode : ∀ m, m ≠ k → s'.mode m = s.mode m := by simp +contextual
+  phase : ∀ m, m ≠ k → s'.phase m = s.phase m := by simp +contextual
+  phase_le : s.phase k ≤ s'.phase k := by simp
+  frozen : Frozen (s.mode k) → Frozen (s'.mode k) ∧ s'.phase k = s.phase k := by simp [Frozen]
 
-private theorem inCount_step {n : ℕ} {s s' : State n} {c : Fin (n + 1) → ℕ} {k : Fin (n + 1)}
-    {x : ℕ} {rest ys : List ℕ} (hchan : s.chan k = x :: rest) (hsk : ys ≠ [] → succ k ≠ k)
-    (hchan' : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
-      (Function.update s.chan k rest (succ k) ++ ys)) (m : Fin (n + 1)) :
+private theorem Step.chan_eq (S : Step s s' k x rest ys) (m : Fin (n + 1)) :
+    s'.chan m = if m = k then rest else s.chan m ++ if m = succ k then ys else [] := by
+  rw [S.chan]
+  grind [S.succ_ne]
+
+private theorem Step.inCount (S : Step s s' k x rest ys) (m : Fin (n + 1)) :
     inCount s' (Function.update c k (c k + 1)) m =
       inCount s c m + if m = succ k then ys.length else 0 := by
-  obtain ⟨hchk, hchs, hcho, hchs0⟩ := chan_step hsk hchan'
-  unfold inCount
-  by_cases hmk : m = k
-  · subst hmk
-    rw [hchk, Function.update_self, hchan]
-    by_cases hs : m = succ m
-    · have hys0 : ys = [] := by
-        by_contra hne; exact hsk hne hs.symm
-      subst hys0; simp; omega
-    · simp [hs]; omega
-  · rw [Function.update_of_ne hmk]
-    by_cases hms : m = succ k
-    · subst hms
-      by_cases hys0 : ys = []
-      · subst hys0; rw [hchs0 rfl, Function.update_of_ne hmk]; simp
-      · rw [hchs hys0]; simp; omega
-    · rw [hcho m hmk hms]; simp [hms]
+  have := S.succ_ne
+  unfold PetersonElection.inCount; rw [S.chan_eq]; grind [S.head]
 
-private theorem outCount_step {n : ℕ} {s s' : State n} {c : Fin (n + 1) → ℕ} {k : Fin (n + 1)}
-    {x : ℕ} {rest ys : List ℕ} (hchan : s.chan k = x :: rest) (hsk : ys ≠ [] → succ k ≠ k)
-    (hchan' : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
-      (Function.update s.chan k rest (succ k) ++ ys)) (m : Fin (n + 1)) :
+private theorem Step.outCount (S : Step s s' k x rest ys) (m : Fin (n + 1)) :
     outCount s' (Function.update c k (c k + 1)) m =
       outCount s c m + if m = k then ys.length else 0 := by
-  unfold outCount; rw [inCount_step hchan hsk hchan']; simp only [succ_inj]
+  unfold PetersonElection.outCount; rw [S.inCount]; simp only [succ_inj]
 
-private theorem mono_step {n : ℕ} {s s' : State n}
-    {T F T' F' : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} {k : Fin (n + 1)} {x : ℕ}
-    {rest ys : List ℕ} (hchan : s.chan k = x :: rest) (hsk : ys ≠ [] → succ k ≠ k)
-    (hchan' : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
-      (Function.update s.chan k rest (succ k) ++ ys))
-    (hmode : ∀ m, m ≠ k → s'.mode m = s.mode m)
-    (hphase : ∀ m, m ≠ k → s'.phase m = s.phase m)
-    (hphk : s.phase k ≤ s'.phase k)
-    (hfrz : Frozen (s.mode k) → Frozen (s'.mode k) ∧ s'.phase k = s.phase k)
-    (hT : ∀ j q, q ≤ s.phase j → T' j q = T j q)
-    (hF : ∀ j q, SentSecond s c j q → F' j q = F j q) :
+private theorem Step.mono (S : Step s s' k x rest ys)
+    (hT : ∀ j q, q ≤ s.phase j → T' j q = T j q) (hF : ∀ j q, SentSecond s c j q → F' j q = F j q) :
     Mono s s' T T' F F' c (Function.update c k (c k + 1)) := by
-  have hph : ∀ m, s.phase m ≤ s'.phase m := fun m => by
-    by_cases hm : m = k
-    · subst hm; exact hphk
-    · rw [hphase m hm]
+  have hph : ∀ m, s.phase m ≤ s'.phase m := by grind [S.phase, S.phase_le]
   refine ⟨hph, fun q m h => ?_, fun j r h => ⟨h.1.trans (hph j), h.2.trans ?_⟩, hT, hF⟩
-  · by_cases hm : m = k
-    · subst hm; obtain ⟨h1, h2⟩ := hfrz h.1; exact ⟨h1, by rw [h2]; exact h.2⟩
-    · unfold FrozenBefore; rw [hmode m hm, hphase m hm]; exact h
-  · rw [outCount_step hchan hsk hchan']; omega
+  · grind [S.mode, S.phase, S.frozen, FrozenBefore]
+  · rw [S.outCount]; omega
+
+-- What a step at `k` that sends `ys` has to establish about `k` and about the new messages.
+private structure StepOK {n : ℕ} (v : Fin (n + 1) → ℕ) (s s' : State n)
+    (T' F' : Fin (n + 1) → ℕ → ℕ) (c c' : Fin (n + 1) → ℕ) (k : Fin (n + 1)) (ys : List ℕ) :
+    Prop where
+  mode : ModeOK s' T' F' c' k
+  msg : ∀ y ∈ ys, MsgOK v s' T' F' c' (succ k) (outCount s c k) y := by simp
+  first : ∀ r, 1 ≤ r → SentSecond s' c' k r → ¬ SentSecond s c k r → FirstOK v s' T' F' k r
+  surv : ∀ r, 1 ≤ r → r < s'.phase k → ¬ r < s.phase k → SurvOK s' T' F' c' k r := by
+    exact fun _ _ h1 h2 => absurd h1 h2
+  relay : s'.mode k = .relay → s.mode k ≠ .relay → RelayOK s' T' F' c' k := by simp
+  arc : ∀ q, 1 ≤ q → q ≤ s'.phase k → ¬ q ≤ s.phase k → ArcOK v s' T' k q := by
+    exact fun _ _ h1 h2 => absurd h1 h2
+  elected : s'.mode k = .elected → ∀ m, v m ≤ v k := by simp
+  tid_inj : ∀ q j, j ≠ k → q ≤ s'.phase k → ¬ q ≤ s.phase k → q ≤ s'.phase j →
+      T' k q ≠ T' j q := by
+    exact fun _ _ _ h1 h2 => absurd h1 h2
+  two : ys ≠ [] → ∀ q, 1 ≤ q → 2 * q = outCount s c k + 1 →
+    ∃ i j, i ≠ j ∧ q ≤ s'.phase i ∧ q ≤ s'.phase j := by simp
 
 -- A step at `k`: everything carries over, given the facts about `k` and its new message.
-private theorem inv_frame {n : ℕ} {v : Fin (n + 1) → ℕ} {s s' : State n}
-    {T F T' F' : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} {k : Fin (n + 1)} {x : ℕ}
-    {rest ys : List ℕ}
-    (hI : Inv v s T F c) (hchan : s.chan k = x :: rest)
-    (hys : ys.length ≤ 1) (hsk : ys ≠ [] → succ k ≠ k)
-    (hchan' : s'.chan = Function.update (Function.update s.chan k rest) (succ k)
-      (Function.update s.chan k rest (succ k) ++ ys))
-    (hsent' : s'.sent = s.sent + ys.length)
-    (hmode : ∀ m, m ≠ k → s'.mode m = s.mode m)
-    (hphase : ∀ m, m ≠ k → s'.phase m = s.phase m)
-    (hphk : s.phase k ≤ s'.phase k)
-    (hfrz : Frozen (s.mode k) → Frozen (s'.mode k) ∧ s'.phase k = s.phase k)
-    (hT : ∀ j q, q ≤ s.phase j → T' j q = T j q)
-    (hF : ∀ j q, SentSecond s c j q → F' j q = F j q)
-    (hmodeK : ModeOK s' T' F' (Function.update c k (c k + 1)) k)
-    (hnew : ∀ y ∈ ys,
-      MsgOK v s' T' F' (Function.update c k (c k + 1)) (succ k) (outCount s c k) y)
-    (hfirst : ∀ r, 1 ≤ r → SentSecond s' (Function.update c k (c k + 1)) k r →
-      ¬ SentSecond s c k r → FirstOK v s' T' F' k r)
-    (hsurv : ∀ r, 1 ≤ r → r < s'.phase k → ¬ r < s.phase k →
-      SurvOK s' T' F' (Function.update c k (c k + 1)) k r)
-    (hrelay : s'.mode k = .relay → s.mode k ≠ .relay →
-      RelayOK s' T' F' (Function.update c k (c k + 1)) k)
-    (harc : ∀ q, 1 ≤ q → q ≤ s'.phase k → ¬ q ≤ s.phase k → ArcOK v s' T' k q)
-    (helect : s'.mode k = .elected → ∀ m, v m ≤ v k)
-    (hdist : ∀ q j, j ≠ k → q ≤ s'.phase k → ¬ q ≤ s.phase k → q ≤ s'.phase j →
-      T' k q ≠ T' j q)
-    (htwo : ys ≠ [] → ∀ q, 1 ≤ q → 2 * q = outCount s c k + 1 →
-      ∃ i j, i ≠ j ∧ q ≤ s'.phase i ∧ q ≤ s'.phase j) :
+private theorem inv_frame (hI : Inv v s T F c) (S : Step s s' k x rest ys)
+    (hT : ∀ j q, q ≤ s.phase j → T' j q = T j q) (hF : ∀ j q, SentSecond s c j q → F' j q = F j q)
+    (H : Mono s s' T T' F F' c (Function.update c k (c k + 1)) →
+      outCount s' (Function.update c k (c k + 1)) k = outCount s c k + ys.length →
+      StepOK v s s' T' F' c (Function.update c k (c k + 1)) k ys) :
     Inv v s' T' F' (Function.update c k (c k + 1)) := by
-  set c' := Function.update c k (c k + 1) with hc'
-  have M : Mono s s' T T' F F' c c' :=
-    mono_step hchan hsk hchan' hmode hphase hphk hfrz hT hF
-  have hph := M.phase_le
-  have hck : c' k = c k + 1 := by simp [hc']
-  have hcm : ∀ m, m ≠ k → c' m = c m := fun m hm => by simp [hc', hm]
-  obtain ⟨hchk, hchs, hcho, hchs0⟩ := chan_step hsk hchan'
-  have hlen := inCount_step (c := c) hchan hsk hchan'
-  have houtc := outCount_step (c := c) hchan hsk hchan'
-  have hpf_ne : ∀ j r, j ≠ k → SentSecond s' c' j r → SentSecond s c j r := fun j r hj h => by
-    refine ⟨?_, ?_⟩
-    · have := h.1; rw [hphase j hj] at this; exact this
-    · have := h.2; rw [houtc] at this; simpa [hj] using this
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · -- sent
-    rw [hsent', hI.sent, Finset.sum_congr rfl (fun m _ => hlen m), Finset.sum_add_distrib]
+  have M : Mono s s' T T' F F' c (Function.update c k (c k + 1)) := S.mono hT hF
+  have hlen := S.inCount (c := c)
+  have houtc := S.outCount (c := c)
+  replace H := H M (by simp [houtc])
+  have hmode := S.mode
+  have hphase := S.phase
+  have hchan := S.chan_eq
+  have hpf_ne : ∀ j r, j ≠ k → SentSecond s' (Function.update c k (c k + 1)) j r →
+      SentSecond s c j r := by grind [SentSecond]
+  constructor
+  case sent =>
+    rw [S.sent, hI.sent, Finset.sum_congr rfl (fun m _ => hlen m), Finset.sum_add_distrib]
     simp
-  · exact fun m => (hI.phase_pos m).trans (hph m)
-  · -- modes
+  case phase_pos => exact fun m => (hI.phase_pos m).trans (M.phase_le m)
+  case mode =>
     intro m
     by_cases hmk : m = k
-    · subst hmk; exact hmodeK
-    · have hm' := hI.mode m
-      have ho : outCount s' c' m = outCount s c m := by rw [houtc]; simp [hmk]
-      have hTm : T' m (s.phase m) = T m (s.phase m) := hT m _ le_rfl
-      unfold ModeOK at hm' ⊢
-      rw [hmode m hmk, hphase m hmk, hcm m hmk, ho, hTm]
-      cases hmd : s.mode m with
-      | waitFirst t => rw [hmd] at hm'; exact hm'
-      | waitSecond t y =>
-        rw [hmd] at hm'
-        rw [hF m _ (sentSecond_of_waitSecond hI hmd)]; exact hm'
-      | relay => rw [hmd] at hm'; exact hm'
-      | elected => rw [hmd] at hm'; exact hm'
-  · exact fun m => by rw [hT m 1 (hI.phase_pos m)]; exact hI.tid_one m
-  · -- distinct temporary values
-    intro q j j' hjj' hj hj'
-    by_cases h1 : q ≤ s.phase j
-    · by_cases h2 : q ≤ s.phase j'
-      · rw [hT j q h1, hT j' q h2]; exact hI.tid_inj q j j' hjj' h1 h2
-      · have hj'k : j' = k := by
-          by_contra hne; rw [hphase j' hne] at hj'; exact h2 hj'
-        subst hj'k
-        exact fun e => hdist q j hjj' hj' h2 hj e.symm
-    · have hjk : j = k := by
-        by_contra hne; rw [hphase j hne] at hj; exact h1 hj
-      subst hjk
-      exact hdist q j' (Ne.symm hjj') hj h1 hj'
-  · -- messages
+    · exact hmk ▸ H.mode
+    · have hm := hI.mode m
+      unfold ModeOK at hm ⊢
+      rw [hmode m hmk, hphase m hmk, Function.update_of_ne hmk, houtc, ite_eq_right hmk,
+        Nat.add_zero, hT m _ le_rfl]
+      cases hmd : s.mode m <;> rw [hmd] at hm <;> try exact hm
+      rw [hF m _ (sentSecond_of_waitSecond hI hmd)]
+      exact hm
+  case tid_one => exact fun m => (hT m 1 (hI.phase_pos m)).trans (hI.tid_one m)
+  case tid_inj => grind [hI.tid_inj, H.tid_inj]
+  case msg =>
     intro m i y hy
+    rw [hchan] at hy
     by_cases hmk : m = k
     · subst hmk
-      rw [hchk] at hy
-      have hy' : (s.chan m)[i + 1]? = some y := by rw [hchan]; simpa using hy
-      have := M.msg (hI.msg m (i + 1) y hy')
-      rw [hck]
-      rwa [show c m + 1 + i = c m + (i + 1) by omega]
-    · rw [hcm m hmk]
-      by_cases hms : m = succ k
-      · subst hms
-        by_cases hys0 : ys = []
-        · rw [hchs0 hys0, Function.update_of_ne hmk] at hy
-          exact M.msg (hI.msg _ i y hy)
-        · rw [hchs hys0] at hy
-          by_cases hi : i < (s.chan (succ k)).length
-          · rw [List.getElem?_append_left hi] at hy
-            exact M.msg (hI.msg _ i y hy)
-          · rw [List.getElem?_append_right (not_lt.mp hi)] at hy
-            have hmem : y ∈ ys := List.mem_of_getElem? hy
-            have hlt : i - (s.chan (succ k)).length < ys.length := by
-              by_contra hc
-              rw [List.getElem?_eq_none (not_lt.mp hc)] at hy
-              exact absurd hy (by simp)
-            have hidx : c (succ k) + i = outCount s c k := by unfold outCount inCount; omega
-            rw [hidx]; exact hnew y hmem
-      · rw [hcho m hmk hms] at hy
-        exact M.msg (hI.msg m i y hy)
-  · -- first values received
-    intro m r hr hpf'
-    by_cases hpf0 : SentSecond s c m r
-    · exact M.first hpf0 (hI.first m r hr hpf0)
-    · have hmk : m = k := by
-        by_contra hne; exact hpf0 (hpf_ne m r hne hpf')
-      subst hmk; exact hfirst r hr hpf' hpf0
-  · -- survivals
-    intro m r hr hlt
-    by_cases hlt0 : r < s.phase m
-    · exact M.surv hlt0 (sentSecond_of_lt hI hlt0) (hI.surv m r hr hlt0)
-    · have hmk : m = k := by
-        by_contra hne; rw [hphase m hne] at hlt; exact hlt0 hlt
-      subst hmk; exact hsurv r hr hlt hlt0
-  · -- relays
-    intro m hrel'
+      have := M.msg (hI.msg m (i + 1) y (by grind [S.head]))
+      grind
+    · rw [Function.update_of_ne hmk]
+      by_cases hi : i < (s.chan m).length
+      · exact M.msg (hI.msg m i y (by grind))
+      · have := H.msg y
+        have := S.length_le
+        grind [outCount, inCount]
+  case first =>
+    intro m r hr h
+    by_cases h0 : SentSecond s c m r
+    · exact M.first h0 (hI.first m r hr h0)
+    · obtain rfl : m = k := by grind
+      exact H.first r hr h h0
+  case surv =>
+    intro m r hr h
+    by_cases h0 : r < s.phase m
+    · exact M.surv h0 (sentSecond_of_lt hI h0) (hI.surv m r hr h0)
+    · obtain rfl : m = k := by grind
+      exact H.surv r hr h h0
+  case relay =>
+    intro m h
+    by_cases h0 : s.mode m = .relay
+    · refine M.relay ?_ (sentSecond_of_relay hI h0) (hI.relay m h0)
+      by_cases hmk : m = k
+      · subst m; exact (S.frozen (Or.inl h0)).2
+      · exact S.phase m hmk
+    · obtain rfl : m = k := by grind
+      exact H.relay h h0
+  case arc =>
+    intro j q hq h
+    by_cases h0 : q ≤ s.phase j
+    · exact M.arc h0 (hI.arc j q hq h0)
+    · obtain rfl : j = k := by grind
+      exact H.arc q hq h h0
+  case elected =>
+    intro m h
     by_cases hmk : m = k
-    · subst hmk
-      by_cases hrel : s.mode m = .relay
-      · obtain ⟨-, hph'⟩ := hfrz (Or.inl hrel)
-        exact M.relay hph' (sentSecond_of_relay hI hrel) (hI.relay m hrel)
-      · exact hrelay hrel' hrel
-    · have hrel : s.mode m = .relay := by rw [← hmode m hmk]; exact hrel'
-      exact M.relay (hphase m hmk) (sentSecond_of_relay hI hrel) (hI.relay m hrel)
-  · -- arcs
-    intro j q hq hj'
-    by_cases hj : q ≤ s.phase j
-    · exact M.arc hj (hI.arc j q hq hj)
-    · have hjk : j = k := by
-        by_contra hne; rw [hphase j hne] at hj'; exact hj hj'
-      subst hjk; exact harc q hq hj' hj
-  · -- elected processes
-    intro m hel'
-    by_cases hmk : m = k
-    · subst hmk; exact helect hel'
-    · rw [hmode m hmk] at hel'; exact hI.elected m hel'
-  · -- two processes in each phase with a second message
+    · subst m; exact H.elected h
+    · exact hI.elected m ((hmode m hmk).symm.trans h)
+  case two =>
     intro m q hq h2
     by_cases h0 : 2 * q ≤ inCount s c m
     · obtain ⟨i, j, hij, hi, hj⟩ := hI.two m q hq h0
-      exact ⟨i, j, hij, hi.trans (hph i), hj.trans (hph j)⟩
-    · rw [hlen] at h2
-      by_cases hms : m = succ k
-      · subst hms
-        simp only [ite_true] at h2
-        have hys0 : ys ≠ [] := by
-          intro h; rw [h] at h2; simp at h2; omega
-        exact htwo hys0 q hq (by unfold outCount; omega)
-      · simp [hms] at h2; omega
+      exact ⟨i, j, hij, hi.trans (M.phase_le i), hj.trans (M.phase_le j)⟩
+    · have := S.length_le
+      exact H.two (by grind) q hq (by grind [outCount])
 
 /-! ### The five kinds of delivery -/
 
-private theorem eq_of_succ_self {n : ℕ} {k : Fin (n + 1)} (h : succ k = k) (m : Fin (n + 1)) :
-    m = k := by
-  have hk := k.isLt; have hm := m.isLt
-  have hv := congrArg Fin.val h
-  rw [ChangRoberts.succ_val] at hv
-  apply Fin.ext
-  split_ifs at hv <;> omega
+private theorem eq_of_succ_self (h : succ k = k) (m : Fin (n + 1)) : m = k := by
+  by_contra hm
+  exact not_between_succ (k := k) (m := m) (by rw [h, between_self]; exact hm)
 
 -- A delivery that sends something has a successor different from the receiver.
-private theorem succ_ne_of_send {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    {x : ℕ} {rest : List ℕ} (hchan : s.chan k = x :: rest) (hx : x ≠ v k) : succ k ≠ k := by
+private theorem succ_ne_of_send (hI : Inv v s T F c) (hchan : s.chan k = x :: rest) (hx : x ≠ v k) :
+    succ k ≠ k := by
   intro hs
   have hall := eq_of_succ_self hs
   obtain ⟨u, hup, -, heven, hodd⟩ := hI.msg k 0 x (by simp [hchan])
@@ -1072,394 +804,224 @@ private theorem succ_ne_of_send {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n
     obtain ⟨i, hiu, -⟩ := hI.first u _ hq hpf
     exact hiu ((hall i).trans (hall u).symm)
 
-private theorem modeOK_waitFirst {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    {t : ℕ} (h : s.mode k = .waitFirst t) :
+private theorem modeOK_waitFirst (hI : Inv v s T F c) {t : ℕ} (h : s.mode k = .waitFirst t) :
     t = T k (s.phase k) ∧ c k + 2 = 2 * s.phase k ∧ outCount s c k + 1 = 2 * s.phase k := by
   have hm := hI.mode k; unfold ModeOK at hm; rw [h] at hm; exact hm
 
-private theorem modeOK_waitSecond {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    {t x : ℕ} (h : s.mode k = .waitSecond t x) :
+private theorem modeOK_waitSecond (hI : Inv v s T F c) {t x : ℕ} (h : s.mode k = .waitSecond t x) :
     t = T k (s.phase k) ∧ x = F k (s.phase k) ∧ c k + 1 = 2 * s.phase k ∧
       outCount s c k = 2 * s.phase k := by
   have hm := hI.mode k; unfold ModeOK at hm; rw [h] at hm; exact hm
 
-private theorem modeOK_relay {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) {k : Fin (n + 1)}
-    (h : s.mode k = .relay) : 2 * s.phase k ≤ c k ∧ outCount s c k = c k := by
+private theorem modeOK_relay (hI : Inv v s T F c) (h : s.mode k = .relay) :
+    2 * s.phase k ≤ c k ∧ outCount s c k = c k := by
   have hm := hI.mode k; unfold ModeOK at hm; rw [h] at hm; exact hm
 
-private theorem FrozenBefore.mono {n : ℕ} {s : State n} {q q' : ℕ} {m : Fin (n + 1)}
-    (h : FrozenBefore s q m) (hq : q ≤ q') : FrozenBefore s q' m :=
+private theorem FrozenBefore.mono {q q' : ℕ} {m : Fin (n + 1)} (h : FrozenBefore s q m)
+    (hq : q ≤ q') : FrozenBefore s q' m :=
   ⟨h.1, lt_of_lt_of_le h.2 hq⟩
 
-private theorem step_elect {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x : ℕ} {rest : List ℕ}
-    (hchan : s.chan k = x :: rest) (hx : x = v k) :
-    Inv v { s with
-      chan := Function.update s.chan k rest
-      mode := Function.update s.mode k .elected } T F (Function.update c k (c k + 1)) := by
+private theorem step_elect (hv : Function.Injective v) (hI : Inv v s T F c)
+    (hchan : s.chan k = x :: rest) (hx : x = v k) (h : deliver v s k = some t) :
+    Inv v t T F (Function.update c k (c k + 1)) := by
   have hmax := max_of_receive_own hv hI hchan hx
-  have hsk : ([] : List ℕ) ≠ [] → succ k ≠ k := fun h => absurd rfl h
-  have hchan' : ({ s with
-      chan := Function.update s.chan k rest
-      mode := Function.update s.mode k .elected } : State n).chan =
-      Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ []) := by simp
-  have houtc := outCount_step (c := c) hchan hsk hchan'
-  refine inv_frame hI hchan (by simp) hsk hchan' (by simp)
-    (fun m hm => Function.update_of_ne hm _ _) (fun _ _ => rfl) le_rfl
-    (fun _ => ⟨by simp [Frozen], rfl⟩) (fun _ _ _ => rfl) (fun _ _ _ => rfl) ?_
-    (by simp) ?_ ?_ ?_ ?_ (fun _ => hmax) ?_ (by simp)
-  · unfold ModeOK
-    simp only [Function.update_self]
-    rw [houtc]
-    simpa using outCount_ge hI k
-  · intro r _ hpf' hpf
-    exact absurd ⟨hpf'.1, by have := hpf'.2; rw [houtc] at this; simpa using this⟩ hpf
-  · intro r _ h1 h2; exact absurd h1 h2
-  · intro h; simp at h
-  · intro q _ h1 h2; exact absurd h1 h2
-  · intro q j _ h1 h2; exact absurd h1 h2
+  have hout := outCount_ge hI k
+  unfold deliver at h
+  rw [hchan, hx] at h
+  cases hmd : s.mode k <;> rw [hmd] at h <;>
+    simp only [ite_true, Option.some.injEq, reduceCtorEq] at h <;> subst h
+  all_goals
+    exact inv_frame hI (ys := []) { head := hchan } (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+      fun _ ho => {
+        mode := by simpa [ModeOK, ho] using hout
+        first := fun r _ h h0 => absurd ⟨h.1, by simpa [ho] using h.2⟩ h0
+        elected := fun _ => hmax }
 
-private theorem step_waitFirst {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x tid : ℕ} {rest : List ℕ}
-    (hchan : s.chan k = x :: rest) (hx : x ≠ v k) (hmd : s.mode k = .waitFirst tid) :
-    Inv v { s with
-      chan := Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ [max tid x])
-      mode := Function.update s.mode k (.waitSecond tid x)
-      sent := s.sent + 1 } T (Function.update F k (Function.update (F k) (s.phase k) x))
+private theorem step_waitFirst (hv : Function.Injective v) (hI : Inv v s T F c) {tid : ℕ}
+    (hchan : s.chan k = x :: rest) (hx : x ≠ v k) (hmd : s.mode k = .waitFirst tid)
+    (h : deliver v s k = some t) :
+    Inv v t T (Function.update F k (Function.update (F k) (s.phase k) x))
       (Function.update c k (c k + 1)) := by
   obtain ⟨htid, hck, hok⟩ := modeOK_waitFirst hI hmd
   have hr1 := hI.phase_pos k
   obtain ⟨u, hup, hpath, heven, -⟩ := hI.msg k 0 x (by simp [hchan])
-  have hidx : (c k + 0) / 2 + 1 = s.phase k := by omega
-  have hpar : (c k + 0) % 2 = 0 := by omega
-  rw [hidx] at hup heven
-  have hxu : x = T u (s.phase k) := heven hpar
+  rw [show (c k + 0) / 2 + 1 = s.phase k by omega] at hup heven
+  have hxu := heven (by omega)
   have huk : u ≠ k := by
     rintro rfl
     exact first_ne_self hv hI hx hr1 hup hxu hpath
   have hsk := succ_ne_of_send hI hchan hx
-  have hsk' : [max tid x] ≠ [] → succ k ≠ k := fun _ => hsk
-  have hF' : ∀ j q, SentSecond s c j q →
-      Function.update F k (Function.update (F k) (s.phase k) x) j q = F j q := by
-    intro j q hpf
+  unfold deliver at h
+  rw [hchan, hmd] at h
+  simp only [hx, ite_false, Option.some.injEq] at h
+  subst h
+  refine inv_frame hI (ys := [max tid x])
+    { head := hchan, succ_ne := fun _ => hsk, frozen := by simp [hmd, Frozen] }
+    (fun _ _ _ => rfl) (fun j q h => ?_) fun M ho => ?_
+  · have := h.2
     by_cases hjk : j = k
-    · subst hjk
-      have hqr : q ≠ s.phase j := by
-        rintro rfl; have := hpf.2; omega
-      simp [hqr]
+    · subst hjk; simp [show q ≠ s.phase j by omega]
     · simp [hjk]
-  have hfrz : Frozen (s.mode k) → False := by
-    rw [hmd]; rintro (h | h | ⟨t, y, h, -⟩) <;> cases h
-  have hchan' : ({ s with
-      chan := Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ [max tid x])
-      mode := Function.update s.mode k (.waitSecond tid x)
-      sent := s.sent + 1 } : State n).chan = Function.update (Function.update s.chan k rest)
-        (succ k) (Function.update s.chan k rest (succ k) ++ [max tid x]) := rfl
-  have houtc := outCount_step (c := c) hchan hsk' hchan'
-  have M := mono_step (T := T) (T' := T) hchan hsk' hchan'
-    (fun m hm => Function.update_of_ne hm _ _) (fun _ _ => rfl) le_rfl
-    (fun h => absurd h hfrz) (fun _ _ _ => rfl) hF'
-  refine inv_frame hI hchan (by simp) hsk' hchan' (by simp)
-    (fun m hm => Function.update_of_ne hm _ _) (fun _ _ => rfl) le_rfl
-    (fun h => absurd h hfrz) (fun _ _ _ => rfl) hF' ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · -- the mode of `k`
-    unfold ModeOK
-    simp only [Function.update_self]
-    rw [houtc]
-    simp only [ite_true, List.length_singleton]
-    exact ⟨htid, by simp, by omega, by omega⟩
-  · -- its second message of the phase
-    intro y hy
-    rw [List.mem_singleton] at hy
-    subst hy
-    have h1 : outCount s c k / 2 + 1 = s.phase k := by omega
-    have h2 : outCount s c k % 2 = 1 := by omega
-    refine ⟨k, ⟨by rw [h1], fun m hm => absurd hm (not_between_succ_self hsk)⟩,
-      fun m hm => absurd hm (not_between_succ_self hsk), fun h => by omega, fun _ => ?_⟩
-    rw [h1]
-    refine ⟨by simp [htid], le_rfl, ?_⟩
-    rw [houtc]; simp only [ite_true, List.length_singleton]; omega
-  · -- its first value received in the phase
-    intro r _ hpf' hpf
-    have hrr : r = s.phase k := by
-      have h1 := hpf'.1; have h2 := hpf'.2
-      rw [houtc] at h2; simp only [ite_true, List.length_singleton] at h2
-      by_contra hne; exact hpf ⟨h1, by omega⟩
-    subst hrr
-    exact ⟨u, huk, M.upstream hup, by simp [hxu], by simp [hx]⟩
-  · intro r _ h1 h2; exact absurd h1 h2
-  · intro h; simp at h
-  · intro q _ h1 h2; exact absurd h1 h2
-  · intro h; simp at h
-  · intro q j _ h1 h2; exact absurd h1 h2
-  · intro _ q _ hq
-    have hqr : q = s.phase k := by omega
-    subst hqr
-    exact ⟨k, u, Ne.symm huk, le_rfl, hup.1⟩
+  have h1 : outCount s c k / 2 + 1 = s.phase k := by omega
+  simp only [List.length_singleton] at ho
+  exact {
+    mode := by simp [ModeOK, ho]; omega
+    msg := by
+      -- its second message of the phase
+      simp only [List.mem_singleton, forall_eq]
+      refine ⟨k, ⟨h1.le, fun m hm => absurd hm not_between_succ⟩,
+        fun m hm => absurd hm not_between_succ, fun h => by omega, fun _ => ?_⟩
+      rw [h1]
+      exact ⟨by simp [htid], le_rfl, by omega⟩
+    first := fun r _ h h0 => by
+      obtain rfl : r = s.phase k := by
+        have h1 := h.1; have h2 := h.2
+        by_contra hne; exact h0 ⟨h1, by omega⟩
+      exact ⟨u, huk, M.upstream hup, by simp [hxu], by simp [hx]⟩
+    two := fun _ q _ hq => by
+      obtain rfl : q = s.phase k := by omega
+      exact ⟨k, u, huk.symm, le_rfl, hup.1⟩ }
 
-private theorem step_survive {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ}
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x tid ntid : ℕ} {rest : List ℕ}
-    (hchan : s.chan k = x :: rest) (hx : x ≠ v k) (hmd : s.mode k = .waitSecond tid ntid)
-    (hle : max tid x ≤ ntid) :
-    Inv v { chan := Function.update (Function.update s.chan k rest) (succ k)
-              (Function.update s.chan k rest (succ k) ++ [ntid])
-            mode := Function.update s.mode k (.waitFirst ntid)
-            phase := Function.update s.phase k (s.phase k + 1)
-            sent := s.sent + 1 }
-      (Function.update T k (Function.update (T k) (s.phase k + 1) ntid)) F
+private theorem step_survive (hI : Inv v s T F c) {tid ntid : ℕ} (hchan : s.chan k = x :: rest)
+    (hx : x ≠ v k) (hmd : s.mode k = .waitSecond tid ntid) (hle : max tid x ≤ ntid)
+    (h : deliver v s k = some t) :
+    Inv v t (Function.update T k (Function.update (T k) (s.phase k + 1) ntid)) F
       (Function.update c k (c k + 1)) := by
   obtain ⟨htid, hntid, hck, hok⟩ := modeOK_waitSecond hI hmd
   have hr1 := hI.phase_pos k
-  have hpfk := sentSecond_of_waitSecond hI hmd
-  obtain ⟨j, hjk, hupj, hFj, -⟩ := hI.first k (s.phase k) hr1 hpfk
+  obtain ⟨j, hjk, hupj, hFj, -⟩ := hI.first k (s.phase k) hr1 (sentSecond_of_waitSecond hI hmd)
   obtain ⟨u, hup, -, -, hodd⟩ := hI.msg k 0 x (by simp [hchan])
-  have hidx : (c k + 0) / 2 + 1 = s.phase k := by omega
-  have hpar : (c k + 0) % 2 = 1 := by omega
-  rw [hidx] at hup hodd
-  obtain ⟨hxu, hpfu⟩ := hodd hpar
-  have hju : j = u := upstream_unique'' hupj hup
-  subst hju
+  rw [show (c k + 0) / 2 + 1 = s.phase k by omega] at hup hodd
+  obtain ⟨hxu, hpfu⟩ := hodd (by omega)
+  obtain rfl : j = u := upstream_unique'' hupj hup
   have hnt : ntid = T j (s.phase k) := hntid.trans hFj
-  have hFjle : F j (s.phase k) ≤ T j (s.phase k) := by
-    have h1 : x ≤ ntid := le_trans (le_max_right _ _) hle
-    rw [hxu, hnt] at h1; exact le_trans (le_max_right _ _) h1
-  have htle : tid ≤ ntid := le_trans (le_max_left _ _) hle
   obtain ⟨i, hij, hupi, hFi, -⟩ := hI.first j (s.phase k) hr1 hpfu
   have hFlt : F j (s.phase k) < T j (s.phase k) := by
-    refine lt_of_le_of_ne hFjle ?_
-    rw [hFi]; exact hI.tid_inj _ i j hij hupi.1 hup.1
+    have := hI.tid_inj _ i j hij hupi.1 hup.1
+    omega
   have hphj : s.phase j = s.phase k := by
     by_contra hne
-    have hlt : s.phase k < s.phase j := lt_of_le_of_ne hup.1 (Ne.symm hne)
-    obtain ⟨-, -, -, -, h2, -⟩ := hI.surv j (s.phase k) hr1 hlt
+    obtain ⟨-, -, -, -, h2, -⟩ := hI.surv j (s.phase k) hr1 (lt_of_le_of_ne hup.1 (Ne.symm hne))
     omega
   have hfrj : Frozen (s.mode j) := by
     have hm := hI.mode j
+    have := hpfu.2
     unfold ModeOK at hm
-    cases hmj : s.mode j with
-    | waitFirst t =>
-      rw [hmj] at hm; obtain ⟨-, -, h3⟩ := hm; have := hpfu.2; omega
-    | waitSecond t y =>
-      rw [hmj] at hm; obtain ⟨ht, hy, -, -⟩ := hm
-      exact Or.inr (Or.inr ⟨t, y, rfl, by rw [ht, hy, hphj]; exact hFlt⟩)
-    | relay => exact Or.inl rfl
-    | elected => exact Or.inr (Or.inl rfl)
+    unfold Frozen
+    split at hm <;> grind
   have hsk := succ_ne_of_send hI hchan hx
-  have hsk' : [ntid] ≠ [] → succ k ≠ k := fun _ => hsk
-  have hfrz : Frozen (s.mode k) → False := by
-    rw [hmd]; rintro (h | h | ⟨t, y, h, hyt⟩)
-    · cases h
-    · cases h
-    · cases h; omega
+  unfold deliver at h
+  rw [hchan, hmd] at h
+  simp only [hx, hle, ite_true, ite_false, Option.some.injEq] at h
+  subst h
   have hT' : ∀ m q, q ≤ s.phase m →
       Function.update T k (Function.update (T k) (s.phase k + 1) ntid) m q = T m q := by
     intro m q hq
     by_cases hmk : m = k
-    · subst hmk
-      have : q ≠ s.phase m + 1 := by omega
-      simp [this]
+    · subst hmk; simp [show q ≠ s.phase m + 1 by omega]
     · simp [hmk]
-  have hchan' : ({
-        chan := Function.update (Function.update s.chan k rest) (succ k)
-          (Function.update s.chan k rest (succ k) ++ [ntid])
-        mode := Function.update s.mode k (.waitFirst ntid)
-        phase := Function.update s.phase k (s.phase k + 1)
-        sent := s.sent + 1 } : State n).chan = Function.update (Function.update s.chan k rest)
-        (succ k) (Function.update s.chan k rest (succ k) ++ [ntid]) := rfl
-  have houtc := outCount_step (c := c) hchan hsk' hchan'
-  have M := mono_step (c := c) (F := F) (F' := F) hchan hsk' hchan'
-    (fun m hm => Function.update_of_ne hm _ _) (fun m hm => Function.update_of_ne hm _ _)
-    (by simp) (fun h => absurd h hfrz) hT' (fun _ _ _ => rfl)
-  refine inv_frame hI hchan (by simp) hsk' hchan' (by simp)
-    (fun m hm => Function.update_of_ne hm _ _) (fun m hm => Function.update_of_ne hm _ _)
-    (by simp) (fun h => absurd h hfrz) hT' (fun _ _ _ => rfl) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · -- the mode of `k`
-    unfold ModeOK
-    simp only [Function.update_self]
-    rw [houtc]
-    simp only [ite_true, List.length_singleton]
-    exact ⟨by simp, by omega, by omega⟩
-  · -- the first message of its new phase
-    intro y hy
-    rw [List.mem_singleton] at hy
-    subst hy
-    have h1 : outCount s c k / 2 + 1 = s.phase k + 1 := by omega
-    have h2 : outCount s c k % 2 = 0 := by omega
-    refine ⟨k, ⟨by rw [h1]; simp, fun m hm => absurd hm (not_between_succ_self hsk)⟩,
-      fun m hm => absurd hm (not_between_succ_self hsk), fun _ => by rw [h1]; simp,
-      fun h => by omega⟩
-  · intro r _ hpf' hpf
-    exfalso; apply hpf
-    have h1 := hpf'.1; have h2 := hpf'.2
-    simp only [Function.update_self] at h1
-    rw [houtc] at h2; simp only [ite_true, List.length_singleton] at h2
-    exact ⟨by omega, by omega⟩
-  · -- the survival of `k`
-    intro r _ h1 h2
-    simp only [Function.update_self] at h1
-    have hrr : r = s.phase k := by omega
-    subst hrr
-    refine ⟨j, M.upstream hup, M.sentSecond j _ hpfu, ?_, ?_, ?_⟩
-    · rw [hT' j _ hup.1]; exact hFjle
-    · rw [hT' k _ le_rfl, ← htid, ← hntid]; exact htle
-    · simp [hntid]
-  · intro h; simp at h
-  · -- the arc of its new temporary value
-    intro q _ h1 h2
-    simp only [Function.update_self] at h1
-    have hqr : q = s.phase k + 1 := by omega
-    subst hqr
-    obtain ⟨o, ho, harcj⟩ := hI.arc j (s.phase k) hr1 hup.1
-    refine ⟨o, by simp [ho, hnt], fun m hm => ?_⟩
-    rcases lt_or_eq_or_between hjk hm with hlt | rfl | hb
-    · exact FrozenBefore.mono (M.frozen _ m (harcj m hlt)) (Nat.le_succ _)
-    · refine ⟨?_, ?_⟩
-      · simp only [Function.update_of_ne hjk]; exact hfrj
-      · simp only [Function.update_of_ne hjk]; omega
-    · exact FrozenBefore.mono (M.frozen _ m (hup.2 m hb)) (Nat.le_succ _)
-  · intro h; simp at h
-  · -- distinct temporary values in the new phase
-    intro q j' hj'k h1 h2 h3
-    simp only [Function.update_self] at h1
-    have hqr : q = s.phase k + 1 := by omega
-    subst hqr
-    have h3' : s.phase k + 1 ≤ s.phase j' := by
-      have := h3; simp only [Function.update_of_ne hj'k] at this; exact this
-    obtain ⟨-, -, -, -, -, hT3⟩ := hI.surv j' (s.phase k) hr1 h3'
-    obtain ⟨i', hi'j', hupi', hFi', -⟩ := hI.first j' (s.phase k) hr1 (sentSecond_of_lt hI h3')
-    have hi'j : i' ≠ j := by
-      rintro rfl
-      exact hj'k (upstream_inj (P := fun m => s.phase k ≤ s.phase m) (by omega) le_rfl
-        (fun m hm => not_le.mpr (hupi'.2 m hm).2) (fun m hm => not_le.mpr (hup.2 m hm).2))
-    simp only [Function.update_self, Function.update_of_ne hj'k]
-    rw [hT3, hFi', ← hnt.symm.trans rfl]
-    exact hI.tid_inj _ j i' (Ne.symm hi'j) hup.1 hupi'.1
-  · intro _ q _ hq; omega
+  refine inv_frame hI (ys := [ntid]) { head := hchan, succ_ne := fun _ => hsk, frozen := ?_ } hT'
+    (fun _ _ _ => rfl) fun M ho => ?_
+  · rw [hmd]; rintro (h | h | ⟨t, y, h, hyt⟩) <;> cases h
+    omega
+  have h1 : outCount s c k / 2 + 1 = s.phase k + 1 := by omega
+  simp only [List.length_singleton] at ho
+  exact {
+    mode := by simp [ModeOK, ho]; omega
+    msg := by
+      -- the first message of its new phase
+      simp only [List.mem_singleton, forall_eq]
+      exact ⟨k, ⟨by simp [h1], fun m hm => absurd hm not_between_succ⟩,
+        fun m hm => absurd hm not_between_succ, fun _ => by simp [h1],
+        fun h => by omega⟩
+    first := fun r _ h h0 => by
+      have h1 := h.1; have h2 := h.2
+      simp only [Function.update_self] at h1
+      exact absurd ⟨by omega, by omega⟩ h0
+    surv := fun r _ h1 h2 => by
+      simp only [Function.update_self] at h1
+      obtain rfl : r = s.phase k := by omega
+      refine ⟨j, M.upstream hup, M.sentSecond j _ hpfu, ?_, ?_, by simp [hntid]⟩ <;> grind
+    arc := fun q _ h1 h2 => by
+      simp only [Function.update_self] at h1
+      obtain rfl : q = s.phase k + 1 := by omega
+      obtain ⟨o, ho, harcj⟩ := hI.arc j (s.phase k) hr1 hup.1
+      refine ⟨o, by simp [ho, hnt], fun m hm => ?_⟩
+      rcases lt_or_eq_or_between (u := j) hm with hlt | rfl | hb
+      · exact FrozenBefore.mono (M.frozen _ m (harcj m hlt)) (Nat.le_succ _)
+      · simp only [FrozenBefore, Function.update_of_ne hjk]
+        exact ⟨hfrj, by omega⟩
+      · exact FrozenBefore.mono (M.frozen _ m (hup.2 m hb)) (Nat.le_succ _)
+    tid_inj := fun q j' hj'k h1 h2 h3 => by
+      simp only [Function.update_self, Function.update_of_ne hj'k] at h1 h3 ⊢
+      obtain rfl : q = s.phase k + 1 := by omega
+      obtain ⟨-, -, -, -, -, hT3⟩ := hI.surv j' (s.phase k) hr1 h3
+      obtain ⟨i', hi'j', hupi', hFi', -⟩ := hI.first j' (s.phase k) hr1 (sentSecond_of_lt hI h3)
+      have hi'j : i' ≠ j := by
+        rintro rfl
+        exact hj'k (upstream_inj (P := fun m => s.phase k ≤ s.phase m) (by omega) le_rfl
+          (fun m hm => not_le.mpr (hupi'.2 m hm).2) (fun m hm => not_le.mpr (hup.2 m hm).2))
+      rw [Function.update_self, hT3, hFi', hnt]
+      exact hI.tid_inj _ j i' hi'j.symm hup.1 hupi'.1
+    two := fun _ q _ hq => by omega }
 
-private theorem step_toRelay {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ}
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x tid ntid : ℕ} {rest : List ℕ}
-    (hchan : s.chan k = x :: rest) (hmd : s.mode k = .waitSecond tid ntid)
-    (hle : ¬ max tid x ≤ ntid) :
-    Inv v { s with
-      chan := Function.update s.chan k rest
-      mode := Function.update s.mode k .relay } T F (Function.update c k (c k + 1)) := by
+private theorem step_toRelay (hI : Inv v s T F c) {tid ntid : ℕ} (hchan : s.chan k = x :: rest)
+    (hx : x ≠ v k) (hmd : s.mode k = .waitSecond tid ntid) (hle : ¬ max tid x ≤ ntid)
+    (h : deliver v s k = some t) : Inv v t T F (Function.update c k (c k + 1)) := by
   obtain ⟨htid, hntid, hck, hok⟩ := modeOK_waitSecond hI hmd
-  have hr1 := hI.phase_pos k
   obtain ⟨u, hup, -, -, hodd⟩ := hI.msg k 0 x (by simp [hchan])
-  have hidx : (c k + 0) / 2 + 1 = s.phase k := by omega
-  have hpar : (c k + 0) % 2 = 1 := by omega
-  rw [hidx] at hup hodd
-  obtain ⟨hxu, hpfu⟩ := hodd hpar
-  have hsk : ([] : List ℕ) ≠ [] → succ k ≠ k := fun h => absurd rfl h
-  have hchan' : ({ s with
-      chan := Function.update s.chan k rest
-      mode := Function.update s.mode k .relay } : State n).chan =
-      Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ []) := by simp
-  have houtc := outCount_step (c := c) hchan hsk hchan'
-  have hfrz : Frozen (s.mode k) → Frozen (Function.update s.mode k Mode.relay k) ∧
-      s.phase k = s.phase k := fun _ => ⟨by simp [Frozen], rfl⟩
-  have M := mono_step (c := c) (T := T) (T' := T) (F := F) (F' := F) hchan hsk hchan'
-    (fun m hm => Function.update_of_ne hm _ _) (fun _ _ => rfl) le_rfl hfrz
-    (fun _ _ _ => rfl) (fun _ _ _ => rfl)
-  refine inv_frame hI hchan (by simp) hsk hchan' (by simp)
-    (fun m hm => Function.update_of_ne hm _ _) (fun _ _ => rfl) le_rfl hfrz
-    (fun _ _ _ => rfl) (fun _ _ _ => rfl) ?_ (by simp) ?_ ?_ ?_ ?_ ?_ ?_ (by simp)
-  · unfold ModeOK
-    simp only [Function.update_self]
-    rw [houtc]
-    simp only [ite_true, List.length_nil, add_zero]
-    exact ⟨by omega, by omega⟩
-  · intro r _ hpf' hpf
-    exact absurd ⟨hpf'.1, by have := hpf'.2; rw [houtc] at this; simpa using this⟩ hpf
-  · intro r _ h1 h2; exact absurd h1 h2
-  · -- the record of the relay
-    intro _ _
-    refine ⟨u, M.upstream hup, M.sentSecond u _ hpfu, ?_⟩
-    rw [← hntid, ← htid, ← hxu]
-    exact not_le.mp hle
-  · intro q _ h1 h2; exact absurd h1 h2
-  · intro h; simp at h
-  · intro q j _ h1 h2; exact absurd h1 h2
+  rw [show (c k + 0) / 2 + 1 = s.phase k by omega] at hup hodd
+  obtain ⟨hxu, hpfu⟩ := hodd (by omega)
+  unfold deliver at h
+  rw [hchan, hmd] at h
+  simp only [hx, hle, ite_false, Option.some.injEq] at h
+  subst h
+  exact inv_frame hI (ys := []) { head := hchan } (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    fun M ho => {
+      mode := by simp [ModeOK, ho]; omega
+      first := fun r _ h h0 => absurd ⟨h.1, by simpa [ho] using h.2⟩ h0
+      relay := fun _ _ => ⟨u, M.upstream hup, M.sentSecond u _ hpfu, by
+        rw [← hntid, ← htid, ← hxu]; exact not_le.mp hle⟩ }
 
-private theorem step_relay {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ}
-    (hI : Inv v s T F c) {k : Fin (n + 1)} {x : ℕ} {rest : List ℕ}
-    (hchan : s.chan k = x :: rest) (hx : x ≠ v k) (hmd : s.mode k = .relay) :
-    Inv v { s with
-      chan := Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ [x])
-      sent := s.sent + 1 } T F (Function.update c k (c k + 1)) := by
+private theorem step_relay (hI : Inv v s T F c) (hchan : s.chan k = x :: rest) (hx : x ≠ v k)
+    (hmd : s.mode k = .relay) (h : deliver v s k = some t) :
+    Inv v t T F (Function.update c k (c k + 1)) := by
   obtain ⟨hck, hok⟩ := modeOK_relay hI hmd
   obtain ⟨u, hup, hpath, heven, hodd⟩ := hI.msg k 0 x (by simp [hchan])
   simp only [Nat.add_zero] at hup heven hodd
   have huk : k ≠ u := by
     rintro rfl; have := hup.1; omega
   have hsk := succ_ne_of_send hI hchan hx
-  have hsk' : [x] ≠ [] → succ k ≠ k := fun _ => hsk
-  have hfrz : Frozen (s.mode k) → Frozen (s.mode k) ∧ s.phase k = s.phase k :=
-    fun h => ⟨h, rfl⟩
-  have hchan' : ({ s with
-      chan := Function.update (Function.update s.chan k rest) (succ k)
-        (Function.update s.chan k rest (succ k) ++ [x])
-      sent := s.sent + 1 } : State n).chan = Function.update (Function.update s.chan k rest)
-        (succ k) (Function.update s.chan k rest (succ k) ++ [x]) := rfl
-  have houtc := outCount_step (c := c) hchan hsk' hchan'
-  have M := mono_step (c := c) (T := T) (T' := T) (F := F) (F' := F) hchan hsk' hchan'
-    (fun _ _ => rfl) (fun _ _ => rfl) le_rfl hfrz (fun _ _ _ => rfl) (fun _ _ _ => rfl)
-  refine inv_frame hI hchan (by simp) hsk' hchan' (by simp) (fun _ _ => rfl) (fun _ _ => rfl)
-    le_rfl hfrz (fun _ _ _ => rfl) (fun _ _ _ => rfl) ?_ ?_ ?_ ?_ (fun _ h => absurd hmd h) ?_
-    ?_ ?_ ?_
-  · show ModeOK _ _ _ _ k
-    unfold ModeOK
-    simp only [hmd]
-    rw [houtc]
-    simp only [ite_true, List.length_singleton, Function.update_self]
-    exact ⟨by omega, by omega⟩
-  · -- the forwarded message
-    intro y hy
-    rw [List.mem_singleton] at hy
-    subst hy
-    rw [hok]
-    refine ⟨u, ⟨(M.upstream hup).1, fun m hm => ?_⟩, fun m hm => ?_, fun h0 => heven h0,
-      fun h1 => ⟨(hodd h1).1, M.sentSecond u _ (hodd h1).2⟩⟩
-    · rcases (between_succ huk).mp hm with hb | rfl
-      · exact M.frozen _ m (hup.2 m hb)
-      · exact ⟨Or.inl hmd, by dsimp only; omega⟩
-    · rcases (between_succ huk).mp hm with hb | rfl
-      · exact hpath m hb
-      · exact Ne.symm hx
-  · intro r _ hpf' hpf
-    exfalso; apply hpf
-    have h1 := hpf'.1; have h2 := hpf'.2
-    rw [houtc] at h2; simp only [ite_true, List.length_singleton] at h2
-    have h1' : r ≤ s.phase k := h1
-    exact ⟨h1', by omega⟩
-  · intro r _ h1 h2; exact absurd h1 h2
-  · intro q _ h1 h2; exact absurd h1 h2
-  · intro h; rw [hmd] at h; cases h
-  · intro q j _ h1 h2; exact absurd h1 h2
-  · intro _ q hq h2q
-    have hpar : c k % 2 = 1 := by omega
-    have hqq : c k / 2 + 1 = q := by omega
-    obtain ⟨-, hpf⟩ := hodd hpar
-    rw [hqq] at hpf hup
-    obtain ⟨i, hiu, hupi, -⟩ := hI.first u q hq hpf
-    exact ⟨u, i, Ne.symm hiu, hup.1, hupi.1⟩
+  unfold deliver at h
+  rw [hchan, hmd] at h
+  simp only [hx, ite_false, Option.some.injEq] at h
+  subst h
+  refine inv_frame hI (ys := [x]) { head := hchan, succ_ne := fun _ => hsk }
+    (fun _ _ _ => rfl) (fun _ _ _ => rfl) fun M ho => ?_
+  simp only [List.length_singleton] at ho
+  exact {
+    mode := by simp [ModeOK, ho, hmd]; omega
+    msg := by
+      -- the forwarded message
+      simp only [List.mem_singleton, forall_eq, hok]
+      refine ⟨u, ⟨(M.upstream hup).1, fun m hm => ?_⟩, fun m hm => ?_, heven,
+        fun h1 => ⟨(hodd h1).1, M.sentSecond u _ (hodd h1).2⟩⟩
+      · rcases (between_succ huk).mp hm with hb | rfl
+        · exact M.frozen _ m (hup.2 m hb)
+        · exact ⟨Or.inl hmd, by dsimp only; omega⟩
+      grind [between_succ]
+    first := fun r _ h h0 => absurd ⟨h.1, by have := h.1; have := h.2; dsimp only at *; omega⟩ h0
+    relay := fun _ h => absurd hmd h
+    elected := by simp [hmd]
+    two := fun _ q hq h2q => by
+      obtain ⟨-, hpf⟩ := hodd (by omega)
+      rw [show c k / 2 + 1 = q by omega] at hpf hup
+      obtain ⟨i, hiu, hupi, -⟩ := hI.first u q hq hpf
+      exact ⟨u, i, Ne.symm hiu, hup.1, hupi.1⟩ }
 
 /-! ### Reachable states -/
 
-private theorem inv_initial {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.Injective v) :
+private theorem inv_initial (hv : Function.Injective v) :
     Inv v (initial v) (fun k _ => v k) (fun _ _ => 0) (fun _ => 0) := by
   refine ⟨?_, fun _ => le_rfl, fun m => ?_, fun _ => rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [initial, inCount]
@@ -1473,19 +1035,13 @@ private theorem inv_initial {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.I
     subst hi
     simp only [List.getElem?_cons_zero, Option.some.injEq] at hy
     subst hy
-    have hb : ∀ m', ¬ Between (pred m) m m' := by
-      rintro m' ⟨hm', hlt⟩
-      rw [ChangRoberts.travelled_pred] at hlt
-      exact hm' (gap_eq_zero_iff.mp (Nat.lt_one_iff.mp hlt))
-    exact ⟨pred m, ⟨le_rfl, fun m' hm' => absurd hm' (hb m')⟩, fun m' hm' => absurd hm' (hb m'),
-      fun _ => rfl, fun h => by simp at h⟩
+    exact ⟨pred m, ⟨le_rfl, fun _ hm => absurd hm not_between_pred⟩,
+      fun _ hm => absurd hm not_between_pred, fun _ => rfl, fun h => by simp at h⟩
   · intro m r hr hpf
     have := hpf.2
     simp [outCount, inCount, initial] at this
     omega
-  · intro m r hr hlt
-    simp [initial] at hlt
-    omega
+  · grind [initial]
   · intro m hm; simp [initial] at hm
   · intro j q hq hj
     simp only [initial] at hj
@@ -1497,27 +1053,30 @@ private theorem inv_initial {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.I
     simp [inCount, initial] at h2
     omega
 
-private theorem inv_step {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    {s t : State n} {k : Fin (n + 1)} {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ}
-    (hI : Inv v s T F c) (h : deliver v s k = some t) :
-    ∃ T' F', Inv v t T' F' (Function.update c k (c k + 1)) := by
-  obtain ⟨x, rest, hchan, -, hcase⟩ := deliver_some h
-  rcases hcase with ⟨hx, rfl⟩ | ⟨hx, tid, hmd, rfl⟩ | ⟨hx, tid, ntid, hmd, hle, rfl⟩ |
-      ⟨-, tid, ntid, hmd, hle, rfl⟩ | ⟨hx, hmd, rfl⟩
-  · exact ⟨T, F, step_elect hv hI hchan hx⟩
-  · exact ⟨_, _, step_waitFirst hv hI hchan hx hmd⟩
-  · exact ⟨_, _, step_survive hI hchan hx hmd hle⟩
-  · exact ⟨T, F, step_toRelay hI hchan hmd hle⟩
-  · exact ⟨T, F, step_relay hI hchan hx hmd⟩
+private theorem inv_step (hv : Function.Injective v) (hI : Inv v s T F c)
+    (h : deliver v s k = some t) : ∃ T' F', Inv v t T' F' (Function.update c k (c k + 1)) := by
+  cases hchan : s.chan k with
+  | nil => unfold deliver at h; rw [hchan] at h; cases h
+  | cons x rest =>
+    by_cases hx : x = v k
+    · exact ⟨T, F, step_elect hv hI hchan hx h⟩
+    cases hmd : s.mode k with
+    | waitFirst tid => exact ⟨_, _, step_waitFirst hv hI hchan hx hmd h⟩
+    | waitSecond tid ntid =>
+      by_cases hle : max tid x ≤ ntid
+      · exact ⟨_, _, step_survive hI hchan hx hmd hle h⟩
+      · exact ⟨T, F, step_toRelay hI hchan hx hmd hle h⟩
+    | relay => exact ⟨T, F, step_relay hI hchan hx hmd h⟩
+    | elected => unfold deliver at h; rw [hchan, hmd] at h; cases h
 
-private theorem sum_update_succ {n : ℕ} (c : Fin (n + 1) → ℕ) (k : Fin (n + 1)) :
+private theorem sum_update_succ (c : Fin (n + 1) → ℕ) (k : Fin (n + 1)) :
     ∑ m, Function.update c k (c k + 1) m = ∑ m, c m + 1 := by
   rw [Finset.sum_update_of_mem (Finset.mem_univ k), ← Finset.add_sum_erase _ _
     (Finset.mem_univ k), Finset.sdiff_singleton_eq_erase]
   omega
 
-private theorem inv_mtr {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    {s t : State n} {ks : List (Fin (n + 1))} (hm : (lts v).MTr s ks t) :
+private theorem inv_mtr (hv : Function.Injective v) {ks : List (Fin (n + 1))}
+    (hm : (lts v).MTr s ks t) :
     ∀ {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ}, Inv v s T F c →
       ∃ T' F' c', Inv v t T' F' c' ∧ ∑ m, c' m = ∑ m, c m + ks.length := by
   induction hm with
@@ -1532,34 +1091,28 @@ private theorem inv_mtr {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.Injec
 
 /-! ### The six claims -/
 
-private theorem inv_reachable {n : ℕ} {v : Fin (n + 1) → ℕ} (hv : Function.Injective v)
-    {s : State n} (h : Reachable v s) : ∃ T F c, Inv v s T F c := by
+private theorem inv_reachable (hv : Function.Injective v) (h : Reachable v s) :
+    ∃ T F c, Inv v s T F c := by
   obtain ⟨ks, hm⟩ := h
   obtain ⟨T, F, c, hI, -⟩ := inv_mtr hv hm (inv_initial hv)
   exact ⟨T, F, c, hI⟩
 
-private theorem chan_eq_nil {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n} {k : Fin (n + 1)}
-    (h : deliver v s k = none) (hk : s.mode k ≠ .elected) : s.chan k = [] := by
+private theorem chan_eq_nil (h : deliver v s k = none) (hk : s.mode k ≠ .elected) :
+    s.chan k = [] := by
   unfold deliver at h
   split at h
   · assumption
   · contradiction
-  · rename_i _ _ x rest hm hne
-    simp only at h
-    split_ifs at h with hx
-    split at h
-    · simp at h
-    · split_ifs at h
-    · simp at h
-    · contradiction
+  · simp only at h
+    split_ifs at h
+    split at h <;> first | contradiction | split_ifs at h
 
 private def succEquiv {n : ℕ} : Fin (n + 1) ≃ Fin (n + 1) :=
   ⟨succ, pred, ChangRoberts.pred_succ, ChangRoberts.succ_pred⟩
 
 -- If no delivery is possible, some process is elected.
-private theorem exists_elected {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c)
-    (h : ∀ k, deliver v s k = none) : ∃ k, s.mode k = .elected := by
+private theorem exists_elected (hI : Inv v s T F c) (h : ∀ k, deliver v s k = none) :
+    ∃ k, s.mode k = .elected := by
   by_contra hne
   simp only [not_exists] at hne
   have hempty : ∀ k, s.chan k = [] := fun k => chan_eq_nil (h k) (hne k)
@@ -1609,9 +1162,7 @@ private theorem exists_elected {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
   omega
 
 -- The processes that have started phase `p + 1` are at most half of those that have started `p`.
-private theorem halving {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) (p : ℕ)
-    (hp : 1 ≤ p) :
+private theorem halving (hI : Inv v s T F c) (p : ℕ) (hp : 1 ≤ p) :
     2 * (Finset.univ.filter fun k => p + 1 ≤ s.phase k).card ≤
       (Finset.univ.filter fun k => p ≤ s.phase k).card := by
   classical
@@ -1647,9 +1198,8 @@ private theorem halving {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
   have h2 := Finset.card_sdiff_add_card_eq_card hBA
   omega
 
-private theorem card_phase_le {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) (q : ℕ)
-    (hq : 1 ≤ q) : 2 ^ (q - 1) * (Finset.univ.filter fun k => q ≤ s.phase k).card ≤ n + 1 := by
+private theorem card_phase_le (hI : Inv v s T F c) (q : ℕ) (hq : 1 ≤ q) :
+    2 ^ (q - 1) * (Finset.univ.filter fun k => q ≤ s.phase k).card ≤ n + 1 := by
   induction q, hq using Nat.le_induction with
   | base =>
     have := Finset.card_filter_le (Finset.univ : Finset (Fin (n + 1))) (fun k => 1 ≤ s.phase k)
@@ -1661,8 +1211,7 @@ private theorem card_phase_le {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
     rw [e, mul_assoc]
     exact le_trans (Nat.mul_le_mul_left _ h) ih
 
-private theorem phase_le_log {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) (k : Fin (n + 1)) :
+private theorem phase_le_log (hI : Inv v s T F c) (k : Fin (n + 1)) :
     s.phase k ≤ Nat.log 2 (n + 1) + 1 := by
   by_contra hlt
   rw [not_le] at hlt
@@ -1675,8 +1224,7 @@ private theorem phase_le_log {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
   have := Nat.mul_le_mul_left (2 ^ (Nat.log 2 (n + 1) + 1)) hpos
   omega
 
-private theorem sent_le_bound {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
-    {T F : Fin (n + 1) → ℕ → ℕ} {c : Fin (n + 1) → ℕ} (hI : Inv v s T F c) :
+private theorem sent_le_bound (hI : Inv v s T F c) :
     s.sent ≤ 2 * (n + 1) * Nat.log 2 (n + 1) + (n + 1) := by
   classical
   have hlog := Nat.lt_pow_succ_log_self Nat.one_lt_two (n + 1)
@@ -1690,11 +1238,7 @@ private theorem sent_le_bound {n : ℕ} {v : Fin (n + 1) → ℕ} {s : State n}
     have h2 : 2 ≤ (Finset.univ.filter fun k => Nat.log 2 (n + 1) + 1 ≤ s.phase k).card := by
       have hsub : ({i, j} : Finset (Fin (n + 1))) ⊆
           Finset.univ.filter fun k => Nat.log 2 (n + 1) + 1 ≤ s.phase k := by
-        intro x hx
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩
-        · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩
+        grind
       have := Finset.card_le_card hsub
       rwa [Finset.card_pair hij] at this
     simp only [Nat.add_sub_cancel] at h

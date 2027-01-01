@@ -362,101 +362,21 @@ private theorem spivey_stirling_expansion
         _ = ∑ k ∈ Finset.range (n + 2),
               S (n + 1) k • spivey_basis p bracket (n + 1) k := hcollect.symm
 
-private lemma spivey_XDop_pow_Xop_pow
-    (bracket : ℕ → ℝ) (hbracket0 : bracket 0 = 0) (p q : ℝ)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j) (n k : ℕ) :
-    (spivey_Xop * spivey_Dop bracket) ^ n * spivey_Xop ^ k =
-      spivey_Xop ^ k *
-        (bracket k • spivey_Nop p +
-          q ^ k • (spivey_Xop * spivey_Dop bracket)) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      let A := spivey_Xop * spivey_Dop bracket
-      let C := bracket k • spivey_Nop p + q ^ k • A
-      calc
-        A ^ (n + 1) * spivey_Xop ^ k = A * (A ^ n * spivey_Xop ^ k) := by
-          rw [pow_succ']
-          noncomm_ring
-        _ = A * (spivey_Xop ^ k * C ^ n) := by rw [ih]
-        _ = (spivey_Xop ^ k * C) * C ^ n := by
-          rw [← mul_assoc, spivey_XDop_Xop_pow bracket hbracket0 p q hbracketAdd]
-        _ = spivey_Xop ^ k * C ^ (n + 1) := by
-          rw [pow_succ']
-          noncomm_ring
-
-private lemma spivey_coeff_XDop_pow (bracket : ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0) (j : ℕ) (f : PowerSeries ℝ) (i : ℕ) :
-    PowerSeries.coeff i (((spivey_Xop * spivey_Dop bracket) ^ j) f) =
-      bracket i ^ j * PowerSeries.coeff i f := by
-  induction j generalizing f with
-  | zero => simp
-  | succ j ih =>
-      rw [pow_succ, Module.End.mul_apply, ih,
-        spivey_coeff_XDop bracket hbracket0, pow_succ]
-      ring
-
-private lemma spivey_coeff_binomial_base
-    (bracket : ℕ → ℝ) (hbracket0 : bracket 0 = 0) (p q : ℝ)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j) (k : ℕ)
-    (f : PowerSeries ℝ) (i : ℕ) :
-    PowerSeries.coeff i
-        ((bracket k • spivey_Nop p +
-          q ^ k • (spivey_Xop * spivey_Dop bracket)) f) =
-      bracket (k + i) * PowerSeries.coeff i f := by
-  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, map_add,
-    PowerSeries.coeff_smul, PowerSeries.coeff_smul, spivey_Nop_apply,
-    PowerSeries.coeff_rescale, spivey_coeff_XDop bracket hbracket0,
-    hbracketAdd]
-  change bracket k * (p ^ i * PowerSeries.coeff i f) +
-      q ^ k * (bracket i * PowerSeries.coeff i f) =
-    (p ^ i * bracket k + q ^ k * bracket i) * PowerSeries.coeff i f
-  ring
-
-private lemma spivey_coeff_binomial_base_pow
-    (bracket : ℕ → ℝ) (hbracket0 : bracket 0 = 0) (p q : ℝ)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j) (n k : ℕ)
-    (f : PowerSeries ℝ) (i : ℕ) :
-    PowerSeries.coeff i
-        (((bracket k • spivey_Nop p +
-          q ^ k • (spivey_Xop * spivey_Dop bracket)) ^ n) f) =
-      bracket (k + i) ^ n * PowerSeries.coeff i f := by
-  induction n generalizing f with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, ih,
-        spivey_coeff_binomial_base bracket hbracket0 p q hbracketAdd,
-        pow_succ]
-      ring
-
 private lemma spivey_binomial_expansion
-    (bracket : ℕ → ℝ) (hbracket0 : bracket 0 = 0) (p q : ℝ)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j) (n k : ℕ) :
+    (bracket : ℕ → ℝ) (hbracket0 : bracket 0 = 0) (p q : ℝ) (n k : ℕ) :
     (bracket k • spivey_Nop p +
         q ^ k • (spivey_Xop * spivey_Dop bracket)) ^ n =
       ∑ j ∈ Finset.range (n + 1),
         ((Nat.choose n j : ℝ) * bracket k ^ (n - j) * q ^ (j * k)) •
           ((spivey_Nop p) ^ (n - j) *
             (spivey_Xop * spivey_Dop bracket) ^ j) := by
-  apply LinearMap.ext
-  intro f
-  apply PowerSeries.ext
-  intro i
-  rw [spivey_coeff_binomial_base_pow bracket hbracket0 p q hbracketAdd,
-    LinearMap.sum_apply, map_sum]
-  simp only [LinearMap.smul_apply, PowerSeries.coeff_smul, Module.End.mul_apply,
-    spivey_Nop_pow_apply, PowerSeries.coeff_rescale,
-    spivey_coeff_XDop_pow bracket hbracket0]
-  rw [hbracketAdd, add_comm, add_pow, Finset.sum_mul]
+  have hcomm := spivey_Nop_commute_XDop bracket hbracket0 p
+  rw [add_comm, ((hcomm.symm.smul_left (q ^ k)).smul_right (bracket k)).add_pow]
   apply Finset.sum_congr rfl
   intro j _
-  simp only [mul_pow]
-  rw [← pow_mul, ← pow_mul, ← pow_mul]
-  rw [Nat.mul_comm k j, Nat.mul_comm i (n - j)]
+  rw [smul_pow, smul_pow, smul_mul_smul_comm, (hcomm.symm.pow_pow j (n - j)).eq,
+    ← nsmul_eq_mul', ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← pow_mul, Nat.mul_comm k j]
+  congr 1
   ring
 
 private lemma spivey_push_Xop
@@ -469,8 +389,9 @@ private lemma spivey_push_Xop
           ((Nat.choose n j : ℝ) * bracket k ^ (n - j) * q ^ (j * k)) •
             ((spivey_Nop p) ^ (n - j) *
               (spivey_Xop * spivey_Dop bracket) ^ j)) := by
-  rw [spivey_XDop_pow_Xop_pow bracket hbracket0 p q hbracketAdd,
-    spivey_binomial_expansion bracket hbracket0 p q hbracketAdd]
+  rw [← spivey_binomial_expansion bracket hbracket0]
+  exact (SemiconjBy.pow_right
+    (spivey_XDop_Xop_pow bracket hbracket0 p q hbracketAdd k).symm n).symm
 
 private lemma spivey_bracket_pos (p q : ℝ) (hq0 : 0 < q) (hqp : q < p)
     (k : ℕ) (hk : 0 < k) : 0 < (p ^ k - q ^ k) / (p - q) := by
@@ -644,8 +565,9 @@ private lemma spivey_basis_E
   congr 1
   rw [← Module.End.mul_apply, ← pow_add, Nat.sub_add_cancel hkn]
 
-private lemma spivey_bell_action
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
+section GenericFormula
+
+variable (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
     (hbracket0 : bracket 0 = 0)
     (hbracketAdd : ∀ k j, bracket (k + j) =
       p ^ j * bracket k + q ^ k * bracket j)
@@ -654,7 +576,11 @@ private lemma spivey_bell_action
     (hSsucc0 : ∀ n, S (n + 1) 0 = 0)
     (hSsucc : ∀ n k, 0 < k →
       S (n + 1) k = p ^ (n + 1 - k) * q ^ (k - 1) * S n (k - 1) +
-        bracket k * S n k) (n : ℕ) :
+        bracket k * S n k)
+
+include hbracket0 hbracketAdd hbracket_ne hS0 hSsucc0 hSsucc
+
+private lemma spivey_bell_action (n : ℕ) :
     ((spivey_Xop * spivey_Dop bracket) ^ n) (spivey_E p bracket) =
       ((spivey_Bpoly p S n : Polynomial ℝ) : PowerSeries ℝ) *
         ((spivey_Nop p) ^ n) (spivey_E p bracket) := by
@@ -687,16 +613,6 @@ private lemma spivey_bell_action
       rw [smul_mul_assoc]
 
 private lemma spivey_middle_E
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j)
-    (hbracket_ne : ∀ i, 0 < i → bracket i ≠ 0)
-    (hS0 : ∀ k, S 0 k = if k = 0 then 1 else 0)
-    (hSsucc0 : ∀ n, S (n + 1) 0 = 0)
-    (hSsucc : ∀ n k, 0 < k →
-      S (n + 1) k = p ^ (n + 1 - k) * q ^ (k - 1) * S n (k - 1) +
-        bracket k * S n k)
     (m n k j : ℕ) (hkm : k ≤ m) (hjn : j ≤ n) :
     ((spivey_Nop p) ^ (n - j) *
         (spivey_Xop * spivey_Dop bracket) ^ j *
@@ -735,16 +651,6 @@ private lemma spivey_middle_E
     show n + m - j + j = n + m by omega]
 
 private lemma spivey_main_term_E
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j)
-    (hbracket_ne : ∀ i, 0 < i → bracket i ≠ 0)
-    (hS0 : ∀ k, S 0 k = if k = 0 then 1 else 0)
-    (hSsucc0 : ∀ n, S (n + 1) 0 = 0)
-    (hSsucc : ∀ n k, 0 < k →
-      S (n + 1) k = p ^ (n + 1 - k) * q ^ (k - 1) * S n (k - 1) +
-        bracket k * S n k)
     (m n k j : ℕ) (hkm : k ≤ m) (hjn : j ≤ n) :
     (spivey_Xop ^ k * (spivey_Nop p) ^ (n - j) *
         (spivey_Xop * spivey_Dop bracket) ^ j *
@@ -766,16 +672,6 @@ private lemma spivey_main_term_E
   ring
 
 private lemma spivey_expand_term_E
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j)
-    (hbracket_ne : ∀ i, 0 < i → bracket i ≠ 0)
-    (hS0 : ∀ k, S 0 k = if k = 0 then 1 else 0)
-    (hSsucc0 : ∀ n, S (n + 1) 0 = 0)
-    (hSsucc : ∀ n k, 0 < k →
-      S (n + 1) k = p ^ (n + 1 - k) * q ^ (k - 1) * S n (k - 1) +
-        bracket k * S n k)
     (m n k : ℕ) (hkm : k ≤ m) :
     ((spivey_Xop * spivey_Dop bracket) ^ n * spivey_basis p bracket m k)
         (spivey_E p bracket) =
@@ -819,15 +715,15 @@ private lemma spivey_expand_term_E
     spivey_main_term_E p q bracket S hbracket0 hbracketAdd hbracket_ne
       hS0 hSsucc0 hSsucc m n k j hkm hjn, smul_smul]
 
-private noncomputable def spivey_Rpoly
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ) (m n : ℕ) : Polynomial ℝ :=
+omit hbracket0 hbracketAdd hbracket_ne hS0 hSsucc0 hSsucc
+
+private noncomputable def spivey_Rpoly (m n : ℕ) : Polynomial ℝ :=
   ∑ k ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1),
     Polynomial.C ((Nat.choose n j : ℝ) * (p ^ Nat.choose k 2 * S m k) *
       bracket k ^ (n - j) * q ^ (j * k)) *
       Polynomial.X ^ k * spivey_BpolyScale p S j (p ^ (n + m - j))
 
-private lemma spivey_Rpoly_eval_one
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ) (m n : ℕ) :
+private lemma spivey_Rpoly_eval_one (m n : ℕ) :
     Polynomial.eval 1 (spivey_Rpoly p q bracket S m n) =
       ∑ k ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1),
         (Nat.choose n j : ℝ) * (p ^ Nat.choose k 2 * S m k) *
@@ -845,8 +741,7 @@ private lemma spivey_Rpoly_eval_one
     spivey_BpolyScale_eval_one]
   ring
 
-private lemma spivey_coe_Rpoly
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ) (m n : ℕ) :
+private lemma spivey_coe_Rpoly (m n : ℕ) :
     ((spivey_Rpoly p q bracket S m n : Polynomial ℝ) : PowerSeries ℝ) =
       ∑ k ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1),
         PowerSeries.C ((Nat.choose n j : ℝ) * (p ^ Nat.choose k 2 * S m k) *
@@ -872,17 +767,9 @@ private lemma spivey_coe_Rpoly
     Polynomial.coeToPowerSeries.ringHom_apply]
   ring
 
-private theorem spivey_generic
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0)
-    (hbracketAdd : ∀ k j, bracket (k + j) =
-      p ^ j * bracket k + q ^ k * bracket j)
-    (hbracket_ne : ∀ i, 0 < i → bracket i ≠ 0)
-    (hS0 : ∀ k, S 0 k = if k = 0 then 1 else 0)
-    (hSsucc0 : ∀ n, S (n + 1) 0 = 0)
-    (hSsucc : ∀ n k, 0 < k →
-      S (n + 1) k = p ^ (n + 1 - k) * q ^ (k - 1) * S n (k - 1) +
-        bracket k * S n k) (m n : ℕ) :
+include hbracket0 hbracketAdd hbracket_ne hS0 hSsucc0 hSsucc
+
+private theorem spivey_generic (m n : ℕ) :
     Polynomial.eval 1 (spivey_Bpoly p S (n + m)) =
       ∑ k ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1),
         (Nat.choose n j : ℝ) * (p ^ Nat.choose k 2 * S m k) *
@@ -955,17 +842,7 @@ private theorem spivey_generic
   rw [spivey_Rpoly_eval_one] at heval
   exact heval
 
-private theorem spivey_generic_sum
-    (p q : ℝ) (bracket : ℕ → ℝ) (S : ℕ → ℕ → ℝ)
-    (hbracket0 : bracket 0 = 0)
-    (hbracketAdd : ∀ k j, bracket (k + j) = p ^ j * bracket k + q ^ k * bracket j)
-    (hbracket_ne : ∀ k, 0 < k → bracket k ≠ 0)
-    (hS0 : ∀ k, S 0 k = if k = 0 then 1 else 0)
-    (hSsucc0 : ∀ a, S (a + 1) 0 = 0)
-    (hSsucc : ∀ a k, 0 < k →
-      S (a + 1) k = p ^ (a + 1 - k) * q ^ (k - 1) * S a (k - 1) +
-        bracket k * S a k)
-    (m n : ℕ) :
+private theorem spivey_generic_sum (m n : ℕ) :
     (∑ k ∈ Finset.range (n + m + 1),
         (p ^ Nat.choose k 2 * S (n + m) k) * 1 ^ k) =
       ∑ k ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (n + 1),
@@ -975,6 +852,8 @@ private theorem spivey_generic_sum
               (p ^ Nat.choose ell 2 * S j ell) * (p ^ (n + m - j)) ^ ell := by
   simpa [spivey_Bpoly_eval] using
     spivey_generic p q bracket S hbracket0 hbracketAdd hbracket_ne hS0 hSsucc0 hSsucc m n
+
+end GenericFormula
 
 /- Lean lifts the recursive `let` in the public theorem's signature after elaborating its proof.
 This helper constructs the application to `spivey_generic_sum` using that pending declaration. -/

@@ -12,6 +12,7 @@ public import Domains.Biology.PopulationGenetics.Diffusion.Sojourn
 public import MathlibExt.Analysis.ODE.GreenKernel
 public import MathlibExt.Analysis.SpecialFunctions.Dilog
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # How old is the most recent ancestor of two copies of an allele?
@@ -219,11 +220,8 @@ private theorem deriv_deriv_eq_of_hasDerivAt {f f' f'' : ℝ → ℝ} {s : Set �
 
 private theorem hasDerivAt_log_one_sub {x : ℝ} (hx : x ≠ 1) :
     HasDerivAt (fun x => log (1 - x)) (-(1 - x)⁻¹) x := by
-  have h1 : (1 : ℝ) - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx)
-  have h := (Real.hasDerivAt_log h1).comp x
-    ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id' x))
-  apply h.congr_deriv
-  simp
+  simpa [neg_div] using
+    ((hasDerivAt_id' x).const_sub 1).log (sub_ne_zero.mpr (Ne.symm hx))
 
 private theorem hasDerivAt_pattersonAux2 {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt pattersonAux2 (-1 / x ^ 2) x := by
@@ -236,22 +234,14 @@ private theorem hasDerivAt_pattersonAux2 {x : ℝ} (hx : x ≠ 0) :
 
 private theorem hasDerivAt_neg_one_div_sq {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun x => -1 / x ^ 2) (2 / x ^ 3) x := by
-  have hpow : HasDerivAt (fun x : ℝ => x ^ 2) (2 * x) x := by
-    have h := (hasDerivAt_id' x).pow 2
-    apply h.congr_deriv
-    simp
-  have h := (hasDerivAt_const x (-1 : ℝ)).div hpow (pow_ne_zero 2 hx)
+  have h := (hasDerivAt_const x (-1 : ℝ)).div (hasDerivAt_pow 2 x) (pow_ne_zero 2 hx)
   apply h.congr_deriv
   field_simp
   ring
 
 private theorem hasDerivAt_pattersonAux1_num {x : ℝ} (hx : x ≠ 1) :
     HasDerivAt (fun x => (1 - x) * log (1 - x)) (-log (1 - x) - 1) x := by
-  have h1mx : HasDerivAt (fun x : ℝ => 1 - x) (-1) x := by
-    have h := (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id' x)
-    apply h.congr_deriv
-    simp
-  have h := h1mx.mul (hasDerivAt_log_one_sub hx)
+  have h := ((hasDerivAt_id' x).const_sub 1).mul (hasDerivAt_log_one_sub hx)
   apply h.congr_deriv
   have h1 : (1 : ℝ) - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx)
   field_simp
@@ -268,12 +258,8 @@ private theorem hasDerivAt_pattersonAux1 {x : ℝ} (hx0 : x ≠ 0) (hx1 : x ≠ 
     HasDerivAt pattersonAux1 (-1 - 2 * (log (1 - x) + x) / x ^ 2) x := by
   change HasDerivAt (fun x => 2 - x + 2 * ((1 - x) * log (1 - x) / x))
     (-1 - 2 * (log (1 - x) + x) / x ^ 2) x
-  have hfrac := (hasDerivAt_pattersonAux1_frac hx0 hx1).const_mul (2 : ℝ)
-  have hlin : HasDerivAt (fun x : ℝ => 2 - x) (-1) x := by
-    have h := (hasDerivAt_const x (2 : ℝ)).sub (hasDerivAt_id' x)
-    apply h.congr_deriv
-    simp
-  have h := hlin.add hfrac
+  have h := ((hasDerivAt_id' x).const_sub 2).add
+    ((hasDerivAt_pattersonAux1_frac hx0 hx1).const_mul 2)
   apply h.congr_deriv
   ring
 
@@ -281,13 +267,9 @@ private theorem hasDerivAt_pattersonAux1' {x : ℝ} (hx0 : x ≠ 0) (hx1 : x ≠
     HasDerivAt (fun x => -1 - 2 * (log (1 - x) + x) / x ^ 2)
       ((2 * x ^ 2 / (1 - x) + 4 * log (1 - x) + 4 * x) / x ^ 3) x := by
   have h1 : (1 : ℝ) - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx1)
-  have hpow : HasDerivAt (fun x : ℝ => x ^ 2) (2 * x) x := by
-    have h := (hasDerivAt_id' x).pow 2
-    apply h.congr_deriv
-    simp
   have hsum : HasDerivAt (fun x => log (1 - x) + x) (-(1 - x)⁻¹ + 1) x :=
     (hasDerivAt_log_one_sub hx1).add (hasDerivAt_id' x)
-  have hdiv := (hsum.const_mul (2 : ℝ)).div hpow (pow_ne_zero 2 hx0)
+  have hdiv := (hsum.const_mul (2 : ℝ)).div (hasDerivAt_pow 2 x) (pow_ne_zero 2 hx0)
   have h := (hasDerivAt_const x (-1 : ℝ)).sub hdiv
   apply h.congr_deriv
   field_simp
@@ -383,49 +365,28 @@ theorem killedGreen_eq_greenKernel {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
     simp only [pattersonAux2]
     field_simp
 
-/-- At the diagonal the right branch takes the same value as the left branch. -/
-private theorem killedGreen_self_eq_aux_right {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    killedGreen y y = (2 * pattersonAux1 y / ((1 - y) * y)) * pattersonAux2 y := by
-  rw [killedGreen_eq_aux_left le_rfl hy.1.ne' hy.1.ne']
-  change (2 / y ^ 2) * pattersonAux1 y =
-    (2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - y) / y)
-  have hy0 : y ≠ 0 := hy.1.ne'
-  have h1y : (1 : ℝ) - y ≠ 0 := (sub_pos.mpr hy.2).ne'
-  field_simp
+/-- `G_C(·, y)` agrees near `x = y` with the two-solution Green kernel built from `a₁`, `a₂`
+with normalization `2 / y²`, for `y ∈ (0, 1)`. -/
+private theorem killedGreen_eventuallyEq_greenKernel {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    (fun x => killedGreen x y) =ᶠ[𝓝 y]
+      fun x => GreenKernel.kernel pattersonAux1 pattersonAux2 (fun y => 2 / y ^ 2) x y := by
+  filter_upwards [isOpen_Ioo.mem_nhds hy] with x hx using killedGreen_eq_greenKernel hx hy
 
-private theorem killedGreen_eventuallyEq_aux_left {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    (fun x => killedGreen x y) =ᶠ[𝓝[Iic y] y]
-      fun x => (2 / y ^ 2) * pattersonAux1 x := by
-  filter_upwards [self_mem_nhdsWithin,
-    eventually_nhdsWithin_of_eventually_nhds (Ioi_mem_nhds hy.1)] with z hz1 hz2
-  exact killedGreen_eq_aux_left hz1 hz2.ne' hy.1.ne'
+/-- `a₂` is positive on `(0, 1)`. -/
+private theorem pattersonAux2_pos {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) : 0 < pattersonAux2 x :=
+  div_pos (sub_pos.mpr hx.2) hx.1
 
-private theorem killedGreen_eventuallyEq_aux_right {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    (fun x => killedGreen x y) =ᶠ[𝓝[Ici y] y]
-      fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * pattersonAux2 x := by
-  filter_upwards [self_mem_nhdsWithin] with z hz
-  rcases hz.eq_or_lt with rfl | h
-  · exact killedGreen_self_eq_aux_right hy
-  · exact killedGreen_eq_aux_right h (hy.1.trans h).ne' hy.1.ne' (ne_of_lt hy.2)
-
-private theorem hasDerivAt_killedGreen_of_lt {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
-    (hy : y ∈ Ioo (0 : ℝ) 1) (hxy : x < y) :
-    HasDerivAt (fun x => killedGreen x y)
-      ((2 / y ^ 2) * (-1 - 2 * (log (1 - x) + x) / x ^ 2)) x := by
-  have hbr := (hasDerivAt_pattersonAux1 hx.1.ne' (ne_of_lt hx.2)).const_mul (2 / y ^ 2)
-  apply hbr.congr_of_eventuallyEq
-  filter_upwards [Iio_mem_nhds hxy, Ioi_mem_nhds hx.1] with z hz1 hz2
-  exact killedGreen_eq_aux_left hz1.le hz2.ne' hy.1.ne'
-
-private theorem hasDerivAt_killedGreen_of_gt {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
-    (hy : y ∈ Ioo (0 : ℝ) 1) (hxy : y < x) :
-    HasDerivAt (fun x => killedGreen x y)
-      ((2 * pattersonAux1 y / ((1 - y) * y)) * (-1 / x ^ 2)) x := by
-  have hbr := (hasDerivAt_pattersonAux2 hx.1.ne').const_mul
-    (2 * pattersonAux1 y / ((1 - y) * y))
-  apply hbr.congr_of_eventuallyEq
-  filter_upwards [Ioi_mem_nhds hxy] with z hz
-  exact killedGreen_eq_aux_right hz (hy.1.trans hz).ne' hy.1.ne' (ne_of_lt hy.2)
+/-- The homogeneous killed equation `generator 0 g x = g x / x` passes from `g` to any
+function that agrees near `x` with a constant multiple of `g`. -/
+private theorem generator_eq_div_of_eventuallyEq {f g : ℝ → ℝ} {c x : ℝ}
+    (hf : f =ᶠ[𝓝 x] fun z => c * g z) (hg : generator 0 g x = g x / x) :
+    generator 0 f x = f x / x := by
+  have h2 : deriv (deriv f) x = c * deriv (deriv g) x := by
+    rw [hf.deriv.deriv_eq, show deriv (fun z => c * g z) = fun z => c * deriv g z from
+      funext fun _ => deriv_const_mul_field c, deriv_const_mul_field]
+  simp only [generator, zero_mul, add_zero] at hg ⊢
+  rw [h2, hf.eq_of_nhds, mul_div_assoc c, ← hg]
+  ring
 
 /-- **The killed backward equation below the diagonal.** For `0 < x < y < 1`,
 `generator 0 (G_C(·, y)) x = G_C(x, y) / x`, the time-integrated form of
@@ -433,62 +394,42 @@ Patterson's Equation 4 off the diagonal. -/
 theorem killedGreen_ode_lt {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1)
     (hxy : x < y) :
     generator 0 (fun x => killedGreen x y) x = killedGreen x y / x := by
-  rw [generator]
-  simp only [zero_mul, add_zero]
-  rw [deriv_deriv_eq_of_hasDerivAt isOpen_Ioo (s := Ioo 0 y)
-    (fun z hz => hasDerivAt_killedGreen_of_lt ⟨hz.1, hz.2.trans hy.2⟩ hy hz.2)
-    (fun z hz => (hasDerivAt_pattersonAux1' hz.1.ne'
-      (ne_of_lt (hz.2.trans hy.2))).const_mul _)
-    ⟨hx.1, hxy⟩]
-  rw [killedGreen_eq_aux_left hxy.le hx.1.ne' hy.1.ne']
-  change x * (1 - x) / 2 *
-      ((2 / y ^ 2) * ((2 * x ^ 2 / (1 - x) + 4 * log (1 - x) + 4 * x) / x ^ 3)) =
-    ((2 / y ^ 2) * (2 - x + 2 * ((1 - x) * log (1 - x) / x))) / x
-  have hx0 : x ≠ 0 := hx.1.ne'
-  have hy0 : y ≠ 0 := hy.1.ne'
-  have h1 : (1 : ℝ) - x ≠ 0 := (sub_pos.mpr hx.2).ne'
-  field_simp
-  ring
+  refine generator_eq_div_of_eventuallyEq (c := 2 / y ^ 2) ?_ (pattersonAux1_ode hx)
+  filter_upwards [Ioo_mem_nhds hx.1 hxy] with z hz
+  exact killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne'
 
 /-- **The killed backward equation above the diagonal.** For `0 < y < x < 1`,
 `generator 0 (G_C(·, y)) x = G_C(x, y) / x`. -/
 theorem killedGreen_ode_gt {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1)
     (hxy : y < x) :
     generator 0 (fun x => killedGreen x y) x = killedGreen x y / x := by
-  rw [generator]
-  simp only [zero_mul, add_zero]
-  rw [deriv_deriv_eq_of_hasDerivAt isOpen_Ioo (s := Ioo y 1)
-    (fun z hz => hasDerivAt_killedGreen_of_gt ⟨hy.1.trans hz.1, hz.2⟩ hy hz.1)
-    (fun z hz => (hasDerivAt_neg_one_div_sq (hy.1.trans hz.1).ne').const_mul _)
-    ⟨hxy, hx.2⟩]
-  rw [killedGreen_eq_aux_right hxy hx.1.ne' hy.1.ne' (ne_of_lt hy.2)]
-  change x * (1 - x) / 2 *
-      ((2 * pattersonAux1 y / ((1 - y) * y)) * (2 / x ^ 3)) =
-    ((2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - x) / x)) / x
-  have hx0 : x ≠ 0 := hx.1.ne'
-  have hy0 : y ≠ 0 := hy.1.ne'
-  have h1y : (1 : ℝ) - y ≠ 0 := (sub_pos.mpr hy.2).ne'
-  field_simp
+  refine generator_eq_div_of_eventuallyEq (c := 2 * pattersonAux1 y / ((1 - y) * y)) ?_
+    (pattersonAux2_ode hx)
+  filter_upwards [Ioi_mem_nhds hxy] with z hz
+  exact killedGreen_eq_aux_right hz (hy.1.trans hz).ne' hy.1.ne' (ne_of_lt hy.2)
 
 /-- Left derivative of `G_C(·, y)` at the diagonal `x = y`, for `y ∈ (0, 1)`:
 `(2 / y²) (-1 - 2 (log (1 - y) + y) / y²)`. -/
 theorem hasDerivWithinAt_killedGreen_Iic {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt (fun x => killedGreen x y)
       ((2 / y ^ 2) * (-1 - 2 * (log (1 - y) + y) / y ^ 2)) (Iic y) y := by
-  have hbr := ((hasDerivAt_pattersonAux1 hy.1.ne'
-    (ne_of_lt hy.2)).const_mul (2 / y ^ 2)).hasDerivWithinAt (s := Iic y)
-  exact hbr.congr_of_eventuallyEq_of_mem (killedGreen_eventuallyEq_aux_left hy)
-    (mem_Iic.mpr le_rfl)
+  exact (GreenKernel.hasDerivWithinAt_kernel_Iic (C := fun y => 2 / y ^ 2)
+    (hasDerivAt_pattersonAux1 hy.1.ne' (ne_of_lt hy.2))).congr_of_eventuallyEq_of_mem
+      ((killedGreen_eventuallyEq_greenKernel hy).filter_mono nhdsWithin_le_nhds) self_mem_Iic
 
 /-- Right derivative of `G_C(·, y)` at the diagonal `x = y`, for `y ∈ (0, 1)`:
 `-2 a₁(y) / ((1 - y) y³)`. -/
 theorem hasDerivWithinAt_killedGreen_Ici {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt (fun x => killedGreen x y)
       ((2 * pattersonAux1 y / ((1 - y) * y)) * (-1 / y ^ 2)) (Ici y) y := by
-  have hbr := ((hasDerivAt_pattersonAux2 hy.1.ne').const_mul
-    (2 * pattersonAux1 y / ((1 - y) * y))).hasDerivWithinAt (s := Ici y)
-  exact hbr.congr_of_eventuallyEq_of_mem (killedGreen_eventuallyEq_aux_right hy)
-    (mem_Ici.mpr le_rfl)
+  have h := (GreenKernel.hasDerivWithinAt_kernel_Ici (u := pattersonAux1)
+    (C := fun y => 2 / y ^ 2) (hasDerivAt_pattersonAux2 hy.1.ne')
+    (pattersonAux2_pos hy).ne').congr_of_eventuallyEq_of_mem
+      ((killedGreen_eventuallyEq_greenKernel hy).filter_mono nhdsWithin_le_nhds) self_mem_Ici
+  refine h.congr_deriv ?_
+  have hy0 : y ≠ 0 := hy.1.ne'
+  simp only [pattersonAux2]
+  field_simp
 
 /-- The derivative jump of `G_C(·, y)` at the diagonal, for `y ∈ (0, 1)`: right derivative minus
 left derivative is `-2 / (y (1 - y))`, the unit-source condition for the Green's function
@@ -508,62 +449,25 @@ theorem killedGreen_deriv_jump {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
 /-- `G_C(·, y)` is continuous across the diagonal `x = y` for `y ∈ (0, 1)`. -/
 theorem continuousAt_killedGreen_diagonal {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun x => killedGreen x y) y := by
-  have hL : ContinuousWithinAt (fun x => killedGreen x y) (Iic y) y := by
-    have hT : Tendsto (fun x => killedGreen x y) (𝓝[Iic y] y)
-        (𝓝 ((2 / y ^ 2) * pattersonAux1 y)) :=
-      ((hasDerivAt_pattersonAux1 hy.1.ne'
-        (ne_of_lt hy.2)).continuousAt.const_mul (2 / y ^ 2)).continuousWithinAt.congr'
-          (killedGreen_eventuallyEq_aux_left hy).symm
-    rwa [← killedGreen_eq_aux_left le_rfl hy.1.ne' hy.1.ne'] at hT
-  have hR : ContinuousWithinAt (fun x => killedGreen x y) (Ici y) y := by
-    have hT : Tendsto (fun x => killedGreen x y) (𝓝[Ici y] y)
-        (𝓝 ((2 * pattersonAux1 y / ((1 - y) * y)) * pattersonAux2 y)) :=
-      ((hasDerivAt_pattersonAux2 hy.1.ne').continuousAt.const_mul
-        (2 * pattersonAux1 y / ((1 - y) * y))).continuousWithinAt.congr'
-          (killedGreen_eventuallyEq_aux_right hy).symm
-    rwa [← killedGreen_self_eq_aux_right hy] at hT
-  have h := hL.union hR
-  rwa [Set.Iic_union_Ici, continuousWithinAt_univ] at h
+  exact (GreenKernel.continuousAt_kernel_diagonal
+    (hasDerivAt_pattersonAux1 hy.1.ne' (ne_of_lt hy.2)).continuousAt
+    (hasDerivAt_pattersonAux2 hy.1.ne').continuousAt (pattersonAux2_pos hy).ne').congr
+      (killedGreen_eventuallyEq_greenKernel hy).symm
 
-private theorem norm_log_div_one_sub_le {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) :
-    ‖log t / (1 - t)‖ ≤ 1 / t := by
-  rcases ht1.eq_or_lt with rfl | h
-  · simp
-  · have hlog : -log t ≤ (1 - t) / t := by
-      have hh := Real.log_le_sub_one_of_pos (inv_pos.mpr ht0)
-      rw [Real.log_inv] at hh
-      have he : t⁻¹ - 1 = (1 - t) / t := by
-        field_simp
-      rwa [he] at hh
-    have hnorm : ‖log t / (1 - t)‖ = (-log t) / (1 - t) := by
-      rw [Real.norm_of_nonpos
-        (div_nonpos_of_nonpos_of_nonneg (Real.log_nonpos ht0.le ht1) (sub_pos.mpr h).le),
-        neg_div]
-    rw [hnorm]
-    calc (-log t) / (1 - t) ≤ ((1 - t) / t) / (1 - t) := by gcongr
-      _ = 1 / t := by field_simp
-
-/-- A measurable real function whose norm is bounded by a constant `M` on `[[a, b]]` is
-interval integrable on `[a, b]` with respect to Lebesgue measure. -/
-private theorem intervalIntegrable_of_norm_le {f : ℝ → ℝ} {a b M : ℝ} (hf : Measurable f)
-    (hbound : ∀ t ∈ Set.uIcc a b, ‖f t‖ ≤ M) :
-    IntervalIntegrable f MeasureTheory.volume a b :=
-  intervalIntegrable_const.mono_fun' hf.aestronglyMeasurable
-    ((MeasureTheory.ae_restrict_iff' measurableSet_uIoc).mpr
-      (Filter.Eventually.of_forall fun t ht => hbound t (Set.uIoc_subset_uIcc ht)))
-
-private theorem intervalIntegrable_log_div_one_sub {a b : ℝ} (ha : 0 < a) (ha1 : a ≤ 1)
-    (hb : 0 < b) (hb1 : b ≤ 1) :
-    IntervalIntegrable (fun t => log t / (1 - t)) MeasureTheory.volume a b := by
-  have hbound : ∀ t ∈ Set.Icc (min a b) 1, ‖log t / (1 - t)‖ ≤ 1 / min a b := by
-    intro t ht
-    have ht0 : 0 < t := (lt_min ha hb).trans_le ht.1
-    exact (norm_log_div_one_sub_le ht0 ht.2).trans
-      (one_div_le_one_div_of_le (lt_min ha hb) ht.1)
-  have hmeas : Measurable (fun t => log t / (1 - t)) :=
-    Real.measurable_log.div (measurable_const.sub measurable_id)
-  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
-    hbound t (Set.Icc_subset_Icc_right (max_le ha1 hb1) ht)
+/-- If `f` has the nonnegative derivative `f'` on `(a, b)`, `a < b`, and finite one-sided
+limits at `a` and `b`, then `f'` is interval integrable on `[a, b]`. -/
+private theorem intervalIntegrable_of_hasDerivAt_of_nonneg {f f' : ℝ → ℝ} {a b fa fb : ℝ}
+    (hab : a < b) (hderiv : ∀ x ∈ Ioo a b, HasDerivAt f (f' x) x)
+    (hnonneg : ∀ x ∈ Ioo a b, 0 ≤ f' x) (ha : Tendsto f (𝓝[>] a) (𝓝 fa))
+    (hb : Tendsto f (𝓝[<] b) (𝓝 fb)) :
+    IntervalIntegrable f' MeasureTheory.volume a b := by
+  have hc : ContinuousOn f (Ioo a b) := fun x hx =>
+    (hderiv x hx).continuousAt.continuousWithinAt
+  refine (intervalIntegrable_iff_integrableOn_Ioc_of_le hab.le).mpr
+    (intervalIntegral.integrableOn_deriv_of_nonneg
+      (continuousOn_Icc_extendFrom_Ioo hc ha hb) (fun x hx => ?_) hnonneg)
+  refine (hderiv x hx).congr_of_eventuallyEq ?_
+  filter_upwards [isOpen_Ioo.mem_nhds hx] with z hz using extendFrom_extends hc z hz
 
 /-- Patterson's `dilog` vanishes at `1`, since `Real.li2PowerSeries 0 = 0`. -/
 theorem pattersonDilog_one : pattersonDilog 1 = 0 := by
@@ -573,18 +477,12 @@ theorem pattersonDilog_one : pattersonDilog 1 = 0 := by
 `Real.hasDerivAt_li2PowerSeries` by the chain rule. -/
 theorem hasDerivAt_pattersonDilog {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt pattersonDilog (log x / (1 - x)) x := by
-  have h1mx : HasDerivAt (fun x : ℝ => 1 - x) (-1) x := by
-    have h := (hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id' x)
-    refine h.congr_deriv ?_
-    simp
   have habs : |(1 : ℝ) - x| < 1 := by
     rw [abs_of_pos (sub_pos.mpr hx.2)]
     exact sub_lt_self 1 hx.1
-  have h := (Real.hasDerivAt_li2PowerSeries habs (sub_pos.mpr hx.2).ne').comp x h1mx
-  change HasDerivAt (fun x => Real.li2PowerSeries (1 - x)) (log x / (1 - x)) x
-  refine h.congr_deriv ?_
-  have e : (1 : ℝ) - (1 - x) = x := by ring
-  rw [e, mul_neg, mul_one, neg_div, neg_neg]
+  refine ((Real.hasDerivAt_li2PowerSeries habs (sub_pos.mpr hx.2).ne').comp x
+    ((hasDerivAt_id' x).const_sub 1)).congr_deriv ?_
+  rw [sub_sub_cancel, mul_neg, mul_one, neg_div, neg_neg]
 
 /-- Patterson's `dilog` tends to `0` at `1` from below, by continuity of
 `Real.li2PowerSeries` at `0`. -/
@@ -609,11 +507,14 @@ theorem pattersonDilog_eq_integral {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
   have hderiv : ∀ t ∈ Set.Ioo x 1,
       HasDerivAt pattersonDilog (log t / (1 - t)) t :=
     fun t ht => hasDerivAt_pattersonDilog ⟨hx.1.trans ht.1, ht.2⟩
-  have hint : IntervalIntegrable (fun t => log t / (1 - t))
-      MeasureTheory.volume x 1 :=
-    intervalIntegrable_log_div_one_sub hx.1 hx.2.le one_pos le_rfl
   have hlimx : Tendsto pattersonDilog (𝓝[>] x) (𝓝 (pattersonDilog x)) :=
     (hasDerivAt_pattersonDilog hx).continuousAt.continuousWithinAt
+  have hint : IntervalIntegrable (fun t => log t / (1 - t)) MeasureTheory.volume x 1 := by
+    have h := intervalIntegrable_of_hasDerivAt_of_nonneg hx.2 (fun t ht => (hderiv t ht).neg)
+      (fun t ht => neg_nonneg.mpr (div_nonpos_of_nonpos_of_nonneg
+        (Real.log_nonpos (hx.1.trans ht.1).le ht.2.le) (sub_pos.mpr ht.2).le))
+      hlimx.neg tendsto_pattersonDilog_nhdsLT_one.neg
+    simpa only [Pi.neg_def, neg_neg] using h.neg
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hx.2
     hderiv hint hlimx tendsto_pattersonDilog_nhdsLT_one
   rw [intervalIntegral.integral_symm, h]
@@ -628,16 +529,9 @@ theorem pattersonDilog_zero : pattersonDilog 0 = π ^ 2 / 6 := by
 private theorem hasDerivAt_pattersonDilog_one_sub {z : ℝ}
     (hz : z ∈ Set.Ioo (0 : ℝ) 1) :
     HasDerivAt (fun z => pattersonDilog (1 - z)) (-(log (1 - z) / z)) z := by
-  have h1mx : HasDerivAt (fun z : ℝ => 1 - z) (-1) z := by
-    have h := (hasDerivAt_const z (1 : ℝ)).sub (hasDerivAt_id' z)
-    apply h.congr_deriv
-    simp
-  have h := (hasDerivAt_pattersonDilog
-    ⟨sub_pos.mpr hz.2, by linarith [hz.1]⟩).comp z h1mx
-  refine h.congr_deriv ?_
-  have e : (1 : ℝ) - (1 - z) = z := by ring
-  rw [e]
-  ring
+  refine ((hasDerivAt_pattersonDilog ⟨sub_pos.mpr hz.2, sub_lt_self 1 hz.1⟩).comp z
+    ((hasDerivAt_id' z).const_sub 1)).congr_deriv ?_
+  rw [sub_sub_cancel, mul_neg, mul_one]
 
 /-- **Euler's reflection formula for Patterson's `dilog`**: for `y ∈ (0, 1)`,
 `dilog y + dilog (1 - y) + log y * log (1 - y) = π² / 6`. This is
@@ -779,6 +673,13 @@ theorem pattersonTaylorStep_unknown {y x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
   field_simp
   ring
 
+/-- The second derivative of a real polynomial function is the evaluation of its formal
+second derivative. -/
+private theorem deriv_deriv_eval (p : ℝ[X]) (x : ℝ) :
+    deriv (deriv fun x => p.eval x) x = p.derivative.derivative.eval x := by
+  rw [show deriv (fun x => p.eval x) = fun x => p.derivative.eval x from
+    funext fun _ => p.deriv, Polynomial.deriv]
+
 /-- **Eigen-instance of Theorem 1, `k = 2`, `n = 0`.** With `w₀ = 1` (Table A1) and
 eigenvalue `λ = 3`, `β(x) = x² (1 - x)` satisfies Appendix Equation A1,
 `(1 - 3x) β(x) = x² (1 - x) / 2 * β''(x)`. The separated solution of Patterson's
@@ -790,19 +691,8 @@ theorem eigeninstance_two_zero (x : ℝ) :
   have h : (fun x : ℝ => x ^ 2 * (1 - x)) = fun x => (X ^ 2 * (1 - X) : ℝ[X]).eval x := by
     funext y
     simp
-  have hd1 : deriv (fun x : ℝ => x ^ 2 * (1 - x)) =
-      fun x => (2 * X - 3 * X ^ 2 : ℝ[X]).eval x := by
-    rw [h]
-    funext y
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd1]
-  have hd2 : deriv (fun x => (2 * X - 3 * X ^ 2 : ℝ[X]).eval x) x = 2 - 6 * x := by
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd2]
+  rw [h, deriv_deriv_eval]
+  simp
   ring
 
 /-- **Eigen-instance of Theorem 1, `k = 2`, `n = 1`.** With `w₁ = 6x - 4` (Table A1)
@@ -814,20 +704,8 @@ theorem eigeninstance_two_one (x : ℝ) :
       fun x => (X ^ 2 * (1 - X) * (6 * X - 4) : ℝ[X]).eval x := by
     funext y
     simp only [eval_mul, eval_sub, eval_pow, eval_X, eval_one, eval_ofNat]
-  have hd1 : deriv (fun x : ℝ => x ^ 2 * (1 - x) * (6 * x - 4)) =
-      fun x => (-24 * X ^ 3 + 30 * X ^ 2 - 8 * X : ℝ[X]).eval x := by
-    rw [h]
-    funext y
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd1]
-  have hd2 : deriv (fun x => (-24 * X ^ 3 + 30 * X ^ 2 - 8 * X : ℝ[X]).eval x) x =
-      -72 * x ^ 2 + 60 * x - 8 := by
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd2]
+  rw [h, deriv_deriv_eval]
+  simp
   ring
 
 /-- **Eigen-instance of Theorem 1, `k = 2`, `n = 2`.** With `w₂ = 28x² - 35x + 10`
@@ -841,21 +719,8 @@ theorem eigeninstance_two_two (x : ℝ) :
       fun x => (X ^ 2 * (1 - X) * (28 * X ^ 2 - 35 * X + 10) : ℝ[X]).eval x := by
     funext y
     simp only [eval_mul, eval_sub, eval_add, eval_pow, eval_X, eval_one, eval_ofNat]
-  have hd1 : deriv (fun x : ℝ => x ^ 2 * (1 - x) * (28 * x ^ 2 - 35 * x + 10)) =
-      fun x => (-140 * X ^ 4 + 252 * X ^ 3 - 135 * X ^ 2 + 20 * X : ℝ[X]).eval x := by
-    rw [h]
-    funext y
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd1]
-  have hd2 : deriv
-      (fun x => (-140 * X ^ 4 + 252 * X ^ 3 - 135 * X ^ 2 + 20 * X : ℝ[X]).eval x) x =
-      -560 * x ^ 3 + 756 * x ^ 2 - 270 * x + 20 := by
-    rw [Polynomial.deriv]
-    simp
-    ring
-  rw [hd2]
+  rw [h, deriv_deriv_eval]
+  simp
   ring
 
 /-- `log (1 - t) / t → -1` as `t → 0⁺` (the slope of `log (1 - ·)` at `0`). -/
@@ -932,76 +797,19 @@ theorem tendsto_killedGreen_one {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
   rw [pattersonAux2_one, mul_zero] at hT
   exact hT.congr' hEv.symm
 
-private theorem hasDerivAt_aux1PosAux {x : ℝ} (hx1 : x ≠ 1) :
-    HasDerivAt (fun x => x * (2 - x) / (2 * (1 - x)) + log (1 - x))
-      (x ^ 2 / (2 * (1 - x) ^ 2)) x := by
-  have hnum : HasDerivAt (fun x : ℝ => x * (2 - x)) (2 - 2 * x) x := by
-    have h := (hasDerivAt_id' x).mul ((hasDerivAt_const x (2 : ℝ)).sub (hasDerivAt_id' x))
-    apply h.congr_deriv
-    simp only [Pi.sub_apply]
-    ring
-  have hden : HasDerivAt (fun x : ℝ => 2 * (1 - x)) (-2) x := by
-    have h := ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id' x)).const_mul (2 : ℝ)
-    apply h.congr_deriv
-    ring
-  have h1 : (1 : ℝ) - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx1)
-  have hdiv := hnum.div hden (mul_ne_zero two_ne_zero h1)
-  have h := hdiv.add (hasDerivAt_log_one_sub hx1)
-  apply h.congr_deriv
-  field_simp
-  ring
-
 /-- The auxiliary function `φ(x) = x (2 - x) / (2 (1 - x)) + log (1 - x)` in the
-factorization `pattersonAux1_eq_factor` is positive on `(0, 1)`: it vanishes at `0`
-and its derivative `x² / (2 (1 - x)²)` is positive. -/
+factorization `pattersonAux1_eq_factor` is positive on `(0, 1)`: with `v = 1 / (1 - x) > 1`
+it is `sinh (log v) - log v`. -/
 private theorem aux1PosAux_pos {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     0 < x * (2 - x) / (2 * (1 - x)) + log (1 - x) := by
-  have hmono : StrictMonoOn (fun t => t * (2 - t) / (2 * (1 - t)) + log (1 - t))
-      (Icc 0 x) := by
-    refine strictMonoOn_of_deriv_pos (convex_Icc 0 x) ?_ ?_
-    · apply ContinuousOn.add
-      · exact (continuousOn_id.mul (continuousOn_const.sub continuousOn_id)).div
-          (continuousOn_const.mul (continuousOn_const.sub continuousOn_id))
-          (fun t ht => mul_ne_zero two_ne_zero (sub_pos.mpr (ht.2.trans_lt hx.2)).ne')
-      · exact Real.continuousOn_log.comp (continuousOn_const.sub continuousOn_id)
-          (fun t ht => (sub_pos.mpr (ht.2.trans_lt hx.2)).ne')
-    · intro z hz
-      rw [interior_Icc] at hz
-      rw [(hasDerivAt_aux1PosAux (ne_of_lt (hz.2.trans hx.2))).deriv]
-      exact div_pos (pow_pos hz.1 2)
-        (mul_pos two_pos (pow_pos (sub_pos.mpr (hz.2.trans hx.2)) 2))
-  have hφ0 : (0 : ℝ) * (2 - 0) / (2 * (1 - 0)) + log (1 - (0 : ℝ)) = 0 := by
-    simp
-  have h := hmono ⟨le_rfl, hx.1.le⟩ ⟨hx.1.le, le_rfl⟩ hx.1
-  simp only [hφ0] at h
-  exact h
-
-/-- Upper bound for the same auxiliary function: `φ(x) ≤ x³ / (2 (1 - x)²)` on
-`(0, 1)`, from `φ(0) = 0` and `φ'(t) ≤ x² / (2 (1 - x)²)` on `[0, x]` (mean value
-theorem). -/
-private theorem aux1PosAux_le {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
-    x * (2 - x) / (2 * (1 - x)) + log (1 - x) ≤ x ^ 3 / (2 * (1 - x) ^ 2) := by
-  have hbound : ∀ t ∈ Icc (0 : ℝ) x, ‖t ^ 2 / (2 * (1 - t) ^ 2)‖ ≤
-      x ^ 2 / (2 * (1 - x) ^ 2) := by
-    intro t ht
-    have ht1 : t < 1 := ht.2.trans_lt hx.2
-    have ht0 : (0 : ℝ) ≤ t := ht.1
-    have htx : t ≤ x := ht.2
-    have h1t : (0 : ℝ) < 1 - t := sub_pos.mpr ht1
-    have h1x : (0 : ℝ) < 1 - x := sub_pos.mpr hx.2
-    rw [Real.norm_of_nonneg (by positivity)]
-    gcongr
-  have hmvt := (convex_Icc (0 : ℝ) x).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun t (ht : t ∈ Icc (0 : ℝ) x) =>
-      (hasDerivAt_aux1PosAux (ne_of_lt (ht.2.trans_lt hx.2))).hasDerivWithinAt)
-    hbound ⟨le_rfl, hx.1.le⟩ ⟨hx.1.le, le_rfl⟩
-  have hφ0 : (0 : ℝ) * (2 - 0) / (2 * (1 - 0)) + log (1 - (0 : ℝ)) = 0 := by
-    simp
-  simp only [hφ0] at hmvt
-  simp only [sub_zero] at hmvt
-  refine (le_norm_self _).trans (hmvt.trans_eq ?_)
-  rw [Real.norm_of_nonneg hx.1.le]
-  ring
+  have h1 : (0 : ℝ) < 1 - x := sub_pos.mpr hx.2
+  have h := Real.self_lt_sinh_iff.mpr
+    (Real.log_pos ((one_lt_inv₀ h1).mpr (sub_lt_self 1 hx.1)))
+  rw [Real.sinh_log (inv_pos.mpr h1), Real.log_inv, inv_inv] at h
+  have he : ((1 - x)⁻¹ - (1 - x)) / 2 = x * (2 - x) / (2 * (1 - x)) := by
+    field_simp
+    ring
+  linarith
 
 /-- Factorization of `a₁` through the auxiliary function `φ` of
 `aux1PosAux_pos`: `a₁(x) = (2 (1 - x) / x) φ(x)` on `(0, 1)`. -/
@@ -1012,45 +820,6 @@ private theorem pattersonAux1_eq_factor {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
   have hx0 : x ≠ 0 := hx.1.ne'
   have h1 : (1 : ℝ) - x ≠ 0 := (sub_pos.mpr hx.2).ne'
   field_simp
-
-/-- Bounds for `a₁(x) / (x (1 - x))` and `a₁(x) / x` on `(0, 1)`, from
-`pattersonAux1_eq_factor` and `aux1PosAux_le`; these give the integrability of
-`G_C(x, y) / (x (1 - x))` and `G_C(x, y) / x` near `x = 0`. -/
-private theorem pattersonAux1_div_bounds {z : ℝ} (hz : z ∈ Ioo (0 : ℝ) 1) :
-    pattersonAux1 z / (z * (1 - z)) ≤ z / (1 - z) ^ 2 ∧
-      pattersonAux1 z / z ≤ z / (1 - z) := by
-  have hz0 : z ≠ 0 := hz.1.ne'
-  have h1z : (1 : ℝ) - z ≠ 0 := (sub_pos.mpr hz.2).ne'
-  have hφnonneg : (0 : ℝ) ≤ z * (2 - z) / (2 * (1 - z)) + log (1 - z) :=
-    (aux1PosAux_pos hz).le
-  have h1 : pattersonAux1 z / (z * (1 - z)) =
-      2 * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) / z ^ 2 := by
-    rw [pattersonAux1_eq_factor hz]
-    field_simp
-  have h2 : pattersonAux1 z / z =
-      2 * (1 - z) * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) / z ^ 2 := by
-    rw [pattersonAux1_eq_factor hz]
-    field_simp
-  constructor
-  · rw [h1]
-    have hmul : 2 * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) ≤
-        2 * (z ^ 3 / (2 * (1 - z) ^ 2)) :=
-      mul_le_mul_of_nonneg_left (aux1PosAux_le hz) (by norm_num)
-    have hdiv : 2 * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) / z ^ 2 ≤
-        2 * (z ^ 3 / (2 * (1 - z) ^ 2)) / z ^ 2 := by
-      gcongr
-    exact hdiv.trans_eq (by field_simp)
-  · rw [h2]
-    have hcoef : (0 : ℝ) ≤ 2 * (1 - z) := by
-      have : (0 : ℝ) < 1 - z := sub_pos.mpr hz.2
-      positivity
-    have hmul : 2 * (1 - z) * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) ≤
-        2 * (1 - z) * (z ^ 3 / (2 * (1 - z) ^ 2)) :=
-      mul_le_mul_of_nonneg_left (aux1PosAux_le hz) hcoef
-    have hdiv : 2 * (1 - z) * (z * (2 - z) / (2 * (1 - z)) + log (1 - z)) / z ^ 2 ≤
-        2 * (1 - z) * (z ^ 3 / (2 * (1 - z) ^ 2)) / z ^ 2 := by
-      gcongr
-    exact hdiv.trans_eq (by field_simp)
 
 /-- `a₁` is positive on `(0, 1)`, by `pattersonAux1_eq_factor` and
 `aux1PosAux_pos`. -/
@@ -1071,8 +840,7 @@ theorem killedGreen_pos {x y : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo
     apply mul_pos
     · exact div_pos (mul_pos two_pos (pattersonAux1_pos hy))
         (mul_pos (sub_pos.mpr hy.2) hy.1)
-    · change 0 < (1 - x) / x
-      exact div_pos (sub_pos.mpr hx.2) hx.1
+    · exact pattersonAux2_pos hx
 
 /-- The boundary ratio in the integrated form of Patterson's Equation 14: for `y ∈ (0, 1)`,
 `G_C(1 - ε, y) / (2ε) → a₁(y) / ((1 - y) y)` as `ε → 0⁺`, the contribution of an
@@ -1110,13 +878,6 @@ theorem tendsto_killedGreen_one_sub_div {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
   rw [hval] at hT
   exact hT.congr' hEv.symm
 
-private theorem measurable_pattersonAux1 : Measurable pattersonAux1 := by
-  unfold pattersonAux1
-  exact (measurable_const.sub measurable_id).add
-    (measurable_const.mul (((measurable_const.sub measurable_id).mul
-      (Real.measurable_log.comp (measurable_const.sub measurable_id))).div
-        measurable_id))
-
 /-- Antiderivative below the diagonal for the weighted integral:
 `d/dx [(x - 2) log (1 - x) / x] = a₁(x) / (x (1 - x))`. -/
 private theorem hasDerivAt_antideriv_aux1_div {x : ℝ} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
@@ -1144,67 +905,50 @@ private theorem tendsto_antideriv_aux1_div_zero :
   rw [hval] at key
   exact key.congr (fun x => (mul_div_assoc _ _ _).symm)
 
-/-- The derivative of `-(C / x)` is `C / x²`: the antiderivative above the diagonal
-for the weighted integral. -/
-private theorem hasDerivAt_neg_const_div {C x : ℝ} (hx : x ≠ 0) :
-    HasDerivAt (fun x => -(C / x)) (C / x ^ 2) x := by
-  have h := ((hasDerivAt_const x C).div (hasDerivAt_id' x) hx).neg
-  apply h.congr_deriv
-  field_simp
-  ring
-
-/-- Integrability of `(2 / y²) a₁(x) / (x (1 - x))` on `[0, y]`, from the bound
-`pattersonAux1_div_bounds`. -/
-private theorem intervalIntegrable_aux1_div_mul {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    IntervalIntegrable (fun x => (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x))))
-      MeasureTheory.volume 0 y := by
-  have h1y : (0 : ℝ) < 1 - y := sub_pos.mpr hy.2
-  have hy0' : (0 : ℝ) ≤ y := hy.1.le
-  have hC0 : (0 : ℝ) ≤ (2 / y ^ 2) * (y / (1 - y) ^ 2) := by positivity
-  have hbound : ∀ t ∈ Set.Icc (0 : ℝ) y,
-      ‖(2 / y ^ 2) * (pattersonAux1 t / (t * (1 - t)))‖ ≤
-        (2 / y ^ 2) * (y / (1 - y) ^ 2) := by
-    intro t ht
-    rcases ht.1.eq_or_lt with rfl | ht0
-    · have hz : pattersonAux1 0 / ((0 : ℝ) * (1 - 0)) = 0 := by simp
-      rw [hz]
-      simpa using hC0
-    · have htIoo : t ∈ Ioo (0 : ℝ) 1 := ⟨ht0, ht.2.trans_lt hy.2⟩
-      have hnn : (0 : ℝ) ≤ (2 / y ^ 2) * (pattersonAux1 t / (t * (1 - t))) :=
-        mul_nonneg (by positivity)
-          (div_nonneg (pattersonAux1_pos htIoo).le
-            (mul_pos ht0 (sub_pos.mpr htIoo.2)).le)
-      rw [Real.norm_of_nonneg hnn]
-      have step1 : (2 / y ^ 2) * (pattersonAux1 t / (t * (1 - t))) ≤
-          (2 / y ^ 2) * (t / (1 - t) ^ 2) :=
-        mul_le_mul_of_nonneg_left (pattersonAux1_div_bounds htIoo).1 (by positivity)
-      have step2 : (2 / y ^ 2) * (t / (1 - t) ^ 2) ≤
-          (2 / y ^ 2) * (y / (1 - y) ^ 2) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        have hty : t ≤ y := ht.2
-        have ht0' : (0 : ℝ) ≤ t := ht0.le
-        have hle : (1 : ℝ) - y ≤ 1 - t := by linarith [hty]
-        have h1t : (0 : ℝ) < 1 - t := sub_pos.mpr htIoo.2
-        gcongr
-      exact step1.trans step2
-  have hmeas : Measurable
-      (fun x => (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x)))) :=
-    (measurable_pattersonAux1.div
-      (measurable_id.mul (measurable_const.sub measurable_id))).const_mul _
-  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
-    hbound t (Set.uIcc_of_le hy0' ▸ ht)
-
-/-- Splitting `∫ a..c` at `b`: if `f` agrees with `g₁` on the open interval between `a`
-and `b` and with `g₂` on the open interval between `b` and `c`, where `g₁` is interval
-integrable on `[a, b]` and `g₂` on `[b, c]`, then `∫ a..c f = ∫ a..b g₁ + ∫ b..c g₂`. -/
-private theorem integral_eq_add_of_eqOn_uIoo {f g₁ g₂ : ℝ → ℝ} {a b c : ℝ}
-    (h₁ : Set.EqOn f g₁ (Set.uIoo a b)) (h₂ : Set.EqOn f g₂ (Set.uIoo b c))
-    (hg₁ : IntervalIntegrable g₁ MeasureTheory.volume a b)
-    (hg₂ : IntervalIntegrable g₂ MeasureTheory.volume b c) :
-    (∫ x in a..c, f x) = (∫ x in a..b, g₁ x) + ∫ x in b..c, g₂ x := by
-  rw [← intervalIntegral.integral_add_adjacent_intervals (hg₁.congr_uIoo h₁.symm)
-    (hg₂.congr_uIoo h₂.symm), intervalIntegral.integral_congr_uIoo h₁,
-    intervalIntegral.integral_congr_uIoo h₂]
+/-- **Integrating the killed Green's function against a weight `1 / d`.** Let `y ∈ (0, 1)`
+and let `d` be positive on `(0, 1)`. If `F` is an antiderivative of `a₁ / d` on `(0, 1)` with
+limit `A` at `0⁺`, and `G` is an antiderivative of `a₂ / d` on `(0, 1)` that is continuous at
+`1`, then
+`∫₀¹ G_C(x, y) / d(x) dx = (2 / y²) (F(y) - A) + (2 a₁(y) / ((1 - y) y)) (G(1) - G(y))`. -/
+private theorem integral_killedGreen_div {y A : ℝ} {d F G : ℝ → ℝ}
+    (hy : y ∈ Ioo (0 : ℝ) 1) (hd : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < d x)
+    (hF : ∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt F (pattersonAux1 x / d x) x)
+    (hF0 : Tendsto F (𝓝[>] (0 : ℝ)) (𝓝 A))
+    (hG : ∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt G (pattersonAux2 x / d x) x)
+    (hG1 : ContinuousAt G 1) :
+    ∫ x in (0 : ℝ)..1, killedGreen x y / d x =
+      (2 / y ^ 2) * (F y - A) + (2 * pattersonAux1 y / ((1 - y) * y)) * (G 1 - G y) := by
+  have hF' : ∀ x ∈ Ioo 0 y, HasDerivAt F (pattersonAux1 x / d x) x :=
+    fun x hx => hF x ⟨hx.1, hx.2.trans hy.2⟩
+  have hG' : ∀ x ∈ Ioo y 1, HasDerivAt G (pattersonAux2 x / d x) x :=
+    fun x hx => hG x ⟨hy.1.trans hx.1, hx.2⟩
+  have hFy : Tendsto F (𝓝[<] y) (𝓝 (F y)) := (hF y hy).continuousAt.continuousWithinAt
+  have hGy : Tendsto G (𝓝[>] y) (𝓝 (G y)) := (hG y hy).continuousAt.continuousWithinAt
+  have hintF := intervalIntegrable_of_hasDerivAt_of_nonneg hy.1 hF' (fun x hx =>
+    have hx' : x ∈ Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans hy.2⟩
+    (div_pos (pattersonAux1_pos hx') (hd x hx')).le) hF0 hFy
+  have hintG := intervalIntegrable_of_hasDerivAt_of_nonneg hy.2 hG' (fun x hx =>
+    have hx' : x ∈ Ioo (0 : ℝ) 1 := ⟨hy.1.trans hx.1, hx.2⟩
+    (div_pos (pattersonAux2_pos hx') (hd x hx')).le) hGy hG1.continuousWithinAt
+  have hbelow : Set.EqOn (fun x => killedGreen x y / d x)
+      (fun x => (2 / y ^ 2) * (pattersonAux1 x / d x)) (Set.uIoo 0 y) := by
+    rw [Set.uIoo_of_le hy.1.le]
+    intro z hz
+    simp only [killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne', mul_div_assoc]
+  have habove : Set.EqOn (fun x => killedGreen x y / d x)
+      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (pattersonAux2 x / d x))
+      (Set.uIoo y 1) := by
+    rw [Set.uIoo_of_le hy.2.le]
+    intro z hz
+    simp only [killedGreen_eq_aux_right hz.1 (hy.1.trans hz.1).ne' hy.1.ne' (ne_of_lt hy.2),
+      mul_div_assoc]
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+      ((hintF.const_mul _).congr_uIoo hbelow.symm) ((hintG.const_mul _).congr_uIoo habove.symm),
+    intervalIntegral.integral_congr_uIoo hbelow, intervalIntegral.integral_congr_uIoo habove,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hy.1 hF' hintF hF0 hFy,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hy.2 hG' hintG hGy
+      hG1.continuousWithinAt]
 
 /-- **Patterson's Theorem 5(2), analytic content.** For `y ∈ (0, 1)`,
 `y (1 - y) ∫₀¹ G_C(x, y) / (x (1 - x)) dx + a₁(y) = y`. Integrating Patterson's
@@ -1221,59 +965,18 @@ theorem killedGreen_weighted_integral_add_pattersonAux1 {y : ℝ}
       pattersonAux1 y = y := by
   have hy0 : y ≠ 0 := hy.1.ne'
   have h1y : (1 : ℝ) - y ≠ 0 := (sub_pos.mpr hy.2).ne'
-  have hFderiv : ∀ x ∈ Ioo (0 : ℝ) y,
-      HasDerivAt (fun x => (2 / y ^ 2) * ((x - 2) * log (1 - x) / x))
-        ((2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x)))) x :=
-    fun x hx => (hasDerivAt_antideriv_aux1_div hx.1.ne'
-      (ne_of_lt (hx.2.trans hy.2))).const_mul _
-  have hFa : Tendsto (fun x => (2 / y ^ 2) * ((x - 2) * log (1 - x) / x))
-      (𝓝[>] (0 : ℝ)) (𝓝 ((2 / y ^ 2) * 2)) :=
-    tendsto_antideriv_aux1_div_zero.const_mul _
-  have hFb : Tendsto (fun x => (2 / y ^ 2) * ((x - 2) * log (1 - x) / x))
-      (𝓝[<] y) (𝓝 ((2 / y ^ 2) * ((y - 2) * log (1 - y) / y))) :=
-    ((hasDerivAt_antideriv_aux1_div hy.1.ne'
-      (ne_of_lt hy.2)).const_mul _).continuousAt.continuousWithinAt
-  have hint1 := intervalIntegrable_aux1_div_mul hy
-  have hbelowF : (∫ x in (0 : ℝ)..y, (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x)))) =
-      (2 / y ^ 2) * ((y - 2) * log (1 - y) / y) - (2 / y ^ 2) * 2 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hy.1 hFderiv hint1
-      hFa hFb
-  have hEqBelow : Set.EqOn (fun x => killedGreen x y / (x * (1 - x)))
-      (fun x => (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x)))) (Set.uIoo 0 y) := by
-    rw [Set.uIoo_of_le hy.1.le]
-    intro z hz
-    change killedGreen z y / (z * (1 - z)) =
-      (2 / y ^ 2) * (pattersonAux1 z / (z * (1 - z)))
-    rw [killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne', mul_div_assoc]
-  have hGcont : ContinuousOn (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) / x ^ 2)
-      (Set.uIcc y 1) := by
-    rw [Set.uIcc_of_le hy.2.le]
-    exact continuousOn_const.div (continuousOn_id.pow 2)
-      (fun z hz => pow_ne_zero 2 (ne_of_gt (hy.1.trans_le hz.1)))
-  have hintG : IntervalIntegrable
-      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) / x ^ 2)
-      MeasureTheory.volume y 1 :=
-    hGcont.intervalIntegrable
-  have haboveG : (∫ x in y..(1 : ℝ), (2 * pattersonAux1 y / ((1 - y) * y)) / x ^ 2) =
-      (-((2 * pattersonAux1 y / ((1 - y) * y)) / 1)) -
-        (-((2 * pattersonAux1 y / ((1 - y) * y)) / y)) :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (a := y) (b := 1)
-      (fun z hz => by
-        rw [Set.uIcc_of_le hy.2.le] at hz
-        exact hasDerivAt_neg_const_div (ne_of_gt (hy.1.trans_le hz.1))) hintG
-  have hEqAbove : Set.EqOn (fun x => killedGreen x y / (x * (1 - x)))
-      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) / x ^ 2) (Set.uIoo y 1) := by
-    rw [Set.uIoo_of_le hy.2.le]
-    intro z hz
-    have hz0 : z ≠ 0 := (hy.1.trans hz.1).ne'
-    have h1z : (1 : ℝ) - z ≠ 0 := (sub_pos.mpr hz.2).ne'
-    change killedGreen z y / (z * (1 - z)) =
-      (2 * pattersonAux1 y / ((1 - y) * y)) / z ^ 2
-    rw [killedGreen_eq_aux_right hz.1 hz0 hy.1.ne' (ne_of_lt hy.2)]
-    change ((2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - z) / z)) / (z * (1 - z)) =
-      (2 * pattersonAux1 y / ((1 - y) * y)) / z ^ 2
+  have hG : ∀ x ∈ Ioo (0 : ℝ) 1,
+      HasDerivAt (fun x => -(1 / x)) (pattersonAux2 x / (x * (1 - x))) x := by
+    intro x hx
+    have hx0 : x ≠ 0 := hx.1.ne'
+    have h1x : (1 : ℝ) - x ≠ 0 := (sub_pos.mpr hx.2).ne'
+    refine (hasDerivAt_one_div hx0).neg.congr_deriv ?_
+    simp only [pattersonAux2]
     field_simp
-  rw [integral_eq_add_of_eqOn_uIoo hEqBelow hEqAbove hint1 hintG, hbelowF, haboveG]
+  rw [integral_killedGreen_div hy (fun x hx => mul_pos hx.1 (sub_pos.mpr hx.2))
+    (fun x hx => hasDerivAt_antideriv_aux1_div hx.1.ne' (ne_of_lt hx.2))
+    tendsto_antideriv_aux1_div_zero hG
+    (hasDerivAt_one_div one_ne_zero).neg.continuousAt]
   simp only [pattersonAux1]
   field_simp
   ring
@@ -1302,73 +1005,16 @@ private theorem hasDerivAt_antideriv_aux1 {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ
 private theorem tendsto_antideriv_aux1_zero :
     Tendsto (fun x => -x - 2 * ((1 - x) * log (1 - x) / x) +
       2 * pattersonDilog (1 - x)) (𝓝[>] (0 : ℝ)) (𝓝 2) := by
-  have hid0 : Tendsto (fun x : ℝ => x) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) :=
-    (continuous_id.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-  have hfrac : Tendsto (fun x => 2 * ((1 - x) * log (1 - x) / x)) (𝓝[>] (0 : ℝ))
-      (𝓝 (-2 : ℝ)) := by
-    have hh : Tendsto (fun x => (1 - x) * (log (1 - x) / x)) (𝓝[>] (0 : ℝ))
-        (𝓝 (-1 : ℝ)) := by
-      have hmul : Tendsto (fun x => (1 - x) * (log (1 - x) / x)) (𝓝[>] (0 : ℝ))
-          (𝓝 (((1 : ℝ) - 0) * -1)) :=
-        (tendsto_const_nhds.sub hid0).mul tendsto_log_one_sub_div_nhdsGT_zero
-      simpa using hmul
-    have h2 : Tendsto (fun x => 2 * ((1 - x) * (log (1 - x) / x)))
-        (𝓝[>] (0 : ℝ)) (𝓝 (-2 : ℝ)) := by
-      simpa using hh.const_mul (2 : ℝ)
-    refine h2.congr (fun x => ?_)
-    rw [mul_div_assoc]
-  have hdil : Tendsto (fun x => 2 * pattersonDilog (1 - x)) (𝓝[>] (0 : ℝ))
-      (𝓝 0) := by
-    have hmap : Tendsto (fun x : ℝ => 1 - x) (𝓝[>] (0 : ℝ)) (𝓝[<] (1 : ℝ)) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · have h : Tendsto (fun x : ℝ => (1 : ℝ) - x) (𝓝[>] (0 : ℝ))
-            (𝓝 ((1 : ℝ) - 0)) :=
-          ((continuous_const.sub continuous_id).tendsto (0 : ℝ)).mono_left
-            nhdsWithin_le_nhds
-        simpa using h
-      · filter_upwards [self_mem_nhdsWithin] with x hx
-        exact sub_lt_self 1 hx
-    have hcomp := tendsto_pattersonDilog_nhdsLT_one.comp hmap
-    simpa using hcomp.const_mul (2 : ℝ)
-  have key := (hid0.neg.sub hfrac).add hdil
-  simpa using key
-
-/-- Integrability of `(2 / y²) a₁(x) / x` on `[0, y]`, from the bound
-`pattersonAux1_div_bounds`. -/
-private theorem intervalIntegrable_aux1_div_self_mul {y : ℝ}
-    (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
-    IntervalIntegrable (fun x => (2 / y ^ 2) * (pattersonAux1 x / x))
-      MeasureTheory.volume 0 y := by
-  have h1y : (0 : ℝ) < 1 - y := sub_pos.mpr hy.2
-  have hy0' : (0 : ℝ) ≤ y := hy.1.le
-  have hC0 : (0 : ℝ) ≤ (2 / y ^ 2) * (y / (1 - y)) := by positivity
-  have hbound : ∀ t ∈ Set.Icc (0 : ℝ) y,
-      ‖(2 / y ^ 2) * (pattersonAux1 t / t)‖ ≤ (2 / y ^ 2) * (y / (1 - y)) := by
-    intro t ht
-    rcases ht.1.eq_or_lt with rfl | ht0
-    · have hz : pattersonAux1 0 / (0 : ℝ) = 0 := by simp
-      rw [hz]
-      simpa using hC0
-    · have htIoo : t ∈ Set.Ioo (0 : ℝ) 1 := ⟨ht0, ht.2.trans_lt hy.2⟩
-      have hnn : (0 : ℝ) ≤ (2 / y ^ 2) * (pattersonAux1 t / t) :=
-        mul_nonneg (by positivity)
-          (div_nonneg (pattersonAux1_pos htIoo).le ht0.le)
-      rw [Real.norm_of_nonneg hnn]
-      have step1 : (2 / y ^ 2) * (pattersonAux1 t / t) ≤
-          (2 / y ^ 2) * (t / (1 - t)) :=
-        mul_le_mul_of_nonneg_left (pattersonAux1_div_bounds htIoo).2 (by positivity)
-      have step2 : (2 / y ^ 2) * (t / (1 - t)) ≤ (2 / y ^ 2) * (y / (1 - y)) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        have hty : t ≤ y := ht.2
-        have ht0' : (0 : ℝ) ≤ t := ht0.le
-        have hle : (1 : ℝ) - y ≤ 1 - t := by linarith [hty]
-        have h1t : (0 : ℝ) < 1 - t := sub_pos.mpr htIoo.2
-        gcongr
-      exact step1.trans step2
-  have hmeas : Measurable (fun x => (2 / y ^ 2) * (pattersonAux1 x / x)) :=
-    (measurable_pattersonAux1.div measurable_id).const_mul _
-  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
-    hbound t (Set.uIcc_of_le hy0' ▸ ht)
+  have hid : Tendsto (fun x : ℝ => x) (𝓝[>] (0 : ℝ)) (𝓝 0) := nhdsWithin_le_nhds
+  have hdil : Tendsto (fun x => pattersonDilog (1 - x)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa only [pattersonDilog, sub_sub_cancel, Real.li2PowerSeries_zero] using
+      Real.continuousAt_li2PowerSeries_zero.tendsto.mono_left nhdsWithin_le_nhds
+  have h := (((hid.const_mul 2).const_sub 2).sub tendsto_pattersonAux1_nhdsGT_zero).add
+    (hdil.const_mul 2)
+  norm_num only at h
+  refine h.congr fun x => ?_
+  simp only [pattersonAux1]
+  ring
 
 /-- **Patterson's Equation 16 derived from Theorem 4**: for `y ∈ (0, 1)`,
 `M₁(y) = y ∫₀¹ G_C(x, y) / x dx`. The integral representation is Patterson's
@@ -1384,79 +1030,22 @@ theorem meanMrcaNew_eq_integral {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
     meanMrcaNew y = y * ∫ x in (0 : ℝ)..1, killedGreen x y / x := by
   have hy0 : y ≠ 0 := hy.1.ne'
   have h1y : (1 : ℝ) - y ≠ 0 := (sub_pos.mpr hy.2).ne'
-  have hFderiv : ∀ x ∈ Set.Ioo (0 : ℝ) y,
-      HasDerivAt (fun x => (2 / y ^ 2) * (-x - 2 * ((1 - x) * log (1 - x) / x) +
-        2 * pattersonDilog (1 - x))) ((2 / y ^ 2) * (pattersonAux1 x / x)) x :=
-    fun x hx => (hasDerivAt_antideriv_aux1 ⟨hx.1, hx.2.trans hy.2⟩).const_mul _
-  have hFa : Tendsto (fun x => (2 / y ^ 2) * (-x - 2 * ((1 - x) * log (1 - x) / x) +
-      2 * pattersonDilog (1 - x))) (𝓝[>] (0 : ℝ)) (𝓝 ((2 / y ^ 2) * 2)) :=
-    tendsto_antideriv_aux1_zero.const_mul _
-  have hFb : Tendsto (fun x => (2 / y ^ 2) * (-x - 2 * ((1 - x) * log (1 - x) / x) +
-      2 * pattersonDilog (1 - x))) (𝓝[<] y)
-      (𝓝 ((2 / y ^ 2) * (-y - 2 * ((1 - y) * log (1 - y) / y) +
-        2 * pattersonDilog (1 - y)))) :=
-    ((hasDerivAt_antideriv_aux1 hy).const_mul _).continuousAt.continuousWithinAt
-  have hint1 := intervalIntegrable_aux1_div_self_mul hy
-  have hbelowF : (∫ x in (0 : ℝ)..y, (2 / y ^ 2) * (pattersonAux1 x / x)) =
-      (2 / y ^ 2) * (-y - 2 * ((1 - y) * log (1 - y) / y) +
-        2 * pattersonDilog (1 - y)) - (2 / y ^ 2) * 2 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hy.1 hFderiv hint1
-      hFa hFb
-  have hEqBelow : Set.EqOn (fun x => killedGreen x y / x)
-      (fun x => (2 / y ^ 2) * (pattersonAux1 x / x)) (Set.uIoo 0 y) := by
-    rw [Set.uIoo_of_le hy.1.le]
-    intro z hz
-    change killedGreen z y / z = (2 / y ^ 2) * (pattersonAux1 z / z)
-    rw [killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne', mul_div_assoc]
-  have hGcont : ContinuousOn
-      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2)
-      (Set.uIcc y 1) := by
-    rw [Set.uIcc_of_le hy.2.le]
-    exact (continuousOn_const.mul (continuousOn_const.sub continuousOn_id)).div
-      (continuousOn_id.pow 2)
-      (fun z hz => pow_ne_zero 2 (ne_of_gt (hy.1.trans_le hz.1)))
-  have hintG : IntervalIntegrable
-      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2)
-      MeasureTheory.volume y 1 :=
-    hGcont.intervalIntegrable
-  have haboveG : (∫ x in y..(1 : ℝ),
-        (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2) =
-      (-((2 * pattersonAux1 y / ((1 - y) * y)) / 1) -
-          (2 * pattersonAux1 y / ((1 - y) * y)) * log 1) -
-        (-((2 * pattersonAux1 y / ((1 - y) * y)) / y) -
-          (2 * pattersonAux1 y / ((1 - y) * y)) * log y) :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (a := y) (b := 1)
-      (f := fun x => -((2 * pattersonAux1 y / ((1 - y) * y)) / x) -
-        (2 * pattersonAux1 y / ((1 - y) * y)) * log x)
-      (f' := fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2)
-      (fun z hz => by
-        rw [Set.uIcc_of_le hy.2.le] at hz
-        have hz0 : z ≠ 0 := (hy.1.trans_le hz.1).ne'
-        refine ((hasDerivAt_neg_const_div
-          (C := 2 * pattersonAux1 y / ((1 - y) * y)) hz0).sub
-          ((Real.hasDerivAt_log hz0).const_mul
-            (2 * pattersonAux1 y / ((1 - y) * y)))).congr_deriv ?_
-        field_simp) hintG
-  have hEqAbove : Set.EqOn (fun x => killedGreen x y / x)
-      (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2)
-      (Set.uIoo y 1) := by
-    rw [Set.uIoo_of_le hy.2.le]
-    intro z hz
-    have hz0 : z ≠ 0 := (hy.1.trans hz.1).ne'
-    have h1z : (1 : ℝ) - z ≠ 0 := (sub_pos.mpr hz.2).ne'
-    change killedGreen z y / z =
-      (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - z) / z ^ 2
-    rw [killedGreen_eq_aux_right hz.1 hz0 hy.1.ne' (ne_of_lt hy.2)]
-    change ((2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - z) / z)) / z =
-      (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - z) / z ^ 2
+  have hG : ∀ x ∈ Ioo (0 : ℝ) 1,
+      HasDerivAt (fun x => -(1 / x) - log x) (pattersonAux2 x / x) x := by
+    intro x hx
+    have hx0 : x ≠ 0 := hx.1.ne'
+    refine ((hasDerivAt_one_div hx0).neg.sub (Real.hasDerivAt_log hx0)).congr_deriv ?_
+    simp only [pattersonAux2]
     field_simp
   have hd : pattersonDilog (1 - y) =
       π ^ 2 / 6 - pattersonDilog y - log y * log (1 - y) := by
     have hrefl := pattersonDilog_reflection hy
     linarith [hrefl]
-  rw [integral_eq_add_of_eqOn_uIoo hEqBelow hEqAbove hint1 hintG, hbelowF, haboveG, hd]
+  rw [integral_killedGreen_div hy (fun x hx => hx.1) (fun x hx => hasDerivAt_antideriv_aux1 hx)
+    tendsto_antideriv_aux1_zero hG ((hasDerivAt_one_div one_ne_zero).neg.sub
+      (Real.hasDerivAt_log one_ne_zero)).continuousAt, hd]
   unfold meanMrcaNew
-  simp only [pattersonAux1, log_one, mul_zero, sub_zero, div_one]
+  simp only [pattersonAux1, log_one, sub_zero, div_one]
   field_simp
   ring
 

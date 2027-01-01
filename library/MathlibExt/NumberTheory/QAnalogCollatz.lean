@@ -186,7 +186,7 @@ handles arbitrary $B$ without using oddness of $B$.
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Corollary 8 (`jis-2025-25.6.8-cor-8`). -/
 theorem qCollatz_iterate_add_X_pow_mul (A B : PowerSeries (ZMod 2))
-    (hA : constantCoeff A ≠ 0) (_hB : constantCoeff B ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
+    (hA : constantCoeff A ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) (k : ℕ) (hk : k ≤ n + 1) :
     ∃ W : PowerSeries (ZMod 2), constantCoeff W ≠ 0 ∧
       (qCollatz A B)^[k] (U + X ^ (n + 1) * V) =

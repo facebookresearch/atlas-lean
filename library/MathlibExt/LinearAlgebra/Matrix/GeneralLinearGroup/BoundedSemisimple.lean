@@ -24,8 +24,8 @@ Proposition 7.2: for `η < 1/2` the orders of the semisimple subgroups of `GL₂
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), §7.1 and Proposition 7.2, pp. 523–524.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§7.1 and Proposition 7.2,
+  pp. 523–524)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -119,9 +119,9 @@ By `semisimple_classification`, `G` falls in one of four cases:
 * (d) the image of `G` in `PGL₂(𝔽_ℓ)` is `A₄`, `S₄` or `A₅`, of order at most `60`: at most `120`
   elements of `G` share a determinant (`card_filter_det_eq_le`), so `|G| ≤ 120 M / (1 - η)`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), §7.1, p. 523, for the condition `C(η, M)`, and Proposition 7.2 and its proof, cases (a)–(d),
-p. 524. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§7.1,
+p. 523)][deligne1974formes], for the condition `C(η, M)`, and Proposition 7.2 and its proof, cases
+(a)–(d), p. 524. -/
 theorem exists_card_le_of_satisfiesFewCharpolys (η M : ℝ) (hη : η < 1 / 2) :
     ∃ A : ℝ, ∀ (ℓ : ℕ) [Fact ℓ.Prime] (G : Subgroup (GL (Fin 2) (ZMod ℓ))),
       (∀ L : Submodule (ZMod ℓ) (Fin 2 → ZMod ℓ), Module.finrank (ZMod ℓ) L = 1 →

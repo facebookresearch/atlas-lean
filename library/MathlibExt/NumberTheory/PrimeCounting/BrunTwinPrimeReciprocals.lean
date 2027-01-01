@@ -115,59 +115,17 @@ private noncomputable def oddHarmonic (Y : ℕ) : ℝ :=
 -- N1 (proved): residue-class counting error at most one
 private theorem card_filter_range_mod_eq_sub_div_abs_le (N d a : ℕ) (hd : 0 < d) (ha : a < d) :
   abs ((((Finset.range N).filter (fun n => n % d = a)).card : ℝ) - (N : ℝ) / (d : ℝ)) ≤ 1 := by
-  have h1 : Nat.count (fun x => x ≡ a [MOD d]) N = N / d + (if a % d < N % d then 1 else 0) :=
-    Nat.count_modEq_card N hd a
-  have hmod : a % d = a := Nat.mod_eq_of_lt ha
-  have h2 : Nat.count (fun x => x ≡ a [MOD d]) N =
-      ((Finset.range N).filter (fun n => n % d = a)).card := by
-    rw [Nat.count_eq_card_filter_range]
-    congr 1
-    ext n
-    simp only [Finset.mem_filter, Finset.mem_range]
-    constructor
-    · rintro ⟨hmem, h⟩
-      refine ⟨hmem, ?_⟩
-      have hh : n % d = a % d := h
-      rwa [hmod] at hh
-    · rintro ⟨hmem, h⟩
-      refine ⟨hmem, ?_⟩
-      have hh : n % d = a % d := by rw [h, hmod]
-      exact hh
-  rw [h2] at h1
-  rw [hmod] at h1
-  have hdR : (0:ℝ) < d := by exact_mod_cast hd
-  have hNdecomp : (N:ℝ) = (d:ℝ) * ((N / d : ℕ):ℝ) + ((N % d : ℕ):ℝ) := by
-    have h := Nat.div_add_mod N d
-    have hc : ((d * (N / d) + N % d : ℕ):ℝ) = (N:ℝ) := by exact_mod_cast h
-    push_cast at hc
-    linarith [hc]
-  have hlt : ((N % d : ℕ):ℝ) < (d:ℝ) := by
-    have hnm : N % d < d := Nat.mod_lt N hd
-    exact_mod_cast hnm
-  have hnn : (0:ℝ) ≤ ((N % d : ℕ):ℝ) := Nat.cast_nonneg _
-  have hdiv : (N:ℝ)/(d:ℝ) = ((N / d : ℕ):ℝ) + ((N % d : ℕ):ℝ)/(d:ℝ) := by
-    field_simp
-    linarith [hNdecomp]
-  have hfrac_nonneg : (0:ℝ) ≤ ((N % d : ℕ):ℝ)/(d:ℝ) := div_nonneg hnn (le_of_lt hdR)
-  have hfrac_le_one : ((N % d : ℕ):ℝ)/(d:ℝ) ≤ 1 := by
-    rw [div_le_one hdR]; exact le_of_lt hlt
-  by_cases hif : a < N % d
-  · simp only [hif, ↓reduceIte] at h1
-    have hcard : ((((Finset.range N).filter (fun n => n % d = a)).card : ℕ):ℝ) =
-        ((N / d : ℕ):ℝ) + 1 := by exact_mod_cast h1
-    rw [hcard, hdiv]
-    rw [show ((N / d : ℕ):ℝ) + 1 - (((N / d : ℕ):ℝ) + ((N % d : ℕ):ℝ)/(d:ℝ)) =
-        1 - ((N % d : ℕ):ℝ)/(d:ℝ) by ring]
-    rw [abs_sub_le_iff]
-    exact ⟨by linarith, by linarith⟩
-  · simp only [hif, ↓reduceIte] at h1
-    have hcard : ((((Finset.range N).filter (fun n => n % d = a)).card : ℕ):ℝ) =
-        ((N / d : ℕ):ℝ) := by exact_mod_cast h1
-    rw [hcard, hdiv]
-    rw [show ((N / d : ℕ):ℝ) - (((N / d : ℕ):ℝ) + ((N % d : ℕ):ℝ)/(d:ℝ)) =
-        -(((N % d : ℕ):ℝ)/(d:ℝ)) by ring]
-    rw [abs_neg, abs_of_nonneg hfrac_nonneg]
-    linarith
+  have hcard := Nat.count_modEq_card N hd a
+  simp only [Nat.count_eq_card_filter_range, Nat.ModEq, Nat.mod_eq_of_lt ha] at hcard
+  -- The residue count and the real quotient both lie between ⌊N/d⌋ and ⌊N/d⌋ + 1.
+  have hlo : ((N / d : ℕ) : ℝ) ≤ (N : ℝ) / d := Nat.cast_div_le
+  have hhi : (N : ℝ) / d < ((N / d : ℕ) : ℝ) + 1 := by
+    rw [div_lt_iff₀ (Nat.cast_pos.mpr hd)]
+    exact_mod_cast (Nat.div_lt_iff_lt_mul hd).mp (Nat.lt_succ_self (N / d))
+  rw [hcard, Nat.cast_add, abs_sub_le_iff]
+  have hδ : ((if a < N % d then 1 else 0 : ℕ) : ℝ) ≤ 1 := by split <;> simp
+  have hδ₀ := Nat.cast_nonneg (α := ℝ) (if a < N % d then 1 else 0)
+  constructor <;> linarith
 
 -- N3 (proved)
 private theorem brunRho_one : brunRho 1 = 1 := by decide
@@ -232,151 +190,50 @@ private theorem brun_dvd_mul_add_two_iff_of_modEq {k b d : ℕ} (h : k ≡ b [MO
   have h2 : k + 2 ≡ b + 2 [MOD d] := Nat.ModEq.add_right 2 h
   have hmul : k * (k + 2) ≡ b * (b + 2) [MOD d] := Nat.ModEq.mul h h2
   exact Nat.ModEq.dvd_iff hmul (dvd_refl d)
+
+private theorem brun_mod_mem_roots {d : ℕ} (hd : 0 < d) (a : ℕ) :
+    a % d ∈ (Finset.range d).filter (fun b => d ∣ b * (b + 2)) ↔ d ∣ a * (a + 2) := by
+  rw [Finset.mem_filter, Finset.mem_range, and_iff_right (Nat.mod_lt a hd)]
+  exact brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a d)
+
 private theorem brunRho_mul_of_coprime (m n : ℕ) (h : m.Coprime n) :
     brunRho (m * n) = brunRho m * brunRho n := by
-  by_cases hm0 : m = 0
-  · subst hm0
-    have hn1 : n = 1 := (Nat.coprime_zero_left n).mp h
-    subst hn1
-    simp [brunRho_zero, brunRho_one]
-  by_cases hn0 : n = 0
-  · subst hn0
-    have hm1 : m = 1 := (Nat.coprime_zero_left m).mp h.symm
-    subst hm1
-    simp [brunRho_zero, brunRho_one]
-  have hmpos : 0 < m := Nat.pos_of_ne_zero hm0
-  have hnpos : 0 < n := Nat.pos_of_ne_zero hn0
-  have hmul_dvd : ∀ x : ℕ, m * n ∣ x ↔ m ∣ x ∧ n ∣ x := by
-    intro x
-    constructor
-    · intro hdiv
-      exact ⟨dvd_trans (dvd_mul_right m n) hdiv,
-        dvd_trans (dvd_mul_left n m) hdiv⟩
-    · rintro ⟨h1, h2⟩
-      exact h.mul_dvd_of_dvd_of_dvd h1 h2
-  -- The two finite sets.
-  set S : Finset ℕ :=
-    (Finset.range (m * n)).filter (fun a => m * n ∣ a * (a + 2)) with hS
-  set T : Finset (ℕ × ℕ) :=
-    ((Finset.range m) ×ˢ (Finset.range n)).filter
-      (fun bc => m ∣ bc.1 * (bc.1 + 2) ∧ n ∣ bc.2 * (bc.2 + 2)) with hT
-  have hST : S.card = T.card := by
-    apply Finset.card_nbij' (fun a => (a % m, a % n))
-      (fun bc => ↑(Nat.chineseRemainder h.symm bc.2 bc.1))
-    · intro a ha
-      simp only [hS, Finset.mem_coe, Finset.mem_filter,
-        Finset.mem_range] at ha
-      obtain ⟨halt, hdvd⟩ := ha
-      have hm_dvd : m ∣ a * (a + 2) :=
-        dvd_trans (dvd_mul_right m n) hdvd
-      have hn_dvd : n ∣ a * (a + 2) :=
-        dvd_trans (dvd_mul_left n m) hdvd
-      simp only [hT, Finset.mem_coe, Finset.mem_filter,
-        Finset.mem_product, Finset.mem_range]
-      refine ⟨⟨Nat.mod_lt a hmpos, Nat.mod_lt a hnpos⟩, ?_, ?_⟩
-      · have hiff :=
-          (brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a m).symm).mp hm_dvd
-        simpa using hiff
-      · have hiff :=
-          (brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a n).symm).mp hn_dvd
-        simpa using hiff
-    · intro bc hbc
-      simp only [hT, Finset.mem_coe, Finset.mem_filter,
-        Finset.mem_product, Finset.mem_range] at hbc
-      obtain ⟨⟨hb_lt, hc_lt⟩, hb_dvd, hc_dvd⟩ := hbc
-      have hlt : (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) < n * m :=
-        Nat.chineseRemainder_lt_mul h.symm bc.2 bc.1 hn0 hm0
-      rw [mul_comm n m] at hlt
-      have hprop := (Nat.chineseRemainder h.symm bc.2 bc.1).prop
-      obtain ⟨h_n, h_m⟩ := hprop
-      -- h_n : k ≡ bc.2 [MOD n], h_m : k ≡ bc.1 [MOD m]
-      have hk_m : m ∣ (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) *
-          (((↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ)) + 2) := by
-        exact (brun_dvd_mul_add_two_iff_of_modEq h_m).mpr hb_dvd
-      have hk_n : n ∣ (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) *
-          (((↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ)) + 2) := by
-        exact (brun_dvd_mul_add_two_iff_of_modEq h_n).mpr hc_dvd
-      simp only [hS, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
-      exact ⟨hlt, (hmul_dvd _).mpr ⟨hk_m, hk_n⟩⟩
-    · intro a ha
-      simp only [hS, Finset.mem_coe, Finset.mem_filter,
-        Finset.mem_range] at ha
-      obtain ⟨halt, -⟩ := ha
-      have hlt : (↑(Nat.chineseRemainder h.symm (a % n) (a % m)) : ℕ) < n * m :=
-        Nat.chineseRemainder_lt_mul h.symm (a % n) (a % m) hn0 hm0
-      rw [mul_comm n m] at hlt
-      have hprop := (Nat.chineseRemainder h.symm (a % n) (a % m)).prop
-      obtain ⟨h_n, h_m⟩ := hprop
-      have ha_m : a ≡ a % m [MOD m] := (Nat.mod_modEq a m).symm
-      have ha_n : a ≡ a % n [MOD n] := (Nat.mod_modEq a n).symm
-      have hm_eq : (↑(Nat.chineseRemainder h.symm (a % n) (a % m)) : ℕ) ≡
-          a [MOD m] := h_m.trans ha_m.symm
-      have hn_eq : (↑(Nat.chineseRemainder h.symm (a % n) (a % m)) : ℕ) ≡
-          a [MOD n] := h_n.trans ha_n.symm
-      have hmn : (↑(Nat.chineseRemainder h.symm (a % n) (a % m)) : ℕ) ≡
-          a [MOD m * n] :=
-        (Nat.modEq_and_modEq_iff_modEq_mul h).mp ⟨hm_eq, hn_eq⟩
-      exact Nat.ModEq.eq_of_lt_of_lt hmn hlt halt
-    · intro bc hbc
-      simp only [hT, Finset.mem_coe, Finset.mem_filter,
-        Finset.mem_product, Finset.mem_range] at hbc
-      obtain ⟨⟨hb_lt, hc_lt⟩, -, -⟩ := hbc
-      have hprop := (Nat.chineseRemainder h.symm bc.2 bc.1).prop
-      obtain ⟨h_n, h_m⟩ := hprop
-      have e1 : (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % m = bc.1 := by
-        have hmod : (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % m =
-            bc.1 % m := h_m
-        rw [Nat.mod_eq_of_lt hb_lt] at hmod
-        exact hmod
-      have e2 : (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % n = bc.2 := by
-        have hmod : (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % n =
-            bc.2 % n := h_n
-        rw [Nat.mod_eq_of_lt hc_lt] at hmod
-        exact hmod
-      change ((↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % m,
-        (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) % n) = bc
-      rw [e1, e2]
-  have hTcard : T.card = brunRho m * brunRho n := by
-    have hprod : T = (Finset.range m).filter (fun b => m ∣ b * (b + 2)) ×ˢ
-        (Finset.range n).filter (fun c => n ∣ c * (c + 2)) := by
-      ext ⟨b, c⟩
-      simp only [hT, Finset.mem_filter, Finset.mem_product,
-        Finset.mem_range]
-      constructor
-      · rintro ⟨⟨hb, hc⟩, h1, h2⟩
-        exact ⟨⟨hb, h1⟩, ⟨hc, h2⟩⟩
-      · rintro ⟨⟨hb, h1⟩, ⟨hc, h2⟩⟩
-        exact ⟨⟨hb, hc⟩, h1, h2⟩
-    rw [hprod, Finset.card_product]
-    rfl
-  have hScard : S.card = brunRho (m * n) := rfl
-  rw [hScard] at hST
-  rw [hST, hTcard]
+  by_cases hm : m = 0
+  · simp [hm, brunRho_zero]
+  by_cases hn : n = 0
+  · simp [hn, brunRho_zero]
+  unfold brunRho
+  rw [← Finset.card_product]
+  apply Finset.card_bij (fun a _ => (a % m, a % n))
+  · intro a ha
+    have hdvd := (Finset.mem_filter.mp ha).2
+    exact Finset.mem_product.mpr
+      ⟨(brun_mod_mem_roots (Nat.pos_of_ne_zero hm) a).mpr ((dvd_mul_right m n).trans hdvd),
+       (brun_mod_mem_roots (Nat.pos_of_ne_zero hn) a).mpr ((dvd_mul_left n m).trans hdvd)⟩
+  · intro a ha b hb hab
+    have hab' : a ≡ b [MOD m * n] := (Nat.modEq_and_modEq_iff_modEq_mul h).mp
+      ⟨congrArg Prod.fst hab, congrArg Prod.snd hab⟩
+    exact hab'.eq_of_lt_of_lt (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
+      (Finset.mem_range.mp (Finset.mem_filter.mp hb).1)
+  · rintro ⟨b, c⟩ hbc
+    simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_range] at hbc
+    obtain ⟨⟨hb, hbm⟩, ⟨hc, hcn⟩⟩ := hbc
+    obtain ⟨hm', hn'⟩ := (Nat.chineseRemainder h b c).prop
+    refine ⟨↑(Nat.chineseRemainder h b c), Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr (Nat.chineseRemainder_lt_mul h b c hm hn), ?_⟩, ?_⟩
+    · exact h.mul_dvd_of_dvd_of_dvd ((brun_dvd_mul_add_two_iff_of_modEq hm').mpr hbm)
+        ((brun_dvd_mul_add_two_iff_of_modEq hn').mpr hcn)
+    · exact Prod.ext (Nat.mod_eq_of_modEq hm' hb) (Nat.mod_eq_of_modEq hn' hc)
 
 -- N4(a): brunNu is multiplicative
 private theorem brunNu_one : brunNu 1 = 1 := by
   rw [brunNu_apply, brunRho_one]
   simp
 private theorem brunNu_mult : brunNu.IsMultiplicative := by
-  constructor
-  · exact brunNu_one
-  · intro m n h
-    by_cases hm0 : m = 0
-    · subst hm0
-      have hn1 : n = 1 := (Nat.coprime_zero_left n).mp h
-      subst hn1
-      rw [mul_one, brunNu_one, mul_one]
-    by_cases hn0 : n = 0
-    · subst hn0
-      have hm1 : m = 1 := (Nat.coprime_zero_left m).mp h.symm
-      subst hm1
-      rw [mul_zero, brunNu_one, one_mul]
-    have hmR : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm0
-    have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn0
-    rw [brunNu_apply, brunNu_apply, brunNu_apply,
-      brunRho_mul_of_coprime m n h]
-    push_cast
-    field_simp
+  refine ⟨brunNu_one, ?_⟩
+  intro m n h
+  rw [brunNu_apply, brunNu_apply, brunNu_apply, brunRho_mul_of_coprime m n h,
+    Nat.cast_mul, Nat.cast_mul, div_mul_div_comm]
 
 -- N4(b): brunNu at odd prime
 private theorem brunNu_odd_prime (p : ℕ) (hp : p.Prime)
@@ -384,46 +241,44 @@ private theorem brunNu_odd_prime (p : ℕ) (hp : p.Prime)
   rw [brunNu_apply, brunRho_odd_prime p hp hp2]
   norm_cast
 
+private theorem mem_brunPrimes {Y p : ℕ} :
+    p ∈ brunPrimes Y ↔ p.Prime ∧ p ≠ 2 ∧ p ≤ Y ^ 2 := by
+  rw [brunPrimes, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff, and_comm, and_assoc]
+
 -- N4(c): brunP is squarefree
 private theorem brunP_squarefree (Y : ℕ) : Squarefree (brunP Y) := by
-  unfold brunP brunPrimes
+  unfold brunP
   apply Finset.squarefree_prod_of_pairwise_isCoprime
   · intro p hp q hq hpq
-    simp only [Finset.mem_coe, Finset.mem_filter,
-      Finset.mem_range] at hp hq
-    obtain ⟨-, hpp, -⟩ := hp
-    obtain ⟨-, hqp, -⟩ := hq
-    have hcop : Nat.Coprime p q :=
-      (Nat.coprime_primes hpp hqp).mpr hpq
-    exact (Nat.coprime_iff_isRelPrime).mp hcop
+    exact Nat.coprime_iff_isRelPrime.mp
+      ((Nat.coprime_primes (mem_brunPrimes.mp hp).1 (mem_brunPrimes.mp hq).1).mpr hpq)
   · intro p hp
-    simp only [Finset.mem_filter, Finset.mem_range] at hp
-    obtain ⟨-, hpp, -⟩ := hp
-    exact hpp.prime.squarefree
+    exact (mem_brunPrimes.mp hp).1.prime.squarefree
 
 -- N4(d): prime divisors of brunP
 private theorem brunP_prime_dvd (Y p : ℕ) (hp : p.Prime) :
     p ∣ brunP Y ↔ (p ≠ 2 ∧ p ≤ Y ^ 2) := by
-  have hmem : ∀ q : ℕ, q ∈ brunPrimes Y ↔
-      (q < Y ^ 2 + 1 ∧ q.Prime ∧ q ≠ 2) := by
-    intro q
-    simp [brunPrimes]
+  unfold brunP
   constructor
   · intro hdiv
-    have hpp : Prime p := hp.prime
-    rw [brunP, Prime.dvd_finsetProd_iff hpp] at hdiv
-    obtain ⟨q, hqmem, hpq⟩ := hdiv
-    have hq := (hmem q).mp hqmem
-    obtain ⟨hq_lt, hq_prime, hq2⟩ := hq
-    have heq : p = q := (Nat.prime_dvd_prime_iff_eq hp hq_prime).mp hpq
-    subst heq
-    exact ⟨hq2, Nat.lt_succ_iff.mp hq_lt⟩
-  · rintro ⟨hp2, hle⟩
-    have hqmem : p ∈ brunPrimes Y := by
-      rw [hmem]
-      exact ⟨Nat.lt_succ_iff.mpr hle, hp, hp2⟩
-    unfold brunP
-    exact Finset.dvd_prod_of_mem (fun p => p) hqmem
+    rw [Prime.dvd_finsetProd_iff hp.prime] at hdiv
+    obtain ⟨q, hq, hpq⟩ := hdiv
+    obtain ⟨hq', hbounds⟩ := mem_brunPrimes.mp hq
+    rwa [(Nat.prime_dvd_prime_iff_eq hp hq').mp hpq]
+  · intro hbounds
+    exact Finset.dvd_prod_of_mem (fun p => p) (mem_brunPrimes.mpr ⟨hp, hbounds⟩)
+
+private theorem two_div_prime_mem_Ioo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    (2 : ℝ) / p ∈ Set.Ioo 0 1 := by
+  have hp0 : (0 : ℝ) < p := Nat.cast_pos.mpr hp.pos
+  refine ⟨div_pos (by norm_num) hp0, (div_lt_one hp0).mpr ?_⟩
+  exact_mod_cast lt_of_le_of_ne hp.two_le (Ne.symm hp2)
+
+private theorem brunNu_mem_Ioo_of_prime_dvd {Y p : ℕ} (hp : p.Prime) (hd : p ∣ brunP Y) :
+    brunNu p ∈ Set.Ioo 0 1 := by
+  have hp2 := ((brunP_prime_dvd Y p hp).mp hd).1
+  rw [brunNu_odd_prime p hp hp2]
+  exact two_div_prime_mem_Ioo hp hp2
 
 -- The sieve, now that N4(a)-(d) are available
 private noncomputable def brunSieve (Y N : ℕ) : BoundingSieve where
@@ -435,27 +290,8 @@ private noncomputable def brunSieve (Y N : ℕ) : BoundingSieve where
   totalMass := (N : ℝ)
   nu := brunNu
   nu_mult := brunNu_mult
-  nu_pos_of_prime := by
-    intro p hp hdiv
-    have hchar := (brunP_prime_dvd Y p hp).mp hdiv
-    obtain ⟨hp2, -⟩ := hchar
-    rw [brunNu_odd_prime p hp hp2]
-    have hp0 : (0 : ℝ) < (p : ℝ) := by
-      exact_mod_cast hp.pos
-    positivity
-  nu_lt_one_of_prime := by
-    intro p hp hdiv
-    have hchar := (brunP_prime_dvd Y p hp).mp hdiv
-    obtain ⟨hp2, -⟩ := hchar
-    rw [brunNu_odd_prime p hp hp2]
-    have hp3 : 3 ≤ p := by
-      have h2 := hp.two_le
-      omega
-    have hpR : (3 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp3
-    have hp0 : (0 : ℝ) < (p : ℝ) := by
-      exact_mod_cast hp.pos
-    rw [div_lt_one hp0]
-    linarith
+  nu_pos_of_prime := fun _ hp hd => (brunNu_mem_Ioo_of_prime_dvd hp hd).1
+  nu_lt_one_of_prime := fun _ hp hd => (brunNu_mem_Ioo_of_prime_dvd hp hd).2
 
 -- Injectivity of n ↦ n * (n + 2)
 private theorem brun_support_inj :
@@ -471,81 +307,52 @@ private theorem brun_support_inj :
     mul_lt_mul_of_pos_left h2 hbpos
   exact lt_trans h1 h3
 
+private theorem brun_support_sum (N : ℕ) (P : ℕ → Prop) [decP : DecidablePred P] :
+    (∑ d ∈ (Finset.range N).image (fun n => n * (n + 2)), if P d then (1 : ℝ) else 0) =
+      (((Finset.range N).filter (fun n => P (n * (n + 2)))).card : ℝ) := by
+  rw [Finset.sum_image brun_support_inj.injOn, Finset.sum_boole]
+
 -- N4(f): siftedSum characterisation
 private theorem brunSieve_siftedSum (Y N : ℕ) :
     (brunSieve Y N).siftedSum =
       (((Finset.range N).filter
         (fun n => Nat.Coprime (brunP Y) (n * (n + 2)))).card : ℝ) := by
-  unfold BoundingSieve.siftedSum
-  change (∑ d ∈ (Finset.range N).image (fun n => n * (n + 2)),
-    if Nat.Coprime (brunP Y) d then (1 : ℝ) else 0) = _
-  rw [Finset.sum_image brun_support_inj.injOn]
-  change (∑ n ∈ Finset.range N,
-    if Nat.Coprime (brunP Y) (n * (n + 2)) then (1 : ℝ) else 0) = _
-  rw [Finset.sum_boole]
+  exact brun_support_sum N (Nat.Coprime (brunP Y))
 
 -- N4(g): multSum characterisation
 private theorem brunSieve_multSum (Y N d : ℕ) :
     (brunSieve Y N).multSum d =
       (((Finset.range N).filter
         (fun n => d ∣ n * (n + 2))).card : ℝ) := by
-  unfold BoundingSieve.multSum
-  change (∑ n ∈ (Finset.range N).image (fun n => n * (n + 2)),
-    if d ∣ n then (1 : ℝ) else 0) = _
-  rw [Finset.sum_image brun_support_inj.injOn]
-  change (∑ n ∈ Finset.range N,
-    if d ∣ n * (n + 2) then (1 : ℝ) else 0) = _
-  rw [Finset.sum_boole]
+  exact brun_support_sum N (fun n => d ∣ n)
+
 private theorem brunSieve_abs_rem_le (Y N d : ℕ) (hd : 1 ≤ d) :
     abs ((brunSieve Y N).rem d) ≤ (d : ℝ) := by
-  have hd0 : d ≠ 0 := by omega
-  have hdpos : 0 < d := Nat.pos_of_ne_zero hd0
-  have htrans : ∀ a : ℕ,
-      d ∣ a * (a + 2) ↔ d ∣ (a % d) * ((a % d) + 2) := fun a =>
-    brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a d).symm
   set S : Finset ℕ :=
     (Finset.range N).filter (fun n => d ∣ n * (n + 2)) with hS
   set R : Finset ℕ :=
     (Finset.range d).filter (fun a => d ∣ a * (a + 2)) with hR
   have hRcard : R.card = brunRho d := rfl
-  have hmaps : (↑S : Set ℕ).MapsTo (fun n => n % d) (↑R) := by
-    intro n hn
-    simp only [hS, Finset.mem_coe, Finset.mem_filter,
-      Finset.mem_range] at hn
-    obtain ⟨-, hdvd⟩ := hn
-    simp only [hR, Finset.mem_coe, Finset.mem_filter,
-      Finset.mem_range]
-    exact ⟨Nat.mod_lt n hdpos, (htrans n).mp hdvd⟩
+  have hmaps : (↑S : Set ℕ).MapsTo (fun n => n % d) (↑R) := fun n hn =>
+    (brun_mod_mem_roots hd n).mpr (Finset.mem_filter.mp hn).2
   have hcard : S.card =
       ∑ a ∈ R, (S.filter (fun n => n % d = a)).card :=
     Finset.card_eq_sum_card_fiberwise hmaps
-  have hfiber : ∀ a ∈ R, (S.filter (fun n => n % d = a)).card =
-      ((Finset.range N).filter (fun n => n % d = a)).card := by
-    intro a ha
-    simp only [hR, Finset.mem_filter, Finset.mem_range] at ha
-    obtain ⟨-, hadvd⟩ := ha
-    have heq : S.filter (fun n => n % d = a) =
-        (Finset.range N).filter (fun n => n % d = a) := by
-      ext n
-      simp only [hS, Finset.mem_filter, Finset.mem_range]
-      constructor
-      · rintro ⟨⟨hmem, -⟩, hmod⟩
-        exact ⟨hmem, hmod⟩
-      · rintro ⟨hmem, hmod⟩
-        refine ⟨⟨hmem, ?_⟩, hmod⟩
-        have h1 : d ∣ (n % d) * ((n % d) + 2) := by
-          rw [hmod]
-          exact hadvd
-        exact (htrans n).mpr h1
-    rw [heq]
   have hbound : ∀ a ∈ R,
       abs ((((S.filter (fun n => n % d = a)).card : ℕ) : ℝ) -
         (N : ℝ) / (d : ℝ)) ≤ 1 := by
     intro a ha
-    rw [hfiber a ha]
-    simp only [hR, Finset.mem_filter, Finset.mem_range] at ha
-    obtain ⟨halt, -⟩ := ha
-    exact card_filter_range_mod_eq_sub_div_abs_le N d a hdpos halt
+    have hfiber : S.filter (fun n => n % d = a) =
+        (Finset.range N).filter (fun n => n % d = a) := by
+      ext n
+      simp only [hS, Finset.mem_filter]
+      constructor
+      · exact fun ⟨⟨hn, _⟩, heq⟩ => ⟨hn, heq⟩
+      · rintro ⟨hn, heq⟩
+        exact ⟨⟨hn, (brun_mod_mem_roots hd n).mp (heq.symm ▸ ha)⟩, heq⟩
+    rw [hfiber]
+    exact card_filter_range_mod_eq_sub_div_abs_le N d a hd
+      (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
   have hmult : (brunSieve Y N).multSum d = (S.card : ℝ) := by
     rw [brunSieve_multSum Y N d, hS]
   have hnu : (brunSieve Y N).nu d = (R.card : ℝ) / (d : ℝ) := by
@@ -599,17 +406,9 @@ private theorem brunF_norm_prime (p : ℕ) (hp : p.Prime) :
   · subst hp2
     rw [brunF_two, norm_zero]
     norm_num
-  · have hodd : Odd p := hp.odd_of_ne_two hp2
-    rw [brunF_odd_prime p hp hp2, Real.norm_eq_abs]
-    have hp3 : (3 : ℝ) ≤ (p : ℝ) := by
-      have h3 : 3 ≤ p := by
-        have h2 := hp.two_le
-        omega
-      exact_mod_cast h3
-    have hp0 : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
-    rw [abs_of_pos (by positivity : (0 : ℝ) < 2 / (p : ℝ))]
-    rw [div_lt_one hp0]
-    linarith
+  · have h := two_div_prime_mem_Ioo hp hp2
+    rw [brunF_odd_prime p hp hp2, Real.norm_eq_abs, abs_of_pos h.1]
+    exact h.2
 -- N6(b): nu agrees with brunF on divisors of P
 private theorem brunSieve_nu_eq_brunF (Y N l : ℕ)
     (hl : l ∣ brunP Y) : (brunSieve Y N).nu l = brunF l := by
@@ -692,12 +491,7 @@ private theorem brunSieve_fiber_le (Y N l : ℕ) (hl : l ∣ brunP Y)
         exact hsub_le
     _ = (brunSieve Y N).selbergTerms l := hsel.symm
 private theorem brunP_ne_zero (Y : ℕ) : brunP Y ≠ 0 := by
-  unfold brunP
-  rw [Finset.prod_ne_zero_iff]
-  intro p hp
-  simp only [brunPrimes, Finset.mem_filter, Finset.mem_range] at hp
-  obtain ⟨-, hpp, -⟩ := hp
-  exact hpp.ne_zero
+  exact (brunP_squarefree Y).ne_zero
 private theorem sieveLevelSum_brunSieve_ge (Y N : ℕ) (_ : 1 ≤ Y) :
     (∑ n ∈ (Finset.Icc 1 (Y ^ 2)).filter Odd, brunF n) ≤
       levelSum (brunSieve Y N) (Y ^ 2) := by
@@ -725,8 +519,7 @@ private theorem sieveLevelSum_brunSieve_ge (Y N : ℕ) (_ : 1 ≤ Y) :
         exact (by decide : ¬ Odd 2) (hoddn.of_dvd_nat hpdvd)
       have hple : p ≤ Y ^ 2 :=
         le_trans (Nat.le_of_dvd hnpos hpdvd) h2n
-      simp only [brunPrimes, Finset.mem_filter, Finset.mem_range]
-      exact ⟨Nat.lt_succ_iff.mpr hple, hpp, hp2⟩
+      exact mem_brunPrimes.mpr ⟨hpp, hp2, hple⟩
     have hrP : (∏ p ∈ n.primeFactors, p) ∣ brunP Y := by
       unfold brunP
       exact Finset.prod_dvd_prod_of_subset _ _ _ hsub
@@ -745,23 +538,22 @@ private theorem sieveLevelSum_brunSieve_ge (Y N : ℕ) (_ : 1 ≤ Y) :
     Nat.mem_divisors] at hl
   obtain ⟨⟨hlP, -⟩, -⟩ := hl
   have hlY : l ∣ brunP Y := hlP
-  have hl0 : l ≠ 0 := by
-    intro h0
-    subst h0
-    simp only [zero_dvd_iff] at hlP
-    exact hP0 hlP
   -- Fiber and image
   set F : Finset ℕ :=
     B.filter (fun n => (∏ p ∈ n.primeFactors, p) = l) with hF
   set T : Finset ℕ := F.image (fun n => n / l) with hT
+  have hldvd : ∀ n ∈ F, l ∣ n := by
+    intro n hn
+    rw [← (Finset.mem_filter.mp hn).2]
+    exact Nat.prod_primeFactors_dvd n
   have hmem_T : ∀ m ∈ T, m ∈ Nat.factoredNumbers l.primeFactors := by
     intro m hm
     simp only [hT, Finset.mem_image] at hm
     obtain ⟨n, hnF, rfl⟩ := hm
+    have hln := hldvd n hnF
     simp only [hF, hB, Finset.mem_filter, Finset.mem_Icc] at hnF
     obtain ⟨⟨⟨h1n, -⟩, -⟩, hrn⟩ := hnF
     have hn0 : n ≠ 0 := by omega
-    have hln : l ∣ n := hrn ▸ Nat.prod_primeFactors_dvd n
     have hprime_eq : n.primeFactors = l.primeFactors := by
       have h1 : (∏ p ∈ n.primeFactors, p).primeFactors =
           n.primeFactors := Nat.primeFactors_prod
@@ -771,34 +563,13 @@ private theorem sieveLevelSum_brunSieve_ge (Y N : ℕ) (_ : 1 ≤ Y) :
     have hn_fact : n ∈ Nat.factoredNumbers l.primeFactors := by
       apply Nat.mem_factoredNumbers_of_primeFactors_subset hn0
       rw [← hprime_eq]
-    have hdiv : n / l ∣ n := by
-      have hmul := Nat.mul_div_cancel' hln
-      exact ⟨l, by rw [mul_comm]; exact hmul.symm⟩
-    exact Nat.mem_factoredNumbers_of_dvd hn_fact hdiv
+    exact Nat.mem_factoredNumbers_of_dvd hn_fact (Nat.div_dvd_of_dvd hln)
   have hsum_eq : (∑ n ∈ F, brunF n) =
       ∑ m ∈ T, brunF (l * m) := by
-    have hinj : Set.InjOn (fun n => n / l) (↑F : Set ℕ) := by
-      intro n1 hn1 n2 hn2 heq
-      simp only [hF, Finset.mem_coe, Finset.mem_filter] at hn1 hn2
-      obtain ⟨-, hrn1⟩ := hn1
-      obtain ⟨-, hrn2⟩ := hn2
-      have hln1 : l ∣ n1 := hrn1 ▸ Nat.prod_primeFactors_dvd n1
-      have hln2 : l ∣ n2 := hrn2 ▸ Nat.prod_primeFactors_dvd n2
-      have e1 : l * (n1 / l) = n1 := Nat.mul_div_cancel' hln1
-      have e2 : l * (n2 / l) = n2 := Nat.mul_div_cancel' hln2
-      have heq' : n1 / l = n2 / l := heq
-      rw [← e1, ← e2, heq']
-    have himg := Finset.sum_image (s := F) (g := fun n => n / l)
-      (f := fun m => brunF (l * m)) hinj
-    rw [← hT] at himg
-    rw [himg]
-    apply Finset.sum_congr rfl
-    intro n hn
-    simp only [hF, Finset.mem_filter] at hn
-    obtain ⟨-, hrn⟩ := hn
-    have hln : l ∣ n := hrn ▸ Nat.prod_primeFactors_dvd n
-    have e : l * (n / l) = n := Nat.mul_div_cancel' hln
-    rw [e]
+    have hinv : Set.LeftInvOn (fun m => l * m) (fun n => n / l) (↑F : Set ℕ) :=
+      fun n hn => Nat.mul_div_cancel' (hldvd n hn)
+    rw [hT, Finset.sum_image hinv.injOn]
+    exact Finset.sum_congr rfl fun n hn => congrArg brunF (hinv hn).symm
   rw [hsum_eq]
   exact brunSieve_fiber_le Y N l hlY T hmem_T
 private theorem brun_divisors_card_le (n : ℕ) (hn : n ≠ 0) :
@@ -1026,6 +797,12 @@ private theorem summable_of_sum_Ico_pow_le (f c : ℕ → ℝ) (B : ℕ) (hB : 2
       exact hc_nonneg i
     · exact hc
   linarith
+
+private theorem sq_le_four_mul_sq {x y : ℝ} (hx : 0 ≤ x) (h : x ≤ 2 * y) :
+    x ^ 2 ≤ 4 * y ^ 2 := by
+  calc x ^ 2 ≤ (2 * y) ^ 2 := pow_le_pow_left₀ hx h 2
+    _ = 4 * y ^ 2 := by ring
+
 private theorem brunTwinCount_le (Y N : ℕ) (hY : 1 ≤ Y) :
     (brunTwinCount N : ℝ) ≤ (Y : ℝ) ^ 2 + 1 +
       4 * (N : ℝ) / (Real.log ((Y : ℝ) + 1)) ^ 2 + (Y : ℝ) ^ 24 := by
@@ -1104,34 +881,14 @@ private theorem brunTwinCount_le (Y N : ℕ) (hY : 1 ≤ Y) :
   have hν : ∀ d : ℕ, d ∣ (brunSieve Y N).prodPrimes →
       1 ≤ (d : ℝ) * (brunSieve Y N).nu d := by
     intro d hdvd
-    have hdvd' : d ∣ brunP Y := hdvd
-    have hd0 : d ≠ 0 := by
-      intro h0
-      subst h0
-      simp only [zero_dvd_iff] at hdvd'
-      exact hP0 hdvd'
-    have hd1 : 1 ≤ d := Nat.pos_of_ne_zero hd0
-    have hrho := brunRho_pos d hd1
-    have hnu : (brunSieve Y N).nu d =
-        (brunRho d : ℝ) / (d : ℝ) := by
-      change brunNu d = _
-      rw [brunNu_apply]
-    rw [hnu]
-    have hdR : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd0
-    have heq : (d : ℝ) * ((brunRho d : ℝ) / (d : ℝ)) =
-        (brunRho d : ℝ) := by field_simp
-    rw [heq]
-    exact_mod_cast hrho
+    have hd0 := ne_zero_of_dvd_ne_zero hP0 hdvd
+    change 1 ≤ (d : ℝ) * brunNu d
+    rw [brunNu_apply, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hd0)]
+    exact_mod_cast brunRho_pos d (Nat.pos_of_ne_zero hd0)
   have hrem' : ∀ d : ℕ, d ∣ (brunSieve Y N).prodPrimes →
       |(brunSieve Y N).rem d| ≤ (d : ℝ) := by
     intro d hdvd
-    have hdvd' : d ∣ brunP Y := hdvd
-    have hd0 : d ≠ 0 := by
-      intro h0
-      subst h0
-      simp only [zero_dvd_iff] at hdvd'
-      exact hP0 hdvd'
-    exact brunSieve_abs_rem_le Y N d (Nat.pos_of_ne_zero hd0)
+    exact brunSieve_abs_rem_le Y N d (Nat.pos_of_dvd_of_pos hdvd (Nat.pos_of_ne_zero hP0))
   have herr := levelWeights_errSum_le (brunSieve Y N) (Y ^ 2)
     hR1 hν hrem'
   -- totalMass = N
@@ -1160,19 +917,8 @@ private theorem brunTwinCount_le (Y N : ℕ) (hY : 1 ≤ Y) :
     linarith
   have hsq_le : (Real.log ((Y : ℝ) + 1)) ^ 2 ≤
       4 * levelSum (brunSieve Y N) (Y ^ 2) := by
-    have hpow : (Real.log ((Y : ℝ) + 1)) ^ 2 ≤
-        (2 * oddHarmonic Y) ^ 2 :=
-      pow_le_pow_left₀ hlog_nonneg h9 2
-    have hexpand : (2 * oddHarmonic Y) ^ 2 =
-        4 * (oddHarmonic Y) ^ 2 := by ring
-    rw [hexpand] at hpow
-    have hsum_le : (oddHarmonic Y) ^ 2 ≤
-        levelSum (brunSieve Y N) (Y ^ 2) :=
-      le_trans h8 h7
-    have h4 : 4 * (oddHarmonic Y) ^ 2 ≤
-        4 * levelSum (brunSieve Y N) (Y ^ 2) := by
-      apply mul_le_mul_of_nonneg_left hsum_le (by norm_num)
-    linarith [hpow, h4]
+    exact (sq_le_four_mul_sq hlog_nonneg h9).trans
+      (mul_le_mul_of_nonneg_left (h8.trans h7) (by norm_num))
   -- (iv) N/G ≤ 4N/log^2
   have hNdiv : (N : ℝ) * (1 / levelSum (brunSieve Y N) (Y ^ 2)) ≤
       4 * (N : ℝ) / (Real.log ((Y : ℝ) + 1)) ^ 2 := by
@@ -1252,28 +998,19 @@ private theorem brun_pow2_add_one_div_le (j : ℕ) :
 -- N15 helper: cast of Y^2 to real power
 private theorem brun_cast_Y_sq (j : ℕ) :
     ((((2 ^ j : ℕ)) : ℝ)) ^ 2 = (2 : ℝ) ^ (2 * j) := by
-  have hcast : ((((2 ^ j : ℕ)) : ℝ)) = (2 : ℝ) ^ j := by
-    push_cast
-    ring
-  rw [hcast, ← pow_mul, mul_comm j 2]
+  push_cast
+  rw [pow_mul']
 
 -- N15 helper: cast of Y^24 to real power
 private theorem brun_cast_Y_pow24 (j : ℕ) :
     ((((2 ^ j : ℕ)) : ℝ)) ^ 24 = (2 : ℝ) ^ (24 * j) := by
-  have hcast : ((((2 ^ j : ℕ)) : ℝ)) = (2 : ℝ) ^ j := by
-    push_cast
-    ring
-  rw [hcast, ← pow_mul, mul_comm j 24]
+  push_cast
+  rw [pow_mul']
 
 -- N15 helper: cast of B^j to real power
 private theorem brun_cast_Bj (j : ℕ) :
     (((((2 ^ 32 : ℕ) ^ j : ℕ)) : ℝ)) = (2 : ℝ) ^ (32 * j) := by
-  have hB : ((((2 ^ 32 : ℕ)) : ℝ)) = (2 : ℝ) ^ 32 := by
-    push_cast
-    ring
-  have h1 : (((((2 ^ 32 : ℕ) ^ j : ℕ)) : ℝ)) = ((((2 ^ 32 : ℕ)) : ℝ)) ^ j := by
-    rw [Nat.cast_pow]
-  rw [h1, hB, ← pow_mul]
+  rw [Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat, pow_mul]
 
 /-- **Brun's theorem on twin primes.** The series
 $\sum_{p} \left(\frac{1}{p} + \frac{1}{p + 2}\right)$, taken over all primes $p$ such that
@@ -1351,133 +1088,36 @@ theorem brun_twin_prime_reciprocal_series_summable :
     have hCbnonneg : 0 ≤ Cb := by
       rw [hCbdef]
       positivity
-    have hterm : ∀ p ∈ Finset.Ico Bj Bj1,
-        (if p.Prime ∧ (p + 2).Prime then
-          (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
-        else 0)
-        ≤ (if p.Prime ∧ (p + 2).Prime then Cb else 0) := by
-      intro p hp
-      by_cases hP : p.Prime ∧ (p + 2).Prime
-      · rw [ite_eq_left hP, ite_eq_left hP]
-        have hmem := Finset.mem_Ico.mp hp
-        have hplo : Bj ≤ p := hmem.1
-        have hBj_le_p : ((Bj : ℕ) : ℝ) ≤ (p : ℝ) := Nat.cast_le.mpr hplo
-        have hBj_le_p2 : ((Bj : ℕ) : ℝ) ≤ ((((p + 2 : ℕ))) : ℝ) := by
-          have hle : Bj ≤ p + 2 := le_trans hplo (Nat.le_add_right p 2)
-          exact Nat.cast_le.mpr hle
-        have h1 : (1 : ℝ) / (p : ℝ) ≤ 1 / ((Bj : ℕ) : ℝ) :=
-          one_div_le_one_div_of_le hBjRpos hBj_le_p
-        have h2 : (1 : ℝ) / ((((p + 2 : ℕ))) : ℝ) ≤ 1 / ((Bj : ℕ) : ℝ) :=
-          one_div_le_one_div_of_le hBjRpos hBj_le_p2
-        have hsum : (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((((p + 2 : ℕ))) : ℝ) ≤
-            1 / ((Bj : ℕ) : ℝ) + 1 / ((Bj : ℕ) : ℝ) := add_le_add h1 h2
-        have hCb_eq : (1 : ℝ) / ((Bj : ℕ) : ℝ) + 1 / ((Bj : ℕ) : ℝ) = Cb := by
-          rw [hCbdef]
-          field_simp
-          ring
-        linarith [hsum, hCb_eq]
-      · rw [ite_eq_right hP, ite_eq_right hP]
-    have hsum_le : ∑ p ∈ Finset.Ico Bj Bj1,
-          (if p.Prime ∧ (p + 2).Prime then
-            (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
-          else 0)
-        ≤ ∑ p ∈ Finset.Ico Bj Bj1, (if p.Prime ∧ (p + 2).Prime then Cb else 0) :=
-      Finset.sum_le_sum hterm
-    have hRHS : ∑ p ∈ Finset.Ico Bj Bj1, (if p.Prime ∧ (p + 2).Prime then Cb else 0)
-        = Cb * (((((Finset.Ico Bj Bj1).filter
-          (fun p => p.Prime ∧ (p + 2).Prime)).card : ℕ)) : ℝ) := by
-      have hterm_eq : ∀ p : ℕ, (if p.Prime ∧ (p + 2).Prime then Cb else 0)
-          = Cb * (if p.Prime ∧ (p + 2).Prime then (1 : ℝ) else 0) := by
-        intro p
-        by_cases hP : p.Prime ∧ (p + 2).Prime
-        · rw [ite_eq_left hP, ite_eq_left hP, mul_one]
-        · rw [ite_eq_right hP, ite_eq_right hP, mul_zero]
-      simp_rw [hterm_eq, ← Finset.mul_sum]
-      rw [Finset.sum_boole]
-    have hIco_sub : Finset.Ico Bj Bj1 ⊆ Finset.range Bj1 := by
-      intro x hx
-      simp only [Finset.mem_Ico, Finset.mem_range] at hx ⊢
-      exact hx.2
-    have hfilter_sub : (Finset.Ico Bj Bj1).filter (fun p => p.Prime ∧ (p + 2).Prime)
-        ⊆ (Finset.range Bj1).filter (fun p => p.Prime ∧ (p + 2).Prime) := by
-      intro x hx
-      simp only [Finset.mem_filter] at hx ⊢
-      exact ⟨hIco_sub hx.1, hx.2⟩
-    have hcard_le : (((((Finset.Ico Bj Bj1).filter
-        (fun p => p.Prime ∧ (p + 2).Prime)).card : ℕ)) : ℝ) ≤ (brunTwinCount Bj1 : ℝ) := by
-      have hle : ((Finset.Ico Bj Bj1).filter (fun p => p.Prime ∧ (p + 2).Prime)).card ≤
-          brunTwinCount Bj1 := by
-        unfold brunTwinCount
-        exact Finset.card_le_card hfilter_sub
-      exact_mod_cast hle
     have hblock_le : ∑ p ∈ Finset.Ico Bj Bj1,
           (if p.Prime ∧ (p + 2).Prime then
             (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
           else 0)
         ≤ Cb * (brunTwinCount Bj1 : ℝ) := by
-      have hle1 : ∑ p ∈ Finset.Ico Bj Bj1,
-            (if p.Prime ∧ (p + 2).Prime then
-              (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
-            else 0)
-          ≤ Cb * (((((Finset.Ico Bj Bj1).filter
-            (fun p => p.Prime ∧ (p + 2).Prime)).card : ℕ)) : ℝ) := by
-        calc ∑ p ∈ Finset.Ico Bj Bj1,
-              (if p.Prime ∧ (p + 2).Prime then
-                (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
-              else 0)
-            ≤ ∑ p ∈ Finset.Ico Bj Bj1, (if p.Prime ∧ (p + 2).Prime then Cb else 0) :=
-              hsum_le
-          _ = Cb * (((((Finset.Ico Bj Bj1).filter
-              (fun p => p.Prime ∧ (p + 2).Prime)).card : ℕ)) : ℝ) := hRHS
-      have hle2 : Cb * (((((Finset.Ico Bj Bj1).filter
-          (fun p => p.Prime ∧ (p + 2).Prime)).card : ℕ)) : ℝ)
-          ≤ Cb * (brunTwinCount Bj1 : ℝ) :=
-        mul_le_mul_of_nonneg_left hcard_le hCbnonneg
-      exact le_trans hle1 hle2
-    have hN13 := brunTwinCount_le Y Bj1 hY1
-    have hCb_mul : Cb * (brunTwinCount Bj1 : ℝ)
-        ≤ Cb * (((Y : ℝ) ^ 2 + 1 + 4 * ((Bj1 : ℕ) : ℝ) / (Real.log ((Y : ℝ) + 1)) ^ 2 +
-          (Y : ℝ) ^ 24)) :=
-      mul_le_mul_of_nonneg_left hN13 hCbnonneg
-    have hleCb : ∑ p ∈ Finset.Ico Bj Bj1,
-          (if p.Prime ∧ (p + 2).Prime then
-            (1 : ℝ) / (p : ℝ) + (1 : ℝ) / ((p + 2 : ℕ) : ℝ)
-          else 0)
-        ≤ Cb * (((Y : ℝ) ^ 2 + 1 + 4 * ((Bj1 : ℕ) : ℝ) / (Real.log ((Y : ℝ) + 1)) ^ 2 +
-          (Y : ℝ) ^ 24)) :=
-      le_trans hblock_le hCb_mul
-    have hYsq : ((Y : ℕ) : ℝ) ^ 2 = (2 : ℝ) ^ (2 * j) := by
-      rw [hYdef]
-      exact brun_cast_Y_sq j
-    have hY24 : ((Y : ℕ) : ℝ) ^ 24 = (2 : ℝ) ^ (24 * j) := by
-      rw [hYdef]
-      exact brun_cast_Y_pow24 j
-    have hBjcast : ((Bj : ℕ) : ℝ) = (2 : ℝ) ^ (32 * j) := by
-      rw [hBjdef, hBdef]
-      exact brun_cast_Bj j
-    have hXpos : (0 : ℝ) < (2 : ℝ) ^ (32 * j) := by positivity
-    have hXne : (2 : ℝ) ^ (32 * j) ≠ 0 := ne_of_gt hXpos
-    have hpow1 := brun_pow2_add_one_div_le j
-    have hterm1 : Cb * (((Y : ℕ) : ℝ) ^ 2 + 1) ≤ 4 * ((1 / 2 : ℝ) ^ j) := by
-      rw [hCbdef, hYsq, hBjcast]
-      have heq : (2 / (2 : ℝ) ^ (32 * j)) * ((2 : ℝ) ^ (2 * j) + 1)
-          = 2 * (((2 : ℝ) ^ (2 * j) + 1) / (2 : ℝ) ^ (32 * j)) := by
-        field_simp
-      rw [heq]
-      have hmul : 2 * (((2 : ℝ) ^ (2 * j) + 1) / (2 : ℝ) ^ (32 * j))
-          ≤ 2 * (2 * ((1 / 2 : ℝ) ^ j)) :=
-        mul_le_mul_of_nonneg_left hpow1 (by norm_num)
-      have h4 : (2 : ℝ) * (2 * ((1 / 2 : ℝ) ^ j)) = 4 * ((1 / 2 : ℝ) ^ j) := by ring
-      rw [h4] at hmul
-      exact hmul
-    have hpow3 := brun_pow24_div_le j
-    have hterm3 : Cb * (((Y : ℕ) : ℝ) ^ 24) ≤ 2 * ((1 / 2 : ℝ) ^ j) := by
-      rw [hCbdef, hY24, hBjcast]
-      have heq : (2 / (2 : ℝ) ^ (32 * j)) * ((2 : ℝ) ^ (24 * j))
-          = 2 * (((2 : ℝ) ^ (24 * j)) / (2 : ℝ) ^ (32 * j)) := by
-        field_simp
-      rw [heq]
-      exact mul_le_mul_of_nonneg_left hpow3 (by norm_num)
+      rw [← Finset.sum_filter]
+      refine (Finset.sum_le_card_nsmul _ _ Cb ?_).trans ?_
+      · intro p hp
+        have hplo := (Finset.mem_Ico.mp (Finset.mem_filter.mp hp).1).1
+        have hrecip {n : ℕ} (hn : Bj ≤ n) : (1 : ℝ) / n ≤ 1 / Bj :=
+          one_div_le_one_div_of_le hBjRpos (Nat.cast_le.mpr hn)
+        rw [hCbdef, show (2 : ℝ) = 1 + 1 by norm_num, add_div]
+        exact add_le_add (hrecip hplo) (hrecip (hplo.trans (Nat.le_add_right p 2)))
+      · rw [nsmul_eq_mul, mul_comm]
+        have hsub : Finset.Ico Bj Bj1 ⊆ Finset.range Bj1 := fun _ hx =>
+          Finset.mem_range.mpr (Finset.mem_Ico.mp hx).2
+        apply mul_le_mul_of_nonneg_left _ hCbnonneg
+        exact Nat.cast_le.mpr (Finset.card_le_card (Finset.filter_subset_filter _ hsub))
+    have hleCb := hblock_le.trans (mul_le_mul_of_nonneg_left (brunTwinCount_le Y Bj1 hY1)
+      hCbnonneg)
+    have hscale {x y : ℝ} (h : x / 2 ^ (32 * j) ≤ y) : Cb * x ≤ 2 * y := by
+      have hBjcast : (Bj : ℝ) = 2 ^ (32 * j) := brun_cast_Bj j
+      rw [hCbdef, hBjcast, div_mul_eq_mul_div, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left h (by norm_num)
+    have hterm1 : Cb * ((Y : ℝ) ^ 2 + 1) ≤ 4 * ((1 / 2 : ℝ) ^ j) := by
+      rw [hYdef, brun_cast_Y_sq, show (4 : ℝ) = 2 * 2 by norm_num, mul_assoc]
+      exact hscale (brun_pow2_add_one_div_le j)
+    have hterm3 : Cb * ((Y : ℝ) ^ 24) ≤ 2 * ((1 / 2 : ℝ) ^ j) := by
+      rw [hYdef, brun_cast_Y_pow24]
+      exact hscale (brun_pow24_div_le j)
     have hBj1_eq : Bj1 = Bj * B := by
       rw [hBj1def, hBjdef]
       exact pow_succ B j
@@ -1503,26 +1143,10 @@ theorem brun_twin_prime_reciprocal_series_summable :
     have hj1sqne : ((((j + 1 : ℕ)) : ℝ) ^ 2) ≠ 0 := ne_of_gt hj1sqpos
     have hlog2sqpos : (0 : ℝ) < (Real.log 2) ^ 2 := pow_pos hlog2pos 2
     have hlog2sqne : (Real.log 2) ^ 2 ≠ 0 := ne_of_gt hlog2sqpos
-    have hlogineq0 := brun_log_mul_le j
-    have hYcast_eq : ((((2 ^ j : ℕ)) : ℝ)) = ((Y : ℕ) : ℝ) := by rw [hYdef]
-    have hlogineq : ((((j + 1 : ℕ)) : ℝ)) * Real.log 2
-        ≤ 2 * Real.log (((Y : ℕ) : ℝ) + 1) := by
-      have h := hlogineq0
-      rw [hYcast_eq] at h
-      exact h
-    have ha_nonneg : (0 : ℝ) ≤ ((((j + 1 : ℕ)) : ℝ)) * Real.log 2 :=
-      mul_nonneg (Nat.cast_nonneg _) (le_of_lt hlog2pos)
-    have hsq : ((((j + 1 : ℕ)) : ℝ) * Real.log 2) ^ 2
-        ≤ (2 * Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2 :=
-      pow_le_pow_left₀ ha_nonneg hlogineq 2
-    have hsq' : ((((j + 1 : ℕ)) : ℝ) ^ 2) * ((Real.log 2) ^ 2)
-        ≤ 4 * ((Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2) := by
-      have hL : ((((j + 1 : ℕ)) : ℝ) * Real.log 2) ^ 2
-          = ((((j + 1 : ℕ)) : ℝ) ^ 2) * ((Real.log 2) ^ 2) := by ring
-      have hR : (2 * Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2
-          = 4 * ((Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2) := by ring
-      rw [hL, hR] at hsq
-      exact hsq
+    have hsq' : (((j + 1 : ℕ) : ℝ) ^ 2) * (Real.log 2) ^ 2 ≤
+        4 * (Real.log ((Y : ℝ) + 1)) ^ 2 := by
+      rw [← mul_pow, hYdef]
+      exact sq_le_four_mul_sq (mul_nonneg (Nat.cast_nonneg _) hlog2pos.le) (brun_log_mul_le j)
     have h2_35pos : (0 : ℝ) < (2 : ℝ) ^ 35 := by positivity
     have h237 : (2 : ℝ) ^ 37 = 4 * (2 : ℝ) ^ 35 := by
       have h : (37 : ℕ) = 35 + 2 := by norm_num
@@ -1553,31 +1177,10 @@ theorem brun_twin_prime_reciprocal_series_summable :
         ring
       rw [hLHS_rw, hRHS_rw]
       exact hmul
-    have hexpand : Cb * (((Y : ℝ) ^ 2 + 1 + 4 * ((Bj1 : ℕ) : ℝ) /
-        (Real.log ((Y : ℝ) + 1)) ^ 2 + (Y : ℝ) ^ 24))
-        = Cb * (((Y : ℕ) : ℝ) ^ 2 + 1) +
-          Cb * (4 * ((Bj1 : ℕ) : ℝ) / (Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2) +
-          Cb * (((Y : ℕ) : ℝ) ^ 24) := by
-      ring
-    have hc_eq : c j = 6 * ((1 / 2 : ℝ) ^ j) + L * (1 / (((((j + 1 : ℕ)) : ℝ) ^ 2))) :=
-      rfl
-    rw [hexpand] at hleCb
-    have hfinal : Cb * (((Y : ℕ) : ℝ) ^ 2 + 1) +
-          Cb * (4 * ((Bj1 : ℕ) : ℝ) / (Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2) +
-          Cb * (((Y : ℕ) : ℝ) ^ 24)
-        ≤ 6 * ((1 / 2 : ℝ) ^ j) + L * (1 / (((((j + 1 : ℕ)) : ℝ) ^ 2))) := by
-      have h13 : Cb * (((Y : ℕ) : ℝ) ^ 2 + 1) + Cb * (((Y : ℕ) : ℝ) ^ 24)
-          ≤ 4 * ((1 / 2 : ℝ) ^ j) + 2 * ((1 / 2 : ℝ) ^ j) := add_le_add hterm1 hterm3
-      have h6 : (4 : ℝ) * ((1 / 2 : ℝ) ^ j) + 2 * ((1 / 2 : ℝ) ^ j)
-          = 6 * ((1 / 2 : ℝ) ^ j) := by ring
-      linarith [h13, hterm2, h6]
-    have hle_c : Cb * (((Y : ℕ) : ℝ) ^ 2 + 1) +
-          Cb * (4 * ((Bj1 : ℕ) : ℝ) / (Real.log (((Y : ℕ) : ℝ) + 1)) ^ 2) +
-          Cb * (((Y : ℕ) : ℝ) ^ 24)
-        ≤ c j := by
-      rw [hc_eq]
-      exact hfinal
-    exact le_trans hleCb hle_c
+    refine hleCb.trans ?_
+    rw [mul_add, mul_add, add_right_comm, hcdef]
+    refine add_le_add ?_ hterm2
+    exact (add_le_add hterm1 hterm3).trans_eq (by ring)
 
 end MathlibExt.NumberTheory.PrimeCounting.BrunTwinPrimeReciprocalsWanted
 end

@@ -5,7 +5,7 @@ $m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
 $A = \{a_0, a_1, \dots, a_m\}$, let $t_0, t_1, \dots, t_m$ be positive integers, let
 $\mathcal{A}$ be the sequence in which each $a_i$ occurs $t_i$ times, and let
 $h = t_0 + t_1 + \dots + t_m$. Let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
+$\alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
 $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, and write $E$ for the equality
 $|\Sigma^\beta_\alpha(\mathcal{A})| = L(\bar r, h - \beta)$, where $L$ is the Yang–Chen bound.
 For an integer $e$ and a set $X$ write $e \cdot X = \{e x : x \in X\}$. Then:
@@ -19,4 +19,4 @@ $e > 0$.
 
 ## Sources
 
-- Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24 (2024), Article A116, Theorem 18.
+- Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24 (2024), Article A116, Theorem 18, for $\alpha \ge 1$; the extension to $\alpha = 0$ is derived here.

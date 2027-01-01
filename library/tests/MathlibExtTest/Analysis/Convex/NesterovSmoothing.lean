@@ -23,7 +23,8 @@ example (μ : ℝ) (hμ : 0 ≤ μ) (x : ℝ) :
       smoothedMax (ContinuousLinearMap.id ℝ ℝ) (fun _ => 0) (fun u => u ^ 2 / 2)
         (Set.Icc (-1) 1) 0 x :=
   (smoothedMax_le_and_le (ContinuousLinearMap.id ℝ ℝ) isCompact_Icc
-    ⟨0, by norm_num⟩ continuousOn_const (by fun_prop) (fun u _ => by positivity) hμ x).1
+    (by fun_prop : ContinuousOn (fun u : ℝ => u ^ 2 / 2) _).upperSemicontinuousOn
+    (fun u _ => by positivity) hμ x).1
 
 -- On the same interval, the Huber smoothing has a global gradient Lipschitz bound of `1 / μ`.
 example (μ : ℝ) (hμ : 0 < μ) :
@@ -40,8 +41,9 @@ example (μ : ℝ) (hμ : 0 < μ) :
     rw [Real.norm_eq_abs, sq_abs]
     ring
   have h := smoothedMax_convex_differentiable_lipschitz (ContinuousLinearMap.id ℝ ℝ)
-    (φ := fun _ => 0) isCompact_Icc ⟨0, by norm_num⟩ hQc continuousOn_const
-    (convexOn_const _ hQc) (by fun_prop) zero_lt_one hd hμ
+    (φ := fun _ => 0) isCompact_Icc continuousOn_const.lowerSemicontinuousOn
+    (convexOn_const _ hQc)
+    (by fun_prop : ContinuousOn (fun u : ℝ => u ^ 2 / 2) _).lowerSemicontinuousOn zero_lt_one hd hμ
   simpa only [ContinuousLinearMap.norm_id, one_pow, mul_one] using h
 
 end MathlibExt.Analysis.Convex.NesterovSmoothing

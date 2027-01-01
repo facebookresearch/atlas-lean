@@ -28,15 +28,17 @@ open scoped Real Topology
 
 namespace MetaMathlibExt
 
-private theorem arctan_sub_div {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ω : ℝ) :
+private theorem arctan_sub_div {a b : ℝ} (hab' : 0 < a * b) (ω : ℝ) :
     Real.arctan (ω / a) - Real.arctan (ω / b) =
       Real.arctan ((b - a) * ω / (a * b + ω ^ 2)) := by
-  have hab := mul_ne_zero ha.ne' hb.ne'
+  have hab := hab'.ne'
+  have ha : a ≠ 0 := left_ne_zero_of_mul hab
+  have hb : b ≠ 0 := right_ne_zero_of_mul hab
   have hprod : ω / a * -(ω / b) = -(ω ^ 2 / (a * b)) := by
     field_simp
   have h : ω / a * -(ω / b) < 1 := by
     rw [hprod]
-    have : 0 ≤ ω ^ 2 / (a * b) := by positivity
+    have : 0 ≤ ω ^ 2 / (a * b) := div_nonneg (sq_nonneg ω) hab'.le
     linarith
   have hnum : ω / a + -(ω / b) = (b - a) * ω / (a * b) := by
     field_simp
@@ -68,17 +70,18 @@ private theorem phaseKernel_mono {c : ℝ} (hc : 0 < c) :
     have h₂ := mul_le_mul hx' hx' hr.le hxpos.le
     exact (hcross y x).2 (mul_pos_of_neg_of_neg (sub_neg.mpr hxy) (sub_neg.mpr (by nlinarith)))
 
-/-- If `0 ≤ r`, `g` is strictly increasing on `[0, r]` and strictly decreasing on `[r, ∞)`, and
-`F` is strictly monotone, then `F ∘ g` is strictly increasing on `[0, r]`, strictly decreasing
-on `[r, ∞)`, and attains its unique maximum on `[0, ∞)` at `r`. -/
+/-- If `g` is strictly increasing on `[0, r]` and strictly decreasing on `[r, ∞)`, and `F` is
+strictly monotone, then `F ∘ g` is strictly increasing on `[0, r]`, strictly decreasing on
+`[r, ∞)`, and `F (g ω) < F (g r)` for every `ω ≥ 0` other than `r`. No sign condition on `r` is
+needed; for `0 ≤ r` this says that `F ∘ g` has its unique maximum on `[0, ∞)` at `r`. -/
 private theorem strictMono_comp_unimodal {β : Type*} [Preorder β] {F : ℝ → β} {g : ℝ → ℝ}
-    {r : ℝ} (hF : StrictMono F) (hr : 0 ≤ r) (hmono : StrictMonoOn g (Icc 0 r))
+    {r : ℝ} (hF : StrictMono F) (hmono : StrictMonoOn g (Icc 0 r))
     (hanti : StrictAntiOn g (Ici r)) :
     StrictMonoOn (F ∘ g) (Icc 0 r) ∧ StrictAntiOn (F ∘ g) (Ici r) ∧
       ∀ ω ≥ 0, ω ≠ r → F (g ω) < F (g r) := by
   refine ⟨hF.comp_strictMonoOn hmono, hF.comp_strictAntiOn hanti, fun ω hω hne ↦ ?_⟩
   rcases lt_or_gt_of_ne hne with h | h
-  · exact hF (hmono ⟨hω, h.le⟩ ⟨hr, le_rfl⟩ h)
+  · exact hF (hmono ⟨hω, h.le⟩ ⟨hω.trans h.le, le_rfl⟩ h)
   · exact hF (hanti le_rfl h.le h)
 
 /-- For `k, a, b > 0`, the gain of `C(iω) = k (a + iω)/(b + iω)` is
@@ -178,12 +181,12 @@ theorem lead_lag_frequency_response {k a b : ℝ} (hk : 0 < k) (ha : 0 < a) (hb 
   obtain ⟨hmono, hanti⟩ := phaseKernel_mono hab
   have hφ : φ = fun ω ↦ Real.arctan ((b - a) * (ω / (a * b + ω ^ 2))) :=
     funext fun ω ↦ by rw [harg, mul_div_assoc]
-  refine ⟨fun ω ↦ ⟨hgain ω, (harg ω).trans (arctan_sub_div ha hb ω).symm,
+  refine ⟨fun ω ↦ ⟨hgain ω, (harg ω).trans (arctan_sub_div (mul_pos ha hb) ω).symm,
     harg ω ▸ Real.arctan_mem_Ioo _⟩, hdc, hlimit, hsin, htan, ?_, ?_⟩
   · intro hlead
     have hba := sub_pos.mpr hlead
     obtain ⟨h₁, h₂, h₃⟩ := strictMono_comp_unimodal
-      (Real.arctan_strictMono.comp (strictMono_mul_left_of_pos hba)) hr.le hmono hanti
+      (Real.arctan_strictMono.comp (strictMono_mul_left_of_pos hba)) hmono hanti
     refine ⟨fun ω hω ↦ ?_, hφ ▸ h₁, hφ ▸ h₂, hφ ▸ h₃⟩
     rw [harg, Real.arctan_pos]
     positivity
@@ -192,7 +195,7 @@ theorem lead_lag_frequency_response {k a b : ℝ} (hk : 0 < k) (ha : 0 < a) (hb 
     -- `y ↦ arctan ((b - a) * y)` is strictly antitone, i.e. monotone into the order dual.
     obtain ⟨h₁, h₂, h₃⟩ := strictMono_comp_unimodal
       (Real.arctan_strictMono.comp_strictAnti (strictAnti_mul_left hba)).dual_right
-      hr.le hmono hanti
+      hmono hanti
     refine ⟨fun ω hω ↦ ?_, hφ ▸ h₁, hφ ▸ h₂, hφ ▸ h₃⟩
     rw [harg, Real.arctan_lt_zero]
     exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hba hω) (by positivity)

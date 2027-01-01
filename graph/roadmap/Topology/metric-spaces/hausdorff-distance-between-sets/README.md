@@ -9,6 +9,7 @@ A Hausdorff distance at most $r$ means that every point of each set lies at dist
 ## Statements
 
 - [Extended Hausdorff distance](extended-distance.md)
+- [Distance to a nonempty set and intersection with an open ball](distance-to-a-set-and-open-balls.md)
 - [Real-valued Hausdorff distance](real-distance.md)
 - [Finiteness for bounded nonempty sets](finite-distance.md)
 - [Nonnegativity of the Hausdorff distance](nonnegativity.md)
@@ -18,6 +19,7 @@ A Hausdorff distance at most $r$ means that every point of each set lies at dist
 - [Zero Hausdorff distance and equality of closures](zero-and-closures.md)
 - [Separation of closed sets at finite Hausdorff distance](zero-on-closed-sets.md)
 - [The Hausdorff metric on nonempty compact sets](metric-on-nonempty-compacts.md)
+- [Distance to a set compared with distance to a member](distance-to-a-set-compared-with-distance-to-a-member.md)
 
 ## Sources
 

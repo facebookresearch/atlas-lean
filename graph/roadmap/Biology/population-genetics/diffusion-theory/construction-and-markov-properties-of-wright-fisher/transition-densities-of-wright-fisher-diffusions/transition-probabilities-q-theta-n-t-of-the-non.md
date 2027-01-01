@@ -45,36 +45,30 @@ zero; the positive-$\theta$ assertion about absorption at zero does not apply.
 
 ## Depends on
 
+- [Rate matrix](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Path of a continuous-time Markov chain](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 - [Neutral Tavaré formula, for the boundary comparison](../../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 
-## Expansion
+## Proof depends on
 
-Construct the finite chain using independent holding times
-$E_k\sim\operatorname{Exp}(\lambda_k)$. For $s>0$ its occupancy transform is
-
-$$\int_0^\infty e^{-st}p^\theta_{ij}(t)\,dt
- =\frac{\prod_{r=j+1}^i\lambda_r}{\prod_{r=j}^i(s+\lambda_r)},\quad0\le j\le i.$$
-
-The distinct rates satisfy
-$\lambda_r-\lambda_k=(r-k)(r+k+\theta-1)/2$. Partial fractions and inversion
-give the finite formulas, including the pole at zero for $j=0$. The neutral
-formula is a boundary comparison, not a proof of the positive-mutation case.
-
-For the entrance construction let $S_j=\sum_{k=j+1}^\infty E_k$ for $j\ge0$.
-The total mean $\sum_{k=1}^\infty1/\lambda_k$ is finite, so $S_0<\infty$
-almost surely and $S_j\downarrow0$. Put $B_t=j$ when
-$S_j\le t<S_{j-1}$ for $j\ge1$, and $B_t=0$ when $t\ge S_0$.
-The finite chains under this holding-time coupling converge at each fixed
-positive time to this process almost surely; equality with a jump time has
-probability zero.
-
-For fixed $j$ the finite-series factor $i_{[k]}/(i+\theta)_{(k)}$ is in
-$[0,1]$ for $k\le i$ and tends to one as $i\to\infty$; set it to zero for
-$k>i$. The other coefficients have at most $\exp(O(k\log(k+1)))$ growth,
-whereas $\rho_k(t)$ decays as $\exp(-tk^2/2+O(k))$. Dominated convergence
-therefore gives the entrance series. Nonnegativity and normalization come
-from the entrance process, not from an unjustified rearrangement of a
-double alternating series.
+- [Jump-and-holding-time construction of a minimal CTMC](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/jump-and-holding-time-construction-for-minimal-ctmcs.md)
+- [Exponential Law](../../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
+- [Coordinates of a product of probability spaces are independent](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [I Indep bi Sup of pairwise disjoint](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [The memoryless property characterizes the exponential law](../../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [Occupancy probability of a phase](../../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-sum-le-lt-sum-eq-hypoexp-occupan.md)
+- [Sums of independent exponential variables with distinct rates are hypoexponential](../../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/has-law-sum-hypoexp-measure.md)
+- [Moment generating function of the exponential distribution](../../../../../Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/mgf-id-exp-measure.md)
+- [The integral of a product of independent functions](../../../../../Probability/foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md)
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Partial fractions in an algebra where the factors are invertible](../../../../../Algebra/polynomials/partial-fraction-decomposition/partial-fractions-in-an-algebra.md)
+- [Uniqueness from a one-sided Laplace transform on a real ray](../../../../../Analysis/harmonic-analysis/integral-transforms/uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md)
+- [Tavaré's formula](../../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/exp-block-counting-generator-apply.md)
+- [Mean of an exponentially distributed random variable](../../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-eq-inv-of-exp-measure.md)
+- [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
+- [The ratio test for an absolute value](../../../../../Analysis/sequences-and-series/convergence/convergence-tests/a-geometric-ratio-bound-gives-cauchy-partial-sum/the-ratio-test-for-an-absolute-value.md)
+- [Counting-measure integrals are unordered sums](../../../../../MeasureTheory/integration/bochner-integration-and-integrability/nonnegative-integration-against-counting-measure/counting-measure-integrals-are-unordered-sums.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources
 

@@ -315,6 +315,19 @@ private theorem sched_total_eq {k n e : ℕ} (hk : k ≤ n) (hkp : k.choose 2 �
   simp only [schedBase2, schedBase1, schedBase0, schedL0, schedL1, schedL2, schedB]
   omega
 
+-- Count the places left in each slot after its two anchors and its dummy block.
+private theorem sched_block_sizes {k n e : ℕ} (hk : k ≤ n) (hkp : k.choose 2 ≤ e) :
+    let b := schedB n e
+    let base0 := schedBase0 n e
+    let base1 := schedBase1 k n e
+    let base2 := schedBase2 k n e
+    base0 = 6 + n + e ∧ base0 < base1 ∧ base1 < base2 ∧ base2 < 3 * b ∧
+      2 + k + (base1 - base0) = b ∧
+      2 + (n - k) + k.choose 2 + (base2 - base1) = b ∧
+      2 + (e - k.choose 2) + (3 * b - base2) = b := by
+  dsimp only [schedBase2, schedBase1, schedBase0, schedL0, schedL1, schedB]
+  exact ⟨rfl, by omega, by omega, by omega, by omega, by omega, by omega⟩
+
 private theorem mem_schedPrec {k n : ℕ} {bits : List Bool} (p : ℕ × ℕ) :
     p ∈ schedPrec k n bits ↔
       p = (0, 1) ∨ p = (2, 3) ∨ p = (4, 5) ∨
@@ -557,26 +570,8 @@ private theorem pin_tight_schedule {k n : ℕ} {bits : List Bool}
     (∀ t : Fin (3 * b), 6 + n ≤ t.1 → t.1 < base0 → 1 ≤ σ' t) := by
   dsimp only
   have hN := sched_total_eq hk hkp
-  have hB : schedB n (revEdgesOfBits n bits).length = n + (revEdgesOfBits n bits).length + 3 := rfl
-  have hL0 : schedL0 k n (revEdgesOfBits n bits).length =
-      (n - k) + (revEdgesOfBits n bits).length + 1 := rfl
-  have hL1 : schedL1 k (revEdgesOfBits n bits).length =
-      ((revEdgesOfBits n bits).length - k.choose 2) + k + 1 := rfl
-  have hL2 : schedL2 k n = n + k.choose 2 + 1 := rfl
-  have hB0 : schedBase0 n (revEdgesOfBits n bits).length =
-      6 + n + (revEdgesOfBits n bits).length := rfl
-  have hB1 : schedBase1 k n (revEdgesOfBits n bits).length =
-      schedBase0 n (revEdgesOfBits n bits).length +
-        schedL0 k n (revEdgesOfBits n bits).length := rfl
-  have hB2 : schedBase2 k n (revEdgesOfBits n bits).length =
-      schedBase1 k n (revEdgesOfBits n bits).length +
-        schedL1 k (revEdgesOfBits n bits).length := rfl
-  have hbase01 : schedBase0 n (revEdgesOfBits n bits).length <
-      schedBase1 k n (revEdgesOfBits n bits).length := by omega
-  have hbase12 : schedBase1 k n (revEdgesOfBits n bits).length <
-      schedBase2 k n (revEdgesOfBits n bits).length := by omega
-  have hbase2N : schedBase2 k n (revEdgesOfBits n bits).length <
-      schedBase2 k n (revEdgesOfBits n bits).length + schedL2 k n := by omega
+  obtain ⟨hb0, hbase01, hbase12, hlast, _⟩ := sched_block_sizes hk hkp
+  have hbase2N := hlast.trans_eq hN.symm
   have hr0_prec : (schedBase0 n (revEdgesOfBits n bits).length, 0) ∈ schedPrec k n bits := by
     rw [mem_schedPrec]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨le_rfl, hbase01, Or.inl rfl⟩))))
@@ -662,6 +657,26 @@ private theorem pin_tight_schedule {k n : ℕ} {bits : List Bool}
     have := hprec' ⟨6 + (revEdgesOfBits n bits)[t.1 - (6 + n)].1, by omega⟩ t hp
     omega
 
+private theorem card_anchors_block {N a b lo hi : ℕ} (hab : a < b) (hb : b < lo)
+    (hlo : lo ≤ hi) (hhi : hi ≤ N) :
+    (Finset.univ.filter fun t : Fin N =>
+      t.1 = a ∨ t.1 = b ∨ (lo ≤ t.1 ∧ t.1 < hi)).card = 2 + (hi - lo) := by
+  calc
+    _ = ({a, b} ∪ Finset.Ico lo hi : Finset ℕ).card := by
+      refine Finset.card_bij (fun t _ => t.1) ?_ (fun _ _ _ _ h => Fin.ext h) ?_
+      · intro t ht
+        simpa only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Ico,
+          Finset.mem_filter, Finset.mem_univ, true_and, or_assoc] using ht
+      · intro x hx
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Ico,
+          or_assoc] at hx
+        exact ⟨⟨x, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩, rfl⟩
+    _ = _ := by
+      rw [Finset.card_union_of_disjoint, Finset.card_pair hab.ne, Nat.card_Ico]
+      rw [Finset.disjoint_left]
+      simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_Ico]
+      omega
+
 private theorem feasible_schedInstance_mp {k n : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length)
     (hk : k ≤ n) (hkp : k.choose 2 ≤ (revEdgesOfBits n bits).length)
@@ -671,20 +686,10 @@ private theorem feasible_schedInstance_mp {k n : ℕ} {bits : List Bool}
   classical
   set e := (revEdgesOfBits n bits).length
   set b := schedB n e
-  set l0 := schedL0 k n e
-  set l1 := schedL1 k e
-  set l2 := schedL2 k n
   set base0 := schedBase0 n e
   set base1 := schedBase1 k n e
   set base2 := schedBase2 k n e
-  have hN : base2 + l2 = 3 * b := sched_total_eq hk hkp
-  have hb_eq : b = n + e + 3 := rfl
-  have hl0_eq : l0 = (n - k) + e + 1 := rfl
-  have hl1_eq : l1 = (e - k.choose 2) + k + 1 := rfl
-  have hl2_eq : l2 = n + k.choose 2 + 1 := rfl
-  have hb0_eq : base0 = 6 + n + e := rfl
-  have hb1_eq : base1 = base0 + l0 := rfl
-  have hb2_eq : base2 = base1 + l1 := rfl
+  obtain ⟨hb0, h01, h12, h2N, hsize0, _, hsize2⟩ := sched_block_sizes hk hkp
   have hlen : (schedInstance k n bits).1.length = 3 * b := List.length_replicate
   obtain ⟨σ, hcap, hprec, hsum⟩ := hfeas
   let σ' : Fin (3 * b) → ℕ := fun t => σ (t.cast hlen.symm)
@@ -755,33 +760,8 @@ private theorem feasible_schedInstance_mp {k n : ℕ} {bits : List Bool}
       · exact hσ2 t h2
       · exact hσ4 t h4
       · exact hσr' t h1 h2
-  have hP0_card : P0.card = 2 + l0 := by
-    have heq : P0.card = ({2, 4} ∪ Finset.Ico base0 base1 : Finset ℕ).card := by
-      refine Finset.card_bij (fun t _ => t.1) ?_ ?_ ?_
-      · intro t ht
-        simp only [P0, Finset.mem_filter, Finset.mem_univ, true_and] at ht
-        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Ico]
-        rcases ht with h | h | h
-        · exact Or.inl (Or.inl h)
-        · exact Or.inl (Or.inr h)
-        · exact Or.inr h
-      · intro t₁ _ t₂ _ h; exact Fin.ext h
-      · intro x hx
-        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-          Finset.mem_Ico] at hx
-        refine ⟨⟨x, by omega⟩, ?_, rfl⟩
-        simp only [P0, Finset.mem_filter, Finset.mem_univ, true_and]
-        rcases hx with (h | h) | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-    rw [heq, Finset.card_union_of_disjoint]
-    · rw [Finset.card_pair (by decide), Nat.card_Ico]; omega
-    · rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx1
-      simp only [Finset.mem_Ico] at hx2
-      omega
+  have hP0_card : P0.card = 2 + (base1 - base0) :=
+    card_anchors_block (by decide : 2 < 4) (by omega) h01.le (h12.trans h2N).le
   have hdisj0 : Disjoint V0 P0 := Finset.disjoint_filter.mpr fun t _ h1 h2 => by omega
   have hV0_card : V0.card = k := by
     rw [hslot0_eq, Finset.card_union_of_disjoint hdisj0, hP0_card] at hc0
@@ -797,33 +777,9 @@ private theorem feasible_schedInstance_mp {k n : ℕ} {bits : List Bool}
     · exact hσ1 t h1
     · exact hσ3 t h3
     · exact hσw' t hw
-  have hP2_card : P2.card = 2 + l2 := by
-    have heq : P2.card = ({1, 3} ∪ Finset.Ico base2 (3 * b) : Finset ℕ).card := by
-      refine Finset.card_bij (fun t _ => t.1) ?_ ?_ ?_
-      · intro t ht
-        simp only [P2, Finset.mem_filter, Finset.mem_univ, true_and] at ht
-        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Ico]
-        rcases ht with h | h | h
-        · exact Or.inl (Or.inl h)
-        · exact Or.inl (Or.inr h)
-        · exact Or.inr ⟨h, t.2⟩
-      · intro t₁ _ t₂ _ h; exact Fin.ext h
-      · intro x hx
-        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-          Finset.mem_Ico] at hx
-        refine ⟨⟨x, by omega⟩, ?_, rfl⟩
-        simp only [P2, Finset.mem_filter, Finset.mem_univ, true_and]
-        rcases hx with (h | h) | ⟨h1, _⟩
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h1)
-    rw [heq, Finset.card_union_of_disjoint]
-    · rw [Finset.card_pair (by decide), Nat.card_Ico]; omega
-    · rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx1
-      simp only [Finset.mem_Ico] at hx2
-      omega
+  have hP2_card : P2.card = 2 + (3 * b - base2) := by
+    simpa only [Fin.isLt, and_true] using
+      card_anchors_block (by decide : 1 < 3) (by omega) h2N.le le_rfl
   have hdisj2 : Disjoint E2 P2 := Finset.disjoint_filter.mpr fun t _ h1 h2 => by omega
   have hE2_le : E2.card ≤ e - k.choose 2 := by
     have := Finset.card_le_card hsub2
@@ -948,12 +904,13 @@ private theorem cliqueSchedRaw_v (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Fi
   dsimp only
   split_ifs <;> omega
 
+@[reducible] private def cliqueEdgeIn (n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ)
+    (x : ℕ) : Prop :=
+  ∃ h : x - (6 + n) < revEs.length, (revEs[x - (6 + n)]'h).1 ∈ S ∧ (revEs[x - (6 + n)]'h).2 ∈ S
+
 private theorem cliqueSchedRaw_e (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ) {x : ℕ}
     (h1 : 6 + n ≤ x) (h2 : x < schedBase0 n revEs.length) :
-    cliqueSchedRaw k n revEs S x =
-      if ∃ h : x - (6 + n) < revEs.length,
-          (revEs[x - (6 + n)]'h).1 ∈ S ∧ (revEs[x - (6 + n)]'h).2 ∈ S
-      then 1 else 2 := by
+    cliqueSchedRaw k n revEs S x = if cliqueEdgeIn n revEs S x then 1 else 2 := by
   have hidx : x - (6 + n) < revEs.length := by simp only [schedBase0] at h2; omega
   unfold cliqueSchedRaw
   dsimp only
@@ -964,69 +921,58 @@ private theorem cliqueSchedRaw_e (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Fi
   · rw [ite_eq_left hES, ite_eq_left ⟨hidx, hES⟩]
   · rw [ite_eq_right hES, ite_eq_right fun ⟨_, h⟩ => hES h]
 
-private theorem cliqueSchedRaw_r (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ) {x : ℕ}
-    (h1 : schedBase0 n revEs.length ≤ x) (h2 : x < schedBase1 k n revEs.length) :
-    cliqueSchedRaw k n revEs S x = 0 := by
-  have hge : 6 + n ≤ x := by simp only [schedBase0] at h1; omega
-  unfold cliqueSchedRaw
-  dsimp only
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_left h2]
-
-private theorem cliqueSchedRaw_s (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ) {x : ℕ}
-    (h1 : schedBase1 k n revEs.length ≤ x) (h2 : x < schedBase2 k n revEs.length) :
-    cliqueSchedRaw k n revEs S x = 1 := by
-  have hge0 : schedBase0 n revEs.length ≤ x := by simp only [schedBase1] at h1; omega
-  have hge : 6 + n ≤ x := by simp only [schedBase0] at hge0; omega
-  unfold cliqueSchedRaw
-  dsimp only
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2]
-
-private theorem cliqueSchedRaw_w (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ) {x : ℕ}
-    (h1 : schedBase2 k n revEs.length ≤ x) :
-    cliqueSchedRaw k n revEs S x = 2 := by
-  have hge1 : schedBase1 k n revEs.length ≤ x := by simp only [schedBase2] at h1; omega
-  have hge0 : schedBase0 n revEs.length ≤ x := by simp only [schedBase1] at hge1; omega
-  have hge : 6 + n ≤ x := by simp only [schedBase0] at hge0; omega
-  unfold cliqueSchedRaw
-  dsimp only
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-    dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_right (by omega),
-    ite_eq_right (by omega)]
+private theorem cliqueSchedRaw_slots (k n : ℕ) (revEs : List (ℕ × ℕ)) (S : Finset ℕ) :
+    let σ := cliqueSchedRaw k n revEs S
+    let base0 := schedBase0 n revEs.length
+    let base1 := schedBase1 k n revEs.length
+    let base2 := schedBase2 k n revEs.length
+    σ 0 = 1 ∧ σ 1 = 2 ∧ σ 2 = 0 ∧ σ 3 = 2 ∧ σ 4 = 0 ∧ σ 5 = 1 ∧
+    (∀ x, 6 ≤ x → x < 6 + n → σ x = if (x - 6) ∈ S then 0 else 1) ∧
+    (∀ x, 6 + n ≤ x → x < base0 → σ x = if cliqueEdgeIn n revEs S x then 1 else 2) ∧
+    (∀ x, base0 ≤ x → x < base1 → σ x = 0) ∧
+    (∀ x, base1 ≤ x → x < base2 → σ x = 1) ∧
+    (∀ x, base2 ≤ x → σ x = 2) := by
+  have hdummy (x : ℕ) (hx : schedBase0 n revEs.length ≤ x) :
+      cliqueSchedRaw k n revEs S x = if x < schedBase1 k n revEs.length then 0
+        else if x < schedBase2 k n revEs.length then 1 else 2 := by
+    have hge : 6 + n ≤ x := by simp only [schedBase0] at hx; omega
+    unfold cliqueSchedRaw
+    dsimp only
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      dite_eq_right (by omega), dite_eq_right (by omega)]
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, @cliqueSchedRaw_v k n revEs S,
+    @cliqueSchedRaw_e k n revEs S, ?_, ?_, ?_⟩
+  · intro x h1 h2
+    rw [hdummy x h1, ite_eq_left h2]
+  · intro x h1 h2
+    have h0 : schedBase0 n revEs.length ≤ x := by simp only [schedBase1] at h1; omega
+    rw [hdummy x h0, ite_eq_right (not_lt.mpr h1), ite_eq_left h2]
+  · intro x h2
+    have h1 : schedBase1 k n revEs.length ≤ x := by simp only [schedBase2] at h2; omega
+    have h0 : schedBase0 n revEs.length ≤ x := by simp only [schedBase1] at h1; omega
+    rw [hdummy x h0, ite_eq_right (not_lt.mpr h1), ite_eq_right (not_lt.mpr h2)]
 
 private theorem cliqueSchedRaw_slot_cards {k n : ℕ} {revEs : List (ℕ × ℕ)} {S : Finset ℕ}
     (hk : k ≤ n) (hkp : k.choose 2 ≤ revEs.length)
     (hV_in : ((Finset.Ico 6 (6 + n)).filter fun x => (x - 6) ∈ S).card = k)
-    (hE_in : ((Finset.Ico (6 + n) (schedBase0 n revEs.length)).filter fun x =>
-      ∃ h : x - (6 + n) < revEs.length,
-        (revEs[x - (6 + n)]'h).1 ∈ S ∧ (revEs[x - (6 + n)]'h).2 ∈ S).card = k.choose 2) :
+    (hE_in : ((Finset.Ico (6 + n) (schedBase0 n revEs.length)).filter
+      (cliqueEdgeIn n revEs S)).card = k.choose 2) :
     let b := schedB n revEs.length
     ((Finset.range (3 * b)).filter fun x => cliqueSchedRaw k n revEs S x = 0).card = b ∧
     ((Finset.range (3 * b)).filter fun x => cliqueSchedRaw k n revEs S x = 1).card = b ∧
     ((Finset.range (3 * b)).filter fun x => cliqueSchedRaw k n revEs S x = 2).card = b := by
   classical
+  obtain ⟨hσ0_val, hσ1_val, hσ2_val, hσ3_val, hσ4_val, hσ5_val, hσ_v, hσ_e, hσ_r, hσ_s, hσ_w⟩ :=
+    cliqueSchedRaw_slots k n revEs S
+  set σRaw := cliqueSchedRaw k n revEs S
+  set edgeIn := cliqueEdgeIn n revEs S
   set e := revEs.length
   set b := schedB n e
-  set l0 := schedL0 k n e
-  set l1 := schedL1 k e
-  set l2 := schedL2 k n
   set base0 := schedBase0 n e
   set base1 := schedBase1 k n e
   set base2 := schedBase2 k n e
-  have hN : base2 + l2 = 3 * b := sched_total_eq hk hkp
-  have hb_eq : b = n + e + 3 := rfl
-  have hl0_eq : l0 = (n - k) + e + 1 := rfl
-  have hl1_eq : l1 = (e - k.choose 2) + k + 1 := rfl
-  have hl2_eq : l2 = n + k.choose 2 + 1 := rfl
-  have hb0_eq : base0 = 6 + n + e := rfl
-  have hb1_eq : base1 = base0 + l0 := rfl
-  have hb2_eq : base2 = base1 + l1 := rfl
-  let edgeIn : ℕ → Prop := fun x =>
-    ∃ h : x - (6 + n) < revEs.length, (revEs[x - (6 + n)]'h).1 ∈ S ∧ (revEs[x - (6 + n)]'h).2 ∈ S
+  obtain ⟨hb0, h01, h12, h2N, hsize0, hsize1, hsize2⟩ := sched_block_sizes hk hkp
   have hV_out : ((Finset.Ico 6 (6 + n)).filter fun x => (x - 6) ∉ S).card = n - k := by
     have htot := Finset.card_filter_add_card_filter_not (s := Finset.Ico 6 (6 + n))
       (fun x => (x - 6) ∈ S)
@@ -1036,23 +982,6 @@ private theorem cliqueSchedRaw_slot_cards {k n : ℕ} {revEs : List (ℕ × ℕ)
     have htot := Finset.card_filter_add_card_filter_not (s := Finset.Ico (6 + n) base0) edgeIn
     rw [hE_in, Nat.card_Ico] at htot
     omega
-  let σRaw := cliqueSchedRaw k n revEs S
-  have hσ0_val : σRaw 0 = 1 := rfl
-  have hσ1_val : σRaw 1 = 2 := rfl
-  have hσ2_val : σRaw 2 = 0 := rfl
-  have hσ3_val : σRaw 3 = 2 := rfl
-  have hσ4_val : σRaw 4 = 0 := rfl
-  have hσ5_val : σRaw 5 = 1 := rfl
-  have hσ_v : ∀ x, 6 ≤ x → x < 6 + n → σRaw x = if (x - 6) ∈ S then 0 else 1 :=
-    fun _ h1 h2 => cliqueSchedRaw_v k n revEs S h1 h2
-  have hσ_e : ∀ x, 6 + n ≤ x → x < base0 → σRaw x = if edgeIn x then 1 else 2 :=
-    fun _ h1 h2 => cliqueSchedRaw_e k n revEs S h1 h2
-  have hσ_r : ∀ x, base0 ≤ x → x < base1 → σRaw x = 0 :=
-    fun _ h1 h2 => cliqueSchedRaw_r k n revEs S h1 h2
-  have hσ_s : ∀ x, base1 ≤ x → x < base2 → σRaw x = 1 :=
-    fun _ h1 h2 => cliqueSchedRaw_s k n revEs S h1 h2
-  have hσ_w : ∀ x, base2 ≤ x → σRaw x = 2 :=
-    fun _ h1 => cliqueSchedRaw_w k n revEs S h1
   refine ⟨?_, ?_, ?_⟩
   · have hset : ((Finset.range (3 * b)).filter fun x => σRaw x = 0) =
         ({2, 4} ∪ ((Finset.Ico 6 (6 + n)).filter fun x => (x - 6) ∈ S)) ∪
@@ -1089,7 +1018,7 @@ private theorem cliqueSchedRaw_slot_cards {k n : ℕ} {revEs : List (ℕ × ℕ)
         · exact ⟨by omega, hσ_r x h1 h2⟩
     rw [hset, Finset.card_union_of_disjoint, Finset.card_union_of_disjoint,
       Finset.card_pair (by decide), hV_in, Nat.card_Ico]
-    · omega
+    · exact hsize0
     · rw [Finset.disjoint_left]; intro x h1 h2
       simp only [Finset.mem_insert, Finset.mem_singleton] at h1
       simp only [Finset.mem_filter, Finset.mem_Ico] at h2; omega
@@ -1154,7 +1083,7 @@ private theorem cliqueSchedRaw_slot_cards {k n : ℕ} {revEs : List (ℕ × ℕ)
       · have := (Finset.mem_Ico.mp (Finset.mem_filter.mp h1).1).2; omega
     rw [hset, Finset.card_union_of_disjoint hd3, Finset.card_union_of_disjoint hd2,
       Finset.card_union_of_disjoint hd1, Finset.card_pair (by decide), hV_out, hE_in, Nat.card_Ico]
-    omega
+    exact hsize1
   · let E2s := (Finset.Ico (6 + n) base0).filter fun x => ¬ edgeIn x
     have hset : ((Finset.range (3 * b)).filter fun x => σRaw x = 2) =
         ({1, 3} ∪ E2s) ∪ Finset.Ico base2 (3 * b) := by
@@ -1201,7 +1130,7 @@ private theorem cliqueSchedRaw_slot_cards {k n : ℕ} {revEs : List (ℕ × ℕ)
       · have := (Finset.mem_Ico.mp (Finset.mem_filter.mp h1).1).2; omega
     rw [hset, Finset.card_union_of_disjoint hd2, Finset.card_union_of_disjoint hd1,
       Finset.card_pair (by decide), hE_out, Nat.card_Ico]
-    omega
+    exact hsize2
 
 private theorem feasible_schedInstance_mpr {k n : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length)
@@ -1211,23 +1140,6 @@ private theorem feasible_schedInstance_mpr {k n : ℕ} {bits : List Bool}
     PrecedenceConstrainedSchedulingTotalCompletionFeasible (schedInstance k n bits) := by
   classical
   set revEs := revEdgesOfBits n bits
-  set e := revEs.length
-  set b := schedB n e
-  set l0 := schedL0 k n e
-  set l1 := schedL1 k e
-  set l2 := schedL2 k n
-  set base0 := schedBase0 n e
-  set base1 := schedBase1 k n e
-  set base2 := schedBase2 k n e
-  have hN : base2 + l2 = 3 * b := sched_total_eq hk hkp
-  have hb_eq : b = n + e + 3 := rfl
-  have hl0_eq : l0 = (n - k) + e + 1 := rfl
-  have hl1_eq : l1 = (e - k.choose 2) + k + 1 := rfl
-  have hl2_eq : l2 = n + k.choose 2 + 1 := rfl
-  have hb0_eq : base0 = 6 + n + e := rfl
-  have hb1_eq : base1 = base0 + l0 := rfl
-  have hb2_eq : base2 = base1 + l1 := rfl
-  have hlen : (schedInstance k n bits).1.length = 3 * b := List.length_replicate
   obtain ⟨S, hSn, hSc, es', hsub, hkp_le, hS⟩ := hdk
   let induced := revEs.filter fun p => p.1 ∈ S && p.2 ∈ S
   have hind_nodup : induced.Nodup := (revEdges_nodup n bits).sublist List.filter_sublist
@@ -1272,7 +1184,15 @@ private theorem feasible_schedInstance_mpr {k n : ℕ} {bits : List Bool}
       _ ≤ (S.powersetCard 2).card := Finset.card_le_card hsub_p
       _ = k.choose 2 := by rw [Finset.card_powersetCard, hSc]
   have hind_eq : induced.length = k.choose 2 := le_antisymm hind_le hind_ge
-  let σRaw := cliqueSchedRaw k n revEs S
+  obtain ⟨hσ0_val, hσ1_val, hσ2_val, hσ3_val, hσ4_val, hσ5_val, hσ_v, hσ_e, hσ_r, hσ_s, hσ_w⟩ :=
+    cliqueSchedRaw_slots k n revEs S
+  set σRaw := cliqueSchedRaw k n revEs S
+  set edgeIn := cliqueEdgeIn n revEs S
+  set e := revEs.length
+  set b := schedB n e
+  set base0 := schedBase0 n e
+  have hb0 : base0 = 6 + n + e := (sched_block_sizes hk hkp).1
+  have hlen : (schedInstance k n bits).1.length = 3 * b := List.length_replicate
   let σ : Task (schedInstance k n bits) → ℕ := fun t => σRaw t.1
   have h1 : ∀ l ∈ (schedInstance k n bits).1, l = 1 := fun _ hl => List.eq_of_mem_replicate hl
   have hslot_card (u : ℕ) :
@@ -1300,13 +1220,6 @@ private theorem feasible_schedInstance_mpr {k n : ℕ} {bits : List Bool}
           ⟨Finset.mem_Ico.mpr ⟨by omega, by have := hSn v hv; omega⟩, by simpa using hv⟩,
           by omega⟩
     rw [heq, hSc]
-  have hV_out : ((Finset.Ico 6 (6 + n)).filter fun x => (x - 6) ∉ S).card = n - k := by
-    have htot := Finset.card_filter_add_card_filter_not (s := Finset.Ico 6 (6 + n))
-      (fun x => (x - 6) ∈ S)
-    rw [hV_in, Nat.card_Ico] at htot
-    omega
-  let edgeIn : ℕ → Prop := fun x =>
-    ∃ h : x - (6 + n) < revEs.length, (revEs[x - (6 + n)]'h).1 ∈ S ∧ (revEs[x - (6 + n)]'h).2 ∈ S
   have hE_in : ((Finset.Ico (6 + n) base0).filter edgeIn).card = k.choose 2 := by
     have heq : ((Finset.Ico (6 + n) base0).filter edgeIn).card = induced.toFinset.card := by
       refine Finset.card_bij
@@ -1334,22 +1247,6 @@ private theorem feasible_schedInstance_mpr {k n : ℕ} {bits : List Bool}
         · rw [dite_eq_left (by simpa using hidx)]
           simp
     rw [heq, List.toFinset_card_of_nodup hind_nodup, hind_eq]
-  have hσ0_val : σRaw 0 = 1 := rfl
-  have hσ1_val : σRaw 1 = 2 := rfl
-  have hσ2_val : σRaw 2 = 0 := rfl
-  have hσ3_val : σRaw 3 = 2 := rfl
-  have hσ4_val : σRaw 4 = 0 := rfl
-  have hσ5_val : σRaw 5 = 1 := rfl
-  have hσ_v : ∀ x, 6 ≤ x → x < 6 + n → σRaw x = if (x - 6) ∈ S then 0 else 1 :=
-    fun _ h1 h2 => cliqueSchedRaw_v k n revEs S h1 h2
-  have hσ_e : ∀ x, 6 + n ≤ x → x < base0 → σRaw x = if edgeIn x then 1 else 2 :=
-    fun _ h1 h2 => cliqueSchedRaw_e k n revEs S h1 h2
-  have hσ_r : ∀ x, base0 ≤ x → x < base1 → σRaw x = 0 :=
-    fun _ h1 h2 => cliqueSchedRaw_r k n revEs S h1 h2
-  have hσ_s : ∀ x, base1 ≤ x → x < base2 → σRaw x = 1 :=
-    fun _ h1 h2 => cliqueSchedRaw_s k n revEs S h1 h2
-  have hσ_w : ∀ x, base2 ≤ x → σRaw x = 2 :=
-    fun _ h1 => cliqueSchedRaw_w k n revEs S h1
   obtain ⟨hc0, hc1, hc2⟩ := cliqueSchedRaw_slot_cards hk hkp hV_in hE_in
   have hσ_le2 : ∀ x, σRaw x ≤ 2 := cliqueSchedRaw_le2 k n revEs S
   refine ⟨σ, ?_, ?_, ?_⟩
@@ -2342,6 +2239,23 @@ private theorem edgeWalk_run (n i c : ℕ) (hi : i ≤ n) (bits : List Bool) (ac
       rw [h5F k h1 h3 h4 h6 h7 h8]
       simp [S4, S3, S2, S1, h2, h3, h4]
 
+-- After emitting both pairs, advancing the job counter preserves the decremented block
+-- counter, the empty scratch stacks and all stacks outside the loop's working set.
+private theorem dummy_step_state {S T : (k : MK) → List (MΓ k)} {l : MK} {xs : List (MΓ l)}
+    (c : ℕ) (hl : l ≠ .cur) (ht : MK.t1 ≠ l) (he : ∀ e, MK.edge e ≠ l)
+    (hT1 : S .t1 = []) (hScr : edgeScratch T)
+    (hF : ∀ k, (∀ e, MK.edge e ≠ k) → T k = update S l xs k) :
+    let U := update T .cur (cnt EmitSS.U (c + 1))
+    U l = xs ∧ U .t1 = [] ∧ edgeScratch U ∧
+      ∀ k, k ≠ l → k ≠ .cur → (∀ e, MK.edge e ≠ k) → U k = S k := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [update_of_ne hl, hF l he, update_self]
+  · rw [update_of_ne (by decide : MK.t1 ≠ .cur), hF _ (by intro; simp), update_of_ne ht, hT1]
+  · simpa [edgeScratch] using hScr
+  · intro k h1 h2 h3
+    rw [update_of_ne h2, hF k h3, update_of_ne h1]
+
 private theorem dum0_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (k : MK) → List (MΓ k))
     (hL : S .l0 = cnt EmitSS.U m) (hC : S .cur = cnt EmitSS.U c) (hT1 : S .t1 = [])
     (hScr : edgeScratch S) (hOut : S (.edge .output) = bitEncode acc) :
@@ -2390,28 +2304,17 @@ private theorem dum0_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
     have rinc := incr_run_cnt (M := MProg) (self := .dum0Inc) (next := .dum0Head) rfl wb
       (show B3 .cur = cnt EmitSS.U c by rw [hB3F' _ (by intro; simp)]; simp [S1, hC])
     set B4 := update B3 .cur (cnt EmitSS.U (c + 1))
-    have hB4Scr : edgeScratch B4 := by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hB3Scr
-      exact ⟨by simp [B4, h1], by simp [B4, h2], by simp [B4, h3], by simp [B4, h4],
-        by simp [B4, h5], by simp [B4, h6], by simp [B4, h7]⟩
+    obtain ⟨hB4L, hB4T, hB4Scr, hB4F⟩ :=
+      dummy_step_state c (by decide) (by decide) (by intro; simp) hT1 hB3Scr hB3F'
     obtain ⟨w, T, rrest, hTL, hTC, hTT1, hTScr, hTOut, hTF⟩ :=
       ih (c + 1) ((c, 1) :: (c, 0) :: acc) wb B4
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1])
-        (by simp [B4])
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
+        hB4L (by simp [B4]) hB4T hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       ((((r1.trans ra1).le le_rfl |>.trans ra2).trans ((rb1.trans rb2).le le_rfl)).trans rb3).trans
         ((rinc.le le_rfl).trans rrest)
     refine ⟨w, T, hrun.mono ?_, hTL, by rw [hTC]; congr 1; omega, hTT1, hTScr, hTOut, ?_⟩
     · nlinarith
-    · intro k h1 h2 h3 h4
-      rw [hTF k h1 h2 h3 h4]
-      simp only [B4, update_of_ne h2]
-      rw [hB3F' k h4]
-      simp [S1, h1]
+    · exact fun k h1 h2 h3 h4 => (hTF k h1 h2 h3 h4).trans (hB4F k h1 h2 h4)
 
 private theorem dum1_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (k : MK) → List (MΓ k))
     (hL : S .l1 = cnt EmitSS.U m) (hC : S .cur = cnt EmitSS.U c) (hT1 : S .t1 = [])
@@ -2469,28 +2372,17 @@ private theorem dum1_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
     have rinc := incr_run_cnt (M := MProg) (self := .dum1Inc) (next := .dum1Head) rfl wb
       (show B3 .cur = cnt EmitSS.U c by rw [hB3F' _ (by intro; simp)]; simp [S1, hC])
     set B4 := update B3 .cur (cnt EmitSS.U (c + 1))
-    have hB4Scr : edgeScratch B4 := by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hB3Scr
-      exact ⟨by simp [B4, h1], by simp [B4, h2], by simp [B4, h3], by simp [B4, h4],
-        by simp [B4, h5], by simp [B4, h6], by simp [B4, h7]⟩
+    obtain ⟨hB4L, hB4T, hB4Scr, hB4F⟩ :=
+      dummy_step_state c (by decide) (by decide) (by intro; simp) hT1 hB3Scr hB3F'
     obtain ⟨w, T, rrest, hTL, hTC, hTT1, hTScr, hTOut, hTF⟩ :=
       ih (c + 1) ((c, 3) :: (2, c) :: acc) wb B4
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1])
-        (by simp [B4])
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
+        hB4L (by simp [B4]) hB4T hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       (((((r1.trans ra1).trans ra2).le le_rfl |>.trans ra3).trans
         ((rb1.trans rb2).le le_rfl)).trans rb3).trans ((rinc.le le_rfl).trans rrest)
     refine ⟨w, T, hrun.mono ?_, hTL, by rw [hTC]; congr 1; omega, hTT1, hTScr, hTOut, ?_⟩
     · nlinarith
-    · intro k h1 h2 h3 h4
-      rw [hTF k h1 h2 h3 h4]
-      simp only [B4, update_of_ne h2]
-      rw [hB3F' k h4]
-      simp [S1, h1]
+    · exact fun k h1 h2 h3 h4 => (hTF k h1 h2 h3 h4).trans (hB4F k h1 h2 h4)
 
 private theorem dum2_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (k : MK) → List (MΓ k))
     (hL : S .l2 = cnt EmitSS.U m) (hC : S .cur = cnt EmitSS.U c) (hT1 : S .t1 = [])
@@ -2551,28 +2443,17 @@ private theorem dum2_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
     have rinc := incr_run_cnt (M := MProg) (self := .dum2Inc) (next := .dum2Head) rfl wb
       (show B3 .cur = cnt EmitSS.U c by rw [hB3F' _ (by intro; simp)]; simp [S1, hC])
     set B4 := update B3 .cur (cnt EmitSS.U (c + 1))
-    have hB4Scr : edgeScratch B4 := by
-      obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hB3Scr
-      exact ⟨by simp [B4, h1], by simp [B4, h2], by simp [B4, h3], by simp [B4, h4],
-        by simp [B4, h5], by simp [B4, h6], by simp [B4, h7]⟩
+    obtain ⟨hB4L, hB4T, hB4Scr, hB4F⟩ :=
+      dummy_step_state c (by decide) (by decide) (by intro; simp) hT1 hB3Scr hB3F'
     obtain ⟨w, T, rrest, hTL, hTC, hTT1, hTScr, hTOut, hTF⟩ :=
       ih (c + 1) ((5, c) :: (4, c) :: acc) wb B4
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1])
-        (by simp [B4])
-        (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
-            rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
+        hB4L (by simp [B4]) hB4T hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       (((((r1.trans ra1).trans ra2).le le_rfl |>.trans ra3).trans
         ((rb1.trans rb2).le le_rfl)).trans rb3).trans ((rinc.le le_rfl).trans rrest)
     refine ⟨w, T, hrun.mono ?_, hTL, by rw [hTC]; congr 1; omega, hTT1, hTScr, hTOut, ?_⟩
     · nlinarith
-    · intro k h1 h2 h3 h4
-      rw [hTF k h1 h2 h3 h4]
-      simp only [B4, update_of_ne h2]
-      rw [hB3F' k h4]
-      simp [S1, h1]
+    · exact fun k h1 h2 h3 h4 => (hTF k h1 h2 h3 h4).trans (hB4F k h1 h2 h4)
 
 private theorem delimit_bitEncode_replicate_one (N : ℕ) :
     delimit (bitEncode (List.replicate N (1 : ℕ))) =

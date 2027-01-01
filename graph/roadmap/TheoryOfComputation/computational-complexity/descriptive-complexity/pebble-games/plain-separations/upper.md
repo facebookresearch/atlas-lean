@@ -19,16 +19,7 @@ player II can keep playing forever from the empty position.
 
 ## Proof depends on
 
-- [First-order logic and plain play](../logical-characterizations/plain-play.md)
-- [The two parity companions of a multigraph](../cfi-companions.md)
-- [The threshold gadget for a companion edge](../threshold-gadget.md)
-- The comparison with ordinary $k$-pebble play and the plain strategies for the second witness pair.
-
-## Expansion
-
-Separate the inclusion from strictness. For the latter, check the individual replies on the
-companions of the graph with replaced edges. Account for the treatment of vertex colors and
-for the rule governing the pair marked for removal.
+None.
 
 ## Sources
 

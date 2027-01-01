@@ -142,6 +142,9 @@ section Process
 variable {adj : V → V → Prop} [DecidableRel adj] {r : ℝ}
 
 omit [DecidableEq V] in
+private theorem card_filter_adj (u : V) : (univ.filter (adj u)).card = outDeg adj u := rfl
+
+omit [DecidableEq V] in
 private theorem sum_adjWeight (u : V) : ∑ l, adjWeight adj u l = outDeg adj u := by
   simp [adjWeight, outDeg, sum_boole]
 
@@ -154,11 +157,19 @@ omit [DecidableEq V] in
 private theorem danger_nonneg (v : V) : 0 ≤ danger adj v :=
   sum_nonneg fun u _ => by positivity
 
--- The weight of the pair `(u, v)`.
-private theorem bdWeight_adjWeight (S : Finset V) (u v : V) :
-    bdWeight (adjWeight adj) r S u v =
-      if adj u v then fitness r S u / ((∑ w, fitness r S w) * outDeg adj u) else 0 := by
-  simp only [bdWeight, sum_adjWeight]
+/-- **Birth-death reproduction weight on a digraph with unit arc weights.**
+Let `adj` be a decidable arc relation on a finite vertex set, `r` a real mutant fitness and `S`
+the mutant set. The weight of an ordered pair `(u, v)` is zero if `u` has no arc to `v`.
+Otherwise it is `f(u) / (F * d)`, where `f(u)` is `r` on `S` and one elsewhere, `F` is total
+fitness, and `d` is the number of out-neighbours of `u`. Division by zero gives zero. For
+positive `r` and positive out-degree at every vertex these are the one-step pair probabilities.
+
+Sources: Galanis, Göbel, Goldberg, Lapinskas and Richerby, *Amplifiers for the Moran Process*,
+arXiv:1512.05632v2, §1 (fitness-proportional birth and a uniform out-neighbour). -/
+theorem bdWeight_adjWeight (S : Finset V) (u v : V) :
+    bdWeight (adjWeight adj) r S u v = if adj u v then
+      fitness r S u / ((∑ w, fitness r S w) * (univ.filter (adj u)).card) else 0 := by
+  simp only [bdWeight, sum_adjWeight, outDeg]
   by_cases h : adj u v
   · simp only [adjWeight, h, ite_true]
     field_simp
@@ -219,7 +230,7 @@ private theorem sum_weight_left (hout : ∀ u, ∃ v, adj u v) (hr : 0 < r) (S :
     ∑ v, bdWeight (adjWeight adj) r S u v = fitness r S u / ∑ w, fitness r S w := by
   have hd : (0 : ℝ) < outDeg adj u := by exact_mod_cast outDeg_pos hout u
   have hT := totalFitness_pos hr S
-  simp only [bdWeight_adjWeight]
+  simp only [bdWeight_adjWeight, card_filter_adj (adj := adj)]
   rw [← sum_filter, sum_const]
   simp only [nsmul_eq_mul]
   change (outDeg adj u : ℝ) * _ = _
@@ -267,7 +278,8 @@ private theorem singleton_identity (hirr : ∀ v, ¬ adj v v) (hout : ∀ u, ∃
     simp only [hrep, mul_sub, sum_sub_distrib, ← sum_mul, sum_weight_left hout hr,
       fitness_singleton_self]
     congr 1
-    simp only [bdWeight_adjWeight, fitness_singleton_self, ite_mul, zero_mul]
+    simp only [bdWeight_adjWeight, card_filter_adj (adj := adj), fitness_singleton_self,
+      ite_mul, zero_mul]
     rw [← sum_filter, ← hT]
     simp only [div_eq_mul_inv, mul_sum, sum_mul]
     exact sum_congr rfl fun b _ => by ring
@@ -284,7 +296,8 @@ private theorem singleton_identity (hirr : ∀ v, ¬ adj v v) (hout : ∀ u, ∃
       · simp [replace, hau, hb, Finset.erase_eq_of_notMem]
     simp only [hrep]
     rw [sum_eq_single u (fun b _ hb => by simp [hb]) (fun h => absurd (mem_univ u) h)]
-    simp only [↓reduceIte, bdWeight_adjWeight, fitness_singleton_ne hau, ell_empty hout hr]
+    simp only [↓reduceIte, bdWeight_adjWeight, card_filter_adj (adj := adj),
+      fitness_singleton_ne hau, ell_empty hout hr]
     rw [← hT]
   rw [h1, sum_congr rfl h2] at h
   have h3 : ∑ a ∈ univ.erase u, (if adj a u then 1 / (T * outDeg adj a) else 0) =
@@ -325,7 +338,7 @@ omit [Nonempty V] in
 private theorem weight_of_not_mem {S : Finset V} {a : V} (ha : a ∉ S) (b : V) :
     bdWeight (adjWeight adj) r S a b =
       if adj a b then 1 / ((∑ w, fitness r S w) * outDeg adj a) else 0 := by
-  rw [bdWeight_adjWeight]
+  rw [bdWeight_adjWeight, card_filter_adj (adj := adj)]
   simp [fitness, ha]
 
 -- The first event from two mutants (the proof of Lemma 34): with `S = {u, v}` and
@@ -603,188 +616,6 @@ private theorem sum_danger_le (hirr : ∀ v, ¬ adj v v) (hout : ∀ u, ∃ v, a
 
 end FirstSteps
 
-/-! ### Digraphs -/
-
-section Digraph
-
-variable {adj : V → V → Prop} [DecidableRel adj] {r : ℝ}
-
-omit [DecidableEq V] [DecidableRel adj] in
-private theorem exists_adj_of_reflTransGen (hsc : ∀ u v, Relation.ReflTransGen adj u v)
-    (hn : 2 ≤ Fintype.card V) (u : V) : ∃ v, adj u v := by
-  classical
-  obtain ⟨w, hw⟩ : ∃ w, w ≠ u := by
-    by_contra h
-    push Not at h
-    have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.2 fun a b => (h a).trans (h b).symm
-    omega
-  rcases (hsc u w).cases_head with h | ⟨c, hc, _⟩
-  · exact absurd h.symm hw
-  · exact ⟨c, hc⟩
-
-omit [DecidableEq V] [DecidableRel adj] in
-private theorem exists_adj_to_of_reflTransGen (hsc : ∀ u v, Relation.ReflTransGen adj u v)
-    (hn : 2 ≤ Fintype.card V) (v : V) : ∃ u, adj u v := by
-  classical
-  obtain ⟨w, hw⟩ : ∃ w, w ≠ v := by
-    by_contra h
-    push Not at h
-    have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.2 fun a b => (h a).trans (h b).symm
-    omega
-  rcases (hsc w v).cases_tail with h | ⟨c, _, hc⟩
-  · exact absurd h.symm hw
-  · exact ⟨c, hc⟩
-
-omit [DecidableEq V] in
-private theorem outDeg_le_card (u : V) : outDeg adj u ≤ Fintype.card V :=
-  (card_le_univ _).trans le_rfl
-
--- In a strongly connected digraph every vertex has danger at least `1/n`.
-omit [DecidableEq V] in
-private theorem one_div_card_le_danger (hsc : ∀ u v, Relation.ReflTransGen adj u v)
-    (hn : 2 ≤ Fintype.card V) (v : V) : 1 / (Fintype.card V : ℝ) ≤ danger adj v := by
-  classical
-  obtain ⟨u, hu⟩ := exists_adj_to_of_reflTransGen hsc hn v
-  have hd : (0 : ℝ) < outDeg adj u := by
-    exact_mod_cast outDeg_pos (exists_adj_of_reflTransGen hsc hn) u
-  have hle : (outDeg adj u : ℝ) ≤ Fintype.card V := by exact_mod_cast outDeg_le_card u
-  calc 1 / (Fintype.card V : ℝ) ≤ 1 / (outDeg adj u : ℝ) := one_div_le_one_div_of_le hd hle
-    _ ≤ danger adj v := single_le_sum (f := fun u => 1 / (outDeg adj u : ℝ))
-        (fun _ _ => by positivity) (by simp [hu])
-
--- Theorem 1.
-private theorem one_div_lt_moranExtinctionProb_of_digraph (hirr : ∀ v, ¬ adj v v)
-    (hsc : ∀ u v, Relation.ReflTransGen adj u v) (hn : 2 ≤ Fintype.card V) (hr : 1 < r) :
-    1 / (5 * r * Real.sqrt (Fintype.card V)) < moranExtinctionProb adj r := by
-  have : Nonempty V := Fintype.card_pos_iff.1 (by omega)
-  have hout := exists_adj_of_reflTransGen hsc hn
-  have hr0 : 0 < r := by linarith
-  set n : ℝ := (Fintype.card V : ℝ) with hn'
-  have hn2 : (2 : ℝ) ≤ n := by rw [hn']; exact_mod_cast hn
-  have hn0 : 0 < n := by linarith
-  set L := moranExtinctionProb adj r with hL
-  have hsumL : ∑ v, ell adj r {v} = n * L := by
-    rw [hL, moranExtinctionProb, hn']
-    field_simp
-  have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt hn0.le
-  have hsqrt0 : 0 < Real.sqrt n := Real.sqrt_pos.2 hn0
-  -- every vertex has `ℓ({v}) ≥ Q_v / (r + Q_v) ≥ 1 / (r n + 1)`
-  have hlow : ∀ v, 1 / (r * n + 1) ≤ ell adj r {v} := by
-    intro v
-    have hQ := one_div_card_le_danger hsc hn v
-    have h33 := danger_div_le_ell hirr hout hr0 v
-    refine le_trans ?_ h33
-    rw [div_le_div_iff₀ (by positivity) (by have := danger_nonneg (adj := adj) v; positivity)]
-    rw [div_le_iff₀ hn0] at hQ
-    nlinarith
-  have hL0 : 0 < L := by
-    have h1 : n * (1 / (r * n + 1)) ≤ n * L := by
-      rw [← hsumL]
-      calc n * (1 / (r * n + 1)) = ∑ _v : V, 1 / (r * n + 1) := by simp [hn']
-        _ ≤ ∑ v, ell adj r {v} := sum_le_sum fun v _ => hlow v
-    have h2 : 0 < 1 / (r * n + 1) := by positivity
-    nlinarith
-  rcases (show Fintype.card V = 2 ∨ 3 ≤ Fintype.card V by omega) with h2 | h3
-  · -- two vertices: every vertex has danger at least `1`
-    have hn2' : n = 2 := by rw [hn']; exact_mod_cast h2
-    have hlow2 : ∀ v, 1 / (r + 1) ≤ ell adj r {v} := by
-      intro v
-      obtain ⟨u, hu⟩ := exists_adj_to_of_reflTransGen hsc hn v
-      have huv : u ≠ v := fun h => hirr u (h ▸ hu)
-      have hd1 : outDeg adj u ≤ 1 := by
-        have hsub : univ.filter (adj u) ⊆ univ.erase u := fun w hw => by
-          simp only [mem_filter, mem_univ, true_and] at hw
-          exact mem_erase.2 ⟨fun h => hirr u (h ▸ hw), mem_univ w⟩
-        have := card_le_card hsub
-        rw [card_erase_of_mem (mem_univ u), card_univ, h2] at this
-        exact this
-      have hd0 : 0 < outDeg adj u := outDeg_pos hout u
-      have hQ : 1 ≤ danger adj v := by
-        have hdu : (outDeg adj u : ℝ) = 1 := by exact_mod_cast le_antisymm hd1 hd0
-        calc (1 : ℝ) = 1 / (outDeg adj u : ℝ) := by rw [hdu]; norm_num
-          _ ≤ danger adj v := single_le_sum (f := fun u => 1 / (outDeg adj u : ℝ))
-              (fun _ _ => by positivity) (by simp [hu])
-      refine le_trans ?_ (danger_div_le_ell hirr hout hr0 v)
-      rw [div_le_div_iff₀ (by positivity) (by linarith)]
-      nlinarith
-    have hL2 : 1 / (r + 1) ≤ L := by
-      have h1 : n * (1 / (r + 1)) ≤ n * L := by
-        rw [← hsumL]
-        calc n * (1 / (r + 1)) = ∑ _v : V, 1 / (r + 1) := by simp [hn']
-          _ ≤ ∑ v, ell adj r {v} := sum_le_sum fun v _ => hlow2 v
-      exact le_of_mul_le_mul_left h1 hn0
-    refine lt_of_lt_of_le ?_ hL2
-    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-    have : 1 < Real.sqrt n := by
-      rw [hn2', show (1 : ℝ) = Real.sqrt 1 by simp]
-      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    nlinarith
-  · have hn3 : (3 : ℝ) ≤ n := by rw [hn']; exact_mod_cast h3
-    have h58 : (8 : ℝ) / 5 < Real.sqrt n := by
-      rw [show (8 : ℝ) / 5 = Real.sqrt ((8 / 5) ^ 2) by
-        rw [Real.sqrt_sq (by norm_num)]]
-      exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
-    by_cases hL8 : 1 / 8 ≤ L
-    · refine lt_of_lt_of_le ?_ hL8
-      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith
-    push Not at hL8
-    -- the vertices of low extinction probability
-    set A := univ.filter (fun v => ell adj r {v} ≤ 2 * L) with hA
-    have hAcard : n < 2 * (A.card : ℝ) := by
-      have hsplit := sum_filter_add_sum_filter_not univ (fun v => ell adj r {v} ≤ 2 * L)
-        (fun v => ell adj r {v})
-      rw [hsumL] at hsplit
-      have hAc := card_filter_add_card_filter_not
-        (s := (univ : Finset V)) (fun v => ell adj r {v} ≤ 2 * L)
-      rw [card_univ] at hAc
-      set B := univ.filter (fun v => ¬ ell adj r {v} ≤ 2 * L)
-      have hAc' : (A.card : ℝ) + B.card = n := by rw [hn']; exact_mod_cast hAc
-      rcases B.eq_empty_or_nonempty with hB | hB
-      · rw [hB, card_empty, Nat.cast_zero, add_zero] at hAc'
-        rw [hAc']
-        linarith
-      · have hBsum : 2 * L * B.card < ∑ v ∈ B, ell adj r {v} := by
-          rw [mul_comm, ← nsmul_eq_mul, ← sum_const]
-          exact sum_lt_sum_of_nonempty hB fun v hv => by
-            simp only [B, mem_filter, mem_univ, true_and] at hv
-            push Not at hv
-            exact hv
-        have hAsum : 0 ≤ ∑ v ∈ A, ell adj r {v} := sum_nonneg fun v _ =>
-          extinction_nonneg hout hr0 _
-        have : 2 * L * B.card < n * L := by linarith
-        have : 2 * (B.card : ℝ) < n := by nlinarith
-        linarith
-    -- Lemma 36 with `α = 2 ℓ`
-    have h36 := sum_danger_le hirr hout hr.le A (α := 2 * L) (by linarith) fun v hv => by
-      simp only [hA, mem_filter, mem_univ, true_and] at hv; exact hv
-    have hN : ∑ w ∈ univ.filter (fun w => ∃ v ∈ A, adj v w), ell adj r {w} ≤ n * L := by
-      rw [← hsumL]
-      exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun w _ _ =>
-        extinction_nonneg hout hr0 _
-    have hQA : (A.card : ℝ) * (1 / n) ≤ ∑ v ∈ A, danger adj v := by
-      have : ∑ _v ∈ A, 1 / n = (A.card : ℝ) * (1 / n) := by rw [sum_const, nsmul_eq_mul]
-      rw [← this]
-      exact sum_le_sum fun v _ => one_div_card_le_danger hsc hn v
-    have hkey : 1 / 2 < 8 * r ^ 2 * n * L ^ 2 := by
-      have h1 : (A.card : ℝ) * (1 / n) > 1 / 2 := by
-        rw [gt_iff_lt, mul_one_div, lt_div_iff₀ hn0]
-        linarith
-      have h2 : 4 * r ^ 2 * (2 * L) * ∑ w ∈ univ.filter (fun w => ∃ v ∈ A, adj v w),
-          ell adj r {w} ≤ 4 * r ^ 2 * (2 * L) * (n * L) :=
-        mul_le_mul_of_nonneg_left hN (by positivity)
-      nlinarith
-    -- `1 < (4 r √n ℓ)²`
-    have hx : 1 < 4 * r * Real.sqrt n * L := by
-      have hsq' : (4 * r * Real.sqrt n * L) ^ 2 = 16 * r ^ 2 * n * L ^ 2 := by
-        rw [mul_pow, mul_pow, mul_pow, hsq]; ring
-      have h1 : (1 : ℝ) ^ 2 < (4 * r * Real.sqrt n * L) ^ 2 := by rw [hsq']; nlinarith
-      exact lt_of_pow_lt_pow_left₀ 2 (by positivity) h1
-    rw [div_lt_iff₀ (by positivity)]
-    nlinarith
-
-end Digraph
-
 /-! ### Common steps -/
 
 section Common
@@ -818,37 +649,70 @@ private theorem lt_two_mul_card_filter [Nonempty V] {f : V → ℝ} (hf : ∀ v,
     have : 2 * (B.card : ℝ) < Fintype.card V := by nlinarith
     linarith
 
-end Common
-
-/-! ### Undirected graphs -/
-
-section Graph
-
-variable {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℝ}
-
 private theorem sum_ell_eq [Nonempty V] (adj : V → V → Prop) [DecidableRel adj] (r : ℝ) :
     ∑ v, ell adj r {v} = Fintype.card V * moranExtinctionProb adj r := by
   have hn0 : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
   rw [moranExtinctionProb]
   field_simp
 
-omit [DecidableEq V] in
-private theorem outDeg_eq_degree (v : V) : outDeg G.Adj v = G.degree v := by
-  rw [outDeg, ← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
+private theorem sum_ell_le [Nonempty V] (hout : ∀ u, ∃ v, adj u v) (hr : 0 < r) (S : Finset V) :
+    ∑ v ∈ S, ell adj r {v} ≤ Fintype.card V * moranExtinctionProb adj r := by
+  rw [← sum_ell_eq]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => extinction_nonneg hout hr _
 
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-private theorem reflTransGen_of_connected (hG : G.Connected) (u v : V) :
-    Relation.ReflTransGen G.Adj u v :=
-  (SimpleGraph.reachable_iff_reflTransGen u v).1 (hG.preconnected u v)
+-- Bound the neighbourhood sum in Lemma 36 by the total over all vertices.
+private theorem sum_danger_filter_le [Nonempty V] (hirr : ∀ v, ¬ adj v v)
+    (hout : ∀ u, ∃ v, adj u v) (hr : 1 ≤ r) {α : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ 1 / 4) :
+    ∑ v ∈ univ.filter (fun v => ell adj r {v} ≤ α), danger adj v ≤
+      4 * r ^ 2 * α * (Fintype.card V * moranExtinctionProb adj r) := by
+  refine (sum_danger_le hirr hout hr _ hα fun _ hv => (mem_filter.1 hv).2).trans ?_
+  exact mul_le_mul_of_nonneg_left (sum_ell_le hout (zero_lt_one.trans_le hr) _) (by positivity)
 
--- A neighbour's degree is bounded below by the inverse danger.
 omit [DecidableEq V] in
-private theorem one_div_degree_le_danger {v w : V} (h : G.Adj v w) :
-    1 / (G.degree w : ℝ) ≤ danger G.Adj v := by
+private theorem one_div_outDeg_le_danger {u v : V} (huv : adj u v) :
+    1 / (outDeg adj u : ℝ) ≤ danger adj v :=
+  single_le_sum (f := fun w => 1 / (outDeg adj w : ℝ)) (fun _ _ => by positivity)
+    (mem_filter.2 ⟨mem_univ _, huv⟩)
+
+end Common
+
+/-! ### Digraphs -/
+
+section Digraph
+
+variable {adj : V → V → Prop} [DecidableRel adj] {r : ℝ}
+
+omit [DecidableEq V] [DecidableRel adj] in
+private theorem exists_adj_of_reflTransGen (hsc : ∀ u v, Relation.ReflTransGen adj u v)
+    (hn : 2 ≤ Fintype.card V) (u : V) : ∃ v, adj u v := by
+  obtain ⟨w, hw⟩ := Fintype.exists_ne_of_one_lt_card hn u
+  rcases (hsc u w).cases_head with h | ⟨c, hc, _⟩
+  · exact absurd h.symm hw
+  · exact ⟨c, hc⟩
+
+omit [DecidableEq V] [DecidableRel adj] in
+private theorem exists_adj_to_of_reflTransGen (hsc : ∀ u v, Relation.ReflTransGen adj u v)
+    (hn : 2 ≤ Fintype.card V) (v : V) : ∃ u, adj u v := by
+  obtain ⟨w, hw⟩ := Fintype.exists_ne_of_one_lt_card hn v
+  rcases (hsc w v).cases_tail with h | ⟨c, _, hc⟩
+  · exact absurd h.symm hw
+  · exact ⟨c, hc⟩
+
+omit [DecidableEq V] in
+private theorem outDeg_le_card (u : V) : outDeg adj u ≤ Fintype.card V :=
+  (card_le_univ _).trans le_rfl
+
+-- In a strongly connected digraph every vertex has danger at least `1/n`.
+omit [DecidableEq V] in
+private theorem one_div_card_le_danger (hsc : ∀ u v, Relation.ReflTransGen adj u v)
+    (hn : 2 ≤ Fintype.card V) (v : V) : 1 / (Fintype.card V : ℝ) ≤ danger adj v := by
   classical
-  rw [← outDeg_eq_degree]
-  exact single_le_sum (f := fun u => 1 / (outDeg G.Adj u : ℝ)) (fun _ _ => by positivity)
-    (by simp [h.symm])
+  obtain ⟨u, hu⟩ := exists_adj_to_of_reflTransGen hsc hn v
+  have hd : (0 : ℝ) < outDeg adj u := by
+    exact_mod_cast outDeg_pos (exists_adj_of_reflTransGen hsc hn) u
+  have hle : (outDeg adj u : ℝ) ≤ Fintype.card V := by exact_mod_cast outDeg_le_card u
+  calc 1 / (Fintype.card V : ℝ) ≤ 1 / (outDeg adj u : ℝ) := one_div_le_one_div_of_le hd hle
+    _ ≤ danger adj v := one_div_outDeg_le_danger hu
 
 private theorem moranExtinctionProb_pos {adj : V → V → Prop} [DecidableRel adj]
     (hirr : ∀ v, ¬ adj v v) (hsc : ∀ u v, Relation.ReflTransGen adj u v)
@@ -863,6 +727,111 @@ private theorem moranExtinctionProb_pos {adj : V → V → Prop} [DecidableRel a
     exact lt_of_lt_of_le (by positivity) (danger_div_le_ell hirr hout hr v)
   rw [moranExtinctionProb]
   exact div_pos (sum_pos (fun v _ => hlow v) univ_nonempty) hn0
+
+-- Theorem 1.
+private theorem one_div_lt_moranExtinctionProb_of_digraph (hirr : ∀ v, ¬ adj v v)
+    (hsc : ∀ u v, Relation.ReflTransGen adj u v) (hn : 2 ≤ Fintype.card V) (hr : 1 < r) :
+    1 / (5 * r * Real.sqrt (Fintype.card V)) < moranExtinctionProb adj r := by
+  have : Nonempty V := Fintype.card_pos_iff.1 (by omega)
+  have hout := exists_adj_of_reflTransGen hsc hn
+  have hr0 : 0 < r := by linarith
+  set n : ℝ := (Fintype.card V : ℝ) with hn'
+  have hn2 : (2 : ℝ) ≤ n := by rw [hn']; exact_mod_cast hn
+  have hn0 : 0 < n := by linarith
+  set L := moranExtinctionProb adj r
+  have hsumL : ∑ v, ell adj r {v} = n * L := sum_ell_eq adj r
+  have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt hn0.le
+  have hsqrt0 : 0 < Real.sqrt n := Real.sqrt_pos.2 hn0
+  have hL0 : 0 < L := moranExtinctionProb_pos hirr hsc hn hr0
+  rcases (show Fintype.card V = 2 ∨ 3 ≤ Fintype.card V by omega) with h2 | h3
+  · -- two vertices: every vertex has danger at least `1`
+    have hn2' : n = 2 := by rw [hn']; exact_mod_cast h2
+    have hlow2 : ∀ v, 1 / (r + 1) ≤ ell adj r {v} := by
+      intro v
+      obtain ⟨u, hu⟩ := exists_adj_to_of_reflTransGen hsc hn v
+      have hd1 : outDeg adj u ≤ 1 := by
+        have hsub : univ.filter (adj u) ⊆ univ.erase u := fun w hw => by
+          simp only [mem_filter, mem_univ, true_and] at hw
+          exact mem_erase.2 ⟨fun h => hirr u (h ▸ hw), mem_univ w⟩
+        have := card_le_card hsub
+        rw [card_erase_of_mem (mem_univ u), card_univ, h2] at this
+        exact this
+      have hd0 : 0 < outDeg adj u := outDeg_pos hout u
+      have hQ : 1 ≤ danger adj v := by
+        have hdu : (outDeg adj u : ℝ) = 1 := by exact_mod_cast le_antisymm hd1 hd0
+        calc (1 : ℝ) = 1 / (outDeg adj u : ℝ) := by rw [hdu]; norm_num
+          _ ≤ danger adj v := one_div_outDeg_le_danger hu
+      refine le_trans ?_ (danger_div_le_ell hirr hout hr0 v)
+      rw [div_le_div_iff₀ (by positivity) (by linarith)]
+      nlinarith
+    have hL2 : 1 / (r + 1) ≤ L := by
+      have h1 : n * (1 / (r + 1)) ≤ n * L := by
+        rw [← hsumL]
+        calc n * (1 / (r + 1)) = ∑ _v : V, 1 / (r + 1) := by simp [hn']
+          _ ≤ ∑ v, ell adj r {v} := sum_le_sum fun v _ => hlow2 v
+      exact le_of_mul_le_mul_left h1 hn0
+    refine lt_of_lt_of_le ?_ hL2
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    have : 1 < Real.sqrt n := by
+      rw [hn2', show (1 : ℝ) = Real.sqrt 1 by simp]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    nlinarith
+  · have hn3 : (3 : ℝ) ≤ n := by rw [hn']; exact_mod_cast h3
+    have h58 : (8 : ℝ) / 5 < Real.sqrt n := by
+      rw [show (8 : ℝ) / 5 = Real.sqrt ((8 / 5) ^ 2) by
+        rw [Real.sqrt_sq (by norm_num)]]
+      exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+    by_cases hL8 : 1 / 8 ≤ L
+    · refine lt_of_lt_of_le ?_ hL8
+      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith
+    push Not at hL8
+    -- the vertices of low extinction probability
+    set A := univ.filter (fun v => ell adj r {v} ≤ 2 * L)
+    have hAcard : n < 2 * (A.card : ℝ) :=
+      lt_two_mul_card_filter (fun v => extinction_nonneg hout hr0 _) hL0 hsumL
+    have h36 := sum_danger_filter_le hirr hout hr.le (α := 2 * L) (by positivity) (by linarith)
+    have hQA : (A.card : ℝ) * (1 / n) ≤ ∑ v ∈ A, danger adj v := by
+      have : ∑ _v ∈ A, 1 / n = (A.card : ℝ) * (1 / n) := by rw [sum_const, nsmul_eq_mul]
+      rw [← this]
+      exact sum_le_sum fun v _ => one_div_card_le_danger hsc hn v
+    have hkey : 1 / 2 < 8 * r ^ 2 * n * L ^ 2 := by
+      have h1 : (A.card : ℝ) * (1 / n) > 1 / 2 := by
+        rw [gt_iff_lt, mul_one_div, lt_div_iff₀ hn0]
+        linarith
+      nlinarith only [h1, hQA, h36]
+    -- `1 < (4 r √n ℓ)²`
+    have hx : 1 < 4 * r * Real.sqrt n * L := by
+      have hsq' : (4 * r * Real.sqrt n * L) ^ 2 = 16 * r ^ 2 * n * L ^ 2 := by
+        rw [mul_pow, mul_pow, mul_pow, hsq]; ring
+      have h1 : (1 : ℝ) ^ 2 < (4 * r * Real.sqrt n * L) ^ 2 := by rw [hsq']; nlinarith
+      exact lt_of_pow_lt_pow_left₀ 2 (by positivity) h1
+    rw [div_lt_iff₀ (by positivity)]
+    nlinarith
+
+end Digraph
+
+/-! ### Undirected graphs -/
+
+section Graph
+
+variable {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℝ}
+
+omit [DecidableEq V] in
+private theorem outDeg_eq_degree (v : V) : outDeg G.Adj v = G.degree v := by
+  rw [outDeg, ← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
+
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+private theorem reflTransGen_of_connected (hG : G.Connected) (u v : V) :
+    Relation.ReflTransGen G.Adj u v :=
+  (SimpleGraph.reachable_iff_reflTransGen u v).1 (hG.preconnected u v)
+
+-- A neighbour's degree is bounded below by the inverse danger.
+omit [DecidableEq V] in
+private theorem one_div_degree_le_danger {v w : V} (h : G.Adj v w) :
+    1 / (G.degree w : ℝ) ≤ danger G.Adj v := by
+  rw [← outDeg_eq_degree]
+  exact one_div_outDeg_le_danger h.symm
 
 -- The geometric tail: `∑_{i ∈ J} 3^{-i} ≤ (3/2) 3^{-m}` when every `i ∈ J` is at least `m`.
 private theorem sum_inv_three_pow_le (J : Finset ℕ) {m : ℕ} (hJ : ∀ i ∈ J, m ≤ i) :
@@ -888,28 +857,15 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
   have hr0 : 0 < r := by linarith
   set n : ℝ := (Fintype.card V : ℝ) with hn'
   have hn0 : 0 < n := by rw [hn']; exact_mod_cast Fintype.card_pos
-  set L := moranExtinctionProb G.Adj r with hL
+  set L := moranExtinctionProb G.Adj r
   have hL0 : 0 < L := moranExtinctionProb_pos hirr hsc hn hr0
-  have hsumL := sum_ell_eq G.Adj r
-  rw [← hL, ← hn'] at hsumL
   -- the vertices of low extinction probability
-  set A := univ.filter (fun v => ell G.Adj r {v} ≤ 2 * L) with hA
+  set A := univ.filter (fun v => ell G.Adj r {v} ≤ 2 * L)
   have hAcard : n < 2 * (A.card : ℝ) :=
-    lt_two_mul_card_filter (fun v => extinction_nonneg hout hr0 _) hL0 hsumL
-  have hAlow : ∀ v ∈ A, ell G.Adj r {v} ≤ 2 * L := fun v hv => by
-    simp only [hA, mem_filter, mem_univ, true_and] at hv; exact hv
-  -- Lemma 36 on subsets of `A`
-  have h36 : ∀ S ⊆ A, ∑ v ∈ S, danger G.Adj v ≤
-      4 * r ^ 2 * (2 * L) * ∑ w ∈ univ.filter (fun w => ∃ v ∈ S, G.Adj v w), ell G.Adj r {w} :=
-    fun S hS => sum_danger_le hirr hout hr.le S (by linarith) fun v hv => hAlow v (hS hv)
-  have hN : ∀ S : Finset V, ∑ w ∈ univ.filter (fun w => ∃ v ∈ S, G.Adj v w), ell G.Adj r {w} ≤
-      n * L := fun S => by
-    rw [← hsumL]
-    exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun w _ _ =>
-      extinction_nonneg hout hr0 _
+    lt_two_mul_card_filter (fun v => extinction_nonneg hout hr0 _) hL0 (sum_ell_eq G.Adj r)
   have hA36 : ∑ v ∈ A, danger G.Adj v ≤ 8 * r ^ 2 * n * L ^ 2 := by
-    have := mul_le_mul_of_nonneg_left (hN A) (show 0 ≤ 4 * r ^ 2 * (2 * L) by positivity)
-    nlinarith [h36 A subset_rfl]
+    have h36 := sum_danger_filter_le hirr hout hr.le (α := 2 * L) (by positivity) (by linarith)
+    nlinarith only [h36]
   -- the vertices of low danger among them
   set c := 32 * r ^ 2 * L ^ 2 with hc
   have hc0 : 0 < c := by positivity
@@ -941,15 +897,11 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
   have hA'sub : A' ⊆ A := filter_subset _ _
   -- the neighbourhood of `A'`
   set B := univ.filter (fun w => ∃ v ∈ A', G.Adj v w) with hB
-  have hdeg_of_adj : ∀ v ∈ A', ∀ w, G.Adj v w → 1 / c < G.degree w := by
-    intro v hv w hvw
-    have h1 := one_div_degree_le_danger hvw
-    have h2 : danger G.Adj v < c := (mem_filter.1 hv).2
-    have hd : (0 : ℝ) < G.degree w := by
-      exact_mod_cast (G.degree_pos_iff_exists_adj w).2 ⟨v, hvw.symm⟩
-    rw [div_lt_iff₀ hc0]
-    rw [div_le_iff₀ hd] at h1
-    nlinarith
+  have hdeg_of_adj {v w : V} {t : ℝ} (hvw : G.Adj v w) (hv : danger G.Adj v < t) :
+      1 / t < G.degree w := by
+    have hd : (0 : ℝ) < G.degree w := by exact_mod_cast hvw.degree_pos_right
+    simpa only [one_div_one_div] using one_div_lt_one_div_of_lt (one_div_pos.2 hd)
+      ((one_div_degree_le_danger hvw).trans_lt hv)
   refine ⟨B, ?_, ?_, ?_⟩
   · -- `B` is nonempty
     have : 0 < A'.card := by
@@ -960,25 +912,13 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
     exact ⟨w, by simp only [hB, mem_filter, mem_univ, true_and]; exact ⟨v, hv, hw⟩⟩
   · -- the total degree of `B`
     -- the danger classes of `A'`
-    have hex : ∀ v, ∃ i : ℕ, danger G.Adj v < 3 ^ i / n := fun v => by
-      obtain ⟨i, hi⟩ := pow_unbounded_of_one_lt (danger G.Adj v * n) (by norm_num : (1 : ℝ) < 3)
-      exact ⟨i, by rw [lt_div_iff₀ hn0]; exact hi⟩
-    classical
-    let idx : V → ℕ := fun v => Nat.find (hex v)
-    have hidx_spec : ∀ v, danger G.Adj v < 3 ^ idx v / n := fun v => Nat.find_spec (hex v)
-    have hidx_pos : ∀ v, 1 ≤ idx v := by
-      intro v
-      by_contra h
-      push Not at h
-      have h0 : idx v = 0 := by omega
-      have := hidx_spec v
-      rw [h0, pow_zero] at this
-      exact absurd (one_div_card_le_danger hsc hn v) (by rw [← hn']; push Not; exact this)
-    have hidx_low : ∀ v, 3 ^ (idx v - 1) / n ≤ danger G.Adj v := by
-      intro v
-      have := Nat.find_min (hex v) (show idx v - 1 < idx v by have := hidx_pos v; omega)
-      push Not at this
-      exact this
+    have hex (v : V) := exists_nat_pow_near
+      ((div_le_iff₀ hn0).mp (one_div_card_le_danger hsc hn v)) (by norm_num : (1 : ℝ) < 3)
+    choose k hk_low hk_high using hex
+    let idx : V → ℕ := fun v => k v + 1
+    have hidx_spec (v : V) : danger G.Adj v < 3 ^ idx v / n := (lt_div_iff₀ hn0).2 (hk_high v)
+    have hidx_low (v : V) : 3 ^ (idx v - 1) / n ≤ danger G.Adj v :=
+      (div_le_iff₀ hn0).2 (hk_low v)
     set I := A'.image idx
     set Acl : ℕ → Finset V := fun i => A'.filter (fun v => idx v = i)
     set Bcl : ℕ → Finset V := fun i => univ.filter (fun w => ∃ v ∈ Acl i, G.Adj v w)
@@ -986,7 +926,8 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
     have hBcl : ∀ i ∈ I, (Acl i).card * (3 ^ (i - 1) / n) ≤ 8 * r ^ 2 * L * (Bcl i).card := by
       intro i _
       have hsub : Acl i ⊆ A := (filter_subset _ _).trans hA'sub
-      have h1 := h36 (Acl i) hsub
+      have h1 := sum_danger_le hirr hout hr.le (Acl i) (α := 2 * L) (by linarith)
+        fun _ hv => (mem_filter.1 (hsub hv)).2
       have h2 : ∑ w ∈ univ.filter (fun w => ∃ v ∈ Acl i, G.Adj v w), ell G.Adj r {w} ≤
           (Bcl i).card := by
         rw [← nsmul_one, ← sum_const]
@@ -1016,15 +957,10 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
         exact this
       have hidx' : idx v' = m := (mem_filter.1 hv').2
       have hdeg : n * (1 / 3 : ℝ) ^ m ≤ G.degree w := by
-        have h1 := one_div_degree_le_danger hv'w
-        have h2 := hidx_spec v'
-        rw [hidx'] at h2
-        have hd : (0 : ℝ) < G.degree w := by
-          exact_mod_cast (G.degree_pos_iff_exists_adj w).2 ⟨v', hv'w.symm⟩
-        have h3 : 1 / (G.degree w : ℝ) < 3 ^ m / n := lt_of_le_of_lt h1 h2
-        rw [div_lt_div_iff₀ hd hn0, one_mul] at h3
-        rw [one_div_pow, ← div_eq_mul_one_div, div_le_iff₀ (by positivity)]
-        linarith
+        have h := hdeg_of_adj hv'w (hidx_spec v')
+        rw [hidx', one_div_div] at h
+        rw [one_div_pow, ← div_eq_mul_one_div]
+        exact h.le
       have htail := sum_inv_three_pow_le (I.filter (fun i => w ∈ Bcl i)) (m := m)
         fun i hi => min'_le _ i hi
       rw [← mul_sum]
@@ -1050,7 +986,7 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
       have h1 := hBcl i hi
       have hi1 : 1 ≤ i := by
         obtain ⟨v, _, rfl⟩ := mem_image.1 hi
-        exact hidx_pos v
+        exact Nat.succ_pos _
       have e3 : (3 : ℝ) ^ (i - 1) * (1 / 3) ^ i = 1 / 3 := by
         obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
         rw [Nat.add_sub_cancel, pow_succ, ← mul_assoc, ← mul_pow]
@@ -1087,7 +1023,7 @@ private theorem exists_heavy_set (hG : G.Connected) (hn : 2 ≤ Fintype.card V) 
     intro w hw
     obtain ⟨v, hv, hvw⟩ : ∃ v ∈ A', G.Adj v w := by
       simp only [hB, mem_filter, mem_univ, true_and] at hw; exact hw
-    exact (hdeg_of_adj v hv w hvw).le
+    exact (hdeg_of_adj hvw (show danger G.Adj v < c from (mem_filter.1 hv).2)).le
 
 -- Theorem 7.
 private theorem le_moranExtinctionProb_of_connected (hG : G.Connected) (hn : 2 ≤ Fintype.card V)
@@ -1133,9 +1069,7 @@ private theorem le_moranExtinctionProb_of_connected (hG : G.Connected) (hn : 2 �
 
 -- `∑_{k < m} 4^k ≤ 4^m / 3`.
 private theorem sum_four_pow_le (m : ℕ) : ∑ k ∈ range m, (4 : ℝ) ^ k ≤ 4 ^ m / 3 := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [sum_range_succ, pow_succ]; linarith
+  linarith only [geom_sum_mul (4 : ℝ) m]
 
 -- The last step of Theorem 3: `73728 r⁴ n ℓ³ ≥ 1` gives `ℓ > 1 / (42 r^{4/3} n^{1/3})`.
 private theorem one_div_lt_of_cube {r n L : ℝ} (hr : 0 < r) (hn : 0 < n) (hL : 0 < L)
@@ -1171,10 +1105,8 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
   set n : ℝ := (Fintype.card V : ℝ) with hn'
   have hn0 : 0 < n := by rw [hn']; exact_mod_cast Fintype.card_pos
   have hn1 : 1 ≤ n := by rw [hn']; exact_mod_cast Fintype.card_pos
-  set L := moranExtinctionProb G.Adj r with hL
+  set L := moranExtinctionProb G.Adj r
   have hL0 : 0 < L := moranExtinctionProb_pos hirr hsc hn hr0
-  have hsumL := sum_ell_eq G.Adj r
-  rw [← hL, ← hn'] at hsumL
   by_cases hL15 : 1 / (15 * r) < L
   · refine lt_trans ?_ hL15
     have hrp : 1 ≤ r ^ ((1 : ℝ) / 3) := Real.one_le_rpow hr.le (by norm_num)
@@ -1202,50 +1134,24 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
     rw [hc, le_div_iff₀ (by positivity)]
     nlinarith
   -- the degree classes of `B`
-  have hex : ∀ v, ∃ i : ℕ, (G.degree v : ℝ) < 4 ^ i * c := fun v => by
-    obtain ⟨i, hi⟩ := pow_unbounded_of_one_lt ((G.degree v : ℝ) / c) (by norm_num : (1 : ℝ) < 4)
-    exact ⟨i, by rw [div_lt_iff₀ hc0] at hi; exact hi⟩
-  classical
-  let idx : V → ℕ := fun v => Nat.find (hex v)
-  have hidx_spec : ∀ v, (G.degree v : ℝ) < 4 ^ idx v * c := fun v => Nat.find_spec (hex v)
-  have hidx_pos : ∀ v ∈ B, 1 ≤ idx v := by
-    intro v hv
-    by_contra h
-    push Not at h
-    have h0 : idx v = 0 := by omega
-    have := hidx_spec v
-    rw [h0, pow_zero, one_mul] at this
-    exact absurd (hBdeg v hv) (by push Not; exact this)
-  have hidx_low : ∀ v ∈ B, 4 ^ (idx v - 1) * c ≤ G.degree v := by
-    intro v hv
-    have := Nat.find_min (hex v) (show idx v - 1 < idx v by have := hidx_pos v hv; omega)
-    push Not at this
-    exact this
+  have hex (v : V) (hv : v ∈ B) :=
+    exists_nat_pow_near ((one_le_div hc0).2 (hBdeg v hv)) (by norm_num : (1 : ℝ) < 4)
+  choose! idx hidx_low hidx_high using hex
   set I := B.image idx with hI
   set Bc : ℕ → Finset V := fun i => B.filter (fun v => idx v = i) with hBc
-  set d : ℕ → ℝ := fun i => 4 ^ (i - 1) * c with hd
+  set d : ℕ → ℝ := fun i => 4 ^ i * c with hd
   have hd0 : ∀ i, 0 < d i := fun i => by positivity
   have hdc : ∀ i, c ≤ d i := fun i => le_mul_of_one_le_left hc0.le (one_le_pow₀ (by norm_num))
-  have hI1 : ∀ i ∈ I, 1 ≤ i := fun i hi => by
-    obtain ⟨v, hv, rfl⟩ := mem_image.1 hi
-    exact hidx_pos v hv
-  have hd4 : ∀ i ∈ I, 4 ^ i * c = 4 * d i := fun i hi => by
-    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by have := hI1 i hi; omega⟩
-    simp only [hd, Nat.add_sub_cancel, pow_succ]
-    ring
   have hBcne : ∀ i ∈ I, (Bc i).Nonempty := fun i hi => by
     obtain ⟨v, hv, rfl⟩ := mem_image.1 hi
     exact ⟨v, mem_filter.2 ⟨hv, rfl⟩⟩
   have hdegBc : ∀ i ∈ I, ∀ w ∈ Bc i, d i ≤ G.degree w ∧ (G.degree w : ℝ) < 4 * d i := by
     intro i hi w hw
     obtain ⟨hwB, hwi⟩ := mem_filter.1 hw
-    refine ⟨?_, ?_⟩
-    · have := hidx_low w hwB
-      rw [hwi] at this
-      exact this
-    · have := hidx_spec w
-      rw [hwi, hd4 i hi] at this
-      exact this
+    rw [← hwi, hd]
+    have hu := (div_lt_iff₀ hc0).1 (hidx_high w hwB)
+    rw [pow_succ', mul_assoc] at hu
+    exact ⟨(le_div_iff₀ hc0).1 (hidx_low w hwB), hu⟩
   obtain ⟨D, hD⟩ : ∃ x : ℝ, x = ∑ i ∈ I, d i * (Bc i).card := ⟨_, rfl⟩
   -- (19)
   have hDlow : n / (576 * r ^ 2 * L) ≤ D := by
@@ -1285,14 +1191,9 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
   -- (20)
   have h20 : ∀ i ∈ I, ∑ v ∈ X i, danger G.Adj v ≤ (Bc i).card / 8 := by
     intro i hi
-    have h36 := sum_danger_le hirr hout hr.le (X i) (hlev4 i hi) fun v hv => by
-      simp only [hX, mem_filter, mem_univ, true_and] at hv; exact hv
-    have hN : ∑ w ∈ univ.filter (fun w => ∃ v ∈ X i, G.Adj v w), ell G.Adj r {w} ≤ n * L := by
-      rw [← hsumL]
-      exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun w _ _ =>
-        extinction_nonneg hout hr0 _
-    have h1 := mul_le_mul_of_nonneg_left hN (show 0 ≤ 4 * r ^ 2 * lev i from
-      mul_nonneg (by positivity) (hlev0 i))
+    have h36 : ∑ v ∈ X i, danger G.Adj v ≤ 4 * r ^ 2 * lev i * (n * L) := by
+      rw [hX]
+      exact sum_danger_filter_le hirr hout hr.le (hlev0 i) (hlev4 i hi)
     have h2 : 4 * r ^ 2 * lev i * (n * L) ≤ (Bc i).card / 8 := by
       simp only [hlev, hc]
       rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 8)]
@@ -1302,7 +1203,7 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
         ring
       rw [e, div_le_iff₀ hD0]
       exact mul_le_mul_of_nonneg_left hDlow (Nat.cast_nonneg _)
-    linarith
+    exact h36.trans h2
   -- the edges from `B_i` into `X_i`
   have hedges : ∀ i ∈ I, ∑ w ∈ Bc i, ((G.neighborFinset w ∩ X i).card : ℝ) ≤
       d i * (Bc i).card / 2 := by
@@ -1397,18 +1298,11 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
         ∑ j ∈ I.filter (fun j => j < i), 2 * d j / 3 :=
       sum_le_sum fun j hj => (hC'bounds j (mem_filter.1 hj).1).2
     have h4 : ∑ j ∈ I.filter (fun j => j < i), d j ≤ d i / 3 := by
-      have hi1 := hI1 i hi
-      have hsub : I.filter (fun j => j < i) ⊆ (range (i - 1)).image (· + 1) := fun j hj => by
-        obtain ⟨hjI, hji⟩ := mem_filter.1 hj
-        have := hI1 j hjI
-        exact mem_image.2 ⟨j - 1, mem_range.2 (by omega), by omega⟩
-      calc ∑ j ∈ I.filter (fun j => j < i), d j ≤ ∑ j ∈ (range (i - 1)).image (· + 1), d j :=
+      have hsub : I.filter (fun j => j < i) ⊆ range i := fun _ hj => mem_range.2 (mem_filter.1 hj).2
+      calc ∑ j ∈ I.filter (fun j => j < i), d j ≤ ∑ j ∈ range i, d j :=
             sum_le_sum_of_subset_of_nonneg hsub fun j _ _ => (hd0 j).le
-        _ = ∑ k ∈ range (i - 1), (4 : ℝ) ^ k * c := by
-            rw [sum_image (fun a _ b _ h => by simpa using h)]
-            exact sum_congr rfl fun k _ => by simp [hd]
-        _ = (∑ k ∈ range (i - 1), (4 : ℝ) ^ k) * c := by rw [sum_mul]
-        _ ≤ 4 ^ (i - 1) / 3 * c := mul_le_mul_of_nonneg_right (sum_four_pow_le _) hc0.le
+        _ = (∑ k ∈ range i, (4 : ℝ) ^ k) * c := by rw [sum_mul]
+        _ ≤ 4 ^ i / 3 * c := mul_le_mul_of_nonneg_right (sum_four_pow_le _) hc0.le
         _ = d i / 3 := by simp only [hd]; ring
     have h3' : ∑ j ∈ I.filter (fun j => j < i), 2 * d j / 3 ≤ 2 / 3 * (d i / 3) := by
       have e : ∑ j ∈ I.filter (fun j => j < i), 2 * d j / 3 =
@@ -1451,9 +1345,7 @@ private theorem one_div_lt_moranExtinctionProb_of_connected (hG : G.Connected)
           rw [← nsmul_eq_mul, ← sum_const]
           exact sum_le_sum fun v hv => (hC''low i hi v hv).le
       _ = ∑ v ∈ I.biUnion C'', ell G.Adj r {v} := (sum_biUnion hdisj).symm
-      _ ≤ ∑ v, ell G.Adj r {v} := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun v _ _ =>
-          extinction_nonneg hout hr0 _
-      _ = n * L := hsumL
+      _ ≤ n * L := sum_ell_le hout hr0 _
   have heval : ∑ i ∈ I, d i / 4 * lev i = c / (2304 * r ^ 2) := by
     have e : ∑ i ∈ I, d i / 4 * lev i =
         c / (2304 * r ^ 2 * D) * ∑ i ∈ I, d i * (Bc i).card := by

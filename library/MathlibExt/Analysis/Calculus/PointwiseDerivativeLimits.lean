@@ -78,19 +78,26 @@ private theorem peak_deriv_limit (x : ℝ) : Tendsto (fun n => deriv (rationalPe
     change (-2*x*scale n) / (scale n + x^2)^2 = _
     dsimp [scale]; field_simp
 
-private theorem not_uniform_peak_deriv {S : Set ℝ} (hs : OrdConnected S) (hz : 0 ∈ S)
+private theorem not_uniform_peak_deriv {S : Set ℝ} (hs : OrdConnected S) (hz : 0 ∈ closure S)
     {x : ℝ} (hx : x ∈ S) (hne : x ≠ 0) :
     ¬ TendstoUniformlyOn (fun n => deriv (rationalPeak n)) (fun _ => 0) atTop S := by
   intro hu
   let u (n : ℕ) := x * scale n
   have ht : Tendsto u atTop (𝓝 0) := by simpa [u] using scale_lim.const_mul x
+  -- A point `s` of `S` closer to zero than `u n` puts `u n` between `s` and `x`.
   have hmem (n : ℕ) : u n ∈ S := by
-    apply hs.uIcc_subset hz hx
     have hs1 : scale n ≤ 1 := (div_le_one (by positivity)).mpr (by simp)
+    have hupos : 0 < |u n| := abs_pos.mpr (mul_ne_zero hne (scale_pos n).ne')
+    obtain ⟨s, hsS, hsd⟩ := Metric.mem_closure_iff.mp hz _ hupos
+    rw [Real.dist_eq, zero_sub, abs_neg] at hsd
+    apply hs.uIcc_subset hsS hx
     rcases le_total 0 x with h | h
-    · exact mem_uIcc.mpr (Or.inl ⟨mul_nonneg h (scale_pos n).le, mul_le_of_le_one_right h hs1⟩)
-    · apply mem_uIcc.mpr (Or.inr ⟨?_, mul_nonpos_of_nonpos_of_nonneg h (scale_pos n).le⟩)
-      exact le_mul_of_le_one_right h hs1
+    · have h0 : 0 ≤ u n := mul_nonneg h (scale_pos n).le
+      rw [abs_of_nonneg h0] at hsd
+      exact mem_uIcc.mpr (Or.inl ⟨(le_abs_self s).trans hsd.le, mul_le_of_le_one_right h hs1⟩)
+    · have h0 : u n ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h (scale_pos n).le
+      rw [abs_of_nonpos h0] at hsd
+      exact mem_uIcc.mpr (Or.inr ⟨le_mul_of_le_one_right h hs1, by linarith [neg_abs_le s]⟩)
   have hzero := hu.tendsto_comp continuousWithinAt_const
     (tendsto_nhdsWithin_iff.mpr ⟨ht, Eventually.of_forall hmem⟩)
   have hd := ((scale_lim.const_mul (x^2)).const_add 1).pow 2
@@ -108,17 +115,19 @@ private theorem not_uniform_peak_deriv {S : Set ℝ} (hs : OrdConnected S) (hz :
 /-- **Pointwise convergence of derivatives can accompany a discontinuous function limit.**
 Let $F_n(x)=1/(1+(n+1)x^2)$ for real $x$ and $n\ge 0$. These functions converge pointwise to
 $1$ at zero and $0$ elsewhere, a limit discontinuous at zero. Their derivatives converge
-pointwise to zero, but not uniformly on any real interval containing zero and at least one
-nonzero point.
+pointwise to zero, but not uniformly on any real interval that has zero in its closure and
+contains at least one nonzero point. An interval containing zero, the setting of the source, is
+the special case.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.2,
 Example 6.2.9, p. 239 (index shifted by one). Lebl leaves the nonuniformity claim for the reader
-to check; the moving-point proof, including when zero is an endpoint, is derived here. -/
+to check; the moving-point proof, including when zero is an endpoint or only a limit point of the
+interval, is derived here. -/
 theorem rationalPeak_pointwise_counterexample :
     (∀ x : ℝ, Tendsto (fun n => rationalPeak n x) atTop (𝓝 (if x = 0 then 1 else 0))) ∧
     (¬ ContinuousAt (fun x : ℝ => if x = 0 then (1 : ℝ) else 0) 0) ∧
     (∀ x : ℝ, Tendsto (fun n => deriv (rationalPeak n) x) atTop (𝓝 0)) ∧
-    (∀ S : Set ℝ, OrdConnected S → 0 ∈ S → (∃ x ∈ S, x ≠ 0) →
+    (∀ S : Set ℝ, OrdConnected S → 0 ∈ closure S → (∃ x ∈ S, x ≠ 0) →
       ¬ TendstoUniformlyOn (fun n => deriv (rationalPeak n)) (fun _ => 0) atTop S) := by
   refine ⟨peak_limit, ?_, peak_deriv_limit, fun _ hs hz ⟨_, hx, hn⟩ =>
     not_uniform_peak_deriv hs hz hx hn⟩

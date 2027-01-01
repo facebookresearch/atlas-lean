@@ -78,13 +78,16 @@ theorem fin_eq_of_qBit_eq {N : ℕ} {s t : Fin (2 ^ N)}
   · have hk' : N ≤ k := Nat.le_of_not_gt hk
     rw [testBit_ge hk' s.isLt, testBit_ge hk' t.isLt]
 
+private lemma testBit_flipBit {N : ℕ} (q : ℕ) (t : Fin (2 ^ N)) (k : ℕ) :
+    (flipBit N q t).val.testBit k =
+      (decide (k < N) && (t.val.testBit k ^^ (2 ^ q).testBit k)) := by
+  rw [flipBit, Nat.testBit_mod_two_pow, Nat.testBit_xor]
+
 /-- `flipBit` toggles its own qubit. -/
 theorem qBit_flipBit_self {N q : ℕ} (hq : q < N) (t : Fin (2 ^ N)) :
     qBit q (flipBit N q t).val = qBit q t.val + 1 := by
   have hflip : (flipBit N q t).val.testBit q = !(t.val.testBit q) := by
-    show ((t.val ^^^ 2 ^ q) % 2 ^ N).testBit q = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_two_pow_self]
-    simp [hq]
+    simp [testBit_flipBit, Nat.testBit_two_pow_self, hq]
   have ha := qBit_eq_if_testBit q (flipBit N q t).val
   have hb := qBit_eq_if_testBit q t.val
   rw [ha, hb, hflip]
@@ -94,8 +97,7 @@ theorem qBit_flipBit_self {N q : ℕ} (hq : q < N) (t : Fin (2 ^ N)) :
 theorem qBit_flipBit_of_ne {N q k : ℕ} (hkq : k ≠ q) (t : Fin (2 ^ N)) :
     qBit k (flipBit N q t).val = qBit k t.val := by
   apply qBit_eq_of_testBit_eq
-  show ((t.val ^^^ 2 ^ q) % 2 ^ N).testBit k = t.val.testBit k
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
+  rw [testBit_flipBit]
   have h2 : (2 ^ q).testBit k = false := Nat.testBit_two_pow_of_ne (Ne.symm hkq)
   rw [h2]
   by_cases hkN : k < N
@@ -108,15 +110,7 @@ theorem qBit_flipBit_of_ne {N q k : ℕ} (hkq : k ≠ q) (t : Fin (2 ^ N)) :
 theorem flipBit_flipBit (N q : ℕ) (t : Fin (2 ^ N)) :
     flipBit N q (flipBit N q t) = t := by
   apply Fin.ext; apply Nat.eq_of_testBit_eq; intro k
-  have h1 : (flipBit N q t).val.testBit k =
-      (decide (k < N) && (t.val.testBit k ^^ (2 ^ q).testBit k)) := by
-    show ((t.val ^^^ 2 ^ q) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  have h2 : (flipBit N q (flipBit N q t)).val.testBit k =
-      (decide (k < N) && ((flipBit N q t).val.testBit k ^^ (2 ^ q).testBit k)) := by
-    show (((flipBit N q t).val ^^^ 2 ^ q) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  rw [h2, h1]
+  rw [testBit_flipBit, testBit_flipBit]
   by_cases hkN : k < N
   · simp [hkN]
   · have hkN' : N ≤ k := Nat.le_of_not_gt hkN
@@ -127,23 +121,7 @@ theorem flipBit_flipBit (N q : ℕ) (t : Fin (2 ^ N)) :
 theorem flipBit_comm (N q r : ℕ) (t : Fin (2 ^ N)) :
     flipBit N q (flipBit N r t) = flipBit N r (flipBit N q t) := by
   apply Fin.ext; apply Nat.eq_of_testBit_eq; intro k
-  have h1 : (flipBit N r t).val.testBit k =
-      (decide (k < N) && (t.val.testBit k ^^ (2 ^ r).testBit k)) := by
-    show ((t.val ^^^ 2 ^ r) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  have h2 : (flipBit N q (flipBit N r t)).val.testBit k =
-      (decide (k < N) && ((flipBit N r t).val.testBit k ^^ (2 ^ q).testBit k)) := by
-    show (((flipBit N r t).val ^^^ 2 ^ q) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  have h3 : (flipBit N q t).val.testBit k =
-      (decide (k < N) && (t.val.testBit k ^^ (2 ^ q).testBit k)) := by
-    show ((t.val ^^^ 2 ^ q) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  have h4 : (flipBit N r (flipBit N q t)).val.testBit k =
-      (decide (k < N) && ((flipBit N q t).val.testBit k ^^ (2 ^ r).testBit k)) := by
-    show (((flipBit N q t).val ^^^ 2 ^ r) % 2 ^ N).testBit k = _
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  rw [h2, h1, h4, h3]
+  simp only [testBit_flipBit]
   by_cases hkN : k < N
   · simp [hkN]
     cases t.val.testBit k <;> cases (2 ^ q).testBit k <;> cases (2 ^ r).testBit k <;> rfl
@@ -287,6 +265,37 @@ theorem embeddedGate_wellFormed (U : Matrix (Fin 2) (Fin 2) GRat)
     apply qGateWellFormed_onHigh
     all_goals assumption
 
+-- If a row fixes the spectator bit, only the two target-bit amplitudes contribute.
+private lemma applyGate_of_spectator {N q p : ℕ} {g : QGate} (hg : QGateWellFormed N g)
+    (ψ : Fin (2 ^ N) → ℂ) (s : Fin (2 ^ N)) (row : Fin 2 → ℂ)
+    (hpos : (g.1 = q ∧ g.2.1 = p) ∨ (g.1 = p ∧ g.2.1 = q))
+    (hrow : ∀ t : Fin (2 ^ N), matrixOfEntries g.2.2 (qBit g.1 s.val, qBit g.2.1 s.val)
+        (qBit g.1 t.val, qBit g.2.1 t.val) =
+      if qBit p s.val = qBit p t.val then row (qBit q t.val) else 0) :
+    applyGate N g ψ s = ∑ b : Fin 2, row b * ψ (setQBit N q b s) := by
+  obtain ⟨hqN, hpN, hpq⟩ : q < N ∧ p < N ∧ p ≠ q := by
+    have hlt := hg.1
+    have hN := hg.2.1
+    rcases hpos with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+  rw [applyGate_eq_gateMatrix_mulVec hg, ← fiber_sum hqN s (fun b t => row b * ψ t)]
+  simp only [Matrix.mulVec, dotProduct]
+  apply Finset.sum_congr rfl
+  intro t _
+  have agree : ((∀ k : Fin N, k.val ≠ g.1 → k.val ≠ g.2.1 → qBit k.val s.val = qBit k.val t.val) ∧
+      qBit p s.val = qBit p t.val) ↔
+      ∀ k : Fin N, k.val ≠ q → qBit k.val s.val = qBit k.val t.val := by
+    constructor
+    · rintro ⟨hout, hp⟩ k hkq
+      by_cases hkp : k.val = p
+      · rwa [hkp]
+      · rcases hpos with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact hout k hkq hkp
+        · exact hout k hkp hkq
+    · intro h
+      refine ⟨fun k hi hj => h k ?_, h ⟨p, hpN⟩ hpq⟩
+      rcases hpos with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
+  simp only [gateMatrix, hrow t, ← ite_and, agree, ite_mul, zero_mul]
+
 /-- **Generic embedded action:** the amplitude at `s` after an embedded
 gate is the `qBit q s` row of `U` against the two amplitudes differing
 from `s` at most at qubit `q`. -/
@@ -294,121 +303,22 @@ theorem applyGate_embeddedGate {N q p : ℕ} {U : Matrix (Fin 2) (Fin 2) GRat}
     (hg : QGateWellFormed N (embeddedGate U q p)) (ψ : Fin (2 ^ N) → ℂ) (s : Fin (2 ^ N)) :
     applyGate N (embeddedGate U q p) ψ s =
       ∑ b : Fin 2, complexOfGRatMatrix U (qBit q s.val) b * ψ (setQBit N q b s) := by
-  classical
-  have h12 : (embeddedGate U q p).1 < (embeddedGate U q p).2.1 := hg.1
-  have h2N : (embeddedGate U q p).2.1 < N := hg.2.1
-  by_cases hqp : q < p
-  · have hpN : p < N := by
-      unfold embeddedGate at h2N
-      simp [hqp] at h2N
-      exact h2N
-    have hqN : q < N := by omega
-    have hpq_ne : p ≠ q := by omega
-    rw [applyGate_eq_gateMatrix_mulVec hg]
-    simp only [Matrix.mulVec, dotProduct]
-    have hterm : ∀ t : Fin (2 ^ N), gateMatrix N (embeddedGate U q p) s t * ψ t =
-        (if (∀ k : Fin N, k.val ≠ q → qBit k.val s.val = qBit k.val t.val)
-          then complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) * ψ t else 0) := by
-      intro t
-      by_cases hqAgree : (∀ k : Fin N, k.val ≠ q → qBit k.val s.val = qBit k.val t.val)
-      · have hAgree2 : (∀ k : Fin N, k.val ≠ q → k.val ≠ p → qBit k.val s.val = qBit k.val t.val) :=
-          fun k hkq _ => hqAgree k hkq
-        have hpEq : qBit p s.val = qBit p t.val :=
-          hqAgree ⟨p, hpN⟩ hpq_ne
-        have hLHS : gateMatrix N (embeddedGate U q p) s t * ψ t =
-            complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) * ψ t := by
-          have hgate : gateMatrix N (embeddedGate U q p) s t =
-              complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) := by
-            unfold gateMatrix embeddedGate
-            rw [ite_eq_left hqp, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-            simp [complexOfGRatMatrix, onLow, hpEq]
-          rw [hgate]
-        rw [hLHS]
-        rw [ite_eq_left hqAgree]
-      · by_cases hAgree2 : (∀ k : Fin N, k.val ≠ q → k.val ≠ p → qBit k.val s.val = qBit k.val t.val)
-        · have hpNe : qBit p s.val ≠ qBit p t.val := by
-            intro hpEq
-            apply hqAgree
-            intro k hkq
-            by_cases hkp : k.val = p
-            · rw [hkp]
-              exact hpEq
-            · exact hAgree2 k hkq hkp
-          have hLHS0 : gateMatrix N (embeddedGate U q p) s t * ψ t = 0 := by
-            have hgate : gateMatrix N (embeddedGate U q p) s t = 0 := by
-              unfold gateMatrix embeddedGate
-              rw [ite_eq_left hqp, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-              simp [complexOfGRatMatrix, onLow, hpNe, toComplex_gaussRatEnc, Complex.ext_iff]
-            rw [hgate, zero_mul]
-          rw [hLHS0]
-          simp [hqAgree]
-        · have hLHS0 : gateMatrix N (embeddedGate U q p) s t * ψ t = 0 := by
-            have hgate : gateMatrix N (embeddedGate U q p) s t = 0 := by
-              unfold gateMatrix embeddedGate
-              rw [ite_eq_left hqp, ite_eq_right hAgree2]
-            rw [hgate, zero_mul]
-          rw [hLHS0]
-          simp [hqAgree]
-    simp only [hterm]
-    exact fiber_sum hqN s (fun b t => complexOfGRatMatrix U (qBit q s.val) b * ψ t)
-  · by_cases hpq : p < q
-    · have hqN : q < N := by
-        unfold embeddedGate at h2N
-        simp [hqp] at h2N
-        exact h2N
-      have hpN : p < N := by omega
-      have hpq_ne : p ≠ q := by omega
-      rw [applyGate_eq_gateMatrix_mulVec hg]
-      simp only [Matrix.mulVec, dotProduct]
-      have hterm : ∀ t : Fin (2 ^ N), gateMatrix N (embeddedGate U q p) s t * ψ t =
-          (if (∀ k : Fin N, k.val ≠ q → qBit k.val s.val = qBit k.val t.val)
-            then complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) * ψ t else 0) := by
-        intro t
-        by_cases hqAgree : (∀ k : Fin N, k.val ≠ q → qBit k.val s.val = qBit k.val t.val)
-        · have hAgree2 : (∀ k : Fin N, k.val ≠ p → k.val ≠ q → qBit k.val s.val = qBit k.val t.val) :=
-            fun k hkp hkq => hqAgree k hkq
-          have hpEq : qBit p s.val = qBit p t.val :=
-            hqAgree ⟨p, hpN⟩ hpq_ne
-          have hLHS : gateMatrix N (embeddedGate U q p) s t * ψ t =
-              complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) * ψ t := by
-            have hgate : gateMatrix N (embeddedGate U q p) s t =
-                complexOfGRatMatrix U (qBit q s.val) (qBit q t.val) := by
-              unfold gateMatrix embeddedGate
-              rw [ite_eq_right hqp, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-              simp [complexOfGRatMatrix, onHigh, hpEq]
-            rw [hgate]
-          rw [hLHS]
-          rw [ite_eq_left hqAgree]
-        · by_cases hAgree2 : (∀ k : Fin N, k.val ≠ p → k.val ≠ q → qBit k.val s.val = qBit k.val t.val)
-          · have hpNe : qBit p s.val ≠ qBit p t.val := by
-              intro hpEq
-              apply hqAgree
-              intro k hkq
-              by_cases hkp : k.val = p
-              · rw [hkp]
-                exact hpEq
-              · exact hAgree2 k hkp hkq
-            have hLHS0 : gateMatrix N (embeddedGate U q p) s t * ψ t = 0 := by
-              have hgate : gateMatrix N (embeddedGate U q p) s t = 0 := by
-                unfold gateMatrix embeddedGate
-                rw [ite_eq_right hqp, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                simp [complexOfGRatMatrix, onHigh, hpNe, toComplex_gaussRatEnc, Complex.ext_iff]
-              rw [hgate, zero_mul]
-            rw [hLHS0]
-            simp [hqAgree]
-          · have hLHS0 : gateMatrix N (embeddedGate U q p) s t * ψ t = 0 := by
-              have hgate : gateMatrix N (embeddedGate U q p) s t = 0 := by
-                unfold gateMatrix embeddedGate
-                rw [ite_eq_right hqp, ite_eq_right hAgree2]
-              rw [hgate, zero_mul]
-            rw [hLHS0]
-            simp [hqAgree]
-      simp only [hterm]
-      exact fiber_sum hqN s (fun b t => complexOfGRatMatrix U (qBit q s.val) b * ψ t)
-    · have heq : q = p := by omega
-      subst heq
-      unfold embeddedGate at h12
-      simp at h12
+  refine applyGate_of_spectator (p := p) hg ψ s (complexOfGRatMatrix U (qBit q s.val)) ?_ ?_
+  · unfold embeddedGate
+    split <;> simp
+  · intro t
+    unfold embeddedGate
+    split
+    · simp [matrixOfEntries_onLow, Matrix.kroneckerMap_apply, Matrix.one_apply, mul_ite]
+    · simp [matrixOfEntries_onHigh, Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul]
+
+-- Swapping both bit pairs gives the high-control entry by definition.
+private lemma controlledEntry (U : Matrix (Fin 2) (Fin 2) GRat) (a b x y : Fin 2) :
+    complexOfGRatMatrix (ctrlLow U) (a, x) (b, y) =
+      if a = b then (if a = 1 then complexOfGRatMatrix U else 1) x y else 0 := by
+  fin_cases a <;> fin_cases b <;> by_cases h : x = y <;>
+    simp [complexOfGRatMatrix, ctrlLow, Matrix.one_apply, h, toComplex_gaussRatEnc,
+      Complex.ext_iff]
 
 /-- **Generic controlled action:** a controlled gate applies `U` to the
 target qubit exactly on the control-`1` branch, in either orientation. -/
@@ -418,259 +328,20 @@ theorem applyGate_controlledGate {N c t : ℕ} {U : Matrix (Fin 2) (Fin 2) GRat}
       if qBit c s.val = 1 then
         ∑ b : Fin 2, complexOfGRatMatrix U (qBit t s.val) b * ψ (setQBit N t b s)
       else ψ s := by
-  classical
-  have h12 : (controlledGate U c t).1 < (controlledGate U c t).2.1 := hg.1
-  have h2N : (controlledGate U c t).2.1 < N := hg.2.1
-  by_cases hc_lt : c < t
-  · have htN : t < N := by
-      unfold controlledGate at h2N
-      simp [hc_lt] at h2N
-      exact h2N
-    have hcN : c < N := by omega
-    have hct_ne : c ≠ t := by omega
-    have htc_ne : t ≠ c := by omega
-    by_cases hc1 : qBit c s.val = 1
-    · have hcs1 : qBit c s.val = 1 := hc1
-      rw [applyGate_eq_gateMatrix_mulVec hg]
-      simp only [Matrix.mulVec, dotProduct]
-      rw [ite_eq_left hc1]
-      have hterm : ∀ t0 : Fin (2 ^ N), gateMatrix N (controlledGate U c t) s t0 * ψ t0 =
-          (if (∀ k : Fin N, k.val ≠ t → qBit k.val s.val = qBit k.val t0.val)
-            then complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) * ψ t0 else 0) := by
-        intro t0
-        by_cases hqAgree : (∀ k : Fin N, k.val ≠ t → qBit k.val s.val = qBit k.val t0.val)
-        · have hAgree2 : (∀ k : Fin N, k.val ≠ c → k.val ≠ t → qBit k.val s.val = qBit k.val t0.val) :=
-            fun k _ hkt => hqAgree k hkt
-          have hcEq1 : qBit c t0.val = 1 := by
-            have hcEq : qBit c s.val = qBit c t0.val :=
-              hqAgree ⟨c, hcN⟩ hct_ne
-            rw [hcs1] at hcEq
-            exact hcEq.symm
-          have hLHS : gateMatrix N (controlledGate U c t) s t0 * ψ t0 =
-              complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) * ψ t0 := by
-            have hgate : gateMatrix N (controlledGate U c t) s t0 =
-                complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) := by
-              unfold gateMatrix controlledGate
-              rw [ite_eq_left hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-              simp [complexOfGRatMatrix, ctrlLow, hcs1, hcEq1]
-            rw [hgate]
-          rw [hLHS]
-          rw [ite_eq_left hqAgree]
-        · by_cases hAgree2 : (∀ k : Fin N, k.val ≠ c → k.val ≠ t → qBit k.val s.val = qBit k.val t0.val)
-          · have hcNe1 : qBit c t0.val ≠ 1 := by
-              intro hc1t0
-              apply hqAgree
-              intro k hkt
-              by_cases hkc : k.val = c
-              · rw [hkc, hcs1, hc1t0]
-              · exact hAgree2 k hkc hkt
-            have hLHS0 : gateMatrix N (controlledGate U c t) s t0 * ψ t0 = 0 := by
-              have hgate : gateMatrix N (controlledGate U c t) s t0 = 0 := by
-                unfold gateMatrix controlledGate
-                rw [ite_eq_left hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                simp [complexOfGRatMatrix, ctrlLow, hcs1, hcNe1, toComplex_gaussRatEnc,
-                  Complex.ext_iff]
-              rw [hgate, zero_mul]
-            rw [hLHS0]
-            simp [hqAgree]
-          · have hLHS0 : gateMatrix N (controlledGate U c t) s t0 * ψ t0 = 0 := by
-              have hgate : gateMatrix N (controlledGate U c t) s t0 = 0 := by
-                unfold gateMatrix controlledGate
-                rw [ite_eq_left hc_lt, ite_eq_right hAgree2]
-              rw [hgate, zero_mul]
-            rw [hLHS0]
-            simp [hqAgree]
-      simp only [hterm]
-      exact fiber_sum htN s (fun b t0 => complexOfGRatMatrix U (qBit t s.val) b * ψ t0)
-    · have hc0 : qBit c s.val = 0 := by
-        generalize e1 : qBit c s.val = v1
-        fin_cases v1 <;> simp_all [hc1, e1]
-      rw [applyGate_eq_gateMatrix_mulVec hg]
-      simp [Matrix.mulVec, dotProduct]
-      simp [hc1]
-      have hSingle : (∑ t0, gateMatrix N (controlledGate U c t) s t0 * ψ t0) = ψ s := by
-        have h0 : ∀ b ∈ (Finset.univ : Finset (Fin (2 ^ N))), b ≠ s → gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-          intro b _ hbNe
-          by_cases hAgree2 : (∀ k : Fin N, k.val ≠ c → k.val ≠ t → qBit k.val s.val = qBit k.val b.val)
-          · by_cases hcEq : qBit c s.val = qBit c b.val
-            · by_cases htEq : qBit t s.val = qBit t b.val
-              · have heq : b = s := by
-                  apply fin_eq_of_qBit_eq
-                  intro k hk
-                  by_cases hkc : k = c
-                  · subst hkc
-                    exact hcEq.symm
-                  · by_cases hkt : k = t
-                    · subst hkt
-                      exact htEq.symm
-                    · exact (hAgree2 ⟨k, hk⟩ hkc hkt).symm
-                exact absurd heq hbNe
-              · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-                  have hcEq0 : qBit c b.val = 0 := by rw [← hcEq, hc0]
-                  have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                    unfold gateMatrix controlledGate
-                    rw [ite_eq_left hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                    simp [complexOfGRatMatrix, ctrlLow, hc0, hcEq0, htEq, toComplex_gaussRatEnc,
-                      Complex.ext_iff]
-                  rw [hgate, zero_mul]
-                exact hLHS0
-            · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-                have hcNe0 : qBit c b.val ≠ 0 := by
-                  intro hcon
-                  apply hcEq
-                  rw [hc0, hcon]
-                have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                  unfold gateMatrix controlledGate
-                  rw [ite_eq_left hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                  simp [complexOfGRatMatrix, ctrlLow, hc0, hcNe0, toComplex_gaussRatEnc,
-                    Complex.ext_iff]
-                rw [hgate, zero_mul]
-              exact hLHS0
-          · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-              have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                unfold gateMatrix controlledGate
-                rw [ite_eq_left hc_lt, ite_eq_right hAgree2]
-              rw [hgate, zero_mul]
-            exact hLHS0
-        have h1 : s ∉ Finset.univ → gateMatrix N (controlledGate U c t) s s * ψ s = 0 := by simp
-        have hsum := Finset.sum_eq_single (s := Finset.univ) (f := fun t0 => gateMatrix N (controlledGate U c t) s t0 * ψ t0) s h0 h1
-        have hsEq : gateMatrix N (controlledGate U c t) s s * ψ s = ψ s := by
-          have hAg : ∀ k : Fin N, k.val ≠ c → k.val ≠ t → qBit k.val s.val = qBit k.val s.val :=
-            fun k _ _ => rfl
-          have hgate : gateMatrix N (controlledGate U c t) s s = 1 := by
-            unfold gateMatrix controlledGate
-            rw [ite_eq_left hc_lt, ite_eq_left hAg, matrixOfEntries_entriesOf]
-            simp [complexOfGRatMatrix, ctrlLow, hc0, toComplex_gaussRatEnc, Complex.ext_iff]
-          rw [hgate, one_mul]
-        simpa [hsEq] using hsum
-      exact hSingle
-  · by_cases ht_lt : t < c
-    · have hcN : c < N := by
-        unfold controlledGate at h2N
-        simp [hc_lt, ht_lt] at h2N
-        exact h2N
-      have htN : t < N := by omega
-      have hct_ne : c ≠ t := by omega
-      have htc_ne : t ≠ c := by omega
-      by_cases hc1 : qBit c s.val = 1
-      · have hcs1 : qBit c s.val = 1 := hc1
-        rw [applyGate_eq_gateMatrix_mulVec hg]
-        simp only [Matrix.mulVec, dotProduct]
-        rw [ite_eq_left hc1]
-        have hterm : ∀ t0 : Fin (2 ^ N), gateMatrix N (controlledGate U c t) s t0 * ψ t0 =
-            (if (∀ k : Fin N, k.val ≠ t → qBit k.val s.val = qBit k.val t0.val)
-              then complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) * ψ t0 else 0) := by
-          intro t0
-          by_cases hqAgree : (∀ k : Fin N, k.val ≠ t → qBit k.val s.val = qBit k.val t0.val)
-          · have hAgree2 : (∀ k : Fin N, k.val ≠ t → k.val ≠ c → qBit k.val s.val = qBit k.val t0.val) :=
-              fun k hkt _ => hqAgree k hkt
-            have hcEq1 : qBit c t0.val = 1 := by
-              have hcEq : qBit c s.val = qBit c t0.val :=
-                hqAgree ⟨c, hcN⟩ hct_ne
-              rw [hcs1] at hcEq
-              exact hcEq.symm
-            have hLHS : gateMatrix N (controlledGate U c t) s t0 * ψ t0 =
-                complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) * ψ t0 := by
-              have hgate : gateMatrix N (controlledGate U c t) s t0 =
-                  complexOfGRatMatrix U (qBit t s.val) (qBit t t0.val) := by
-                unfold gateMatrix controlledGate
-                rw [ite_eq_right hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                simp [complexOfGRatMatrix, ctrlHigh, hcs1, hcEq1]
-              rw [hgate]
-            rw [hLHS]
-            rw [ite_eq_left hqAgree]
-          · by_cases hAgree2 : (∀ k : Fin N, k.val ≠ t → k.val ≠ c → qBit k.val s.val = qBit k.val t0.val)
-            · have hcNe1 : qBit c t0.val ≠ 1 := by
-                intro hc1t0
-                apply hqAgree
-                intro k hkt
-                by_cases hkc : k.val = c
-                · rw [hkc, hcs1, hc1t0]
-                · exact hAgree2 k hkt hkc
-              have hLHS0 : gateMatrix N (controlledGate U c t) s t0 * ψ t0 = 0 := by
-                have hgate : gateMatrix N (controlledGate U c t) s t0 = 0 := by
-                  unfold gateMatrix controlledGate
-                  rw [ite_eq_right hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                  simp [complexOfGRatMatrix, ctrlHigh, hcs1, hcNe1, toComplex_gaussRatEnc,
-                    Complex.ext_iff]
-                rw [hgate, zero_mul]
-              rw [hLHS0]
-              simp [hqAgree]
-            · have hLHS0 : gateMatrix N (controlledGate U c t) s t0 * ψ t0 = 0 := by
-                have hgate : gateMatrix N (controlledGate U c t) s t0 = 0 := by
-                  unfold gateMatrix controlledGate
-                  rw [ite_eq_right hc_lt, ite_eq_right hAgree2]
-                rw [hgate, zero_mul]
-              rw [hLHS0]
-              simp [hqAgree]
-        simp only [hterm]
-        exact fiber_sum htN s (fun b t0 => complexOfGRatMatrix U (qBit t s.val) b * ψ t0)
-      · have hc0 : qBit c s.val = 0 := by
-          generalize e1 : qBit c s.val = v1
-          fin_cases v1 <;> simp_all [hc1, e1]
-        rw [applyGate_eq_gateMatrix_mulVec hg]
-        simp [Matrix.mulVec, dotProduct]
-        simp [hc1]
-        have hSingle : (∑ t0, gateMatrix N (controlledGate U c t) s t0 * ψ t0) = ψ s := by
-          have h0 : ∀ b ∈ (Finset.univ : Finset (Fin (2 ^ N))), b ≠ s → gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-            intro b _ hbNe
-            by_cases hAgree2 : (∀ k : Fin N, k.val ≠ t → k.val ≠ c → qBit k.val s.val = qBit k.val b.val)
-            · by_cases hcEq : qBit c s.val = qBit c b.val
-              · by_cases htEq : qBit t s.val = qBit t b.val
-                · have heq : b = s := by
-                    apply fin_eq_of_qBit_eq
-                    intro k hk
-                    by_cases hkc : k = c
-                    · subst hkc
-                      exact hcEq.symm
-                    · by_cases hkt : k = t
-                      · subst hkt
-                        exact htEq.symm
-                      · exact (hAgree2 ⟨k, hk⟩ hkt hkc).symm
-                  exact absurd heq hbNe
-                · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-                    have hcEq0 : qBit c b.val = 0 := by rw [← hcEq, hc0]
-                    have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                      unfold gateMatrix controlledGate
-                      rw [ite_eq_right hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                      simp [complexOfGRatMatrix, ctrlHigh, hc0, hcEq0, htEq, toComplex_gaussRatEnc,
-                        Complex.ext_iff]
-                    rw [hgate, zero_mul]
-                  exact hLHS0
-              · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-                  have hcNe0 : qBit c b.val ≠ 0 := by
-                    intro hcon
-                    apply hcEq
-                    rw [hc0, hcon]
-                  have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                    unfold gateMatrix controlledGate
-                    rw [ite_eq_right hc_lt, ite_eq_left hAgree2, matrixOfEntries_entriesOf]
-                    simp [complexOfGRatMatrix, ctrlHigh, hc0, hcNe0, toComplex_gaussRatEnc,
-                      Complex.ext_iff]
-                  rw [hgate, zero_mul]
-                exact hLHS0
-            · have hLHS0 : gateMatrix N (controlledGate U c t) s b * ψ b = 0 := by
-                have hgate : gateMatrix N (controlledGate U c t) s b = 0 := by
-                  unfold gateMatrix controlledGate
-                  rw [ite_eq_right hc_lt, ite_eq_right hAgree2]
-                rw [hgate, zero_mul]
-              exact hLHS0
-          have h1 : s ∉ Finset.univ → gateMatrix N (controlledGate U c t) s s * ψ s = 0 := by simp
-          have hsum := Finset.sum_eq_single (s := Finset.univ) (f := fun t0 => gateMatrix N (controlledGate U c t) s t0 * ψ t0) s h0 h1
-          have hsEq : gateMatrix N (controlledGate U c t) s s * ψ s = ψ s := by
-            have hAg : ∀ k : Fin N, k.val ≠ t → k.val ≠ c → qBit k.val s.val = qBit k.val s.val :=
-              fun k _ _ => rfl
-            have hgate : gateMatrix N (controlledGate U c t) s s = 1 := by
-              unfold gateMatrix controlledGate
-              rw [ite_eq_right hc_lt, ite_eq_left hAg, matrixOfEntries_entriesOf]
-              simp [complexOfGRatMatrix, ctrlHigh, hc0, toComplex_gaussRatEnc, Complex.ext_iff]
-            rw [hgate, one_mul]
-          simpa [hsEq] using hsum
-        exact hSingle
-    · have heq : c = t := by omega
-      subst heq
-      unfold controlledGate at h12
-      simp at h12
+  let V := if qBit c s.val = 1 then complexOfGRatMatrix U else 1
+  have hact : applyGate N (controlledGate U c t) ψ s =
+      ∑ b : Fin 2, V (qBit t s.val) b * ψ (setQBit N t b s) := by
+    refine applyGate_of_spectator (p := c) hg ψ s (V (qBit t s.val)) ?_ ?_
+    · unfold controlledGate
+      split <;> simp
+    · intro u
+      unfold controlledGate
+      split <;> rw [matrixOfEntries_entriesOf] <;>
+        exact controlledEntry U (qBit c s.val) (qBit c u.val) (qBit t s.val) (qBit t u.val)
+  rw [hact]
+  by_cases h : qBit c s.val = 1
+  · simp only [V, ite_eq_left h]
+  · simp [V, h, Matrix.one_apply, ite_mul, setQBit_qBit]
 
 /-- **Swap action:** the swap gate exchanges qubits `i` and `j` of a
 basis index. -/
@@ -1102,16 +773,7 @@ theorem applyGate_embeddedGate_xGate_single {N q p : ℕ} (hqp : q ≠ p) (hqN :
     applyGate N (embeddedGate xGate q p) (Pi.single s 1) = Pi.single (flipBit N q s) 1 := by
   funext u
   rw [applyGate_embeddedGate_xGate hqp hqN hpN _ u, Pi.single_apply, Pi.single_apply]
-  by_cases hu : u = flipBit N q s
-  · subst hu
-    simp [flipBit_flipBit]
-  · have hu' : flipBit N q u ≠ s := by
-      intro hcon
-      apply hu
-      have h2 := congrArg (flipBit N q) hcon
-      rw [flipBit_flipBit] at h2
-      exact h2
-    simp [hu, hu']
+  simp only [Function.Involutive.eq_iff (flipBit_flipBit N q)]
 
 /-- CNOT on a basis state. -/
 theorem applyGate_cnot_single {N c t : ℕ} (hct : c ≠ t) (hcN : c < N) (htN : t < N)
@@ -1119,18 +781,18 @@ theorem applyGate_cnot_single {N c t : ℕ} (hct : c ≠ t) (hcN : c < N) (htN :
     applyGate N (controlledGate xGate c t) (Pi.single s 1) = Pi.single (cnotIndex N c t s) 1 := by
   funext u
   rw [applyGate_cnot hct hcN htN _ u, Pi.single_apply, Pi.single_apply]
-  by_cases hu : u = cnotIndex N c t s
-  · subst hu
-    simp [cnotIndex_cnotIndex hct s]
-  · have hu' : cnotIndex N c t u ≠ s := by
-      intro hcon
-      apply hu
-      have h2 := congrArg (cnotIndex N c t) hcon
-      rw [cnotIndex_cnotIndex hct] at h2
-      exact h2
-    simp [hu, hu']
+  simp only [Function.Involutive.eq_iff (cnotIndex_cnotIndex hct)]
 
 /-! ## The five-gate Toffoli -/
+
+private lemma cnotIndex_setQBit {N a b c : ℕ} (hac : a ≠ c) (hbc : b ≠ c)
+    (x : Fin 2) (s : Fin (2 ^ N)) :
+    cnotIndex N a b (setQBit N c x s) = setQBit N c x (cnotIndex N a b s) := by
+  unfold cnotIndex
+  rw [qBit_setQBit_of_ne hac]
+  split
+  · exact flipBit_setQBit_comm hbc.symm x s
+  · rfl
 
 /-- **Five-gate Toffoli:** the encoded decomposition
 `CV(b,c), CNOT(a,b), CV†(b,c), CNOT(a,b), CV(a,c)` is the Toffoli
@@ -1153,104 +815,24 @@ theorem applyCircuit_toffoliGates {N a b c : ℕ} (hab : a ≠ b) (hac : a ≠ c
     simp [-Fin.sum_univ_two, applyCircuit, toffoliGates]
   funext s
   rw [hunfold]
-  simp only [toffoliPerm, toffoliIndex]
+  -- Move the CNOTs past writes to c so the two index permutations cancel.
+  simp only [toffoliPerm, toffoliIndex, applyGate_controlledGate hwfVac,
+    applyGate_cnot hab haN hbN, cnotIndex_setQBit hac hbc, applyGate_controlledGate hwfVd,
+    cnotIndex_cnotIndex hab, qBit_setQBit_of_ne hbc, qBit_setQBit_self hcN, setQBit_setQBit hcN]
+  simp only [cnotIndex, applyGate_controlledGate hwfVbc, qBit_setQBit_of_ne hbc,
+    qBit_setQBit_self hcN, setQBit_setQBit hcN, complexOfGRatMatrix_vDagGate]
   by_cases ha : qBit a s.val = 1
-  · by_cases hb : qBit b s.val = 1
-    · simp [-Fin.sum_univ_two, ha, hb]
-      rw [applyGate_controlledGate hwfVac _ s]
-      simp only [ha, ite_true]
-      have ha_set : ∀ b2 : Fin 2, qBit a (setQBit N c b2 s).val = 1 := by
-        intro b2
-        rw [qBit_setQBit_of_ne hac]
-        exact ha
-      have hb_set : ∀ b2 : Fin 2, qBit b (setQBit N c b2 s).val = 1 := by
-        intro b2
-        rw [qBit_setQBit_of_ne hbc]
-        exact hb
-      simp only [applyGate_cnot hab haN hbN, cnotIndex, ha_set, ite_true]
-      have hb_flip_ne : ∀ b2 : Fin 2,
-          qBit b (flipBit N b (setQBit N c b2 s)).val ≠ 1 := by
-        intro b2
-        rw [qBit_flipBit_self hbN, hb_set b2]
-        decide
-      simp only [applyGate_controlledGate hwfVd, hb_flip_ne, ite_false]
-      simp only [applyGate_cnot hab haN hbN, cnotIndex]
-      have ha_flip : ∀ b2 : Fin 2,
-          qBit a (flipBit N b (setQBit N c b2 s)).val = 1 := by
-        intro b2
-        rw [qBit_flipBit_of_ne hab, qBit_setQBit_of_ne hac]
-        exact ha
-      simp only [ha_flip, ite_true]
-      have hcancel : ∀ b2 : Fin 2,
-          flipBit N b (flipBit N b (setQBit N c b2 s)) = setQBit N c b2 s := by
-        intro b2
-        exact flipBit_flipBit N b (setQBit N c b2 s)
-      simp only [hcancel]
-      simp only [applyGate_controlledGate hwfVbc, hb_set, ite_true]
-      simp only [qBit_setQBit_self hcN, setQBit_setQBit hcN, fiber_collapse_V_V]
-      exact xFiber_collapse hcN ψ s
-    · simp [-Fin.sum_univ_two, ha, hb]
-      rw [applyGate_controlledGate hwfVac _ s]
-      simp only [ha, ite_true]
-      have ha_set : ∀ b2 : Fin 2, qBit a (setQBit N c b2 s).val = 1 := by
-        intro b2
-        rw [qBit_setQBit_of_ne hac]
-        exact ha
-      have hb0 : qBit b s.val = 0 := fin2_eq_zero_of_ne_one hb
-      have hb_set0 : ∀ b2 : Fin 2, qBit b (setQBit N c b2 s).val = 0 := by
-        intro b2
-        rw [qBit_setQBit_of_ne hbc]
-        exact hb0
-      simp only [applyGate_cnot hab haN hbN, cnotIndex, ha_set, ite_true]
-      have hb_flip1 : ∀ b2 : Fin 2,
-          qBit b (flipBit N b (setQBit N c b2 s)).val = 1 := by
-        intro b2
-        rw [qBit_flipBit_self hbN, hb_set0 b2]
-        decide
-      simp only [applyGate_controlledGate hwfVd, hb_flip1,
-        complexOfGRatMatrix_vDagGate, ite_true]
-      have ha_flip_set : ∀ b2 b3 : Fin 2,
-          qBit a (setQBit N c b3 (flipBit N b (setQBit N c b2 s))).val = 1 := by
-        intro b2 b3
-        rw [qBit_setQBit_of_ne hac, qBit_flipBit_of_ne hab, qBit_setQBit_of_ne hac]
-        exact ha
-      simp only [applyGate_cnot hab haN hbN, cnotIndex, ha_flip_set, ite_true]
-      have hflip_cancel : ∀ b2 b3 : Fin 2,
-          flipBit N b (setQBit N c b3 (flipBit N b (setQBit N c b2 s))) =
-            setQBit N c b3 (setQBit N c b2 s) := by
-        intro b2 b3
-        rw [flipBit_setQBit_comm (q := c) (r := b) hbc.symm, flipBit_flipBit N b _]
-      simp only [hflip_cancel, setQBit_setQBit hcN]
-      have hb_set3_ne : ∀ b3 : Fin 2,
-          qBit b (setQBit N c b3 s).val ≠ 1 := by
-        intro b3
-        rw [qBit_setQBit_of_ne hbc, hb0]
-        decide
-      simp only [applyGate_controlledGate hwfVbc, hb_set3_ne, ite_false]
-      simp only [qBit_flipBit_of_ne hbc.symm, qBit_setQBit_self hcN,
-        fiber_collapse_V_starV, setQBit_qBit]
-  · simp [-Fin.sum_univ_two, ha]
-    rw [applyGate_controlledGate hwfVac _ s]
-    simp only [ha, ite_false]
-    simp only [applyGate_cnot hab haN hbN, cnotIndex, ha, ite_false]
+  · simp only [ha, true_and, ite_true, qBit_flipBit_self hbN]
     by_cases hb : qBit b s.val = 1
-    · simp only [applyGate_controlledGate hwfVd, hb,
-        complexOfGRatMatrix_vDagGate, ite_true]
-      have ha_set0 : ∀ b1 : Fin 2, qBit a (setQBit N c b1 s).val ≠ 1 := by
-        intro b1
-        rw [qBit_setQBit_of_ne hac]
-        exact ha
-      simp only [applyGate_cnot hab haN hbN, cnotIndex, ha_set0, ite_false]
-      have hb_set1 : ∀ b1 : Fin 2, qBit b (setQBit N c b1 s).val = 1 := by
-        intro b1
-        rw [qBit_setQBit_of_ne hbc]
-        exact hb
-      simp only [applyGate_controlledGate hwfVbc, hb_set1, ite_true]
-      simp only [qBit_setQBit_self hcN, setQBit_setQBit hcN,
-        fiber_collapse_starV_V, setQBit_qBit]
-    · simp only [applyGate_controlledGate hwfVd, hb, ite_false]
-      simp only [applyGate_cnot hab haN hbN, cnotIndex, ha, ite_false]
-      simp only [applyGate_controlledGate hwfVbc, hb, ite_false]
+    · have h11 : (1 : Fin 2) + 1 ≠ 1 := by decide
+      simp only [hb, h11, ite_false, ite_true, fiber_collapse_V_V]
+      exact xFiber_collapse hcN ψ s
+    · simp only [fin2_eq_zero_of_ne_one hb, zero_add, ite_true, zero_ne_one, ite_false,
+        fiber_collapse_V_starV, setQBit_qBit]
+  · simp only [ha, false_and, ite_false]
+    by_cases hb : qBit b s.val = 1
+    · simp only [hb, ite_true, fiber_collapse_starV_V, setQBit_qBit]
+    · simp only [hb, ite_false]
 
 /-- Five-gate Toffoli on a basis state. -/
 theorem applyCircuit_toffoliGates_single {N a b c : ℕ} (hab : a ≠ b) (hac : a ≠ c)
@@ -1262,16 +844,7 @@ theorem applyCircuit_toffoliGates_single {N a b c : ℕ} (hab : a ≠ b) (hac : 
   rw [hmain]
   simp only [toffoliPerm]
   rw [Pi.single_apply, Pi.single_apply]
-  by_cases hu : u = toffoliIndex N a b c s
-  · subst hu
-    simp [toffoliIndex_toffoliIndex hac hbc s]
-  · have hu' : toffoliIndex N a b c u ≠ s := by
-      intro hcon
-      apply hu
-      have h2 := congrArg (toffoliIndex N a b c) hcon
-      rw [toffoliIndex_toffoliIndex hac hbc] at h2
-      exact h2
-    simp [hu, hu']
+  simp only [Function.Involutive.eq_iff (toffoliIndex_toffoliIndex hac hbc)]
 
 /-- **Clean-target form:** on states vanishing on the target-`1` branch,
 the five-gate Toffoli writes the AND of the controls into the target. -/

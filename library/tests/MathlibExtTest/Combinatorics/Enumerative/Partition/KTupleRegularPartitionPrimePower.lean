@@ -26,9 +26,9 @@ example : PowerSeries.coeff 0 (lRegularPartitionSeries ℤ 2 ^ 3) = 1 := by
 -- At α = s = 1 the modulus is the prime itself.
 example (n : ℕ) : Nat.ModEq 3 (kTupleRegularPartitionCount 2 3 (3 * n + 1)) 0 :=
   kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 n
-    Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    Nat.prime_three (by decide) (by decide) (by decide)
 
 -- With α > s and m > 1, use the largest allowed residue modulo 2².
 example (n : ℕ) : Nat.ModEq 4 (kTupleRegularPartitionCount 3 16 (4 * n + 3)) 0 :=
   kTupleRegularPartition_primePower_congruent 2 2 3 3 2 3 n
-    Nat.prime_two (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    Nat.prime_two (by decide) (by decide) (by decide)

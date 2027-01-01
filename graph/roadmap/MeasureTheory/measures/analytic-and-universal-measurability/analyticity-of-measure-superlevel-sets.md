@@ -12,15 +12,10 @@ Let $X$ be a Polish space with its space $\mathcal P(X)$ of Borel [probability m
 
 ## Proof depends on
 
+- [Jankov–von Neumann selection theorem](jankov-von-neumann-selection.md)
 - [The Borel σ-algebra of the space of probability measures](../../measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md)
-
-## Expansion
-
-- Prove that a subset of $X$ is analytic if and only if it is the nucleus $\bigcup_{z \in \mathcal N} \bigcap_{s < z} S(s)$ of a family $S(s)$ of closed subsets of $X$ indexed by finite sequences $s$ of positive integers, where $s < z$ means that $s$ is an initial segment of $z$ (Bertsekas and Shreve, 1978, Section 7.6.1, Definition 7.16, Proposition 7.35(d) and Proposition 7.37, pp. 160 and 164).
-- Prove that for an analytic set $A = \bigcup_{z \in \mathcal N} \bigcap_{s < z} S(s)$ given by closed subsets $S(s)$ of $X$ and finite-union closed approximations $K(\sigma_1, \dots, \sigma_k) = \bigcup_{\tau_1 \le \sigma_1, \dots, \tau_k \le \sigma_k} \bigcap_{j=1}^k S(\tau_1, \dots, \tau_j)$, every $c \in \mathbb R$ satisfies $\{p \in \mathcal P(X) : p(A) \ge c\} = \bigcap_{n=1}^{\infty} \bigcup_{z \in \mathcal N} \bigcap_{s < z} \{p \in \mathcal P(X) : p(K(s)) \ge c - 1/n\}$ (Bertsekas and Shreve, 1978, Section 7.6.3, proof of Proposition 7.43, Equation (98), p. 170, with (91)–(95) of the proof of Proposition 7.42, pp. 167–169).
-- Prove that for every $n \ge 1$ and finite sequence $s$ of positive integers, the set $T_n(s) = \{p \in \mathcal P(X) : p(K(s)) \ge c - 1/n\}$ is Borel in $\mathcal P(X)$ ([The Borel σ-algebra of the space of probability measures](../../measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md); Bertsekas and Shreve, 1978, Section 7.6.3, proof of Proposition 7.43, p. 170).
-- Prove that $\{p \in \mathcal P(X) : p(A) > c\} = \bigcup_{n=1}^{\infty} \{p \in \mathcal P(X) : p(A) \ge c + 1/n\}$ for every $c \in \mathbb R$ (Bertsekas and Shreve, 1978, Section 7.6.3, proof of Corollary 7.43.1, p. 171).
-- Prove that the nucleus of a Suslin scheme of Borel subsets of $\mathcal P(X)$ is analytic and that countable unions and countable intersections of analytic subsets of $\mathcal P(X)$ are analytic (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.36 and Corollary 7.35.2, pp. 160–161).
+- [Borel σ-algebra of a countable product of second-countable spaces](../../measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md)
+- [Measurable images of measurable sets are analytic](borel-images-of-borel-sets-are-analytic.md)
 
 ## Sources
 

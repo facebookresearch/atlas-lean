@@ -4,6 +4,8 @@ Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformati
 
 - [Bicategories, 2-categories and an entry to ∞-categories: a graduate reading guide](curriculum/README.md)
 - [Higher-category development route](development-route/README.md)
+- [Naturality of the left unitor in a bicategory](naturality-of-the-left-unitor-in-a-bicategory.md)
+- [Exchange of left and right whiskering in a bicategory](exchange-of-left-and-right-whiskering-in-a-bicategory.md)
 - [Identity normalization and unit coherence](identity-normalization-and-unit-coherence/README.md)
 - [Pasting and interchange in bicategories](pasting-and-interchange/README.md)
 - [Pseudofunctors, lax functors and their coherence](pseudofunctors-and-their-coherence/README.md)

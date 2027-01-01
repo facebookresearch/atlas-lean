@@ -1,8 +1,11 @@
 # Product of a divided-power ideal with an ideal
 
-Let $A$ be a commutative ring. If
+Let $A$ be a commutative semiring. If
 $\mathfrak{a}$ is a divided-power ideal of $A$, then for every ideal $\mathfrak{b}$ of $A$ the
 product $\mathfrak{a}\mathfrak{b}$ is a divided-power ideal.
+
+The paper states this for commutative rings; Corollary 6 is the special case where $A$ is a
+commutative ring.
 
 ## Sources
 

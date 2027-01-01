@@ -22,10 +22,12 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Finset.Sort
 
 /-!
 # MAXIMUM WEIGHT CONNECTED SUBGRAPH belongs to NP
@@ -38,24 +40,24 @@ two parts.
   `GraphColoring.Verification.gcCheck`. Both problems define well-formed edge lists alike, and
   every graph on `n` vertices is `n`-colorable, so `(n, E, n)` is a yes-instance of GRAPH COLORING
   exactly when the edge list is well formed (`gc_complete`, `gc_sound`). The weight list must
-  also have `n` entries, which `frameCountEq` checks.
-* A list of entries `(v, p, d, A, B)`, one for each vertex `v` of a vertex set `S`, by increasing
-  `v`. The first entry is the root. Every other entry has a parent `p`: the vertex of an entry of
-  smaller depth `d`, joined to `v` by an edge. Following parents reaches the root inside `S`, so
-  the subgraph induced on `S` is connected. The running sums `A` and `B` are `B₂ + a_v` and
-  `B₁ + b_v` at the first entry and add `a_v` and `b_v` at each later entry, and the last entry
-  has `B ≤ A`, that is, `B₁ + ∑_{v ∈ S} b_v ≤ B₂ + ∑_{v ∈ S} a_v`.
+  also have `n` entries, which `entriesVerify` checks.
+* A nonempty list of entries `(v, p, d, A, B)`, one for each vertex `v` of a vertex set `S`. The
+  first entry is the root. Every other entry has a parent `p`: the vertex of an entry of smaller
+  depth `d`, joined to `v` by an edge. Following parents reaches the root inside `S`, so the
+  subgraph induced on `S` is connected. The running sums `A` and `B` are `B₂` plus the sum of `a_u`
+  and `B₁` plus the sum of `b_u` over the vertices `u` of the entries up to this one. Over all
+  entries, `B₁ + ∑_{v ∈ S} b_v ≤ B₂ + ∑_{v ∈ S} a_v`.
 
-`check_sound` and `check_complete` relate the check to the problem on decoded instances. A
-feasible instance passes with its vertex set sorted, the root at its smallest vertex, the distance
-to the root in the induced subgraph as depth, and, for every other vertex, a neighbour one step
-closer to the root as parent. `checkRaw` reads the check on raw bit strings with the loops over
-frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`; it reads consecutive entries in lockstep
-by pairing the list with itself shifted by one entry. Each step of the running sums is a check of
-`a + b = c` on binary numbers, which `polyNatAdd` makes with the SUBSET-SUM verifier
-`Cslib.Complexity.Karp.SSVerify.ssCheck` on the numbers `a` and `b`, the target `c` and the mask
-that selects both numbers. A yes-instance `x` has a certificate of at most `300 (|x| + 1)²`
-bits.
+The check of the entries, `check`, is a list program on the decoded instance and the decoded list
+of entries. `check_sound` and `check_complete` relate it to the problem: a passing list on a
+well-formed instance gives a connected vertex set of weight at least the bound, and such a vertex
+set gives a passing list, with the distance to the root in the induced subgraph as depth and, for
+every other vertex, a neighbour one step closer to the root as parent. `polyRaw_check` shows that
+`check`, together with the length test on the weight list, is raw polynomial-time
+(`Cslib.Complexity.PolynomialEncoding.PolyRaw`), so running it on the decoded pair is
+polynomial-time on bit strings that need not be canonical encodings. For a bit string `x` that
+decodes to a well-formed yes-instance, `verify_complete` builds an accepted certificate of at most
+`300 (|x| + 1)²` bits.
 
 Source: derived here.
 -/
@@ -65,9 +67,9 @@ public section
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.FrameHelpers (fld₀ fld₁ fld₂ polyFld₀ polyFld₁ polyFld₂)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (fld₀ fld₁ fld₂)
 
 /-! ### The check on decoded instances -/
 
@@ -92,63 +94,44 @@ private def joined (E : List (ℕ × ℕ)) (e : Entry) : Bool :=
 private def hasParent (C : Certificate) (e : Entry) : Bool :=
   C.any fun f => decide (f.1 = e.2.1) && decide (f.2.2.1 < e.2.2.1)
 
--- The entry `e` has its vertex below `n`, and that vertex is the root `r` or `e` has a parent
--- joined to it by an edge.
-private def entryOk (n : ℕ) (E : List (ℕ × ℕ)) (C : Certificate) (r : ℕ) (e : Entry) : Bool :=
-  decide (e.1 < n) && (decide (e.1 = r) || (hasParent C e && joined E e))
+-- The entry `e` has its vertex below `n`, and that vertex is the root, the vertex of the first
+-- entry of `C`, or `e` has a parent joined to it by an edge.
+private def entryOk (n : ℕ) (E : List (ℕ × ℕ)) (C : Certificate) (e : Entry) : Bool :=
+  decide (e.1 < n) &&
+    (decide (e.1 = (C.map Prod.fst).headD 0) || (hasParent C e && joined E e))
 
--- Consecutive entries `e` and `f`: the vertex of `f` is larger, and the running sums of `f` add
--- the weight parts of its vertex to those of `e`.
-private def stepOk (W : List (ℕ × ℕ)) (e f : Entry) : Bool :=
-  decide (e.1 < f.1) && decide (e.2.2.2.1 + pos W f.1 = f.2.2.2.1) &&
-    decide (e.2.2.2.2 + neg W f.1 = f.2.2.2.2)
+-- The running sums of the entry `p.1` at position `p.2`: `b₂` and `b₁` plus the weight parts of the
+-- vertices in `L` up to that position.
+private def sumsOk (W : List (ℕ × ℕ)) (b₁ b₂ : ℕ) (L : List ℕ) (p : Entry × ℕ) : Bool :=
+  decide (p.1.2.2.2.1 = b₂ + ((L.take (p.2 + 1)).map fun v => pos W v).sum) &&
+    decide (p.1.2.2.2.2 = b₁ + ((L.take (p.2 + 1)).map fun v => neg W v).sum)
 
--- The running sums along a nonempty list of entries, ending with `B ≤ A` at the last entry.
-private def chainOk (W : List (ℕ × ℕ)) : Certificate → Bool
-  | [] => false
-  | [e] => decide (e.2.2.2.2 ≤ e.2.2.2.1)
-  | e :: f :: C => stepOk W e f && chainOk W (f :: C)
+-- The check of a list of entries against a decoded instance `(n, E, W, (B₁, B₂))`: there is an
+-- entry, no vertex repeats, the vertices weigh at least the bound, and every entry passes
+-- `entryOk` and `sumsOk`.
+private def check (i : MaximumWeightConnectedSubgraphInstance) (C : Certificate) : Bool :=
+  !C.isEmpty && decide (C.map Prod.fst).Nodup &&
+    decide (i.2.2.2.1 + ((C.map Prod.fst).map fun v => neg i.2.2.1 v).sum ≤
+      i.2.2.2.2 + ((C.map Prod.fst).map fun v => pos i.2.2.1 v).sum) &&
+    (C.all fun e => entryOk i.1 i.2.1 C e) &&
+    C.zipIdx.all fun p => sumsOk i.2.2.1 i.2.2.2.1 i.2.2.2.2 (C.map Prod.fst) p
 
--- The first entry starts the running sums at `B₂` and `B₁`.
-private def firstOk (W : List (ℕ × ℕ)) (b₁ b₂ : ℕ) (e : Entry) : Bool :=
-  decide (b₂ + pos W e.1 = e.2.2.2.1) && decide (b₁ + neg W e.1 = e.2.2.2.2)
-
--- The check of a list of entries against a decoded instance `(n, E, W, (B₁, B₂))`.
-private def check (i : MaximumWeightConnectedSubgraphInstance) : Certificate → Bool
-  | [] => false
-  | e :: C => firstOk i.2.2.1 i.2.2.2.1 i.2.2.2.2 e && chainOk i.2.2.1 (e :: C) &&
-      (e :: C).all (entryOk i.1 i.2.1 (e :: C) e.1)
-
--- Along a passing chain, the running sums of its first entry plus the weight parts of the other
--- entries end with `B ≤ A`.
-private theorem chainOk_sum {W : List (ℕ × ℕ)} : ∀ {C : Certificate} {e : Entry},
-    chainOk W (e :: C) = true →
-      e.2.2.2.2 + (C.map fun f => neg W f.1).sum ≤ e.2.2.2.1 + (C.map fun f => pos W f.1).sum
-  | [], e, h => by simpa [chainOk] using h
-  | f :: C, e, h => by
-    simp only [chainOk, stepOk, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨⟨⟨-, hA⟩, hB⟩, hC⟩ := h
-    have := chainOk_sum hC
-    simp only [List.map_cons, List.sum_cons]
-    omega
-
--- Along a passing chain, the vertices increase.
-private theorem chainOk_chain {W : List (ℕ × ℕ)} : ∀ {C : Certificate},
-    chainOk W C = true → (C.map Prod.fst).IsChain (· < ·)
-  | [], _ => List.isChain_nil
-  | [_], _ => List.isChain_singleton _
-  | e :: f :: C, h => by
-    simp only [chainOk, stepOk, Bool.and_eq_true, decide_eq_true_eq] at h
-    simpa [List.isChain_cons_cons] using ⟨h.1.1.1, chainOk_chain h.2⟩
-
--- The weights of the vertices of a list of entries, split into positive and negative parts.
-private theorem sum_sub (W : List (ℕ × ℕ)) : ∀ C : Certificate,
-    (C.map ((fun a => (pos W a : ℤ) - neg W a) ∘ Prod.fst)).sum =
-      ((C.map fun f => pos W f.1).sum : ℤ) - ((C.map fun f => neg W f.1).sum : ℤ)
-  | [] => by simp
-  | f :: C => by
-    simp only [List.map_cons, List.sum_cons, Function.comp_apply, Nat.cast_add, sum_sub W C]
-    ring
+-- For a list `L` without repetition whose elements are the vertices of `S`, the set `S` weighs at
+-- least the bound `B₁ - B₂` exactly when `B₁` plus the negative parts along `L` is at most `B₂`
+-- plus the positive parts.
+private theorem bound_le_iff {i : MaximumWeightConnectedSubgraphInstance} {S : Finset (Fin i.1)}
+    {L : List ℕ} (hS : S.map Fin.valEmbedding = L.toFinset) (hL : L.Nodup) :
+    bound i ≤ ∑ v ∈ S, weight i v ↔ i.2.2.2.1 + (L.map fun v => neg i.2.2.1 v).sum ≤
+      i.2.2.2.2 + (L.map fun v => pos i.2.2.1 v).sum := by
+  have h : ∀ f : ℕ → ℕ, (L.map f).sum = ∑ v ∈ S, f v := fun f => by
+    rw [← List.sum_toFinset f hL, ← hS, Finset.sum_map]
+    rfl
+  have hw : ∑ v ∈ S, weight i v =
+      ((∑ v ∈ S, pos i.2.2.1 v : ℕ) : ℤ) - (∑ v ∈ S, neg i.2.2.1 v : ℕ) := by
+    simp only [Nat.cast_sum, ← Finset.sum_sub_distrib]
+    rfl
+  rw [h, h, hw, bound]
+  omega
 
 private theorem adj_iff {i : MaximumWeightConnectedSubgraphInstance} {u v : Fin i.1} :
     (Graph i).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ i.2.1 ∨ (v.val, u.val) ∈ i.2.1) :=
@@ -166,16 +149,15 @@ private theorem check_sound {i : MaximumWeightConnectedSubgraphInstance} (hw : W
   cases C with
   | nil => simp [check] at h
   | cons e₀ C' =>
-  simp only [check, Bool.and_eq_true, List.all_eq_true] at h
-  obtain ⟨⟨hfirst, hchain⟩, hent⟩ := h
-  generalize hC : e₀ :: C' = C at hchain hent
+  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨-, hnd⟩, hsum⟩, hent⟩, -⟩ := h
+  have hhead : ((e₀ :: C').map Prod.fst).headD 0 = e₀.1 := rfl
+  generalize hC : e₀ :: C' = C at hnd hsum hent hhead ⊢
   have he₀ : e₀ ∈ C := hC ▸ List.mem_cons_self
   have hlt : ∀ e ∈ C, e.1 < n := fun e he => by
     have := hent e he
     simp only [entryOk, Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.1
-  have hnd : (C.map Prod.fst).Nodup :=
-    (chainOk_chain hchain).pairwise.imp fun h => ne_of_lt h
   let S : Finset (Fin n) := Finset.univ.filter fun v => v.val ∈ C.map Prod.fst
   have hmemS : ∀ e ∈ C, ∀ he : e.1 < n, (⟨e.1, he⟩ : Fin n) ∈ S := fun e he _ => by
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_map]
@@ -190,7 +172,7 @@ private theorem check_sound {i : MaximumWeightConnectedSubgraphInstance} (hw : W
       | _ d ih =>
         intro hen
         have hok := hent e he
-        simp only [entryOk, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true] at hok
+        simp only [entryOk, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, hhead] at hok
         rcases hok.2 with hroot | ⟨hpar, hjoin⟩
         · have : (⟨⟨e.1, hen⟩, hmemS e he hen⟩ : S) = r := by
             apply Subtype.ext; apply Fin.ext; simp [r, hroot]
@@ -233,109 +215,15 @@ private theorem check_sound {i : MaximumWeightConnectedSubgraphInstance} (hw : W
         exact ⟨e, he, hev⟩
       · rintro ⟨e, he, rfl⟩
         exact ⟨⟨e.1, hlt e he⟩, ⟨e, he, rfl⟩, rfl⟩
-    refine ⟨?_, hS, ?_⟩
-    · simpa [List.toFinset_card_of_nodup hnd] using (congrArg Finset.card hS).symm
-    have hsum : ∑ v ∈ S, weight (n, E, W, b₁, b₂) v =
-        ((C.map Prod.fst).map fun a => (pos W a : ℤ) - neg W a).sum := by
-      rw [← List.sum_toFinset _ hnd, ← hS, Finset.sum_map]
-      rfl
-    have hkey := chainOk_sum (hC ▸ hchain : chainOk W (e₀ :: C') = true)
-    simp only [firstOk, Bool.and_eq_true, decide_eq_true_eq] at hfirst
-    rw [hsum, ← hC]
-    simp only [bound, List.map_cons, List.sum_cons, List.map_map]
-    rw [sum_sub]
-    omega
+    refine ⟨?_, hS, (bound_le_iff hS hnd).mpr hsum⟩
+    simpa [List.toFinset_card_of_nodup hnd] using (congrArg Finset.card hS).symm
 
 /-! ### Completeness -/
 
--- The certificate built from vertices `ws` of `S`: each vertex `w` with its parent `par w`, its
--- depth `dep w` and the running sums, started at `a` and `b`.
-private def certOf {n : ℕ} {S : Finset (Fin n)} (W : List (ℕ × ℕ)) (par : S → S) (dep : S → ℕ) :
-    ℕ → ℕ → List S → Certificate
-  | _, _, [] => []
-  | a, b, w :: ws =>
-    (w.val.val, (par w).val.val, dep w, a + pos W w.val.val, b + neg W w.val.val) ::
-      certOf W par dep (a + pos W w.val.val) (b + neg W w.val.val) ws
-
-section certOf
-
-variable {n : ℕ} {S : Finset (Fin n)} {W : List (ℕ × ℕ)} {par : S → S} {dep : S → ℕ}
-
-private theorem mem_certOf : ∀ {a b : ℕ} {ws : List S} {e : Entry},
-    e ∈ certOf W par dep a b ws →
-      ∃ w ∈ ws, e.1 = w.val.val ∧ e.2.1 = (par w).val.val ∧ e.2.2.1 = dep w
-  | _, _, [], _, h => by simp [certOf] at h
-  | a, b, w :: ws, e, h => by
-    simp only [certOf, List.mem_cons] at h
-    rcases h with rfl | h
-    · exact ⟨w, List.mem_cons_self, rfl, rfl, rfl⟩
-    · obtain ⟨w', hw', h⟩ := mem_certOf h
-      exact ⟨w', List.mem_cons_of_mem _ hw', h⟩
-
-private theorem exists_certOf : ∀ {a b : ℕ} {ws : List S} {w : S}, w ∈ ws →
-    ∃ e ∈ certOf W par dep a b ws, e.1 = w.val.val ∧ e.2.2.1 = dep w
-  | _, _, [], _, h => by simp at h
-  | a, b, w' :: ws, w, h => by
-    simp only [List.mem_cons] at h
-    rcases h with rfl | h
-    · exact ⟨_, List.mem_cons_self, rfl, rfl⟩
-    · obtain ⟨e, he, h⟩ := exists_certOf (a := a + pos W w'.val.val)
-        (b := b + neg W w'.val.val) h
-      exact ⟨e, List.mem_cons_of_mem _ he, h⟩
-
-private theorem map_fst_certOf : ∀ {a b : ℕ} {ws : List S},
-    (certOf W par dep a b ws).map Prod.fst = ws.map fun w => w.val.val
-  | _, _, [] => rfl
-  | a, b, w :: ws => by
-    simp only [certOf, List.map_cons, map_fst_certOf]
-
-private theorem le_certOf : ∀ {a b : ℕ} {ws : List S} {e : Entry},
-    e ∈ certOf W par dep a b ws →
-      e.2.2.2.1 ≤ a + (ws.map fun w => pos W w.val.val).sum ∧
-        e.2.2.2.2 ≤ b + (ws.map fun w => neg W w.val.val).sum
-  | _, _, [], _, h => by simp [certOf] at h
-  | a, b, w :: ws, e, h => by
-    simp only [certOf, List.mem_cons] at h
-    simp only [List.map_cons, List.sum_cons]
-    rcases h with rfl | h
-    · dsimp only
-      omega
-    · have := le_certOf h
-      omega
-
-private theorem chainOk_certOf : ∀ {a b : ℕ} {ws : List S}, ws ≠ [] →
-    (ws.map fun w => w.val.val).IsChain (· < ·) →
-    b + (ws.map fun w => neg W w.val.val).sum ≤ a + (ws.map fun w => pos W w.val.val).sum →
-      chainOk W (certOf W par dep a b ws) = true
-  | _, _, [], h, _, _ => absurd rfl h
-  | a, b, [w], _, _, hs => by
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at hs
-    simp only [certOf, chainOk, decide_eq_true_eq]
-    omega
-  | a, b, w :: w' :: ws, _, hc, hs => by
-    rw [List.map_cons, List.map_cons, List.isChain_cons_cons] at hc
-    have ih := chainOk_certOf (a := a + pos W w.val.val)
-      (b := b + neg W w.val.val) (ws := w' :: ws) (List.cons_ne_nil _ _)
-      (by rw [List.map_cons]; exact hc.2)
-      (by simp only [List.map_cons, List.sum_cons] at hs ⊢; omega)
-    simp only [certOf] at ih ⊢
-    simp only [chainOk, stepOk, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨⟨⟨hc.1, trivial⟩, trivial⟩, ih⟩
-
-end certOf
-
--- The weights of a list of vertices, split into positive and negative parts.
-private theorem sum_sub' {n : ℕ} {S : Finset (Fin n)} (W : List (ℕ × ℕ)) : ∀ ws : List S,
-    (ws.map fun w => (pos W w.val.val : ℤ) - neg W w.val.val).sum =
-      ((ws.map fun w => pos W w.val.val).sum : ℤ) - ((ws.map fun w => neg W w.val.val).sum : ℤ)
-  | [] => by simp
-  | w :: ws => by
-    simp only [List.map_cons, List.sum_cons, Nat.cast_add, sum_sub' W ws]
-    ring
-
 /-- **Completeness.** A vertex set that induces a connected subgraph of weight at least the bound
-gives a passing list of entries, one for each vertex of the set, with fields small enough for a
-short certificate. -/
+`B₁ - B₂` gives a passing list of entries, one for each vertex of the set, whose vertices, parents
+and depths are below `n` and whose running sums are at most `B₂` and `B₁` plus the sums of the
+weight parts over the set. -/
 private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
     {S : Finset (Fin i.1)} (hconn : ((Graph i).induce (S : Set (Fin i.1))).Connected)
     (hsum : bound i ≤ ∑ v ∈ S, weight i v) :
@@ -348,11 +236,8 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
   obtain ⟨n, E, W, b₁, b₂⟩ := i
   change Finset (Fin n) at S
   let G := (Graph (n, E, W, b₁, b₂)).induce (S : Set (Fin n))
-  let ws : List S := (Finset.univ : Finset S).sort (· ≤ ·)
-  have hnd : ws.Nodup := Finset.sort_nodup _ _
-  have hmem : ∀ w, w ∈ ws := fun w => (Finset.mem_sort _).mpr (Finset.mem_univ w)
-  have hlt : ws.Pairwise (· < ·) :=
-    ((Finset.pairwise_sort _ _).and hnd).imp fun h => lt_of_le_of_ne h.1 h.2
+  let ws : List S := (Finset.univ : Finset S).toList
+  have hmem : ∀ w, w ∈ ws := fun w => Finset.mem_toList.mpr (Finset.mem_univ w)
   obtain ⟨w₀⟩ := hconn.nonempty
   have hne : ws ≠ [] := List.ne_nil_of_mem (hmem w₀)
   let r : S := ws.head hne
@@ -377,126 +262,83 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
         Subtype.val_injective).trans (by simp)
     change G.dist w r < n
     exact lt_of_eq_of_lt hl.symm (lt_of_lt_of_le h₁ h₂)
-  -- The vertex values of `ws` increase.
-  have hchain : (ws.map fun w => w.val.val).IsChain (· < ·) :=
-    List.isChain_iff_pairwise.mpr (List.pairwise_map.mpr (hlt.imp fun h => h))
-  -- The weight condition along `ws`.
-  have hws : b₁ + (ws.map fun w => neg W w.val.val).sum ≤
-      b₂ + (ws.map fun w => pos W w.val.val).sum := by
-    have hS : ∑ v ∈ S, weight (n, E, W, b₁, b₂) v =
-        (ws.map fun w => (pos W w.val.val : ℤ) - neg W w.val.val).sum := by
-      rw [← Finset.sum_coe_sort S, ← Finset.sort_toFinset (Finset.univ : Finset S) (· ≤ ·),
-        List.sum_toFinset _ hnd]
-      rfl
-    rw [hS, sum_sub'] at hsum
-    simp only [bound] at hsum
-    omega
-  refine ⟨certOf W par dep b₂ b₁ ws, ?_, ?_, ?_, ?_, ?_⟩
-  · -- the check passes
-    obtain ⟨w, ws', hws'⟩ : ∃ w ws', ws = w :: ws' := List.exists_cons_of_ne_nil hne
-    have hrw : r = w := by simp only [r, hws', List.head_cons]
-    have hcert : certOf W par dep b₂ b₁ ws = (w.val.val, (par w).val.val, dep w,
-        b₂ + pos W w.val.val, b₁ + neg W w.val.val) ::
-          certOf W par dep (b₂ + pos W w.val.val) (b₁ + neg W w.val.val) ws' := by
-      rw [hws']; rfl
-    have hck := chainOk_certOf (par := par) (dep := dep) hne hchain hws
-    rw [hcert] at hck ⊢
-    simp only [check, Bool.and_eq_true, List.all_eq_true]
-    refine ⟨⟨by simp [firstOk], hck⟩, fun e he => ?_⟩
-    rw [← hcert] at he ⊢
-    obtain ⟨u, -, h₁, h₂, h₃⟩ := mem_certOf he
-    simp only [entryOk, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true]
-    refine ⟨h₁ ▸ u.val.isLt, ?_⟩
-    by_cases hu : u = r
-    · left
-      rw [h₁, hu, hrw]
-    · right
-      obtain ⟨hadj, hd⟩ := hpar u hu
-      obtain ⟨f, hf, hf₁, hf₂⟩ := exists_certOf (W := W) (par := par) (dep := dep) (a := b₂)
-        (b := b₁) (hmem (par u))
-      refine ⟨?_, ?_⟩
-      · simp only [hasParent, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-        exact ⟨f, hf, by rw [hf₁, h₂], by rw [hf₂, h₃]; exact hd⟩
-      · simp only [joined, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true,
-          decide_eq_true_eq]
-        have hadj' := (adj_iff (i := (n, E, W, b₁, b₂))).mp (SimpleGraph.induce_adj.mp hadj)
-        rcases hadj'.2 with h | h
-        · exact ⟨_, h, Or.inl ⟨h₁.symm, h₂.symm⟩⟩
-        · exact ⟨_, h, Or.inr ⟨h₂.symm, h₁.symm⟩⟩
-  · -- the length
-    have : (certOf W par dep b₂ b₁ ws).length = ws.length := by
-      rw [← List.length_map Prod.fst, map_fst_certOf, List.length_map]
-    rw [this, Finset.length_sort]
-    simp
-  · rw [map_fst_certOf]
+  let L : List ℕ := ws.map fun w => w.val.val
+  have hL : L.Nodup := (Finset.nodup_toList _).map
+    (Fin.val_injective.comp Subtype.val_injective)
+  have hS : S.map Fin.valEmbedding = L.toFinset := by
     ext a
-    simp only [Finset.mem_map, Fin.valEmbedding_apply, List.mem_toFinset, List.mem_map]
+    simp only [Finset.mem_map, Fin.valEmbedding_apply, List.mem_toFinset, List.mem_map, L]
     constructor
     · rintro ⟨v, hv, rfl⟩
       exact ⟨⟨v, hv⟩, hmem _, rfl⟩
     · rintro ⟨w, -, rfl⟩
       exact ⟨w.val, w.property, rfl⟩
+  let g : ℕ → S → Entry := fun k w => (w.val.val, (par w).val.val, dep w,
+    b₂ + ((L.take (k + 1)).map fun v => pos W v).sum,
+    b₁ + ((L.take (k + 1)).map fun v => neg W v).sum)
+  let C : Certificate := ws.mapIdx g
+  have hCL : C.map Prod.fst = L := List.ext_getElem? fun k => by simp [C, L, g]
+  have hCe : ∀ e ∈ C, ∃ k w, e = g k w := fun e he => by
+    obtain ⟨k, _, rfl⟩ := List.mem_mapIdx.mp he
+    exact ⟨k, _, rfl⟩
+  have hhead : L.headD 0 = r.val.val := by
+    simp only [L, r, List.headD_eq_head?_getD, List.head?_map, List.head?_eq_some_head hne,
+      Option.map_some, Option.getD_some]
+  refine ⟨C, ?_, ?_, by rw [hCL, hS], ?_, ?_⟩
+  · -- the check passes
+    simp only [check, hCL, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+    refine ⟨⟨⟨⟨by simp [C, hne], hL⟩, (bound_le_iff hS hL).mp hsum⟩, fun e he => ?_⟩, ?_⟩
+    · obtain ⟨k, u, rfl⟩ := hCe e he
+      simp only [entryOk, hCL, hhead, g, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true]
+      refine ⟨u.val.isLt, ?_⟩
+      by_cases hu : u = r
+      · exact .inl (by rw [hu])
+      · obtain ⟨hadj, hd⟩ := hpar u hu
+        obtain ⟨j, hj, hje⟩ := List.getElem_of_mem (hmem (par u))
+        refine .inr ⟨?_, ?_⟩
+        · simp only [hasParent, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+          exact ⟨_, List.mem_mapIdx.mpr ⟨j, hj, rfl⟩, by simp only [hje, g],
+            by simpa only [hje, g]⟩
+        · simp only [joined, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true,
+            decide_eq_true_eq]
+          have hadj' := (adj_iff (i := (n, E, W, b₁, b₂))).mp (SimpleGraph.induce_adj.mp hadj)
+          rcases hadj'.2 with h | h
+          · exact ⟨_, h, .inl ⟨rfl, rfl⟩⟩
+          · exact ⟨_, h, .inr ⟨rfl, rfl⟩⟩
+    · rintro ⟨e, k⟩ he
+      rw [List.mem_zipIdx_iff_getElem?, List.getElem?_mapIdx, Option.map_eq_some_iff] at he
+      dsimp only at he
+      obtain ⟨w, -, rfl⟩ := he
+      simp [sumsOk, g]
+  · simp [C, ws]
   · intro e he
-    obtain ⟨u, -, h₁, h₂, h₃⟩ := mem_certOf he
-    exact ⟨h₁ ▸ u.val.isLt, h₂ ▸ (par u).val.isLt, h₃ ▸ hdep u⟩
+    obtain ⟨k, u, rfl⟩ := hCe e he
+    exact ⟨u.val.isLt, (par u).val.isLt, hdep u⟩
   · intro e he
-    rw [map_fst_certOf, List.map_map, List.map_map]
-    exact le_certOf he
+    obtain ⟨k, u, rfl⟩ := hCe e he
+    rw [hCL]
+    have h : ∀ f : ℕ → ℕ, ((L.take (k + 1)).map f).sum ≤ (L.map f).sum := fun f =>
+      ((List.take_sublist _ _).map f).sum_le_sum fun _ _ => Nat.zero_le _
+    exact ⟨Nat.add_le_add_left (h _) _, Nat.add_le_add_left (h _) _⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### The check is polynomial-time -/
+
+-- On decoded values, the test that there is one weight per vertex and `check` are raw
+-- polynomial-time.
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyRaw_check :
+    PolyRaw fun z : MaximumWeightConnectedSubgraphInstance × Certificate =>
+      decide (z.1.2.2.1.length = z.1.1) && check z.1 z.2 := by
+  simp only [check, entryOk, sumsOk, hasParent, joined, pos, neg, ← List.dedup_eq_self]
+  fun_prop
+
+/-! ### Reading raw bit strings -/
 
 -- The last fields of a raw tuple `delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ delimit t₃ ++ t₄`
--- (an instance `(n, E, W, B₁, B₂)` or an entry `(v, p, d, A, B)`), after `fld₀`, `fld₁`, `fld₂`.
+-- (an instance `(n, E, W, B₁, B₂)`), after `fld₀`, `fld₁`, `fld₂`.
 private def fld₃ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame (afterFrame q)))
 
 private def fld₄ (q : List Bool) : List Bool := afterFrame (afterFrame (afterFrame (afterFrame q)))
-
--- `joined` for the entry `e`, on the edge `g`: read on `delimit e ++ g`.
-private def joinedRaw (e g : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame g) = decodeNat (fld₀ e)) &&
-      decide (decodeNat (afterFrame g) = decodeNat (fld₁ e))) ||
-    (decide (decodeNat (firstFrame g) = decodeNat (fld₁ e)) &&
-      decide (decodeNat (afterFrame g) = decodeNat (fld₀ e)))
-
--- `hasParent` for the entry `e`, on the entry `f`: read on `delimit e ++ f`.
-private def parentRaw (e f : List Bool) : Bool :=
-  decide (decodeNat (fld₀ f) = decodeNat (fld₁ e)) &&
-    decide (decodeNat (fld₂ f) < decodeNat (fld₂ e))
-
--- `entryOk` on the entry `e`, read on `delimit (delimit x ++ w) ++ e` for the raw instance `x`
--- and the raw certificate `w`, whose first entry gives the root.
-private def entryRaw (c e : List Bool) : Bool :=
-  decide (decodeNat (fld₀ e) < decodeNat (fld₀ (firstFrame c))) &&
-    (decide (decodeNat (fld₀ e) = decodeNat (fld₀ (firstFrame (afterFrame c)))) ||
-      (anyF parentRaw e (afterFrame c) && anyF joinedRaw e (fld₁ (firstFrame c))))
-
--- The weight of the vertex `v` in the raw instance `x`: the frame of index `v` of the weights.
-private def weightRaw (x v : List Bool) : List Bool := frameAt v (fld₂ x)
-
--- `stepOk` on consecutive entries `e` and `f`, read on `delimit x ++ delimit e ++ f`; after the
--- last entry `f` is empty, and the end of `chainOk` is checked.
-private def linkRaw (x e f : List Bool) : Bool :=
-  if f.isEmpty then !decide (decodeNat (fld₃ e) < decodeNat (fld₄ e))
-  else decide (decodeNat (fld₀ e) < decodeNat (fld₀ f)) &&
-    decide (decodeNat (fld₃ e) + decodeNat (firstFrame (weightRaw x (fld₀ f))) =
-      decodeNat (fld₃ f)) &&
-    decide (decodeNat (fld₄ e) + decodeNat (afterFrame (weightRaw x (fld₀ f))) =
-      decodeNat (fld₄ f))
-
--- `firstOk` on the first entry `e`.
-private def firstRaw (x e : List Bool) : Bool :=
-  decide (decodeNat (fld₄ x) + decodeNat (firstFrame (weightRaw x (fld₀ e))) =
-      decodeNat (fld₃ e)) &&
-    decide (decodeNat (fld₃ x) + decodeNat (afterFrame (weightRaw x (fld₀ e))) =
-      decodeNat (fld₄ e))
-
--- The check on the raw instance `x` and the raw certificate `w`: the chain of entries is read in
--- lockstep with itself shifted by one entry, with an empty frame after the last entry.
-private def checkRaw (x w : List Bool) : Bool :=
-  firstRaw x (firstFrame w) && all2 linkRaw x w (afterFrame w ++ delimit []) &&
-    allF entryRaw (delimit x ++ w) w
-
-/-! ### The raw check reads the decoded check -/
 
 /-- A bit string decoding to a list is a concatenation of delimited frames whose payloads
 decode to the corresponding list elements, in order. -/
@@ -519,126 +361,6 @@ private theorem fields_of_decode {α β γ δ ε : Type} [BitstringEncoding α] 
   obtain ⟨h₂, k₃⟩ := decode_pair_fields k₂
   obtain ⟨h₃, h₄⟩ := decode_pair_fields k₃
   exact ⟨h₀, h₁, h₂, h₃, h₄⟩
-
-private theorem entry_fields {q : List Bool} {e : Entry} (h : bitDecode q = some e) :
-    decodeNat (fld₀ q) = e.1 ∧ decodeNat (fld₁ q) = e.2.1 ∧ decodeNat (fld₂ q) = e.2.2.1 ∧
-      decodeNat (fld₃ q) = e.2.2.2.1 ∧ decodeNat (fld₄ q) = e.2.2.2.2 := by
-  obtain ⟨v, p, d, A, B⟩ := e
-  obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := fields_of_decode h
-  exact ⟨Option.some.inj h₀, Option.some.inj h₁, Option.some.inj h₂, Option.some.inj h₃,
-    Option.some.inj h₄⟩
-
-private theorem entry_ne_nil {q : List Bool} {e : Entry} (h : bitDecode q = some e) : q ≠ [] := by
-  rintro rfl
-  rw [GraphColoring.Verification.Top.decode_pair_none rfl] at h
-  cases h
-
-private theorem pair_fields {q : List Bool} {a b : ℕ} (h : bitDecode q = some (a, b)) :
-    decodeNat (firstFrame q) = a ∧ decodeNat (afterFrame q) = b :=
-  ⟨Option.some.inj (decode_pair_fields h).1, Option.some.inj (decode_pair_fields h).2⟩
-
-private theorem weightRaw_eq {x : List Bool} {W : List (ℕ × ℕ)} (hW : bitDecode (fld₂ x) = some W)
-    (v : List Bool) :
-    decodeNat (firstFrame (weightRaw x v)) = pos W (decodeNat v) ∧
-      decodeNat (afterFrame (weightRaw x v)) = neg W (decodeNat v) := by
-  by_cases hv : decodeNat v < W.length
-  · have h := frameAt_decode hW hv
-    have hp := pair_fields (q := weightRaw x v) h
-    simp only [pos, neg, List.getD_eq_getElem _ _ hv]
-    exact hp
-  · have hlt := frameLt_decode hW v
-    rw [decide_eq_false hv] at hlt
-    have h0 : weightRaw x v = [] := by
-      unfold weightRaw
-      cases hb : undelimitBlocks (fld₂ x) with
-      | none => simp [frameAt, hb]
-      | some bs =>
-        simp only [frameLt, hb, decide_eq_false_iff_not, not_lt] at hlt
-        simp [frameAt, hb, List.getElem?_eq_none hlt]
-    simp only [h0, firstFrame_nil, afterFrame_nil, pos, neg,
-      List.getD_eq_default _ _ (not_lt.mp hv)]
-    exact ⟨rfl, rfl⟩
-
-private theorem joinedRaw_eq {q Er : List Bool} {e : Entry} {E : List (ℕ × ℕ)}
-    (hq : bitDecode q = some e) (hE : bitDecode Er = some E) :
-    anyF joinedRaw q Er = joined E e := by
-  obtain ⟨h₀, h₁, -⟩ := entry_fields hq
-  refine anyF_decode hE fun g a hg => ?_
-  obtain ⟨g₁, g₂⟩ := a
-  obtain ⟨hg₁, hg₂⟩ := pair_fields hg
-  simp only [joinedRaw, h₀, h₁, hg₁, hg₂]
-
-private theorem parentRaw_eq {q w : List Bool} {e : Entry} {C : Certificate}
-    (hq : bitDecode q = some e) (hw : bitDecode w = some C) :
-    anyF parentRaw q w = hasParent C e := by
-  obtain ⟨-, h₁, h₂, -⟩ := entry_fields hq
-  refine anyF_decode hw fun f a hf => ?_
-  obtain ⟨g₀, -, g₂, -⟩ := entry_fields hf
-  simp only [parentRaw, h₁, h₂, g₀, g₂]
-
-private theorem linkRaw_eq {x q f : List Bool} {W : List (ℕ × ℕ)} {e e' : Entry}
-    (hW : bitDecode (fld₂ x) = some W) (hq : bitDecode q = some e) (hf : bitDecode f = some e') :
-    linkRaw x q f = stepOk W e e' := by
-  obtain ⟨h₀, -, -, h₃, h₄⟩ := entry_fields hq
-  obtain ⟨g₀, -, -, g₃, g₄⟩ := entry_fields hf
-  obtain ⟨w₁, w₂⟩ := weightRaw_eq hW (fld₀ f)
-  have hne : f.isEmpty = false := List.isEmpty_eq_false_iff.mpr (entry_ne_nil hf)
-  simp only [linkRaw, hne, h₀, h₃, h₄, g₀, g₃, g₄, w₁, w₂, stepOk, Bool.false_eq_true,
-    ite_false]
-
-private theorem linkRaw_last {x q : List Bool} {e : Entry} (hq : bitDecode q = some e) :
-    linkRaw x q [] = decide (e.2.2.2.2 ≤ e.2.2.2.1) := by
-  obtain ⟨-, -, -, h₃, h₄⟩ := entry_fields hq
-  simp only [linkRaw, List.isEmpty_nil, ite_true, h₃, h₄, ← decide_not, not_lt]
-
-private theorem all2_link {x : List Bool} {W : List (ℕ × ℕ)} (hW : bitDecode (fld₂ x) = some W) :
-    ∀ {b : List Bool} {bs : List (List Bool)} {e : Entry} {C : Certificate},
-      bitDecode b = some e → List.Forall₂ (fun b a => bitDecode (α := Entry) b = some a) bs C →
-        ((b :: bs).zip (bs ++ [[]])).all (fun p => linkRaw x p.1 p.2) = chainOk W (e :: C)
-  | b, [], e, [], hb, .nil => by
-    simp [linkRaw_last hb, chainOk]
-  | b, b' :: bs, e, e' :: C, hb, .cons hb' hrest => by
-    rw [List.cons_append, List.zip_cons_cons, List.all_cons, all2_link hW hb' hrest]
-    simp only [chainOk, linkRaw_eq hW hb hb']
-
-private theorem checkRaw_eq {x w : List Bool} {i : MaximumWeightConnectedSubgraphInstance}
-    {C : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some C) :
-    checkRaw x w = check i C := by
-  obtain ⟨n, E, W, b₁, b₂⟩ := i
-  obtain ⟨hn, hE, hW, hb₁, hb₂⟩ := fields_of_decode hx
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode hw
-  cases hf with
-  | nil =>
-    have h : all2 linkRaw x ([].map delimit).flatten
-        (afterFrame ([].map delimit).flatten ++ delimit []) = false := by
-      have := all2_frames linkRaw x [] [[]]
-      simpa using this
-    simp only [List.map_nil, List.flatten_nil, afterFrame_nil, List.nil_append] at h
-    simp [checkRaw, check, h]
-  | @cons b e bs C hb hrest =>
-    have hfirst : firstFrame ((b :: bs).map delimit).flatten = b := by
-      simp [firstFrame_delimit]
-    have hafter : afterFrame ((b :: bs).map delimit).flatten = (bs.map delimit).flatten := by
-      simp [afterFrame_delimit]
-    have hall2 : all2 linkRaw x ((b :: bs).map delimit).flatten
-        (afterFrame ((b :: bs).map delimit).flatten ++ delimit []) = chainOk W (e :: C) := by
-      rw [hafter, show (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten
-        by simp, all2_frames]
-      have hl : (b :: bs).length = (bs ++ [[]]).length := by simp
-      rw [decide_eq_true hl, Bool.true_and]
-      exact all2_link hW hb hrest
-    obtain ⟨e₀, -, -, e₃, e₄⟩ := entry_fields hb
-    obtain ⟨w₁, w₂⟩ := weightRaw_eq hW (fld₀ b)
-    have hfr : firstRaw x b = firstOk W b₁ b₂ e := by
-      simp only [firstRaw, firstOk, e₀, e₃, e₄, w₁, w₂, Option.some.inj hb₁,
-        Option.some.inj hb₂]
-    have hent : allF entryRaw (delimit x ++ ((b :: bs).map delimit).flatten)
-        ((b :: bs).map delimit).flatten = (e :: C).all (entryOk n E (e :: C) e.1) := by
-      refine allF_decode hw fun q a hq => ?_
-      obtain ⟨q₀, -⟩ := entry_fields hq
-      simp only [entryRaw, firstFrame_delimit, afterFrame_delimit, hfirst, q₀, e₀,
-        Option.some.inj hn, parentRaw_eq hq hw, joinedRaw_eq hq hE, entryOk]
-    simp only [checkRaw, check, hfirst, hall2, hfr, hent]
 
 /-! ### Binary addition is polynomial-time to check -/
 
@@ -668,60 +390,6 @@ theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
   simp only [Function.comp_apply, he]
   rw [Bool.eq_iff_iff, decide_eq_true_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
   simp [Cslib.Complexity.Karp.SSVerify.pick]
-
-/-! ### The raw check is polynomial-time -/
-
-private theorem polyFld₃ : IsPolyTime fld₃ :=
-  ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
-
-private theorem polyFld₄ : IsPolyTime fld₄ :=
-  ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  -- On `delimit e ++ g`.
-  have hJoined : IsPolyTime fun s => joinedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp polyFld₀))
-        (polyNatEq (hA.comp hA) (hF.comp polyFld₁)))
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp polyFld₁))
-        (polyNatEq (hA.comp hA) (hF.comp polyFld₀)))
-  -- On `delimit e ++ f`.
-  have hParent : IsPolyTime fun s => parentRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp polyFld₀) (hF.comp polyFld₁))
-      (polyNatLt (hA.comp polyFld₂) (hF.comp polyFld₂))
-  -- On `delimit c ++ e`.
-  have hEntry : IsPolyTime fun s => entryRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatLt (hA.comp polyFld₀) ((hF.comp hF).comp polyFld₀))
-      (combine Bool.or (polyNatEq (hA.comp polyFld₀) (((hF.comp hA).comp hF).comp polyFld₀))
-        (combine Bool.and (polyAnyF hParent hA (hF.comp hA))
-          (polyAnyF hJoined hA ((hF.comp hF).comp polyFld₁))))
-  -- On `delimit x ++ delimit e ++ f`.
-  have hx := hF
-  have he := hA.comp hF
-  have hf := hA.comp hA
-  have hw : IsPolyTime fun s => weightRaw (firstFrame s) (fld₀ (afterFrame (afterFrame s))) :=
-    polyFrameAt (hf.comp polyFld₀) (hx.comp polyFld₂)
-  have hLink : IsPolyTime fun s =>
-      linkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyIteB (hf.comp polyIsEmpty)
-      (polyNotB (polyNatLt (he.comp polyFld₃) (he.comp polyFld₄)))
-      (combine Bool.and (combine Bool.and (polyNatLt (he.comp polyFld₀) (hf.comp polyFld₀))
-          (polyNatAdd (he.comp polyFld₃) (hw.comp hF) (hf.comp polyFld₃)))
-        (polyNatAdd (he.comp polyFld₄) (hw.comp hA) (hf.comp polyFld₄)))
-  -- The first entry.
-  have hw₀ : IsPolyTime fun s => weightRaw (X s) (fld₀ (firstFrame (W s))) :=
-    polyFrameAt ((hW.comp hF).comp polyFld₀) (hX.comp polyFld₂)
-  have hFirst : IsPolyTime fun s => firstRaw (X s) (firstFrame (W s)) :=
-    combine Bool.and
-      (polyNatAdd (hX.comp polyFld₄) (hw₀.comp hF) ((hW.comp hF).comp polyFld₃))
-      (polyNatAdd (hX.comp polyFld₃) (hw₀.comp hA) ((hW.comp hF).comp polyFld₄))
-  exact combine Bool.and (combine Bool.and hFirst
-      (polyAll2 hLink hX hW (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend
-        (hW.comp hA) (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (delimit [])))))
-    (polyAllF hEntry (polyPack hX hW) hW)
 
 /-! ### Well-formedness through GRAPH COLORING -/
 
@@ -782,32 +450,40 @@ private theorem gc_sound {x w : List Bool} {i : MaximumWeightConnectedSubgraphIn
 
 /-! ### The verifier -/
 
--- The check of the entries: the instance and the certificate decode, there is one weight per
--- vertex, and `checkRaw` passes.
+-- The check of the entries: the instance and the list of entries decode, there is one weight per
+-- vertex, and `check` passes.
 private def entriesVerify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MaximumWeightConnectedSubgraphInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && frameCountEq (fld₀ q.1) (fld₂ q.1) &&
-    checkRaw q.1 q.2
+  (bitDecode (α := MaximumWeightConnectedSubgraphInstance × Certificate)
+    (delimit q.1 ++ q.2)).elim false fun z => decide (z.1.2.2.1.length = z.1.1) && check z.1 z.2
+
+private theorem entriesVerify_iff {x w : List Bool} : entriesVerify (x, w) = true ↔
+    ∃ i C, bitDecode x = some i ∧ bitDecode w = some C ∧ i.2.2.1.length = i.1 ∧
+      check i C = true := by
+  rw [entriesVerify, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
+    undelimit_delimit]
+  cases hx : bitDecode (α := MaximumWeightConnectedSubgraphInstance) x <;>
+    cases hw : bitDecode (α := Certificate) w <;> simp [hx, hw]
 
 private theorem polyEntriesVerify : IsPolyTime entriesVerify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
     Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hpair : PolyDecodable (ℕ × ℕ) := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hinst : PolyDecodable MaximumWeightConnectedSubgraphInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list hpair)
-      (polyDecodable_prod (polyDecodable_list hpair) hpair))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat hpair)))
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW))
-    (polyFrameCountEq (hX.comp polyFld₀) (hX.comp polyFld₂))) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, entriesVerify]
+  have hp : IsPolyTime fun q : List Bool × List Bool => delimit q.1 ++ q.2 :=
+    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
+      (polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)) fun q => by
+        simp only [PolyRaw.encode_prod, Function.comp_apply, firstFrame_delimit,
+          afterFrame_delimit, Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode]
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  exact hp.comp (PolyRaw.decodeElim
+    (polyCanonical_prod (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
+      (polyCanonical_list cp) (polyCanonical_prod (polyCanonical_list cp) cp)))
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
+        polyCanonical_nat (polyCanonical_prod polyCanonical_nat cp)))))
+    (polyDecodable_prod (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list dp) (polyDecodable_prod (polyDecodable_list dp) dp)))
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+        polyDecodable_nat (polyDecodable_prod polyDecodable_nat dp)))))
+    polyRaw_check false)
 
 /-- The verifier for MAXIMUM WEIGHT CONNECTED SUBGRAPH. The first frame of the witness
 certifies the edge list via GRAPH COLORING; the remaining frames are the vertex entries. -/
@@ -827,7 +503,7 @@ theorem polyVerify : IsPolyTime verify :=
       GraphColoring.Verification.isPolyTime_gcCheck)
     ((polySnd polyAfterFrame).comp polyEntriesVerify)
 
-/-! ### The certificate is short -/
+/-! ### The length of the certificate that completeness builds -/
 
 /-- A decoded natural takes at most one bit more than the input payload. -/
 theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
@@ -944,13 +620,11 @@ theorem verify_complete {x : List Bool} {i : MaximumWeightConnectedSubgraphInsta
     ∃ (w : List Bool) (C : Certificate), w.length ≤ 300 * (x.length + 1) ^ 2 ∧
       verify (x, w) = true ∧ bitDecode (afterFrame w) = some C ∧ C.length = S.card ∧
       S.map Fin.valEmbedding = (C.map Prod.fst).toFinset := by
-  obtain ⟨n, E, W, b₁, b₂⟩ := i
-  obtain ⟨hn, -, hW, -, -⟩ := fields_of_decode hx
   obtain ⟨w₁, hw₁, hg⟩ :=
     (GraphColoring.Verification.graphColoringDec_iff (reduce x)).1 (gc_complete hx hw)
   obtain ⟨C, hC, hlen, hS, hb, hs⟩ := check_complete hconn hsum
   refine ⟨delimit w₁ ++ bitEncode C, C, ?_, ?_, by simp, hlen, hS⟩
-  · have hle : C.length ≤ n := by rw [hlen]; simpa using Finset.card_le_univ S
+  · have hle : C.length ≤ i.1 := by rw [hlen]; simpa using Finset.card_le_univ S
     have hc := length_certificate_le hx hw hle hb hs
     have hr := length_reduce_le x
     rw [GraphColoring.Verification.eval_witnessBound] at hw₁
@@ -958,10 +632,8 @@ theorem verify_complete {x : List Bool} {i : MaximumWeightConnectedSubgraphInsta
       hw₁.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2))
     simp only [List.length_append, length_delimit]
     nlinarith
-  · have hcount : frameCountEq (fld₀ x) (fld₂ x) = true := by
-      rw [frameCountEq_decode hW, Option.some.inj hn]
-      simpa using hw.2
-    simp [verify, entriesVerify, hg, hx, checkRaw_eq hx (bitDecode_bitEncode C), hC, hcount]
+  · have he := entriesVerify_iff.mpr ⟨i, C, hx, bitDecode_bitEncode C, hw.2, hC⟩
+    simp [verify, hg, he]
 
 /-- A passing witness decodes after its first frame to entries listing a connected vertex set
 once per vertex. The instance decodes, is well formed and the set meets the weight bound. -/
@@ -970,16 +642,9 @@ theorem verify_sound {x w : List Bool} (hv : verify (x, w) = true) :
       bitDecode x = some i ∧ WellFormed i ∧ ((Graph i).induce (S : Set (Fin i.1))).Connected ∧
       bound i ≤ ∑ v ∈ S, weight i v ∧ bitDecode (afterFrame w) = some C ∧ C.length = S.card ∧
       S.map Fin.valEmbedding = (C.map Prod.fst).toFinset := by
-  simp only [verify, entriesVerify, Bool.and_eq_true] at hv
-  obtain ⟨hg, ⟨⟨hxd, hwd⟩, hcount⟩, hc⟩ := hv
-  obtain ⟨⟨n, E, W, b₁, b₂⟩, hx⟩ := Option.isSome_iff_exists.1 hxd
-  obtain ⟨hn, -, hW, -, -⟩ := fields_of_decode hx
-  have hwf : WellFormed (n, E, W, b₁, b₂) := by
-    refine ⟨gc_sound hx hg, ?_⟩
-    rw [frameCountEq_decode hW, Option.some.inj hn] at hcount
-    simpa using hcount
-  obtain ⟨C, hC⟩ := Option.isSome_iff_exists.1 hwd
-  rw [checkRaw_eq hx hC] at hc
+  rw [verify, Bool.and_eq_true] at hv
+  obtain ⟨i, C, hx, hC, hW, hc⟩ := entriesVerify_iff.mp hv.2
+  have hwf : WellFormed i := ⟨gc_sound hx hv.1, hW⟩
   obtain ⟨S, hconn, hlen, hS, hsum⟩ := check_sound hwf hc
   exact ⟨_, S, C, hx, hwf, hconn, hsum, hC, hlen, hS⟩
 

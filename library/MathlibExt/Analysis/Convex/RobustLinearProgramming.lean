@@ -39,10 +39,12 @@ variable {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
 
 /-- **Minimum of a linear form over the unit ball.** For `c : ℝ` and `v` in a real inner product
 space, `c + ⟪u, v⟫ ≥ 0` for every `u` with `‖u‖ ≤ 1` if and only if `‖v‖ ≤ c`, since the minimum
-of `⟪u, v⟫` over the unit ball is `-‖v‖`. This is the computation
+of `⟪u, v⟫` over the unit ball is `-‖v‖`. The space need only be seminormed: the inner product may
+be degenerate (a real pre-inner product space). This is the computation
 `min_{uᵀu ≤ 1} uᵀ Pᵀ (x; -1) = -‖Pᵀ (x; -1)‖₂` in A. Ben-Tal and A. Nemirovski, *Lectures on
-Modern Convex Optimization*, Section 2.4.1. -/
-theorem forall_norm_le_one_le_add_inner_iff {F : Type*} [NormedAddCommGroup F]
+Modern Convex Optimization*, Section 2.4.1, the special case `F = ℝᵏ` with the Euclidean
+inner product. -/
+theorem forall_norm_le_one_le_add_inner_iff {F : Type*} [SeminormedAddCommGroup F]
     [InnerProductSpace ℝ F] (c : ℝ) (v : F) :
     (∀ u : F, ‖u‖ ≤ 1 → 0 ≤ c + ⟪u, v⟫) ↔ ‖v‖ ≤ c := by
   constructor

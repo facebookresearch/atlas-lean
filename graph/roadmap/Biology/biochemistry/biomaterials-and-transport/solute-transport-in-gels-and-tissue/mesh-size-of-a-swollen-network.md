@@ -18,14 +18,21 @@ Graduate. Typical hydrogel mesh sizes are 5–100 nm (Li and Mooney), to be comp
 
 - [Free-swelling equilibrium of a neutral gel (Flory–Rehner)](../network-formation-and-swelling/free-swelling-equilibrium-of-a-neutral-gel.md)
 - [Shear modulus of a swollen network](../network-formation-and-swelling/shear-modulus-of-a-swollen-network.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
-None.
+- [Real power with a negated exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-neg.md)
+- [Natural power of a real root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-inv-nat-cast-pow.md)
 
 ## Expansion
 
-The first formula follows from the mean-square end-to-end distance $C_\infty n \bar l^2$ of a chain of $n = \lambda N_j$ bonds, a phantom reduction factor $1 - 2/f$, and affine scaling of lengths; each step needs a page. The modulus estimate assumes one elastic chain per sphere of diameter $r_{mesh}$ and $G = \nu k_BT$ ($\pi r_{mesh}^3/6 = k_BT/G$); a radius convention would replace $6/\pi$ by $3/(4\pi)$. Conditions under which the two lengths agree remain to be written.
+- The mean-square end-to-end distance $C_\infty n\bar l^2$ of a chain with $n=\lambda N_j$ bonds.
+- The phantom correction factor $1-2/f$ for that mean square.
+- Affine scaling of lengths from the dry and relaxed reference states.
+- The volume relation $\pi r_{mesh}^3/6=k_BT/G$ for one elastic chain per sphere of diameter $r_{mesh}$ under $G=\nu k_BT$, with $\nu$ the number of elastic chains per unit volume and $k_B$ Boltzmann's constant.
+- The diameter and radius conventions for the mechanical length, with respective factors $6/\pi$ and $3/(4\pi)$ inside the cube root.
+- Conditions for agreement of $\xi$ and $r_{mesh}$.
 
 ## Sources
 

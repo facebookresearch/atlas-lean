@@ -16,9 +16,9 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenc
 /-!
 # MPT OPEN SHOP WITH PRECEDENCE AND UNIT TIMES (OMPT|prec; p_ij = 1|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions used by
+`MultiprocessorTaskOpenShopPrecedenceMakespanMultiprocessorTaskOpenShopPrecedenceMakespanMemNP` and
+`MultiprocessorTaskOpenShopPrecedenceMakespanHardness`.
 `MultiprocessorTaskOpenShopChainsTardinessDefs`, `MultiprocessorTaskOpenShopReleaseLateJobsDefs`,
 `MultiprocessorTaskOpenShopThreeMachinesDefs`, `MultiprocessorTaskOpenShopTreeLatenessDefs`,
 `MultiprocessorTaskOpenShopTreeReleaseMakespanDefs`,

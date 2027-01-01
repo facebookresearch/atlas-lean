@@ -1,1 +1,1 @@
-{"module": "Mathlib/Probability/Kernel/Irreducible", "title": "Invariance and irreducibility of transition kernels", "to": "Probability/markov-chains"}
+{"module": "Mathlib/Probability/Kernel/Irreducible", "title": "Kernel irreducibility relative to a measure", "to": "Probability/markov-chains"}

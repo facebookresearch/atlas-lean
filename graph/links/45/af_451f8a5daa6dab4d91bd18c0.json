@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-stefan-moving-boundary-model/fast-receding-fisher-stefan-waves.md"}], "id": "af_451f8a5daa6dab4d91bd18c0", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/fisher-stefan-moving-boundary-model/fast-receding-fisher-stefan-waves.md"}], "id": "af_451f8a5daa6dab4d91bd18c0", "object": [{"location": {"declaration": "Domains.Biology.FisherStefan.fast_receding_fisherStefan_waves"}}]}

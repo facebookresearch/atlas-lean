@@ -52,8 +52,7 @@ theorem sum_choose_mul_incompleteLeonardoP (p n r k : ℕ) (hp : 1 ≤ p)
     have h₃ : incompleteLeonardoP p (n + (p + 1) * (r + 1)) (k + (r + 1)) =
         incompleteLeonardoP p (n + p + (p + 1) * r) (k + 1 + r) +
           incompleteLeonardoP p (n + (p + 1) * r) (k + r) + p := by
-      have h := incompleteLeonardoP_succ p (n + p + (p + 1) * r + 1) (k + r) hp (by omega)
-        ((Nat.le_div_iff_mul_le (by omega)).2 (by rw [add_mul, mul_comm r]; omega))
+      have h := incompleteLeonardoP_succ p (n + p + (p + 1) * r + 1) (k + r) (by omega)
       rw [show n + p + (p + 1) * r + 1 - 1 = n + p + (p + 1) * r by omega,
         show n + p + (p + 1) * r + 1 - p - 1 = n + (p + 1) * r by omega] at h
       rw [show n + (p + 1) * (r + 1) = n + p + (p + 1) * r + 1 by ring,

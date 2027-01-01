@@ -347,7 +347,8 @@ private lemma H_dissection : H = expand 2 two_ne_zero E +
     j 4 6 ^ 6 * j 4 8 ^ 2 * j 4 24 ^ 2) hd
   convert h using 1 <;> clear h hd hh <;> grind
 
-private lemma internal_mod_four (n : ℕ) :
+/-- In `ZMod 4`, the number of `(4, 9)`-regular partitions of $16n+1$ equals that of $4n+1$. -/
+public theorem internal_mod_four (n : ℕ) :
     (regularPartitionCount 4 9 (16 * n + 1) : ZMod 4) =
       (regularPartitionCount 4 9 (4 * n + 1) : ZMod 4) := by
   have he : slice 0 E = H := by

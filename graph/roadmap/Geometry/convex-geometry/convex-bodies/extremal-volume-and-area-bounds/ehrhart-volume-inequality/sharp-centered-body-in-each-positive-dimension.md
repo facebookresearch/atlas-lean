@@ -12,10 +12,11 @@ In Ehrhart's conjecture as Nill and Paffenholz state it (Adv. Geom. 14 (2014), C
 ## Proof depends on
 
 - [Barycenter of the centered simplex, as a statement](barycenter-of-the-centered-simplex.md)
-- [Lattice-normalized volume of the centered simplex, as a statement](volume-of-the-centered-simplex.md)
+- [Lattice-normalized volume of the centered simplex, as a statement](normalized-volume-of-the-centered-simplex.md)
 
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 8 (an unrefereed preprint).
 - B. Nill and A. Paffenholz, [*On the equality case in Ehrhart's volume conjecture*](https://doi.org/10.1515/advgeom-2014-0001), *Adv. Geom.* 14 (2014), 579–586, §1: Conjecture 1.1 (read in the authors' copy, [arXiv:1205.1270v2](https://arxiv.org/abs/1205.1270v2)).
 - [Claimed statement: `exists_centeredBody_sharp`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/F_EhrhartVolumeInequality.lean#L56-L58)
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.

@@ -473,13 +473,6 @@ private theorem mem_sampledEdges {n : ℕ} {E : Finset (Sym2 (Fin n))}
     e ∈ sampledEdges E K ↔ e ∈ E ∧ e ∈ K := by
   simp only [sampledEdges, Finset.mem_filter]
 
-/-- The retained edges are a subset of the original edges. -/
-private theorem sampledEdges_subset {n : ℕ} (E : Finset (Sym2 (Fin n)))
-    (K : Set (Sym2 (Fin n))) : sampledEdges E K ⊆ E := by
-  intro e he
-  rw [mem_sampledEdges] at he
-  exact he.1
-
 open scoped Classical in
 /-- The cut of the retained subgraph is the retained part of the cut. -/
 private theorem cutEdges_sampledEdges {n : ℕ} (E : Finset (Sym2 (Fin n)))

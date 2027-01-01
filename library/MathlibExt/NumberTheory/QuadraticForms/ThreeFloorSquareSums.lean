@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Basic
 import MathlibExt.NumberTheory.QuadraticForms.LegendreThreeSquare
+import MathlibExt.NumberTheory.SquareModEight
 import Mathlib.Tactic.NormNum.Ineq
 import Mathlib.Tactic.Ring.RingNF
 
@@ -31,15 +32,6 @@ private theorem eight_mul_add_three_not_rep (m : ℕ) :
       rw [h]
       exact dvd_mul_of_dvd_left h2 _
     omega
-
-private theorem sq_mod_eight (n : ℕ) :
-    n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
-  have hpow : n ^ 2 % 8 = (n % 8) ^ 2 % 8 := Nat.pow_mod n 2 8
-  have hdis : n % 8 = 0 ∨ n % 8 = 1 ∨ n % 8 = 2 ∨ n % 8 = 3 ∨
-      n % 8 = 4 ∨ n % 8 = 5 ∨ n % 8 = 6 ∨ n % 8 = 7 := by
-    have hlt := Nat.mod_lt n (show 0 < 8 from by norm_num)
-    omega
-  rcases hdis with h | h | h | h | h | h | h | h <;> rw [hpow, h] <;> decide
 
 private theorem even_sq_mod_eight {x : ℕ} (h : Even x) :
     x ^ 2 % 8 = 0 ∨ x ^ 2 % 8 = 4 := by
@@ -91,9 +83,9 @@ public theorem every_nat_eq_sum_three_sq_div_eight (m : ℕ) :
     Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven
       (8 * m + 3) hform
   have hmod : (x ^ 2 + y ^ 2 + z ^ 2) % 8 = 3 := by omega
-  have hx8 := sq_mod_eight x
-  have hy8 := sq_mod_eight y
-  have hz8 := sq_mod_eight z
+  have hx8 := Nat.sq_mod_eight x
+  have hy8 := Nat.sq_mod_eight y
+  have hz8 := Nat.sq_mod_eight z
   have hx1 : x ^ 2 % 8 = 1 := by omega
   have hy1 : y ^ 2 % 8 = 1 := by omega
   have hz1 : z ^ 2 % 8 = 1 := by omega

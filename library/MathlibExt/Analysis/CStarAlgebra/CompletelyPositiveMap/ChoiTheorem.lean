@@ -85,13 +85,13 @@ private lemma comp_Omega_eq : Matrix.comp n n n n ℂ OmegaMatrix =
     · simp [h1, h2]
 
 omit [Fintype n] [Fintype m] [DecidableEq m] in
-private lemma posSemidef_comp_Omega [Finite n] :
+private lemma posSemidef_comp_Omega :
     (Matrix.comp n n n n ℂ OmegaMatrix).PosSemidef := by
   rw [comp_Omega_eq]
   exact Matrix.posSemidef_vecMulVec_self_star omegaVec
 
 omit [Fintype n] [Fintype m] [DecidableEq m] in
-private lemma nonneg_comp_Omega [Finite n] : 0 ≤ Matrix.comp n n n n ℂ OmegaMatrix :=
+private lemma nonneg_comp_Omega : 0 ≤ Matrix.comp n n n n ℂ OmegaMatrix :=
   (posSemidef_comp_Omega).nonneg
 
 omit [Fintype m] [DecidableEq m] in

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.ThreeColorabilityLineGraphsMemNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
@@ -18,7 +19,7 @@ import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Data.Finset.Sort
+import MathlibExt.Combinatorics.SimpleGraph.LineGraphRoots
 
 /-!
 # Interval graph completion on line graphs belongs to NP
@@ -41,6 +42,8 @@ open IntervalGraphCompletion (IntervalGraphCompletionInstance Graph IsIntervalGr
   IntervalGraphCompletionFeasible)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.LineGraphRoots (exists_mem_sym2_mk_iff
+  exists_pairs_of_isLineGraph exists_endpoint_support extend_line_labels exists_rank)
 
 /-- Two natural numbers, in particular the labels of two vertices. -/
 public abbrev Pair := ℕ × ℕ
@@ -51,59 +54,18 @@ private abbrev Row := ℕ × Pair × Pair
 /-- Graph coloring witness for input validation, allowed fill edges, and vertex rows. -/
 private abbrev Cert := List Pair × List Pair × List Row
 
-private def shares (a b : Pair) : Prop :=
-  a.1 = b.1 ∨ a.1 = b.2 ∨ a.2 = b.1 ∨ a.2 = b.2
+/-- The left endpoint of each pair is at most the right endpoint of the other. -/
+@[expose] public def meets (a b : ℕ × ℕ) : Prop := a.1 ≤ b.2 ∧ b.1 ≤ a.2
 
-private def meets (a b : Pair) : Prop := a.1 ≤ b.2 ∧ b.1 ≤ a.2
-
-private theorem shared_vertex {α : Type} (a b c d : α) :
-    (∃ t, t ∈ s(a, b) ∧ t ∈ s(c, d)) ↔ a = c ∨ a = d ∨ b = c ∨ b = d := by
-  simp only [Sym2.mem_iff, or_and_right, exists_or, exists_eq_left]
-  tauto
-
-/-- A family of distinct non-loop edges with the given intersection pattern gives a root. -/
-private theorem root_of_pairs {n : ℕ} {G : SimpleGraph (Fin n)} (p : Fin n → Pair)
-    (hne : ∀ v, (p v).1 ≠ (p v).2)
-    (hd : ∀ u v, u ≠ v → s((p u).1, (p u).2) ≠ s((p v).1, (p v).2))
-    (ha : ∀ u v, u ≠ v → (G.Adj u v ↔ shares (p u) (p v))) :
-    MetaMathlibExt.SimpleGraph.IsLineGraph G := by
-  let k := Finset.univ.sup (fun v => max (p v).1 (p v).2) + 1
-  have hb (v : Fin n) : max (p v).1 (p v).2 < k :=
-    Nat.lt_succ_of_le (Finset.le_sup (f := fun w => max (p w).1 (p w).2) (Finset.mem_univ v))
-  let a (v : Fin n) : Fin k := ⟨(p v).1, (max_lt_iff.mp (hb v)).1⟩
-  let b (v : Fin n) : Fin k := ⟨(p v).2, (max_lt_iff.mp (hb v)).2⟩
-  let e (v : Fin n) := s(a v, b v)
-  let R := SimpleGraph.fromEdgeSet (Set.range e)
-  have he (v : Fin n) : e v ∈ R.edgeSet := by
-    rw [SimpleGraph.mem_edgeSet, SimpleGraph.fromEdgeSet_adj]
-    exact ⟨⟨v, rfl⟩, fun h => hne v (congrArg Fin.val h)⟩
-  let f : Fin n → R.edgeSet := fun v => ⟨e v, he v⟩
-  have hi : Function.Injective f := by
-    intro u v h
-    by_contra huv
-    exact hd u v huv (congrArg (Sym2.map Fin.val) (congrArg Subtype.val h))
-  have hs : Function.Surjective f := by
-    rintro ⟨z, hz⟩
-    rw [SimpleGraph.edgeSet_fromEdgeSet] at hz
-    obtain ⟨v, rfl⟩ := hz.1
-    exact ⟨v, rfl⟩
-  refine ⟨k, R, ⟨⟨Equiv.ofBijective f ⟨hi, hs⟩, ?_⟩⟩⟩
-  intro u v
-  change R.lineGraph.Adj (f u) (f v) ↔ G.Adj u v
-  rw [SimpleGraph.lineGraph_adj_iff_exists, hi.ne_iff]
-  by_cases huv : u = v
-  · simp [huv]
-  rw [and_iff_right huv, ha u v huv]
-  change (∃ t, t ∈ s(a u, b u) ∧ t ∈ s(a v, b v)) ↔ _
-  simp only [shared_vertex, Fin.ext_iff, a, b, shares]
-
-private theorem intersects {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+/-- Two nonempty closed real intervals intersect exactly when each left endpoint is at most
+the other right endpoint. -/
+public theorem intersects {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (Set.Icc a b ∩ Set.Icc c d).Nonempty ↔ a ≤ d ∧ c ≤ b := by
   rw [Set.Icc_inter_Icc, Set.nonempty_Icc, le_inf_iff, sup_le_iff, sup_le_iff]
   simp [hab, hcd, and_comm]
 
-/-- Rank the two families together, so comparisons across the families are preserved. -/
-private theorem ranks {α : Type} [LinearOrder α] {n : ℕ} (a b : Fin n → α) :
+-- Rank the two families together, so comparisons across the families are preserved.
+public theorem ranks {α : Type} [LinearOrder α] {n : ℕ} (a b : Fin n → α) :
     ∃ r : α → ℕ, (∀ v, r (a v) < 2 * n ∧ r (b v) < 2 * n) ∧
       ∀ u v, ∀ x ∈ [a u, b u], ∀ y ∈ [a v, b v], (r x ≤ r y ↔ x ≤ y) := by
   let S := Finset.univ.image a ∪ Finset.univ.image b
@@ -123,40 +85,13 @@ private theorem ranks {α : Type} [LinearOrder α] {n : ℕ} (a b : Fin n → α
   simp only [r, dite_eq_left (hm u x hx), dite_eq_left (hm v y hy), ← Fin.le_def, f.le_iff_le]
   rfl
 
-/-- Number the root vertices that occur, without identifying different edges. -/
-private theorem root_labels {n : ℕ} {G : SimpleGraph (Fin n)}
-    (hg : MetaMathlibExt.SimpleGraph.IsLineGraph G) :
-    ∃ p : Fin n → Pair, (∀ v, (p v).1 < 2 * n ∧ (p v).2 < 2 * n ∧ (p v).1 ≠ (p v).2) ∧
-      ∀ u v, u ≠ v → s((p u).1, (p u).2) ≠ s((p v).1, (p v).2) ∧
-        (G.Adj u v ↔ shares (p u) (p v)) := by
-  obtain ⟨k, R, ⟨f⟩⟩ := hg
-  let a (v : Fin n) := (f v).val.out.1
-  let b (v : Fin n) := (f v).val.out.2
-  have he (v : Fin n) : s(a v, b v) = (f v).val := Sym2.mk_fst_out_snd_out _
-  obtain ⟨r, hb, hr⟩ := ranks a b
-  have eq (u v : Fin n) (x y : Fin k) (hx : x ∈ [a u, b u]) (hy : y ∈ [a v, b v]) :
-      r x = r y ↔ x = y := by
-    rw [le_antisymm_iff, hr u v x hx y hy, hr v u y hy x hx, le_antisymm_iff]
-  have ha (v : Fin n) : a v ∈ [a v, b v] := by simp
-  have hd (v : Fin n) : b v ∈ [a v, b v] := by simp
-  refine ⟨fun v => (r (a v), r (b v)), fun v => ⟨(hb v).1, (hb v).2, ?_⟩, ?_⟩
-  · have h : R.Adj (a v) (b v) := (R.mem_edgeSet).mp (he v ▸ (f v).property)
-    exact fun e => h.ne ((eq v v _ _ (ha v) (hd v)).mp e)
-  intro u v huv
-  have hn : s(a u, b u) ≠ s(a v, b v) := by
-    rw [he, he]
-    exact fun h => huv (f.injective (Subtype.ext h))
-  rw [← f.map_adj_iff, SimpleGraph.lineGraph_adj_iff_exists, and_iff_right (f.injective.ne huv),
-    ← he, ← he, shared_vertex]
-  simp only [ne_eq, Sym2.eq_iff, shares, eq u v _ _ (ha u) (ha v), eq u v _ _ (ha u) (hd v),
-    eq u v _ _ (hd u) (ha v), eq u v _ _ (hd u) (hd v), iff_self, and_true]
-  exact fun h => hn (Sym2.eq_iff.mpr h)
-
-private theorem interval_labels {n : ℕ} {H : SimpleGraph (Fin n)} (hh : IsIntervalGraph H) :
-    ∃ t : Fin n → Pair, (∀ v, (t v).1 < 2 * n ∧ (t v).2 < 2 * n ∧ (t v).1 ≤ (t v).2) ∧
+/-- An interval graph on `Fin n` has nonempty closed intervals with natural endpoints below
+`2 * n` such that distinct vertices are adjacent exactly when their intervals meet. -/
+public theorem interval_labels {n : ℕ} {H : SimpleGraph (Fin n)} (hh : IsIntervalGraph H) :
+    ∃ t : Fin n → ℕ × ℕ, (∀ v, (t v).1 < 2 * n ∧ (t v).2 < 2 * n ∧ (t v).1 ≤ (t v).2) ∧
       ∀ u v, u ≠ v → (H.Adj u v ↔ meets (t u) (t v)) := by
   obtain ⟨l, d, hl, ha⟩ := hh
-  obtain ⟨r, hb, hr⟩ := ranks l d
+  obtain ⟨r, hb, hr⟩ := exists_rank l d
   have h (u v : Fin n) : r (l u) ≤ r (d v) ↔ l u ≤ d v := hr u v _ (by simp) _ (by simp)
   exact ⟨fun v => (r (l v), r (d v)), fun v => ⟨(hb v).1, (hb v).2, (h v v).mpr (hl v)⟩,
     fun u v huv => (ha u v huv).trans ((intersects (hl u) (hl v)).trans
@@ -200,13 +135,15 @@ private def check (n K : ℕ) (E C F : List Pair) (L : List Row) : Bool :=
       test x y (E.any (oriented x.1 y.1)) (F.any (oriented x.1 y.1))
 
 private def validPair (a b : Pair × Pair) (edge fill : Prop) : Prop :=
-  s(a.1.1, a.1.2) ≠ s(b.1.1, b.1.2) ∧ (edge ↔ shares a.1 b.1) ∧
+  s(a.1.1, a.1.2) ≠ s(b.1.1, b.1.2) ∧
+    (edge ↔ ∃ t, t ∈ s(a.1.1, a.1.2) ∧ t ∈ s(b.1.1, b.1.2)) ∧
     (edge → meets a.2 b.2) ∧ (meets a.2 b.2 → edge ∨ fill)
 
 private theorem test_iff (x y : Row) (E F : List Pair) :
     test x y (E.any (oriented x.1 y.1)) (F.any (oriented x.1 y.1)) = true ↔
       (x.1 ≠ y.1 → validPair x.2 y.2 (listed E x.1 y.1) (listed F x.1 y.1)) := by
-  simp only [test, validPair, meets, shares, Sym2.eq_iff, ne_eq, Bool.or_eq_true,
+  simp only [test, validPair, meets, exists_mem_sym2_mk_iff, Sym2.eq_iff, ne_eq,
+    Bool.or_eq_true,
     Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, beq_iff_eq,
     decide_eq_true_eq, any_oriented, not_lt]
   have he := any_oriented E x.1 y.1
@@ -231,42 +168,23 @@ private theorem extend_rows {n : ℕ} {E F : List Pair} {L : List Row}
       ∀ y ∈ L, x.1 ≠ y.1 → validPair x.2 y.2 (listed E x.1 y.1) (listed F x.1 y.1)) :
     ∃ f : Fin n → Pair × Pair, (∀ v, (f v).1.1 ≠ (f v).1.2 ∧ (f v).2.1 ≤ (f v).2.2) ∧
       ∀ u v, u ≠ v → validPair (f u) (f v) (listed E u v) (listed F u v) := by
-  classical
-  let D (v : Fin n) := ∃ z : Pair × Pair, (v.val, z) ∈ L
-  let ht (x : Row) := x.2.1.1 + x.2.1.2 + x.2.2.1 + x.2.2.2
-  let m := L.toFinset.sup ht
-  let a (v : Fin n) := m + 2 * v.val + 1
-  let f (v : Fin n) := if h : D v then h.choose else ((a v, a v + 1), (a v, a v))
-  have row (v : Fin n) (h : D v) : (v.val, f v) ∈ L := by
-    simpa only [f, dite_eq_left h] using h.choose_spec
-  have small (v : Fin n) (h : D v) :
-      (f v).1.1 + (f v).1.2 + (f v).2.1 + (f v).2.2 ≤ m :=
-    Finset.le_sup (f := ht) (List.mem_toFinset.mpr (row v h))
-  have active (u v : Fin n) (h : listed E u v) : D u ∧ D v := by
-    have aux (i j : Fin n) (hij : (i.val, j.val) ∈ E) : D i ∧ D j := by
-      obtain ⟨⟨x, hx, hi⟩, y, hy, hj⟩ := hc _ hij
-      exact ⟨⟨x.2, by rw [show i.val = x.1 from hi]; exact hx⟩,
-        ⟨y.2, by rw [show j.val = y.1 from hj]; exact hy⟩⟩
-    exact h.elim (aux u v) fun hv => (aux v u hv).symm
+  obtain ⟨m, f, hf⟩ := extend_line_labels (n := n) hc
+    (fun z => z.1.1 + z.1.2 + z.2.1 + z.2.2) (fun a => ((a, a + 1), (a, a)))
   refine ⟨f, fun v => ?_, fun u v huv => ?_⟩
-  · by_cases hv : D v
-    · exact (hl _ (row v hv)).1
-    simp [f, hv]
+  · rcases hf v with ⟨hv, -⟩ | ⟨-, hv⟩
+    · exact (hl _ hv).1
+    · simp [hv]
   · have hn := Fin.val_ne_of_ne huv
-    by_cases hu : D u <;> by_cases hv : D v
-    · exact (hl _ (row u hu)).2 _ (row v hv) hn
-    · have hs := small u hu
-      have he : ¬listed E u v := fun h => hv (active u v h).2
-      have hfv : f v = ((a v, a v + 1), (a v, a v)) := by simp [f, hv]
-      simp [validPair, he, hfv, shares, meets, ne_eq, Prod.ext_iff, a]
+    rcases hf u with ⟨hu, hsu⟩ | ⟨hu, hfu⟩ <;> rcases hf v with ⟨hv, hsv⟩ | ⟨hv, hfv⟩
+    · exact (hl _ hu).2 _ hv hn
+    · have he : ¬listed E u v := fun h => h.elim (hv u).2 (hv u).1
+      simp [validPair, he, hfv, ne_eq, meets, Prod.ext_iff]
       omega
-    · have hs := small v hv
-      have he : ¬listed E u v := fun h => hu (active u v h).1
-      have hfu : f u = ((a u, a u + 1), (a u, a u)) := by simp [f, hu]
-      simp [validPair, he, hfu, shares, meets, ne_eq, Prod.ext_iff, a]
+    · have he : ¬listed E u v := fun h => h.elim (hu v).1 (hu v).2
+      simp [validPair, he, hfu, ne_eq, meets, Prod.ext_iff]
       omega
-    · have he : ¬listed E u v := fun h => hu (active u v h).1
-      simp [validPair, he, f, hu, hv, shares, meets, ne_eq, a]
+    · have he : ¬listed E u v := fun h => h.elim (hu v).1 (hu v).2
+      simp [validPair, he, hfu, hfv, ne_eq, meets, Prod.ext_iff]
       omega
 
 /-- If the list covers every edge of `H` outside `G` in some orientation, the number of such
@@ -289,6 +207,23 @@ public theorem fill_bound {n : ℕ} {G H : SimpleGraph (Fin n)} {F : List Pair}
     · exact ⟨_, List.mem_toFinset.mpr h, rfl⟩
     · exact ⟨_, List.mem_toFinset.mpr h, Sym2.eq_swap⟩
 
+/-- If the vertices of `G` carry distinct unordered pairs of distinct natural numbers, two
+distinct vertices being adjacent exactly when their pairs share an element, then `G` is a line
+graph. This is the case `α := ℕ` of
+`MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityLineGraphs.to_lineGraph`. -/
+public theorem isLineGraph_of_pairs {n : ℕ} {G : SimpleGraph (Fin n)} (p : Fin n → ℕ × ℕ)
+    (hne : ∀ v, (p v).1 ≠ (p v).2)
+    (hd : ∀ u v, u ≠ v → s((p u).1, (p u).2) ≠ s((p v).1, (p v).2))
+    (ha : ∀ u v, u ≠ v → (G.Adj u v ↔
+      ∃ t, t ∈ s((p u).1, (p u).2) ∧ t ∈ s((p v).1, (p v).2))) :
+    MetaMathlibExt.SimpleGraph.IsLineGraph G := by
+  refine ThreeColorabilityLineGraphs.to_lineGraph (p := p) ?_
+  constructor
+  · exact hne
+  · intro u v huv
+    exact ⟨fun h => hd u v huv (Sym2.eq_iff.mpr h),
+      ((ha u v huv).trans (exists_mem_sym2_mk_iff _ _ _ _)).symm⟩
+
 private theorem sound {n K : ℕ} {E C F : List Pair} {L : List Row}
     (h : check n K E C F L = true) : WellFormed (n, E, K) ∧
       IntervalGraphCompletionFeasible (n, E, K) := by
@@ -301,7 +236,7 @@ private theorem sound {n K : ℕ} {E C F : List Pair} {L : List Row}
     Adj := fun u v => u ≠ v ∧ meets (f u).2 (f v).2
     symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩ }
   refine ⟨⟨⟨(GraphColoring.Verification.sound hg).1, hk⟩, ?_⟩, H, ?_, ?_, ?_⟩
-  · exact root_of_pairs (fun v => (f v).1) (fun v => (hf v).1)
+  · exact isLineGraph_of_pairs (fun v => (f v).1) (fun v => (hf v).1)
       (fun u v huv => (hp u v huv).1) (fun u v huv => (adj u v huv).trans (hp u v huv).2.1)
   · intro u v huv
     exact ⟨huv.ne, (hp u v huv.ne).2.2.1 ((adj u v huv.ne).mp huv)⟩
@@ -432,9 +367,10 @@ private theorem complete {n K : ℕ} {E : List Pair} {x : List Bool}
   have hcol : GraphColoring.GraphColoringFeasible (n, E, n) := by
     simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph, G] using G.colorable_of_fintype
   obtain ⟨C, hC, hc, hc'⟩ := GraphColoring.Verification.complete (K := n) he hcol
-  obtain ⟨S, hS, hs⟩ := support (n := n) (E := E) he
+  obtain ⟨S, hS, hs⟩ := exists_endpoint_support (n := n) E Prod.fst Prod.snd
+    fun e h => ⟨(he.2 e h).1, (he.2 e h).2.1⟩
   obtain ⟨F, hF, hsize, hb, hfill⟩ := fills S G H
-  obtain ⟨p, hp, hr⟩ := root_labels hg
+  obtain ⟨p, hp, hr⟩ := exists_pairs_of_isLineGraph hg
   obtain ⟨t, ht, hm⟩ := interval_labels hh
   let row (v : Fin n) : Row := (v.val, p v, t v)
   let L := S.toList.map row

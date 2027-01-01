@@ -26,6 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 * `charPoly_charpolyRecurrence` identifies the polynomial, and
   `isSolution_charpolyRecurrence_dotProduct_pow_mulVec` proves the recurrence
   for matrix observations.
+* `companionMatrix_dynamics` states both directions together for integer recurrences.
 
 Source: J. Ouaknine and J. Worrell, *Positivity Problems for Low-Order Linear Recurrence Sequences*,
 SODA 2014, [arXiv:1307.2779, §2](https://arxiv.org/pdf/1307.2779). The source uses the transpose of
@@ -156,5 +157,32 @@ theorem isSolution_charpolyRecurrence_dotProduct_pow_mulVec
     dotProduct_sum, dotProduct_smul, smul_eq_mul, charpolyRecurrence] using hobs
 
 end CommRing
+
+/-- **Integer linear recurrences as observations of matrix dynamics.** For a recurrence `E` of
+positive order `k`, a sequence `u` solves `E` if and only if `u n` is the first coordinate of
+`companionMatrix E ^ n *ᵥ s`, where `s i = u i`. In zero-based indexing, the companion matrix
+has a `1` in column `i + 1` of each non-last row, last row `E.coeffs`, and zeros elsewhere.
+The orbit starts at `s` and evolves by multiplication by the companion matrix.
+
+Conversely, every observation `n ↦ c ⬝ᵥ (M ^ n *ᵥ x)` of an integer `k × k` matrix satisfies
+`charpolyRecurrence M`. Its characteristic polynomial is `M.charpoly`, its coefficients are
+`-M.charpoly.coeff i`, and its order is `k`, hence at most `k`; minimality is not asserted.
+As in Mathlib's definition of a linear recurrence, zero coefficients are allowed, so the
+Cayley–Hamilton recurrence holds from `n = 0` even for singular matrices.
+
+Sources: J. Worrell, *The Skolem Landscape*, ICALP 2023,
+DOI [10.4230/LIPIcs.ICALP.2023.5](https://doi.org/10.4230/LIPIcs.ICALP.2023.5);
+J. Ouaknine and J. Worrell, *Positivity Problems for Low-Order Linear Recurrence Sequences*,
+SODA 2014, [arXiv:1307.2779, §2](https://arxiv.org/abs/1307.2779). -/
+theorem companionMatrix_dynamics (E : _root_.LinearRecurrence ℤ) (hE : 0 < E.order) :
+    (∀ u : ℕ → ℤ, E.IsSolution u ↔
+      ∀ n : ℕ, u n = ((companionMatrix E ^ n) *ᵥ (fun i ↦ u i)) ⟨0, hE⟩) ∧
+    (∀ (k : ℕ) (M : Matrix (Fin k) (Fin k) ℤ) (c x : Fin k → ℤ),
+      (charpolyRecurrence M).order = k ∧
+      (charpolyRecurrence M).charPoly = M.charpoly ∧
+      (charpolyRecurrence M).IsSolution (fun n ↦ c ⬝ᵥ (M ^ n *ᵥ x))) :=
+  ⟨isSolution_iff_forall_eq_companionMatrix_pow_mulVec E hE, fun k M c x ↦
+    ⟨Fintype.card_fin k, charPoly_charpolyRecurrence M,
+      isSolution_charpolyRecurrence_dotProduct_pow_mulVec M c x⟩⟩
 
 end MetaMathlibExt.LinearRecurrence

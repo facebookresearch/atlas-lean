@@ -16,7 +16,7 @@ action, since the factors of a composition series are simple.
 
 ## Proof depends on
 
-- [Modules over a finite p-group with no invariants](p-primary-modules-over-finite-p-groups.md), applied to the
+- [Modules over a finite p-group with no invariants](../../../../../GroupTheory/finite-p-groups/pprimary-modules-finite-pgroup/eq-zero-of-invariants-or-coinvariants.md), applied to the
   finite $p$-group $G/U$ acting on $A^U \ne 0$ for a suitable open normal subgroup $U$, which gives $A^G \ne 0$
 
 ## Sources

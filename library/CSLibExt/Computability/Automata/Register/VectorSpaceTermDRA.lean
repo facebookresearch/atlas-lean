@@ -81,27 +81,17 @@ def conjList {Sig : ℕ → Type*} {r : ℕ} : List (QFFormula Sig r) → QFForm
 theorem mem_usedRegs_conjList {Sig : ℕ → Type*} {r : ℕ} {φs : List (QFFormula Sig r)}
     {i : Fin r} :
     i ∈ (conjList φs).usedRegs ↔ ∃ φ ∈ φs, i ∈ φ.usedRegs := by
-  induction φs with
-  | nil => simp [conjList, usedRegs]
-  | cons φ φs ih =>
-    simp only [conjList, usedRegs, Finset.mem_union, List.mem_cons, exists_eq_or_imp, ih]
+  induction φs <;> grind [usedRegs, conjList]
 
 theorem evalTotal_conjList {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) {r : ℕ}
     (reg : Fin r → Atom) (x : Atom) (φs : List (QFFormula Sig r)) :
     evalTotal M reg x (conjList φs) ↔ ∀ φ ∈ φs, evalTotal M reg x φ := by
-  induction φs with
-  | nil => simp [conjList, evalTotal]
-  | cons φ φs ih => simp [conjList, evalTotal, ih]
+  induction φs <;> grind [evalTotal, conjList]
 
 theorem evalPartial_conjList {Sig : ℕ → Type*} {Atom : Type*} (M : RelStructure Sig Atom) {r : ℕ}
     (regs : Fin r → Option Atom) (x : Atom) (φs : List (QFFormula Sig r)) :
     evalPartial M regs x (conjList φs) ↔ ∀ φ ∈ φs, evalPartial M regs x φ := by
-  simp only [evalPartial, mem_usedRegs_conjList, evalTotal_conjList]
-  constructor
-  · rintro ⟨hdef, htot⟩ φ hφ
-    exact ⟨fun i hi => hdef i ⟨φ, hφ, hi⟩, htot φ hφ⟩
-  · intro h
-    exact ⟨fun i ⟨φ, hφ, hi⟩ => (h φ hφ).1 i hi, fun φ hφ => (h φ hφ).2⟩
+  grind [evalPartial, mem_usedRegs_conjList, evalTotal_conjList]
 
 end QFFormula
 
@@ -158,16 +148,12 @@ theorem eval_smul {r : ℕ} (g : VecF2Aut) (regs : Fin r → Option VecF2) (x : 
     (e : StepExpr r) :
     eval (g • regs) (g • x) e = Option.map (g • ·) (eval regs x e) := by
   cases e with
-  | clear => rfl
-  | keep j => rfl
-  | input => rfl
   | addInput j =>
     change ((regs j).map (g • ·)).map (· + g • x) = ((regs j).map (· + x)).map (g • ·)
     cases regs j with
     | none => rfl
-    | some v =>
-      simp only [Option.map_some]
-      exact congrArg some (VecF2.aut_add g v x).symm
+    | some v => exact congrArg some (VecF2.aut_add g v x).symm
+  | _ => rfl
 
 end StepExpr
 
@@ -215,6 +201,24 @@ inductive Run (A : LinearTermRA S Q r) :
   | cons {c₁ c₂ c₃ : Config Q VecF2 r} {p : S × VecF2} {w : List (S × VecF2)} :
       A.Step c₁ p c₂ → A.Run c₂ w c₃ → A.Run c₁ (p :: w) c₃
 
+private theorem run_cons_iff {A : LinearTermRA S Q r} {c₁ c₃ : Config Q VecF2 r} {p : S × VecF2}
+    {w : List (S × VecF2)} : A.Run c₁ (p :: w) c₃ ↔ ∃ c₂, A.Step c₁ p c₂ ∧ A.Run c₂ w c₃ :=
+  ⟨fun h => by cases h with | cons hs hr => exact ⟨_, hs, hr⟩, fun ⟨_, hs, hr⟩ => .cons hs hr⟩
+
+private theorem run_nil_iff {A : LinearTermRA S Q r} {c₁ c₂ : Config Q VecF2 r} :
+    A.Run c₁ [] c₂ ↔ c₁ = c₂ :=
+  ⟨fun h => by cases h; rfl, fun h => h ▸ .nil _⟩
+
+/-- If `f` on configurations and `φ` on letters send every step of `A` to a step of `A'`, then they
+send every run of `A` to a run of `A'`. -/
+private theorem Run.map {S' : Type*} {A : LinearTermRA S Q r} {A' : LinearTermRA S' Q' r}
+    {f : Config Q VecF2 r → Config Q' VecF2 r} {φ : S × VecF2 → S' × VecF2}
+    (hstep : ∀ {c p c'}, A.Step c p c' → A'.Step (f c) (φ p) (f c')) {c c' : Config Q VecF2 r}
+    {w : List (S × VecF2)} (h : A.Run c w c') : A'.Run (f c) (w.map φ) (f c') := by
+  induction h with
+  | nil _ => exact .nil _
+  | cons hs _ ih => exact .cons (hstep hs) ih
+
 theorem Run.append {A : LinearTermRA S Q r} {c₁ c₂ c₃ : Config Q VecF2 r}
     {u v : List (S × VecF2)} (h₁ : A.Run c₁ u c₂) (h₂ : A.Run c₂ v c₃) :
     A.Run c₁ (u ++ v) c₃ := by
@@ -225,18 +229,7 @@ theorem Run.append {A : LinearTermRA S Q r} {c₁ c₂ c₃ : Config Q VecF2 r}
 theorem run_append_iff {A : LinearTermRA S Q r} {c₁ c₃ : Config Q VecF2 r}
     {u v : List (S × VecF2)} :
     A.Run c₁ (u ++ v) c₃ ↔ ∃ c₂, A.Run c₁ u c₂ ∧ A.Run c₂ v c₃ := by
-  induction u generalizing c₁ with
-  | nil => exact ⟨fun h => ⟨c₁, .nil c₁, h⟩, fun ⟨_, h₁, h₂⟩ => by cases h₁; exact h₂⟩
-  | cons p u ih =>
-    constructor
-    · intro h
-      cases h with
-      | cons hs hr =>
-        obtain ⟨c₂, h₁, h₂⟩ := ih.mp hr
-        exact ⟨c₂, .cons hs h₁, h₂⟩
-    · rintro ⟨c₂, h₁, h₂⟩
-      cases h₁ with
-      | cons hs hr => exact .cons hs (ih.mpr ⟨c₂, hr, h₂⟩)
+  induction u generalizing c₁ <;> grind [run_nil_iff, run_cons_iff]
 
 /-- Configurations reachable from initial states along `w`. -/
 def reachable (A : LinearTermRA S Q r) (w : List (S × VecF2)) : Set (Config Q VecF2 r) :=
@@ -264,77 +257,32 @@ theorem leftQuotient_language (A : LinearTermRA S Q r) (u : List (S × VecF2)) :
 theorem step_aut (A : LinearTermRA S Q r) (g : VecF2Aut) {c c' : Config Q VecF2 r}
     {p : S × VecF2} :
     A.Step (g • c) (actLetter g p) (g • c') ↔ A.Step c p c' := by
-  constructor
-  · rintro ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩
-    refine ⟨t, ht, hsrc, hlab, hdst,
-      (QFFormula.evalPartial_aut vecF2Structure g c.regs p.2 t.guard).mp hg, ?_⟩
-    have h1 : g • c'.regs = g • applyUpd c.regs t.upd p.2 := by
-      rw [← applyUpd_smul]; exact hregs
-    exact MulAction.injective g h1
-  · rintro ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩
-    refine ⟨t, ht, hsrc, hlab, hdst,
-      (QFFormula.evalPartial_aut vecF2Structure g c.regs p.2 t.guard).mpr hg, ?_⟩
-    change g • c'.regs = applyUpd (g • c.regs) t.upd (g • p.2)
-    rw [applyUpd_smul, hregs]
+  change (∃ t ∈ A.rules, t.src = c.state ∧ t.label = p.1 ∧ t.dst = c'.state ∧
+    QFFormula.evalPartial vecF2Structure (g • c.regs) (g • p.2) t.guard ∧
+    g • c'.regs = applyUpd (g • c.regs) t.upd (g • p.2)) ↔ _
+  simp only [applyUpd_smul, QFFormula.evalPartial_aut, smul_left_cancel_iff, Step]
 
 theorem run_aut (A : LinearTermRA S Q r) (g : VecF2Aut) {c c' : Config Q VecF2 r}
     {w : List (S × VecF2)} :
     A.Run (g • c) (actWord g w) (g • c') ↔ A.Run c w c' := by
-  constructor
-  · intro h
-    induction w generalizing c with
-    | nil =>
-      generalize ha₁ : g • c = a₁ at h
-      generalize ha₂ : g • c' = a₂ at h
-      cases h with
-      | nil _ =>
-        have hc : c = c' := MulAction.injective g (ha₁.trans ha₂.symm)
-        subst hc; exact .nil _
-    | cons p w ih =>
-      cases h with
-      | @cons _ cm _ _ _ hs hr =>
-        have hcm : cm = g • (g⁻¹ • cm) := (smul_inv_smul g cm).symm
-        rw [hcm] at hs hr
-        exact .cons ((A.step_aut g).mp hs) (ih hr)
-  · intro h
-    induction h with
-    | nil _ => exact .nil _
-    | cons hs _ ih => exact .cons ((A.step_aut g).mpr hs) ih
+  refine ⟨fun h => ?_, fun h => h.map (f := (g • ·)) (A.step_aut g).mpr⟩
+  have h' := h.map (f := (g⁻¹ • ·)) (A.step_aut g⁻¹).mpr
+  change A.Run _ (actWord g⁻¹ (actWord g w)) _ at h'
+  simpa [actWord_inv_cancel] using h'
 
 theorem configLang_smul (A : LinearTermRA S Q r) (g : VecF2Aut) (c : Config Q VecF2 r) :
     A.configLang (g • c) = actLang g (A.configLang c) := by
   ext w
   rw [mem_actLang_iff]
-  change (∃ cf, A.Run (g • c) w cf ∧ cf.state ∈ A.accept) ↔
-    (∃ cf, A.Run c (actWord g⁻¹ w) cf ∧ cf.state ∈ A.accept)
-  constructor
-  · rintro ⟨cf, hr, hacc⟩
-    have hcf : cf = g • (g⁻¹ • cf) := (smul_inv_smul g cf).symm
-    have hw : w = actWord g (actWord g⁻¹ w) := (actWord_cancel_inv g w).symm
-    rw [hcf, hw] at hr
-    exact ⟨g⁻¹ • cf, (A.run_aut g).mp hr, hacc⟩
-  · rintro ⟨cf, hr, hacc⟩
-    have hw : w = actWord g (actWord g⁻¹ w) := (actWord_cancel_inv g w).symm
-    rw [hw]
-    exact ⟨g • cf, (A.run_aut g).mpr hr, hacc⟩
+  refine (MulAction.surjective g).exists.trans (exists_congr fun cf => and_congr_left' ?_)
+  rw [← A.run_aut g (w := actWord g⁻¹ w), actWord_cancel_inv]
 
 theorem language_equivariant (A : LinearTermRA S Q r) :
     IsEquivariantLang VecF2Aut A.language := by
   rw [isEquivariantLang_iff]
-  intro g w
-  change (∃ q₀ ∈ A.init, ∃ cf, A.Run (Config.init q₀) (actWord g w) cf ∧ cf.state ∈ A.accept) ↔
-    (∃ q₀ ∈ A.init, ∃ cf, A.Run (Config.init q₀) w cf ∧ cf.state ∈ A.accept)
-  constructor
-  · rintro ⟨q₀, hq₀, cf, hr, hacc⟩
-    have hinit : g • (Config.init q₀ : Config Q VecF2 r) = Config.init q₀ :=
-      Config.ext rfl (funext fun _ => rfl)
-    have hcf : cf = g • (g⁻¹ • cf) := (smul_inv_smul g cf).symm
-    rw [← hinit, hcf] at hr
-    exact ⟨q₀, hq₀, g⁻¹ • cf, (A.run_aut g).mp hr, hacc⟩
-  · rintro ⟨q₀, hq₀, cf, hr, hacc⟩
-    have hinit : g • (Config.init q₀ : Config Q VecF2 r) = Config.init q₀ :=
-      Config.ext rfl (funext fun _ => rfl)
-    exact ⟨q₀, hq₀, g • cf, hinit ▸ (A.run_aut g).mpr hr, hacc⟩
+  exact fun g w => exists_congr fun q₀ => and_congr_right' <|
+    (MulAction.surjective g).exists.trans <| exists_congr fun cf =>
+      and_congr_left' (A.run_aut g (c := Config.init q₀))
 
 theorem reachable_finite [Finite Q] (A : LinearTermRA S Q r) (w : List (S × VecF2)) :
     (A.reachable w).Finite := by
@@ -409,52 +357,18 @@ def reindex (e : Q ≃ Q') (A : LinearTermRA S Q r) : LinearTermRA S Q' r where
 
 theorem language_reindex (e : Q ≃ Q') (A : LinearTermRA S Q r) :
     (A.reindex e).language = A.language := by
-  have hstep : ∀ {c₁ c₂ : Config Q VecF2 r} {p : S × VecF2},
-      (A.reindex e).Step ⟨e c₁.state, c₁.regs⟩ p ⟨e c₂.state, c₂.regs⟩ ↔ A.Step c₁ p c₂ := by
-    intro c₁ c₂ p
-    constructor
-    · rintro ⟨_, ⟨t, ht, rfl⟩, hsrc, hlab, hdst, hg, hregs⟩
-      exact ⟨t, ht, e.injective hsrc, hlab, e.injective hdst, hg, hregs⟩
-    · rintro ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩
-      exact ⟨_, ⟨t, ht, rfl⟩, congrArg e hsrc, hlab, congrArg e hdst, hg, hregs⟩
-  have hrun : ∀ {c₁ c₂ : Config Q VecF2 r} {w : List (S × VecF2)},
-      (A.reindex e).Run ⟨e c₁.state, c₁.regs⟩ w ⟨e c₂.state, c₂.regs⟩ ↔ A.Run c₁ w c₂ := by
-    intro c₁ c₂ w
-    constructor
-    · intro h
-      induction w generalizing c₁ with
-      | nil =>
-        generalize hc₁' : (⟨e c₁.state, c₁.regs⟩ : Config Q' VecF2 r) = a₁ at h
-        generalize hc₂' : (⟨e c₂.state, c₂.regs⟩ : Config Q' VecF2 r) = a₂ at h
-        cases h with
-        | nil _ =>
-          have hEq := hc₁'.trans hc₂'.symm
-          have hc : c₁ = c₂ := Config.ext (e.injective (congrArg Config.state hEq))
-            (congrArg (Config.regs (Q := Q')) hEq)
-          subst hc; exact .nil _
-      | cons p w ih =>
-        cases h with
-        | @cons _ cm _ _ _ hs hr =>
-          let cm' : Config Q VecF2 r := ⟨e.symm cm.state, cm.regs⟩
-          have hcm : cm = ⟨e cm'.state, cm'.regs⟩ := by cases cm; simp [cm']
-          rw [hcm] at hs hr
-          exact .cons (hstep.mp hs) (ih hr)
-    · intro h
-      induction h with
-      | nil _ => exact .nil _
-      | cons hs _ ih => exact .cons (hstep.mpr hs) ih
   ext w
-  change (∃ q₀' ∈ e '' A.init, ∃ cf, (A.reindex e).Run (Config.init q₀') w cf ∧
-    cf.state ∈ e '' A.accept) ↔
-    (∃ q₀ ∈ A.init, ∃ cf, A.Run (Config.init q₀) w cf ∧ cf.state ∈ A.accept)
   constructor
-  · rintro ⟨_, ⟨q₀, hq₀, rfl⟩, cf, hr, qf, hqf, hEqf⟩
-    let cf' : Config Q VecF2 r := ⟨qf, cf.regs⟩
-    have hcf : cf = ⟨e cf'.state, cf'.regs⟩ := Config.ext hEqf.symm rfl
-    rw [hcf] at hr
-    exact ⟨q₀, hq₀, cf', hrun.mp hr, hqf⟩
+  · rintro ⟨_, ⟨q₀, hq₀, rfl⟩, cf, hr, qf, hqf, hqe⟩
+    have h := hr.map (A' := A) (f := fun c => ⟨e.symm c.state, c.regs⟩) (φ := id) <| by
+      rintro c p c' ⟨_, ⟨t, ht, rfl⟩, hsrc, hlab, hdst, hg, hregs⟩
+      exact ⟨t, ht, by simp [← hsrc], hlab, by simp [← hdst], hg, hregs⟩
+    exact ⟨q₀, hq₀, _, by simpa [Config.init] using h, by simpa [← hqe] using hqf⟩
   · rintro ⟨q₀, hq₀, cf, hr, hacc⟩
-    exact ⟨e q₀, ⟨q₀, hq₀, rfl⟩, ⟨e cf.state, cf.regs⟩, hrun.mpr hr, ⟨cf.state, hacc, rfl⟩⟩
+    have h := hr.map (A' := A.reindex e) (f := fun c => ⟨e c.state, c.regs⟩) (φ := id) <| by
+      rintro c p c' ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩
+      exact ⟨_, ⟨t, ht, rfl⟩, congrArg e hsrc, hlab, congrArg e hdst, hg, hregs⟩
+    exact ⟨e q₀, ⟨q₀, hq₀, rfl⟩, _, by simpa [Config.init] using h, _, hacc, rfl⟩
 
 theorem isDeterministic_reindex (e : Q ≃ Q') {A : LinearTermRA S Q r}
     (hdet : A.IsDeterministic) : (A.reindex e).IsDeterministic := by
@@ -523,12 +437,7 @@ theorem RegisterAutomaton.language_toLinearTermRA {S Q : Type*} {r : ℕ}
       · simp [LinearTermRA.applyUpd, storeToStepUpd, StepExpr.eval, Config.update, hij]
   have hstep : ∀ {c₁ c₂ : Config Q VecF2 r} {p : S × VecF2},
       A.toLinearTermRA.Step c₁ p c₂ ↔ A.Step c₁ p c₂ := by
-    intro c₁ c₂ p
-    constructor
-    · rintro ⟨_, ⟨t, ht, rfl⟩, hsrc, hlab, hdst, hg, hregs⟩
-      exact ⟨t, ht, hsrc, hlab, hdst, hg, hregs.trans (hupd _ _ _)⟩
-    · rintro ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩
-      exact ⟨_, ⟨t, ht, rfl⟩, hsrc, hlab, hdst, hg, hregs.trans (hupd _ _ _).symm⟩
+    simp_all [LinearTermRA.Step, toLinearTermRA, Step]
   have hrun : ∀ {c₁ c₂ : Config Q VecF2 r} {w : List (S × VecF2)},
       A.toLinearTermRA.Run c₁ w c₂ ↔ A.Run c₁ w c₂ := by
     intro c₁ c₂ w
@@ -560,143 +469,40 @@ theorem orbitFinite_nerodeClass_of_linearTermDRA_vecF2 {S : Type*}
       OrbitFinite VecF2Aut VecF2 (Set.univ : Set (DataNerodeClass L hEqv)) := by
   classical
   obtain ⟨r, _, Q, _, A, hdet, rfl⟩ := hDRA
-  refine ⟨A.language_equivariant, ?_⟩
-  -- Map each `q : DataNerodeClass A.language _` to the unique `Option (Config Q VecF2 r)`?
-  -- Careful: two prefixes reaching DIFFERENT configurations can still have the SAME Nerode class,
-  -- so instead map `Option (Config Q VecF2 r)` onto reachable Nerode classes, OR map each `c` in
-  -- `Option (Config Q VecF2 r)` that is reachable along SOME `w` to `[w]_L`!
-  let OptC := Option (Config Q VecF2 r)
-  have hOpt_orb : HasAtMostOrbits VecF2Aut (Set.univ : Set OptC)
-      (1 + vecF2ConfigOrbitBound (Nat.card Q) r) := by
-    obtain ⟨reps, hrcard, _, hrcov⟩ := hasAtMostOrbits_config_vecF2 Q r
-    refine ⟨insert none (reps.image some), ?_, Set.subset_univ _, ?_⟩
-    · calc (insert none (reps.image some)).card
-          ≤ (reps.image some).card + 1 := Finset.card_insert_le _ _
-        _ ≤ reps.card + 1 := Nat.add_le_add_right Finset.card_image_le 1
-        _ ≤ 1 + vecF2ConfigOrbitBound (Nat.card Q) r := by omega
-    · intro oc _
-      cases oc with
-      | none => exact ⟨none, Finset.mem_insert_self _ _, 1, rfl⟩
-      | some c =>
-        obtain ⟨c₀, hc₀, g, rfl⟩ := hrcov c (Set.mem_univ c)
-        exact ⟨some c₀, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hc₀), g, rfl⟩
-  let reachOpt (w : List (S × VecF2)) : OptC :=
-    if h : (A.reachable w).Nonempty then some h.choose else none
-  have hreachOpt_spec : ∀ w,
-      (∀ c ∈ A.reachable w, reachOpt w = some c) ∧
-      (A.reachable w = ∅ → reachOpt w = none) := by
-    intro w
-    constructor
-    · intro c hc
-      have hne : (A.reachable w).Nonempty := ⟨c, hc⟩
-      simp only [reachOpt, hne, ↓reduceDIte]
-      exact congrArg some
-        (LinearTermRA.reachable_subsingleton_of_isDeterministic hdet w hne.choose_spec hc)
-    · intro hemp
-      have hnot : ¬ (A.reachable w).Nonempty := fun ⟨c, hc⟩ => by rw [hemp] at hc; exact hc
-      simp [reachOpt, hnot]
-  have hnerode_of_eq : ∀ u v, reachOpt u = reachOpt v →
-      A.language.leftQuotient u = A.language.leftQuotient v := by
-    intro u v hEq
-    rw [A.leftQuotient_language u, A.leftQuotient_language v]
-    rcases (A.reachable u).eq_empty_or_nonempty with hu0 | ⟨cu, hcu⟩
-    · have hv0 : A.reachable v = ∅ := by
-        by_contra hv_ne
-        obtain ⟨cv, hcv⟩ := Set.nonempty_iff_ne_empty.mpr hv_ne
-        have := ((hreachOpt_spec u).2 hu0).symm.trans (hEq.trans ((hreachOpt_spec v).1 cv hcv))
-        cases this
-      rw [hu0, hv0]
-    · have hru := (hreachOpt_spec u).1 cu hcu
-      have hrv : reachOpt v = some cu := hEq.symm.trans hru
-      have hv_ne : (A.reachable v).Nonempty := by
-        by_contra hnot
-        have hemp := Set.not_nonempty_iff_eq_empty.mp hnot
-        have := ((hreachOpt_spec v).2 hemp).symm.trans hrv
-        cases this
-      obtain ⟨cv, hcv⟩ := hv_ne
-      have hcu_cv : cu = cv := Option.some.inj (hrv.symm.trans ((hreachOpt_spec v).1 cv hcv))
-      subst hcu_cv
-      have hu_eq : A.reachable u = {cu} := Set.eq_singleton_iff_unique_mem.mpr
-        ⟨hcu, fun c hc => LinearTermRA.reachable_subsingleton_of_isDeterministic hdet u hc hcu⟩
-      have hv_eq : A.reachable v = {cu} := Set.eq_singleton_iff_unique_mem.mpr
-        ⟨hcv, fun c hc => LinearTermRA.reachable_subsingleton_of_isDeterministic hdet v hc hcv⟩
-      rw [hu_eq, hv_eq]
-  have hreachOpt_eqv : ∀ (g : VecF2Aut) w, reachOpt (actWord g w) = g • reachOpt w := by
-    intro g w
-    have hmem_iff : ∀ c, g • c ∈ A.reachable (actWord g w) ↔ c ∈ A.reachable w := by
-      intro c
-      change (∃ q₀ ∈ A.init, A.Run (Config.init q₀) (actWord g w) (g • c)) ↔
-        (∃ q₀ ∈ A.init, A.Run (Config.init q₀) w c)
-      constructor
-      · rintro ⟨q₀, hq₀, hr⟩
-        have hinit : g • (Config.init q₀ : Config Q VecF2 r) = Config.init q₀ :=
-          Config.ext rfl (funext fun _ => rfl)
-        rw [← hinit] at hr
-        exact ⟨q₀, hq₀, (A.run_aut g).mp hr⟩
-      · rintro ⟨q₀, hq₀, hr⟩
-        have hinit : g • (Config.init q₀ : Config Q VecF2 r) = Config.init q₀ :=
-          Config.ext rfl (funext fun _ => rfl)
-        exact ⟨q₀, hq₀, hinit ▸ (A.run_aut g).mpr hr⟩
-    rcases (A.reachable w).eq_empty_or_nonempty with hw0 | ⟨c, hc⟩
-    · have hgw0 : A.reachable (actWord g w) = ∅ := by
-        ext c'
-        simp only [Set.mem_empty_iff_false, iff_false]
-        intro hc'
-        have : g⁻¹ • c' ∈ A.reachable w := (hmem_iff (g⁻¹ • c')).mp (by simpa using hc')
-        rw [hw0] at this; exact this
-      rw [(hreachOpt_spec _).2 hgw0, (hreachOpt_spec w).2 hw0]; rfl
-    · rw [(hreachOpt_spec w).1 c hc, (hreachOpt_spec _).1 (g • c) ((hmem_iff c).mpr hc)]; rfl
-  let Rset : Set OptC := Set.range reachOpt
-  have hR_orb : HasAtMostOrbits VecF2Aut Rset (1 + vecF2ConfigOrbitBound (Nat.card Q) r) := by
-    obtain ⟨reps, hrcard, _, hrcov⟩ := hOpt_orb
-    let hit := reps.filter fun r₀ => ∃ oc ∈ Rset, oc ∈ MulAction.orbit VecF2Aut r₀
-    have hch : ∀ r₀ ∈ hit, ∃ oc ∈ Rset, oc ∈ MulAction.orbit VecF2Aut r₀ :=
-      fun r₀ hr₀ => (Finset.mem_filter.mp hr₀).2
-    choose pick hpick_R hpick_orb using hch
-    refine ⟨hit.attach.image fun r₀ => pick r₀.1 r₀.2, ?_, ?_, ?_⟩
-    · calc (hit.attach.image fun r₀ => pick r₀.1 r₀.2).card
-          ≤ hit.attach.card := Finset.card_image_le
-        _ = hit.card := Finset.card_attach
-        _ ≤ reps.card := Finset.card_filter_le _ _
-        _ ≤ 1 + vecF2ConfigOrbitBound (Nat.card Q) r := hrcard
-    · intro oc hoc
-      obtain ⟨r₀, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hoc)
-      exact hpick_R r₀.1 r₀.2
-    · intro oc hoc
-      obtain ⟨r₀, hr₀, g, rfl⟩ := hrcov oc (Set.mem_univ _)
-      have hr_hit : r₀ ∈ hit := Finset.mem_filter.mpr ⟨hr₀, g • r₀, hoc, g, rfl⟩
-      obtain ⟨σ, hσ⟩ := hpick_orb r₀ hr_hit
-      refine ⟨pick r₀ hr_hit, Finset.mem_image.mpr ⟨⟨r₀, hr_hit⟩, Finset.mem_attach _ _, rfl⟩,
-        g * σ⁻¹, ?_⟩
-      change (g * σ⁻¹) • pick r₀ hr_hit = g • r₀
-      have hσ' : σ • r₀ = pick r₀ hr_hit := hσ
-      rw [← hσ', mul_smul, inv_smul_smul]
-  -- Now map `OptC` to `DataNerodeClass` on `Rset`!
-  let toNerode : OptC → DataNerodeClass A.language A.language_equivariant := fun oc =>
-    if h : oc ∈ Rset then DataNerodeClass.mkClass h.choose
-    else DataNerodeClass.mkClass []
-  have htoNerode_spec : ∀ w, toNerode (reachOpt w) = DataNerodeClass.mkClass w := by
-    intro w
-    have hmem : reachOpt w ∈ Rset := ⟨w, rfl⟩
-    simp only [toNerode, hmem, ↓reduceDIte]
-    exact DataNerodeClass.ext (Quotient.sound (hnerode_of_eq hmem.choose w hmem.choose_spec))
-  have hImg := hR_orb.image (f := toNerode) fun g oc => by
-    by_cases hoc : oc ∈ Rset
-    · obtain ⟨w, rfl⟩ := hoc
-      rw [← hreachOpt_eqv, htoNerode_spec (actWord g w), htoNerode_spec w]
-      rfl
-    · have hgoc : g • oc ∉ Rset := by
-        rintro ⟨w, hw⟩
-        exact hoc ⟨actWord g⁻¹ w, by rw [hreachOpt_eqv, hw, inv_smul_smul]⟩
-      simp only [toNerode, hoc, hgoc, ↓reduceDIte]
-      rfl
-  have hcov_univ : toNerode '' Rset = Set.univ := by
-    ext ⟨q⟩
-    simp only [Set.mem_image, Set.mem_univ, iff_true]
-    induction q using Quotient.inductionOn with
-    | _ w => exact ⟨reachOpt w, ⟨w, rfl⟩, htoNerode_spec w⟩
-  rw [hcov_univ] at hImg
-  exact (orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨_, hImg⟩
+  refine ⟨A.language_equivariant, (orbitFinite_iff_exists_hasAtMostOrbits fun _ =>
+    Set.smul_set_univ).mpr ?_⟩
+  -- The Nerode class of a word depends only on the configuration it reaches, if any.
+  have hquot : ∀ {w c}, c ∈ A.reachable w → A.language.leftQuotient w = A.configLang c :=
+    fun {w c} hc => by
+      rw [A.leftQuotient_language, Set.eq_singleton_iff_unique_mem.mpr ⟨hc, fun _ h =>
+        LinearTermRA.reachable_subsingleton_of_isDeterministic hdet w h hc⟩]
+      exact Set.biUnion_singleton _ _
+  -- The class of some word satisfying `p`, if there is one.
+  let cls (p : List (S × VecF2) → Prop) : DataNerodeClass A.language A.language_equivariant :=
+    if h : ∃ w, p w then DataNerodeClass.mkClass h.choose else DataNerodeClass.mkClass []
+  have hcls : ∀ {p : List (S × VecF2) → Prop} {w}, p w →
+      (∀ w', p w' → A.language.leftQuotient w' = A.language.leftQuotient w) →
+      cls p = DataNerodeClass.mkClass w := fun {p w} hw h => by
+    have hex : ∃ w, p w := ⟨w, hw⟩
+    simp only [cls, hex, ↓reduceDIte]
+    exact DataNerodeClass.ext (Quotient.sound (h _ hex.choose_spec))
+  obtain ⟨reps, -, -, hcov⟩ := hasAtMostOrbits_config_vecF2 Q r
+  refine ⟨_, insert (cls fun w => A.reachable w = ∅) (reps.image fun c => cls (c ∈ A.reachable ·)),
+    le_rfl, Set.subset_univ _, fun ⟨q⟩ _ => ?_⟩
+  induction q using Quotient.inductionOn with
+  | _ w =>
+    rcases (A.reachable w).eq_empty_or_nonempty with hw | ⟨c, hc⟩
+    · refine ⟨_, Finset.mem_insert_self _ _, 1, (one_smul _ _).trans (hcls hw fun w' hw' => ?_)⟩
+      rw [A.leftQuotient_language, A.leftQuotient_language, hw, hw']
+    · obtain ⟨c₀, hc₀, g, rfl⟩ := hcov c (Set.mem_univ c)
+      obtain ⟨q₀, hq₀, hr⟩ := hc
+      have hr₀ : c₀ ∈ A.reachable (actWord g⁻¹ w) := ⟨q₀, hq₀, (A.run_aut g).mp <| by
+        rw [actWord_cancel_inv]
+        exact hr⟩
+      refine ⟨_, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hc₀), g, ?_⟩
+      change g • cls (c₀ ∈ A.reachable ·) = DataNerodeClass.mkClass w
+      rw [hcls hr₀ fun w' hw' => (hquot hw').trans (hquot hr₀).symm, DataNerodeClass.smul_mkClass,
+        actWord_cancel_inv]
 
 /-! ### Split theorem for complementary `LinearTermRA`s over `(𝔽₂^(ℕ), +, 0)` -/
 
@@ -754,16 +560,6 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
   let nzSupp (q : DataNerodeClass L hL) : Finset VecF2 := (sys.clSupp q).erase 0
   have hclSupp_isSub : ∀ q : DataNerodeClass L hL, VecF2.IsSubspace2 (sys.clSupp q) :=
     fun q => VecF2.addSpan_eq_self_iff.mp (sys.isClosed_clSupp q)
-  have hinsert_nz : ∀ q : DataNerodeClass L hL, insert (0 : VecF2) (nzSupp q) = sys.clSupp q :=
-    fun q => Finset.insert_erase (hclSupp_isSub q).1
-  have hsupp_nz : ∀ q : DataNerodeClass L hL,
-      MulAction.Supports VecF2Aut (nzSupp q : Set VecF2) q := by
-    intro q g hg
-    refine sys.clSupp_supports q g fun {v} hv => ?_
-    have hv' : v ∈ insert (0 : VecF2) (nzSupp q) := (hinsert_nz q).symm ▸ Finset.mem_coe.mp hv
-    rcases Finset.mem_insert.mp hv' with rfl | hnz
-    · exact VecF2.aut_zero g
-    · exact hg (Finset.mem_coe.mpr hnz)
   have hnz_smul : ∀ (g : VecF2Aut) (q : DataNerodeClass L hL),
       nzSupp (g • q) = (nzSupp q).image (g • ·) := by
     intro g q
@@ -781,10 +577,7 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
     have hsub : sys.clSupp q_init ⊆ VecF2.addSpan ∅ := sys.clSupp_subset_cl hsup0
     have hspan0 : VecF2.addSpan ∅ = {0} := by
       ext v; simp [VecF2.addSpan]
-    ext v
-    simp only [nzSupp, Finset.mem_erase, Finset.notMem_empty, iff_false, not_and]
-    intro hv0 hv
-    exact hv0 (Finset.mem_singleton.mp (hspan0 ▸ hsub hv))
+    exact (Finset.erase_eq_empty_iff _ _).mpr (Finset.subset_singleton_iff.mp (hspan0 ▸ hsub))
   have hnz_step : ∀ (q : DataNerodeClass L hL) (s : S) (x : VecF2)
       {w : VecF2}, w ∈ nzSupp (q.step (s, x)) →
       w ∈ nzSupp q ∨ w = x ∨ ∃ u ∈ nzSupp q, w = u + x := by
@@ -837,8 +630,6 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
     (Fintype.equivFinOfCardEq (by simp [d])).symm
   let vec (o : Q_syn) (k : Fin (d o)) : VecF2 := (enum o k).1
   let regIdx (o : Q_syn) (k : Fin (d o)) : Fin R := ⟨k.1, lt_of_lt_of_le k.2 (hd_le o)⟩
-  have hregIdx_inj : ∀ o, Function.Injective (regIdx o) := fun o _ _ h =>
-    Fin.ext (by simpa [regIdx] using congrArg Fin.val h)
   have hvec_mem : ∀ o k, vec o k ∈ nzSupp o.1 := fun o k => (enum o k).2
   have hvec_ne0 : ∀ o k, vec o k ≠ 0 := fun o k => (Finset.mem_erase.mp (hvec_mem o k)).1
   have hvec_inj : ∀ o, Function.Injective (vec o) := fun o _ _ h =>
@@ -847,8 +638,7 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
     if hi : i.1 < d o then some (vec o ⟨i.1, hi⟩) else none
   have hcanon_q₀ : canonRegs q₀ = (Config.init q₀).regs := by
     funext i
-    have hd0 : d q₀ = 0 := by simp [d, q₀, hnz_init]
-    simp [canonRegs, hd0, Config.init]
+    simp [canonRegs, d, q₀, hnz_init, Config.init]
   have hcanon_regIdx : ∀ o k, canonRegs o (regIdx o k) = some (vec o k) := fun o k => by
     simp [canonRegs, regIdx, k.2]
   -- Three input cases per `(o, s)`: zero (`0`), register hit (`vec o k`), or fresh.
@@ -882,66 +672,40 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
           (List.finRange (d o)).map fun k => .neg (.eq none (some (regIdx o k)))
   let caseGuard (o : Q_syn) (ic : InputCase o) : QFFormula VecF2Sig R :=
     QFFormula.conjList (nzGuards o ++ neqGuards o ++ inputGuards o ic)
+  -- Evaluation of `caseGuard o ic` at total register contents `reg` and input `x`.
+  have hcase_iff : ∀ (o : Q_syn) (ic : InputCase o) (reg : Fin R → VecF2) (x : VecF2),
+      QFFormula.evalTotal vecF2Structure reg x (caseGuard o ic) ↔
+        ((∀ k, reg (regIdx o k) ≠ 0) ∧
+          ∀ k₁ k₂, k₂ ≠ k₁ → reg (regIdx o k₁) ≠ reg (regIdx o k₂)) ∧
+        match ic with
+        | .inl () => x = 0
+        | .inr (.inl k) => x = reg (regIdx o k)
+        | .inr (.inr ()) => x ≠ 0 ∧ ∀ k : Fin (d o), x ≠ reg (regIdx o k) := by
+    intro o ic reg x
+    rw [QFFormula.evalTotal_conjList, List.forall_mem_append, List.forall_mem_append]
+    refine and_congr (and_congr ?_ ?_) ?_
+    · simp [nzGuards, QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure]
+    · refine ⟨fun h k₁ k₂ hk => h _ (List.mem_flatMap.mpr
+        ⟨k₁, List.mem_finRange _, List.mem_map.mpr ⟨k₂, by simpa using hk, rfl⟩⟩), fun h φ hφ => ?_⟩
+      obtain ⟨k₁, -, hφ⟩ := List.mem_flatMap.mp hφ
+      obtain ⟨k₂, hk, rfl⟩ := List.mem_map.mp hφ
+      exact h k₁ k₂ (by simpa using hk)
+    · rcases ic with ⟨⟩ | (k | ⟨⟩) <;>
+        simp [inputGuards, QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure]
   -- Mutual exclusivity of `caseGuard o ic₁` and `caseGuard o ic₂` for `ic₁ ≠ ic₂`!
   have hnot_sat_ne : ∀ (o : Q_syn) {ic₁ ic₂ : InputCase o}, ic₁ ≠ ic₂ →
       ¬ QFFormula.Satisfiable vecF2Structure (.and (caseGuard o ic₁) (caseGuard o ic₂)) := by
-    intro o ic₁ ic₂ hne ⟨reg, x, hboth⟩
-    obtain ⟨h₁, h₂⟩ := hboth
-    rw [QFFormula.evalTotal_conjList] at h₁ h₂
-    have hreg_nz : ∀ k : Fin (d o), reg (regIdx o k) ≠ 0 := by
-      intro k
-      have hm : (.neg (.rel .zero ![some (regIdx o k)]) : QFFormula VecF2Sig R) ∈
-          nzGuards o ++ neqGuards o ++ inputGuards o ic₁ :=
-        List.mem_append_left _ (List.mem_append_left _
-          (List.mem_map_of_mem (List.mem_finRange k)))
-      exact h₁ _ hm
-    have hreg_neq : ∀ {k₁ k₂ : Fin (d o)}, k₁ ≠ k₂ → reg (regIdx o k₁) ≠ reg (regIdx o k₂) := by
-      intro k₁ k₂ hk
-      have hm : (.neg (.eq (some (regIdx o k₁)) (some (regIdx o k₂))) : QFFormula VecF2Sig R) ∈
-          nzGuards o ++ neqGuards o ++ inputGuards o ic₁ := by
-        apply List.mem_append_left; apply List.mem_append_right
-        rw [List.mem_flatMap]
-        refine ⟨k₁, List.mem_finRange k₁, List.mem_map.mpr ⟨k₂, ?_, rfl⟩⟩
-        simp [List.mem_finRange, hk.symm]
-      exact h₁ _ hm
-    have hin₁ : ∀ φ ∈ inputGuards o ic₁, QFFormula.evalTotal vecF2Structure reg x φ :=
-      fun φ hφ => h₁ φ (List.mem_append_right _ hφ)
-    have hin₂ : ∀ φ ∈ inputGuards o ic₂, QFFormula.evalTotal vecF2Structure reg x φ :=
-      fun φ hφ => h₂ φ (List.mem_append_right _ hφ)
+    intro o ic₁ ic₂ hne ⟨reg, x, h₁, h₂⟩
+    rw [hcase_iff] at h₁ h₂
     rcases ic₁ with ⟨⟩ | (k₁ | ⟨⟩) <;> rcases ic₂ with ⟨⟩ | (k₂ | ⟨⟩)
     · exact hne rfl
-    · have hx0 : x = 0 := hin₁ (.rel .zero ![none]) (by simp [inputGuards])
-      have hxk : x = reg (regIdx o k₂) :=
-        hin₂ (.eq none (some (regIdx o k₂))) (by simp [inputGuards])
-      exact hreg_nz k₂ (hxk.symm.trans hx0)
-    · have hx0 : x = 0 := hin₁ (.rel .zero ![none]) (by simp [inputGuards])
-      have hxn0 : x ≠ 0 := hin₂ (.neg (.rel .zero ![none])) (by simp [inputGuards])
-      exact hxn0 hx0
-    · have hxk : x = reg (regIdx o k₁) :=
-        hin₁ (.eq none (some (regIdx o k₁))) (by simp [inputGuards])
-      have hx0 : x = 0 := hin₂ (.rel .zero ![none]) (by simp [inputGuards])
-      exact hreg_nz k₁ (hxk.symm.trans hx0)
-    · have hk_ne : k₁ ≠ k₂ := fun h => hne (by subst h; rfl)
-      have hx₁ : x = reg (regIdx o k₁) :=
-        hin₁ (.eq none (some (regIdx o k₁))) (by simp [inputGuards])
-      have hx₂ : x = reg (regIdx o k₂) :=
-        hin₂ (.eq none (some (regIdx o k₂))) (by simp [inputGuards])
-      exact hreg_neq hk_ne (hx₁.symm.trans hx₂)
-    · have hx₁ : x = reg (regIdx o k₁) :=
-        hin₁ (.eq none (some (regIdx o k₁))) (by simp [inputGuards])
-      have hxk_ne : x ≠ reg (regIdx o k₁) :=
-        hin₂ (.neg (.eq none (some (regIdx o k₁))))
-          (List.mem_cons_of_mem _ (List.mem_map_of_mem (List.mem_finRange k₁)))
-      exact hxk_ne hx₁
-    · have hxn0 : x ≠ 0 := hin₁ (.neg (.rel .zero ![none])) (by simp [inputGuards])
-      have hx0 : x = 0 := hin₂ (.rel .zero ![none]) (by simp [inputGuards])
-      exact hxn0 hx0
-    · have hxk_ne : x ≠ reg (regIdx o k₂) :=
-        hin₁ (.neg (.eq none (some (regIdx o k₂))))
-          (List.mem_cons_of_mem _ (List.mem_map_of_mem (List.mem_finRange k₂)))
-      have hx₂ : x = reg (regIdx o k₂) :=
-        hin₂ (.eq none (some (regIdx o k₂))) (by simp [inputGuards])
-      exact hxk_ne hx₂
+    · exact h₁.1.1 k₂ (h₂.2.symm.trans h₁.2)
+    · exact h₂.2.1 h₁.2
+    · exact h₁.1.1 k₁ (h₁.2.symm.trans h₂.2)
+    · exact h₁.1.2 k₁ k₂ (fun h => hne (h ▸ rfl)) (h₁.2.symm.trans h₂.2)
+    · exact h₂.2.2 k₁ h₁.2
+    · exact h₁.2.1 h₂.2
+    · exact h₁.2.2 k₂ h₂.2
     · exact hne rfl
   -- Evaluation of `caseGuard o ic` at `canonRegs o`!
   have heval_canon_iff : ∀ (o : Q_syn) (x : VecF2) (ic : InputCase o),
@@ -951,88 +715,16 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
         | .inr (.inl k) => x = vec o k
         | .inr (.inr ()) => x ≠ 0 ∧ ∀ k : Fin (d o), x ≠ vec o k := by
     intro o x ic
-    have hbase : ∀ φ ∈ nzGuards o ++ neqGuards o,
-        QFFormula.evalPartial vecF2Structure (canonRegs o) x φ := by
-      intro φ hφ
-      rcases List.mem_append.mp hφ with hnz | hneq
-      · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hnz
-        refine ⟨fun i hi => ?_, ?_⟩
-        · have hi_eq : i = regIdx o k := by
-            simp only [QFFormula.usedRegs, Finset.mem_biUnion, Finset.mem_univ, true_and] at hi
-            obtain ⟨j, hj⟩ := hi
-            fin_cases j
-            exact Finset.mem_singleton.mp hj
-          rw [hi_eq, hcanon_regIdx]; rfl
-        · change ¬ ((canonRegs o (regIdx o k)).getD x = 0)
-          rw [hcanon_regIdx]; exact hvec_ne0 o k
-      · obtain ⟨k₁, -, hk₂_mem⟩ := List.mem_flatMap.mp hneq
-        obtain ⟨k₂, hk₂_flt, rfl⟩ := List.mem_map.mp hk₂_mem
-        have hk_ne : k₂ ≠ k₁ := by simpa using (List.mem_filter.mp hk₂_flt).2
-        refine ⟨fun i hi => ?_, ?_⟩
-        · simp only [QFFormula.usedRegs, Finset.mem_union, Option.mem_toFinset,
-            Option.mem_def, Option.some.injEq] at hi
-          rcases hi with rfl | rfl <;> rw [hcanon_regIdx] <;> rfl
-        · change ¬ ((canonRegs o (regIdx o k₁)).getD x = (canonRegs o (regIdx o k₂)).getD x)
-          rw [hcanon_regIdx, hcanon_regIdx]
-          exact fun h => hk_ne.symm (hvec_inj o h)
-    rw [QFFormula.evalPartial_conjList]
-    constructor
-    · intro hall
-      cases ic with
-      | inl u =>
-        cases u
-        have h := hall (.rel .zero ![none]) (List.mem_append_right _ (by simp [inputGuards]))
-        exact h.2
-      | inr rest =>
-        cases rest with
-        | inl k =>
-          have h := hall (.eq none (some (regIdx o k)))
-            (List.mem_append_right _ (by simp [inputGuards]))
-          have htot : x = (canonRegs o (regIdx o k)).getD x := h.2
-          rwa [hcanon_regIdx] at htot
-        | inr u =>
-          cases u
-          refine ⟨?_, fun k => ?_⟩
-          · exact (hall (.neg (.rel .zero ![none]))
-              (List.mem_append_right _ (by simp [inputGuards]))).2
-          · have h := hall (.neg (.eq none (some (regIdx o k))))
-              (List.mem_append_right _ (List.mem_cons_of_mem _
-                (List.mem_map_of_mem (List.mem_finRange k))))
-            have htot : ¬ (x = (canonRegs o (regIdx o k)).getD x) := h.2
-            rwa [hcanon_regIdx] at htot
-    · intro hcond φ hφ
-      rcases List.mem_append.mp hφ with hb | hin
-      · exact hbase φ hb
-      · cases ic with
-        | inl u =>
-          cases u
-          rw [List.mem_singleton.mp hin]
-          refine ⟨fun i hi => ?_, hcond⟩
-          simp only [QFFormula.usedRegs, Finset.mem_biUnion, Finset.mem_univ, true_and] at hi
-          obtain ⟨j, hj⟩ := hi; fin_cases j; simp at hj
-        | inr rest =>
-          cases rest with
-          | inl k =>
-            rw [List.mem_singleton.mp hin]
-            refine ⟨fun i hi => ?_, ?_⟩
-            · simp only [QFFormula.usedRegs, Finset.mem_union, Option.mem_toFinset,
-                Option.mem_def, reduceCtorEq, Option.some.injEq, false_or] at hi
-              rw [← hi, hcanon_regIdx]; rfl
-            · change x = (canonRegs o (regIdx o k)).getD x
-              rw [hcanon_regIdx]; exact hcond
-          | inr u =>
-            cases u
-            rcases List.mem_cons.mp hin with rfl | hmem_map
-            · refine ⟨fun i hi => ?_, hcond.1⟩
-              simp only [QFFormula.usedRegs, Finset.mem_biUnion, Finset.mem_univ, true_and] at hi
-              obtain ⟨j, hj⟩ := hi; fin_cases j; simp at hj
-            · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hmem_map
-              refine ⟨fun i hi => ?_, ?_⟩
-              · simp only [QFFormula.usedRegs, Finset.mem_union, Option.mem_toFinset,
-                  Option.mem_def, reduceCtorEq, Option.some.injEq, false_or] at hi
-                rw [← hi, hcanon_regIdx]; rfl
-              · change ¬ (x = (canonRegs o (regIdx o k)).getD x)
-                rw [hcanon_regIdx]; exact hcond.2 k
+    have hused : ∀ i ∈ (caseGuard o ic).usedRegs, (canonRegs o i).isSome := by
+      intro i hi
+      obtain ⟨k, rfl⟩ : ∃ k, regIdx o k = i := by
+        rcases ic with ⟨⟩ | (k | ⟨⟩) <;>
+          simp [caseGuard, QFFormula.mem_usedRegs_conjList, nzGuards, neqGuards, inputGuards,
+            QFFormula.usedRegs, or_and_right, exists_or] at hi <;> tauto
+      simp [hcanon_regIdx]
+    rw [QFFormula.evalPartial, and_iff_right hused, hcase_iff]
+    simp only [hcanon_regIdx, Option.getD_some]
+    exact and_iff_right ⟨hvec_ne0 o, fun _ _ h h' => h (hvec_inj o h').symm⟩
   -- Transitivity on fresh inputs fixing `sys.clSupp o.1` pointwise!
   have hex_fresh_fix : ∀ (o : Q_syn) {x₀ : VecF2},
       x₀ ≠ 0 → (∀ k : Fin (d o), x₀ ≠ vec o k) →
@@ -1309,159 +1001,54 @@ homogeneity on `(𝔽₂^(ℕ), +, 0)` -/
 
 section FourSumSeparation
 
-private noncomputable def eVec (k : ℕ) : VecF2 := VecF2.stdBasis k
-private noncomputable def s3Vec : VecF2 := eVec 0 + eVec 1 + eVec 2
+/-- The additive map sending `v` to the vector with coordinates `v` at `0, …, 3` and `0`
+elsewhere. -/
+private noncomputable def ofFin4 : (Fin 4 → ZMod 2) →+ VecF2 :=
+  ∑ k : Fin 4, (Finsupp.singleAddHom k.1).comp (Pi.evalAddMonoidHom _ k)
 
-private theorem s3Vec_apply_0 : s3Vec 0 = 1 := by simp [s3Vec, eVec, VecF2.stdBasis]
-private theorem s3Vec_apply_1 : s3Vec 1 = 1 := by simp [s3Vec, eVec, VecF2.stdBasis]
-private theorem s3Vec_apply_2 : s3Vec 2 = 1 := by simp [s3Vec, eVec, VecF2.stdBasis]
-private theorem s3Vec_apply_3 : s3Vec 3 = 0 := by simp [s3Vec, eVec, VecF2.stdBasis]
+private theorem ofFin4_injective : Function.Injective ofFin4 := fun v w h => funext fun k => by
+  simpa [ofFin4, Finsupp.single_apply, Fin.val_inj] using DFunLike.congr_fun h k.1
 
-private theorem isBasis3_mem {v : VecF2}
-    (hv : v = eVec 0 ∨ v = eVec 1 ∨ v = eVec 2) :
-    v ≠ 0 ∧ v ≠ s3Vec ∧ v ≠ eVec 3 ∧ v 3 = 0 := by
-  rcases hv with rfl | rfl | rfl
-  · refine ⟨fun h => by have := congrArg (· 0) h; simp [eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 1) h; simp [s3Vec_apply_1, eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 3) h; simp [eVec, VecF2.stdBasis] at this,
-      by simp [eVec, VecF2.stdBasis]⟩
-  · refine ⟨fun h => by have := congrArg (· 1) h; simp [eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 3) h; simp [eVec, VecF2.stdBasis] at this,
-      by simp [eVec, VecF2.stdBasis]⟩
-  · refine ⟨fun h => by have := congrArg (· 2) h; simp [eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this,
-      fun h => by have := congrArg (· 3) h; simp [eVec, VecF2.stdBasis] at this,
-      by simp [eVec, VecF2.stdBasis]⟩
+/-- The coordinates of `quad b i` at `0, …, 3`: those of `e₀ + e₁ + e₂` if `i = 3` and `b = true`,
+and those of `eᵢ` otherwise. -/
+private def quadCoord (b : Bool) (i k : Fin 4) : ZMod 2 :=
+  if i = 3 ∧ b then if k = 3 then 0 else 1 else if k = i then 1 else 0
 
-private theorem sum_two_basis3_ne {u v : VecF2}
-    (hu : u = eVec 0 ∨ u = eVec 1 ∨ u = eVec 2)
-    (hv : v = eVec 0 ∨ v = eVec 1 ∨ v = eVec 2) :
-    u + v ≠ s3Vec ∧ u + v ≠ eVec 3 := by
-  refine ⟨?_, fun h => by
-    have h3 := congrArg (· 3) h
-    simp only [Finsupp.add_apply, (isBasis3_mem hu).2.2.2, (isBasis3_mem hv).2.2.2] at h3
-    simp [eVec, VecF2.stdBasis] at h3⟩
-  rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
-  · intro h; have := congrArg (· 2) h; simp [s3Vec_apply_2, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 2) h; simp [s3Vec_apply_2, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 1) h; simp [s3Vec_apply_1, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 2) h; simp [s3Vec_apply_2, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 1) h; simp [s3Vec_apply_1, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this
-  · intro h; have := congrArg (· 0) h; simp [s3Vec_apply_0, eVec, VecF2.stdBasis] at this
+/-- The basis vectors `e₀, e₁, e₂` followed by `e₀ + e₁ + e₂` (`b = true`) or `e₃` (`b = false`). -/
+private noncomputable def quad (b : Bool) (i : Fin 4) : VecF2 := ofFin4 (quadCoord b i)
 
-private theorem s3Vec_ne_zero : s3Vec ≠ 0 := fun h => by
-  have := congrArg (· 0) h; simp [s3Vec_apply_0] at this
+private theorem quad_inj {b : Bool} {i j : Fin 4} : quad b i = quad b j ↔ i = j := by
+  rw [quad, quad, ofFin4_injective.eq_iff]
+  decide +revert
 
-private theorem e3Vec_ne_zero : eVec 3 ≠ 0 := fun h => by
-  have := congrArg (· 3) h; simp [eVec, VecF2.stdBasis] at this
+/-- `quad true` and `quad false` satisfy the same equations `xᵢ + xⱼ = xₖ`. -/
+private theorem quad_add_iff (i j k : Fin 4) : quad true i + quad true j = quad true k ↔
+    quad false i + quad false j = quad false k := by
+  simp only [quad, ← map_add, ofFin4_injective.eq_iff]
+  decide +revert
+
+private theorem quad_eq_of_ne {i : Fin 4} (hi : i ≠ 3) : quad true i = quad false i :=
+  congrArg ofFin4 (by decide +revert)
+
+private theorem quad_sum (b : Bool) : quad b 0 + quad b 1 + quad b 2 = quad true 3 := by
+  simp only [quad, ← map_add, ofFin4_injective.eq_iff]
+  decide +revert
+
+private theorem quad_last_ne : quad true 3 ≠ quad false 3 :=
+  ofFin4_injective.ne (by decide)
 
 /-- **`vecF2Structure` is not homogeneous.** Some partial isomorphism of
 $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ defined on a finite set does not extend to an automorphism
 (`¬ Homogeneous vecF2Structure`). -/
 theorem not_homogeneous_vecF2Structure : ¬ Homogeneous vecF2Structure := by
   intro hHom
-  let u : Fin 4 → VecF2 := ![eVec 0, eVec 1, eVec 2, s3Vec]
-  let v : Fin 4 → VecF2 := ![eVec 0, eVec 1, eVec 2, eVec 3]
-  have hlow : ∀ i : Fin 4, i ≠ 3 →
-      u i = v i ∧ (u i = eVec 0 ∨ u i = eVec 1 ∨ u i = eVec 2) := by
-    intro i hi
-    fin_cases i
-    · exact ⟨rfl, Or.inl rfl⟩
-    · exact ⟨rfl, Or.inr (Or.inl rfl)⟩
-    · exact ⟨rfl, Or.inr (Or.inr rfl)⟩
-    · exact absurd rfl hi
-  have hdiag : SameDiagram vecF2Structure u v := by
-    refine ⟨fun i j => ?_, fun k R args => ?_⟩
-    · by_cases hi : i = 3 <;> by_cases hj : j = 3
-      · subst hi; subst hj; simp
-      · subst hi
-        obtain ⟨huj, hbj⟩ := hlow j hj
-        exact ⟨fun h => absurd h.symm (isBasis3_mem hbj).2.1,
-          fun h => absurd (huj.trans h.symm) (isBasis3_mem hbj).2.2.1⟩
-      · subst hj
-        obtain ⟨hui, hbi⟩ := hlow i hi
-        exact ⟨fun h => absurd h (isBasis3_mem hbi).2.1,
-          fun h => absurd (hui.trans h) (isBasis3_mem hbi).2.2.1⟩
-      · rw [(hlow i hi).1, (hlow j hj).1]
-    · cases R with
-      | zero =>
-        change u (args 0) = 0 ↔ v (args 0) = 0
-        by_cases h0 : args 0 = 3
-        · rw [h0]; exact ⟨fun h => absurd h s3Vec_ne_zero, fun h => absurd h e3Vec_ne_zero⟩
-        · rw [(hlow _ h0).1]
-      | add =>
-        change u (args 0) + u (args 1) = u (args 2) ↔ v (args 0) + v (args 1) = v (args 2)
-        by_cases h0 : args 0 = 3 <;> by_cases h1 : args 1 = 3 <;> by_cases h2 : args 2 = 3
-        · simp [h0, h1, h2, u, v, VecF2.add_self_vec, s3Vec_ne_zero.symm, e3Vec_ne_zero.symm]
-        · obtain ⟨heq2, hb2⟩ := hlow _ h2
-          simp [h0, h1, u, v, VecF2.add_self_vec, ← heq2, (isBasis3_mem hb2).1.symm]
-        · obtain ⟨heq1, hb1⟩ := hlow _ h1
-          have hL : ¬ (s3Vec + u (args 1) = s3Vec) := fun h => by
-            have := congrArg (s3Vec + ·) h
-            rw [VecF2.add_cancel_left, VecF2.add_self_vec] at this
-            exact (isBasis3_mem hb1).1 this
-          have hR : ¬ (eVec 3 + v (args 1) = eVec 3) := fun h => by
-            have := congrArg (eVec 3 + ·) h
-            rw [VecF2.add_cancel_left, VecF2.add_self_vec, ← heq1] at this
-            exact (isBasis3_mem hb1).1 this
-          simp [h0, h2, u, v, hL, hR]
-        · obtain ⟨heq1, hb1⟩ := hlow _ h1
-          obtain ⟨heq2, hb2⟩ := hlow _ h2
-          have hL : ¬ (s3Vec + u (args 1) = u (args 2)) := fun h => by
-            have h' : (s3Vec + u (args 1)) + u (args 1) = u (args 2) + u (args 1) :=
-              congrArg (· + u (args 1)) h
-            rw [VecF2.add_cancel_right, add_comm] at h'
-            exact (sum_two_basis3_ne hb1 hb2).1 h'.symm
-          have hR : ¬ (eVec 3 + v (args 1) = v (args 2)) := fun h => by
-            have h' : (eVec 3 + v (args 1)) + v (args 1) = v (args 2) + v (args 1) :=
-              congrArg (· + v (args 1)) h
-            rw [VecF2.add_cancel_right, ← heq1, ← heq2, add_comm] at h'
-            exact (sum_two_basis3_ne hb1 hb2).2 h'.symm
-          simp [h0, u, v, hL, hR]
-        · obtain ⟨heq0, hb0⟩ := hlow _ h0
-          have hL : ¬ (u (args 0) + s3Vec = s3Vec) := fun h => by
-            have h' : (u (args 0) + s3Vec) + s3Vec = s3Vec + s3Vec := congrArg (· + s3Vec) h
-            rw [VecF2.add_cancel_right, VecF2.add_self_vec] at h'
-            exact (isBasis3_mem hb0).1 h'
-          have hR : ¬ (v (args 0) + eVec 3 = eVec 3) := fun h => by
-            have h' : (v (args 0) + eVec 3) + eVec 3 = eVec 3 + eVec 3 := congrArg (· + eVec 3) h
-            rw [VecF2.add_cancel_right, VecF2.add_self_vec, ← heq0] at h'
-            exact (isBasis3_mem hb0).1 h'
-          simp [h1, h2, u, v, hL, hR]
-        · obtain ⟨heq0, hb0⟩ := hlow _ h0
-          obtain ⟨heq2, hb2⟩ := hlow _ h2
-          have hL : ¬ (u (args 0) + s3Vec = u (args 2)) := fun h => by
-            have h' : u (args 0) + (u (args 0) + s3Vec) = u (args 0) + u (args 2) :=
-              congrArg (u (args 0) + ·) h
-            rw [VecF2.add_cancel_left] at h'
-            exact (sum_two_basis3_ne hb0 hb2).1 h'.symm
-          have hR : ¬ (v (args 0) + eVec 3 = v (args 2)) := fun h => by
-            have h' : v (args 0) + (v (args 0) + eVec 3) = v (args 0) + v (args 2) :=
-              congrArg (v (args 0) + ·) h
-            rw [VecF2.add_cancel_left, ← heq0, ← heq2] at h'
-            exact (sum_two_basis3_ne hb0 hb2).2 h'.symm
-          simp [h1, u, v, hL, hR]
-        · obtain ⟨heq0, hb0⟩ := hlow _ h0
-          obtain ⟨heq1, hb1⟩ := hlow _ h1
-          rw [h2]
-          exact ⟨fun h => absurd h (sum_two_basis3_ne hb0 hb1).1,
-            fun h => absurd (heq0.symm ▸ heq1.symm ▸ h) (sum_two_basis3_ne hb0 hb1).2⟩
-        · rw [(hlow _ h0).1, (hlow _ h1).1, (hlow _ h2).1]
+  have hdiag : SameDiagram vecF2Structure (quad true) (quad false) := by
+    refine ⟨fun i j => quad_inj.trans quad_inj.symm, fun k R args => ?_⟩
+    cases R <;> grind [vecF2Structure, quad_add_iff]
   obtain ⟨π, hπ⟩ := hHom.exists_relAut_of_sameDiagram hdiag
-  have h0 : π • eVec 0 = eVec 0 := congrFun hπ 0
-  have h1 : π • eVec 1 = eVec 1 := congrFun hπ 1
-  have h2 : π • eVec 2 = eVec 2 := congrFun hπ 2
-  have h3 : π • s3Vec = eVec 3 := congrFun hπ 3
-  have hlin : π • s3Vec = s3Vec := by
-    change π • (eVec 0 + eVec 1 + eVec 2) = eVec 0 + eVec 1 + eVec 2
-    rw [VecF2.aut_add, VecF2.aut_add, h0, h1, h2]
-  have hbad : s3Vec = eVec 3 := hlin.symm.trans h3
-  have hc := congrArg (· 3) hbad
-  simp [s3Vec_apply_3, eVec, VecF2.stdBasis] at hc
+  have hπ' : ∀ i, π • quad true i = quad false i := congrFun hπ
+  refine quad_last_ne ?_
+  rw [← hπ' 3, ← quad_sum true, VecF2.aut_add, VecF2.aut_add, hπ', hπ', hπ', quad_sum, quad_sum]
 
 /-- The data language over `Unit × VecF2` of the words of length $4$ whose input vectors
 $v_1, v_2, v_3, v_4$ satisfy $v_1 + v_2 + v_3 + v_4 = 0$. -/
@@ -1487,12 +1074,7 @@ theorem fourSumZeroDRA_isDeterministic : fourSumZeroDRA.IsDeterministic := by
   refine ⟨⟨0, rfl, fun _ h => h⟩, ?_⟩
   rintro t₁ ht₁ t₂ ht₂ hsrc _ ⟨reg, x, hg₁, hg₂⟩
   rcases ht₁ with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    rcases ht₂ with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals first
-    | exact ⟨rfl, rfl⟩
-    | exact absurd hg₁ hg₂
-    | exact absurd hg₂ hg₁
-    | exact absurd hsrc (by decide)
+    rcases ht₂ with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> grind [QFFormula.evalTotal]
 
 theorem fourSumZeroDRA_language : fourSumZeroDRA.language = fourSumZeroLang := by
   ext w
@@ -1529,67 +1111,38 @@ theorem fourSumZeroDRA_language : fourSumZeroDRA.language = fourSumZeroLang := b
       · right; exact hdst.symm
       · exact hdst.symm
       · exact hdst.symm
-    have hno_5 : ∀ {rg : Fin 1 → Option VecF2} {u : List (Unit × VecF2)}
-        {c' : Config (Fin 6) VecF2 1},
-        fourSumZeroDRA.Run ⟨5, rg⟩ u c' → c'.state = 5 := by
-      intro rg u c' hrun
-      induction u generalizing rg with
-      | nil => cases hrun; rfl
+    have h5 : ∀ {u : List (Unit × VecF2)} {c c' : Config (Fin 6) VecF2 1}, c.state = 5 →
+        fourSumZeroDRA.Run c u c' → c'.state ≠ 4 := by
+      intro u
+      induction u with
+      | nil => intro c c' hc h; rw [← LinearTermRA.run_nil_iff.mp h, hc]; decide
       | cons p u ih =>
-        cases hrun with
-        | @cons _ cm _ _ _ hs hrest =>
-          have hcm : cm = ⟨5, cm.regs⟩ := Config.ext (hstep_from hs) rfl
-          rw [hcm] at hrest
-          exact ih hrest
-    rcases w with _ | ⟨⟨⟨⟩, v₁⟩, _ | ⟨⟨⟨⟩, v₂⟩, _ | ⟨⟨⟨⟩, v₃⟩, _ | ⟨⟨⟨⟩, v₄⟩, wrest⟩⟩⟩⟩
-    · cases hr; cases hacc4
-    · cases hr with
-      | cons hs1 hr1 =>
-        rw [hstep_from hs1] at hr1; cases hr1; cases hacc4
-    · cases hr with
-      | cons hs1 hr1 =>
-        rw [hstep_from hs1] at hr1
-        cases hr1 with
-        | cons hs2 hr2 =>
-          rw [hstep_from hs2] at hr2; cases hr2; cases hacc4
-    · cases hr with
-      | cons hs1 hr1 =>
-        rw [hstep_from hs1] at hr1
-        cases hr1 with
-        | cons hs2 hr2 =>
-          rw [hstep_from hs2] at hr2
-          cases hr2 with
-          | cons hs3 hr3 =>
-            rw [hstep_from hs3] at hr3; cases hr3; cases hacc4
-    · cases hr with
-      | cons hs1 hr1 =>
-        rw [hstep_from hs1] at hr1
-        cases hr1 with
-        | cons hs2 hr2 =>
-          rw [hstep_from hs2] at hr2
-          cases hr2 with
-          | cons hs3 hr3 =>
-            rw [hstep_from hs3] at hr3
-            cases hr3 with
-            | @cons _ c4 _ _ _ hs4 hr4 =>
-              rcases hstep_from hs4 with ⟨hEq, hc4⟩ | hc4_5
-              · simp only [Option.map_some, Option.some.injEq] at hEq
-                cases wrest with
-                | nil =>
-                  refine ⟨v₁, v₂, v₃, v₄, rfl, ?_⟩
-                  rw [← hEq, VecF2.add_self_vec]
-                | cons p5 wrest' =>
-                  rw [hc4] at hr4
-                  cases hr4 with
-                  | @cons _ c5 _ _ _ hs5 hr5 =>
-                    have hc5 : c5 = ⟨5, c5.regs⟩ := Config.ext (hstep_from hs5) rfl
-                    rw [hc5] at hr5
-                    have h5 := hno_5 hr5
-                    rw [h5] at hacc4; cases hacc4
-              · have hc4' : c4 = ⟨5, c4.regs⟩ := Config.ext hc4_5 rfl
-                rw [hc4'] at hr4
-                have h5 := hno_5 hr4
-                rw [h5] at hacc4; cases hacc4
+        rintro ⟨s, rg⟩ c' rfl h
+        obtain ⟨cm, hs, h⟩ := LinearTermRA.run_cons_iff.mp h
+        exact ih (hstep_from hs) h
+    have hne : ∀ {s : Fin 6} {rg : Fin 1 → Option VecF2} {w : List (Unit × VecF2)}, s ≠ 4 →
+        fourSumZeroDRA.Run ⟨s, rg⟩ w cf → ∃ v w', w = ((), v) :: w' ∧
+          ∃ c, fourSumZeroDRA.Step ⟨s, rg⟩ ((), v) c ∧ fourSumZeroDRA.Run c w' cf := by
+      intro s rg w hs h
+      cases w with
+      | nil => exact absurd ((congrArg _ (LinearTermRA.run_nil_iff.mp h)).trans hacc4) hs
+      | cons p w => exact ⟨p.2, w, rfl, LinearTermRA.run_cons_iff.mp h⟩
+    obtain ⟨v₁, w, rfl, c, hs, hr⟩ := hne (by decide) hr
+    obtain rfl := hstep_from hs
+    obtain ⟨v₂, w, rfl, c, hs, hr⟩ := hne (by decide) hr
+    obtain rfl := hstep_from hs
+    obtain ⟨v₃, w, rfl, c, hs, hr⟩ := hne (by decide) hr
+    obtain rfl := hstep_from hs
+    obtain ⟨v₄, w, rfl, c, hs, hr⟩ := hne (by decide) hr
+    rcases hstep_from hs with ⟨hEq, rfl⟩ | hc
+    · cases w with
+      | nil =>
+        simp only [Option.map_some, Option.some.injEq] at hEq
+        exact ⟨v₁, v₂, v₃, v₄, rfl, by rw [← hEq, VecF2.add_self_vec]⟩
+      | cons p w =>
+        obtain ⟨c, hs, hr⟩ := LinearTermRA.run_cons_iff.mp hr
+        exact absurd hacc4 (h5 (hstep_from hs) hr)
+    · exact absurd hacc4 (h5 hc hr)
   · rintro ⟨v₁, v₂, v₃, v₄, rfl, hsum⟩
     have hv4 : v₄ = v₁ + v₂ + v₃ := by
       have h1 : (v₁ + v₂ + v₃) + (v₁ + v₂ + v₃ + v₄) = (v₁ + v₂ + v₃) + 0 :=
@@ -1600,21 +1153,13 @@ theorem fourSumZeroDRA_language : fourSumZeroDRA.language = fourSumZeroLang := b
     have htop_ev : ∀ (rg : Fin 1 → Option VecF2) (v : VecF2),
         QFFormula.evalPartial vecF2Structure rg v .top :=
       fun _ _ => ⟨fun _ h => absurd h (Finset.notMem_empty _), trivial⟩
-    have hs1 : fourSumZeroDRA.Step (Config.init 0) ((), v₁) ⟨1, fun _ => some v₁⟩ :=
-      ⟨⟨0, (), .top, fun _ => .input, 1⟩, by simp [fourSumZeroDRA], rfl, rfl, rfl,
-        htop_ev _ _, rfl⟩
-    have hs2 : fourSumZeroDRA.Step ⟨1, fun _ => some v₁⟩ ((), v₂) ⟨2, fun _ => some (v₁ + v₂)⟩ :=
-      ⟨⟨1, (), .top, fun _ => .addInput 0, 2⟩, by simp [fourSumZeroDRA], rfl, rfl, rfl,
-        htop_ev _ _, rfl⟩
-    have hs3 : fourSumZeroDRA.Step ⟨2, fun _ => some (v₁ + v₂)⟩ ((), v₃)
-        ⟨3, fun _ => some (v₁ + v₂ + v₃)⟩ :=
-      ⟨⟨2, (), .top, fun _ => .addInput 0, 3⟩, by simp [fourSumZeroDRA], rfl, rfl, rfl,
-        htop_ev _ _, rfl⟩
-    have hs4 : fourSumZeroDRA.Step ⟨3, fun _ => some (v₁ + v₂ + v₃)⟩ ((), v₄)
-        ⟨4, fun _ => none⟩ :=
-      ⟨⟨3, (), .eq none (some 0), fun _ => .clear, 4⟩, by simp [fourSumZeroDRA], rfl, rfl, rfl,
-        ⟨fun _ _ => rfl, hv4⟩, rfl⟩
-    exact .cons hs1 (.cons hs2 (.cons hs3 (.cons hs4 (.nil _))))
+    have hs : ∀ {t}, t ∈ fourSumZeroDRA.rules → ∀ {rg : Fin 1 → Option VecF2} {v : VecF2},
+        QFFormula.evalPartial vecF2Structure rg v t.guard → fourSumZeroDRA.Step ⟨t.src, rg⟩ ((), v)
+          ⟨t.dst, LinearTermRA.applyUpd rg t.upd v⟩ :=
+      fun ht _ _ h => ⟨_, ht, rfl, rfl, rfl, h, rfl⟩
+    exact .cons (hs (.inl rfl) (htop_ev _ v₁)) <| .cons (hs (.inr (.inl rfl)) (htop_ev _ v₂)) <|
+      .cons (hs (.inr (.inr (.inl rfl))) (htop_ev _ v₃)) <|
+      .cons (hs (.inr (.inr (.inr (.inl rfl)))) ⟨fun _ _ => rfl, hv4⟩) (.nil _)
 
 /-- `fourSumZeroLang` is recognized by a deterministic `LinearTermRA`
 (`IsLinearTermDRARecognizable`). -/
@@ -1630,22 +1175,21 @@ positive number of registers and finitely many control states
 theorem not_isNRARecognizable_fourSumZeroLang :
     ¬ IsNRARecognizable vecF2Structure fourSumZeroLang := by
   rintro ⟨r, _, Q, _, A, hAL⟩
-  let u3 : List (Unit × VecF2) := [((), eVec 0), ((), eVec 1), ((), eVec 2)]
-  have hw_good : u3 ++ [((), s3Vec)] ∈ A.language := by
+  let u3 : List (Unit × VecF2) := [((), quad false 0), ((), quad false 1), ((), quad false 2)]
+  have hw_good : u3 ++ [((), quad true 3)] ∈ A.language := by
     rw [hAL]
-    exact ⟨eVec 0, eVec 1, eVec 2, s3Vec, rfl, VecF2.add_self_vec s3Vec⟩
+    exact ⟨_, _, _, _, rfl, by rw [quad_sum, VecF2.add_self_vec]⟩
   rw [RegisterAutomaton.mem_language_iff] at hw_good
   obtain ⟨q₀, hq₀, cf, hrun4, hacc⟩ := hw_good
   obtain ⟨c₃, hrun3, hlast⟩ := RegisterAutomaton.run_append_iff.mp hrun4
   cases hlast with
   | cons hstep4 hnil4 =>
     cases hnil4
-    -- Every atom in `c₃.regs` came from `u3`, so lies in `{eVec 0, eVec 1, eVec 2}`!
-    have hatoms_sub : ∀ {c₀ c₁ : Config Q VecF2 r} {v : List (Unit × VecF2)},
-        A.Run c₀ v c₁ →
-        (∀ i, ∀ a, c₀.regs i = some a → a = eVec 0 ∨ a = eVec 1 ∨ a = eVec 2) →
-        (∀ p ∈ v, p.2 = eVec 0 ∨ p.2 = eVec 1 ∨ p.2 = eVec 2) →
-        ∀ i, ∀ a, c₁.regs i = some a → a = eVec 0 ∨ a = eVec 1 ∨ a = eVec 2 := by
+    -- Every atom in `c₃.regs` came from `u3`, so is `quad true j = quad false j` for some `j`.
+    have hatoms_sub : ∀ {c₀ c₁ : Config Q VecF2 r} {v : List (Unit × VecF2)}, A.Run c₀ v c₁ →
+        (∀ i, ∀ a, c₀.regs i = some a → ∃ j, a = quad true j ∧ a = quad false j) →
+        (∀ p ∈ v, ∃ j, p.2 = quad true j ∧ p.2 = quad false j) →
+        ∀ i, ∀ a, c₁.regs i = some a → ∃ j, a = quad true j ∧ a = quad false j := by
       intro c₀ c₁ v hr
       induction hr with
       | nil _ => intro h0 _; exact h0
@@ -1657,148 +1201,67 @@ theorem not_isNRARecognizable_fourSumZeroLang :
         cases hst : t.store with
         | none => exact h0 i a (by simpa [Config.update, hst] using hmi)
         | some j =>
-          rw [hst] at hmi
-          by_cases hij : i = j
-          · subst hij
-            simp only [Config.update, Function.update_self, Option.some.injEq] at hmi
-            exact hmi ▸ hv p List.mem_cons_self
-          · simp only [Config.update, Function.update_of_ne hij] at hmi
-            exact h0 i a hmi
-    have hc₃_basis : ∀ i, ∀ a, c₃.regs i = some a → a = eVec 0 ∨ a = eVec 1 ∨ a = eVec 2 :=
+          rw [hst, Config.update, Function.update_apply] at hmi
+          split_ifs at hmi
+          · exact Option.some.inj hmi ▸ hv p List.mem_cons_self
+          · exact h0 i a hmi
+    have hquad : ∀ j, j ≠ 3 → ∃ k, quad false j = quad true k ∧ quad false j = quad false k :=
+      fun j hj => ⟨j, (quad_eq_of_ne hj).symm, rfl⟩
+    have hc₃ : ∀ i, ∀ a, c₃.regs i = some a → ∃ j, a = quad true j ∧ a = quad false j :=
       hatoms_sub hrun3 (fun _ _ h => nomatch h) (by
-        intro p hp
-        simp only [u3, List.mem_cons, List.not_mem_nil, or_false] at hp
-        rcases hp with rfl | rfl | rfl
-        · exact Or.inl rfl
-        · exact Or.inr (Or.inl rfl)
-        · exact Or.inr (Or.inr rfl))
-    -- Indistinguishability of `s3Vec` and `eVec 3` under any `QFFormula VecF2Sig r` over `c₃.regs`!
+        simp only [u3, List.forall_mem_cons]
+        exact ⟨hquad 0 (by decide), hquad 1 (by decide), hquad 2 (by decide), by simp⟩)
+    -- So `quad true 3` and `quad false 3` satisfy the same formulas over `c₃.regs` whose registers
+    -- are all defined.
+    have hvar : ∀ v : Option (Fin r), (∀ i ∈ v.toFinset, (c₃.regs i).isSome) → ∃ j, ∀ b,
+        QFFormula.evalVar (fun i => (c₃.regs i).getD (quad b 3)) (quad b 3) v = quad b j := by
+      intro v hv
+      cases v with
+      | none => exact ⟨3, fun _ => rfl⟩
+      | some i =>
+        obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (hv i (by simp))
+        obtain ⟨j, h₁, h₂⟩ := hc₃ i a ha
+        exact ⟨j, fun b => by cases b <;> simpa [QFFormula.evalVar, ha]⟩
     have heval_iff : ∀ φ : QFFormula VecF2Sig r,
-        (∀ i ∈ φ.usedRegs, (c₃.regs i).isSome) →
-        (QFFormula.evalTotal vecF2Structure (fun i => (c₃.regs i).getD s3Vec) s3Vec φ ↔
-          QFFormula.evalTotal vecF2Structure (fun i => (c₃.regs i).getD (eVec 3)) (eVec 3) φ) := by
+        (∀ i ∈ φ.usedRegs, (c₃.regs i).isSome) → (QFFormula.evalTotal vecF2Structure
+            (fun i => (c₃.regs i).getD (quad true 3)) (quad true 3) φ ↔
+          QFFormula.evalTotal vecF2Structure
+            (fun i => (c₃.regs i).getD (quad false 3)) (quad false 3) φ) := by
       intro φ
       induction φ with
       | top => intro _; rfl
       | bot => intro _; rfl
       | neg ψ ih => intro hd; exact not_congr (ih hd)
-      | and ψ₁ ψ₂ ih₁ ih₂ =>
-        intro hd
-        exact and_congr
-          (ih₁ fun i hi => hd i (Finset.mem_union_left _ hi))
-          (ih₂ fun i hi => hd i (Finset.mem_union_right _ hi))
-      | or ψ₁ ψ₂ ih₁ ih₂ =>
-        intro hd
-        exact or_congr
-          (ih₁ fun i hi => hd i (Finset.mem_union_left _ hi))
-          (ih₂ fun i hi => hd i (Finset.mem_union_right _ hi))
+      | and ψ₁ ψ₂ ih₁ ih₂ | or ψ₁ ψ₂ ih₁ ih₂ =>
+        grind [QFFormula.usedRegs, QFFormula.evalTotal]
       | eq v₁ v₂ =>
         intro hd
-        have hvar : ∀ v : Option (Fin r),
-            v.toFinset ⊆ (QFFormula.eq (Sig := VecF2Sig) v₁ v₂).usedRegs →
-            (v = none ∨ ∃ i, v = some i ∧ ∃ a, c₃.regs i = some a ∧
-              (a = eVec 0 ∨ a = eVec 1 ∨ a = eVec 2)) := by
-          intro v hv
-          cases v with
-          | none => exact Or.inl rfl
-          | some i =>
-            have his : (c₃.regs i).isSome := hd i (hv (by simp))
-            obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp his
-            exact Or.inr ⟨i, rfl, a, ha, hc₃_basis i a ha⟩
-        rcases hvar v₁ Finset.subset_union_left with rfl | ⟨i₁, rfl, a₁, ha₁, hb₁⟩ <;>
-          rcases hvar v₂ Finset.subset_union_right with rfl | ⟨i₂, rfl, a₂, ha₂, hb₂⟩
-        · simp [QFFormula.evalTotal, QFFormula.evalVar]
-        · simp only [QFFormula.evalTotal, QFFormula.evalVar, ha₂, Option.getD_some]
-          exact ⟨fun h => absurd h.symm (isBasis3_mem hb₂).2.1,
-            fun h => absurd h.symm (isBasis3_mem hb₂).2.2.1⟩
-        · simp only [QFFormula.evalTotal, QFFormula.evalVar, ha₁, Option.getD_some]
-          exact ⟨fun h => absurd h (isBasis3_mem hb₁).2.1,
-            fun h => absurd h (isBasis3_mem hb₁).2.2.1⟩
-        · simp [QFFormula.evalTotal, QFFormula.evalVar, ha₁, ha₂]
+        obtain ⟨j₁, h₁⟩ := hvar v₁ fun i hi => hd i (Finset.mem_union_left _ hi)
+        obtain ⟨j₂, h₂⟩ := hvar v₂ fun i hi => hd i (Finset.mem_union_right _ hi)
+        simp only [QFFormula.evalTotal, h₁, h₂, quad_inj]
       | rel R args =>
         intro hd
-        have harg : ∀ m, args m = none ∨ ∃ i, args m = some i ∧ ∃ a, c₃.regs i = some a ∧
-            (a = eVec 0 ∨ a = eVec 1 ∨ a = eVec 2) := by
-          intro m
-          cases hm : args m with
-          | none => exact Or.inl rfl
-          | some i =>
-            have his : (c₃.regs i).isSome := hd i (Finset.mem_biUnion.mpr
-              ⟨m, Finset.mem_univ m, by simp [hm]⟩)
-            obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp his
-            exact Or.inr ⟨i, rfl, a, ha, hc₃_basis i a ha⟩
-        cases R with
-        | zero =>
-          rcases harg 0 with h0 | ⟨i, h0, a, ha, hb⟩
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0,
-              s3Vec_ne_zero, e3Vec_ne_zero]
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, ha]
-        | add =>
-          rcases harg 0 with h0 | ⟨i₀, h0, a₀, ha₀, hb₀⟩ <;>
-            rcases harg 1 with h1 | ⟨i₁, h1, a₁, ha₁, hb₁⟩ <;>
-            rcases harg 2 with h2 | ⟨i₂, h2, a₂, ha₂, hb₂⟩
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2,
-              VecF2.add_self_vec, s3Vec_ne_zero.symm, e3Vec_ne_zero.symm]
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2, ha₂,
-              VecF2.add_self_vec, (isBasis3_mem hb₂).1.symm]
-          · have hL : ¬ (s3Vec + a₁ = s3Vec) := fun h => by
-              have h' : s3Vec + (s3Vec + a₁) = s3Vec + s3Vec := congrArg (s3Vec + ·) h
-              rw [VecF2.add_cancel_left, VecF2.add_self_vec] at h'
-              exact (isBasis3_mem hb₁).1 h'
-            have hR : ¬ (eVec 3 + a₁ = eVec 3) := fun h => by
-              have h' : eVec 3 + (eVec 3 + a₁) = eVec 3 + eVec 3 := congrArg (eVec 3 + ·) h
-              rw [VecF2.add_cancel_left, VecF2.add_self_vec] at h'
-              exact (isBasis3_mem hb₁).1 h'
-            simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2, ha₁, hL, hR]
-          · have hL : ¬ (s3Vec + a₁ = a₂) := fun h => by
-              have h' : (s3Vec + a₁) + a₁ = a₂ + a₁ := congrArg (· + a₁) h
-              rw [VecF2.add_cancel_right, add_comm] at h'
-              exact (sum_two_basis3_ne hb₁ hb₂).1 h'.symm
-            have hR : ¬ (eVec 3 + a₁ = a₂) := fun h => by
-              have h' : (eVec 3 + a₁) + a₁ = a₂ + a₁ := congrArg (· + a₁) h
-              rw [VecF2.add_cancel_right, add_comm] at h'
-              exact (sum_two_basis3_ne hb₁ hb₂).2 h'.symm
-            simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2,
-              ha₁, ha₂, hL, hR]
-          · have hL : ¬ (a₀ + s3Vec = s3Vec) := fun h => by
-              have h' : (a₀ + s3Vec) + s3Vec = s3Vec + s3Vec := congrArg (· + s3Vec) h
-              rw [VecF2.add_cancel_right, VecF2.add_self_vec] at h'
-              exact (isBasis3_mem hb₀).1 h'
-            have hR : ¬ (a₀ + eVec 3 = eVec 3) := fun h => by
-              have h' : (a₀ + eVec 3) + eVec 3 = eVec 3 + eVec 3 := congrArg (· + eVec 3) h
-              rw [VecF2.add_cancel_right, VecF2.add_self_vec] at h'
-              exact (isBasis3_mem hb₀).1 h'
-            simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2, ha₀, hL, hR]
-          · have hL : ¬ (a₀ + s3Vec = a₂) := fun h => by
-              have h' : a₀ + (a₀ + s3Vec) = a₀ + a₂ := congrArg (a₀ + ·) h
-              rw [VecF2.add_cancel_left] at h'
-              exact (sum_two_basis3_ne hb₀ hb₂).1 h'.symm
-            have hR : ¬ (a₀ + eVec 3 = a₂) := fun h => by
-              have h' : a₀ + (a₀ + eVec 3) = a₀ + a₂ := congrArg (a₀ + ·) h
-              rw [VecF2.add_cancel_left] at h'
-              exact (sum_two_basis3_ne hb₀ hb₂).2 h'.symm
-            simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2,
-              ha₀, ha₂, hL, hR]
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2, ha₀, ha₁,
-              (sum_two_basis3_ne hb₀ hb₁).1, (sum_two_basis3_ne hb₀ hb₁).2]
-          · simp [QFFormula.evalTotal, QFFormula.evalVar, vecF2Structure, h0, h1, h2, ha₀, ha₁, ha₂]
-    -- Fire the exact same 4th-step transition `t` on `((), eVec 3)`!
+        choose j hj using fun m => hvar (args m) fun i hi =>
+          hd i (Finset.mem_biUnion.mpr ⟨m, Finset.mem_univ m, hi⟩)
+        cases R <;> grind [QFFormula.evalTotal, vecF2Structure, quad_add_iff]
+    -- Fire the exact same 4th-step transition `t` on `((), quad false 3)`!
     obtain ⟨t, ht, hsrc, hlab, hdst, hg_s3, _⟩ := hstep4
-    have hg_e3 : QFFormula.evalPartial vecF2Structure c₃.regs (eVec 3) t.guard :=
+    have hg_e3 : QFFormula.evalPartial vecF2Structure c₃.regs (quad false 3) t.guard :=
       ⟨hg_s3.1, (heval_iff t.guard hg_s3.1).mp hg_s3.2⟩
-    let cf' : Config Q VecF2 r := ⟨t.dst, Config.update c₃.regs t.store (eVec 3)⟩
-    have hstep4' : A.Step c₃ ((), eVec 3) cf' := ⟨t, ht, hsrc, hlab, rfl, hg_e3, rfl⟩
-    have hrun4' : A.Run (Config.init q₀) (u3 ++ [((), eVec 3)]) cf' :=
+    let cf' : Config Q VecF2 r := ⟨t.dst, Config.update c₃.regs t.store (quad false 3)⟩
+    have hstep4' : A.Step c₃ ((), quad false 3) cf' := ⟨t, ht, hsrc, hlab, rfl, hg_e3, rfl⟩
+    have hrun4' : A.Run (Config.init q₀) (u3 ++ [((), quad false 3)]) cf' :=
       RegisterAutomaton.run_append_iff.mpr ⟨c₃, hrun3, .cons hstep4' (.nil _)⟩
-    have hw_bad : u3 ++ [((), eVec 3)] ∈ fourSumZeroLang := by
+    have hw_bad : u3 ++ [((), quad false 3)] ∈ fourSumZeroLang := by
       rw [← hAL, RegisterAutomaton.mem_language_iff]
       exact ⟨q₀, hq₀, cf', hrun4', show t.dst ∈ A.accept from hdst.symm ▸ hacc⟩
     obtain ⟨v₁, v₂, v₃, v₄, hEq_w, hsum0⟩ := hw_bad
     simp only [u3, List.cons_append, List.nil_append, List.cons.injEq, Prod.mk.injEq, true_and,
       and_true] at hEq_w
     rcases hEq_w with ⟨rfl, rfl, rfl, rfl⟩
-    have hc3 := congrArg (· 3) hsum0
-    simp [eVec, VecF2.stdBasis] at hc3
+    have h := VecF2.add_cancel_right (quad true 3) (quad false 3)
+    rw [← quad_sum false, hsum0, zero_add, quad_sum] at h
+    exact quad_last_ne h.symm
 
 end FourSumSeparation
 

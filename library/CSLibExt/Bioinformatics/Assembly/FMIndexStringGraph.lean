@@ -11,6 +11,8 @@ module
 public import CSLibExt.Bioinformatics.Assembly.StringGraphConstruction
 public import CSLibExt.Bioinformatics.Indexing.BWT
 public import CSLibExt.Algorithms.Lean.StringMatching.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
 
@@ -237,12 +239,6 @@ instance [DecidableEq σ] (R : Finset (List σ)) (β : List σ) :
     Decidable (IsPotentialOverlap (R : Set (List σ)) β) :=
   decidable_of_iff _ (isPotentialOverlap_iff (R : Set (List σ)) β).symm
 
-private theorem length_rdrop' (l : List σ) (n : ℕ) : (l.rdrop n).length = l.length - n := by
-  simp [List.rdrop]
-
-private theorem rdrop_append_length (u v : List σ) : (u ++ v).rdrop v.length = u := by
-  simp [List.rdrop]
-
 -- Two arcs entering `t` with equal left extensions are equal, for a substring-free read set.
 private theorem eq_of_rdrop_eq (hR : SubstringFree R) (h : IsSPM R r t ℓ) (h' : IsSPM R s t ℓ')
     (he : s.rdrop ℓ' = r.rdrop ℓ) : (s, ℓ') = (r, ℓ) := by
@@ -260,7 +256,7 @@ private theorem eq_of_rdrop_eq (hR : SubstringFree R) (h : IsSPM R r t ℓ) (h' 
       exact hR s h'.left_mem r h.left_mem hpre.isInfix
   subst hrs
   have := congrArg List.length he
-  rw [length_rdrop', length_rdrop'] at this
+  rw [length_rdrop, length_rdrop] at this
   rw [show ℓ' = ℓ by omega]
 
 -- A proper suffix relation between left extensions forces a longer overlap.
@@ -347,19 +343,19 @@ theorem isSPM_and_assembly_eq_of_suffix (hR : SubstringFree R) {r₁ r₂ r₃ :
   have ht := h.lt_length_right
   have hs := h'.lt_length_left
   have hle : r₂.length - ℓ' ≤ r₁.length - ℓ := by
-    simpa [length_rdrop'] using hsuf.length_le
+    simpa [length_rdrop] using hsuf.length_le
   have hlt' : r₂.length - ℓ' < r₁.length - ℓ := by
     refine lt_of_le_of_ne hle fun heq => hne' ?_
-    exact hsuf.eq_of_length (by simp [length_rdrop', heq])
+    exact hsuf.eq_of_length (by simp [length_rdrop, heq])
   obtain ⟨u, hu⟩ := hsuf
   have hr' : r₁ = u ++ (r₂.rdrop ℓ' ++ r₃.take ℓ) := by
     rw [← List.append_assoc, hu, h.rdrop_append_take]
   have hlen : (r₂.rdrop ℓ' ++ r₃.take ℓ).length = r₂.length - ℓ' + ℓ := by
-    rw [List.length_append, length_rdrop', List.length_take, min_eq_left ht.le]
+    rw [List.length_append, length_rdrop, List.length_take, min_eq_left ht.le]
   have hd : r₂.drop (r₂.length - ℓ' + ℓ) = (r₃.take ℓ').drop ℓ := by
     calc r₂.drop (r₂.length - ℓ' + ℓ)
         = (r₂.rdrop ℓ' ++ r₃.take ℓ').drop ((r₂.rdrop ℓ').length + ℓ) := by
-          rw [h'.rdrop_append_take, length_rdrop']
+          rw [h'.rdrop_append_take, length_rdrop]
       _ = (r₃.take ℓ').drop ℓ := by
           rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
             Nat.add_sub_cancel_left]
@@ -368,7 +364,7 @@ theorem isSPM_and_assembly_eq_of_suffix (hR : SubstringFree R) {r₁ r₂ r₃ :
           rw [hr', List.rtake, List.length_append, hlen, Nat.add_sub_cancel, List.drop_left]
       _ = (r₂.rdrop ℓ' ++ r₃.take ℓ').take (r₂.length - ℓ' + ℓ) := by
           rw [List.take_append, List.take_of_length_le (l := r₂.rdrop ℓ')
-            (i := r₂.length - ℓ' + ℓ) (by simp [length_rdrop']), length_rdrop',
+            (i := r₂.length - ℓ' + ℓ) (by simp [length_rdrop]), length_rdrop,
             Nat.add_sub_cancel_left, List.take_take, min_eq_left hlt.le]
       _ = r₂.take (r₂.length - ℓ' + ℓ) := by rw [h'.rdrop_append_take]
   · rw [hd, List.append_assoc]
@@ -414,7 +410,7 @@ theorem isPotentialOverlap_of_suffix (h : IsSPM R r t ℓ) {β : List σ} (hβ :
   refine ⟨hβ, ⟨r, h.left_mem, r.rdrop ℓ ++ u, ?_, ?_⟩, ⟨t, h.2.1, u, t.drop ℓ, ?_, ?_⟩⟩
   · intro he
     have := congrArg List.length he
-    simp [length_rdrop'] at this
+    simp [length_rdrop] at this
     omega
   · rw [List.append_assoc, hu, h.rdrop_append_take]
   · intro he
@@ -469,7 +465,7 @@ theorem isTransitiveArc_iff_exists_irreducible (hR : SubstringFree R) {r₁ r₂
     refine ⟨α, γ, δ, η, ?_, hγ0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro he
       have := congrArg List.length he
-      simp [hα, length_rdrop'] at this
+      simp [hα, length_rdrop] at this
       omega
     · intro he
       have h1 := congrArg List.length htake
@@ -495,7 +491,7 @@ theorem isTransitiveArc_iff_exists_irreducible (hR : SubstringFree R) {r₁ r₂
     refine ⟨h, α ++ β ++ δ, (β ++ δ).length, hirr.1, fun he => ?_, ?_⟩
     · simp only [Prod.mk.injEq, List.length_append] at he
       exact hδ (List.eq_nil_of_length_eq_zero (by omega))
-    · rw [List.append_assoc, rdrop_append_length, hr₁, rdrop_append_length]
+    · rw [List.append_assoc, List.rdrop_append_length, hr₁, List.rdrop_append_length]
       exact List.suffix_append _ _
 
 /-! ### The FSG algorithm on string queries -/
@@ -646,39 +642,9 @@ private structure Hyp (Q : Queries σ ι) (rs : List (List σ)) (dec : ι → Li
   free : SubstringFree R
   nodup : rs.Nodup
 
-private theorem countP_eq_one {β : Type*} [DecidableEq β] {l : List β} {k : β} (hl : l.Nodup)
-    (hk : k ∈ l) : l.countP (fun x => decide (x = k)) = 1 := by
-  induction l with
-  | nil => simp at hk
-  | cons a l ih =>
-    rw [List.nodup_cons] at hl
-    rw [List.countP_cons]
-    by_cases hak : a = k
-    · subst hak
-      rw [List.countP_eq_zero.2 fun x hx h => hl.1 (by simpa using (of_decide_eq_true h) ▸ hx)]
-      simp
-    · have hk' : k ∈ l := by
-        rcases List.mem_cons.1 hk with h | h
-        · exact absurd h.symm hak
-        · exact h
-      rw [ih hl.2 hk']
-      simp [hak]
-
-private theorem sum_pos_iff (l : List ℕ) : 0 < l.sum ↔ ∃ x ∈ l, 0 < x := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.sum_cons, List.mem_cons, exists_eq_or_imp, ← ih]
-    constructor
-    · intro h
-      by_cases ha : 0 < a
-      · exact .inl ha
-      · exact .inr (by omega)
-    · rintro (h | h) <;> omega
-
 -- The occurrences of `ω` in `r` that end before the end of `r`.
 private def innerOcc (ω r : List σ) : ℕ :=
-  (List.range (r.length + 1)).countP fun i => decide (ω <+: r.drop i ∧ i + ω.length ≠ r.length)
+  (List.range (r.length + 1)).countP fun i => decide (ω <+: r.drop i ∧ ω ≠ r.drop i)
 
 -- The number of occurrences of `ω` in `r` counts the positions `i ≤ |r|` at which `ω` occurs.
 private theorem length_occurrences (ω r : List σ) :
@@ -691,63 +657,43 @@ private theorem length_occurrences (ω r : List σ) :
   have hi' : i ≤ r.length := Nat.lt_succ_iff.1 (List.mem_range.1 hi)
   simp [Cslib.Algorithms.Lean.StringMatching.matchAt_iff, hi']
 
+-- The positions `i < n` with `r.drop i = ω` number one when `ω` is a suffix of `r` and none
+-- otherwise, provided that `n ≤ |r| + 1` and that `|r| - |ω| < n` when `ω` is a suffix of `r`.
+private theorem countP_range_eq_drop (ω r : List σ) {n : ℕ} (hn : n ≤ r.length + 1)
+    (hlt : ω <:+ r → r.length - ω.length < n) :
+    (List.range n).countP (fun i => decide (ω = r.drop i)) = if ω <:+ r then 1 else 0 := by
+  split_ifs with hs
+  · refine (List.countP_congr fun i hi => ?_).trans
+      (List.count_eq_one_of_mem List.nodup_range (List.mem_range.2 (hlt hs)))
+    have := List.mem_range.1 hi
+    simp only [decide_eq_true_eq, beq_iff_eq]
+    constructor
+    · rintro rfl
+      rw [List.length_drop]
+      omega
+    · rintro rfl
+      exact List.suffix_iff_eq_drop.1 hs
+  · exact List.countP_eq_zero.2 fun i _ h => hs (of_decide_eq_true h ▸ List.drop_suffix _ _)
+
 private theorem occurrences_eq (ω r : List σ) :
     (occurrences ω r).length = (if ω <:+ r then 1 else 0) + innerOcc ω r := by
-  rw [length_occurrences]
-  unfold innerOcc
-  rw [List.countP_eq_length_filter, List.length_eq_countP_add_countP
-    (fun i => decide (i + ω.length = r.length)), List.countP_filter, List.countP_filter]
-  congr 1
-  · have hiff : ∀ i ∈ List.range (r.length + 1),
-        (decide (i + ω.length = r.length) && decide (ω <+: r.drop i)) =
-          (decide (i = r.length - ω.length) && decide (ω <:+ r)) := by
-      intro i hi
-      have hi' := List.mem_range.1 hi
-      apply Bool.eq_iff_iff.2
-      simp only [Bool.and_eq_true, decide_eq_true_eq]
-      constructor
-      · rintro ⟨he, hp⟩
-        refine ⟨by omega, ?_⟩
-        have hl : ω.length = (r.drop i).length := by simp; omega
-        rw [hp.eq_of_length hl]
-        exact List.drop_suffix _ _
-      · rintro ⟨he, hs⟩
-        have hle := hs.length_le
-        refine ⟨by omega, ?_⟩
-        rw [he, ← List.suffix_iff_eq_drop.1 hs]
-    rw [List.countP_congr (q := fun i => decide (i = r.length - ω.length) && decide (ω <:+ r))
-      (fun i hi => by rw [hiff i hi])]
-    by_cases hs : ω <:+ r
-    · have hle := hs.length_le
-      simp only [hs, decide_true, Bool.and_true, ite_true]
-      exact countP_eq_one List.nodup_range (List.mem_range.2 (by omega))
-    · simp [hs]
-  · apply List.countP_congr
-    intro i _
-    simp [and_comm]
+  rw [length_occurrences, innerOcc, ← countP_range_eq_drop ω r le_rfl fun _ => by omega,
+    List.countP_eq_length_filter, List.length_eq_countP_add_countP
+      (fun i => decide (ω = r.drop i)), List.countP_filter, List.countP_filter]
+  congr 1 <;> refine List.countP_congr fun i _ => ?_
+  · simpa using fun h => h ▸ List.prefix_refl _
+  · simp [and_comm]
 
 private theorem innerOcc_pos (ω r : List σ) :
     0 < innerOcc ω r ↔ ∃ g d, d ≠ [] ∧ r = g ++ ω ++ d := by
-  unfold innerOcc
-  rw [List.countP_pos_iff]
+  rw [innerOcc, List.countP_pos_iff]
+  simp only [decide_eq_true_eq]
   constructor
-  · rintro ⟨i, hi, h⟩
-    simp only [decide_eq_true_eq] at h
-    obtain ⟨⟨d, hd⟩, hne⟩ := h
-    have hi' := List.mem_range.1 hi
-    have hl := congrArg List.length hd
-    simp only [List.length_append, List.length_drop] at hl
-    refine ⟨r.take i, d, fun h0 => ?_, ?_⟩
-    · subst h0
-      simp at hl
-      omega
-    · rw [List.append_assoc, hd, List.take_append_drop]
+  · rintro ⟨i, -, ⟨d, hd⟩, hne⟩
+    exact ⟨r.take i, d, fun h => hne (by rw [← hd, h, List.append_nil]),
+      by rw [List.append_assoc, hd, List.take_append_drop]⟩
   · rintro ⟨g, d, hd, rfl⟩
-    refine ⟨g.length, List.mem_range.2 ?_, ?_⟩
-    · simp only [List.length_append]
-      omega
-    · simp only [decide_eq_true_eq, List.append_assoc, List.drop_left, List.length_append]
-      refine ⟨List.prefix_append _ _, fun h => hd (List.eq_nil_of_length_eq_zero (by omega))⟩
+    exact ⟨g.length, List.mem_range.2 (by simp only [List.length_append]; omega), by simpa using hd⟩
 
 private theorem substr_eq (hQ : IsFaithful Q rs dec) {ω : List σ} (hω : ω ≠ []) :
     Q.substr ω = Q.suff ω + (rs.map (innerOcc ω)).sum := by
@@ -773,55 +719,42 @@ private theorem pref_pos (H : Hyp Q rs dec R) {ω : List σ} (hω : ω ≠ []) :
 
 private theorem suff_lt_substr (H : Hyp Q rs dec R) {ω : List σ} (hω : ω ≠ []) :
     Q.suff ω < Q.substr ω ↔ ∃ r ∈ R, ∃ g d, d ≠ [] ∧ r = g ++ ω ++ d := by
-  rw [substr_eq H.faithful hω]
-  have : Q.suff ω < Q.suff ω + (rs.map (innerOcc ω)).sum ↔ 0 < (rs.map (innerOcc ω)).sum := by
-    omega
-  rw [this, sum_pos_iff]
+  rw [substr_eq H.faithful hω, Nat.lt_add_right_iff_pos, List.sum_pos_iff_exists_pos_nat]
   simp only [List.mem_map, exists_exists_and_eq_and, innerOcc_pos, H.mem]
 
 private theorem isTerminal_iff (H : Hyp Q rs dec R) {w : List σ} (hw : w ≠ []) :
     isTerminal Q w = true ↔ w ∈ rs := by
   unfold isTerminal
-  rw [decide_eq_true_iff, substr_eq H.faithful hw]
+  rw [decide_eq_true_iff]
   constructor
   · rintro ⟨h1, h2, h3⟩
-    obtain ⟨r, hr, hpre⟩ := (pref_pos H hw).1 (by omega)
-    have h0 : (rs.map (innerOcc w)).sum = 0 := by omega
-    by_contra hnot
-    have hlt : w.length < r.length := by
-      refine lt_of_le_of_ne hpre.length_le fun he => hnot ?_
-      rw [hpre.eq_of_length he]
-      exact (H.mem r).1 hr
-    obtain ⟨d, hd⟩ := hpre
-    have hpos : 0 < innerOcc w r := (innerOcc_pos w r).2 ⟨[], d, fun h => by
-      subst h; rw [List.append_nil] at hd; subst hd; omega, by rw [List.nil_append, hd]⟩
-    have := (sum_pos_iff _).2 ⟨_, List.mem_map.2 ⟨r, (H.mem r).1 hr, rfl⟩, hpos⟩
-    omega
+    obtain ⟨r, hr, d, rfl⟩ := (pref_pos H hw).1 (h2 ▸ h3)
+    have hd : d = [] := by
+      by_contra hd
+      have := (suff_lt_substr H hw).2 ⟨_, hr, [], d, hd, rfl⟩
+      omega
+    exact (H.mem w).1 (by simpa [hd] using hr)
   · intro hw'
     have hwR := (H.mem w).2 hw'
     have hsuff : Q.suff w = 1 := by
-      rw [H.faithful.suff w hw, List.countP_congr (q := fun r => decide (r = w)) ?_]
-      · exact countP_eq_one H.nodup hw'
-      · intro r hr
-        simp only [decide_eq_true_eq]
-        exact ⟨fun h => (H.free w hwR r ((H.mem r).2 hr) h.isInfix).symm,
-          fun h => h ▸ List.suffix_refl _⟩
+      rw [H.faithful.suff w hw]
+      refine (List.countP_congr fun r hr => ?_).trans (List.count_eq_one_of_mem H.nodup hw')
+      simp only [decide_eq_true_eq, beq_iff_eq]
+      exact ⟨fun h => (H.free w hwR r ((H.mem r).2 hr) h.isInfix).symm,
+        fun h => h ▸ List.suffix_refl _⟩
     have hpref : Q.pref w = 1 := by
-      rw [H.faithful.pref w hw, List.countP_congr (q := fun r => decide (r = w)) ?_]
-      · exact countP_eq_one H.nodup hw'
-      · intro r hr
-        simp only [decide_eq_true_eq]
-        exact ⟨fun h => (H.free w hwR r ((H.mem r).2 hr) h.isInfix).symm,
-          fun h => h ▸ List.prefix_refl _⟩
-    have hinner : (rs.map (innerOcc w)).sum = 0 := by
-      by_contra hne
-      obtain ⟨_, hx, hpos⟩ := (sum_pos_iff _).1 (Nat.pos_of_ne_zero hne)
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
-      obtain ⟨g, d, hd, rfl⟩ := (innerOcc_pos w _).1 hpos
-      have := H.free w hwR _ ((H.mem _).2 hr) ⟨g, d, rfl⟩
-      have hl := congrArg List.length this
+      rw [H.faithful.pref w hw]
+      refine (List.countP_congr fun r hr => ?_).trans (List.count_eq_one_of_mem H.nodup hw')
+      simp only [decide_eq_true_eq, beq_iff_eq]
+      exact ⟨fun h => (H.free w hwR r ((H.mem r).2 hr) h.isInfix).symm,
+        fun h => h ▸ List.prefix_refl _⟩
+    have hinner : ¬Q.suff w < Q.substr w := by
+      rw [suff_lt_substr H hw]
+      rintro ⟨r, hr, g, d, hd, rfl⟩
+      have hl := congrArg List.length (H.free w hwR _ hr ⟨g, d, rfl⟩)
       simp only [List.length_append] at hl
       exact hd (List.eq_nil_of_length_eq_zero (by omega))
+    have := substr_eq H.faithful hw
     omega
 
 private theorem mem_of_mem_listpref (H : Hyp Q rs dec R) {ω : List σ} (hω : ω ≠ []) {i : ι}
@@ -1004,8 +937,8 @@ private theorem isTransitiveArc_iff_recv {R : Set (List σ)} (hR : SubstringFree
   · rintro ⟨α', hsuf, hne, β, -, hirr⟩
     refine ⟨h, α' ++ β, β.length, hirr.1, fun he => hne ?_, ?_⟩
     · simp only [Prod.mk.injEq] at he
-      rw [← rdrop_append_length α' β, he.1, he.2]
-    · rw [rdrop_append_length]
+      rw [← List.rdrop_append_length (l₁ := α') (l₂ := β), he.1, he.2]
+    · rw [List.rdrop_append_length]
       exact hsuf
 
 private theorem not_mem_recv_of_isIrreducibleArc {R : Set (List σ)} (hR : SubstringFree R)
@@ -1074,8 +1007,33 @@ private theorem isIrreducibleArc_of_cond (H : Hyp Q rs dec R) {α β t : List σ
       ← List.prefix_iff_eq_take.1 hpre]
   refine ⟨hspm, fun htr => ?_⟩
   obtain ⟨α', hsuf, hne, hrecv⟩ := (isTransitiveArc_iff_recv H.free hspm).1 htr
-  rw [rdrop_append_length] at hsuf hne
+  rw [List.rdrop_append_length] at hsuf hne
   exact hcond α' hsuf hne hrecv
+
+-- Let `Q`, `rs`, `dec` and `R` satisfy `Hyp`, and let the cluster `C` of extension `α` satisfy the
+-- invariant `Good`. Then an irreducible arc `(r, t, ℓ)` of `R` whose left extension has `α` as a
+-- suffix has a nonempty overlap `t.take ℓ`, and `C` has an arc-set with this overlap whose
+-- destinations include an identifier of `t`.
+omit [DecidableEq ι] in
+private theorem exists_mem_cluster (H : Hyp Q rs dec R) {α : List σ}
+    {C : List (List σ × List ι)} (hg : Good Q dec R α C) {r t : List σ} {ℓ : ℕ}
+    (hirr : IsIrreducibleArc R r t ℓ) (hsuf : α <:+ r.rdrop ℓ) :
+    t.take ℓ ≠ [] ∧ ∃ X x, (t.take ℓ, X) ∈ C ∧ x ∈ X ∧ dec x = t := by
+  have hspm := hirr.1
+  have hne : t.take ℓ ≠ [] := by
+    have h1 := hspm.2.2.1
+    have h2 := hspm.lt_length_right
+    rw [← List.length_pos_iff, List.length_take]
+    omega
+  have hpre : t.take ℓ <+: t := List.take_prefix _ _
+  obtain ⟨X, hX⟩ := hg.2.2.1 _ (isPotentialOverlap_of_suffix hspm hne (List.suffix_refl _))
+    ⟨t, hspm.2.1, hpre⟩
+    ⟨r, hspm.left_mem, hspm.rdrop_append_take ▸ List.suffix_append_self_iff.2 hsuf⟩
+  obtain ⟨x, hx, hdx⟩ := exists_mem_listpref H hne ((H.mem _).1 hspm.2.1) hpre
+  refine ⟨hne, X, x, hX, ((hg.2.2.2 _ hX).2 x).2 ⟨hx, fun α' h1 h2 => ?_⟩, hdx⟩
+  rw [hdx]
+  refine not_mem_recv_of_isIrreducibleArc H.free hirr (h1.trans hsuf) fun he => h2 ?_
+  exact h1.eq_of_length (le_antisymm h1.length_le (he ▸ hsuf.length_le))
 
 omit [DecidableEq ι] in
 private theorem good_root (H : Hyp Q rs dec R) (hΓ : ∀ r ∈ rs, ∀ c ∈ r, c ∈ Γ)
@@ -1117,25 +1075,15 @@ private theorem mem_terminalDestinations_iff (H : Hyp Q rs dec R) {α : List σ}
     obtain ⟨hdr, hpre⟩ := mem_of_mem_listpref H hpo.1 hil
     exact ⟨a.1, (H.mem _).2 hw, isIrreducibleArc_of_cond H hpo hw hdr hpre hcond⟩
   · rintro ⟨β, hmem, hirr⟩
-    have hspm := hirr.1
-    have hℓ := hspm.lt_length_right
-    have hβt : β = (dec i).take β.length := by
-      rw [← hspm.rtake_eq, List.rtake, List.length_append, Nat.add_sub_cancel, List.drop_left]
-    have hβne : β ≠ [] := List.length_pos_iff.1 hspm.2.2.1
-    have hpo : IsPotentialOverlap R β :=
-      isPotentialOverlap_of_suffix hspm hβne (hβt ▸ List.suffix_refl _)
-    have hpre : β <+: dec i := by rw [hβt]; exact List.take_prefix _ _
-    obtain ⟨X, hX⟩ := hg.2.2.1 β hpo ⟨_, hspm.2.1, hpre⟩ ⟨_, hmem, List.suffix_refl _⟩
-    have hdr : dec i ∈ rs := (H.mem _).1 hspm.2.1
-    refine ⟨(β, X), List.mem_filter.2 ⟨hX, (isTerminal_iff H (by simp [hβne])).2
-      ((H.mem _).1 hmem)⟩, ?_⟩
-    obtain ⟨j, hj, hji⟩ := exists_mem_listpref H hβne hdr hpre
-    have hij : j = i := H.faithful.inj β ω j i hβne hω hj hi hji
-    subst hij
-    refine ((hg.2.2.2 _ hX).2 j).2 ⟨hj, fun α' h1 h2 => ?_⟩
-    rw [← hji]
-    exact not_mem_recv_of_isIrreducibleArc H.free hirr (by rwa [rdrop_append_length])
-      (by rwa [rdrop_append_length])
+    have hβt : (dec i).take β.length = β := by
+      rw [← hirr.1.rtake_eq, List.rtake, List.length_append, Nat.add_sub_cancel, List.drop_left]
+    obtain ⟨hβne, X, j, hX, hj, hji⟩ :=
+      exists_mem_cluster H hg hirr (by rw [List.rdrop_append_length])
+    rw [hβt] at hβne hX
+    obtain rfl : j = i :=
+      H.faithful.inj β ω j i hβne hω (((hg.2.2.2 _ hX).2 j).1 hj).1 hi hji
+    exact ⟨(β, X), List.mem_filter.2 ⟨hX, (isTerminal_iff H (by simp [hβne])).2
+      ((H.mem _).1 hmem)⟩, hj⟩
 
 private theorem good_child (H : Hyp Q rs dec R) {α : List σ} {C : List (List σ × List ι)}
     (hg : Good Q dec R α C) (c : σ) : Good Q dec R (c :: α) (extendCluster Q α C c) := by
@@ -1239,30 +1187,16 @@ private theorem terminal_props (H : Hyp Q rs dec R) {α : List σ} {C : List (Li
     have hw := (isTerminal_iff H (by simp [hpo.1])).1 hterm
     obtain ⟨hil, hcond⟩ := ((hg.2.2.2 a haC).2 x).1 hx
     obtain ⟨hdr, hpre⟩ := mem_of_mem_listpref H hpo.1 hil
-    exact ⟨isIrreducibleArc_of_cond H hpo hw hdr hpre hcond, rdrop_append_length _ _⟩
+    exact ⟨isIrreducibleArc_of_cond H hpo hw hdr hpre hcond, List.rdrop_append_length⟩
   · intro r t ℓ hirr hlam
-    have hspm := hirr.1
-    have hℓ := hspm.lt_length_right
-    set β := t.take ℓ with hβ
-    have hβl : β.length = ℓ := by rw [hβ, List.length_take, min_eq_left hℓ.le]
-    have hr : r = α ++ β := by rw [← hlam, hβ, hspm.rdrop_append_take]
-    have hβne : β ≠ [] := by
-      intro he
-      have := hspm.2.2.1
-      rw [← hβl, he] at this
-      simp at this
-    have hpo : IsPotentialOverlap R β := isPotentialOverlap_of_suffix hspm hβne (List.suffix_refl _)
-    have hpre : β <+: t := List.take_prefix _ _
-    have hrR := hspm.left_mem
-    obtain ⟨X, hX⟩ := hg.2.2.1 β hpo ⟨t, hspm.2.1, hpre⟩ ⟨r, hrR, hr ▸ List.suffix_refl _⟩
-    have hrs : α ++ β ∈ rs := hr ▸ (H.mem _).1 hrR
-    obtain ⟨x, hx, hdx⟩ := exists_mem_listpref H hβne ((H.mem _).1 hspm.2.1) hpre
-    have hxX : x ∈ X := ((hg.2.2.2 _ hX).2 x).2 ⟨hx, fun α' h1 h2 => by
-      rw [hdx]
-      exact not_mem_recv_of_isIrreducibleArc H.free hirr (hlam ▸ h1) (hlam ▸ h2)⟩
-    refine List.mem_flatMap.2 ⟨(β, X), List.mem_filter.2 ⟨hX, (isTerminal_iff H
-      (by simp [hβne])).2 hrs⟩, List.mem_map.2 ⟨x, hxX, ?_⟩⟩
-    rw [hdx, hβl, ← hr]
+    obtain ⟨hne, X, x, hX, hx, hdx⟩ :=
+      exists_mem_cluster H hg hirr (hlam ▸ List.suffix_refl _)
+    have hr : α ++ t.take ℓ = r := by rw [← hlam, hirr.1.rdrop_append_take]
+    refine List.mem_flatMap.2 ⟨_, List.mem_filter.2 ⟨hX, (isTerminal_iff H (by simp [hne])).2 ?_⟩,
+      List.mem_map.2 ⟨x, hx, ?_⟩⟩
+    · rw [hr]
+      exact (H.mem _).1 hirr.1.left_mem
+    · rw [hr, hdx, List.length_take, min_eq_left hirr.1.lt_length_right.le]
 
 private theorem reduce_spec (H : Hyp Q rs dec R) (hΓ : ∀ r ∈ rs, ∀ c ∈ r, c ∈ Γ)
     (hΓnd : Γ.Nodup) (k : ℕ) (α : List σ) (C : List (List σ × List ι))
@@ -1363,22 +1297,9 @@ private theorem arcInCluster_iff (H : Hyp Q rs dec R) {α : List σ} {C : List (
     rw [ha, ← hr] at hsuf
     exact List.suffix_append_self_iff.1 hsuf
   · intro hsuf
-    have hβl : (t.take ℓ).length = ℓ := by rw [List.length_take, min_eq_left hℓ.le]
-    have hβne : t.take ℓ ≠ [] := by
-      intro he
-      have := hspm.2.2.1
-      rw [← hβl, he] at this
-      simp at this
-    have hpo := isPotentialOverlap_of_suffix hspm hβne (List.suffix_refl _)
-    have hpre : t.take ℓ <+: t := List.take_prefix _ _
-    obtain ⟨X, hX⟩ := hg.2.2.1 _ hpo ⟨t, hspm.2.1, hpre⟩
-      ⟨r, hspm.left_mem, hr ▸ List.suffix_append_self_iff.2 hsuf⟩
-    obtain ⟨x, hx, hdx⟩ := exists_mem_listpref H hβne ((H.mem _).1 hspm.2.1) hpre
-    refine ⟨_, hX, ⟨hβl, hpre, hr ▸ List.suffix_append_self_iff.2 hsuf⟩, x, ?_, hdx⟩
-    refine ((hg.2.2.2 _ hX).2 x).2 ⟨hx, fun α' h1 h2 => ?_⟩
-    rw [hdx]
-    refine not_mem_recv_of_isIrreducibleArc H.free hirr (h1.trans hsuf) fun he => h2 ?_
-    exact h1.eq_of_length (le_antisymm h1.length_le (he ▸ hsuf.length_le))
+    obtain ⟨-, X, x, hX, hx, hdx⟩ := exists_mem_cluster H hg hirr hsuf
+    exact ⟨_, hX, ⟨by rw [List.length_take, min_eq_left hℓ.le], List.take_prefix _ _,
+      hr ▸ List.suffix_append_self_iff.2 hsuf⟩, x, hx, hdx⟩
 
 private theorem trace_visit (H : Hyp Q rs dec R) (hΓ : ∀ r ∈ rs, ∀ c ∈ r, c ∈ Γ) (k : ℕ)
     (α : List σ) (C : List (List σ × List ι)) (hg : Good Q dec R α C) {r t : List σ} {ℓ : ℕ}
@@ -1422,23 +1343,6 @@ private theorem nodup_tails (l : List σ) : l.tails.Nodup := by
     simp only [List.length_cons] at this
     omega
 
-private theorem sum_le_mul (l : List ℕ) (c : ℕ) (h : ∀ x ∈ l, x ≤ c) : l.sum ≤ l.length * c := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.sum_cons, List.length_cons, Nat.succ_mul]
-    have := h a (List.mem_cons_self ..)
-    have := ih fun x hx => h x (List.mem_cons_of_mem _ hx)
-    omega
-
-private theorem sum_const {β : Type*} (l : List β) (c : ℕ) :
-    (l.map fun _ => c).sum = l.length * c := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, ih, Nat.succ_mul]
-    omega
-
 section Main
 
 variable [DecidableEq σ] [DecidableEq ι] {Q : Queries σ ι} {rs : List (List σ)}
@@ -1465,7 +1369,7 @@ theorem fsg_spec (hQ : IsFaithful Q rs dec) (hnd : rs.Nodup) (hR : SubstringFree
   have h4 := h.1.lt_length_left
   have h5 := h.1.2.2.1
   have h6 := hm r h.1.left_mem
-  rw [length_rdrop', List.length_nil, Nat.zero_add]
+  rw [length_rdrop, List.length_nil, Nat.zero_add]
   omega
 
 /-- **Each irreducible arc lies in the clusters of the suffixes of its extension.** Let `rs` be a
@@ -1504,7 +1408,7 @@ theorem fsgClusters_perm_tails (hQ : IsFaithful Q rs dec) (hnd : rs.Nodup)
       have h5 := hm r hirr.1.left_mem
       have h6 := hsuf.length_le
       have h7 := hirr.1.2.2.1
-      rw [length_rdrop'] at h6
+      rw [length_rdrop] at h6
       obtain ⟨C', hC'⟩ := trace_visit H hΓ m [] _ hg hirr α' List.nil_suffix hsuf
         (by rw [List.length_nil, Nat.zero_add]; omega)
       refine ⟨(α', C'), List.mem_filter.2 ⟨hC', ?_⟩, rfl⟩
@@ -1545,12 +1449,8 @@ theorem potentialOverlaps_spec' (hQ : IsFaithful Q rs dec) (hnd : rs.Nodup)
     · rw [Nat.sub_add_cancel h1, List.drop_left]
   have hlen : L.length ≤ rs.length * (m - 1) := by
     simp only [L, List.length_flatMap, List.length_map, List.length_range]
-    have := sum_le_mul (rs.map fun r => r.length - 1) (m - 1) (by
-      intro x hx
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
-      have := hm r hr
-      omega)
-    rwa [List.length_map] at this
+    simpa using List.sum_le_length_nsmul (rs.map fun r => r.length - 1) (m - 1)
+      (List.forall_mem_map.2 fun r hr => Nat.sub_le_sub_right (hm r hr) 1)
   exact ((List.subperm_of_subset hpnd hsub).length_le).trans hlen
 
 /-- **The reduction phase handles at most `n m²` arc-sets.** Let `rs` be a list of `n` reads
@@ -1598,12 +1498,10 @@ theorem sum_length_fsgClusters_le (hQ : IsFaithful Q rs dec) (hnd : rs.Nodup)
       List.mem_range.2 (by omega), List.mem_map.2 ⟨p.1.length, List.mem_range.2 (by omega), ?_⟩⟩⟩
     rw [hd, List.take_left, List.drop_left]
   have hlen : L.length ≤ rs.length * (m * m) := by
-    simp only [L, List.length_flatMap, List.length_map, List.length_range, sum_const]
-    have := sum_le_mul (rs.map fun r => r.length * r.length) (m * m) (by
-      intro x hx
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
-      exact Nat.mul_le_mul (hm r hr) (hm r hr))
-    rwa [List.length_map] at this
+    simp only [L, List.length_flatMap, List.length_map, List.length_range, List.map_const',
+      List.sum_replicate_nat]
+    simpa using List.sum_le_length_nsmul (rs.map fun r => r.length * r.length) (m * m)
+      (List.forall_mem_map.2 fun r hr => Nat.mul_le_mul (hm r hr) (hm r hr))
   rw [← hPlen]
   exact ((List.subperm_of_subset hPnd hsub).length_le).trans hlen
 
@@ -1675,25 +1573,18 @@ private theorem collectionText_eq_cons (rs : List (List σ)) :
   | nil => exact ⟨[], rfl⟩
   | cons r rs => exact ⟨_, by rw [collectionText_cons, List.cons_append]⟩
 
-private theorem bot_cons_prefix_coe {P rest : List (WithBot σ)} {a : σ} :
-    ¬(⊥ :: P) <+: (a : WithBot σ) :: rest := by
-  rw [List.cons_prefix_cons]
-  exact fun h => WithBot.bot_ne_coe h.1
-
 private theorem map_coe_append_bot_prefix_iff (ω u : List σ) (v : List (WithBot σ)) :
     ω.map ((↑) : σ → WithBot σ) ++ [⊥] <+: u.map ((↑) : σ → WithBot σ) ++ ⊥ :: v ↔ ω = u := by
-  induction u generalizing ω with
-  | nil =>
-    cases ω with
+  constructor
+  · intro h
+    obtain ⟨d, rfl⟩ :=
+      (map_coe_prefix_append_bot_cons_iff ω u v).1 ((List.prefix_append _ _).trans h)
+    rw [List.map_append, List.append_assoc, List.prefix_append_right_inj] at h
+    cases d with
     | nil => simp
-    | cons a ω => simp [List.cons_prefix_cons]
-  | cons b u ih =>
-    cases ω with
-    | nil => simp [List.cons_prefix_cons]
-    | cons a ω =>
-      simp only [List.map_cons, List.cons_append, List.cons_prefix_cons, List.cons.injEq,
-        WithBot.coe_inj]
-      rw [ih]
+    | cons b d => simp [List.cons_prefix_cons] at h
+  · rintro rfl
+    simp
 
 -- The positions of the separators that start the reads in `collectionText rs`, with the reads.
 private def readStarts : List (List σ) → List (ℕ × List σ)
@@ -1730,36 +1621,7 @@ private theorem readStarts_snd (rs : List (List σ)) : (readStarts rs).map Prod.
   | nil => rfl
   | cons r rs ih => simp [readStarts, List.map_map, Function.comp_def, ih]
 
-private theorem readStarts_fst_nodup (rs : List (List σ)) :
-    ((readStarts rs).map Prod.fst).Nodup := by
-  induction rs with
-  | nil => simp [readStarts]
-  | cons r rs ih =>
-    simp only [readStarts, List.map_cons, List.map_map]
-    refine List.nodup_cons.2 ⟨?_, ?_⟩
-    · simp
-    · have : ((readStarts rs).map fun p => r.length + 1 + p.1) =
-          ((readStarts rs).map Prod.fst).map (r.length + 1 + ·) := by
-        simp [List.map_map, Function.comp_def]
-      rw [show (Prod.fst ∘ fun p : ℕ × List σ => (r.length + 1 + p.1, p.2)) =
-        fun p => r.length + 1 + p.1 from rfl, this]
-      exact ih.map fun a b h => by simpa using h
-
 variable [LinearOrder σ]
-
-private theorem countP_range_append (P u v : List (WithBot σ)) :
-    (List.range ((u ++ v).length + 1)).countP (fun i => decide (P <+: (u ++ v).drop i)) =
-      (List.range u.length).countP (fun i => decide (P <+: u.drop i ++ v)) +
-      (List.range (v.length + 1)).countP (fun i => decide (P <+: v.drop i)) := by
-  rw [List.length_append, show u.length + v.length + 1 = u.length + (v.length + 1) by omega,
-    List.range_add, List.countP_append, List.countP_map]
-  congr 1
-  · refine List.countP_congr fun i hi => ?_
-    rw [List.drop_append_of_le_length (List.mem_range.1 hi).le]
-  · refine List.countP_congr fun i _ => ?_
-    simp only [Function.comp_apply]
-    rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
-      Nat.add_sub_cancel_left]
 
 private theorem filter_range_append (P u v : List (WithBot σ)) :
     (List.range ((u ++ v).length + 1)).filter (fun i => decide (P <+: (u ++ v).drop i)) =
@@ -1777,40 +1639,22 @@ private theorem filter_range_append (P u v : List (WithBot σ)) :
     rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
       Nat.add_sub_cancel_left]
 
-private theorem countP_block (P : List (WithBot σ)) (r : List σ) (w : List (WithBot σ)) :
-    (List.range (⊥ :: r.map ((↑) : σ → WithBot σ)).length).countP
-      (fun i => decide (P <+: (⊥ :: r.map ((↑) : σ → WithBot σ)).drop i ++ ⊥ :: w)) =
-    (if P <+: ⊥ :: (r.map ((↑) : σ → WithBot σ) ++ ⊥ :: w) then 1 else 0) +
-      (List.range r.length).countP
-        (fun j => decide (P <+: (r.drop j).map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) := by
-  rw [List.length_cons, List.length_map, List.range_succ_eq_map, List.countP_cons,
-    List.countP_map, Nat.add_comm]
+-- For a string `P` that is a prefix of no text starting with `⊥`, the number of positions at which
+-- `P` occurs in `collectionText (r :: rs)` is the number of those that start in `r` plus the number
+-- of positions at which `P` occurs in `collectionText rs`.
+private theorem countP_collectionText_cons {P : List (WithBot σ)} (hP : ∀ u, ¬P <+: ⊥ :: u)
+    (r : List σ) (rs : List (List σ)) :
+    (List.range ((collectionText (r :: rs)).length + 1)).countP
+      (fun i => decide (P <+: (collectionText (r :: rs)).drop i)) =
+    (List.range r.length).countP
+        (fun j => decide (P <+: (r.drop j).map ((↑) : σ → WithBot σ) ++ collectionText rs)) +
+      (List.range ((collectionText rs).length + 1)).countP
+        (fun i => decide (P <+: (collectionText rs).drop i)) := by
+  rw [collectionText_cons, List.countP_eq_length_filter, filter_range_append, List.length_append,
+    List.length_map, ← List.countP_eq_length_filter, ← List.countP_eq_length_filter,
+    List.length_cons, List.length_map, List.range_succ_eq_map, List.countP_cons, List.countP_map]
   congr 1
-  · simp
-  · refine List.countP_congr fun j _ => ?_
-    simp [List.map_drop]
-
-private theorem countP_pref (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
-    (List.range ((collectionText rs).length + 1)).countP
-      (fun i => decide ((⊥ :: ω.map ((↑) : σ → WithBot σ)) <+: (collectionText rs).drop i)) =
-      rs.countP fun r => decide (ω <+: r) := by
-  induction rs with
-  | nil =>
-    simp [collectionText, List.range_succ, List.cons_prefix_cons, hω]
-  | cons r rs ih =>
-    obtain ⟨w, hw⟩ := collectionText_eq_cons rs
-    rw [collectionText_cons, countP_range_append, ih, hw, countP_block, List.countP_cons,
-      List.countP_eq_zero.2]
-    · simp only [List.cons_prefix_cons, true_and, map_coe_prefix_append_bot_cons_iff]
-      by_cases h : ω <+: r
-      · simp [h]
-        omega
-      · simp [h]
-    · intro j hj
-      have hj' := List.mem_range.1 hj
-      obtain ⟨a, l, hal⟩ := List.exists_cons_of_ne_nil (show r.drop j ≠ [] by simp; omega)
-      rw [hal, List.map_cons, List.cons_append]
-      simp
+  simp [hP, List.map_drop, Function.comp_def]
 
 private theorem countP_substr (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
     (List.range ((collectionText rs).length + 1)).countP
@@ -1822,69 +1666,29 @@ private theorem countP_substr (rs : List (List σ)) {ω : List σ} (hω : ω ≠
     simp [collectionText, List.range_succ, List.cons_prefix_cons]
   | cons r rs ih =>
     obtain ⟨w, hw⟩ := collectionText_eq_cons rs
-    rw [collectionText_cons, countP_range_append, ih, hw, countP_block,
-      show (r :: rs).map (fun r => (occurrences (a :: ω₀) r).length) =
-        (occurrences (a :: ω₀) r).length :: rs.map (fun r => (occurrences (a :: ω₀) r).length)
-        from rfl, List.sum_cons]
-    have h1 : ¬((a :: ω₀).map ((↑) : σ → WithBot σ) <+:
-        ⊥ :: (r.map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) := by
-      simp [List.cons_prefix_cons]
-    have h2 : (List.range r.length).countP (fun j => decide ((a :: ω₀).map
-        ((↑) : σ → WithBot σ) <+: (r.drop j).map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) =
-        (occurrences (a :: ω₀) r).length := by
-      rw [length_occurrences, List.range_succ, List.countP_append]
-      have h3 : List.countP (fun i => decide ((a :: ω₀) <+: List.drop i r)) [r.length] = 0 := by
-        simp
-      rw [h3, Nat.add_zero]
-      refine List.countP_congr fun j _ => ?_
-      simp only [decide_eq_true_eq]
-      exact map_coe_prefix_append_bot_cons_iff _ _ _
-    simp only [h1, ↓reduceIte, h2, Nat.zero_add]
+    rw [countP_collectionText_cons (by simp [List.cons_prefix_cons]), ih, hw,
+      List.map_cons (l := rs), List.sum_cons, length_occurrences, List.range_succ,
+      List.countP_append]
+    simp only [map_coe_prefix_append_bot_cons_iff]
+    simp
 
 private theorem countP_suff (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
     (List.range ((collectionText rs).length + 1)).countP
       (fun i => decide (ω.map ((↑) : σ → WithBot σ) ++ [⊥] <+: (collectionText rs).drop i)) =
       rs.countP fun r => decide (ω <:+ r) := by
-  induction rs with
-  | nil =>
+  have hP : ∀ u, ¬ω.map ((↑) : σ → WithBot σ) ++ [⊥] <+: ⊥ :: u := by
     obtain ⟨a, ω₀, rfl⟩ := List.exists_cons_of_ne_nil hω
-    simp [collectionText, List.range_succ, List.cons_prefix_cons]
+    simp [List.cons_prefix_cons]
+  induction rs with
+  | nil => simp [collectionText, List.range_succ, hP]
   | cons r rs ih =>
     obtain ⟨w, hw⟩ := collectionText_eq_cons rs
-    rw [collectionText_cons, countP_range_append, ih, hw, countP_block, List.countP_cons]
-    have h1 : ¬(ω.map ((↑) : σ → WithBot σ) ++ [⊥] <+:
-        ⊥ :: (r.map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) := by
-      obtain ⟨a, ω₀, rfl⟩ := List.exists_cons_of_ne_nil hω
-      simp [List.cons_prefix_cons]
-    have h2 : (List.range r.length).countP (fun j => decide (ω.map ((↑) : σ → WithBot σ) ++ [⊥]
-        <+: (r.drop j).map ((↑) : σ → WithBot σ) ++ ⊥ :: w)) =
-        if ω <:+ r then 1 else 0 := by
-      simp only [map_coe_append_bot_prefix_iff]
-      rw [List.countP_congr (q := fun j => decide (j = r.length - ω.length) &&
-        decide (ω <:+ r))]
-      · by_cases hs : ω <:+ r
-        · have hle := hs.length_le
-          have := List.length_pos_iff.2 hω
-          simp only [hs, decide_true, Bool.and_true, ite_true]
-          exact countP_eq_one List.nodup_range (List.mem_range.2 (by omega))
-        · simp [hs]
-      · intro j hj
-        have hj' := List.mem_range.1 hj
-        simp only [Bool.and_eq_true, decide_eq_true_eq]
-        constructor
-        · intro he
-          refine ⟨?_, he ▸ List.drop_suffix _ _⟩
-          have := congrArg List.length he
-          simp only [List.length_drop] at this
-          have := List.length_pos_iff.2 hω
-          omega
-        · rintro ⟨he, hs⟩
-          rw [he, ← List.suffix_iff_eq_drop.1 hs]
-    simp only [h1, ↓reduceIte, h2, Nat.zero_add]
-    by_cases hs : ω <:+ r
-    · simp [hs]
-      omega
-    · simp [hs]
+    rw [countP_collectionText_cons hP, ih, hw, List.countP_cons, Nat.add_comm]
+    simp only [map_coe_append_bot_prefix_iff, decide_eq_true_eq]
+    rw [countP_range_eq_drop ω r (Nat.le_succ _) fun hs => ?_]
+    have h1 := hs.length_le
+    have h2 := List.length_pos_iff.2 hω
+    omega
 
 private theorem filter_pref (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
     (List.range ((collectionText rs).length + 1)).filter
@@ -1912,6 +1716,15 @@ private theorem filter_pref (rs : List (List σ)) {ω : List σ} (hω : ω ≠ [
     rw [hblock]
     simp only [readStarts, List.filter_cons, List.filter_map]
     by_cases h : ω <+: r <;> simp [h, List.map_map, Function.comp_def]
+
+private theorem countP_pref (rs : List (List σ)) {ω : List σ} (hω : ω ≠ []) :
+    (List.range ((collectionText rs).length + 1)).countP
+      (fun i => decide ((⊥ :: ω.map ((↑) : σ → WithBot σ)) <+: (collectionText rs).drop i)) =
+      rs.countP fun r => decide (ω <+: r) := by
+  rw [List.countP_eq_length_filter, filter_pref rs hω, List.length_map,
+    ← List.countP_eq_length_filter]
+  conv_rhs => rw [← readStarts_snd rs, List.countP_map]
+  rfl
 
 private theorem sortedRotations_perm' (t : List (WithBot σ)) :
     (sortedRotations t).Perm (List.range (t.length + 1)) :=

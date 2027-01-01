@@ -29,6 +29,8 @@ Establish the Adem relations by evaluating both sides on the fundamental polynom
 
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
+- [Choosing one element](../../../../Combinatorics/binomial-coefficients/choosing-one-element.md)
+- [A digit product for a binomial coefficient modulo a prime](../../../../NumberTheory/special-numbers/binomial-coefficients/lucas-s-theorem-for-binomial-coefficients/a-digit-product-for-a-binomial-coefficient-modul.md)
 
 ## Sources
 

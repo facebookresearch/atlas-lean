@@ -15,7 +15,7 @@ $\mathcal{B} \in TA(n, K)$ satisfies $L(\mathcal{B}) = L(\mathcal{A})$, even whe
 constructed. Tripakis had shown that no algorithm decides these questions and also constructs such a witness.
 
 For timed Büchi automata on infinite timed words the analogous problems are
-[Π¹₁-hard](for-timed-buchi-automata-determinizability-and-c.md).
+[Π¹₁-hard](determinizability-for-timed-buchi-automata-is-hard.md).
 
 ## Depends on
 

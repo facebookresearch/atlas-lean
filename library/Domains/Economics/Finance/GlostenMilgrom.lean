@@ -401,18 +401,9 @@ private theorem quote_bracket {p μ : I} {low high : ℝ} (hV : low < high)
     · simp [step, sell, hμ']
     · simp [step, buy, hμ']
 
-private theorem integrable_finite_composition {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSingletonClass β] [Finite β] {ν : Measure α} [IsFiniteMeasure ν]
-    {f : α → β} (hf : Measurable f) (g : β → ℝ) : Integrable (g ∘ f) ν := by
-  classical
-  let _ := Fintype.ofFinite β
-  have hg : Measurable g := Measurable.of_discrete
-  refine (integrable_const (∑ b, ‖g b‖)).mono' (hg.comp hf).aestronglyMeasurable ?_
-  exact Filter.Eventually.of_forall fun a ↦
-    Finset.single_le_sum (f := fun b ↦ ‖g b‖) (fun b _ ↦ norm_nonneg (g b)) (Finset.mem_univ (f a))
-
 private theorem integrable_value (p μ : I) (low high : ℝ) : Integrable (value low high) (law p μ) :=
-  integrable_finite_composition measurable_fst (fun b : Bool ↦ if b then high else low)
+  (Integrable.of_finite (f := fun b : Bool ↦ if b then high else low)).comp_measurable
+    measurable_fst
 
 private theorem stronglyAdapted_price (p μ : I) (low high : ℝ) :
     StronglyAdapted orderFiltration (transactionPrice p μ low high) := fun n ↦
@@ -462,7 +453,7 @@ private theorem price_condExp {p μ : I} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) 
     transactionPrice p μ low high n =ᵐ[law p μ] (law p μ)[value low high | orderFiltration n] := by
   classical
   have hI : Integrable (transactionPrice p μ low high n) (law p μ) :=
-    integrable_finite_composition (measurable_history n) (prefixPrice p μ low high)
+    (Integrable.of_finite (f := prefixPrice p μ low high)).comp_measurable (measurable_history n)
   refine ae_eq_condExp_of_forall_setIntegral_eq (orderFiltration.le n)
     (integrable_value p μ low high) (fun _ _ _ ↦ hI.integrableOn) ?_
     ((stronglyAdapted_price p μ low high n).aestronglyMeasurable)
@@ -503,7 +494,8 @@ private theorem quote_profit {p μ : I} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) <
     exact (lt_irrefl (0 : ℝ)) hpos
   have : IsProbabilityMeasure ν := cond_isProbabilityMeasure hne
   have hi : Integrable (value low high) ν :=
-    integrable_finite_composition measurable_fst (fun b : Bool ↦ if b then high else low)
+    (Integrable.of_finite (f := fun b : Bool ↦ if b then high else low)).comp_measurable
+      measurable_fst
   have hq : quote p μ low high h d = ∫ ω, value low high ω ∂ν :=
     prefixPrice_cond hp0 hp1 hμ low high (Fin.snoc h d)
   have hone : ν.real univ = 1 := by simp [measureReal_def]

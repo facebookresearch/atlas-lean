@@ -236,21 +236,29 @@ theorem ActsByModalODE.apply_eigen {L : ℝ}
     (hv : M *ᵥ v = r • v) (t : ℝ≥0) :
     S t (neumannMode L n v) = Real.exp (r * t) • neumannMode L n v := by
   obtain ⟨c, hc0, hc, hSc⟩ := hS v
-  set A : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin M)
-  have hA : ∀ x, A x = M *ᵥ x := fun _ => rfl
+  let A := (Matrix.mulVecLin M).toContinuousLinearMap
   have he : ∀ s, HasDerivAt (fun s => Real.exp (r * s) • v) (M *ᵥ (Real.exp (r * s) • v)) s := by
     intro s
     have h1 : HasDerivAt (fun s => Real.exp (r * s)) (Real.exp (r * s) * r) s := by
       simpa using ((hasDerivAt_id s).const_mul r).exp
     convert h1.smul_const v using 1
     rw [Matrix.mulVec_smul, hv, smul_smul]
-  have heq : EqOn c (fun s => Real.exp (r * s) • v) (Icc 0 t) := by
-    refine ODE_solution_unique (v := fun _ x => A x) (K := ‖A‖₊) (fun _ => A.lipschitzWith)
-      (fun s _ => (hc s).continuousAt.continuousWithinAt)
-      (fun s _ => by simpa [hA] using (hc s).hasDerivWithinAt)
-      (fun s _ => (he s).continuousAt.continuousWithinAt)
-      (fun s _ => by simpa [hA] using (he s).hasDerivWithinAt) (by simp [hc0])
-  rw [hSc, show c t = Real.exp (r * t) • v from heq ⟨t.2, le_rfl⟩, neumannMode_smul]
+  have heq : c = fun s => Real.exp (r * s) • v :=
+    ODE_solution_unique_univ (v := fun _ => ⇑A) (s := fun _ => univ) (t₀ := 0)
+      (fun _ => A.lipschitzWith.lipschitzOnWith) (fun s => ⟨hc s, mem_univ _⟩)
+      (fun s => ⟨he s, mem_univ _⟩) (by simp [hc0])
+  rw [hSc, heq, neumannMode_smul]
+
+private lemma sq_add_sq_bounds (x : Fin 2 → ℝ) :
+    ‖x‖ ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 ∧ x 0 ^ 2 + x 1 ^ 2 ≤ 2 * ‖x‖ ^ 2 := by
+  constructor
+  · obtain ⟨i, hi⟩ := (IsGreatest.pi_norm x).1
+    rw [← hi]
+    fin_cases i <;> simp [Real.norm_eq_abs, sq_nonneg]
+  · have h (i : Fin 2) : x i ^ 2 ≤ ‖x‖ ^ 2 :=
+      sq_le_sq.2 ((norm_le_pi_norm x i).trans (le_abs_self _))
+    rw [two_mul]
+    exact add_le_add (h 0) (h 1)
 
 /-- **Bounded orbits on a stable mode.** If `S` acts on the Neumann mode `n` through the modal ODE
 of a stable matrix `M` (`tr M < 0 < det M`), the orbits of that mode stay bounded:
@@ -262,74 +270,33 @@ theorem ActsByModalODE.exists_norm_apply_le {L : ℝ} (hL : 0 ≤ L)
     {M : Matrix (Fin 2) (Fin 2) ℝ} (hS : ActsByModalODE S n M) (htr : M.trace < 0)
     (hdet : 0 < M.det) :
     ∃ C, ∀ (w : Fin 2 → ℝ) (t : ℝ≥0), ‖S t (neumannMode L n w)‖ ≤ C * ‖w‖ := by
-  set K := |M 0 0| + |M 0 1| + |M 1 0| + |M 1 1| with hK
-  set V : (Fin 2 → ℝ) → ℝ := fun x => M.det * (x 0 ^ 2 + x 1 ^ 2) +
-    ((M 0 0 * x 0 + M 0 1 * x 1) ^ 2 + (M 1 0 * x 0 + M 1 1 * x 1) ^ 2) with hV
-  have hcoord : ∀ (x : Fin 2 → ℝ) (i : Fin 2), x i ^ 2 ≤ ‖x‖ ^ 2 := fun x i => by
-    rw [← sq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) (norm_le_pi_norm x i) 2
-  have hnorm : ∀ x : Fin 2 → ℝ, ‖x‖ ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 := fun x => by
-    have hle : ‖x‖ ≤ Real.sqrt (x 0 ^ 2 + x 1 ^ 2) := by
-      refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => ?_
-      rw [Real.norm_eq_abs]
-      refine Real.abs_le_sqrt ?_
-      fin_cases i
-      · exact le_add_of_nonneg_right (sq_nonneg _)
-      · exact le_add_of_nonneg_left (sq_nonneg _)
-    calc ‖x‖ ^ 2 ≤ Real.sqrt (x 0 ^ 2 + x 1 ^ 2) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hle 2
-      _ = x 0 ^ 2 + x 1 ^ 2 := Real.sq_sqrt (by positivity)
-  have hrow : ∀ (a b : ℝ) (x : Fin 2 → ℝ), (a * x 0 + b * x 1) ^ 2 ≤ ((|a| + |b|) * ‖x‖) ^ 2 :=
-    fun a b x => by
-      rw [← sq_abs]
-      refine pow_le_pow_left₀ (abs_nonneg _) ?_ 2
-      calc |a * x 0 + b * x 1| ≤ |a| * |x 0| + |b| * |x 1| := by
-            rw [← abs_mul, ← abs_mul]; exact abs_add_le _ _
-        _ ≤ |a| * ‖x‖ + |b| * ‖x‖ := by
-            gcongr
-            · exact norm_le_pi_norm x 0
-            · exact norm_le_pi_norm x 1
-        _ = (|a| + |b|) * ‖x‖ := by ring
-  have hVlow : ∀ x, M.det * ‖x‖ ^ 2 ≤ V x := fun x => by
-    have := mul_le_mul_of_nonneg_left (hnorm x) hdet.le
-    simp only [hV]
-    nlinarith [sq_nonneg (M 0 0 * x 0 + M 0 1 * x 1), sq_nonneg (M 1 0 * x 0 + M 1 1 * x 1)]
-  have hVup : ∀ x, V x ≤ (2 * M.det + 2 * K ^ 2) * ‖x‖ ^ 2 := fun x => by
-    have h0 := hrow (M 0 0) (M 0 1) x
-    have h1 := hrow (M 1 0) (M 1 1) x
-    have hK0 : (|M 0 0| + |M 0 1|) * ‖x‖ ≤ K * ‖x‖ :=
-      mul_le_mul_of_nonneg_right (by rw [hK]; linarith [abs_nonneg (M 1 0), abs_nonneg (M 1 1)])
-        (norm_nonneg _)
-    have hK1 : (|M 1 0| + |M 1 1|) * ‖x‖ ≤ K * ‖x‖ :=
-      mul_le_mul_of_nonneg_right (by rw [hK]; linarith [abs_nonneg (M 0 0), abs_nonneg (M 0 1)])
-        (norm_nonneg _)
-    have h0' := pow_le_pow_left₀ (by positivity) hK0 2
-    have h1' := pow_le_pow_left₀ (by positivity) hK1 2
-    have hc := mul_le_mul_of_nonneg_left (add_le_add (hcoord x 0) (hcoord x 1)) hdet.le
-    simp only [hV]
-    nlinarith
-  refine ⟨Real.sqrt ((2 * M.det + 2 * K ^ 2) / M.det), fun w t => ?_⟩
+  let A := (Matrix.mulVecLin M).toContinuousLinearMap
+  let V (x : Fin 2 → ℝ) := M.det * (x 0 ^ 2 + x 1 ^ 2) +
+    ((M *ᵥ x) 0 ^ 2 + (M *ᵥ x) 1 ^ 2)
+  refine ⟨Real.sqrt ((2 * M.det + 2 * ‖A‖ ^ 2) / M.det), fun w t => ?_⟩
   obtain ⟨c, hc0, hc, hSc⟩ := hS w
   have hanti : Antitone fun s => V (c s) := by
     refine antitone_of_hasDerivAt_nonpos (f' := fun s => 2 * M.trace *
-      ((M 0 0 * c s 0 + M 0 1 * c s 1) ^ 2 + (M 1 0 * c s 0 + M 1 1 * c s 1) ^ 2))
-      (fun s => ?_) (fun s => ?_)
-    · have h0 : HasDerivAt (fun s => c s 0) ((M *ᵥ c s) 0) s := hasDerivAt_pi.1 (hc s) 0
-      have h1 : HasDerivAt (fun s => c s 1) ((M *ᵥ c s) 1) s := hasDerivAt_pi.1 (hc s) 1
-      have h := (((h0.pow 2).add (h1.pow 2)).const_mul M.det).add
-        ((((h0.const_mul (M 0 0)).add (h1.const_mul (M 0 1))).pow 2).add
-          (((h0.const_mul (M 1 0)).add (h1.const_mul (M 1 1))).pow 2))
-      refine h.congr_deriv ?_
-      simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two,
-        Pi.add_apply]
+      ((M *ᵥ c s) 0 ^ 2 + (M *ᵥ c s) 1 ^ 2)) (fun s => ?_) (fun s => ?_)
+    · have hMc : HasDerivAt (fun s => M *ᵥ c s) (M *ᵥ (M *ᵥ c s)) s :=
+        A.hasFDerivAt.comp_hasDerivAt s (hc s)
+      have hsq {f : ℝ → Fin 2 → ℝ} {v} (hf : HasDerivAt f v s) :
+          HasDerivAt (fun t => f t 0 ^ 2 + f t 1 ^ 2) (2 * f s 0 * v 0 + 2 * f s 1 * v 1) s := by
+        simpa using! ((hasDerivAt_pi.1 hf 0).pow 2).add ((hasDerivAt_pi.1 hf 1).pow 2)
+      refine (((hsq (hc s)).const_mul M.det).add (hsq hMc)).congr_deriv ?_
+      simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two]
       ring
     · exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
   have hVt : V (c t) ≤ V (c 0) := hanti t.2
   rw [hc0] at hVt
   rw [hSc, norm_neumannMode hL]
-  have hsq : ‖c t‖ ^ 2 ≤ (Real.sqrt ((2 * M.det + 2 * K ^ 2) / M.det) * ‖w‖) ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ hdet]
-    nlinarith [hVlow (c t), hVup w]
-  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 hsq
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, Real.sq_sqrt (by positivity), div_mul_eq_mul_div, le_div_iff₀ hdet]
+  have hA : ‖M *ᵥ w‖ ≤ ‖A‖ * ‖w‖ := A.le_opNorm w
+  dsimp only [V] at hVt
+  grw [← (sq_add_sq_bounds (c t)).1, (sq_add_sq_bounds w).2,
+    (sq_add_sq_bounds (M *ᵥ w)).2, hA] at hVt
+  linarith only [hVt, sq_nonneg ((M *ᵥ c t) 0), sq_nonneg ((M *ᵥ c t) 1)]
 
 /-! ### Nonlinear instability from a time-map expansion -/
 

@@ -4,6 +4,7 @@
 #   scripts/check.sh            run every check
 #   scripts/check.sh preflight  run deterministic repository checks
 #   scripts/check.sh build      build the Lean libraries
+#   scripts/check.sh --summary [preflight|build]  one line per check, full output in a log
 #
 # Every check runs and every failure is reported, unless ATLAS_CHECK_FAIL_FAST=1:
 # then the script stops at the first failing check. CI sets it for merge groups.
@@ -12,15 +13,21 @@ set -uo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+log=""
+if [[ "${1-}" == --summary ]]; then
+  shift
+  log="$(mktemp "${TMPDIR:-/tmp}/atlas-check.XXXXXX")" || exit 2
+  echo "Full output: $log"
+fi
 scope="${1:-all}"
 if [[ $# -gt 1 ]]; then
-  echo "usage: scripts/check.sh [preflight|build]" >&2
+  echo "usage: scripts/check.sh [--summary] [preflight|build]" >&2
   exit 2
 fi
 case "$scope" in
   all|preflight|build) ;;
   -h|--help)
-    sed -n '2,9p' "${BASH_SOURCE[0]}"
+    sed -n '2,10p' "${BASH_SOURCE[0]}"
     exit 0
     ;;
   *)
@@ -39,10 +46,16 @@ esac
 
 status=0
 run_check() {
-  local label="$1"
+  local label="$1" start="$SECONDS" result=passed
   shift
-  echo "==> $label"
-  if ! "$@"; then
+  if [[ -n "$log" ]]; then
+    { echo "==> $label"; "$@"; } >>"$log" 2>&1 || result=failed
+    echo "$result $((SECONDS - start))s $label"
+  else
+    echo "==> $label"
+    "$@" || result=failed
+  fi
+  if [[ "$result" == failed ]]; then
     status=1
     if [[ "$fail_fast" == 1 ]]; then
       echo "Stopped at the first failing check, $label (ATLAS_CHECK_FAIL_FAST=1); the checks after it did not run." >&2

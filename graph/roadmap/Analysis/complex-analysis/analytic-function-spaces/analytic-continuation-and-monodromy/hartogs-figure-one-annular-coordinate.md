@@ -4,14 +4,6 @@ For a real radius $r>0$, let $D_r=\{\zeta\in\mathbb C:|\zeta|<r\}$ be the open d
 
 $$H_k(a,b)=\bigl(\{z\in D_1:|z|>a\}\times D_1^k\bigr)\cup\bigl(D_1\times D_b^k\bigr).$$
 
-## Depends on
-
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables: A Whirlwind Tour of the Subject*](https://www.jirka.org/scv/scv.pdf), textbook, v4.5 (December 9, 2026), §2.1, Theorem 2.1.4, p. 49, definition with $m=1$.

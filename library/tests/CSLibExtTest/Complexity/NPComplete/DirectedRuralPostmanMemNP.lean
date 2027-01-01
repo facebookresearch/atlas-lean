@@ -15,8 +15,8 @@ import all CSLibExt.Complexity.NPComplete.DirectedRuralPostmanMemNP
 
 The theorem in the form stated for the problem; the verifier that NP membership provides, on a
 yes-instance and a no-instance; the shortening of a walk that goes three times around a cycle;
-and the raw well-formedness check, which rejects two arcs with the same pair also when the input
-writes their tails in two different ways.
+and well-formedness, which excludes two arcs with the same pair also when the input writes their
+tails in two different ways.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.DirectedRuralPostmanMemNP
@@ -90,18 +90,23 @@ private def rawTwice : List Bool :=
 
 example : decodeNat [false] = 2 ∧ encodeNat 2 = [false, true] := by decide
 
-example : bitDecode (α := DirectedRuralPostmanInstance) rawTwice =
+private theorem decode_rawTwice : bitDecode (α := DirectedRuralPostmanInstance) rawTwice =
     some (3, [(2, 0, 1), (2, 0, 4)], [], 1) := by
   decide +kernel
 
--- The raw check counts the two ways of writing `2` together and rejects the instance.
-example : instOkRaw rawTwice = false := by
-  decide +kernel
+-- The two ways of writing `2` count as the same tail, and the instance is rejected.
+example : directedRuralPostmanDec rawTwice = false := by
+  simp [directedRuralPostmanDec, decode_rawTwice, WellFormed]
 
 -- With the head of the second arc changed to `1`, the instance is well formed.
-example : instOkRaw (delimit (encodeNat 3) ++ (delimit (delimit (rawArc [false] 1) ++
-    delimit (delimit [false, true] ++ (delimit (encodeNat 1) ++ encodeNat 4))) ++
-      (delimit [] ++ encodeNat 1))) = true := by
+example : bitDecode (α := DirectedRuralPostmanInstance) (delimit (encodeNat 3) ++
+    (delimit (delimit (rawArc [false] 1) ++
+      delimit (delimit [false, true] ++ (delimit (encodeNat 1) ++ encodeNat 4))) ++
+        (delimit [] ++ encodeNat 1))) = some (3, [(2, 0, 1), (2, 1, 4)], [], 1) := by
   decide +kernel
+
+example : WellFormed (3, [(2, 0, 1), (2, 1, 4)], [], 1) := by
+  unfold WellFormed
+  decide
 
 end CSLibExtTest.Complexity.NPComplete.DirectedRuralPostmanMemNP

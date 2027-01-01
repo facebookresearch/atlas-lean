@@ -54,11 +54,11 @@ open scoped ComplexConjugate
 
 namespace MathlibExt.Analysis.Complex.UpperHalfPlaneSelfMapDerivBoundWanted
 
-private lemma norm_sub_lt_norm_sub_conj {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) :
+private lemma norm_sub_lt_norm_sub_conj {z w : ℂ} (hzw : 0 < z.im * w.im) :
     ‖z - w‖ < ‖z - conj w‖ := by
   apply lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _)
   simp only [Complex.sq_norm, normSq_apply, sub_re, sub_im, conj_re, conj_im]
-  nlinarith [mul_pos hz hw]
+  nlinarith [hzw]
 
 private lemma norm_deriv_I_le_im {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f upperHalfPlaneSet)
     (hm : Set.MapsTo f upperHalfPlaneSet upperHalfPlaneSet) :
@@ -86,7 +86,7 @@ private lemma norm_deriv_I_le_im {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f 
   -- The target Cayley map sends w to zero, so the composite fixes zero.
   let ψ (z : ℂ) := (z - w) / (z - conj w)
   have hden {z : ℂ} (hz : 0 < z.im) : z - conj w ≠ 0 :=
-    norm_pos_iff.mp ((norm_nonneg _).trans_lt (norm_sub_lt_norm_sub_conj hz hw))
+    norm_pos_iff.mp ((norm_nonneg _).trans_lt (norm_sub_lt_norm_sub_conj (mul_pos hz hw)))
   have hψdiff : DifferentiableOn ℂ ψ upperHalfPlaneSet := by
     intro z hz
     dsimp [ψ]
@@ -106,7 +106,7 @@ private lemma norm_deriv_I_le_im {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f 
     rw [mem_closedBall_zero_iff]
     change ‖(f (φ z) - w) / (f (φ z) - conj w)‖ ≤ 1
     rw [norm_div, div_le_one (norm_pos_iff.mpr (hden hz'))]
-    exact (norm_sub_lt_norm_sub_conj hz' hw).le
+    exact (norm_sub_lt_norm_sub_conj (mul_pos hz' hw)).le
   have hf' := (hf.differentiableAt (isOpen_upperHalfPlaneSet.mem_nhds hi)).hasDerivAt
   have hg' : HasDerivAt g ((1 / (w - conj w)) * (deriv f I * (2 * I))) 0 := by
     apply HasDerivAt.comp 0 _ (HasDerivAt.comp 0 _ hφ')
@@ -121,7 +121,10 @@ private lemma norm_deriv_I_le_im {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f 
 /-- **Derivative bound at $i$ for a self-map of the upper half-plane.** Let
 $\mathbb{H}=\{z\in\mathbb{C} : \mathrm{Im}\,z>0\}$ be the upper half-plane, and let $f$ be a
 complex function that is holomorphic on $\mathbb{H}$, maps $\mathbb{H}$ into $\mathbb{H}$, and
-satisfies $f(i)=e^{2\pi i/3}$. Then $|f'(i)|\le\sqrt{3/2}$.
+satisfies $\mathrm{Im}\,f(i)\le\sqrt{3/2}$. Then $|f'(i)|\le\sqrt{3/2}$.
+
+The proof gives $|f'(i)|\le\mathrm{Im}\,f(i)$. The cited problem is the special case
+$f(i)=e^{2\pi i/3}$, where $\mathrm{Im}\,f(i)=\sqrt{3}/2\le\sqrt{3/2}$.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functions of a complex
 variable; Geometric function theory), `benchmark/level2/ma_proofbench_l2_62.lean` at
@@ -131,14 +134,8 @@ public theorem norm_deriv_I_le_sqrt_three_halves_of_mapsTo_upperHalfPlane
     (f : ℂ → ℂ)
     (hf_holo : DifferentiableOn ℂ f UpperHalfPlane.upperHalfPlaneSet)
     (hf_maps : Set.MapsTo f UpperHalfPlane.upperHalfPlaneSet UpperHalfPlane.upperHalfPlaneSet)
-    (hpoint : f Complex.I = Complex.exp ((2 * Real.pi * Complex.I) / 3)) :
-    ‖deriv f Complex.I‖ ≤ Real.sqrt (3 / 2 : ℝ) := by
-  calc
-    ‖deriv f I‖ ≤ (f I).im := norm_deriv_I_le_im hf_holo hf_maps
-    _ ≤ ‖f I‖ := im_le_norm _
-    _ = 1 := by simp [hpoint, Complex.norm_exp, Complex.mul_im]
-    _ ≤ Real.sqrt (3 / 2 : ℝ) := by
-      apply (Real.le_sqrt (by norm_num) (by norm_num)).2
-      norm_num
+    (hpoint : (f Complex.I).im ≤ Real.sqrt (3 / 2 : ℝ)) :
+    ‖deriv f Complex.I‖ ≤ Real.sqrt (3 / 2 : ℝ) :=
+  (norm_deriv_I_le_im hf_holo hf_maps).trans hpoint
 
 end MathlibExt.Analysis.Complex.UpperHalfPlaneSelfMapDerivBoundWanted

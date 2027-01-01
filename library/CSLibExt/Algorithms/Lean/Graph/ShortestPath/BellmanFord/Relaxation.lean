@@ -58,78 +58,47 @@ def relaxOne {n : Nat} (state : State n) (edge : Edge n) : State n :=
       | some targetDistance =>
           if candidate < targetDistance then state.install edge sourceDistance else state
 
-theorem relaxOne_distanceDecreases {n : Nat} (state : State n) (edge : Edge n) :
-    (relaxOne state edge).DistanceDecreases state := by
+-- The strict improvement condition is vacuous when the target has no distance yet.
+private theorem relaxOne_preserves {n : Nat} {state : State n} (edge : Edge n)
+    {P : State n → Prop} (initial : P state)
+    (update : ∀ sourceDistance, state.distance.get edge.source = some sourceDistance →
+      (∀ targetDistance, state.distance.get edge.target = some targetDistance →
+        sourceDistance + edge.weight < targetDistance) →
+      P (state.install edge sourceDistance)) :
+    P (relaxOne state edge) := by
   cases source_eq : state.distance.get edge.source with
-  | none =>
-      intro vertex distance distance_eq
-      exact ⟨distance, by simpa [relaxOne, source_eq] using distance_eq, le_rfl⟩
+  | none => simpa [relaxOne, source_eq] using initial
   | some sourceDistance =>
       cases target_eq : state.distance.get edge.target with
       | none =>
           simpa [relaxOne, source_eq, target_eq] using
-            State.install_distanceDecreases state edge sourceDistance
-              (by
-                intro targetDistance impossible
-                rw [target_eq] at impossible
-                contradiction)
+            update sourceDistance source_eq (by simp [target_eq])
       | some targetDistance =>
           by_cases improves : sourceDistance + edge.weight < targetDistance
           · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_distanceDecreases state edge sourceDistance
-                (by
-                  intro otherDistance other_eq
-                  have : otherDistance = targetDistance :=
-                    Option.some.inj (other_eq.symm.trans target_eq)
-                  simpa [this] using improves)
-          · intro vertex distance distance_eq
-            exact ⟨distance,
-              by simpa [relaxOne, source_eq, target_eq, improves] using distance_eq,
-              le_rfl⟩
+              update sourceDistance source_eq (by simpa [target_eq] using improves)
+          · simpa [relaxOne, source_eq, target_eq, improves] using initial
+
+theorem relaxOne_distanceDecreases {n : Nat} (state : State n) (edge : Edge n) :
+    (relaxOne state edge).DistanceDecreases state := by
+  refine relaxOne_preserves (P := fun s => s.DistanceDecreases state) edge ?_ ?_
+  · exact fun _ distance distance_eq => ⟨distance, distance_eq, le_rfl⟩
+  · exact fun d _ => state.install_distanceDecreases edge d
 
 theorem relaxOne_lastUpdatedImprovedFrom {n : Nat}
     {origin state : State n} (decreases : state.DistanceDecreases origin)
     (improved : state.LastUpdatedImprovedFrom origin) (edge : Edge n) :
     (relaxOne state edge).LastUpdatedImprovedFrom origin := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using improved
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          intro target last_eq
-          have target_vertex : target = edge.target := by
-            simp [relaxOne, source_eq, target_eq, State.install] at last_eq
-            exact last_eq.symm
-          subst target
-          refine ⟨sourceDistance + edge.weight,
-            by simp [relaxOne, source_eq, target_eq, State.install, vector_get_set_same], ?_⟩
-          cases origin_eq : origin.distance.get edge.target with
-          | none => exact Or.inl rfl
-          | some oldDistance =>
-              obtain ⟨currentDistance, current_eq, _⟩ :=
-                decreases edge.target oldDistance origin_eq
-              rw [target_eq] at current_eq
-              contradiction
-      | some targetDistance =>
-          by_cases relaxes : sourceDistance + edge.weight < targetDistance
-          · intro target last_eq
-            have target_vertex : target = edge.target := by
-              simp [relaxOne, source_eq, target_eq, relaxes, State.install] at last_eq
-              exact last_eq.symm
-            subst target
-            refine ⟨sourceDistance + edge.weight,
-              by simp [relaxOne, source_eq, target_eq, relaxes, State.install,
-                vector_get_set_same], ?_⟩
-            cases origin_eq : origin.distance.get edge.target with
-            | none => exact Or.inl rfl
-            | some oldDistance =>
-                obtain ⟨currentDistance, current_eq, current_le⟩ :=
-                  decreases edge.target oldDistance origin_eq
-                have current_value : currentDistance = targetDistance :=
-                  Option.some.inj (current_eq.symm.trans target_eq)
-                subst currentDistance
-                exact Or.inr ⟨oldDistance, rfl, by omega⟩
-          · simpa [relaxOne, source_eq, target_eq, relaxes] using improved
+  refine relaxOne_preserves (P := fun s => s.LastUpdatedImprovedFrom origin) edge improved ?_
+  intro sourceDistance _ improves target last_eq
+  obtain rfl : edge.target = target := Option.some.inj last_eq
+  refine ⟨sourceDistance + edge.weight, by simp [State.install, vector_get_set_same], ?_⟩
+  cases origin_eq : origin.distance.get edge.target with
+  | none => exact Or.inl rfl
+  | some oldDistance =>
+      obtain ⟨currentDistance, current_eq, current_le⟩ :=
+        decreases edge.target oldDistance origin_eq
+      exact Or.inr ⟨oldDistance, rfl, (improves currentDistance current_eq).trans_le current_le⟩
 
 theorem relaxOne_edge_bound {n : Nat} (state : State n) (edge : Edge n)
     (sourceDistance : Int)
@@ -324,110 +293,46 @@ theorem State.install_currentSnapshotsValid {n : Nat} {state : State n}
 theorem relaxOne_ordinalsBound {n : Nat} {state : State n}
     (ordinals : state.OrdinalsBound) (edge : Edge n) :
     (relaxOne state edge).OrdinalsBound := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using ordinals
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            State.install_ordinalsBound ordinals edge sourceDistance
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_ordinalsBound ordinals edge sourceDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using ordinals
+  exact relaxOne_preserves edge ordinals fun d _ _ => State.install_ordinalsBound ordinals edge d
 
 theorem relaxOne_currentSnapshotsValid {n : Nat} {state : State n}
     (valid : state.CurrentSnapshotsValid) (ordinals : state.OrdinalsBound)
     (edge : Edge n) :
     (relaxOne state edge).CurrentSnapshotsValid := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using valid
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            State.install_currentSnapshotsValid valid ordinals edge sourceDistance source_eq
-              (by simp [target_eq])
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_currentSnapshotsValid valid ordinals edge sourceDistance source_eq
-                (by
-                  intro otherDistance other_eq
-                  have : otherDistance = targetDistance :=
-                    Option.some.inj (other_eq.symm.trans target_eq)
-                  simpa [this] using improves)
-          · simpa [relaxOne, source_eq, target_eq, improves] using valid
+  exact relaxOne_preserves edge valid (State.install_currentSnapshotsValid valid ordinals edge)
 
 theorem relaxOne_realizes {n : Nat} {edges : List (Edge n)} {source : Fin n}
     {state : State n} (realizes : state.Realizes edges source) {edge : Edge n}
     (edge_mem : edge ∈ edges) :
     (relaxOne state edge).Realizes edges source := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using realizes
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            state.install_realizes realizes edge_mem source_eq
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              state.install_realizes realizes edge_mem source_eq
-          · simpa [relaxOne, source_eq, target_eq, improves] using realizes
+  exact relaxOne_preserves (P := State.Realizes edges source) edge realizes fun _ source_eq _ =>
+    state.install_realizes realizes edge_mem source_eq
 
 theorem relaxOne_rooted {n : Nat} {source : Fin n} {state : State n}
     (rooted : state.Rooted source) (edge : Edge n) :
     (relaxOne state edge).Rooted source := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using rooted
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            State.install_rooted rooted edge sourceDistance
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_rooted rooted edge sourceDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using rooted
+  exact relaxOne_preserves (P := State.Rooted source) edge rooted fun d _ _ =>
+    State.install_rooted rooted edge d
 
 theorem relaxOne_predecessorsFrom {n : Nat} {edges : List (Edge n)}
     {state : State n} (from_edges : state.PredecessorsFrom edges)
     (edge : Edge n) (edge_mem : edge ∈ edges) :
     (relaxOne state edge).PredecessorsFrom edges := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using from_edges
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            State.install_predecessorsFrom from_edges edge edge_mem sourceDistance
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_predecessorsFrom from_edges edge edge_mem sourceDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using from_edges
+  exact relaxOne_preserves (P := State.PredecessorsFrom edges) edge from_edges fun d _ _ =>
+    State.install_predecessorsFrom from_edges edge edge_mem d
 
 theorem relaxOne_discoveryValid {n : Nat} {edges : List (Edge n)}
     {source : Fin n} {state : State n} (valid : state.DiscoveryValid edges source)
     (edge : Edge n) (edge_mem : edge ∈ edges) :
     (relaxOne state edge).DiscoveryValid edges source := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using valid
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simpa [relaxOne, source_eq, target_eq] using
-            State.install_discoveryValid_of_none valid edge edge_mem sourceDistance
-              source_eq target_eq
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simpa [relaxOne, source_eq, target_eq, improves] using
-              State.install_discoveryValid_of_some valid edge sourceDistance targetDistance
-                target_eq
-          · simpa [relaxOne, source_eq, target_eq, improves] using valid
+  refine relaxOne_preserves (P := State.DiscoveryValid edges source) edge valid ?_
+  intro sourceDistance source_eq _
+  cases target_eq : state.distance.get edge.target with
+  | none =>
+      exact State.install_discoveryValid_of_none valid edge edge_mem sourceDistance
+        source_eq target_eq
+  | some targetDistance =>
+      exact State.install_discoveryValid_of_some valid edge sourceDistance targetDistance target_eq
 
 def State.EdgeStable {n : Nat} (state : State n) (edge : Edge n) : Prop :=
   ∀ sourceDistance, state.distance.get edge.source = some sourceDistance →
@@ -439,37 +344,22 @@ theorem relaxOne_eq_self_and_stable_of_lastUpdated_none {n : Nat}
     (state : State n) (edge : Edge n)
     (after_none : (relaxOne state edge).lastUpdated = none) :
     relaxOne state edge = state ∧ state.EdgeStable edge := by
-  cases source_eq : state.distance.get edge.source with
-  | none =>
-      refine ⟨by simp [relaxOne, source_eq], ?_⟩
-      intro sourceDistance impossible
-      simp [source_eq] at impossible
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          simp [relaxOne, source_eq, target_eq, State.install] at after_none
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simp [relaxOne, source_eq, target_eq, improves, State.install] at after_none
-          · refine ⟨by simp [relaxOne, source_eq, target_eq, improves], ?_⟩
-            intro distance source_distance
-            have distance_eq : distance = sourceDistance := Option.some.inj
-              (source_distance.symm.trans source_eq)
-            subst distance
-            exact ⟨targetDistance, target_eq, by omega⟩
+  have unchanged : relaxOne state edge = state := by
+    revert after_none
+    refine relaxOne_preserves (P := fun s => s.lastUpdated = none → s = state) edge
+      (fun _ => rfl) ?_
+    intro d _ _
+    simp [State.install]
+  refine ⟨unchanged, ?_⟩
+  intro d source_eq
+  simpa only [unchanged] using relaxOne_edge_bound state edge d source_eq
 
 theorem relaxOne_lastUpdated_ne_none {n : Nat} (state : State n) (edge : Edge n)
     (before : state.lastUpdated ≠ none) :
     (relaxOne state edge).lastUpdated ≠ none := by
-  cases source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, source_eq] using before
-  | some sourceDistance =>
-      cases target_eq : state.distance.get edge.target with
-      | none => simp [relaxOne, source_eq, target_eq, State.install]
-      | some targetDistance =>
-          by_cases improves : sourceDistance + edge.weight < targetDistance
-          · simp [relaxOne, source_eq, target_eq, improves, State.install]
-          · simpa [relaxOne, source_eq, target_eq, improves] using before
+  refine relaxOne_preserves (P := fun s => s.lastUpdated ≠ none) edge before ?_
+  intro d _ _
+  simp [State.install]
 
 def relaxEdges {n : Nat} :
     List (Edge n) → State n → TimeM Cost (State n)
@@ -705,38 +595,9 @@ theorem initialState_sourceNonpositive {n : Nat} (source : Fin n) :
 theorem relaxOne_sourceNonpositive {n : Nat} {source : Fin n}
     {state : State n} (nonpositive : state.SourceNonpositive source) (edge : Edge n) :
     (relaxOne state edge).SourceNonpositive source := by
-  obtain ⟨sourceValue, source_eq, source_le⟩ := nonpositive
-  cases edge_source_eq : state.distance.get edge.source with
-  | none => simpa [relaxOne, edge_source_eq] using ⟨sourceValue, source_eq, source_le⟩
-  | some edgeSourceValue =>
-      cases target_eq : state.distance.get edge.target with
-      | none =>
-          have target_ne_source : edge.target ≠ source := by
-            intro target_source
-            subst target_source
-            simp [source_eq] at target_eq
-          refine ⟨sourceValue, ?_, source_le⟩
-          simp only [relaxOne, edge_source_eq, target_eq]
-          change (state.distance.set edge.target (some (edgeSourceValue + edge.weight))).get
-            source = some sourceValue
-          rwa [vector_get_set_of_ne state.distance target_ne_source.symm]
-      | some targetValue =>
-          by_cases improves : edgeSourceValue + edge.weight < targetValue
-          · by_cases target_source : edge.target = source
-            · subst target_source
-              have target_value_eq : targetValue = sourceValue :=
-                Option.some.inj (target_eq.symm.trans source_eq)
-              subst targetValue
-              refine ⟨edgeSourceValue + edge.weight, ?_, by omega⟩
-              simp [relaxOne, edge_source_eq, target_eq, improves, State.install,
-                vector_get_set_same]
-            · refine ⟨sourceValue, ?_, source_le⟩
-              simp only [relaxOne, edge_source_eq, target_eq, improves, ↓reduceIte]
-              change (state.distance.set edge.target (some (edgeSourceValue + edge.weight))).get
-                source = some sourceValue
-              rwa [vector_get_set_of_ne state.distance (fun equal => target_source equal.symm)]
-          · simpa [relaxOne, edge_source_eq, target_eq, improves] using
-              ⟨sourceValue, source_eq, source_le⟩
+  obtain ⟨d, hd, hle⟩ := nonpositive
+  obtain ⟨d', hd', hle'⟩ := relaxOne_distanceDecreases state edge source d hd
+  exact ⟨d', hd', hle'.trans hle⟩
 
 theorem relaxEdges_realizes {n : Nat} {edges : List (Edge n)} {source : Fin n}
     (processed : List (Edge n)) (state : State n) (realizes : state.Realizes edges source)

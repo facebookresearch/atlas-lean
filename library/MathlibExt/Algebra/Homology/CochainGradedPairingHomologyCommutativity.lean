@@ -15,7 +15,8 @@ public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
 
 Let `K` be a natural-index cochain complex over a commutative ring and `P`, `Q` two graded
 pairings on it. Fix degrees `p`, `q` and an integer `z`. Suppose the chain-level pairings
-satisfy `P(x,y) = z • Q(y,x)` after transport from degree `p + q` to degree `q + p`.
+satisfy `P(x,y) = z • Q(y,x)` after transport from degree `p + q` to degree `q + p`, for all
+cycles `x` and `y`. The case where the identity holds on all chain terms is a special case.
 
 The same identity holds on all homology classes, as an equality of elements in the graded
 family `n ↦ K.homology n`. The scalar `z` is arbitrary, so the statement includes any
@@ -39,17 +40,18 @@ variable (R : Type u) [CommRing R]
 /-- Scalar commutation of chain pairings descends to graded homology.
 
 For pairings `P` and `Q`, degrees `p`, `q`, and `z : ℤ`, assume the chain pairing values
-satisfy the stated degree-transported scalar commutation identity on every pair of chain
-terms. Then the degree-`p + q` class of `P.pairHomology(x,y)` equals `z` times the degree-`q +
-p` class of `Q.pairHomology(y,x)` for all homology classes `x` and `y`. -/
+satisfy the stated degree-transported scalar commutation identity on every pair of cycles.
+Then the degree-`p + q` class of `P.pairHomology(x,y)` equals `z` times the degree-`q + p`
+class of `Q.pairHomology(y,x)` for all homology classes `x` and `y`. In particular, this
+applies when the identity holds on every pair of chain terms. -/
 theorem pairHomology_comm_mk_of_pair
     {K : CochainComplex (ModuleCat.{u} R) ℕ}
     (P Q : CochainGradedPairing K K K) (z : ℤ)
     (p q : ℕ)
-    (hpair : ∀ (x : K.X p) (y : K.X q),
+    (hpair : ∀ (x : K.cycles p) (y : K.cycles q),
       (K.XIsoOfEq (Nat.add_comm p q)).hom.hom
-          ((P.pair p q).hom (x ⊗ₜ[R] y)) =
-        z • (Q.pair q p).hom (y ⊗ₜ[R] x))
+          ((P.pair p q).hom ((K.iCycles p).hom x ⊗ₜ[R] (K.iCycles q).hom y)) =
+        z • (Q.pair q p).hom ((K.iCycles q).hom y ⊗ₜ[R] (K.iCycles p).hom x))
     (x : K.homology p) (y : K.homology q) :
     (GradedMonoid.mk (p + q)
         ((P.pairHomology p q).hom (x ⊗ₜ[R] y)) :
@@ -81,7 +83,7 @@ theorem pairHomology_comm_mk_of_pair
     simp only [ConcreteCategory.comp_apply] at htransport
     rw [htransport]
     simp only [pairCycles_i_apply R, map_zsmul]
-    exact hpair ((K.iCycles p).hom x₀) ((K.iCycles q).hom y₀)
+    exact hpair x₀ y₀
   have h_hom :
       ((K.homologyIsoOfEq h_eq).hom.hom)
           ((P.pairHomology p q).hom

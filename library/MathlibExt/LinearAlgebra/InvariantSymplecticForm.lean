@@ -11,6 +11,7 @@ module
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Charpoly.Basic
 public import Mathlib.Algebra.Polynomial.Splits
+public import MathlibExt.LinearAlgebra.Matrix.JordanBlock
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.Matrix.Block
@@ -34,12 +35,12 @@ open Module LinearMap
 open LinearMap (BilinForm)
 open MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
 namespace SymplecticIsometry
-private abbrev J {K : Type*} [Field K] (s : ℕ) (u : K) := (jordanBlock s u).mulVecLin
+public abbrev J {K : Type*} [Field K] (s : ℕ) (u : K) := (jordanBlock s u).mulVecLin
 private abbrev Isom {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (A : End K V) (B : BilinForm K V) := ∀ x y, B (A x) (A y) = B x y
 private abbrev Has {K V : Type*} [Field K] [AddCommGroup V] [Module K V] (A : End K V) :=
   ∃ B : BilinForm K V, B.IsAlt ∧ B.Nondegenerate ∧ Isom A B
-private abbrev Rev {K V : Type*} [Field K] [AddCommGroup V] [Module K V] (A : End K V) :=
+public abbrev Rev {K V : Type*} [Field K] [AddCommGroup V] [Module K V] (A : End K V) :=
   ∃ e : V ≃ₗ[K] V, ∀x, A (e (A x)) = e x
 end SymplecticIsometry
 
@@ -744,7 +745,7 @@ private theorem iso_push (e : V ≃ₗ[K] W) {A : End K V} {S : End K W}
   simp only [BilinForm.congr_apply, transport_symm e h]
   exact hi _ _
 
-private theorem rev_push (e : V ≃ₗ[K] W) {A : End K V} {S : End K W}
+public theorem rev_push (e : V ≃ₗ[K] W) {A : End K V} {S : End K W}
     (h : ∀ x, e (A x) = S (e x)) (ha : Rev A) : Rev S := by
   obtain ⟨f, hf⟩ := ha
   refine ⟨(e.symm.trans f).trans e, fun y => ?_⟩
@@ -752,7 +753,7 @@ private theorem rev_push (e : V ≃ₗ[K] W) {A : End K V} {S : End K W}
   change S (e (f (e.symm (S (e x))))) = e (f (e.symm (e x)))
   rw [← h x, e.symm_apply_apply, e.symm_apply_apply, ← h (f (A x)), hf]
 
-private theorem rev_unit_iff (A : (End K V)ˣ) : Rev (A : End K V) ↔
+public theorem rev_unit_iff (A : (End K V)ˣ) : Rev (A : End K V) ↔
     ∃ e : V ≃ₗ[K] V, ∀ x, e ((A : End K V) x) = (↑(A⁻¹) : End K V) (e x) := by
   have h₁ (x : V) : (↑(A⁻¹) : End K V) ((A : End K V) x) = x :=
     LinearMap.congr_fun (Units.inv_mul A) x
@@ -779,7 +780,7 @@ private theorem cross_to_hyperbolic {S T : End K V} (C : BilinForm K V) (hn : C.
     change C (S x.1) (T y.2) - C (S y.1) (T x.2) = C x.1 y.2 - C y.1 x.2
     rw [hi, hi]
 
-private theorem jordan_coordinates (T : End K V) {k : ℕ} (d : Fin k → ℕ) (a : Fin k → K)
+public theorem jordan_coordinates (T : End K V) {k : ℕ} (d : Fin k → ℕ) (a : Fin k → K)
     (b : Basis (Σ i, Fin (d i + 1)) K V) (h0 : ∀ i, T (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
     (hs : ∀ i (j : Fin (d i)), T (b ⟨i, j.succ⟩) = a i • b ⟨i, j.succ⟩ + b ⟨i, j.castSucc⟩) :
     ∃ e : V ≃ₗ[K] ((i : Fin k) → Fin (d i + 1) → K),

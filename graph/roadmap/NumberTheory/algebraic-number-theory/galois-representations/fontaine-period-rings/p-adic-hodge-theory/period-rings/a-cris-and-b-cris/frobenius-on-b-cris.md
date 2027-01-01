@@ -16,6 +16,12 @@ hence to $B_{\mathrm{cris}}^+$; it satisfies $\varphi(t) = pt$, so it extends to
 - [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md), for $t = \log[\varepsilon]$: $\varphi([\varepsilon]) = [\varepsilon^p] = [\varepsilon]^p$, with continuity of $\varphi$ on $A_{\mathrm{cris}}$ and $\log(x^p) = p\log x$ for the logarithm series, give $\varphi(t) = pt$.
 - [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for the action of $G_K$ on $R$ by ring automorphisms, which commute with $x \mapsto x^p$, so the actions commute on $W(R)$ and, by continuity, on $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$.
 
+## Remarks
+
+- See also on main: [Frobenius Crystalline Completion of Witt Vector](../../../fontaine-s-crystalline-and-semistable-period-rin/frobenius-crystalline-completion-of-witt.md).
+- See also on main: [`φ(log (ε)) = p log (ε)`](../../../fontaine-s-crystalline-and-semistable-period-rin/frobenius-crystalline-completion-log-tei-2.md).
+
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.1.3 (p. 157).
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §9.1, Lemma 9.1.7 with its proof ($\varphi(\xi) = \xi^p + pw = p(w + (p-1)!\,\xi^p/p!)$ and $p^m/m! \in \mathbb{Z}_p$ make $A_{\mathrm{cris}}^0$ stable under $\varphi$) and the paragraph after it (the continuous extension to $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}^+$, and $\varphi(t) = pt$, which extends $\varphi$ to $B_{\mathrm{cris}}$) (p. 132).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.1.3 (p. 157).

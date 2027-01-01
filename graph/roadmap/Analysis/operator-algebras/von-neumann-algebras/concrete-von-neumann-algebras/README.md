@@ -9,3 +9,8 @@ On $ℂ^2$ the commutant of the scalar matrices is the full matrix algebra. Its 
 ## Statements
 
 - [A star subalgebra equal to its double commutant](a-star-subalgebra-equal-to-its-double-commutant.md) (`VonNeumannAlgebra`)
+- [Von Neumann factors and factor states](factor-states.md)
+
+## In Mathlib
+
+- [`Algebra.IsCentral`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Central/Defs.lean#L66 "Algebra.IsCentral") — the scalar-center condition for an algebra over a commutative semiring.

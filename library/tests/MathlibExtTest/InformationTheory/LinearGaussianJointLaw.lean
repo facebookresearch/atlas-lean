@@ -69,7 +69,7 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
     (hK : ∀ a b, cov[fun ω => X ω a, fun ω => X ω b; μ] = K a b) :
     cov[fun ω => (toEuclideanLin H (X ω) + Z ω) 0,
       fun ω => (toEuclideanLin H (X ω) + Z ω) 1; μ] = (H * K * Hᵀ + R) 0 1 :=
-  covariance_output H hR.posSemidef hX hZ hind hZlaw hX2 hK 0 1
+  covariance_output H hR.posSemidef hZ hind hZlaw hX2 hK 0 1
 
 /-- Trace identity at the constant input `e₀`: `trace 0 + ‖e₀‖² = E‖e₀‖²`. -/
 example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] :

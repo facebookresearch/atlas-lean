@@ -14,14 +14,27 @@ Since $\mathbb{Z} \wr \mathbb{Z}$ embeds in both, Thompson's group $F$ and Baums
 - [Group](../../../group-basics/group.md)
 - [Submonoid membership problem](submonoid-membership-problem.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md), for the meaning of Baumslag's presentation.
+- [Metabelian groups](../../../../Geometry/geometric-group-theory/finite-permutation-approximations/permutation-stability/metabelian.md), for the condition on the second derived subgroup.
+- [Rational subset membership problem](rational-subset-membership-problem.md), for the automaton and word inputs over a finite generating alphabet.
+- [Free group](../../../free-groups/free-group.md), for the free subgroup in the definition of virtual freeness.
+- [Index of a subgroup](../../../group-basics/cosets-index-and-normality/subgroup-index.md), for the finite-index condition.
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
+- [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md), for undecidability with one fixed machine and variable input.
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md), for the characterization of recognizable sets as domains of partial recursive functions.
+- [Subset Membership many One Reducible](../subset-membership-many-one-reducible.md), for the reduction between word evaluations for a fixed subset when the target evaluation is surjective.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md), for closure of decidable predicates under computable preimages.
+
 ## Expansion
 
-There is a fixed two-counter machine $C$ for which it is undecidable whether $C$ reaches its final state with both counters zero from a configuration with counter values $m, n$ (Theorem 4). The source encodes the runs of $C$ by a fixed finitely generated submonoid of $\mathbb{Z}^{\Sigma} \wr \mathbb{Z}$, so that a computable element lies in the submonoid exactly when $C$ accepts $(m, n)$ (Theorem 5). The group $\mathbb{Z}^m \wr \mathbb{Z}$ is isomorphic to a subgroup of index $m$ in $\mathbb{Z} \wr \mathbb{Z}$, which transfers undecidability. By Cleary, $\mathbb{Z} \wr \mathbb{Z}$ embeds in Thompson's group $F$ and in Baumslag's metabelian group.
+- **Fixed-machine acceptance (Theorem 4).** For some fixed two-counter machine $C$ with initial state $q_0$ and final state $q_f$, it is undecidable, given $m,n \in \mathbb{N}$, whether $(q_0,m,n)$ reaches $(q_f,0,0)$.
+- **Submonoid representation of acceptance (Theorem 5).** For this $C$ there are a finite nonempty set $\Sigma$, a fixed finitely generated submonoid $N$ of $\mathbb{Z}^{\Sigma} \wr \mathbb{Z}$ and a computable map $(m,n) \mapsto w_{m,n}$ to words over a fixed finite set of group generators and their inverses. The word $w_{m,n}$ represents an element of $N$ exactly when $(q_0,m,n)$ reaches $(q_f,0,0)$ in $C$.
+- **Finite-index embedding.** For each integer $d \ge 1$, $\mathbb{Z}^d \wr \mathbb{Z}$ is isomorphic to a subgroup of index $d$ in $\mathbb{Z} \wr \mathbb{Z}$.
+- **Embeddings for Corollary 1 (Cleary).** The group $\mathbb{Z} \wr \mathbb{Z}$ embeds in Thompson's group $F$ and in Baumslag's finitely presented metabelian group above.
 
 ## Sources
 

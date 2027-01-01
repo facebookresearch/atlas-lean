@@ -1,19 +1,33 @@
-# Values of a nonintegral power differ by a fixed factor
+# Fixed factor between consecutive values of a nonintegral power
 
-Fix $b\in\mathbb C\setminus\mathbb Z$ and $z\ne0$. The values of $z^b$ are $\exp\bigl(b(\operatorname{Log}z+2\pi i n)\bigr)$ for $n\in\mathbb Z$. Two values with indices $n$ and $n+1$ differ by the factor $\exp(2\pi i b)$, and this factor is not $1$. Hence at every nonzero base the power has at least two distinct values.
+Let $z\in\mathbb C\setminus\{0\}$ and $b\in\mathbb C\setminus\mathbb Z$, with the integers embedded in $\mathbb C$. Write $\operatorname{Log}z=\ln|z|+i\operatorname{Arg}z$, where $\operatorname{Arg}z\in(-\pi,\pi]$ is the principal argument (equal to $\pi$ on the negative real axis). Index the values of the multivalued power $z^b$ by
+
+$$
+v_n=\exp\bigl(b(\operatorname{Log}z+2\pi i n)\bigr),\qquad n\in\mathbb Z.
+$$
+
+For each $n\in\mathbb Z$,
+
+$$
+v_{n+1}=\exp(2\pi i b)\,v_n,\qquad \exp(2\pi i b)\ne1,\qquad v_{n+1}\ne v_n.
+$$
+
+In particular, the multivalued power has at least two distinct values.
 
 ## Depends on
 
-- [Values of a multivalued complex power](values-of-a-multivalued-complex-power.md): the integer indexes the logarithms used for the values.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../principal-logarithm-holomorphic.md): the principal logarithm on the slit plane; on the negative real axis the principal value in the display is $\operatorname{Log}z=\ln|z|+i\pi$.
+- [Values of a multivalued complex power](values-of-a-multivalued-complex-power.md)
+- [Combining logarithmic magnitude and phase](../../the-principal-complex-logarithm/combining-logarithmic-magnitude-and-phase.md)
 
 ## Proof depends on
 
-- [The exponential product law](../../../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): for complex scalars viewed as one-by-one matrices, adding $2\pi i b$ to the exponent multiplies the value by $\exp(2\pi i b)$.
+- [Addition law for the complex exponential](../addition-law-for-the-complex-exponential.md)
+- [When the complex exponential equals one](when-the-complex-exponential-equals-one.md)
+- [The complex exponential does not vanish](complex-exponential-does-not-vanish.md)
 
 ## Expansion
 
-Attach the period test for the exponential in chapter 2, “The Logarithmic Function,” Example 2; applied to $2\pi i b$, it rules out multiplier $1$ when $b\notin\mathbb Z$.
+The prerequisites are listed above. A Lean proof of the stated fixed-factor result remains to be supplied.
 
 ## Sources
 

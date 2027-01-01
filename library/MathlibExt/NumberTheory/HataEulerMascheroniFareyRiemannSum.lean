@@ -25,17 +25,18 @@ left endpoint.
 
 namespace MetaMathlibExt
 
-private theorem intervalIntegrable_two_div_of_pos {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
+private theorem intervalIntegrable_two_div_of_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     IntervalIntegrable (fun t : ℝ => 2 / t) MeasureTheory.volume x y := by
-  apply ContinuousOn.intervalIntegrable_of_Icc hxy
-  exact continuousOn_const.div continuousOn_id fun _ ht => (hx.trans_le ht.1).ne'
+  apply ContinuousOn.intervalIntegrable
+  exact continuousOn_const.div continuousOn_id fun t ht =>
+    ((lt_inf_iff.mpr ⟨hx, hy⟩).trans_le ht.1).ne'
 
 private theorem abs_trapezoid_two_div_sub_integral_le {l x y : ℝ}
     (hl : 0 < l) (hlx : l ≤ x) (hxy : x ≤ y) :
     |(y - x) * (1 / x + 1 / y) - ∫ t in x..y, 2 / t| ≤ (y - x) * (y - x) / l ^ 2 := by
   have hx := hl.trans_le hlx
   have hy := hx.trans_le hxy
-  have hint := intervalIntegrable_two_div_of_pos hx hxy
+  have hint := intervalIntegrable_two_div_of_pos hx hy
   -- Bound the integral between the right and left endpoint rectangles.
   have hlower : (y - x) * (2 / y) ≤ ∫ t in x..y, 2 / t := by
     simpa only [intervalIntegral.integral_const, smul_eq_mul] using
@@ -164,7 +165,7 @@ public theorem abs_sum_farey_partition_sub_integral_le {a b c d m : ℕ} {A B : 
     intro k hk
     obtain ⟨hleft, hright⟩ := hverts k (Finset.mem_Ico.mpr hk)
     exact intervalIntegrable_two_div_of_pos (hxpos.trans_le (hleft_le k hleft))
-      (hmono hleft hright (Nat.le_succ k))
+      (hxpos.trans_le ((hleft_le k hleft).trans (hmono hleft hright (Nat.le_succ k))))
   change |(∑ k ∈ Finset.Ico 1 m, f k) - ∫ t in (a / b : ℝ)..(c / d : ℝ), 2 / t| ≤ _
   rw [← hx1, ← hxm, ← hintegral, ← Finset.sum_sub_distrib]
   calc

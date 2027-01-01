@@ -41,9 +41,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [CategoryTheory.Limits.Ha
   (M : MixedComplex C)
 
 omit [CategoryTheory.Limits.HasZeroObject C] in
-private theorem B_coordinate_transport (i n j : ℕ) (hi : i = n) (hj : j = n + 1)
-    (hij : i + 1 = j) :
-    M.B i ≫ eqToHom (congrArg M.underlying.X hij) =
+private theorem B_coordinate_transport (i n j : ℕ) (hi : i = n) (hj : j = n + 1) :
+    M.B i ≫ eqToHom (congrArg M.underlying.X (by omega : i + 1 = j)) =
       eqToHom (congrArg M.underlying.X hi) ≫ M.B n ≫
         eqToHom (congrArg M.underlying.X hj.symm) := by
   subst i
@@ -52,9 +51,10 @@ private theorem B_coordinate_transport (i n j : ℕ) (hi : i = n) (hj : j = n + 
 
 omit [CategoryTheory.Limits.HasZeroObject C] in
 private theorem differential_coordinate_transport (i n j p : ℕ)
-    (hi : i = n + 1) (hj : j = n) (hij : i = j + 1) :
+    (hi : i = n + 1) (hj : j = n) :
     ((-1 : ℤˣ) ^ p) •
-        (eqToHom (congrArg M.underlying.X hij) ≫ ((-1 : ℤ) ^ p • M.mixedDifferential j)) =
+        (eqToHom (congrArg M.underlying.X (by omega : i = j + 1)) ≫
+          ((-1 : ℤ) ^ p • M.mixedDifferential j)) =
       eqToHom (congrArg M.underlying.X hi) ≫ M.underlying.d (n + 1) n ≫
         eqToHom (congrArg M.underlying.X hj.symm) := by
   subst j
@@ -97,7 +97,7 @@ theorem lodayBC_horizontal_coordinate (p n : ℕ) :
   rw [mul_comm (lodayCellSign p (n + p + 1)), lodayCellSign_horizontal_degree]
   exact congrArg (fun f => ((-1 : ℤˣ) ^ (n + 1)) • f)
     (B_coordinate_transport M (n + p + 1 - (p + 1)) n (n + p + 1 - p)
-      (by omega) (by omega) (by omega))
+      (by omega) (by omega))
 
 /-- Let C be preadditive with a zero object, in object/morphism universes u,v, and M a mixed complex
 with underlying nonnegative chain differential b and degree-raising operator B. Let C_can be its
@@ -123,6 +123,6 @@ theorem lodayBC_vertical_coordinate (p n : ℕ) :
     eqToHom_refl, Category.id_comp]
   rw [ComplexShape.ε_down_ℕ]
   exact differential_coordinate_transport M (n + p + 1 - p) n (n + p - p) p
-    (by omega) (by omega) (by omega)
+    (by omega) (by omega)
 
 end MixedComplex

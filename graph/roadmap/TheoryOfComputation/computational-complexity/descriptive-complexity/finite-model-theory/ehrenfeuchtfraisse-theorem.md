@@ -16,7 +16,7 @@ one without, admits a winning strategy for the Duplicator in the $k$-round game.
 
 ## Depends on
 
-- [Logics on finite structures as query languages](logics-on-finite-structures-as-query-languages.md)
+- [First-order logic on finite structures and the queries it defines](first-order-logic-on-finite-structures.md)
 
 ## Related topics
 

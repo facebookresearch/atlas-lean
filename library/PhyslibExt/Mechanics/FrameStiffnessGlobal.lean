@@ -139,65 +139,6 @@ theorem frameStiffnessGlobal_quad_form (EA EI L c s : ℝ)
 
 /-! ## B. Transport of symmetry, semidefiniteness, and kernel -/
 
-/-- Symmetry transport: if the supplied local frame matrix is
-symmetric, its global congruence is symmetric. -/
-private theorem frameStiffnessGlobal_transpose_of_local
-    {EA EI L c s : ℝ}
-    (hKsymm : (frameStiffness EA EI L)ᵀ = frameStiffness EA EI L) :
-    (frameStiffnessGlobal EA EI L c s)ᵀ
-      = frameStiffnessGlobal EA EI L c s := by
-  simp [frameStiffnessGlobal, Matrix.transpose_mul,
-    Matrix.transpose_transpose, hKsymm, Matrix.mul_assoc]
-
-/-- Positive-semidefinite transport: if the supplied local
-frame matrix is positive semidefinite, its global congruence is
-positive semidefinite. -/
-private theorem frameStiffnessGlobal_posSemidef_of_local
-    {EA EI L c s : ℝ}
-    (hKpsd : (frameStiffness EA EI L).PosSemidef) :
-    (frameStiffnessGlobal EA EI L c s).PosSemidef := by
-  unfold frameStiffnessGlobal
-  rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
-  exact hKpsd.conjTranspose_mul_mul_same _
-
-/-- Kernel correspondence: for an orthogonal transform and a
-supplied exact local rigid-mode kernel characterization, a
-global displacement is in the global kernel exactly when its
-local displacement is a local rigid mode. -/
-private theorem frameStiffnessGlobal_mulVec_eq_zero_iff_of_local
-    {EA EI L c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1)
-    (hKkernel : ∀ x : Fin 6 → ℝ,
-      frameStiffness EA EI L *ᵥ x = 0 ↔
-        ∃ a b w : ℝ,
-          x = a • ![1, 0, 0, 1, 0, 0]
-            + b • ![0, 1, 0, 0, 1, 0]
-            + w • ![0, 0, 1, 0, L, 1])
-    (d : Fin 6 → ℝ) :
-    frameStiffnessGlobal EA EI L c s *ᵥ d = 0 ↔
-      ∃ a b w : ℝ,
-        frameRotation c s *ᵥ d
-          = a • ![1, 0, 0, 1, 0, 0]
-            + b • ![0, 1, 0, 0, 1, 0]
-            + w • ![0, 0, 1, 0, L, 1] := by
-  have hTT : frameRotation c s * (frameRotation c s)ᵀ = 1 :=
-    frameRotation_mul_transpose hcs
-  unfold frameStiffnessGlobal
-  rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  constructor
-  · intro h
-    have h2 : frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d) = 0 := by
-      have h0 : frameRotation c s *ᵥ ((frameRotation c s)ᵀ
-          *ᵥ (frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d))) = 0 := by
-        rw [h]
-        exact Matrix.mulVec_zero _
-      rwa [Matrix.mulVec_mulVec, hTT, Matrix.one_mulVec] at h0
-    exact (hKkernel _).mp h2
-  · intro h
-    have h2 : frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d) = 0 :=
-      (hKkernel _).mpr h
-    rw [h2]
-    exact Matrix.mulVec_zero _
-
 /-- A global rigid translation maps to the corresponding
 combination of the two local translation modes. -/
 theorem frameRotation_mulVec_globalTranslation
@@ -240,7 +181,8 @@ theorem frameRotation_mulVec_globalRotation
 theorem frameStiffnessGlobal_transpose (EA EI L c s : ℝ) :
     (frameStiffnessGlobal EA EI L c s)ᵀ
       = frameStiffnessGlobal EA EI L c s := by
-  exact frameStiffnessGlobal_transpose_of_local (frameStiffness_transpose EA EI L)
+  simp [frameStiffnessGlobal, Matrix.transpose_mul,
+    Matrix.transpose_transpose, frameStiffness_transpose, Matrix.mul_assoc]
 
 /-- Direct positive semidefiniteness of the global frame
 stiffness for positive axial rigidity, flexural rigidity, and
@@ -248,7 +190,9 @@ length. -/
 theorem frameStiffnessGlobal_posSemidef {EA EI L c s : ℝ}
     (hEA : 0 < EA) (hEI : 0 < EI) (hL : 0 < L) :
     (frameStiffnessGlobal EA EI L c s).PosSemidef := by
-  exact frameStiffnessGlobal_posSemidef_of_local (frameStiffness_posSemidef hEA hEI hL)
+  unfold frameStiffnessGlobal
+  rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
+  exact (frameStiffness_posSemidef hEA hEI hL).conjTranspose_mul_mul_same _
 
 /-- Direct kernel correspondence for the global frame stiffness:
 for positive rigidities and length and an orthogonal transform,
@@ -263,7 +207,23 @@ theorem frameStiffnessGlobal_mulVec_eq_zero_iff
           = a • ![1, 0, 0, 1, 0, 0]
             + b • ![0, 1, 0, 0, 1, 0]
             + w • ![0, 0, 1, 0, L, 1] := by
-  exact frameStiffnessGlobal_mulVec_eq_zero_iff_of_local hcs
-    (fun x => frameStiffness_mulVec_eq_zero_iff hEA hEI hL x) d
+  have hTT : frameRotation c s * (frameRotation c s)ᵀ = 1 :=
+    frameRotation_mul_transpose hcs
+  unfold frameStiffnessGlobal
+  rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  constructor
+  · intro h
+    have h2 : frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d) = 0 := by
+      have h0 : frameRotation c s *ᵥ ((frameRotation c s)ᵀ
+          *ᵥ (frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d))) = 0 := by
+        rw [h]
+        exact Matrix.mulVec_zero _
+      rwa [Matrix.mulVec_mulVec, hTT, Matrix.one_mulVec] at h0
+    exact (frameStiffness_mulVec_eq_zero_iff hEA hEI hL _).mp h2
+  · intro h
+    have h2 : frameStiffness EA EI L *ᵥ (frameRotation c s *ᵥ d) = 0 :=
+      (frameStiffness_mulVec_eq_zero_iff hEA hEI hL _).mpr h
+    rw [h2]
+    exact Matrix.mulVec_zero _
 
 end Mechanics.EulerBernoulli

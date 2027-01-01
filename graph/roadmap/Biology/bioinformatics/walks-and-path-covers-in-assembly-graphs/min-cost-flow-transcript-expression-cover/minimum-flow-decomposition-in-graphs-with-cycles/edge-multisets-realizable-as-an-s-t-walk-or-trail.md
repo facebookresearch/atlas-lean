@@ -1,16 +1,36 @@
 # Edge multisets realizable as a single s-t walk or trail
 
-**Setting.** A **flow network** $G=(V,E,f)$ is a directed graph (cycles allowed) with unique source $s$ and sink $t$ and positive integer edge flows $f_{uv}$ satisfying conservation at every $v \ne s,t$. A **$k$-flow decomposition** is a family of $k$ walks $W_1,\dots,W_k$ with weights $w_i \in \mathbb Z_{>0}$ such that $\sum_{i=1}^k w_i W_i(u,v) = f_{uv}$ for every edge, where $W_i(u,v)$ is the number of traversals of $(u,v)$ by $W_i$. **Minimum flow decomposition** (MFD) asks for the least $k$, with the walks restricted to $s$-$t$ paths or cycles (FDPC), $s$-$t$ trails (no repeated edge, FDT), or arbitrary $s$-$t$ walks (FDW). MFD is NP-hard already on acyclic graphs. For a multiset $W$ of edges write $\Delta_W(v) = \sum_{(u,v)\in E} W(u,v) - \sum_{(v,u)\in E} W(v,u)$ (in-multiplicity minus out-multiplicity), and call condition (B) the balance condition $\Delta_W(v) = 0$ for $v\notin\{s,t\}$, $\Delta_W(t)=1$, $\Delta_W(s)=-1$.
+The target is the exact integer linear programming claim attributed to Dias, Williams, Mumey and Tomescu (not read; unverified). The bounds and weight indicators below specify the linearization used here.
 
-**Lemma (walks, Lemma 2).** The edges of a multiset $W$ can be ordered into an $s$-$t$ walk traversing each $(u,v)$ exactly $W(u,v)$ times if and only if (B) holds and every node incident to an edge of $W$ is reachable from $s$ using only edges of $W$.
+Let $G=(V,E,f)$ be a [flow network](../flow-network.md) with $n$ vertices and decidable vertex equality. Its directed edges are ordered pairs, and cycles are allowed. The only vertex with no incoming edge is $s$; the only vertex with no outgoing edge is $t$. They need not be distinct. The positive integer flows $f_e$ have equal incoming and outgoing sums at every vertex outside $\{s,t\}$. All edge constraints and sums below concern only edges in $E$.
 
-**Lemma (trails, Lemma 1).** For a set $W$ of edges (multiplicities in $\{0,1\}$), the edges can be ordered into an $s$-$t$ trail if and only if (B) holds and every strongly connected component $C \ne \{t\}$ of the subgraph induced by $W$ has an edge of $W$ leaving $C$.
+**One slot.** For a fixed nonnegative integer bound $B$ and nonnegative integer counts $x_e$, require at most one unit of $x$ leaving $s$ and equal incoming and outgoing sums of $x$ outside $\{s,t\}$. A feasible slot also requires nonnegative integer labels $d_v$ and binary selectors $y_e$. Write $Y_v$ for the sum of selectors on edges entering $v$. Require $d_s=1$ and, for $v\ne s$, $Y_v\le 1$ and $d_v\le nY_v$. On every edge $e=(u,v)$ require
 
-**ILP encoding (Lemma 3).** For walk $i$ take integer traversal counts $x_{uvi}\ge0$ ($x_{uvi}\in\{0,1\}$ for trails), at most one unit leaving $s$, and conservation at internal nodes. Add integer labels $d_{vi}\ge0$ with $d_{si}=1$ and $d_{vi}=0$ whenever $v$ has no selected in-edge, and binaries $y_{uvi}$ selecting, for each selected node $v\ne s$, exactly one selected in-edge $(u,v)$ with $d_{vi} \ge d_{ui}+1$. These constraints are feasible if and only if the two conditions of the walk lemma hold. Combined with the product linearization of $w_i x_{uvi}$ and the flow equations, this gives an exact ILP for $k$-FDW and $k$-FDT; minimizing over $k$ solves MFD on cyclic graphs.
+$$
+y_e\le x_e\le B Y_v,\qquad d_u+1+(n+1)y_e\le d_v+n+1.
+$$
 
-## Expansion
+Zero counts are feasible at bound zero. This is the unused slot in the [reachability constraints](../is-reach-ilp-feasible-iff.md).
 
-Necessity of (B) is the usual degree count along a walk. For sufficiency in the walk case, add a return edge $(t,s)$: (B) makes the multigraph Eulerian-balanced and reachability from $s$ makes its support connected, so an Euler circuit exists; deleting the return edge gives the $s$-$t$ walk. The trail case is the same with multiplicity one, and the outgoing-edge condition on strongly connected components is the trail analogue of reachability (each component except $\{t\}$ must be exited). In the ILP, the labels $d$ strictly increase along the selected in-edges, so the selected edges form a spanning arborescence rooted at $s$ over all selected nodes, which is exactly reachability; conversely a BFS tree from $s$ supplies feasible $d$ and $y$.
+**Single walks and trails.** For a multiset $W$ of network edges, use its multiplicities as $x$ and its cardinality, with repetitions, as $B$. Balance means incoming minus outgoing multiplicity is $-1$ at $s$, $1$ at $t$ and zero elsewhere. The following are equivalent:
+
+- $W$ can be ordered into one nonempty $s$-$t$ [walk](../is-walk-realizable-iff.md).
+- $W$ is balanced and each vertex incident to $W$ is reachable from $s$ along edges of $W$.
+- $W$ is nonempty and the slot is feasible.
+
+For a set $T\subseteq E$, take its indicator counts and $B=|T|$. The following are equivalent:
+
+- $T$ can be ordered into one nonempty $s$-$t$ [trail](../is-trail-realizable-iff.md), using each edge exactly once.
+- $T$ is balanced and every strongly connected component other than $\{t\}$ of the graph on the incident vertices with edge set $T$ has an edge of $T$ leaving it.
+- $T$ is nonempty and the slot is feasible.
+
+**Weighted decompositions.** Put $F=\max(1,\sum_{e\in E} f_e)$. For any integer $k\ge 0$ use $k$ slots with bound $F$ and counts $x_{ie}$, binary in the trail case. In each slot $i$ choose one weight $j\in\{1,\ldots,F\}$ by nonnegative integer indicators $b_{ij}$ with $\sum_j b_{ij}=1$. Require nonnegative integer parts $r_{ije}$ satisfying
+
+$$
+x_{ie}=\sum_j r_{ije},\qquad r_{ije}\le f_e b_{ij},\qquad \sum_i\sum_j j r_{ije}=f_e.
+$$
+
+For [walks](../decomposition-ilp-walk-iff.md) and [trails](../decomposition-ilp-trail-iff.md) respectively, this linear system is feasible if and only if there are at most $k$ nonempty $s$-$t$ walks or trails of the chosen kind with positive integer weights whose weighted traversal counts sum to $f_e$ on every edge. A natural number $m$ is the least feasible $k$ if and only if some [minimum decomposition](../is-minimum-decomposition.md) of that kind has size $m$. Neither minimum is assumed to exist.
 
 ## Sources
 

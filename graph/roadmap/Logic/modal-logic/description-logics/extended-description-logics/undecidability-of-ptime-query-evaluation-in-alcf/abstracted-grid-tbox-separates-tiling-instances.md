@@ -11,30 +11,39 @@ The source states that, when $\mathfrak P$ admits no tiling, $\mathcal T' \cup \
 
 The source's claims beyond the statement above. In its proof of Point (1) the source derives that $\mathcal T' \cup \mathcal T^{\exists}$ lacks the ABox disjunction property, and in its proof of Point (2) it builds a monadic $\mathrm{Datalog}^{\neq}$-rewriting of $(\mathcal T' \cup \mathcal T^{\exists}, q)$ for each PEQ $q$ (pp. 39–40). The source states Point (2) as monadic $\mathrm{Datalog}^{\neq}$-rewritability of CQ-evaluation w.r.t. $\mathcal T' \cup \mathcal T^{\exists}$, which the page reads as monadic $\mathrm{Datalog}^{\neq}$-rewritability for CQ in the sense of Definition 2.6 (p. 9), and the page reads materializability as PEQ-materializability, the convention the source adopts after its Theorem 3.9 (p. 15).
 
+The proof applies Lemma 6.7 to $\mathcal T$, an $\mathcal{ALCF}$-TBox, in both points (pp. 39–40), but the source states and proves that lemma only for $\mathcal{ALCI}$-TBoxes (p. 34), and so does [Properties of enriched abstractions](properties-of-enriched-abstractions.md). The materializability claim after Point (2) has no printed argument; in its Example 6.6 the source asserts that Lemma 6.7 makes the enriched abstraction of the example's TBox materializable (p. 33).
+
 ## Depends on
 
 - [The finite rectangle tiling problem](finite-rectangle-tiling-problem.md)
 - [The grid TBox of a finite rectangle tiling problem](grid-tbox-of-a-tiling-problem.md)
 - [Abstractions and enriched abstractions of TBoxes](enriched-abstractions.md)
 - [TBoxes of ALC, ALCI, ALCF and ALCFI](tboxes-of-alc-alci-alcf-and-alcfi.md)
+- [ABoxes and their models under the standard name assumption](aboxes-under-the-standard-name-assumption.md)
+- [Positive existential and conjunctive queries over concept and role names](positive-existential-and-conjunctive-queries.md)
 - [Query evaluation in PTime and coNP-hard query evaluation with respect to a TBox](ptime-and-conp-hard-query-evaluation.md)
 - [TBoxes rewritable into Datalog with inequalities](datalog-rewritable-tboxes.md)
 - [Materializations and materializable TBoxes](materializable-tboxes.md)
 
 ## Proof depends on
 
-- [Properties of the grid TBox](properties-of-the-grid-tbox.md)
+- [The grid TBox admits trivial models and is extensional on its signature](grid-tbox-properties/grid-tbox-trivial-models-and-extensionality.md)
+- [Inconsistency of $\Sigma_g$-ABoxes w.r.t. the grid TBox is monadic Datalog≠-rewritable](grid-tbox-properties/grid-tbox-inconsistency-is-monadic-datalog-rewritable.md)
+- [Decomposition of consistent $\Sigma_g$-ABoxes w.r.t. the grid TBox into closed grid ABoxes](grid-tbox-properties/grid-tbox-decomposition-of-consistent-aboxes.md)
 - [Grid ABoxes of a finite rectangle tiling problem](grid-aboxes.md)
 - [Properties of enriched abstractions](properties-of-enriched-abstractions.md)
 - [The ABox disjunction property](abox-disjunction-property.md)
 - [Materializability and the ABox disjunction property](materializability-and-the-abox-disjunction-property.md)
-- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializable-tboxes-give-conp-hard-evaluation.md)
+- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializability-implies-conp-hardness.md)
 - [EL and ELI instance queries](el-and-eli-instance-queries.md)
 - [Datalog programs with inequalities over ABoxes](datalog-programs-with-inequalities.md)
+- [TBoxes that admit trivial models](tboxes-admitting-trivial-models.md)
+- [Σ-extensional TBoxes](sigma-extensional-tboxes.md)
+- [Visible facts and common materializations for enriched ALCF abstractions](visible-facts-and-materializations-for-alcf-abstractions.md)
 
 ## Expansion
 
-The proof applies Lemma 6.7 to $\mathcal T$, an $\mathcal{ALCF}$-TBox, in both points (pp. 39–40), but the source states and proves that lemma only for $\mathcal{ALCI}$-TBoxes (p. 34), and so does [Properties of enriched abstractions](properties-of-enriched-abstractions.md). The materializability claim after Point (2) has no printed argument; in its Example 6.6 the source asserts that Lemma 6.7 makes the enriched abstraction of the example's TBox materializable (p. 33). A good expansion links a page for Lemma 6.7 for $\mathcal{ALCF}$-TBoxes, in the form in which the proof applies it to $\mathcal T$ and $\Sigma$, and, from a source that proves it, a page for the materializability of $\mathcal T' \cup \mathcal T^{\exists}$ when $\mathfrak P$ admits no tiling.
+Point (2) still needs a monadic $\mathrm{Datalog}^{\neq}$-rewriting theorem with an explicit restriction on the input signature.
 
 ## Sources
 

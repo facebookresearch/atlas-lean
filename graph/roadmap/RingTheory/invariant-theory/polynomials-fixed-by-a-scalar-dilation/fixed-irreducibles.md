@@ -1,12 +1,12 @@
 # Counting irreducible polynomials fixed by a scalar dilation
 
-Let $a\in\mathbb F_q^\times$ be different from $1$, and let $k$ be its multiplicative order. For $n\ge1$, let $N_a(n)$ count the monic irreducible polynomials $f\in\mathbb F_q[X]$ of degree $n$ satisfying $f(aX)=f(X)$ in $\mathbb F_q[X]$.
+Let $q$ be a prime power, let $a\in\mathbb F_q^\times\setminus\{1\}$, and let $k$ be the multiplicative order of $a$. For each positive integer $n$, let $N_a(n)$ be the number of monic irreducible polynomials $f\in\mathbb F_q[X]$ of degree $n$ satisfying $f(aX)=f(X)$ as a polynomial identity.
 
-If $k$ does not divide $n$, then $N_a(n)=0$. Otherwise write $n=mk$ with $m\ge1$. The count is
+If $k\nmid n$, then $N_a(n)=0$. If $n=mk$ for a positive integer $m$, then
 
 $$N_a(mk)=\frac{\varphi(k)}{mk}\sum_{\substack{d\mid m\\\gcd(d,k)=1}}\mu(d)\bigl(q^{m/d}-1\bigr).$$
 
-Here $d$ ranges over positive divisors of $m$ coprime to $k$, $\varphi$ denotes Euler's totient function, and $\mu$ is the arithmetic Möbius function.
+The sum is over positive divisors $d$ of $m$ coprime to $k$. Here $\varphi$ is Euler's totient function and $\mu$ is the arithmetic Möbius function. The sum is signed and the division is exact.
 
 ## Depends on
 
@@ -19,13 +19,13 @@ Here $d$ ranges over positive divisors of $m$ coprime to $k$, $\varphi$ denotes 
 
 ## Proof depends on
 
-- [The fixed polynomials of a scalar dilation](composition-with-the-orbit-polynomial.md)
-- [Degrees of polynomials fixed by a scalar dilation](fixed-degrees.md)
-- [Polynomial shift](../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift.md), for the change from $g(X^k-1)$ to $F(X^k)$ in the enumeration.
+- [Degrees of polynomials fixed by a scalar dilation](fixed-degrees.md), which rules out positive degrees not divisible by $k$.
+- [Power compositions and dilation-fixed irreducibles](power-composition-correspondence.md), which identifies the fixed irreducibles of degree $mk$ with the irreducible power compositions counted below.
+- [Counting irreducible power compositions](power-composition-enumeration.md), which evaluates that count.
 
-## Expansion
+## Proof
 
-Formalize the reduction to counting irreducible compositions $F(X^k)$ and the enumeration formula invoked just before Theorem 3.2 in Reis, §3.1, p. 1092.
+The fixed-polynomial characterization gives the degree restriction. In a degree $mk$, the correspondence identifies $N_a(mk)$ with the number of monic irreducible polynomials of the form $F(X^k)$ with $F$ of degree $m$. Applying the power-composition count gives the formula.
 
 ## Related results
 
@@ -33,4 +33,4 @@ Formalize the reduction to counting irreducible compositions $F(X^k)$ and the en
 
 ## Sources
 
-- T. Garefalakis’s count, as presented by Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorem 3.2 and the preceding paragraph, p. 1092; read as [arXiv:1608.03915v2](https://arxiv.org/abs/1608.03915v2), §3.1 (beginning on p. 5), Theorem 4, p. 6. Reis attributes this formula to [3, Theorem 4].
+- T. Garefalakis's count as presented by Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094; read as [arXiv:1608.03915v2](https://arxiv.org/pdf/1608.03915v2) (2016), §3.1, p. 6, Theorem 4 and the preceding paragraph. Reis attributes the dilation count to [3, Theorem 4].

@@ -138,12 +138,6 @@ theorem run_oracle_congr {r r' : ℕ → Bool} {fuel : ℕ} {c : Configuration M
       rw [run_succ_of_code_eq_some hc, hstep, ih h1 fun j hj => hr j (by simp [hj])]
       rfl
 
-theorem eval_seed_congr {m : ℕ} {r r' : Fin m → Bool} {N i t : ℕ} {b : Bool} {qs : List ℕ}
-    (h : eval M m r N i t = some (b, qs))
-    (hr : ∀ j ∈ qs, seedOracle m r j = seedOracle m r' j) :
-    eval M m r' N i t = some (b, qs) :=
-  run_oracle_congr h hr
-
 -- The identity sampler's program: label `0` pops one marker bit of the self-delimiting block;
 -- after a `1` it pops and discards the payload bit and loops, and after the closing `0` it jumps
 -- to label `1`. Label `1` is the read label, and label `2` pushes the state to the output stack
@@ -345,7 +339,7 @@ def locallySamplableDistributions : LocalSamplingTheory where
   sampler_iff _ _ _ := Iff.rfl
   distribution_iff _ _ := Iff.rfl
   read_bound _ _ _ _ _ _ _ _ h := length_le_of_run_eq_some h
-  read_locality _ _ _ _ _ _ _ _ _ h hr := eval_seed_congr h hr
+  read_locality _ _ _ _ _ _ _ _ _ h hr := run_oracle_congr h hr
   uniform :=
     have ⟨M, hM⟩ := exists_eval_identity
     ⟨7, by norm_num, ⟨M, fun N r i => ⟨[i.val], hM N r i⟩⟩, fun N => N, fun _ r => r,

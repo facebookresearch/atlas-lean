@@ -7,12 +7,17 @@ The pages below state all three criteria for time-invariant systems on finite-di
 - [Controllability of a linear control system](is-controllable-on.md)
 - [Controllability Gramian](gramian.md)
 - [Quadratic form of the Gramian](inner-gramian-apply.md)
+- [Directional smoothing for diffusion with linear drift](directional-smoothing-for-diffusion-with-linear-drift.md)
 - [Gramian criterion for controllability](is-controllable-on-iff-bijective-gramian.md)
 - [Kalman subspace](kalman-subspace.md)
 - [Kalman rank condition, dual form](kalman-subspace-eq-top-iff.md)
 - [Kalman rank condition](is-controllable-on-iff-kalman.md)
 - [Kalman condition and Hautus test for real matrices](kalman-matrix-iff-hautus.md)
 - [Hautus test for controllability](is-controllable-on-iff-hautus.md)
+
+## Distributed control for an interval wave
+
+- [Reachable states and least control cost for an interval wave in one period](one-period-control-cost-for-an-interval-wave.md)
 
 ## Time-varying and discrete-time systems
 

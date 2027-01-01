@@ -7,4 +7,4 @@ call itself or a later declaration. Within a body, gates may read only inputs an
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The representation of ordered single-result declarations is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The representation of ordered single-result declarations is defined here.

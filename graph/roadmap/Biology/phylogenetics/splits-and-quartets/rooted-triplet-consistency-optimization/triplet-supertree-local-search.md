@@ -8,13 +8,13 @@ and the **triplet supertree problem** asks for $T^*$ maximizing it. The problem 
 
 **Triplet summation.** Let $\sigma_P(ab|c) = \sum_i [\![ ab|c \in \mathrm{Tr}(T_i)]\!]$ count input trees displaying $ab|c$, extended to pairwise disjoint leaf sets by $\sigma_P(AB|C) = \sum_{a\in A, b \in B, c\in C}\sigma_P(ab|c)$, and for pairwise non-nested nodes $u, v, w$ of $T$ let $\sigma_{P,T}(uv|w) = \sigma_P(\mathrm{Le}(T_u)\mathrm{Le}(T_v)|\mathrm{Le}(T_w))$. An **immediate triplet** $yz \bowtie v$ at node $v$ means $y, z$ are siblings whose parent is a sibling of $v$.
 
-**Lemma (score change of one SPR).** If $yz \bowtie v$ is an immediate triplet in $T$ and $T' = \mathrm{SPR}_T(v, y)$ regrafts $T_v$ onto the edge above $y$, then
+**Lemma (score change of one SPR).** Let $T$ be binary, that is, every internal node has exactly two children. If $yz \bowtie v$ is an immediate triplet in $T$ and $T' = \mathrm{SPR}_T(v, y)$ regrafts $T_v$ onto the edge above $y$, then
 
 $$S(P,T') - S(P,T) = \sigma_{P,T}(vy|z) - \sigma_{P,T}(yz|v).$$
 
 The same difference governs the comparison of regrafting $v$ above a node $b$ with children $y, z$ versus above $y$.
 
-**Theorem (complexity).** After a one-time $O(kn^3)$ pass that counts how many of the $k$ input trees display each triplet over the $n$ taxa, the best tree in the full SPR neighbourhood and in the full TBR neighbourhood of a supertree can each be found in $O(n^3)$ time, compared with $O(kn^4)$ and $O(kn^5)$ for naive evaluation.
+**Theorem (complexity).** After a one-time $O(kn^3)$ pass that counts how many of the $k$ input trees display each triplet over the $n$ taxa, the best tree in the full SPR neighbourhood and in the full TBR neighbourhood of a binary supertree can each be found in $O(n^3)$ time, compared with $O(kn^4)$ and $O(kn^5)$ for naive evaluation.
 
 ## Depends on
 

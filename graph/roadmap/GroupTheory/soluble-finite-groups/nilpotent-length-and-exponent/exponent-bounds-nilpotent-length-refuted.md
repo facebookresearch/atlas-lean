@@ -4,4 +4,4 @@ There are primes $p, q$, exponents $\alpha, \beta$ and a finite group of exponen
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.26 (F. Gross; V. D. Mazurov); resolution: E. I. Khukhro, Algebra and Logic 17 (1978), 473-482, Kourovka Archive, Problem 3.26: No, not always, https://arxiv.org/abs/1401.0300v49.
+- Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, Problem 3.26 (not read; unverified); resolution: E. I. Khukhro, Algebra and Logic 17 (1978), 473-482 (not read; unverified).

@@ -47,6 +47,9 @@
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)
 
+- [Parent choice in the finite mutation ratchet](ratchet-parent.md)
+- [Random draws for the finite mutation ratchet](ratchet-draws.md)
+- [Inheritance and mutation in the finite ratchet](ratchet-loads.md)
 - [Almost-sure repeated clicking of a finite mutation ratchet](muller-s-ratchet-model-and-almost-sure-clicking.md)
 
 - [Copy](copy.md)
@@ -85,10 +88,10 @@
 - [Moran Network](moran-network.md)
 - [Moran Rate](moran-rate.md)
 - [The Moran model of size `N`](moran-model.md)
-- [Killed ancestral selection graph duality for the mutation–selection equation](duality-and-absorption.md)
 
 ## Phase-variable genes under reversible mutation and selection
 
 - [Mutation matrix of phase-variable genes](mutation-matrix.md)
 - [Pure mutation model](mutation-step.md)
 - [Mutation–selection model](selection-step.md)
+- [Asymptotic click rate of Muller's ratchet](asymptotic-click-rate-of-mullers-ratchet.md)

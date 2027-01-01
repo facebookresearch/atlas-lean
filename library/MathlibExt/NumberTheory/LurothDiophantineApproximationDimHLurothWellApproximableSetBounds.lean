@@ -47,13 +47,7 @@ private def digits (w : Word) (k : ℕ) : ℕ :=
 private noncomputable def wordOf (x : ℝ) (n : ℕ) : Word :=
   ⟨n, lurothDigitSeq x n - 2, fun k => lurothDigitSeq x k - 2⟩
 
-private theorem digit_ge_two {x : ℝ} (hx : x ∈ Ioc 0 1) (n : ℕ) :
-    2 ≤ lurothDigitSeq x n := by
-  have he := lurothConvergent_lt_le x hx n
-  have hp := one_div_pos.mp (he.1.trans_le he.2)
-  have hd := pos_of_mul_pos_left hp (Nat.cast_nonneg _)
-  have hd' : (1 : ℝ) < lurothDigitSeq x n := sub_pos.mp hd
-  exact_mod_cast hd'
+open exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero (digit_ge_two)
 
 private theorem digits_wordOf {x : ℝ} (hx : x ∈ Ioc 0 1) {n k : ℕ} (hk : k ≤ n) :
     digits (wordOf x n) k = lurothDigitSeq x k := by

@@ -39,8 +39,9 @@ private theorem foldl_xor_init (l : List ℕ) (init : ℕ) :
       _ = init ^^^ (a ^^^ List.foldl Nat.xor 0 t) := Nat.xor_assoc _ _ _
       _ = init ^^^ List.foldl Nat.xor 0 (a :: t) := by rw [e3]
 
-/-- `foldl` with `Nat.xor` over a cons cell. -/
-private theorem cons_fold (a : ℕ) (s : List ℕ) :
+/-- **Nim-sum of a cons list.** For a natural number `a` and a list `s` of naturals, the
+left fold of `Nat.xor` from `0` over `a :: s` equals `a` xor the same fold over `s`. -/
+theorem cons_fold (a : ℕ) (s : List ℕ) :
     List.foldl Nat.xor 0 (a :: s) = (a ^^^ List.foldl Nat.xor 0 s) := by
   have hz : Nat.xor 0 a = a := Nat.zero_xor a
   calc List.foldl Nat.xor 0 (a :: s)
@@ -48,8 +49,10 @@ private theorem cons_fold (a : ℕ) (s : List ℕ) :
     _ = List.foldl Nat.xor a s := by rw [hz]
     _ = (a ^^^ List.foldl Nat.xor 0 s) := foldl_xor_init s a
 
-/-- Replacing heap `idx` by `y` xors out the old heap and xors in `y`. -/
-private theorem foldl_set (pos : List ℕ) (idx y : ℕ) (h : idx < pos.length) :
+/-- **Nim-sum after replacing one entry.** For a list `pos` of naturals, an index
+`idx < pos.length` and a natural `y`, the left fold of `Nat.xor` from `0` over `pos.set idx y`
+equals the same fold over `pos`, xor the old entry `pos[idx]`, xor `y`. -/
+theorem foldl_set (pos : List ℕ) (idx y : ℕ) (h : idx < pos.length) :
     List.foldl Nat.xor 0 (pos.set idx y)
       = (List.foldl Nat.xor 0 pos ^^^ pos[idx]'h ^^^ y) := by
   revert h

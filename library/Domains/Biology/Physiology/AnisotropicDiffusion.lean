@@ -54,23 +54,29 @@ For `α ∈ [0, π]`, the apparent diffusion coefficient is
 The mean diffusivity is `meanDiffusivity = D_L / 3 + 2 * D_T / 3` and the anisotropy is
 `anisotropy = D_L - D_T`. The structure imposes no sign conditions on `D_L`, `D_T` or `S₀`. -/
 structure SignalModel (D_L D_T S₀ : ℝ) where
+  /-- The apparent diffusion coefficient `apparentDiffusion α` of an airway at angle `α`. -/
   apparentDiffusion : ℝ → ℝ
   apparentDiffusion_eq : ∀ α ∈ Set.Icc 0 Real.pi,
     apparentDiffusion α = D_L * Real.cos α ^ 2 + D_T * Real.sin α ^ 2
+  /-- The single-airway signal `airwaySignal b α` at diffusion weighting `b` and angle `α`. -/
   airwaySignal : ℝ → ℝ → ℝ
   airwaySignal_eq : ∀ b : ℝ, 0 ≤ b → ∀ α ∈ Set.Icc 0 Real.pi,
     airwaySignal b α = S₀ * Real.exp (-b * apparentDiffusion α)
+  /-- The orientation density `orientationDensity α` at angle `α`. -/
   orientationDensity : ℝ → ℝ
   orientationDensity_eq : ∀ α ∈ Set.Icc 0 Real.pi,
     orientationDensity α = Real.sin α / 2
+  /-- The voxel signal `voxelSignal b` at diffusion weighting `b`. -/
   voxelSignal : ℝ → ℝ
   voxelSignal_average : ∀ b : ℝ, 0 ≤ b →
     voxelSignal b = ∫ α in (0 : ℝ)..Real.pi, orientationDensity α * airwaySignal b α
   voxelSignal_eq : ∀ b : ℝ, 0 ≤ b →
     voxelSignal b = S₀ * ∫ α in (0 : ℝ)..Real.pi,
       (Real.sin α / 2) * Real.exp (-b * (D_L * Real.cos α ^ 2 + D_T * Real.sin α ^ 2))
+  /-- The mean diffusivity. -/
   meanDiffusivity : ℝ
   meanDiffusivity_eq : meanDiffusivity = D_L / 3 + 2 * D_T / 3
+  /-- The anisotropy. -/
   anisotropy : ℝ
   anisotropy_eq : anisotropy = D_L - D_T
 

@@ -70,9 +70,6 @@ private theorem Computes.num {t : List Bool → List Bool} {f : E → ℕ} (hf :
     {x : List Bool} {e : E} (h : bitDecode x = some e) : decodeNat (t x) = f e :=
   Option.some.inj (hf.2 h)
 
-private theorem computes_self : Computes (E := E) (fun x => x) fun e => e :=
-  ⟨Cslib.Complexity.isPolyTime_id, fun h => h⟩
-
 private theorem computes_fst : Computes (E := α × β) firstFrame Prod.fst :=
   ⟨polyFirstFrame, fun h => (decode_pair_fields h).1⟩
 

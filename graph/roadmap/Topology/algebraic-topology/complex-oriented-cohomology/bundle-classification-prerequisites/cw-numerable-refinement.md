@@ -7,7 +7,7 @@ $V\in\mathcal V$ lies in some $U\in\mathcal U$.
 ## Depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable covers by positive loci](numerable-covers-by-positive-loci.md)
 
 ## Proof depends on
 

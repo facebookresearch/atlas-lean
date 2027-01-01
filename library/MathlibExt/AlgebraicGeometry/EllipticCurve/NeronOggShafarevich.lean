@@ -56,23 +56,12 @@ private lemma nos_coefficients_mem {R k K : Type*} [CommRing R] [Field k] [Field
     algebraMap k K E.a₁ ∈ A ∧ algebraMap k K E.a₂ ∈ A ∧
       algebraMap k K E.a₃ ∈ A ∧ algebraMap k K E.a₄ ∈ A ∧
       algebraMap k K E.a₆ ∈ A ∧ algebraMap k K E.Δ ∈ A := by
-  constructor
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).a₁, E.integralModel_a₁_eq R⟩
-  constructor
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).a₂, E.integralModel_a₂_eq R⟩
-  constructor
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).a₃, E.integralModel_a₃_eq R⟩
-  constructor
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).a₄, E.integralModel_a₄_eq R⟩
-  constructor
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).a₆, E.integralModel_a₆_eq R⟩
-  · apply nos_mem_of_mem_range A hA
-    exact ⟨(E.integralModel R).Δ, E.integralModel_Δ_eq R⟩
+  exact ⟨nos_mem_of_mem_range A hA ⟨_, E.integralModel_a₁_eq R⟩,
+    nos_mem_of_mem_range A hA ⟨_, E.integralModel_a₂_eq R⟩,
+    nos_mem_of_mem_range A hA ⟨_, E.integralModel_a₃_eq R⟩,
+    nos_mem_of_mem_range A hA ⟨_, E.integralModel_a₄_eq R⟩,
+    nos_mem_of_mem_range A hA ⟨_, E.integralModel_a₆_eq R⟩,
+    nos_mem_of_mem_range A hA ⟨_, E.integralModel_Δ_eq R⟩⟩
 
 private lemma nos_discriminant_unit {R k K : Type*} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] [Field k] [Algebra R k] [IsFractionRing R k]
@@ -101,16 +90,18 @@ private lemma nos_nat_unit {R k K : Type*} [CommRing R] [IsDomain R]
     [Field K] [Algebra k K] (n : ℕ) [NeZero (n : IsLocalRing.ResidueField R)]
     (A : ValuationSubring K)
     (hA : (A.comap (algebraMap k K)).toSubring = (algebraMap R k).range) :
-    ∃ u : A, (u : K) = (n : K) ∧ IsUnit u := by
+    A.valuation (n : K) = 1 := by
   have hnres : IsLocalRing.residue R (n : R) ≠ 0 := by
     simpa using (NeZero.ne (n : IsLocalRing.ResidueField R))
-  have hnnot : (n : R) ∉ IsLocalRing.maximalIdeal R := fun hn ↦
-    hnres ((IsLocalRing.residue_eq_zero_iff (n : R)).mpr hn)
-  have hn : IsUnit (n : R) := IsLocalRing.notMem_maximalIdeal.mp hnnot
-  let f := nosToValuationSubring A hA
-  refine ⟨f (n : R), ?_, hn.map f⟩
-  change algebraMap k K (algebraMap R k (n : R)) = (n : K)
-  simp
+  have hn : IsUnit (n : R) := (IsLocalRing.residue_ne_zero_iff_isUnit _).mp hnres
+  simpa using (A.valuation_eq_one_iff _).mp (hn.map (nosToValuationSubring A hA))
+
+/-- Let `A` be a valuation subring of a field `K`. If `a ∈ A`, then
+`A.valuation (a * x) ≤ A.valuation x` for every `x : K`. -/
+private lemma nos_valuation_mul_le {K : Type*} [Field K] (A : ValuationSubring K) {a : K}
+    (ha : a ∈ A) (x : K) : A.valuation (a * x) ≤ A.valuation x := by
+  rw [Valuation.map_mul]
+  exact mul_le_of_le_one_left zero_le ((A.valuation_le_one_iff a).mpr ha)
 
 private def nosLocalEquation {K : Type*} [CommRing K] (W : WeierstrassCurve K)
     (z w : K) : Prop :=
@@ -171,16 +162,14 @@ private lemma nos_line_root {K : Type*} [Field K] (W : WeierstrassCurve K)
   linear_combination h
 
 private lemma nos_secant_symmetric {K : Type*} [Field K] (W : WeierstrassCurve K)
-    {x₁ x₂ l c : K}
+    {x₁ x₂ x₃ l c : K} (hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃)
     (h₁ : -x₁ ^ 3 + nosLineQ₂ W l * x₁ ^ 2 + nosLineQ₁ W l c * x₁ +
       nosLineQ₀ W c = 0)
     (h₂ : -x₂ ^ 3 + nosLineQ₂ W l * x₂ ^ 2 + nosLineQ₁ W l c * x₂ +
       nosLineQ₀ W c = 0)
     (hx : x₁ ≠ x₂) :
-    let x₃ := nosLineQ₂ W l - x₁ - x₂
     nosLineQ₁ W l c = -(x₁ * x₂ + x₁ * x₃ + x₂ * x₃) ∧
       nosLineQ₀ W c = x₁ * x₂ * x₃ := by
-  dsimp
   have hdx : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
   have hdiff : (x₁ - x₂) *
       (-(x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2) + nosLineQ₂ W l * (x₁ + x₂) +
@@ -188,8 +177,8 @@ private lemma nos_secant_symmetric {K : Type*} [Field K] (W : WeierstrassCurve K
     linear_combination h₁ - h₂
   have hs := (mul_eq_zero.mp hdiff).resolve_left hdx
   constructor
-  · linear_combination hs
-  · linear_combination h₁ - x₁ * hs
+  · linear_combination hs - (x₁ + x₂) * hs₁
+  · linear_combination h₁ - x₁ * hs + x₁ * x₂ * hs₁
 
 private lemma nos_transformed_leading {K : Type*} [Field K] (W : WeierstrassCurve K)
     {x₁ x₂ x₃ y₁ y₂ y₃ l c : K}
@@ -241,44 +230,16 @@ private lemma nos_transformed_vieta {K : Type*} [Field K] (W : WeierstrassCurve 
   field_simp [hy₁, hy₂, hy₃, hc]
   ring
 
-private lemma nos_secant_vieta {K : Type*} [Field K] (W : WeierstrassCurve K)
-    {x₁ x₂ x₃ y₁ y₂ y₃ l c : K}
-    (h₁ : WeierstrassCurve.Affine.Equation W x₁ y₁)
-    (h₂ : WeierstrassCurve.Affine.Equation W x₂ y₂) (hx : x₁ ≠ x₂)
-    (hy₁eq : y₁ = l * x₁ + c) (hy₂eq : y₂ = l * x₂ + c)
-    (hy₃eq : y₃ = l * x₃ + c) (hx₃ : x₃ = nosLineQ₂ W l - x₁ - x₂)
-    (hy₁ : y₁ ≠ 0) (hy₂ : y₂ ≠ 0) (hy₃ : y₃ ≠ 0) (hc : c ≠ 0) :
-    nosLineC₃ W (-l / c) * (-x₁ / y₁ + -x₂ / y₂ + -x₃ / y₃) +
-      nosLineC₂ W (-l / c) (-1 / c) = 0 := by
-  have hr₁ := nos_line_root W h₁ hy₁eq
-  have hr₂ := nos_line_root W h₂ hy₂eq
-  obtain ⟨hs₂, hs₃⟩ := nos_secant_symmetric W hr₁ hr₂ hx
-  apply nos_transformed_vieta W (x₁ := x₁) (x₂ := x₂) (x₃ := x₃)
-    (y₁ := y₁) (y₂ := y₂) (y₃ := y₃) (l := l) (c := c)
-  · rw [hx₃]
-    ring
-  · simpa only [hx₃] using hs₂
-  · simpa only [hx₃] using hs₃
-  · exact hy₁eq
-  · exact hy₂eq
-  · exact hy₃eq
-  · exact hy₁
-  · exact hy₂
-  · exact hy₃
-  · exact hc
-
 private lemma nos_tangent_symmetric {K : Type*} [Field K] (W : WeierstrassCurve K)
-    {x l c : K}
+    {x x₃ l c : K} (hs₁ : nosLineQ₂ W l = x + x + x₃)
     (hroot : -x ^ 3 + nosLineQ₂ W l * x ^ 2 + nosLineQ₁ W l c * x +
       nosLineQ₀ W c = 0)
     (hderiv : -3 * x ^ 2 + 2 * nosLineQ₂ W l * x + nosLineQ₁ W l c = 0) :
-    let x₃ := nosLineQ₂ W l - 2 * x
     nosLineQ₁ W l c = -(x * x + x * x₃ + x * x₃) ∧
       nosLineQ₀ W c = x * x * x₃ := by
-  dsimp
   constructor
-  · linear_combination hderiv
-  · linear_combination hroot - x * hderiv
+  · linear_combination hderiv - 2 * x * hs₁
+  · linear_combination hroot - x * hderiv + x ^ 2 * hs₁
 
 private lemma nos_tangent_derivative_of_mul {K : Type*} [Field K] (W : WeierstrassCurve K)
     {x y l c : K} (hc : c = y - l * x)
@@ -288,30 +249,6 @@ private lemma nos_tangent_derivative_of_mul {K : Type*} [Field K] (W : Weierstra
   rw [hc]
   dsimp [nosLineQ₂, nosLineQ₁]
   linear_combination hl
-
-private lemma nos_tangent_vieta {K : Type*} [Field K] (W : WeierstrassCurve K)
-    {x x₃ y y₃ l c : K} (h : WeierstrassCurve.Affine.Equation W x y)
-    (hyEq : y = l * x + c) (hy₃eq : y₃ = l * x₃ + c)
-    (hx₃ : x₃ = nosLineQ₂ W l - 2 * x)
-    (hderiv : -3 * x ^ 2 + 2 * nosLineQ₂ W l * x + nosLineQ₁ W l c = 0)
-    (hy : y ≠ 0) (hy₃ : y₃ ≠ 0) (hc : c ≠ 0) :
-    nosLineC₃ W (-l / c) * (-x / y + -x / y + -x₃ / y₃) +
-      nosLineC₂ W (-l / c) (-1 / c) = 0 := by
-  have hr := nos_line_root W h hyEq
-  obtain ⟨hs₂, hs₃⟩ := nos_tangent_symmetric W hr hderiv
-  apply nos_transformed_vieta W (x₁ := x) (x₂ := x) (x₃ := x₃)
-    (y₁ := y) (y₂ := y) (y₃ := y₃) (l := l) (c := c)
-  · rw [hx₃]
-    ring
-  · simpa only [hx₃] using hs₂
-  · simpa only [hx₃] using hs₃
-  · exact hyEq
-  · exact hyEq
-  · exact hy₃eq
-  · exact hy
-  · exact hy
-  · exact hy₃
-  · exact hc
 
 private lemma nos_transformed_line {K : Type*} [Field K]
     {x y l c : K} (hy : y ≠ 0) (hc : c ≠ 0) (hline : y = l * x + c) :
@@ -333,15 +270,11 @@ private lemma nos_tangent_transform {K : Type*} [Field K] (W : WeierstrassCurve 
     {x y z w l c : K} (h : WeierstrassCurve.Affine.Equation W x y) (hy : y ≠ 0)
     (hden : 2 * y + W.a₁ * x + W.a₃ ≠ 0)
     (hz : z = -x / y) (hw : w = -1 / y)
-    (hl : l = (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) /
-      (2 * y + W.a₁ * x + W.a₃))
+    (hlmul : l * (2 * y + W.a₁ * x + W.a₃) =
+      3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y)
     (hc : c = y - l * x) (hU : nosChordU W z w w ≠ 0) :
     c ≠ 0 ∧ -l / c = nosChordV W z z w / nosChordU W z w w ∧
       -1 / c = w - (nosChordV W z z w / nosChordU W z w w) * z := by
-  have hlmul : l * (2 * y + W.a₁ * x + W.a₃) =
-      3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y := by
-    rw [hl]
-    exact div_mul_cancel₀ _ hden
   have hcurve := (WeierstrassCurve.Affine.equation_iff (W := W) x y).mp h
   have hUy : nosChordU W z w w * y ^ 2 = x ^ 3 - W.a₄ * x - 2 * W.a₆ + W.a₃ * y := by
     rw [hz, hw]
@@ -363,22 +296,17 @@ private lemma nos_tangent_transform {K : Type*} [Field K] (W : WeierstrassCurve 
     have hzero : nosChordU W z w w * y ^ 2 = 0 := by
       linear_combination hcD
     exact (mul_ne_zero hU (pow_ne_zero 2 hy)) hzero
-  refine ⟨hc0, ?_, ?_⟩
-  · apply (div_eq_div_iff hc0 hU).mpr
+  have ha : -l / c = nosChordV W z z w / nosChordU W z w w := by
+    apply (div_eq_div_iff hc0 hU).mpr
     apply mul_right_cancel₀ hden
     linear_combination -nosChordU W z w w * hlmul - nosChordV W z z w * hcD +
       nosChordU W z w w * hVy
-  · have hline : y = l * x + c := by
-      rw [hc]
-      ring
-    have htrans := nos_transformed_line hy hc0 hline
-    have ha : -l / c = nosChordV W z z w / nosChordU W z w w := by
-      apply (div_eq_div_iff hc0 hU).mpr
-      apply mul_right_cancel₀ hden
-      linear_combination -nosChordU W z w w * hlmul - nosChordV W z z w * hcD +
-        nosChordU W z w w * hVy
-    rw [← ha, hw, hz]
-    linear_combination -htrans
+  refine ⟨hc0, ha, ?_⟩
+  have hline : y = l * x + c := by
+    rw [hc]
+    ring
+  rw [← ha, hw, hz]
+  linear_combination -nos_transformed_line hy hc0 hline
 
 private lemma nos_chord_z_ne {K : Type*} [Field K] (W : WeierstrassCurve K)
     {x₁ x₂ y₁ y₂ z₁ z₂ w₁ w₂ : K} (hx : x₁ ≠ x₂)
@@ -422,51 +350,23 @@ private lemma nos_chord_U_unit {K : Type*} [Field K] (W : WeierstrassCurve K)
     (hw₂ : A.valuation w₂ = A.valuation z₂ ^ 3) :
     A.valuation (nosChordU W z₁ w₁ w₂) = 1 := by
   let v := A.valuation
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₂v : v W.a₂ ≤ 1 := (A.valuation_le_one_iff W.a₂).mpr ha₂
-  have ha₃v : v W.a₃ ≤ 1 := (A.valuation_le_one_iff W.a₃).mpr ha₃
-  have ha₄v : v W.a₄ ≤ 1 := (A.valuation_le_one_iff W.a₄).mpr ha₄
-  have ha₆v : v W.a₆ ≤ 1 := (A.valuation_le_one_iff W.a₆).mpr ha₆
   have hz₂' : v z₂ < 1 := hz₂.trans_lt hz₁
-  have hw₁' : v w₁ < 1 := by
-    rw [hw₁]
-    exact pow_lt_one₀ zero_le hz₁ (by decide)
-  have hw₂' : v w₂ < 1 := by
-    rw [hw₂]
-    exact pow_lt_one₀ zero_le hz₂' (by decide)
-  have hwadd : v (w₂ + w₁) < 1 := v.map_add_lt hw₂' hw₁'
-  have hwquad : v (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) < 1 := by
-    apply v.map_add_lt
-    · apply v.map_add_lt <;> simp only [v, Valuation.map_mul, Valuation.map_pow]
-      · exact pow_lt_one₀ zero_le hw₂' (by decide)
-      · exact (mul_le_of_le_one_right zero_le hw₁'.le).trans_lt hw₂'
-    · simp only [v, Valuation.map_pow]
-      exact pow_lt_one₀ zero_le hw₁' (by decide)
-  have hsmall : v (W.a₁ * z₁ + W.a₂ * z₁ ^ 2 + W.a₃ * (w₂ + w₁) +
-      W.a₄ * z₁ * (w₂ + w₁) + W.a₆ * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) < 1 := by
-    apply v.map_add_lt
-    · apply v.map_add_lt
-      · apply v.map_add_lt
-        · apply v.map_add_lt
-          · simp only [v, Valuation.map_mul]
-            exact (mul_le_of_le_one_left zero_le ha₁v).trans_lt hz₁
-          · simp only [v, Valuation.map_mul, Valuation.map_pow]
-            exact (mul_le_of_le_one_left zero_le ha₂v).trans_lt
-              (pow_lt_one₀ zero_le hz₁ (by decide))
-        · simp only [v, Valuation.map_mul]
-          exact (mul_le_of_le_one_left zero_le ha₃v).trans_lt hwadd
-      · simp only [v, Valuation.map_mul]
-        apply (mul_le_of_le_one_left zero_le ?_).trans_lt hwadd
-        exact (mul_le_of_le_one_left zero_le ha₄v).trans hz₁.le
-    · simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_left zero_le ha₆v).trans_lt hwquad
+  have hw₁' : v w₁ < 1 := hw₁.trans_lt (pow_lt_one₀ zero_le hz₁ (by decide))
+  have hw₂' : v w₂ < 1 := hw₂.trans_lt (pow_lt_one₀ zero_le hz₂' (by decide))
+  have hz₁A : z₁ ∈ A := A.mem_of_valuation_le_one _ hz₁.le
+  have hw₁A : w₁ ∈ A := A.mem_of_valuation_le_one _ hw₁'.le
+  have hw₂A : w₂ ∈ A := A.mem_of_valuation_le_one _ hw₂'.le
   rw [show nosChordU W z₁ w₁ w₂ =
-      1 - (W.a₁ * z₁ + W.a₂ * z₁ ^ 2 + W.a₃ * (w₂ + w₁) +
-        W.a₄ * z₁ * (w₂ + w₁) +
-          W.a₆ * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) by
+      1 - ((W.a₁ + W.a₂ * z₁) * z₁ + (W.a₃ + W.a₄ * z₁ + W.a₆ * w₂) * (w₂ + w₁) +
+        W.a₆ * w₁ * w₁) by
       simp only [nosChordU]
       ring]
-  exact v.map_one_sub_of_lt hsmall
+  apply v.map_one_sub_of_lt
+  refine v.map_add_lt (v.map_add_lt ?_ ?_) ?_
+  · exact (nos_valuation_mul_le A (add_mem ha₁ (mul_mem ha₂ hz₁A)) _).trans_lt hz₁
+  · exact (nos_valuation_mul_le A (add_mem (add_mem ha₃ (mul_mem ha₄ hz₁A))
+      (mul_mem ha₆ hw₂A)) _).trans_lt (v.map_add_lt hw₂' hw₁')
+  · exact (nos_valuation_mul_le A (mul_mem ha₆ hw₁A) _).trans_lt hw₁'
 
 private lemma nos_chord_V_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {z₁ z₂ w₂ : K}
@@ -475,40 +375,24 @@ private lemma nos_chord_V_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (hw₂ : A.valuation w₂ = A.valuation z₂ ^ 3) :
     A.valuation (nosChordV W z₁ z₂ w₂) ≤ A.valuation z₁ ^ 2 := by
   let v := A.valuation
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₂v : v W.a₂ ≤ 1 := (A.valuation_le_one_iff W.a₂).mpr ha₂
-  have ha₄v : v W.a₄ ≤ 1 := (A.valuation_le_one_iff W.a₄).mpr ha₄
   have hw₂b : v w₂ ≤ v z₁ ^ 2 := by
     rw [hw₂]
     exact (pow_le_pow_left₀ zero_le hz₂ 3).trans
       (pow_right_anti₀ zero_le hz₁.le (by decide : 2 ≤ 3))
-  have hw₂one : v w₂ ≤ 1 := hw₂b.trans (pow_le_one₀ zero_le hz₁.le)
-  have hzsum : v (z₂ + z₁) ≤ v z₁ :=
-    (v.map_add z₂ z₁).trans (max_le hz₂ le_rfl)
-  have h₁ : v (z₂ ^ 2) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_pow]
-    exact pow_le_pow_left₀ zero_le hz₂ 2
-  have h₂ : v (z₂ * z₁) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_mul, pow_two]
+  have hz₁A : z₁ ∈ A := A.mem_of_valuation_le_one _ hz₁.le
+  have hz₂A : z₂ ∈ A := A.mem_of_valuation_le_one _ (hz₂.trans hz₁.le)
+  have hw₂A : w₂ ∈ A :=
+    A.mem_of_valuation_le_one _ (hw₂b.trans (pow_le_one₀ zero_le hz₁.le))
+  rw [show nosChordV W z₁ z₂ w₂ = z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 +
+      (W.a₁ + W.a₂ * (z₂ + z₁) + W.a₄ * w₂) * w₂ by
+    simp only [nosChordV]
+    ring]
+  refine v.map_add_le (v.map_add_le (v.map_add_le ?_ ?_) (v.map_pow _ _).le) ?_
+  · exact (v.map_pow _ _).trans_le (pow_le_pow_left₀ zero_le hz₂ 2)
+  · rw [v.map_mul, pow_two]
     exact mul_le_mul_of_nonneg_right hz₂ zero_le
-  have h₃ : v (z₁ ^ 2) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_pow]
-    exact le_rfl
-  have h₄ : v (W.a₁ * w₂) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₁v).trans hw₂b
-  have h₅ : v (W.a₂ * (z₂ + z₁) * w₂) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_mul]
-    apply (mul_le_of_le_one_left zero_le ?_).trans hw₂b
-    exact (mul_le_of_le_one_left zero_le ha₂v).trans (hzsum.trans hz₁.le)
-  have h₆ : v (W.a₄ * w₂ ^ 2) ≤ v z₁ ^ 2 := by
-    simp only [v, Valuation.map_mul, Valuation.map_pow]
-    exact (mul_le_of_le_one_left zero_le ha₄v).trans
-      ((sq_le zero_le hw₂one).trans hw₂b)
-  have hadd {a b : K} (ha : v a ≤ v z₁ ^ 2) (hb : v b ≤ v z₁ ^ 2) :
-      v (a + b) ≤ v z₁ ^ 2 :=
-    (v.map_add a b).trans (max_le ha hb)
-  exact hadd (hadd (hadd (hadd (hadd h₁ h₂) h₃) h₄) h₅) h₆
+  · exact (nos_valuation_mul_le A (add_mem (add_mem ha₁ (mul_mem ha₂ (add_mem hz₂A hz₁A)))
+      (mul_mem ha₄ hw₂A)) _).trans hw₂b
 
 private lemma nos_chord_slope_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {z₁ z₂ w₁ w₂ : K}
@@ -523,10 +407,7 @@ private lemma nos_chord_slope_bound {K : Type*} [Field K] (W : WeierstrassCurve 
   let v := A.valuation
   have hU := nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hz₁ hz₂ hw₁ hw₂
   have hV := nos_chord_V_bound W A ha₁ ha₂ ha₄ hz₁ hz₂ hw₂
-  have hU0 : nosChordU W z₁ w₁ w₂ ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    rw [hU]
-    exact one_ne_zero
+  have hU0 : nosChordU W z₁ w₁ w₂ ≠ 0 := v.ne_zero_iff.mp (hU.trans_ne one_ne_zero)
   have hdz : z₂ - z₁ ≠ 0 := sub_ne_zero.mpr hz.symm
   have hslope : (w₂ - w₁) / (z₂ - z₁) =
       nosChordV W z₁ z₂ w₂ / nosChordU W z₁ w₁ w₂ := by
@@ -535,30 +416,15 @@ private lemma nos_chord_slope_bound {K : Type*} [Field K] (W : WeierstrassCurve 
   rw [hslope, v.map_div, hU, div_one]
   exact hV
 
-private lemma nos_tangent_U_unit {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) {z w : K}
-    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
-    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
-    (hz : A.valuation z < 1) (hw : A.valuation w = A.valuation z ^ 3) :
-    A.valuation (nosChordU W z w w) = 1 :=
-  nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hz le_rfl hw hw
-
-private lemma nos_tangent_V_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) {z w : K}
-    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₄ : W.a₄ ∈ A)
-    (hz : A.valuation z < 1) (hw : A.valuation w = A.valuation z ^ 3) :
-    A.valuation (nosChordV W z z w) ≤ A.valuation z ^ 2 :=
-  nos_chord_V_bound W A ha₁ ha₂ ha₄ hz le_rfl hw
-
 private lemma nos_tangent_slope_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {z w : K}
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     (hz : A.valuation z < 1) (hw : A.valuation w = A.valuation z ^ 3) :
     A.valuation (nosChordV W z z w / nosChordU W z w w) ≤ A.valuation z ^ 2 := by
-  rw [A.valuation.map_div, nos_tangent_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hz hw,
+  rw [A.valuation.map_div, nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hz le_rfl hw hw,
     div_one]
-  exact nos_tangent_V_bound W A ha₁ ha₂ ha₄ hz hw
+  exact nos_chord_V_bound W A ha₁ ha₂ ha₄ hz le_rfl hw
 
 private lemma nos_line_coefficients_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {a b : K} {s : A.ValueGroup}
@@ -569,64 +435,27 @@ private lemma nos_line_coefficients_bound {K : Type*} [Field K] (W : Weierstrass
     A.valuation (nosLineC₃ W a) = 1 ∧
       A.valuation (nosLineC₂ W a b) ≤ s ^ 2 := by
   let v := A.valuation
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₂v : v W.a₂ ≤ 1 := (A.valuation_le_one_iff W.a₂).mpr ha₂
-  have ha₃v : v W.a₃ ≤ 1 := (A.valuation_le_one_iff W.a₃).mpr ha₃
-  have ha₄v : v W.a₄ ≤ 1 := (A.valuation_le_one_iff W.a₄).mpr ha₄
-  have ha₆v : v W.a₆ ≤ 1 := (A.valuation_le_one_iff W.a₆).mpr ha₆
-  have hs₂one : s ^ 2 ≤ 1 := pow_le_one₀ zero_le hs.le
   have hs₃₂ : s ^ 3 ≤ s ^ 2 := pow_right_anti₀ zero_le hs.le (by decide)
-  have haone : v a ≤ 1 := ha.trans hs₂one
-  have hbone : v b ≤ 1 := hb.trans (hs₃₂.trans hs₂one)
-  have haa : v (a ^ 2) ≤ v a := by
-    simp only [v, Valuation.map_pow]
-    exact sq_le zero_le haone
-  have haaa : v (a ^ 3) ≤ v a := by
-    simp only [v, Valuation.map_pow]
-    exact pow_le_of_le_one zero_le haone (by decide)
-  have h₂a₄v : v ((2 : K) * W.a₄) ≤ 1 :=
-    (A.valuation_le_one_iff _).mpr (A.mul_mem (2 : K) W.a₄ (natCast_mem A 2) ha₄)
-  have h₃a₆v : v ((3 : K) * W.a₆) ≤ 1 :=
-    (A.valuation_le_one_iff _).mpr (A.mul_mem (3 : K) W.a₆ (natCast_mem A 3) ha₆)
   have halt : v a < 1 := ha.trans_lt (pow_lt_one₀ zero_le hs (by decide))
-  have hc₃₂ : v (W.a₂ * a) < 1 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₂v).trans_lt (ha.trans_lt
-      (pow_lt_one₀ zero_le hs (by decide)))
-  have hc₃₄ : v (W.a₄ * a ^ 2) < 1 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₄v).trans_lt
-      (haa.trans_lt halt)
-  have hc₃₆ : v (W.a₆ * a ^ 3) < 1 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₆v).trans_lt
-      (haaa.trans_lt halt)
+  have haA : a ∈ A := A.mem_of_valuation_le_one _ halt.le
+  have hbA : b ∈ A :=
+    A.mem_of_valuation_le_one _ (hb.trans (pow_le_one₀ zero_le hs.le))
   constructor
-  · rw [show nosLineC₃ W a =
-        1 + (W.a₂ * a + W.a₄ * a ^ 2 + W.a₆ * a ^ 3) by
+  · rw [show nosLineC₃ W a = 1 + (W.a₂ + W.a₄ * a + W.a₆ * a ^ 2) * a by
       simp only [nosLineC₃]
       ring]
-    exact v.map_one_add_of_lt (v.map_add_lt (v.map_add_lt hc₃₂ hc₃₄) hc₃₆)
-  · have h₁ : v (W.a₁ * a) ≤ s ^ 2 := by
-      simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_left zero_le ha₁v).trans ha
-    have h₂ : v (W.a₂ * b) ≤ s ^ 2 := by
-      simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_left zero_le ha₂v).trans (hb.trans hs₃₂)
-    have h₃ : v (W.a₃ * a ^ 2) ≤ s ^ 2 := by
-      simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_left zero_le ha₃v).trans (haa.trans ha)
-    have h₄ : v (2 * W.a₄ * a * b) ≤ s ^ 2 := by
-      simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_right zero_le hbone).trans
-        ((mul_le_of_le_one_left zero_le h₂a₄v).trans ha)
-    have h₆ : v (3 * W.a₆ * a ^ 2 * b) ≤ s ^ 2 := by
-      simp only [v, Valuation.map_mul]
-      exact (mul_le_of_le_one_right zero_le hbone).trans
-        ((mul_le_of_le_one_left zero_le h₃a₆v).trans (haa.trans ha))
-    have hadd {x y : K} (hx : v x ≤ s ^ 2) (hy : v y ≤ s ^ 2) :
-        v (x + y) ≤ s ^ 2 := (v.map_add x y).trans (max_le hx hy)
-    exact hadd (hadd (hadd (hadd h₁ h₂) h₃) h₄) h₆
+    exact v.map_one_add_of_lt ((nos_valuation_mul_le A (add_mem (add_mem ha₂
+      (mul_mem ha₄ haA)) (mul_mem ha₆ (pow_mem haA 2))) _).trans_lt halt)
+  · rw [show nosLineC₂ W a b = (W.a₁ + W.a₃ * a + (2 : ℕ) * W.a₄ * b +
+        (3 : ℕ) * W.a₆ * a * b) * a + W.a₂ * b by
+      simp only [nosLineC₂]
+      push_cast
+      ring]
+    refine v.map_add_le ((nos_valuation_mul_le A ?_ _).trans ha)
+      ((nos_valuation_mul_le A ha₂ _).trans (hb.trans hs₃₂))
+    exact add_mem (add_mem (add_mem ha₁ (mul_mem ha₃ haA))
+      (mul_mem (mul_mem (natCast_mem A 2) ha₄) hbA))
+      (mul_mem (mul_mem (mul_mem (natCast_mem A 3) ha₆) haA) hbA)
 
 private lemma nos_line_intercept_bound {K : Type*} [Field K]
     (A : ValuationSubring K) {z w a : K} {s : A.ValueGroup}
@@ -634,13 +463,9 @@ private lemma nos_line_intercept_bound {K : Type*} [Field K]
     (ha : A.valuation a ≤ s ^ 2) :
     A.valuation (w - a * z) ≤ s ^ 3 := by
   let v := A.valuation
-  apply (v.map_sub w (a * z)).trans
-  apply max_le
-  · exact hw.le
-  · simp only [v, Valuation.map_mul, hz]
-    calc
-      A.valuation a * s ≤ s ^ 2 * s := mul_le_mul_of_nonneg_right ha zero_le
-      _ = s ^ 3 := (pow_succ s 2).symm
+  apply v.map_sub_le hw.le
+  rw [v.map_mul, hz, pow_succ]
+  exact mul_le_mul_of_nonneg_right ha zero_le
 
 private lemma nos_vieta_sum_bound {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {z₁ z₂ z₃ a b : K} {s : A.ValueGroup}
@@ -685,26 +510,15 @@ private lemma nos_neg_parameter {K : Type*} [Field K] (W : WeierstrassCurve K)
       A.valuation (-z / d) = A.valuation z := by
   let v := A.valuation
   let d := 1 - W.a₁ * z - W.a₃ * w
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₃v : v W.a₃ ≤ 1 := (A.valuation_le_one_iff W.a₃).mpr ha₃
-  have hw' : v w < 1 := by
-    rw [hw]
-    exact pow_lt_one₀ zero_le hz (by decide)
-  have ha₁z : v (W.a₁ * z) < 1 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₁v).trans_lt hz
-  have ha₃w : v (W.a₃ * w) < 1 := by
-    simp only [v, Valuation.map_mul]
-    exact (mul_le_of_le_one_left zero_le ha₃v).trans_lt hw'
-  have ht : v (W.a₁ * z + W.a₃ * w) < 1 := v.map_add_lt ha₁z ha₃w
+  have hw' : v w < 1 := hw.trans_lt (pow_lt_one₀ zero_le hz (by decide))
+  have ht : v (W.a₁ * z + W.a₃ * w) < 1 :=
+    v.map_add_lt ((nos_valuation_mul_le A ha₁ z).trans_lt hz)
+      ((nos_valuation_mul_le A ha₃ w).trans_lt hw')
   have hd : v d = 1 := by
     change v (1 - W.a₁ * z - W.a₃ * w) = 1
     rw [show 1 - W.a₁ * z - W.a₃ * w = 1 - (W.a₁ * z + W.a₃ * w) by ring]
     exact v.map_one_sub_of_lt ht
-  have hd0 : d ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    rw [hd]
-    exact one_ne_zero
+  have hd0 : d ≠ 0 := v.ne_zero_iff.mp (hd.trans_ne one_ne_zero)
   have hdsub : v (d - 1) < 1 := by
     change v ((1 - W.a₁ * z - W.a₃ * w) - 1) < 1
     rw [show (1 - W.a₁ * z - W.a₃ * w) - 1 =
@@ -717,62 +531,49 @@ private lemma nos_neg_parameter {K : Type*} [Field K] (W : WeierstrassCurve K)
   · change v (-z / d) = v z
     rw [v.map_div, v.map_neg, hd, div_one]
 
+/-- Let `A` be a valuation subring of a field `K`. If `p` is a monic polynomial over `A` and
+`x : K` is a root of `p`, then `x ∈ A`. -/
+private lemma nos_mem_of_monic_root {K : Type*} [Field K] (A : ValuationSubring K) {x : K}
+    (p : Polynomial A) (hp : p.Monic) (hx : Polynomial.aeval x p = 0) : x ∈ A := by
+  obtain ⟨xA, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp ⟨p, hp, hx⟩
+  exact xA.property
+
+private def nosIntegralCurve {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A)
+    (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) : WeierstrassCurve A :=
+  ⟨⟨W.a₁, ha₁⟩, ⟨W.a₂, ha₂⟩, ⟨W.a₃, ha₃⟩, ⟨W.a₄, ha₄⟩, ⟨W.a₆, ha₆⟩⟩
+
 private lemma nos_y_mem_of_x_mem {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {x y : K}
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hx : x ∈ A)
     (hxy : WeierstrassCurve.Affine.Equation W x y) : y ∈ A := by
-  let a₁ : A := ⟨W.a₁, ha₁⟩
-  let a₂ : A := ⟨W.a₂, ha₂⟩
-  let a₃ : A := ⟨W.a₃, ha₃⟩
-  let a₄ : A := ⟨W.a₄, ha₄⟩
-  let a₆ : A := ⟨W.a₆, ha₆⟩
+  let WA := nosIntegralCurve W A ha₁ ha₂ ha₃ ha₄ ha₆
   let xA : A := ⟨x, hx⟩
-  let p : Polynomial A := Polynomial.X ^ 2 + Polynomial.C (a₁ * xA + a₃) * Polynomial.X -
-    Polynomial.C (xA ^ 3 + a₂ * xA ^ 2 + a₄ * xA + a₆)
-  have hp : p.Monic := by
-    dsimp [p]
-    monicity!
-  have hpy : Polynomial.aeval y p = 0 := by
-    rw [WeierstrassCurve.Affine.equation_iff (W := W) x y] at hxy
-    simp only [p, map_sub, map_add, map_mul, map_pow, Polynomial.aeval_X,
-      Polynomial.aeval_C]
-    change y ^ 2 + (W.a₁ * x + W.a₃) * y -
-      (x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) = 0
-    linear_combination hxy
-  have hy : IsIntegral A y := ⟨p, hp, hpy⟩
-  obtain ⟨yA, hyA⟩ := IsIntegrallyClosed.isIntegral_iff.mp hy
-  rw [← hyA]
-  exact yA.property
+  refine nos_mem_of_monic_root A (Polynomial.X ^ 2 + Polynomial.C (WA.a₁ * xA + WA.a₃) *
+    Polynomial.X - Polynomial.C (xA ^ 3 + WA.a₂ * xA ^ 2 + WA.a₄ * xA + WA.a₆))
+    (by monicity!) ?_
+  rw [WeierstrassCurve.Affine.equation_iff (W := W) x y] at hxy
+  simp only [map_sub, map_add, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
+  change y ^ 2 + (W.a₁ * x + W.a₃) * y -
+    (x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) = 0
+  linear_combination hxy
 
 private lemma nos_x_mem_of_y_mem {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {x y : K}
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hy : y ∈ A)
     (hxy : WeierstrassCurve.Affine.Equation W x y) : x ∈ A := by
-  let a₁ : A := ⟨W.a₁, ha₁⟩
-  let a₂ : A := ⟨W.a₂, ha₂⟩
-  let a₃ : A := ⟨W.a₃, ha₃⟩
-  let a₄ : A := ⟨W.a₄, ha₄⟩
-  let a₆ : A := ⟨W.a₆, ha₆⟩
+  let WA := nosIntegralCurve W A ha₁ ha₂ ha₃ ha₄ ha₆
   let yA : A := ⟨y, hy⟩
-  let p : Polynomial A := Polynomial.X ^ 3 + Polynomial.C a₂ * Polynomial.X ^ 2 +
-    Polynomial.C (a₄ - a₁ * yA) * Polynomial.X +
-      Polynomial.C (a₆ - yA ^ 2 - a₃ * yA)
-  have hp : p.Monic := by
-    dsimp [p]
-    monicity!
-  have hpx : Polynomial.aeval x p = 0 := by
-    rw [WeierstrassCurve.Affine.equation_iff (W := W) x y] at hxy
-    simp only [p, map_sub, map_add, map_mul, map_pow, Polynomial.aeval_X,
-      Polynomial.aeval_C]
-    change x ^ 3 + W.a₂ * x ^ 2 + (W.a₄ - W.a₁ * y) * x +
-      (W.a₆ - y ^ 2 - W.a₃ * y) = 0
-    linear_combination -hxy
-  have hx : IsIntegral A x := ⟨p, hp, hpx⟩
-  obtain ⟨xA, hxA⟩ := IsIntegrallyClosed.isIntegral_iff.mp hx
-  rw [← hxA]
-  exact xA.property
+  refine nos_mem_of_monic_root A (Polynomial.X ^ 3 + Polynomial.C WA.a₂ * Polynomial.X ^ 2 +
+    Polynomial.C (WA.a₄ - WA.a₁ * yA) * Polynomial.X +
+      Polynomial.C (WA.a₆ - yA ^ 2 - WA.a₃ * yA)) (by monicity!) ?_
+  rw [WeierstrassCurve.Affine.equation_iff (W := W) x y] at hxy
+  simp only [map_sub, map_add, map_mul, map_pow, Polynomial.aeval_X, Polynomial.aeval_C]
+  change x ^ 3 + W.a₂ * x ^ 2 + (W.a₄ - W.a₁ * y) * x +
+    (W.a₆ - y ^ 2 - W.a₃ * y) = 0
+  linear_combination -hxy
 
 private lemma nos_cubic_dominant {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {x : K} (ha₂ : W.a₂ ∈ A) (ha₄ : W.a₄ ∈ A)
@@ -780,32 +581,16 @@ private lemma nos_cubic_dominant {K : Type*} [Field K] (W : WeierstrassCurve K)
     A.valuation (x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) =
       A.valuation (x ^ 3) := by
   let v := A.valuation
-  have hxv : 1 < v x := by
-    rw [← not_le]
-    exact fun h ↦ hx ((A.valuation_le_one_iff x).mp h)
-  have ha₂v : v W.a₂ ≤ 1 := (A.valuation_le_one_iff W.a₂).mpr ha₂
-  have ha₄v : v W.a₄ ≤ 1 := (A.valuation_le_one_iff W.a₄).mpr ha₄
-  have ha₆v : v W.a₆ ≤ 1 := (A.valuation_le_one_iff W.a₆).mpr ha₆
-  have h₂ : v (W.a₂ * x ^ 2) < v (x ^ 3) := by
-    simp only [v, Valuation.map_mul, Valuation.map_pow]
-    exact mul_lt_of_le_one_of_lt ha₂v (pow_lt_pow_right₀ hxv (by decide))
-  have h₄ : v (W.a₄ * x) < v (x ^ 3) := by
-    simp only [v, Valuation.map_mul, Valuation.map_pow]
-    exact mul_lt_of_le_one_of_lt ha₄v (by
-      simpa only [pow_one] using pow_lt_pow_right₀ hxv (by decide : 1 < 3))
-  have h₆ : v W.a₆ < v (x ^ 3) := by
-    simp only [v, Valuation.map_pow]
-    exact ha₆v.trans_lt (by
-      simpa only [pow_zero] using pow_lt_pow_right₀ hxv (by decide : 0 < 3))
-  have h₃₂ : v (x ^ 3 + W.a₂ * x ^ 2) = v (x ^ 3) :=
-    v.map_add_eq_of_lt_left h₂
-  have h₃₂₄ : v (x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x) = v (x ^ 3) := by
-    rw [v.map_add_eq_of_lt_left]
-    · exact h₃₂
-    · rwa [h₃₂]
-  rw [v.map_add_eq_of_lt_left]
-  · exact h₃₂₄
-  · rwa [h₃₂₄]
+  have hxv : 1 < v x := lt_of_not_ge (mt (A.valuation_le_one_iff x).mp hx)
+  have hpow {m : ℕ} (hm : m < 3) : v (x ^ m) < v (x ^ 3) := by
+    simpa only [v.map_pow] using pow_lt_pow_right₀ hxv hm
+  have h₂ := (nos_valuation_mul_le A ha₂ (x ^ 2)).trans_lt (hpow (by decide))
+  have h₄ := (nos_valuation_mul_le A ha₄ (x ^ 1)).trans_lt (hpow (by decide))
+  have h₆ := (nos_valuation_mul_le A ha₆ (x ^ 0)).trans_lt (hpow (by decide))
+  rw [pow_one] at h₄
+  rw [pow_zero, mul_one] at h₆
+  rw [add_assoc, add_assoc]
+  exact v.map_add_eq_of_lt_left (v.map_add_lt h₂ (v.map_add_lt h₄ h₆))
 
 private lemma nos_nonintegral_valuations {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {x y : K}
@@ -816,65 +601,32 @@ private lemma nos_nonintegral_valuations {K : Type*} [Field K] (W : WeierstrassC
       A.valuation (y ^ 2) = A.valuation (x ^ 3) := by
   let v := A.valuation
   have hy : y ∉ A := fun hy ↦ hx (nos_x_mem_of_y_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hy hxy)
-  have hxv : 1 < v x := by
-    rw [← not_le]
-    exact fun h ↦ hx ((A.valuation_le_one_iff x).mp h)
-  have hyv : 1 < v y := by
-    rw [← not_le]
-    exact fun h ↦ hy ((A.valuation_le_one_iff y).mp h)
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₃v : v W.a₃ ≤ 1 := (A.valuation_le_one_iff W.a₃).mpr ha₃
+  have hxv : 1 < v x := lt_of_not_ge (mt (A.valuation_le_one_iff x).mp hx)
+  have hyv : 1 < v y := lt_of_not_ge (mt (A.valuation_le_one_iff y).mp hy)
+  have ha₁xy : v (W.a₁ * x * y) ≤ v x * v y := by
+    rw [mul_assoc, ← v.map_mul]
+    exact nos_valuation_mul_le A ha₁ _
+  have ha₃y : v (W.a₃ * y) ≤ v y := nos_valuation_mul_le A ha₃ y
   have hrhs := nos_cubic_dominant W A ha₂ ha₄ ha₆ hx
   have heq := congrArg v ((WeierstrassCurve.Affine.equation_iff (W := W) x y).mp hxy)
   have hvxy : v x < v y := by
     by_contra h
     have hyx : v y ≤ v x := le_of_not_gt h
-    have hy2 : v (y ^ 2) < v (x ^ 3) := by
-      simp only [v, Valuation.map_pow]
-      exact (pow_le_pow_left₀ zero_le hyx 2).trans_lt
-        (pow_lt_pow_right₀ hxv (by decide : 2 < 3))
-    have ha₁xy : v (W.a₁ * x * y) < v (x ^ 3) := by
-      simp only [v, Valuation.map_mul, Valuation.map_pow]
-      calc
-        v W.a₁ * v x * v y ≤ 1 * v x * v y :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ha₁v zero_le) zero_le
-        _ = v x * v y := by rw [one_mul]
-        _ ≤ v x * v x := mul_le_mul_of_nonneg_left hyx zero_le
-        _ = (v x) ^ 2 := (pow_two _).symm
-        _ < (v x) ^ 3 := pow_lt_pow_right₀ hxv (by decide)
-    have ha₃y : v (W.a₃ * y) < v (x ^ 3) := by
-      simp only [v, Valuation.map_mul, Valuation.map_pow]
-      calc
-        v W.a₃ * v y ≤ 1 * v y := mul_le_mul_of_nonneg_right ha₃v zero_le
-        _ = v y := one_mul _
-        _ ≤ v x := hyx
-        _ = (v x) ^ 1 := (pow_one _).symm
-        _ < (v x) ^ 3 := pow_lt_pow_right₀ hxv (by decide)
-    have hlhs : v (y ^ 2 + W.a₁ * x * y + W.a₃ * y) < v (x ^ 3) :=
-      v.map_add_lt (v.map_add_lt hy2 ha₁xy) ha₃y
-    rw [hrhs] at heq
-    exact (ne_of_lt hlhs) heq
-  have ha₁xy : v (W.a₁ * x * y) < v (y ^ 2) := by
-    simp only [v, Valuation.map_mul, Valuation.map_pow]
-    calc
-      v W.a₁ * v x * v y ≤ 1 * v x * v y :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ha₁v zero_le) zero_le
-      _ = v x * v y := by rw [one_mul]
-      _ < v y * v y := mul_lt_mul_of_pos_right hvxy (zero_lt_one.trans hyv)
-      _ = (v y) ^ 2 := (pow_two _).symm
-  have ha₃y : v (W.a₃ * y) < v (y ^ 2) := by
-    simp only [v, Valuation.map_mul, Valuation.map_pow]
-    calc
-      v W.a₃ * v y ≤ 1 * v y := mul_le_mul_of_nonneg_right ha₃v zero_le
-      _ = v y := one_mul _
-      _ < v y * v y := lt_mul_self hyv
-      _ = (v y) ^ 2 := (pow_two _).symm
-  have hlhs : v (y ^ 2 + W.a₁ * x * y + W.a₃ * y) = v (y ^ 2) := by
-    rw [v.map_add_eq_of_lt_left]
-    · exact v.map_add_eq_of_lt_left ha₁xy
-    · rwa [v.map_add_eq_of_lt_left ha₁xy]
+    have hlhs : v (y ^ 2 + W.a₁ * x * y + W.a₃ * y) ≤ v x ^ 2 := by
+      refine v.map_add_le (v.map_add_le ?_ (ha₁xy.trans ?_))
+        (ha₃y.trans (hyx.trans (le_self_pow₀ hxv.le two_ne_zero)))
+      · exact (v.map_pow _ _).trans_le (pow_le_pow_left₀ zero_le hyx 2)
+      · rw [pow_two]
+        exact mul_le_mul_of_nonneg_left hyx zero_le
+    rw [heq, hrhs, v.map_pow] at hlhs
+    exact hlhs.not_gt (pow_lt_pow_right₀ hxv (by decide))
+  have hrest : v (W.a₁ * x * y + W.a₃ * y) < v (y ^ 2) := by
+    rw [v.map_pow, pow_two]
+    exact v.map_add_lt
+      (ha₁xy.trans_lt (mul_lt_mul_of_pos_right hvxy (zero_lt_one.trans hyv)))
+      (ha₃y.trans_lt (lt_mul_self hyv))
   refine ⟨hy, hvxy, ?_⟩
-  rw [← hlhs, heq, hrhs]
+  rw [← v.map_add_eq_of_lt_left hrest, ← add_assoc, heq, hrhs]
 
 private lemma nos_local_coordinate_valuations {K : Type*} [Field K]
     (W : WeierstrassCurve K) (A : ValuationSubring K) {x y : K}
@@ -921,33 +673,47 @@ private lemma nos_neg_coordinate {K : Type*} [Field K] (W : WeierstrassCurve K)
   rw [hform]
   exact herr
 
+/-- Let `W` be a Weierstrass curve over a field `K` and `A` a valuation subring of `K` with
+`a₁, a₂, a₃, a₄, a₆ ∈ A`. Let `(x₃, y₃)` satisfy the equation of `W`, and let the points
+`(x₁, y₁)`, `(x₂, y₂)`, `(x₃, y₃)` lie on the line `y = l * x + c` with `c ≠ 0`, `y₁ ≠ 0` and
+`y₂ ≠ 0`. Assume that `x₁ + x₂ + x₃`, `-(x₁ * x₂ + x₁ * x₃ + x₂ * x₃)` and `x₁ * x₂ * x₃` are
+`nosLineQ₂ W l`, `nosLineQ₁ W l c` and `nosLineQ₀ W c`. If `0 < s < 1`, `v (-x₁ / y₁) = s`,
+`v (-x₂ / y₂) ≤ s`, `v (-l / c) ≤ s ^ 2` and `v (-1 / c) ≤ s ^ 3`, where `v = A.valuation`, then
+`x₃ ∉ A` and the parameter `-x₃ / negY W x₃ y₃` of the negative of `(x₃, y₃)` differs from
+`-x₁ / y₁ + -x₂ / y₂` by an element of valuation less than `s`. -/
 private lemma nos_finish_add {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) {x₃ y₃ z₁ z₂ z₃ a b : K} {s : A.ValueGroup}
+    (A : ValuationSubring K) {x₁ x₂ x₃ y₁ y₂ y₃ l c : K} {s : A.ValueGroup}
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
-    (h₃ : WeierstrassCurve.Affine.Equation W x₃ y₃) (hy₃ : y₃ ≠ 0)
-    (hz₃ : z₃ = -x₃ / y₃) (hline₃ : -1 / y₃ = a * z₃ + b)
-    (hs0 : 0 < s) (hs : s < 1) (hz₁ : A.valuation z₁ = s)
-    (hz₂ : A.valuation z₂ ≤ s) (ha : A.valuation a ≤ s ^ 2)
-    (hb : A.valuation b ≤ s ^ 3)
-    (hsum : A.valuation (z₁ + z₂ + z₃) ≤ s ^ 2) :
+    (h₃ : WeierstrassCurve.Affine.Equation W x₃ y₃)
+    (hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃)
+    (hs₂ : nosLineQ₁ W l c = -(x₁ * x₂ + x₁ * x₃ + x₂ * x₃))
+    (hs₃ : nosLineQ₀ W c = x₁ * x₂ * x₃)
+    (hy₁eq : y₁ = l * x₁ + c) (hy₂eq : y₂ = l * x₂ + c) (hy₃eq : y₃ = l * x₃ + c)
+    (hy₁ : y₁ ≠ 0) (hy₂ : y₂ ≠ 0) (hc : c ≠ 0)
+    (hs0 : 0 < s) (hs : s < 1) (hz₁ : A.valuation (-x₁ / y₁) = s)
+    (hz₂ : A.valuation (-x₂ / y₂) ≤ s) (ha : A.valuation (-l / c) ≤ s ^ 2)
+    (hb : A.valuation (-1 / c) ≤ s ^ 3) :
     x₃ ∉ A ∧ A.valuation
-      (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - z₁ - z₂) < s := by
+      (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - (-x₁ / y₁) - (-x₂ / y₂)) < s := by
   let v := A.valuation
+  have hy₃ : y₃ ≠ 0 := by
+    intro hy₃
+    have hC₃ := (nos_line_coefficients_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs ha hb).1
+    rw [nos_transformed_leading W hs₁ hs₂ hs₃ hy₁eq hy₂eq hy₃eq hc, hy₃, mul_zero,
+      zero_div, Valuation.map_zero] at hC₃
+    exact zero_ne_one hC₃
+  have hsum := nos_vieta_sum_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs ha hb
+    (nos_transformed_vieta W hs₁ hs₂ hs₃ hy₁eq hy₂eq hy₃eq hy₁ hy₂ hy₃ hc)
   have hs₂s : s ^ 2 < s := pow_lt_self_of_lt_one₀ hs0 hs (by decide)
-  have hz₃le : v z₃ ≤ s := by
-    rw [show z₃ = (z₁ + z₂ + z₃) - z₁ - z₂ by ring]
-    exact (v.map_sub _ _).trans (max_le
-      ((v.map_sub _ _).trans (max_le (hsum.trans hs₂s.le) hz₁.le)) hz₂)
-  have haw : v (a * z₃) ≤ s ^ 3 := by
-    simp only [v, Valuation.map_mul]
-    calc
-      v a * v z₃ ≤ s ^ 2 * s :=
-        mul_le_mul ha hz₃le zero_le (pow_nonneg zero_le 2)
-      _ = s ^ 3 := (pow_succ s 2).symm
+  have hz₃le : v (-x₃ / y₃) ≤ s := by
+    rw [show -x₃ / y₃ = (-x₁ / y₁ + -x₂ / y₂ + -x₃ / y₃) - -x₁ / y₁ - -x₂ / y₂ by ring]
+    exact v.map_sub_le (v.map_sub_le (hsum.trans hs₂s.le) hz₁.le) hz₂
   have hw₃ : v (-1 / y₃) ≤ s ^ 3 := by
-    rw [hline₃]
-    exact (v.map_add _ _).trans (max_le haw hb)
+    rw [nos_transformed_line hy₃ hc hy₃eq]
+    refine v.map_add_le ?_ hb
+    rw [v.map_mul, pow_succ]
+    exact mul_le_mul ha hz₃le zero_le (pow_nonneg zero_le 2)
   have hw₃lt : v (-1 / y₃) < 1 :=
     hw₃.trans_lt (pow_lt_one₀ zero_le hs (by decide))
   have hy₃not : y₃ ∉ A := by
@@ -962,23 +728,10 @@ private lemma nos_finish_add {K : Type*} [Field K] (W : WeierstrassCurve K)
     (nos_y_mem_of_x_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hxA h₃)
   refine ⟨hx₃not, ?_⟩
   have hnegerr := nos_neg_coordinate W A ha₁ ha₂ ha₃ ha₄ ha₆ hx₃not h₃
-  rw [← hz₃] at hnegerr
-  rw [show -x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - z₁ - z₂ =
-      (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ + z₃) - (z₁ + z₂ + z₃) by ring]
+  rw [show -x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - -x₁ / y₁ - -x₂ / y₂ =
+      (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ + -x₃ / y₃) -
+        (-x₁ / y₁ + -x₂ / y₂ + -x₃ / y₃) by ring]
   exact v.map_sub_lt (hnegerr.trans_le hz₃le) (hsum.trans_lt hs₂s)
-
-/-- If `a₁, a₂, a₃, a₄, a₆ ∈ A`, `s < 1`, `v a ≤ s ^ 2` and `v b ≤ s ^ 3`, then `nosLineC₃ W a`
-is a unit, so an identity `nosLineC₃ W a = y₁ * y₂ * y₃ / c ^ 3` forces `y₃ ≠ 0`. -/
-private lemma nos_third_y_ne_zero {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) {a b c y₁ y₂ y₃ : K} {s : A.ValueGroup}
-    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
-    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hs : s < 1)
-    (ha : A.valuation a ≤ s ^ 2) (hb : A.valuation b ≤ s ^ 3)
-    (hlead : nosLineC₃ W a = y₁ * y₂ * y₃ / c ^ 3) : y₃ ≠ 0 := by
-  obtain ⟨hC₃, _⟩ := nos_line_coefficients_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs ha hb
-  intro hy₃
-  rw [hlead, hy₃, mul_zero, zero_div, Valuation.map_zero] at hC₃
-  exact zero_ne_one hC₃
 
 private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (A : ValuationSubring K) {x₁ x₂ y₁ y₂ : K}
@@ -993,6 +746,7 @@ private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
     let y₃ := WeierstrassCurve.Affine.negAddY W x₁ x₂ y₁ l
     x₃ ∉ A ∧ A.valuation
       (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - (-x₁ / y₁) - (-x₂ / y₂)) < s := by
+  subst hz₁val
   let v := A.valuation
   let z₁ := -x₁ / y₁
   let z₂ := -x₂ / y₂
@@ -1000,20 +754,13 @@ private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
   let w₂ := -1 / y₂
   let l := WeierstrassCurve.Affine.slope W x₁ x₂ y₁ y₂
   let c := y₁ - l * x₁
-  let a := -l / c
-  let b := -1 / c
   let x₃ := WeierstrassCurve.Affine.addX W x₁ x₂ l
   let y₃ := WeierstrassCurve.Affine.negAddY W x₁ x₂ y₁ l
-  let z₃ := -x₃ / y₃
-  dsimp only
-  change x₃ ∉ A ∧ v (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - z₁ - z₂) < s
   obtain ⟨hy₁, hz₁nonunit, hw₁⟩ :=
     nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx₁ h₁
   obtain ⟨hy₂, _, hw₂⟩ :=
     nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx₂ h₂
-  have hs : s < 1 := by
-    rw [← hz₁val]
-    exact A.mem_nonunits_iff.mpr hz₁nonunit
+  have hs : v z₁ < 1 := A.mem_nonunits_iff.mpr hz₁nonunit
   have hl : l = (y₁ - y₂) / (x₁ - x₂) := by
     exact WeierstrassCurve.Affine.slope_of_X_ne hx
   have hy₁line : y₁ = l * x₁ + c := by simp only [c]; ring
@@ -1022,60 +769,32 @@ private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
     rw [hl]
     field_simp [sub_ne_zero.mpr hx]
     ring
-  have hx₃line : x₃ = nosLineQ₂ W l - x₁ - x₂ := by
+  have hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃ := by
     simp only [x₃, WeierstrassCurve.Affine.addX, nosLineQ₂]
+    ring
   have hy₃line : y₃ = l * x₃ + c := by
     simp only [y₃, WeierstrassCurve.Affine.negAddY, x₃, c]
     ring
-  have hlocal₁ := nos_local_equation W h₁ hy₁
-  have hlocal₂ := nos_local_equation W h₂ hy₂
-  change nosLocalEquation W z₁ w₁ at hlocal₁
-  change nosLocalEquation W z₂ w₂ at hlocal₂
-  have hz₁lt : v z₁ < 1 := by rw [hz₁val]; exact hs
-  have hz₂le : v z₂ ≤ v z₁ := by rw [hz₁val]; exact hz₂val
-  have hUval := nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hz₁lt hz₂le hw₁ hw₂
-  have hU0 : nosChordU W z₁ w₁ w₂ ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    change v (nosChordU W z₁ w₁ w₂) ≠ 0
-    rw [hUval]
-    exact one_ne_zero
+  have hlocal₁ : nosLocalEquation W z₁ w₁ := nos_local_equation W h₁ hy₁
+  have hlocal₂ : nosLocalEquation W z₂ w₂ := nos_local_equation W h₂ hy₂
+  have hU0 : nosChordU W z₁ w₁ w₂ ≠ 0 := v.ne_zero_iff.mp
+    ((nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hs hz₂val hw₁ hw₂).trans_ne one_ne_zero)
   have hzneq := nos_chord_z_ne W hx hy₁ hy₂ rfl rfl rfl rfl hlocal₁ hlocal₂ hU0
   have hc0 := nos_line_intercept_ne hy₁ hy₂ hy₁line hy₂line hzneq
-  have hw₁line : w₁ = a * z₁ + b := nos_transformed_line hy₁ hc0 hy₁line
-  have hw₂line : w₂ = a * z₂ + b := nos_transformed_line hy₂ hc0 hy₂line
-  obtain ⟨haeq, hbeq⟩ := nos_line_slope hzneq hw₁line hw₂line
-  have habound : v a ≤ s ^ 2 := by
+  obtain ⟨haeq, hbeq⟩ := nos_line_slope hzneq (nos_transformed_line hy₁ hc0 hy₁line)
+    (nos_transformed_line hy₂ hc0 hy₂line)
+  have habound : v (-l / c) ≤ v z₁ ^ 2 := by
     rw [haeq]
-    have hbound := nos_chord_slope_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hz₁lt hz₂le hw₁ hw₂
+    exact nos_chord_slope_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs hz₂val hw₁ hw₂
       hlocal₁ hlocal₂ hzneq
-    change v ((w₂ - w₁) / (z₂ - z₁)) ≤ v z₁ ^ 2 at hbound
-    rw [hz₁val] at hbound
-    exact hbound
-  have hbbound : v b ≤ s ^ 3 := by
+  have hbbound : v (-1 / c) ≤ v z₁ ^ 3 := by
     rw [hbeq]
-    have hw₁s : v w₁ = s ^ 3 := by
-      change v (-1 / y₁) = s ^ 3
-      rw [hw₁, hz₁val]
-    apply nos_line_intercept_bound A hz₁val hw₁s
-    · exact habound
-  have hr₁ := nos_line_root W h₁ hy₁line
-  have hr₂ := nos_line_root W h₂ hy₂line
-  obtain ⟨hs₂, hs₃⟩ := nos_secant_symmetric W hr₁ hr₂ hx
-  have hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃ := by rw [hx₃line]; ring
-  have hs₂' : nosLineQ₁ W l c = -(x₁ * x₂ + x₁ * x₃ + x₂ * x₃) := by
-    simpa only [hx₃line] using hs₂
-  have hs₃' : nosLineQ₀ W c = x₁ * x₂ * x₃ := by
-    simpa only [hx₃line] using hs₃
-  have hy₃ : y₃ ≠ 0 := nos_third_y_ne_zero W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
-    (nos_transformed_leading W hs₁ hs₂' hs₃' hy₁line hy₂line hy₃line hc0)
-  have hvieta := nos_secant_vieta W h₁ h₂ hx hy₁line hy₂line hy₃line hx₃line
-    hy₁ hy₂ hy₃ hc0
-  change nosLineC₃ W a * (z₁ + z₂ + z₃) + nosLineC₂ W a b = 0 at hvieta
-  have hsum := nos_vieta_sum_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound hvieta
-  have h₃ := WeierstrassCurve.Affine.equation_negAdd h₁ h₂ (fun h ↦ hx h.1)
-  have hw₃line : -1 / y₃ = a * z₃ + b := nos_transformed_line hy₃ hc0 hy₃line
-  exact nos_finish_add W A ha₁ ha₂ ha₃ ha₄ ha₆ h₃ hy₃ rfl hw₃line hs0 hs
-    hz₁val hz₂val habound hbbound hsum
+    exact nos_line_intercept_bound A rfl hw₁ habound
+  obtain ⟨hs₂, hs₃⟩ := nos_secant_symmetric W hs₁ (nos_line_root W h₁ hy₁line)
+    (nos_line_root W h₂ hy₂line) hx
+  exact nos_finish_add W A ha₁ ha₂ ha₃ ha₄ ha₆
+    (WeierstrassCurve.Affine.equation_negAdd h₁ h₂ (fun h ↦ hx h.1)) hs₁ hs₂ hs₃
+    hy₁line hy₂line hy₃line hy₁ hy₂ hc0 hs0 hs rfl hz₂val habound hbbound
 
 private lemma nos_tangent_add {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (A : ValuationSubring K) {x y : K} {s : A.ValueGroup}
@@ -1089,90 +808,52 @@ private lemma nos_tangent_add {K : Type*} [Field K] [DecidableEq K]
     let y₃ := WeierstrassCurve.Affine.negAddY W x x y l
     x₃ ∉ A ∧ A.valuation
       (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - (-x / y) - (-x / y)) < s := by
+  subst hzval
   let v := A.valuation
   let z := -x / y
   let w := -1 / y
   let l := WeierstrassCurve.Affine.slope W x x y y
   let c := y - l * x
-  let a := -l / c
-  let b := -1 / c
   let x₃ := WeierstrassCurve.Affine.addX W x x l
   let y₃ := WeierstrassCurve.Affine.negAddY W x x y l
-  let z₃ := -x₃ / y₃
-  dsimp only
-  change x₃ ∉ A ∧ v (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - z - z) < s
   obtain ⟨hy, hznonunit, hw⟩ :=
     nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx h
-  have hs : s < 1 := by
-    rw [← hzval]
-    exact A.mem_nonunits_iff.mpr hznonunit
+  have hs : v z < 1 := A.mem_nonunits_iff.mpr hznonunit
   have hden : 2 * y + W.a₁ * x + W.a₃ ≠ 0 := by
     intro hzero
     apply hyneg
     simp only [WeierstrassCurve.Affine.negY]
     linear_combination hzero
-  have hl : l = (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) /
-      (2 * y + W.a₁ * x + W.a₃) := by
+  have hlmul : l * (2 * y + W.a₁ * x + W.a₃) =
+      3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y := by
+    rw [← eq_div_iff hden]
     change WeierstrassCurve.Affine.slope W x x y y = _
     rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl hyneg]
     congr 1
     simp only [WeierstrassCurve.Affine.negY]
     ring
   have hyline : y = l * x + c := by simp only [c]; ring
-  have hx₃line : x₃ = nosLineQ₂ W l - 2 * x := by
+  have hs₁ : nosLineQ₂ W l = x + x + x₃ := by
     simp only [x₃, WeierstrassCurve.Affine.addX, nosLineQ₂]
     ring
   have hy₃line : y₃ = l * x₃ + c := by
     simp only [y₃, WeierstrassCurve.Affine.negAddY, x₃, c]
     ring
-  have hlmul : l * (2 * y + W.a₁ * x + W.a₃) =
-      3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y := by
-    rw [hl]
-    exact div_mul_cancel₀ _ hden
-  have hderiv := nos_tangent_derivative_of_mul W rfl hlmul
-  have hlocal := nos_local_equation W h hy
-  change nosLocalEquation W z w at hlocal
-  have hzlt : v z < 1 := by rw [hzval]; exact hs
-  have hUval := nos_tangent_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hzlt hw
-  have hU0 : nosChordU W z w w ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    change v (nosChordU W z w w) ≠ 0
-    rw [hUval]
-    exact one_ne_zero
-  obtain ⟨hc0, haeq, hbeq⟩ := nos_tangent_transform W h hy hden rfl rfl hl rfl hU0
-  have habound : v a ≤ s ^ 2 := by
-    change v (-l / c) ≤ s ^ 2
+  have hU0 : nosChordU W z w w ≠ 0 := v.ne_zero_iff.mp
+    ((nos_chord_U_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hs le_rfl hw hw).trans_ne one_ne_zero)
+  obtain ⟨hc0, haeq, hbeq⟩ := nos_tangent_transform W h hy hden rfl rfl hlmul rfl hU0
+  have hslope := nos_tangent_slope_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs hw
+  have habound : v (-l / c) ≤ v z ^ 2 := by
     rw [haeq]
-    have hbound := nos_tangent_slope_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hzlt hw
-    change v (nosChordV W z z w / nosChordU W z w w) ≤ v z ^ 2 at hbound
-    rw [hzval] at hbound
-    exact hbound
-  have hbbound : v b ≤ s ^ 3 := by
-    change v (-1 / c) ≤ s ^ 3
+    exact hslope
+  have hbbound : v (-1 / c) ≤ v z ^ 3 := by
     rw [hbeq]
-    have hws : v w = s ^ 3 := by
-      change v (-1 / y) = s ^ 3
-      rw [hw, hzval]
-    have habound' : v (nosChordV W z z w / nosChordU W z w w) ≤ s ^ 2 := by
-      rw [← haeq]
-      exact habound
-    exact nos_line_intercept_bound A hzval hws habound'
-  have hroot := nos_line_root W h hyline
-  obtain ⟨hs₂, hs₃⟩ := nos_tangent_symmetric W hroot hderiv
-  have hs₁ : nosLineQ₂ W l = x + x + x₃ := by rw [hx₃line]; ring
-  have hs₂' : nosLineQ₁ W l c = -(x * x + x * x₃ + x * x₃) := by
-    simpa only [hx₃line] using hs₂
-  have hs₃' : nosLineQ₀ W c = x * x * x₃ := by
-    simpa only [hx₃line] using hs₃
-  have hy₃ : y₃ ≠ 0 := nos_third_y_ne_zero W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
-    (nos_transformed_leading W hs₁ hs₂' hs₃' hyline hyline hy₃line hc0)
-  have hvieta := nos_tangent_vieta W h hyline hy₃line hx₃line hderiv hy hy₃ hc0
-  change nosLineC₃ W a * (z + z + z₃) + nosLineC₂ W a b = 0 at hvieta
-  have hsum := nos_vieta_sum_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound hvieta
-  have h₃ := WeierstrassCurve.Affine.equation_negAdd h h (fun hxy ↦ hyneg hxy.2)
-  have hw₃line : -1 / y₃ = a * z₃ + b := nos_transformed_line hy₃ hc0 hy₃line
-  exact nos_finish_add W A ha₁ ha₂ ha₃ ha₄ ha₆ h₃ hy₃ rfl hw₃line hs0 hs
-    hzval hzval.le habound hbbound hsum
+    exact nos_line_intercept_bound A rfl hw hslope
+  obtain ⟨hs₂, hs₃⟩ := nos_tangent_symmetric W hs₁ (nos_line_root W h hyline)
+    (nos_tangent_derivative_of_mul W rfl hlmul)
+  exact nos_finish_add W A ha₁ ha₂ ha₃ ha₄ ha₆
+    (WeierstrassCurve.Affine.equation_negAdd h h (fun hxy ↦ hyneg hxy.2)) hs₁ hs₂ hs₃
+    hyline hyline hy₃line hy hy hc0 hs0 hs rfl le_rfl habound hbbound
 
 private def nosNear {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) : WeierstrassCurve.Affine.Point W → Prop
@@ -1267,56 +948,14 @@ private lemma nos_nsmul_parameter {K : Type*} [Field K] [DecidableEq K]
           rw [Nat.cast_add, Nat.cast_one]
           ring]
         exact v.map_add_lt hadderr herr
-      have hnat : v ((m + 1 : ℕ) : K) ≤ 1 :=
-        (A.valuation_le_one_iff _).mpr (natCast_mem A (m + 1))
-      have hcoeff : v (((m + 1 : ℕ) : K) * nosZ W P) ≤ s := by
-        simp only [v, Valuation.map_mul]
-        rw [hzP]
-        exact mul_le_of_le_one_left zero_le hnat
       have hnextle : v (nosZ W (P + m • P)) ≤ s := by
         rw [show nosZ W (P + m • P) =
           (nosZ W (P + m • P) - ((m + 1 : ℕ) : K) * nosZ W P) +
             ((m + 1 : ℕ) : K) * nosZ W P by ring]
-        exact (v.map_add _ _).trans (max_le htotal.le hcoeff)
+        exact v.map_add_le htotal.le
+          ((nos_valuation_mul_le A (natCast_mem A (m + 1)) _).trans hzP.le)
       rw [succ_nsmul, add_comm]
       exact ⟨haddnear, htotal, hnextle⟩
-
-private lemma nos_no_torsion {K : Type*} [Field K] [DecidableEq K]
-    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)
-    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
-    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (n : ℕ)
-    (hn : ∃ u : A, (u : K) = (n : K) ∧ IsUnit u)
-    {P : WeierstrassCurve.Affine.Point W} (hP : nosNear W A P)
-    (htors : n • P = 0) : P = 0 := by
-  let v := A.valuation
-  obtain ⟨u, hu, huunit⟩ := hn
-  have hnval : v (n : K) = 1 := by
-    rw [← hu]
-    exact (A.valuation_eq_one_iff u).mp huunit
-  cases P with
-  | zero => rfl
-  | some x y hp =>
-      have hPnear : nosNear W A (.some x y hp) := hP
-      change x ∉ A at hP
-      have h := hp.1
-      obtain ⟨hy, _, _⟩ :=
-        nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hP h
-      let z : K := -x / y
-      let s : A.ValueGroup := v z
-      have hz0 : z ≠ 0 := by
-        apply div_ne_zero
-        · exact neg_ne_zero.mpr fun hx ↦ hP (hx ▸ A.zero_mem)
-        · exact hy
-      have hs0 : 0 < s := by
-        change 0 < v z
-        exact (v.ne_zero_iff.mpr hz0).bot_lt
-      have hzP : v (nosZ W (.some x y hp)) = s := rfl
-      obtain ⟨_, herr, _⟩ :=
-        nos_nsmul_parameter W A ha₁ ha₂ ha₃ ha₄ ha₆ hPnear hs0 hzP n
-      rw [htors] at herr
-      change v (0 - (n : K) * z) < s at herr
-      rw [zero_sub, v.map_neg, v.map_mul, hnval, one_mul] at herr
-      exact (lt_irrefl s herr).elim
 
 /-- A nonzero point near the origin has a parameter `z = -x/y` of positive valuation. -/
 private lemma nos_zero_lt_valuation_nosZ {K : Type*} [Field K] (W : WeierstrassCurve K)
@@ -1331,6 +970,21 @@ private lemma nos_zero_lt_valuation_nosZ {K : Type*} [Field K] (W : WeierstrassC
       have hz0 : -x / y ≠ 0 :=
         div_ne_zero (neg_ne_zero.mpr fun hx ↦ hP (hx ▸ A.zero_mem)) hy
       exact (A.valuation.ne_zero_iff.mpr hz0).bot_lt
+
+private lemma nos_no_torsion {K : Type*} [Field K] [DecidableEq K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)
+    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (n : ℕ) (hn : A.valuation (n : K) = 1)
+    {P : WeierstrassCurve.Affine.Point W} (hP : nosNear W A P)
+    (htors : n • P = 0) : P = 0 := by
+  by_contra hP0
+  have hs0 := nos_zero_lt_valuation_nosZ W A ha₁ ha₂ ha₃ ha₄ ha₆ hP hP0
+  obtain ⟨_, herr, _⟩ :=
+    nos_nsmul_parameter W A ha₁ ha₂ ha₃ ha₄ ha₆ hP hs0 rfl n
+  rw [htors] at herr
+  change A.valuation (0 - (n : K) * nosZ W P) < _ at herr
+  rw [zero_sub, Valuation.map_neg, Valuation.map_mul, hn, one_mul] at herr
+  exact lt_irrefl _ herr
 
 /-- **The points near the origin form a subgroup.** Let `W` be an elliptic curve over a field `K`
 and `A` a valuation subring of `K` containing the coefficients of `W`. Then the origin together
@@ -1373,11 +1027,6 @@ theorem some_mem_nearOriginAddSubgroup {K : Type*} [Field K] [DecidableEq K]
       x ∉ A :=
   Iff.rfl
 
-private def nosIntegralCurve {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A)
-    (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) : WeierstrassCurve A :=
-  ⟨⟨W.a₁, ha₁⟩, ⟨W.a₂, ha₂⟩, ⟨W.a₃, ha₃⟩, ⟨W.a₄, ha₄⟩, ⟨W.a₆, ha₆⟩⟩
-
 private lemma nos_integral_curve_map {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A)
     (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) :
@@ -1389,8 +1038,8 @@ private lemma nos_partial_unit {K : Type*} [Field K] (W : WeierstrassCurve K)
     (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     (hΔ : ∃ d : A, (d : K) = W.Δ ∧ IsUnit d) {x y : K}
     (hx : x ∈ A) (hy : y ∈ A) (h : WeierstrassCurve.Affine.Equation W x y) :
-    (∃ t : A, (t : K) = W.a₁ * y - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄) ∧ IsUnit t) ∨
-      ∃ t : A, (t : K) = 2 * y + W.a₁ * x + W.a₃ ∧ IsUnit t := by
+    A.valuation (W.a₁ * y - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄)) = 1 ∨
+      A.valuation (2 * y + W.a₁ * x + W.a₃) = 1 := by
   let WA := nosIntegralCurve W A ha₁ ha₂ ha₃ ha₄ ha₆
   let xA : A := ⟨x, hx⟩
   let yA : A := ⟨y, hy⟩
@@ -1423,15 +1072,13 @@ private lemma nos_partial_unit {K : Type*} [Field K] (W : WeierstrassCurve K)
     (W := Wred) hredΔ).mp heqred
   rcases ((WeierstrassCurve.Affine.nonsingular_iff' (W := Wred) _ _).mp hns).2 with hX | hY
   · left
-    refine ⟨fX, ?_, (IsLocalRing.residue_ne_zero_iff_isUnit fX).mp ?_⟩
-    · rfl
-    · simpa only [fX, Wred, WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₂,
-        WeierstrassCurve.map_a₄, map_sub, map_add, map_mul, map_pow, map_ofNat] using hX
+    apply (A.valuation_eq_one_iff fX).mp ((IsLocalRing.residue_ne_zero_iff_isUnit fX).mp ?_)
+    simpa only [fX, Wred, WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₂,
+      WeierstrassCurve.map_a₄, map_sub, map_add, map_mul, map_pow, map_ofNat] using hX
   · right
-    refine ⟨fY, ?_, (IsLocalRing.residue_ne_zero_iff_isUnit fY).mp ?_⟩
-    · rfl
-    · simpa only [fY, Wred, WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₃,
-        map_add, map_mul, map_ofNat] using hY
+    apply (A.valuation_eq_one_iff fY).mp ((IsLocalRing.residue_ne_zero_iff_isUnit fY).mp ?_)
+    simpa only [fY, Wred, WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₃,
+      map_add, map_mul, map_ofNat] using hY
 
 private lemma nos_secant_alternative {K : Type*} [Field K] (W : WeierstrassCurve K)
     {x₁ y₁ x₂ y₂ : K} (h₁ : WeierstrassCurve.Affine.Equation W x₁ y₁)
@@ -1448,32 +1095,19 @@ private lemma nos_addX_nonintegral {K : Type*} [Field K] (W : WeierstrassCurve K
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (hx₁ : x₁ ∈ A) (hx₂ : x₂ ∈ A)
     (hl : 1 < A.valuation l) : WeierstrassCurve.Affine.addX W x₁ x₂ l ∉ A := by
   let v := A.valuation
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
-  have ha₂v : v W.a₂ ≤ 1 := (A.valuation_le_one_iff W.a₂).mpr ha₂
-  have hx₁v : v x₁ ≤ 1 := (A.valuation_le_one_iff x₁).mpr hx₁
-  have hx₂v : v x₂ ≤ 1 := (A.valuation_le_one_iff x₂).mpr hx₂
-  have hl0 : 0 < v l := zero_lt_one.trans hl
-  have hll : v l < (v l) ^ 2 := by
-    rw [pow_two]
-    exact lt_mul_of_one_lt_right hl0 hl
-  have ha₁l : v (W.a₁ * l) < (v l) ^ 2 := by
-    rw [v.map_mul]
-    exact (mul_le_mul_of_nonneg_right ha₁v zero_le).trans_lt (by simpa using hll)
-  have hone : (1 : A.ValueGroup) < (v l) ^ 2 := by
-    exact hl.trans hll
-  have hrest : v (W.a₁ * l - W.a₂ - x₁ - x₂) < (v l) ^ 2 :=
-    v.map_sub_lt (v.map_sub_lt (v.map_sub_lt ha₁l (ha₂v.trans_lt hone))
-      (hx₁v.trans_lt hone)) (hx₂v.trans_lt hone)
-  have hval : v (WeierstrassCurve.Affine.addX W x₁ x₂ l) = (v l) ^ 2 := by
-    change v (l ^ 2 + W.a₁ * l - W.a₂ - x₁ - x₂) = (v l) ^ 2
-    rw [show l ^ 2 + W.a₁ * l - W.a₂ - x₁ - x₂ =
-      l ^ 2 + (W.a₁ * l - W.a₂ - x₁ - x₂) by ring]
-    rw [v.map_add_eq_of_lt_left]
-    · rw [v.map_pow]
-    · rwa [v.map_pow]
-  rw [← A.valuation_le_one_iff]
-  rw [hval]
-  exact (not_le_of_gt hone)
+  have hle {a : K} (ha : a ∈ A) : v a ≤ v l :=
+    ((A.valuation_le_one_iff a).mpr ha).trans hl.le
+  have hll : v l < v (l ^ 2) := by
+    rw [v.map_pow, pow_two]
+    exact lt_mul_self hl
+  have hrest : v (W.a₁ * l - W.a₂ - x₁ - x₂) ≤ v l :=
+    v.map_sub_le (v.map_sub_le (v.map_sub_le (nos_valuation_mul_le A ha₁ l) (hle ha₂))
+      (hle hx₁)) (hle hx₂)
+  rw [← A.valuation_le_one_iff, not_le,
+    show WeierstrassCurve.Affine.addX W x₁ x₂ l =
+      l ^ 2 + (W.a₁ * l - W.a₂ - x₁ - x₂) by simp only [WeierstrassCurve.Affine.addX]; ring,
+    Valuation.map_add_eq_of_lt_left _ (hrest.trans_lt hll)]
+  exact hl.trans hll
 
 private lemma nos_secant_slope {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (A : ValuationSubring K)
@@ -1494,7 +1128,6 @@ private lemma nos_secant_slope {K : Type*} [Field K] [DecidableEq K]
     (x₂ ^ 2 + x₂ * x₁ + x₁ ^ 2 + W.a₂ * (x₂ + x₁) + W.a₄)
   let fX := W.a₁ * y₁ - (3 * x₁ ^ 2 + 2 * W.a₂ * x₁ + W.a₄)
   let fY := 2 * y₁ + W.a₁ * x₁ + W.a₃
-  have ha₁v : v W.a₁ ≤ 1 := (A.valuation_le_one_iff W.a₁).mpr ha₁
   have hdx0 : x₂ - x₁ ≠ 0 := sub_ne_zero.mpr hx.symm
   have hslope : WeierstrassCurve.Affine.slope W x₁ x₂ y₁
       (WeierstrassCurve.Affine.negY W x₂ y₂) = N / (x₂ - x₁) := by
@@ -1503,11 +1136,7 @@ private lemma nos_secant_slope {K : Type*} [Field K] [DecidableEq K]
     field_simp [hdx0, sub_ne_zero.mpr hx]
     ring
   rcases nos_partial_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hΔ hx₁ hy₁ h₁ with hXu | hYu
-  · obtain ⟨t, ht, htunit⟩ := hXu
-    have hfX : v fX = 1 := by
-      change v (W.a₁ * y₁ - (3 * x₁ ^ 2 + 2 * W.a₂ * x₁ + W.a₄)) = 1
-      rw [← ht]
-      exact (A.valuation_eq_one_iff t).mp htunit
+  · have hfX : v fX = 1 := hXu
     have hfactor : x₂ + 2 * x₁ + W.a₂ ∈ A :=
       A.toSubring.add_mem
         (A.toSubring.add_mem hx₂ (A.toSubring.mul_mem (natCast_mem A 2) hx₁)) ha₂
@@ -1523,10 +1152,7 @@ private lemma nos_secant_slope {K : Type*} [Field K] [DecidableEq K]
       calc
         v M = v fX := v.map_eq_of_sub_lt (by rwa [hfX])
         _ = 1 := hfX
-    have hM0 : M ≠ 0 := by
-      apply v.ne_zero_iff.mp
-      rw [hM]
-      exact one_ne_zero
+    have hM0 : M ≠ 0 := v.ne_zero_iff.mp (hM.trans_ne one_ne_zero)
     have halt := nos_secant_alternative W h₁ h₂
     change (y₂ - y₁) * N = (x₂ - x₁) * M at halt
     have hdy0 : y₂ - y₁ ≠ 0 := by
@@ -1538,14 +1164,9 @@ private lemma nos_secant_slope {K : Type*} [Field K] [DecidableEq K]
       rw [mul_comm N, halt, mul_comm]
     rw [hslope, hratio, v.map_div, hM]
     exact (one_lt_div₀ (v.pos_iff.mpr hdy0)).mpr hyc
-  · obtain ⟨t, ht, htunit⟩ := hYu
-    have hfY : v fY = 1 := by
-      change v (2 * y₁ + W.a₁ * x₁ + W.a₃) = 1
-      rw [← ht]
-      exact (A.valuation_eq_one_iff t).mp htunit
-    have ha₁dx : v (W.a₁ * (x₂ - x₁)) < 1 := by
-      rw [v.map_mul]
-      exact mul_lt_of_le_one_of_lt ha₁v hxc
+  · have hfY : v fY = 1 := hYu
+    have ha₁dx : v (W.a₁ * (x₂ - x₁)) < 1 :=
+      (nos_valuation_mul_le A ha₁ _).trans_lt hxc
     have hNerr : v (N - (-fY)) < 1 := by
       rw [show N - (-fY) = -(y₂ - y₁) - W.a₁ * (x₂ - x₁) by
         simp only [N, fY]
@@ -1565,49 +1186,30 @@ private lemma nos_tangent_slope {K : Type*} [Field K] [DecidableEq K]
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     (hΔ : ∃ d : A, (d : K) = W.Δ ∧ IsUnit d)
-    {x y₁ y₂ : K} (h₁ : WeierstrassCurve.Affine.Equation W x y₁)
-    (h₂ : WeierstrassCurve.Affine.Equation W x y₂)
-    (hx : x ∈ A) (hy₁ : y₁ ∈ A) (hyne : y₁ ≠ y₂)
-    (hyc : A.valuation (y₂ - y₁) < 1) :
-    1 < A.valuation (WeierstrassCurve.Affine.slope W x x y₁ y₁) := by
+    {x y : K} (h : WeierstrassCurve.Affine.Equation W x y) (hx : x ∈ A) (hy : y ∈ A)
+    (hyne : y ≠ WeierstrassCurve.Affine.negY W x y)
+    (hyc : A.valuation (WeierstrassCurve.Affine.negY W x y - y) < 1) :
+    1 < A.valuation (WeierstrassCurve.Affine.slope W x x y y) := by
   let v := A.valuation
-  let fX := W.a₁ * y₁ - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄)
-  let fY := 2 * y₁ + W.a₁ * x + W.a₃
-  have hrel : y₁ = WeierstrassCurve.Affine.negY W x y₂ := by
-    by_contra hrel
-    exact hyne (WeierstrassCurve.Affine.Y_eq_of_Y_ne h₁ h₂ rfl hrel)
-  have hrel' : WeierstrassCurve.Affine.negY W x y₁ = y₂ := by
-    rw [hrel, WeierstrassCurve.Affine.negY_negY]
-  have hyself : y₁ ≠ WeierstrassCurve.Affine.negY W x y₁ := by
-    rwa [hrel']
-  have hdeneq : fY = y₁ - WeierstrassCurve.Affine.negY W x y₁ := by
+  let fX := W.a₁ * y - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄)
+  let fY := 2 * y + W.a₁ * x + W.a₃
+  have hdeneq : fY = y - WeierstrassCurve.Affine.negY W x y := by
     simp only [fY, WeierstrassCurve.Affine.negY]
     ring
   have hden : v fY < 1 := by
-    rw [hdeneq, hrel', v.map_sub_swap]
+    rw [hdeneq, v.map_sub_swap]
     exact hyc
   have hden0 : fY ≠ 0 := by
-    rw [hdeneq, hrel']
+    rw [hdeneq]
     exact sub_ne_zero.mpr hyne
-  rcases nos_partial_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hΔ hx hy₁ h₁ with hXu | hYu
-  · obtain ⟨t, ht, htunit⟩ := hXu
-    have hfX : v fX = 1 := by
-      change v (W.a₁ * y₁ - (3 * x ^ 2 + 2 * W.a₂ * x + W.a₄)) = 1
-      rw [← ht]
-      exact (A.valuation_eq_one_iff t).mp htunit
-    rw [WeierstrassCurve.Affine.slope_of_Y_ne_eq_evalEval rfl hyself,
-      WeierstrassCurve.Affine.evalEval_polynomialX,
-      WeierstrassCurve.Affine.evalEval_polynomialY]
-    change 1 < v (-fX / fY)
-    rw [v.map_div, v.map_neg, hfX]
-    exact (one_lt_div₀ (v.pos_iff.mpr hden0)).mpr hden
-  · obtain ⟨t, ht, htunit⟩ := hYu
-    have hfY : v fY = 1 := by
-      change v (2 * y₁ + W.a₁ * x + W.a₃) = 1
-      rw [← ht]
-      exact (A.valuation_eq_one_iff t).mp htunit
-    rw [hfY] at hden
-    exact (lt_irrefl 1 hden).elim
+  have hfX : v fX = 1 :=
+    (nos_partial_unit W A ha₁ ha₂ ha₃ ha₄ ha₆ hΔ hx hy h).resolve_right hden.ne
+  rw [WeierstrassCurve.Affine.slope_of_Y_ne_eq_evalEval rfl hyne,
+    WeierstrassCurve.Affine.evalEval_polynomialX,
+    WeierstrassCurve.Affine.evalEval_polynomialY]
+  change 1 < v (-fX / fY)
+  rw [v.map_div, v.map_neg, hfX]
+  exact (one_lt_div₀ (v.pos_iff.mpr hden0)).mpr hden
 
 private lemma nos_congruent_sub_near {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (A : ValuationSubring K)
@@ -1645,8 +1247,7 @@ private lemma nos_congruent_sub_near {K : Type*} [Field K] [DecidableEq K]
     change WeierstrassCurve.Affine.addX W x₁ x₁
       (WeierstrassCurve.Affine.slope W x₁ x₁ y₁ y₁) ∉ A
     apply nos_addX_nonintegral W A ha₁ ha₂ hx₁ hx₁
-    exact nos_tangent_slope W A ha₁ ha₂ ha₃ ha₄ ha₆ hΔ hp₁.1 hp₂.1
-      hx₁ hy₁ hyne hyc
+    exact nos_tangent_slope W A ha₁ ha₂ ha₃ ha₄ ha₆ hΔ hp₁.1 hx₁ hy₁ hyself (by rwa [hrel'])
   · rw [sub_eq_add_neg, WeierstrassCurve.Affine.Point.neg_some,
       WeierstrassCurve.Affine.Point.add_of_X_ne hx]
     change WeierstrassCurve.Affine.addX W x₁ x₂
@@ -1776,12 +1377,9 @@ theorem x_mem_valuationSubring_of_nsmul_eq_zero {K : Type*} [Field K] [Decidable
     (hn : (n : K) ∉ A.nonunits) {x y : K} (h : WeierstrassCurve.Affine.Nonsingular W x y)
     (htors : n • WeierstrassCurve.Affine.Point.some x y h = 0) : x ∈ A := by
   by_contra hx
-  have hv : A.valuation ((n : A) : K) = 1 := by
-    rw [ValuationSubring.mem_nonunits_iff, not_lt] at hn
-    exact le_antisymm ((A.valuation_le_one_iff _).mpr (n : A).2) (by simpa using hn)
-  have hn' : ∃ u : A, (u : K) = (n : K) ∧ IsUnit u :=
-    ⟨(n : A), by simp, (A.valuation_eq_one_iff _).mpr hv⟩
-  have hP := nos_no_torsion W A ha₁ ha₂ ha₃ ha₄ ha₆ n hn' (P := .some x y h) hx htors
+  rw [ValuationSubring.mem_nonunits_iff, not_lt] at hn
+  have hv := le_antisymm ((A.valuation_le_one_iff _).mpr (natCast_mem A n)) hn
+  have hP := nos_no_torsion W A ha₁ ha₂ ha₃ ha₄ ha₆ n hv (P := .some x y h) hx htors
   cases hP
 
 /-- **On a Weierstrass curve with coefficients in a valuation subring, an integral `x` has an

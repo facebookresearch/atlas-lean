@@ -21,8 +21,10 @@ import Mathlib.Tactic.Ring
 
 For the equality-form linear program over `ℚ` that maximizes `∑ j, c j * x j` subject to
 `∑ j, A i j * x j = b i` for every `i` and `x ≥ 0`, a dual vector `y` with
-`c j ≤ ∑ i, y i * A i j` for every `j` that satisfies complementary slackness with a feasible
-point `x` certifies that `x` is optimal.
+`c j ≤ ∑ i, y i * A i j` for every `j` and a solution `x` of the equations whose total
+complementary slackness `∑ j, x j * ((∑ i, y i * A i j) - c j)` vanishes bound the objective of
+every feasible point by that of `x`. When `x` is also feasible, `x` is optimal; pointwise
+complementary slackness at a feasible point `x` is the special case.
 
 The inequality-form analogue over `ℝ`, which certifies optimality by equal primal and dual
 objectives instead of complementary slackness, is
@@ -47,19 +49,19 @@ private theorem sum_dual_mul {m n : ℕ} (A : Fin m → Fin n → ℚ)
   rw [h, hzb i]
 
 /-- Optimality certificate for an equality-form LP: maximize `∑ j, c j * x j` subject to
-`∑ j, A i j * x j = b i` for every `i` and `x ≥ 0`. Let `x` be feasible (`_hx0`, `hxb`), let
-the dual vector `y` satisfy `c j ≤ ∑ i, y i * A i j` for every `j` (`hyA`), and let
-complementary slackness `x j * ((∑ i, y i * A i j) - c j) = 0` hold for every `j` (`hcs`).
-Then every feasible `x'` has objective at most that of `x`, so `x` is optimal. Both objectives
-are compared with the dual objective `∑ i, y i * b i`; the bound itself does not use `_hx0`,
-which only makes `x` feasible. -/
+`∑ j, A i j * x j = b i` for every `i` and `x ≥ 0`. Let `x` satisfy the equations (`hxb`), let
+the dual vector `y` satisfy `c j ≤ ∑ i, y i * A i j` for every `j` (`hyA`), and let the total
+complementary slackness `∑ j, x j * ((∑ i, y i * A i j) - c j)` vanish (`hcs`). Then every
+feasible `x'` has objective at most that of `x`; when `x` is also feasible (`x ≥ 0`), `x` is
+optimal. Both objectives are compared with the dual objective `∑ i, y i * b i`. Neither
+`x ≥ 0` nor pointwise complementary slackness is needed: the classical certificate, a feasible
+`x` with `x j * ((∑ i, y i * A i j) - c j) = 0` for every `j`, is the special case. -/
 theorem lp_optimal_of_certificate {m n : ℕ}
     (A : Fin m → Fin n → ℚ) (b : Fin m → ℚ) (c : Fin n → ℚ)
     (x : Fin n → ℚ) (y : Fin m → ℚ)
-    (_hx0 : ∀ j, 0 ≤ x j)
     (hxb : ∀ i, ∑ j, A i j * x j = b i)
     (hyA : ∀ j, c j ≤ ∑ i, y i * A i j)
-    (hcs : ∀ j, x j * ((∑ i, y i * A i j) - c j) = 0)
+    (hcs : ∑ j, x j * ((∑ i, y i * A i j) - c j) = 0)
     (x' : Fin n → ℚ)
     (hx'0 : ∀ j, 0 ≤ x' j)
     (hx'b : ∀ i, ∑ j, A i j * x' j = b i) :
@@ -73,17 +75,13 @@ theorem lp_optimal_of_certificate {m n : ℕ}
   have h4 : ∑ j, (∑ i, y i * A i j) * x j = ∑ i, y i * b i :=
     sum_dual_mul A y x b hxb
   have h3 : ∑ j, (∑ i, y i * A i j) * x j = ∑ j, c j * x j := by
-    apply Finset.sum_congr rfl
-    intro j _
-    have h := hcs j
-    rw [mul_eq_zero] at h
-    cases h with
-    | inl hxj =>
-      rw [hxj]
+    have hgap : ∑ j, x j * ((∑ i, y i * A i j) - c j)
+        = ∑ j, (∑ i, y i * A i j) * x j - ∑ j, c j * x j := by
+      rw [← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro j _
       ring
-    | inr hsub =>
-      have heq : (∑ i, y i * A i j) = c j := sub_eq_zero.mp hsub
-      rw [heq]
+    exact sub_eq_zero.mp (hgap.symm.trans hcs)
   calc ∑ j, c j * x' j ≤ ∑ j, (∑ i, y i * A i j) * x' j := h1
     _ = ∑ i, y i * b i := h2
     _ = ∑ j, (∑ i, y i * A i j) * x j := h4.symm

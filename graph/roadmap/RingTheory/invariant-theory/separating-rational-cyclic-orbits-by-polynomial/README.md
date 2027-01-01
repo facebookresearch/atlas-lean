@@ -9,6 +9,10 @@ How much polynomial degree is needed to tell two rational vectors apart up to cy
 
 - [Invariant polynomial of a matrix group](../finiteness-of-rings-of-invariants/is-invariant.md)
 - [Cyclic Permutation](../../../RepresentationTheory/representations-of-groups/permutation-and-regular-representations/cyclic-permutation.md)
+- [Nontrivial character coordinates vanish exactly on constant rational vectors](prime-order-character-coordinate-vanishing.md)
+- [An odd prime cyclic shift pair indistinguishable in degree two](odd-prime-cyclic-shift-quadratic-obstruction.md)
+- [Invariants through degree three for the four-cycle](four-cycle-invariants-through-degree-three.md)
+- [Matching low-degree orbit-sum values for the order-four pair](order-four-pair-low-degree-orbit-sum-values.md)
 
 ## Sources
 

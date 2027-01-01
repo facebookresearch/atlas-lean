@@ -13,10 +13,18 @@ So the drift-model hypotheses can fail for ascertained sites, even though f-stat
 
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)
 - [f2 statistic](../patterson-s-f-statistics/f2.md)
+- [f3 statistic](../patterson-s-f-statistics/f3.md)
+- [f4 statistic](../patterson-s-f-statistics/f4.md)
+- [Normalizing a measure on an event](../../../../Probability/foundations/conditional-expectation-and-conditioning/the-measure-conditioned-on-an-event/normalizing-a-measure-on-an-event.md)
+- [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 
-## Related topics
+## Proof depends on
 
 - [Neutral binomial drift on a tree realizes the drift model](../patterson-s-f-statistics/neutral-wright-fisher-on-a-tree-realizes-the-dri.md)
+- [Integration against a finite PMF is a finite expectation](../../../../Probability/moments/finite-probability-moments-least-squares-and-mod/integral-to-measure-eq-expectation.md)
+- [Integral under a conditional measure](../../../../Probability/causal-inference/confounding-bounds-and-sensitivity-analysis/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
+- [f3 in terms of f2](../patterson-s-f-statistics/f3-eq-f2.md)
+- [f4 in terms of f2](../patterson-s-f-statistics/f4-eq-f2.md)
 
 ## Sources
 

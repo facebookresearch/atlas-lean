@@ -83,18 +83,6 @@ universe u v w
 variable {X : Type u} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ConnectedSpace X]
   [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) ω X]
 
--- Prop
-/-- **A compact Riemann surface has genus zero iff it is a sphere.** Let $X$ be a compact
-Riemann surface, that is, a compact connected Hausdorff space with a complex-analytic atlas
-modelled on $\mathbb{C}$. The genus of $X$ is $0$ if and only if $X$ is homeomorphic to the unit
-sphere in Euclidean space $\mathbb{R}^3$.
-
-Source:
-https://leanprover.zulipchat.com/#narrow/stream/583336-Autoformalization/topic/Jacobian%20challenge
-Via leanprover/lean-eval@38361be, problem `jacobian_challenge_diffgeo`. -/
-public theorem_wanted genus_eq_zero_iff_homeo :
-    RiemannSurface.genus X = 0 ↔ Nonempty (X ≃ₜ (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1))
-
 -- data
 /-- **Jacobian of a compact Riemann surface.** For a compact Riemann surface $X$, that is, a
 compact connected Hausdorff space with a complex-analytic atlas modelled on $\mathbb{C}$, the

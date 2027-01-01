@@ -34,6 +34,18 @@ Together with the [bound for the last minimum from an abelian
 subvariety](last-minimum-from-an-abelian-subvariety.md), this bounds the last minimum of
 $\operatorname{Hom}_k(Z(A), Z(B))$.
 
+## Expansion
+
+Check the following points against Proposition 8.2 and its proof in the source below, and link
+any missing prerequisites:
+
+- the existence of an abelian subvariety $H$ over $k$ associated with the
+  [eight product periods](norm-bound-for-eight-product-periods.md) that satisfies items 1 and 2
+  with the same $H$ for every $f$;
+- the hypotheses of the [numerical degree bound](../../../Analysis/inequalities/logarithmic-inequalities/solving-x-u-v-log-x/le-of-le-mul-add-log.md)
+  for $x = (\deg H)^{1/\dim H}$ and the exponent $8\nu(B)$ in item 3. Account also for the case
+  $\operatorname{Hom}_k(Z(A), Z(B)) = 0$.
+
 ## Depends on
 
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md)
@@ -41,6 +53,14 @@ $\operatorname{Hom}_k(Z(A), Z(B))$.
 - [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\widehat C$
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for principal and product polarizations
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
+- [Base change of an abelian variety along a field extension](../stable-faltings-height/field-base-change.md),
+  for $B_{\bar k}$
+- [Quotient of an abelian variety by an abelian subvariety](../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
+  for the definition of an abelian subvariety over $k$
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the groups
+  of homomorphisms and the ranks of the endomorphism rings
+- [The degree ratio of a polarized abelian variety](period-theorem-proof/degree-ratio.md), for
+  the degree of a subvariety with respect to a polarization
 - [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the decomposition of
   $B$, up to isogeny over $\bar k$, into powers of simple abelian varieties
 
@@ -54,6 +74,12 @@ $\operatorname{Hom}_k(Z(A), Z(B))$.
 - [Raynaud's estimate for the Faltings height under
   isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md), items 2 and 3, for
   $h_F(Z(A)) = 8 h_F(A)$ and $h_F(Z) = 8 h_F(A) + 2^{10} b\, h_F(B)$
+- [Avoidance and essential minima](period-theorem-proof/essential-minimum.md), for the essential
+  minimum in the period theorem
+- [Orthogonal abelian subvariety and the addition isogeny](period-theorem-proof/orthogonal-abelian-subvariety.md),
+  for $H^\perp$
+- [Line bundles on abelian varieties](../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md),
+  items 2 and 3, for Riemann–Roch and vanishing on $H$
 - [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
 - [Dimension bound from generating periods and the isogeny invariant](dimension-bound-from-generating-periods-and-isogeny-invariant.md)
 - [Eight short periods determine the Zarhin product of a simple abelian variety](eight-short-periods-determine-zarhin-product.md)

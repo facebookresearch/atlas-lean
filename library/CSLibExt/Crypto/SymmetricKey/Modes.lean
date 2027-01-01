@@ -368,6 +368,11 @@ theorem card_not_ctrFresh {q : ℕ} (ρ : Fin q → ZMod N) :
     _ ≤ (univ : Finset (Fin q × Fin (2 * ℓ - 1))).card := card_image_le
     _ = q * (2 * ℓ - 1) := by simp
 
+private lemma abs_sum_le_card_mul {α : Type*} {s : Finset α} {f : α → ℝ} {b : ℝ}
+    (h : ∀ a, |f a| ≤ b) : |∑ a ∈ s, f a| ≤ s.card * b := by
+  rw [← nsmul_eq_mul]
+  exact (abs_sum_le_sum_abs _ _).trans (sum_le_card_nsmul _ _ _ fun a _ => h a)
+
 omit [Fintype K] [Nonempty K] in
 /-- **The random world**: with a random function, the reduction's success probability is within
 `q (2ℓ - 1) / (2 N)` of `1/2`; it is exactly `1/2` unless the challenge counter range overlaps
@@ -381,83 +386,50 @@ theorem ctr_prfRand_le [Fintype Y] [Nonempty Y] (hℓ : ℓ ≤ N)
   let W : R × (Fin q → ZMod N) × ZMod N → ℕ := fun s =>
     (univ.filter fun fb : (ZMod N → Y) × Bool =>
       (cpaTapeGuess (ctrEncrypt fb.1) (Adv.run s.1) q s.2.1 s.2.2 fb.2 == fb.2) = true).card
-  set nF : ℕ := Fintype.card (ZMod N → Y)
-  have hF : 0 < nF := Fintype.card_pos
+  let nF := Fintype.card (ZMod N → Y)
   have hgood : ∀ s : R × (Fin q → ZMod N) × ZMod N, CtrFresh (ℓ := ℓ) s.2.1 s.2.2 → W s = nF := by
     intro s hs
     have h := ctr_two_mul_card_wins hℓ hs (Adv.run s.1)
     simp only [Fintype.card_prod, Fintype.card_bool] at h
     simp only [W]
     omega
-  have hle : ∀ s, W s ≤ 2 * nF := fun s => (card_le_univ _).trans
-    (by simp [nF, Fintype.card_prod, mul_comm])
+  have hle (s) : |(W s : ℝ) - nF| ≤ nF := by
+    have h : W s ≤ nF + nF := (card_le_univ _).trans (by simp [nF, Fintype.card_prod, mul_two])
+    exact abs_sub_le_iff.mpr
+      ⟨sub_le_iff_le_add.mpr (by exact_mod_cast h), sub_le_self _ (Nat.cast_nonneg _)⟩
   have hcount : (univ.filter fun ω : (ZMod N → Y) × Bool × R × (Fin q → ZMod N) × ZMod N =>
       (cpaTapeGuess (ctrEncrypt ω.1) (Adv.run ω.2.2.1) q ω.2.2.2.1 ω.2.2.2.2 ω.2.1 == ω.2.1) =
         true).card = ∑ s, W s := by
-    rw [card_filter]
-    simp only [W, card_filter]
-    rw [← Fintype.sum_prod_type']
-    exact Fintype.sum_equiv
-      { toFun := fun ω => ((ω.2.2.1, ω.2.2.2.1, ω.2.2.2.2), (ω.1, ω.2.1))
-        invFun := fun p => (p.2.1, p.2.2, p.1.1, p.1.2.1, p.1.2.2)
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl } _ _ fun _ => rfl
-  have hbad : (univ.filter fun s : R × (Fin q → ZMod N) × ZMod N =>
-      ¬CtrFresh (ℓ := ℓ) s.2.1 s.2.2).card ≤
-        Fintype.card R * (Fintype.card (Fin q → ZMod N) * (q * (2 * ℓ - 1))) := by
-    rw [card_filter, Fintype.sum_prod_type]
-    calc _ ≤ ∑ _r : R, Fintype.card (Fin q → ZMod N) * (q * (2 * ℓ - 1)) :=
-          sum_le_sum fun r _ => ?_
-      _ = _ := by simp
-    rw [Fintype.sum_prod_type]
-    calc _ ≤ ∑ _ρ : Fin q → ZMod N, q * (2 * ℓ - 1) := sum_le_sum fun ρ _ => ?_
-      _ = _ := by simp
-    rw [← card_filter]
-    exact card_not_ctrFresh ρ
-  -- the deviation from `1/2`
-  have hdev : |(∑ s, (W s : ℝ)) - Fintype.card (R × (Fin q → ZMod N) × ZMod N) * nF| ≤
-      nF * (Fintype.card R * (Fintype.card (Fin q → ZMod N) * (q * ((2 * ℓ - 1 : ℕ) : ℝ)))) := by
-    have hsum : (Fintype.card (R × (Fin q → ZMod N) × ZMod N) : ℝ) * nF =
-        ∑ _s : R × (Fin q → ZMod N) × ZMod N, (nF : ℝ) := by
-      rw [sum_const, card_univ, nsmul_eq_mul]
-    rw [hsum, ← sum_sub_distrib]
-    refine (abs_sum_le_sum_abs _ _).trans ?_
-    calc ∑ s, |(W s : ℝ) - nF|
-        ≤ ∑ s : R × (Fin q → ZMod N) × ZMod N,
-            if CtrFresh (ℓ := ℓ) s.2.1 s.2.2 then (0 : ℝ) else nF := by
-          refine sum_le_sum fun s _ => ?_
-          split_ifs with hs
-          · rw [hgood s hs, sub_self, abs_zero]
-          · have h1 : (W s : ℝ) ≤ 2 * nF := by exact_mod_cast hle s
-            rw [abs_le]
-            constructor <;> linarith [(Nat.cast_nonneg (W s) : (0 : ℝ) ≤ W s)]
-      _ = nF * (univ.filter fun s : R × (Fin q → ZMod N) × ZMod N =>
-            ¬CtrFresh (ℓ := ℓ) s.2.1 s.2.2).card := by
-          rw [sum_ite, sum_const_zero, zero_add, sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ _ := by
-          refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-          exact_mod_cast hbad
+    simp only [W, card_filter, Fintype.sum_prod_type_right]
+  -- Sum the deviations for fixed coins and tape; only non-fresh counters contribute.
+  have hdev : |∑ s, ((W s : ℝ) - nF)| ≤
+      Fintype.card R * (Fintype.card (Fin q → ZMod N) * (q * ((2 * ℓ - 1 : ℕ) : ℝ) * nF)) := by
+    simp only [Fintype.sum_prod_type, ← card_univ]
+    refine abs_sum_le_card_mul fun r => abs_sum_le_card_mul fun ρ => ?_
+    rw [← sum_filter_of_ne (p := fun rs => ¬CtrFresh (ℓ := ℓ) ρ rs) ?_]
+    · refine (abs_sum_le_card_mul fun rs => hle (r, ρ, rs)).trans ?_
+      refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
+      exact_mod_cast card_not_ctrFresh (ℓ := ℓ) ρ
+    · intro rs _ h hf
+      exact h (by rw [hgood (r, ρ, rs) hf, sub_self])
+  rw [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul] at hdev
   rw [show (PRF.prfRand (ctrReduction Adv q) true).toReal =
     winProb (PRF.prfRand (ctrReduction Adv q)) from rfl, PRF.prfRand, winProb_map_uniform]
   simp only [run_ctrReduction]
-  rw [hcount]
-  have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
-  have hR : (0 : ℝ) < Fintype.card R := by exact_mod_cast Fintype.card_pos
-  have hQ : (0 : ℝ) < Fintype.card (Fin q → ZMod N) := by exact_mod_cast Fintype.card_pos
-  have hFr : (0 : ℝ) < nF := by exact_mod_cast hF
-  simp only [Fintype.card_prod, Fintype.card_bool, ZMod.card, Nat.cast_mul, Nat.cast_sum,
+  have hd : (0 : ℝ) < Fintype.card ((ZMod N → Y) × Bool × R × (Fin q → ZMod N) × ZMod N) :=
+    Nat.cast_pos.mpr Fintype.card_pos
+  rw [hcount, div_sub' hd.ne', abs_div, abs_of_pos hd, div_le_iff₀ hd]
+  simp only [nF, Fintype.card_prod, Fintype.card_bool, ZMod.card, Nat.cast_mul, Nat.cast_sum,
     Nat.cast_ofNat] at hdev ⊢
-  rw [show ((∑ s, (W s : ℝ)) / (nF * (2 * (Fintype.card R * (Fintype.card (Fin q → ZMod N) *
-      N)))) - 1 / 2) = ((∑ s, (W s : ℝ)) - Fintype.card R * (Fintype.card (Fin q → ZMod N) * N) *
-        nF) / (2 * nF * (Fintype.card R * (Fintype.card (Fin q → ZMod N) * N))) by
-    field_simp]
-  have hD : (0 : ℝ) < 2 * nF * (Fintype.card R * (Fintype.card (Fin q → ZMod N) * N)) :=
-    mul_pos (mul_pos two_pos hFr) (mul_pos hR (mul_pos hQ hN))
-  rw [abs_div, abs_of_pos hD, div_le_div_iff₀ hD (by positivity)]
-  calc |(∑ s, (W s : ℝ)) - Fintype.card R * (Fintype.card (Fin q → ZMod N) * N) * nF| * (2 * N)
-      ≤ nF * (Fintype.card R * (Fintype.card (Fin q → ZMod N) * (q * ((2 * ℓ - 1 : ℕ) : ℝ)))) *
-          (2 * N) := mul_le_mul_of_nonneg_right hdev (by positivity)
-    _ = _ := by ring
+  convert hdev using 1
+  · congr 2
+    ring
+  · have hN := NeZero.pos N
+    field_simp
+
+private lemma guessAdvantage_le_add (G H : PMF Bool) :
+    guessAdvantage G ≤ advantage G H + guessAdvantage H :=
+  abs_sub_le _ _ _
 
 /-- **Counter mode is CPA-secure, concrete bound** (Katz and Lindell, Theorem 3.32, for messages
 of `ℓ ≤ N` blocks): for every adversary with uniform coins making at most `q` encryption queries,
@@ -468,13 +440,9 @@ theorem ctr_cpaAdvantage_le [Fintype Y] [Nonempty Y] (hℓ : ℓ ≤ N) (F : K �
     (hq : Adv.QueryBounded q) :
     cpaAdvantage (ctrScheme ℓ F) Adv ≤
       PRF.prfAdvantage F (ctrReduction Adv q) + q * ((2 * ℓ - 1 : ℕ) : ℝ) / (2 * N) := by
-  rw [cpaAdvantage, guessAdvantage, ctr_cpaGame_eq_prfReal F Adv hA hq, PRF.prfAdvantage, winProb]
-  have h := ctr_prfRand_le hℓ Adv q
-  calc |(PRF.prfReal F (ctrReduction Adv q) true).toReal - 1 / 2|
-      = |((PRF.prfReal F (ctrReduction Adv q) true).toReal -
-          (PRF.prfRand (ctrReduction Adv q) true).toReal) +
-          ((PRF.prfRand (ctrReduction Adv q) true).toReal - 1 / 2)| := by ring_nf
-    _ ≤ _ := (abs_add_le _ _).trans (add_le_add le_rfl h)
+  rw [cpaAdvantage, ctr_cpaGame_eq_prfReal F Adv hA hq]
+  exact (guessAdvantage_le_add _ (PRF.prfRand (ctrReduction Adv q))).trans
+    (add_le_add le_rfl (ctr_prfRand_le hℓ Adv q))
 
 end CTR
 
@@ -584,13 +552,8 @@ theorem cbc_cpaAdvantage_le (E : BlockCipher K X)
     (hq : Adv.QueryBounded q) :
     cpaAdvantage (cbcScheme ℓ E) Adv ≤ PRP.prpAdvantage E (cbcReduction Adv q) +
       guessAdvantage (PRP.prpRand (cbcReduction Adv q)) := by
-  rw [cpaAdvantage, guessAdvantage, cbc_cpaGame_eq_prpReal E Adv hA hq,
-    PRP.prpAdvantage, advantage, guessAdvantage]
-  calc |winProb (PRP.prpReal E (cbcReduction Adv q)) - 1 / 2|
-      = |(winProb (PRP.prpReal E (cbcReduction Adv q)) -
-          winProb (PRP.prpRand (cbcReduction Adv q))) +
-          (winProb (PRP.prpRand (cbcReduction Adv q)) - 1 / 2)| := by ring_nf
-    _ ≤ _ := abs_add_le _ _
+  rw [cpaAdvantage, cbc_cpaGame_eq_prpReal E Adv hA hq]
+  exact guessAdvantage_le_add _ _
 
 end CBC
 

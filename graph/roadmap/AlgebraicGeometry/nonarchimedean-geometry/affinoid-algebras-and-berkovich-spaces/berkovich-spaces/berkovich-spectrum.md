@@ -9,9 +9,7 @@ Let $(A, \|\cdot\|)$ be a nonzero non-Archimedean $k$-Banach algebra over a comp
 3. $|a|_x = |a|$ for all $a \in k$;
 4. $|f|_x \le \|f\|$ for all $f \in A$.
 
-The space $\mathcal{M}(A)$ is given the weakest topology making the evaluation map $x \mapsto |f|_x \in \mathbb{R}_{\ge 0}$ continuous for every $f \in A$. Every point $x \in \mathcal{M}(A)$ determines a prime ideal $\mathfrak{p}_x = \{f \in A : |f|_x = 0\}$ (called the **kernel** or **support** of $x$), a multiplicative absolute value on the fraction field $\operatorname{Frac}(A / \mathfrak{p}_x)$, and its completion $\mathcal{H}(x)$, the **completed residue field** at $x$, together with a bounded evaluation character $\chi_x : A \to \mathcal{H}(x)$.
-
-A bounded homomorphism $\varphi : A \to B$ with $\|\varphi\| \le 1$ induces a continuous map $\mathcal{M}(\varphi) : \mathcal{M}(B) \to \mathcal{M}(A)$ via $|f|_{\mathcal{M}(\varphi)(y)} = |\varphi(f)|_y$.
+The space $\mathcal{M}(A)$ is given the weakest topology making the evaluation map $x \mapsto |f|_x \in \mathbb{R}_{\ge 0}$ continuous for every $f \in A$.
 
 ## Depends on
 

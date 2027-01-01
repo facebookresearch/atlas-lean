@@ -7,12 +7,6 @@ $f\colon Z\to X$ and $g\colon X\to Z$ that are the identity on $A$, with
 $g\circ f$ homotopic to $\mathrm{id}_Z$ and $f\circ g$ homotopic to
 $\mathrm{id}_X$ by homotopies that fix every point of $A$ throughout.
 
-## Expansion
-
-Link the relative CW approximation with a lower bound on the dimensions of
-attached cells for an $n$-connected subcomplex inclusion, and Whitehead's theorem
-for weak homotopy equivalences of CW complexes.
-
 ## Depends on
 
 - [CW subcomplex and CW pair](../cw-subcomplex.md)
@@ -23,8 +17,8 @@ for weak homotopy equivalences of CW complexes.
 ## Proof depends on
 
 - [Long exact sequence of homotopy groups of a pair](../higher-homotopy-groups/homotopy-les-pair.md)
-- [Cellular approximation theorem](../cellular-approximation-theorem.md)
-- [Weak homotopy equivalence](../higher-homotopy-groups/weak-homotopy-equivalence.md)
+- [Relative CW approximation of an n-connected map by cells of dimension above n](relative-cw-approximation-with-cells-above-the-connectivity.md)
+- [Whitehead’s theorem](../higher-homotopy-groups/whitehead-theorem.md)
 - [A CW subcomplex is a cofibration](../cw-pair-cofibration.md)
 - [Homotopy inverse fixing a common subspace](../../../not-yet-classified/relative-homotopy-inverse/exists-homotopy-inverse-rel.md)
 

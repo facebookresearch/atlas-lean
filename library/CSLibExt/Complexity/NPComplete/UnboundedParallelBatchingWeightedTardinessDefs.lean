@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWei
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (1|p-batch|Σw_iT_i): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardinessWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+`UnboundedParallelBatchingWeightedTardinessMemNP` and
+`UnboundedParallelBatchingWeightedTardinessHardness` use these definitions.
 `UnboundedParallelBatchingWeightedLateJobsDefs` builds on them.
 
 INSTANCE: jobs `1, …, n`, each with a processing time `p_j ∈ ℤ⁺`, a due date `d_j` and a weight

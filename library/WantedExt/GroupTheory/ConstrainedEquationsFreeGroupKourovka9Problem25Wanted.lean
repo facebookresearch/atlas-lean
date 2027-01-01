@@ -18,7 +18,7 @@ generated subgroups `H₁, …, Hₙ` of `F`, whether there is a solution of thi
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18Wanted
+public import MathlibExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18
 
 @[expose] public section
 

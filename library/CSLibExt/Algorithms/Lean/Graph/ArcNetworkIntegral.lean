@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Graph.ArcNetwork
 public import CSLibExt.Algorithms.Lean.Graph.MaxFlowMinCut
+import Mathlib.Data.Finsupp.Weight
 
 /-!
 # Integral arc networks
@@ -32,59 +33,10 @@ private theorem exists_nat_split_finset {ι : Type*} (c : ι → ℕ)
     (s : Finset ι) (n : ℕ) (hn : n ≤ ∑ i ∈ s, c i) :
     ∃ g : ι → ℕ, (∀ i ∈ s, g i ≤ c i) ∧ ∑ i ∈ s, g i = n := by
   classical
-  refine Finset.induction (motive := fun s => ∀ n, n ≤ ∑ i ∈ s, c i →
-    ∃ g : ι → ℕ, (∀ i ∈ s, g i ≤ c i) ∧ ∑ i ∈ s, g i = n) ?_ ?_ s n hn
-  · intro n hn
-    have hn0 : n = 0 := by simpa using hn
-    exact ⟨fun _ => 0, fun i hi => absurd hi (Finset.notMem_empty i), by simp [hn0]⟩
-  · intro a s ha ih n hn
-    rw [Finset.sum_insert ha] at hn
-    by_cases hle : n ≤ ∑ i ∈ s, c i
-    · obtain ⟨g', hg'le, hg'sum⟩ := ih n hle
-      refine ⟨fun i => if i = a then 0 else g' i, ?_, ?_⟩
-      · intro i hi
-        change (if i = a then (0 : ℕ) else g' i) ≤ c i
-        rw [Finset.mem_insert] at hi
-        rcases hi with rfl | hi
-        · rw [ite_eq_left rfl]
-          exact Nat.zero_le _
-        · rw [ite_eq_right (by intro h; rw [h] at hi; exact ha hi)]
-          exact hg'le i hi
-      · rw [Finset.sum_insert ha]
-        change (if a = a then (0 : ℕ) else g' a) +
-          (∑ i ∈ s, (if i = a then (0 : ℕ) else g' i)) = n
-        have h1 : (if a = a then (0 : ℕ) else g' a) = 0 := ite_eq_left rfl
-        have h2 : (∑ i ∈ s, (if i = a then (0 : ℕ) else g' i)) = ∑ i ∈ s, g' i := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          apply ite_eq_right
-          intro h
-          rw [h] at hi
-          exact ha hi
-        rw [h1, h2, hg'sum, zero_add]
-    · have hle' : n - ∑ i ∈ s, c i ≤ c a := by omega
-      refine ⟨fun i => if i = a then n - ∑ i ∈ s, c i else c i, ?_, ?_⟩
-      · intro i hi
-        change (if i = a then n - ∑ i ∈ s, c i else c i) ≤ c i
-        rw [Finset.mem_insert] at hi
-        rcases hi with rfl | hi
-        · rw [ite_eq_left rfl]
-          exact hle'
-        · rw [ite_eq_right (by intro h; rw [h] at hi; exact ha hi)]
-      · rw [Finset.sum_insert ha]
-        change (if a = a then n - ∑ i ∈ s, c i else c a) +
-          (∑ i ∈ s, (if i = a then n - ∑ i ∈ s, c i else c i)) = n
-        have h1 : (if a = a then n - ∑ i ∈ s, c i else c a) = n - ∑ i ∈ s, c i :=
-          ite_eq_left rfl
-        have h2 : (∑ i ∈ s, (if i = a then n - ∑ i ∈ s, c i else c i)) = ∑ i ∈ s, c i := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          apply ite_eq_right
-          intro h
-          rw [h] at hi
-          exact ha hi
-        rw [h1, h2]
-        omega
+  obtain ⟨g, hg, rfl⟩ := Finsupp.exists_le_degree_eq (∑ i ∈ s, .single i (c i)) n (by simpa)
+  have h (i) : g i ≤ if i ∈ s then c i else 0 := by
+    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using hg i
+  exact ⟨g, by grind, (Finset.sum_subset (by grind) (by simp)).symm⟩
 
 /-- Dense feasibility transports along an equivalence `σ : W ≃ V` of finite vertex types with
 decidable equality: if `capW p q = capV (σ p) (σ q)` for all `p q` and `f` is feasible for

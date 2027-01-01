@@ -18,9 +18,7 @@ public import Mathlib.Data.Finset.Card
 /-!
 # CREEK: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CreekWanted` use, moved here from that module so that their proofs
-can import them from `CSLibExt`.
+The decision problem `creekDec` is used by `CreekMemNP` and `CreekHardness`.
 
 Uejima and Oe (Section 1) define the Creek Decision Problem (the 4-Creek Decision Problem):
 INSTANCE: a square grid `B` of size `m × n`, with circled integers in `{0, 1, 2, 3, 4}` placed

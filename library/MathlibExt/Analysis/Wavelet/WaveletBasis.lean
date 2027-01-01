@@ -547,23 +547,6 @@ private lemma transSubV1_basis {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Me
     ring
   rw [harg]
 
-private lemma transSubV0_basis {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ))}
-    (hV : IsMultiresolutionApproximation V) (b0 : HilbertBasis ℤ ℂ (V 0))
-    (φ : Lp ℂ 2 (volume : Measure ℝ))
-    (hb : ∀ k : ℤ, ⇑((b0 k : V 0) : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume]
-      fun x => φ (x - (k : ℝ))) (k m : ℤ) :
-    (transSubV0 hV k) (b0 m) = b0 (m + k) := by
-  apply Subtype.ext
-  change transEquiv (k : ℝ) (b0 m).val = (b0 (m + k)).val
-  apply Lp.ext
-  filter_upwards [transEquiv_ae (k : ℝ) (b0 m).val, ae_sub (k : ℝ) (hb m), hb (m + k)] with
-    x hx1 hx2 hx3
-  rw [hx1, hx2, hx3]
-  have harg : (x - (k : ℝ)) - (m : ℝ) = x - ((m + k : ℤ) : ℝ) := by
-    push_cast
-    ring
-  rw [harg]
-
 private lemma repr_transSubV1 {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ))}
     (hV : IsMultiresolutionApproximation V) (b0 : HilbertBasis ℤ ℂ (V 0))
     (φ : Lp ℂ 2 (volume : Measure ℝ))

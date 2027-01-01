@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Complexity.NPComplete.ETOLLanguageMembershipFixedGrammar
+public import CSLibExt.Complexity.NPComplete.ETOLLanguageMembershipFixedGrammarHardness
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
 /-!
 # Tests for fixed TOL grammar membership
@@ -71,5 +73,13 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
   have h₂ : Step growing [1] [1, 1] :=
     ⟨[(0, [1]), (1, [1, 1])], by decide, [[1, 1]], .cons (by decide) .nil, rfl⟩
   exact (Relation.ReflTransGen.single h₁).tail h₂
+
+-- The upper bound must apply to the very same grammar that witnesses the reduction.
+example : ∃ G : TOLGrammar, WellFormed G ∧ EpsilonFree G ∧
+    Cslib.Complexity.NPComplete (membershipDec G) := by
+  obtain ⟨G, hw, he, hr⟩ := exists_fixedGrammar_satReduction
+  exact ⟨G, hw, he, Cslib.Complexity.NPComplete.mk (fixedGrammar_mem_NP G hw he)
+    (Cslib.Complexity.NPHard.of_polyManyOneRed
+      Cslib.Complexity.CookLevin.Hardness.satDec_npHard hr)⟩
 
 end CSLibExtTest.Complexity.NPComplete.ETOLLanguageMembershipFixedGrammar

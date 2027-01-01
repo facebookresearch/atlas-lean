@@ -15,15 +15,18 @@ import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Geometry.Euclidean.Basic
-import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
+import Mathlib.Topology.Instances.AddCircle.Real
 
 @[expose] public section
 
@@ -43,7 +46,7 @@ private theorem bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one
     have hw'0 : w' = 0 := norm_eq_zero.mp hnorm.symm
     simp [hw'0]
   · have hspan : ℝ ∙ (⟨w, hw⟩ : Kᗮ) = ⊤ :=
-      (finrank_eq_one_iff_of_nonzero (⟨w, hw⟩ : Kᗮ) (by simpa using hw0)).mp hK
+      (finrank_eq_one_iff_of_ne_zero (⟨w, hw⟩ : Kᗮ) (by simpa using hw0)).mp hK
     have hmem : (⟨w', hw'⟩ : Kᗮ) ∈ ℝ ∙ (⟨w, hw⟩ : Kᗮ) := by rw [hspan]; trivial
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hmem
     have hweq : w' = a • w := by
@@ -62,6 +65,21 @@ private theorem bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one
     · left; rw [hweq, one_smul]
     · right; rw [hweq, neg_smul, one_smul]
 
+/-- Let the orthogonal complement of `K` be one-dimensional. If `z - g` and `z' - g` lie in that
+    complement and have equal norms, then `z = z'` or `dist z z' ^ 2 = 4 * ‖z - g‖ ^ 2`. -/
+private theorem bq_eq_or_dist_sq_of_sub_mem_orthogonal
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (K : Submodule ℝ V) (hK : Module.finrank ℝ Kᗮ = 1) (g z z' : V)
+    (hz : z - g ∈ Kᗮ) (hz' : z' - g ∈ Kᗮ) (hnorm : ‖z - g‖ = ‖z' - g‖) :
+    z = z' ∨ dist z z' ^ 2 = 4 * ‖z - g‖ ^ 2 := by
+  rcases bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one K hK _ _ hz hz' hnorm with h | h
+  · exact Or.inl (sub_left_injective h.symm)
+  · right
+    have hdiff : z - z' = (2 : ℝ) • (z - g) := by
+      rw [← sub_sub_sub_cancel_right z z' g, h, two_smul, sub_neg_eq_add]
+    rw [dist_eq_norm, hdiff, norm_smul, mul_pow]
+    norm_num
+
 /-- Circle–circle intersection distance in the plane. -/
 private theorem bq_planar_kite_dichotomy
     (p q z z' : EuclideanSpace ℝ (Fin 2)) (hpq : p ≠ q)
@@ -69,106 +87,53 @@ private theorem bq_planar_kite_dichotomy
     z = z' ∨ dist z z' ^ 2
       = 4 * dist z p ^ 2
         - (dist z p ^ 2 - dist z q ^ 2 + dist p q ^ 2) ^ 2 / dist p q ^ 2 := by
-  have hs : (0 : ℝ) < dist p q := dist_pos.mpr hpq
-  have d3 : dist p q = ‖q - p‖ := by rw [dist_comm, dist_eq_norm]
-  have hSpos : (0 : ℝ) < ‖q - p‖ := d3 ▸ hs
-  have hS2 : (0 : ℝ) < ‖q - p‖ ^ 2 := pow_pos hSpos 2
-  have hS2ne : ‖q - p‖ ^ 2 ≠ 0 := ne_of_gt hS2
-  have hene : q - p ≠ 0 := sub_ne_zero.mpr (Ne.symm hpq)
+  have hd : dist p q ≠ 0 := dist_ne_zero.mpr hpq
   -- polarization constant
-  set α : ℝ := (‖z - p‖ ^ 2 - ‖z - q‖ ^ 2 + ‖q - p‖ ^ 2) / 2 with hα
-  set c : ℝ := α / ‖q - p‖ ^ 2 with hc_def
-  have hcS : c * ‖q - p‖ ^ 2 = α := div_mul_cancel₀ α hS2ne
-  have hpol : ⟪z - p, q - p⟫_ℝ = α := by
-    have hexp := norm_sub_sq_real (z - p) (q - p)
-    have hqe : (z - p) - (q - p) = z - q := by abel
-    rw [hqe] at hexp
-    linarith
-  have e1 : ‖z' - p‖ = ‖z - p‖ := by
-    have g : dist z' p = dist z p := h1.symm
-    rwa [dist_eq_norm, dist_eq_norm] at g
-  have e2 : ‖z' - q‖ = ‖z - q‖ := by
-    have g : dist z' q = dist z q := h2.symm
-    rwa [dist_eq_norm, dist_eq_norm] at g
-  have hpol' : ⟪z' - p, q - p⟫_ℝ = α := by
-    have hexp := norm_sub_sq_real (z' - p) (q - p)
-    have hqe : (z' - p) - (q - p) = z' - q := by abel
-    rw [hqe, e1, e2] at hexp
-    linarith
-  -- orthogonal residuals
-  have horth : ⟪q - p, (z - p) - c • (q - p)⟫_ℝ = 0 := by
-    rw [inner_sub_right, real_inner_comm (z - p) (q - p), hpol,
-      real_inner_smul_right, real_inner_self_eq_norm_sq, hcS, sub_self]
-  have horth' : ⟪q - p, (z' - p) - c • (q - p)⟫_ℝ = 0 := by
-    rw [inner_sub_right, real_inner_comm (z' - p) (q - p), hpol',
-      real_inner_smul_right, real_inner_self_eq_norm_sq, hcS, sub_self]
-  have hmem : (z - p) - c • (q - p) ∈ (ℝ ∙ (q - p))ᗮ := by
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
-    exact horth
-  have hmem' : (z' - p) - c • (q - p) ∈ (ℝ ∙ (q - p))ᗮ := by
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
-    exact horth'
-  -- equal norms
-  have hI : ⟪z - p, c • (q - p)⟫_ℝ = c * α := by
-    rw [real_inner_smul_right, hpol]
-  have hI' : ⟪z' - p, c • (q - p)⟫_ℝ = c * α := by
-    rw [real_inner_smul_right, hpol']
-  have hN : ‖c • (q - p)‖ ^ 2 = c * α := by
-    have hg : ‖c • (q - p)‖ ^ 2 = c ^ 2 * ‖q - p‖ ^ 2 := by
-      rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-    rw [hg]
-    calc c ^ 2 * ‖q - p‖ ^ 2 = c * (c * ‖q - p‖ ^ 2) := by ring
-      _ = c * α := by rw [hcS]
-  have hnorm2 : ‖(z - p) - c • (q - p)‖ ^ 2
-      = ‖(z' - p) - c • (q - p)‖ ^ 2 := by
-    have g1 := norm_sub_sq_real (z - p) (c • (q - p))
-    have g2 := norm_sub_sq_real (z' - p) (c • (q - p))
-    rw [hI, hN] at g1
-    rw [hI', hN, e1] at g2
-    linarith
-  have hnorm_eq : ‖(z - p) - c • (q - p)‖ = ‖(z' - p) - c • (q - p)‖ := by
-    have hnn : (0 : ℝ) ≤ ‖(z - p) - c • (q - p)‖ := norm_nonneg _
-    have hnn2 : (0 : ℝ) ≤ ‖(z' - p) - c • (q - p)‖ := norm_nonneg _
-    exact (pow_left_inj₀ hnn hnn2 two_ne_zero).mp hnorm2
-  -- rank one, so the residuals agree up to sign
+  set α : ℝ := (dist z p ^ 2 - dist z q ^ 2 + dist p q ^ 2) / 2 with hα
+  set g := p + (α / dist p q ^ 2) • (q - p) with hg
+  have hres : ∀ x, dist x p = dist z p → dist x q = dist z q →
+      x - g ∈ (ℝ ∙ (q - p))ᗮ ∧ ‖x - g‖ ^ 2 = dist z p ^ 2 - α ^ 2 / dist p q ^ 2 := by
+    intro x hxp hxq
+    have hpol : ⟪x - p, q - p⟫_ℝ = α := by
+      have h := norm_sub_sq_real (x - p) (q - p)
+      rw [sub_sub_sub_cancel_right, ← dist_eq_norm, ← dist_eq_norm, ← dist_eq_norm, hxp, hxq,
+        dist_comm q p] at h
+      linarith
+    rw [hg, ← sub_sub]
+    constructor
+    · rw [Submodule.mem_orthogonal_singleton_iff_inner_left, inner_sub_left,
+        real_inner_smul_left, hpol, real_inner_self_eq_norm_sq, ← dist_eq_norm, dist_comm q p,
+        div_mul_cancel₀ _ (pow_ne_zero 2 hd), sub_self]
+    · rw [norm_sub_sq_real, real_inner_smul_right, hpol, norm_smul, mul_pow, Real.norm_eq_abs,
+        sq_abs, ← dist_eq_norm, ← dist_eq_norm, dist_comm q p, hxp]
+      field_simp
+      ring
   have hrank : Module.finrank ℝ (ℝ ∙ (q - p))ᗮ = 1 := by
     have h1 := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ (q - p))
-    rw [finrank_span_singleton hene, finrank_euclideanSpace_fin] at h1
+    rw [finrank_span_singleton (sub_ne_zero.mpr hpq.symm), finrank_euclideanSpace_fin] at h1
     omega
-  rcases bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one (ℝ ∙ (q - p)) hrank
-    _ _ hmem hmem' hnorm_eq with h | h
-  · left
-    have heq : (z' - p) - c • (q - p) = (z - p) - c • (q - p) := h
-    have hsub : z' - p = z - p := by
-      have hcc := congrArg (· + c • (q - p)) heq
-      simpa using hcc
-    have hzz : z' = z := by
-      have hcc := congrArg (· + p) hsub
-      simpa using hcc
-    exact hzz.symm
-  · right
-    have hdiff : z - z' = (2 : ℝ) • ((z - p) - c • (q - p)) := by
-      have hrr : z - z'
-          = ((z - p) - c • (q - p)) - ((z' - p) - c • (q - p)) := by abel
-      rw [hrr, h, two_smul]
-      abel
-    have hdist2 : dist z z' ^ 2 = 4 * ‖(z - p) - c • (q - p)‖ ^ 2 := by
-      rw [dist_eq_norm, hdiff, norm_smul, Real.norm_eq_abs]
-      rw [show |(2 : ℝ)| = 2 from by norm_num]
-      ring
-    have hw2 : ‖(z - p) - c • (q - p)‖ ^ 2
-        = ‖z - p‖ ^ 2 - α ^ 2 / ‖q - p‖ ^ 2 := by
-      have g1 := norm_sub_sq_real (z - p) (c • (q - p))
-      rw [hI, hN] at g1
-      have hc : c * α = α ^ 2 / ‖q - p‖ ^ 2 := by rw [hc_def]; ring
-      rw [hc] at g1
-      linarith
-    have d1 : dist z p = ‖z - p‖ := dist_eq_norm _ _
-    have d2 : dist z q = ‖z - q‖ := dist_eq_norm _ _
-    have hX : (‖z - p‖ ^ 2 - ‖z - q‖ ^ 2 + ‖q - p‖ ^ 2) = 2 * α := by
-      rw [hα]; ring
-    rw [hdist2, hw2, d1, d2, d3, hX]
-    ring
+  obtain ⟨hmem, hn⟩ := hres z rfl rfl
+  obtain ⟨hmem', hn'⟩ := hres z' h1.symm h2.symm
+  refine (bq_eq_or_dist_sq_of_sub_mem_orthogonal _ hrank g z z' hmem hmem'
+    ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hn.trans hn'.symm))).imp_right fun h => ?_
+  rw [h, hn, hα]
+  ring
+
+/-- If distinct members of the family `v` are at distance `s`, this gives the inner product of the
+    differences of two members from a third, for all indices, equal or not. -/
+private theorem bq_inner_sub_sub_of_pairwise_dist_eq
+    {V ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [DecidableEq ι]
+    {s : ℝ} (v : ι → V) (hdist : ∀ i j, i ≠ j → dist (v i) (v j) = s) (i j l : ι) :
+    ⟪v j - v i, v l - v i⟫_ℝ = s ^ 2 / 2 *
+      (1 - (if j = i then 1 else 0) - (if l = i then 1 else 0) + (if j = l then 1 else 0)) := by
+  have hD : ∀ a b, ‖v a - v b‖ ^ 2 = s ^ 2 * (1 - (if a = b then 1 else 0)) := by
+    intro a b
+    split_ifs with h
+    · simp [h]
+    · rw [← dist_eq_norm, hdist a b h, sub_zero, mul_one]
+  have h := norm_sub_sq_real (v j - v i) (v l - v i)
+  rw [sub_sub_sub_cancel_right, hD, hD, hD] at h
+  linarith
 
 /-- Vertices of a regular simplex give linearly independent differences. -/
 private theorem bq_linearIndependent_sub_of_pairwise_dist_eq
@@ -177,208 +142,52 @@ private theorem bq_linearIndependent_sub_of_pairwise_dist_eq
     (hdist : ∀ i j : Fin (m + 1), i ≠ j → dist (v i) (v j) = s) :
     LinearIndependent ℝ (fun k : Fin m => v (Fin.succ k) - v 0) := by
   rw [Fintype.linearIndependent_iff]
-  intro g hg k
-  have hnorm : ∀ k : Fin m, ‖v (Fin.succ k) - v 0‖ = s := by
-    intro k
-    rw [← dist_eq_norm]
-    exact hdist _ _ (Fin.succ_ne_zero k)
-  have hdiag : ∀ k : Fin m,
-      ⟪v (Fin.succ k) - v 0, v (Fin.succ k) - v 0⟫_ℝ = s ^ 2 := by
-    intro k
-    rw [real_inner_self_eq_norm_sq, hnorm k]
-  have hinner : ∀ k l : Fin m, k ≠ l →
-      ⟪v (Fin.succ k) - v 0, v (Fin.succ l) - v 0⟫_ℝ = s ^ 2 / 2 := by
-    intro k l hkl
-    have h1 : ‖(v (Fin.succ k) - v 0) - (v (Fin.succ l) - v 0)‖ = s := by
-      have he : (v (Fin.succ k) - v 0) - (v (Fin.succ l) - v 0)
-        = v (Fin.succ k) - v (Fin.succ l) := by abel
-      rw [he, ← dist_eq_norm]
-      apply hdist
-      intro hcon
-      exact hkl (Fin.succ_inj.mp hcon)
-    have hexpand := norm_sub_sq_real (v (Fin.succ k) - v 0) (v (Fin.succ l) - v 0)
-    rw [h1, hnorm k, hnorm l] at hexpand
-    linarith [hexpand]
-  have hsum0 : ‖∑ k : Fin m, g k • (v (Fin.succ k) - v 0)‖ ^ 2 = 0 := by
-    rw [hg]; simp
-  rw [← real_inner_self_eq_norm_sq] at hsum0
-  have hexp : ⟪∑ k : Fin m, g k • (v (Fin.succ k) - v 0),
-      ∑ l : Fin m, g l • (v (Fin.succ l) - v 0)⟫_ℝ
-      = ∑ k : Fin m, ∑ l : Fin m, g k * g l * (if k = l then s ^ 2 else s ^ 2 / 2) := by
-    rw [inner_sum]
-    apply Finset.sum_congr rfl; intro k _
-    rw [sum_inner]
-    apply Finset.sum_congr rfl; intro l _
-    rw [real_inner_smul_left, real_inner_smul_right]
-    by_cases hkl : k = l
-    · subst hkl; simp only [hdiag k, ite_true]; ring
-    · rw [hinner l k (fun h => hkl h.symm), ite_eq_right hkl]; ring
-  rw [hexp] at hsum0
-  have hclosed : (∑ k : Fin m, ∑ l : Fin m, g k * g l * (if k = l then s ^ 2 else s ^ 2 / 2))
-      = (s ^ 2 / 2) * ((∑ k : Fin m, (g k) ^ 2) + (∑ k : Fin m, g k) ^ 2) := by
-    have hsplit : ∀ k : Fin m, (∑ l : Fin m, g k * g l * (if k = l then s ^ 2 else s ^ 2 / 2))
-        = g k * g k * s ^ 2 + (s ^ 2 / 2) * (g k * ((∑ l : Fin m, g l) - g k)) := by
-      intro k
-      conv_lhs => rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
-      congr 1
-      · simp
-      · have hterm : (∑ x ∈ Finset.univ.erase k,
-              g k * g x * (if k = x then s ^ 2 else s ^ 2 / 2))
-            = ∑ x ∈ Finset.univ.erase k, (s ^ 2 / 2) * (g k * g x) := by
-          apply Finset.sum_congr rfl; intro l hl
-          have hkl : k ≠ l := Ne.symm (Finset.mem_erase.mp hl).1
-          rw [ite_eq_right hkl]; ring
-        rw [hterm, ← Finset.mul_sum, ← Finset.mul_sum]
-        congr 1
-        have herase : (∑ x ∈ Finset.univ.erase k, g x) = (∑ l : Fin m, g l) - g k := by
-          have h := Finset.add_sum_erase Finset.univ g (Finset.mem_univ k)
-          linarith [h]
-        rw [herase]
-    simp_rw [hsplit, Finset.sum_add_distrib]
-    have hA : (∑ k : Fin m, g k * g k * s ^ 2) = s ^ 2 * (∑ k : Fin m, (g k) ^ 2) := by
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro k _; ring
-    have hB : (∑ k : Fin m, (s ^ 2 / 2) * (g k * ((∑ l : Fin m, g l) - g k)))
-        = (s ^ 2 / 2) * ((∑ k : Fin m, g k) ^ 2 - (∑ k : Fin m, (g k) ^ 2)) := by
-      rw [← Finset.mul_sum]
-      congr 1
-      simp_rw [mul_sub, Finset.sum_sub_distrib]
-      rw [← Finset.sum_mul]
-      have hC : (∑ k : Fin m, g k * g k) = ∑ k : Fin m, (g k) ^ 2 := by
-        apply Finset.sum_congr rfl; intro k _; ring
-      rw [hC, sq]
-    rw [hA, hB]; ring
-  rw [hclosed] at hsum0
-  have hs2 : (0 : ℝ) < s ^ 2 / 2 := by positivity
-  have hzero : (∑ k : Fin m, (g k) ^ 2) + (∑ k : Fin m, g k) ^ 2 = 0 := by
-    rcases mul_eq_zero.mp hsum0 with h | h
-    · linarith [hs2.ne']
-    · exact h
-  have hsq : ∑ k : Fin m, (g k) ^ 2 = 0 := by
-    have h1 : (0 : ℝ) ≤ ∑ k : Fin m, (g k) ^ 2 :=
-      Finset.sum_nonneg (fun i _ => sq_nonneg _)
-    have h2 : (0 : ℝ) ≤ (∑ k : Fin m, g k) ^ 2 := sq_nonneg _
-    linarith
-  have hkk := Finset.sum_eq_zero_iff_of_nonneg
-    (fun i _ => sq_nonneg (g i)) |>.mp hsq k (Finset.mem_univ k)
-  simpa using hkk
+  intro g hg
+  -- pairing the relation with each difference
+  have key : ∀ l, g l + ∑ k, g k = 0 := by
+    intro l
+    have h : ⟪∑ k, g k • (v (Fin.succ k) - v 0), v (Fin.succ l) - v 0⟫_ℝ = 0 := by
+      rw [hg, inner_zero_left]
+    simp only [sum_inner, real_inner_smul_left, bq_inner_sub_sub_of_pairwise_dist_eq v hdist,
+      Fin.succ_ne_zero, Fin.succ_inj, ite_false, sub_zero, mul_add, mul_one, mul_ite, mul_zero,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      ← Finset.sum_mul] at h
+    rw [add_comm, ← add_mul] at h
+    exact (mul_eq_zero.mp h).resolve_right (by positivity)
+  have hsum : ∑ k, g k = 0 := by
+    have h : ∑ l, (g l + ∑ k, g k) = 0 := Finset.sum_eq_zero fun l _ => key l
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, ← one_add_mul] at h
+    exact (mul_eq_zero.mp h).resolve_left (by positivity)
+  intro l
+  simpa [hsum] using key l
 
-/-- Centroid inner products: differences from a fixed vertex. -/
-private theorem bq_centroid_inner {m : ℕ} {s : ℝ}
-    (v : Fin (m + 2) → EuclideanSpace ℝ (Fin (m + 2)))
-    (hdist : ∀ i j, i ≠ j → dist (v i) (v j) = s)
-    (i j l : Fin (m + 2)) (hj : j ≠ i) (hl : l ≠ i) :
-    ⟪v i - v j, v i - v l⟫_ℝ = if j = l then s ^ 2 else s ^ 2 / 2 := by
-  by_cases hjl : j = l
-  · subst hjl
-    rw [ite_eq_left rfl, real_inner_self_eq_norm_sq, ← dist_eq_norm]
-    rw [hdist i j (Ne.symm hj)]
-  · rw [ite_eq_right hjl]
-    have hnorm_j : ‖v i - v j‖ = s := by
-      rw [← dist_eq_norm]
-      exact hdist i j (Ne.symm hj)
-    have hnorm_l : ‖v i - v l‖ = s := by
-      rw [← dist_eq_norm]
-      exact hdist i l (Ne.symm hl)
-    have hdiff : ‖(v i - v j) - (v i - v l)‖ = s := by
-      have he : (v i - v j) - (v i - v l) = v l - v j := by abel
-      rw [he, ← dist_eq_norm]
-      exact hdist l j (fun h => hjl h.symm)
-    have hexpand := norm_sub_sq_real (v i - v j) (v i - v l)
-    rw [hdiff, hnorm_j, hnorm_l] at hexpand
-    linarith [hexpand]
-
-/-- Double sum over an erased Fin set with diagonal/off-diagonal values. -/
-private theorem bq_erased_double_sum (m : ℕ) (s : ℝ) (i : Fin (m + 2)) :
-    ∑ _j ∈ Finset.univ.erase i, ∑ _l ∈ Finset.univ.erase i,
-        (if _j = _l then s ^ 2 else s ^ 2 / 2)
-      = s ^ 2 * (m + 1) * (m + 2) / 2 := by
-  have hcard : (Finset.univ.erase i).card = m + 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i)]
-    simp [Fintype.card_fin]
-  have hinner : ∀ j ∈ Finset.univ.erase i,
-      (∑ _l ∈ Finset.univ.erase i, (if j = _l then s ^ 2 else s ^ 2 / 2))
-        = s ^ 2 * (m + 2) / 2 := by
-    intro j hj
-    have hsplit := Finset.add_sum_erase (Finset.univ.erase i)
-      (fun _l => if j = _l then s ^ 2 else s ^ 2 / 2) hj
-    rw [← hsplit]
-    simp only [ite_true]
-    have herase : ((Finset.univ.erase i).erase j).card = m := by
-      rw [Finset.card_erase_of_mem hj, hcard, Nat.add_sub_cancel]
-    have hoff : ∑ _x ∈ (Finset.univ.erase i).erase j,
-        (if j = _x then s ^ 2 else s ^ 2 / 2)
-        = ∑ _x ∈ (Finset.univ.erase i).erase j, (s ^ 2 / 2) := by
-      apply Finset.sum_congr rfl
-      intro l hl
-      have hne : j ≠ l := Ne.symm (Finset.mem_erase.mp hl).1
-      rw [ite_eq_right hne]
-    rw [hoff, Finset.sum_const, herase, nsmul_eq_mul]
-    ring
-  calc ∑ _j ∈ Finset.univ.erase i, ∑ _l ∈ Finset.univ.erase i,
-          (if _j = _l then s ^ 2 else s ^ 2 / 2)
-        = ∑ _j ∈ Finset.univ.erase i, (s ^ 2 * (m + 2) / 2) :=
-        Finset.sum_congr rfl hinner
-      _ = s ^ 2 * (m + 1) * (m + 2) / 2 := by
-        rw [Finset.sum_const, hcard, nsmul_eq_mul]
-        push_cast
-        ring
-
-/-- Centroid decomposition: deviation from mean as scaled sum of differences. -/
+/-- Centroid decomposition: deviation from a vertex as scaled sum of differences. -/
 private theorem bq_centroid_decomp (m : ℕ)
     (v : Fin (m + 2) → EuclideanSpace ℝ (Fin (m + 2)))
     (i : Fin (m + 2)) :
-    v i - ((m : ℝ) + 2)⁻¹ • ∑ j, v j
-      = ((m : ℝ) + 2)⁻¹ • ∑ j, (v i - v j) := by
+    ((m : ℝ) + 2)⁻¹ • ∑ j, v j - v i
+      = ((m : ℝ) + 2)⁻¹ • ∑ j, (v j - v i) := by
   have hnR : ((m : ℝ) + 2) ≠ 0 := by positivity
-  have hsum : ∑ j, (v i - v j)
-      = (Fintype.card (Fin (m + 2))) • v i - ∑ j, v j := by
-    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ]
-  have hcard : Fintype.card (Fin (m + 2)) = m + 2 := Fintype.card_fin _
-  have hns : (Fintype.card (Fin (m + 2))) • v i
-      = ((m : ℝ) + 2) • v i := by
-    have e1 : (Fintype.card (Fin (m + 2))) • v i
-        = ((Fintype.card (Fin (m + 2)) : ℕ) : ℝ) • v i :=
-      (Nat.cast_smul_eq_nsmul (R := ℝ) _ _).symm
-    rw [e1, hcard]
-    push_cast
-    rfl
-  have hinv : ((m : ℝ) + 2)⁻¹ • (((m : ℝ) + 2) • v i) = v i :=
-    inv_smul_smul₀ hnR (v i)
-  rw [hsum, hns, smul_sub, hinv]
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    ← Nat.cast_smul_eq_nsmul ℝ, smul_sub, Nat.cast_add, Nat.cast_ofNat, inv_smul_smul₀ hnR]
 
-/-- Centroid distance of a regular simplex. -/
-private theorem bq_centroid_dist {m : ℕ} {s : ℝ} (hs : 0 < s)
+/-- Squared distance from the centroid to a vertex, when distinct vertices are at distance `s`. -/
+private theorem bq_centroid_dist {m : ℕ} {s : ℝ}
     (v : Fin (m + 2) → EuclideanSpace ℝ (Fin (m + 2)))
     (hdist : ∀ i j, i ≠ j → dist (v i) (v j) = s)
     (i : Fin (m + 2)) :
-    ‖v i - ((m : ℝ) + 2)⁻¹ • ∑ j, v j‖ ^ 2
+    ‖((m : ℝ) + 2)⁻¹ • ∑ j, v j - v i‖ ^ 2
       = s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := by
-  have hnR : ((m : ℝ) + 2) ≠ 0 := by positivity
-  have hdi : v i - v i = (0 : EuclideanSpace ℝ (Fin (m + 2))) := sub_self _
-  have hdrop : ∑ j, (v i - v j)
-      = ∑ j ∈ Finset.univ.erase i, (v i - v j) := by
-    conv_lhs => rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    rw [hdi, zero_add]
-  have hexp : ⟪∑ j ∈ Finset.univ.erase i, (v i - v j),
-      ∑ l ∈ Finset.univ.erase i, (v i - v l)⟫_ℝ
-      = ∑ j ∈ Finset.univ.erase i, ∑ l ∈ Finset.univ.erase i,
-        (if j = l then s ^ 2 else s ^ 2 / 2) := by
-    rw [sum_inner]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [inner_sum]
-    apply Finset.sum_congr rfl
-    intro l hl
-    have hjm : j ≠ i := (Finset.mem_erase.mp hj).1
-    have hlm : l ≠ i := (Finset.mem_erase.mp hl).1
-    rw [bq_centroid_inner v hdist i j l hjm hlm]
-  have hnorm2 : ‖∑ j, (v i - v j)‖ ^ 2
-      = s ^ 2 * (m + 1) * (m + 2) / 2 := by
-    rw [hdrop, ← real_inner_self_eq_norm_sq, hexp]
-    exact bq_erased_double_sum m s i
-  rw [bq_centroid_decomp m v i, norm_smul, Real.norm_eq_abs, mul_pow]
-  rw [hnorm2, sq_abs]
+  rw [bq_centroid_decomp m v i, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+    ← real_inner_self_eq_norm_sq, sum_inner]
+  simp only [inner_sum, bq_inner_sub_sub_of_pairwise_dist_eq v hdist]
+  simp only [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
+    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  push_cast
   field_simp
+  ring
 
 /-- Apex dichotomy for a regular simplex. -/
 private theorem bq_regular_simplex_apex_dichotomy {m : ℕ} {s : ℝ} (hs : 0 < s)
@@ -388,159 +197,55 @@ private theorem bq_regular_simplex_apex_dichotomy {m : ℕ} {s : ℝ} (hs : 0 < 
     (hz : ∀ i, dist z (v i) = r) (hz' : ∀ i, dist z' (v i) = r) :
     z = z' ∨ dist z z' ^ 2
       = 4 * r ^ 2 - 2 * s ^ 2 * ((m : ℝ) + 1) / ((m : ℝ) + 2) := by
-  have hnR : ((m : ℝ) + 2) ≠ 0 := by positivity
   set g : EuclideanSpace ℝ (Fin (m + 2))
     := ((m : ℝ) + 2)⁻¹ • ∑ j, v j with hg
-  have hg_norm2 : ∀ i, ‖v i - g‖ ^ 2
-      = s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) :=
-    fun i => bq_centroid_dist hs v hdist i
+  have hg_norm2 : ∀ i, ‖g - v i‖ ^ 2
+      = s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := bq_centroid_dist v hdist
   have hg_eq : ∀ a b, dist (v a) g = dist (v b) g := by
     intro a b
-    rw [dist_eq_norm, dist_eq_norm]
-    have ha := hg_norm2 a
-    have hb := hg_norm2 b
-    have hnn : (0 : ℝ) ≤ ‖v a - g‖ := norm_nonneg _
-    have hnn2 : (0 : ℝ) ≤ ‖v b - g‖ := norm_nonneg _
-    have heq : ‖v a - g‖ ^ 2 = ‖v b - g‖ ^ 2 := by rw [ha, hb]
-    exact (pow_left_inj₀ hnn hnn2 two_ne_zero).mp heq
+    rw [dist_comm, dist_comm (v b), dist_eq_norm, dist_eq_norm]
+    exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ((hg_norm2 a).trans (hg_norm2 b).symm)
   -- direction space and its rank
-  set bvec : Fin (m + 1) → EuclideanSpace ℝ (Fin (m + 2))
-    := fun k => v (Fin.succ k) - v 0 with hbvec
   set K : Submodule ℝ (EuclideanSpace ℝ (Fin (m + 2)))
-    := Submodule.span ℝ (Set.range bvec) with hK
-  have hindep : LinearIndependent ℝ bvec :=
-    bq_linearIndependent_sub_of_pairwise_dist_eq (m := m + 1) hs v hdist
-  have hKrank : Module.finrank ℝ K = m + 1 := by
-    rw [hK, finrank_span_eq_card hindep, Fintype.card_fin]
-  have hErank : Module.finrank ℝ (EuclideanSpace ℝ (Fin (m + 2))) = m + 2 :=
-    finrank_euclideanSpace_fin
+    := Submodule.span ℝ (Set.range fun k : Fin (m + 1) => v (Fin.succ k) - v 0) with hK
   have horth_rank : Module.finrank ℝ Kᗮ = 1 := by
+    have hKrank : Module.finrank ℝ K = m + 1 := by
+      rw [hK, finrank_span_eq_card
+        (bq_linearIndependent_sub_of_pairwise_dist_eq (m := m + 1) hs v hdist), Fintype.card_fin]
     have h := Submodule.finrank_add_finrank_orthogonal K
+    rw [finrank_euclideanSpace_fin] at h
     omega
-  -- each generator is orthogonal to z - g
-  have hgen : ∀ k : Fin (m + 1),
-      ⟪z - g, v (Fin.succ k) - v 0⟫_ℝ = 0 := by
-    intro k
-    have hc1 : dist (v 0) g = dist (v (Fin.succ k)) g := hg_eq 0 _
-    have hc2 : dist (v 0) z = dist (v (Fin.succ k)) z := by
-      rw [dist_comm (v 0) z, dist_comm (v (Fin.succ k)) z, hz 0, hz _]
-    have hkite := EuclideanGeometry.inner_vsub_vsub_of_dist_eq_of_dist_eq
-      hc1 hc2
-    simp only [vsub_eq_sub] at hkite
-    exact hkite
-  have hgen' : ∀ k : Fin (m + 1),
-      ⟪z' - g, v (Fin.succ k) - v 0⟫_ℝ = 0 := by
-    intro k
-    have hc1 : dist (v 0) g = dist (v (Fin.succ k)) g := hg_eq 0 _
-    have hc2 : dist (v 0) z' = dist (v (Fin.succ k)) z' := by
-      rw [dist_comm (v 0) z', dist_comm (v (Fin.succ k)) z', hz' 0, hz' _]
-    have hkite := EuclideanGeometry.inner_vsub_vsub_of_dist_eq_of_dist_eq
-      hc1 hc2
-    simp only [vsub_eq_sub] at hkite
-    exact hkite
-  have hmem : z - g ∈ Kᗮ := by
-    rw [Submodule.mem_orthogonal']
-    intro u hu
-    induction hu using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨k, rfl⟩ := hx
-      exact hgen k
-    | zero => simp
-    | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
-    | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
-  have hmem' : z' - g ∈ Kᗮ := by
-    rw [Submodule.mem_orthogonal']
-    intro u hu
-    induction hu using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨k, rfl⟩ := hx
-      exact hgen' k
-    | zero => simp
-    | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
-    | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
   -- g - v 0 lies in K
-  have hgen_mem : ∀ j, v j - v 0 ∈ K := by
-    intro j
-    by_cases hj0 : j = 0
-    · subst hj0
-      simp [hK]
-    · obtain ⟨k, hk⟩ := Fin.exists_succ_eq_of_ne_zero hj0
-      have hkk : bvec k = v j - v 0 := by simp only [hbvec]; rw [hk]
-      rw [← hkk]
-      exact Submodule.subset_span ⟨k, rfl⟩
   have hgK : g - v 0 ∈ K := by
-    have hsum : ∑ j, (v j - v 0) ∈ K :=
-      Submodule.sum_mem K (fun j _ => hgen_mem j)
-    have hdecomp : g - v 0 = ((m : ℝ) + 2)⁻¹ • ∑ j, (v j - v 0) := by
-      have hsum2 : ∑ j, (v j - v 0)
-          = ∑ j, v j - (Fintype.card (Fin (m + 2))) • v 0 := by
-        rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ]
-      have hcard : Fintype.card (Fin (m + 2)) = m + 2 := Fintype.card_fin _
-      have e1 : (Fintype.card (Fin (m + 2))) • v 0
-          = ((m : ℝ) + 2) • v 0 :=
-        ((Nat.cast_smul_eq_nsmul (R := ℝ) _ _).symm.trans (by
-          rw [hcard]
-          push_cast
-          rfl))
-      have hinv : ((m : ℝ) + 2)⁻¹ • (((m : ℝ) + 2) • v 0) = v 0 :=
-        inv_smul_smul₀ hnR (v 0)
-      rw [hg, hsum2, e1, smul_sub, hinv]
-    rw [hdecomp]
-    exact Submodule.smul_mem K _ hsum
-  -- Pythagoras for z - g
-  have hR2 : ‖g - v 0‖ ^ 2
-      = s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := by
-    have h0 := hg_norm2 0
-    rwa [norm_sub_rev] at h0
-  have hzr : ‖z - v 0‖ = r := by
-    rw [← dist_eq_norm]
-    exact hz 0
-  have hzorth : ⟪z - g, g - v 0⟫_ℝ = 0 :=
-    Submodule.inner_left_of_mem_orthogonal hgK hmem
-  have hzg2 : ‖z - g‖ ^ 2
-      = r ^ 2 - s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := by
-    have hdecomp : z - v 0 = (z - g) + (g - v 0) := by abel
-    have hexp := norm_add_sq_real (z - g) (g - v 0)
-    rw [hzorth, mul_zero, add_zero] at hexp
-    rw [← hdecomp, hzr, hR2] at hexp
-    linarith [hexp]
-  have hz'orth : ⟪z' - g, g - v 0⟫_ℝ = 0 :=
-    Submodule.inner_left_of_mem_orthogonal hgK hmem'
-  have hzg2' : ‖z' - g‖ ^ 2
-      = r ^ 2 - s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := by
-    have hzr' : ‖z' - v 0‖ = r := by
-      rw [← dist_eq_norm]
-      exact hz' 0
-    have hdecomp : z' - v 0 = (z' - g) + (g - v 0) := by abel
-    have hexp := norm_add_sq_real (z' - g) (g - v 0)
-    rw [hz'orth, mul_zero, add_zero] at hexp
-    rw [← hdecomp, hzr', hR2] at hexp
-    linarith [hexp]
-  have hnorm_eq : ‖z' - g‖ = ‖z - g‖ := by
-    have hnn : (0 : ℝ) ≤ ‖z - g‖ := norm_nonneg _
-    have hnn2 : (0 : ℝ) ≤ ‖z' - g‖ := norm_nonneg _
-    exact (pow_left_inj₀ hnn2 hnn two_ne_zero).mp (by rw [hzg2', hzg2])
-  rcases bq_eq_or_eq_neg_of_mem_orthogonal_of_finrank_one K horth_rank
-    (z - g) (z' - g) hmem hmem' hnorm_eq.symm with h | h
-  · left
-    have heq : z' - g = z - g := h
-    have : z' = z := by
-      have := congrArg (· + g) heq
-      simpa using this
-    exact this.symm
-  · right
-    have hdiff : z - z' = (2 : ℝ) • (z - g) := by
-      have heq : z' - g = -(z - g) := h
-      have hrr : z - z' = (z - g) - (z' - g) := by abel
-      rw [hrr, heq, two_smul]
-      abel
-    have hdist2 : dist z z' ^ 2 = 4 * ‖z - g‖ ^ 2 := by
-      rw [dist_eq_norm, hdiff, norm_smul, Real.norm_eq_abs]
-      rw [show |(2 : ℝ)| = 2 from by norm_num]
-      ring
-    rw [hdist2, hzg2]
-    field_simp
-    ring
+    rw [hg, bq_centroid_decomp]
+    refine Submodule.smul_mem K _ (Submodule.sum_mem K fun j _ => ?_)
+    refine Fin.cases ?_ (fun k => ?_) j
+    · simp
+    · exact Submodule.subset_span ⟨k, rfl⟩
+  -- a point equidistant from the vertices projects to g
+  have happ : ∀ x, (∀ i, dist x (v i) = r) → x - g ∈ Kᗮ ∧
+      ‖x - g‖ ^ 2 = r ^ 2 - s ^ 2 * ((m : ℝ) + 1) / (2 * ((m : ℝ) + 2)) := by
+    intro x hx
+    have hmem : x - g ∈ Kᗮ := by
+      refine (Submodule.mem_orthogonal' K _).mpr fun u hu => ?_
+      refine (Submodule.span_le (p := (ℝ ∙ (x - g))ᗮ)).mpr ?_ hu |>
+        Submodule.mem_orthogonal_singleton_iff_inner_right.mp
+      rintro _ ⟨k, rfl⟩
+      refine Submodule.mem_orthogonal_singleton_iff_inner_right.mpr ?_
+      exact EuclideanGeometry.inner_vsub_vsub_of_dist_eq_of_dist_eq (hg_eq 0 k.succ)
+        (by rw [dist_comm, dist_comm _ x, hx, hx])
+    refine ⟨hmem, ?_⟩
+    have hexp := norm_add_sq_real (x - g) (g - v 0)
+    rw [Submodule.inner_left_of_mem_orthogonal hgK hmem, sub_add_sub_cancel, ← dist_eq_norm,
+      hx, hg_norm2] at hexp
+    linarith
+  obtain ⟨hmem, hn⟩ := happ z hz
+  obtain ⟨hmem', hn'⟩ := happ z' hz'
+  refine (bq_eq_or_dist_sq_of_sub_mem_orthogonal K horth_rank g z z' hmem hmem'
+    ((sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hn.trans hn'.symm))).imp_right fun h => ?_
+  rw [h, hn]
+  field_simp
+  ring
 
 /-- Standard basis inner products. -/
 private theorem bq_single_inner {n : ℕ} (i j : Fin n) :
@@ -606,6 +311,27 @@ private theorem bq_single_centered_norm2 {n : ℕ} (hn : (n : ℝ) ≠ 0)
   field_simp
   ring
 
+/-- If `p` is orthogonal to `y - x`, then `x` and `y` are both at squared distance
+    `dist x y ^ 2 / 4 + ‖p‖ ^ 2` from the midpoint of `x` and `y` translated by `p`. -/
+private theorem bq_dist_midpoint_add_sq
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (x y p : V) (h : ⟪y - x, p⟫_ℝ = 0) :
+    dist x ((1 / 2 : ℝ) • (x + y) + p) ^ 2 = dist x y ^ 2 / 4 + ‖p‖ ^ 2
+      ∧ dist y ((1 / 2 : ℝ) • (x + y) + p) ^ 2 = dist x y ^ 2 / 4 + ‖p‖ ^ 2 := by
+  have key : ∀ a : ℝ, |a| = 1 / 2 →
+      ‖a • (y - x) - p‖ ^ 2 = dist x y ^ 2 / 4 + ‖p‖ ^ 2 := by
+    intro a ha
+    rw [norm_sub_sq_real, real_inner_smul_left, h, norm_smul, Real.norm_eq_abs, ha,
+      ← dist_eq_norm, dist_comm y x]
+    ring
+  constructor
+  · rw [dist_eq_norm, ← key (-(1 / 2)) (by norm_num)]
+    congr 2
+    module
+  · rw [dist_eq_norm, ← key (1 / 2) (by norm_num)]
+    congr 2
+    module
+
 /-- Regular simplex configuration around a pair. -/
 private theorem bq_exists_regular_simplex_config {n : ℕ} (hn : 2 ≤ n)
     (x y : EuclideanSpace ℝ (Fin n)) (hxy : x ≠ y)
@@ -616,223 +342,49 @@ private theorem bq_exists_regular_simplex_config {n : ℕ} (hn : 2 ≤ n)
         = dist x y ^ 2 / 4 + s ^ 2 * ((n : ℝ) - 1) / (2 * (n : ℝ))) ∧
       (∀ i, dist y (v i) ^ 2
         = dist x y ^ 2 / 4 + s ^ 2 * ((n : ℝ) - 1) / (2 * (n : ℝ))) := by
-  have hn0 : n ≠ 0 := by omega
-  have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn0
   have hnPos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have hsqrt_n_pos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr hnPos
-  have hsqrt_n_ne : Real.sqrt (n : ℝ) ≠ 0 := ne_of_gt hsqrt_n_pos
-  have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  -- distance and unit direction
-  set d := dist x y with hd_def
-  have hd : 0 < d := dist_pos.mpr hxy
-  have hdne : d ≠ 0 := ne_of_gt hd
-  have hnorm_yx : ‖y - x‖ = d := by
-    rw [hd_def, ← dist_eq_norm, dist_comm]
-  set u : EuclideanSpace ℝ (Fin n) := d⁻¹ • (y - x) with hu_def
-  have hu1 : ‖u‖ = 1 := by
-    rw [hu_def, norm_smul, Real.norm_eq_abs, hnorm_yx,
-      abs_of_pos (inv_pos.mpr hd)]
-    exact inv_mul_cancel₀ hdne
-  -- all-ones vector and unit vector a
+  have hnR : (n : ℝ) ≠ 0 := hnPos.ne'
+  have hd : 0 < dist x y := dist_pos.mpr hxy
+  -- all-ones vector and a multiple of `y - x` of the same norm
   set one : EuclideanSpace ℝ (Fin n)
     := ∑ j : Fin n, EuclideanSpace.single j (1 : ℝ) with hone_def
-  have hone2 : ‖one‖ ^ 2 = (n : ℝ) := bq_one_norm2
-  have hone_norm : ‖one‖ = Real.sqrt (n : ℝ) := by
-    have hnn : (0 : ℝ) ≤ ‖one‖ := norm_nonneg _
-    have hsq : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) :=
-      Real.sq_sqrt hnPos.le
-    have hnn2 : (0 : ℝ) ≤ Real.sqrt (n : ℝ) :=
-      Real.sqrt_nonneg _
-    exact (pow_left_inj₀ hnn hnn2 two_ne_zero).mp (by rw [hone2, hsq])
-  set a : EuclideanSpace ℝ (Fin n)
-    := (Real.sqrt (n : ℝ))⁻¹ • one with ha_def
-  have ha1 : ‖a‖ = 1 := by
-    rw [ha_def, norm_smul, Real.norm_eq_abs, hone_norm,
-      abs_of_pos (inv_pos.mpr hsqrt_n_pos)]
-    exact inv_mul_cancel₀ hsqrt_n_ne
-  -- reflection sending a to u
+  have ht : 0 < Real.sqrt (n : ℝ) / dist x y := div_pos (Real.sqrt_pos.mpr hnPos) hd
+  set t : ℝ := Real.sqrt (n : ℝ) / dist x y with ht_def
+  have hnorm : ‖one‖ = ‖t • (y - x)‖ := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht, ← dist_eq_norm, dist_comm y x,
+      div_mul_cancel₀ _ hd.ne', ← Real.sqrt_sq (norm_nonneg one), bq_one_norm2]
+  -- reflection sending one to the other
   set ρ : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)
-    := Submodule.reflection (ℝ ∙ (a - u))ᗮ with hρ_def
-  have hρa : ρ a = u := Submodule.reflection_sub (by rw [ha1, hu1])
-  -- midpoint and scale
-  set m : EuclideanSpace ℝ (Fin n) := ((1 / 2 : ℝ)) • (x + y) with hm_def
-  have hsqrt2_ne : Real.sqrt 2 ≠ 0 := ne_of_gt hsqrt2_pos
+    := Submodule.reflection (ℝ ∙ (one - t • (y - x)))ᗮ with hρ_def
+  have hρ : ρ one = t • (y - x) := Submodule.reflection_sub hnorm
   set c : ℝ := s / Real.sqrt 2 with hc_def
   have hc2 : c ^ 2 = s ^ 2 / 2 := by
     rw [hc_def, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  -- the simplex vertices
-  refine ⟨fun i => m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-    - (n : ℝ)⁻¹ • one), ?_, ?_, ?_⟩
-  · -- pairwise distances
-    intro i j hij
-    have hsub : (m + c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one))
-        - (m + c • ρ (EuclideanSpace.single j (1 : ℝ) - (n : ℝ)⁻¹ • one))
-        = c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - EuclideanSpace.single j (1 : ℝ)) := by
-      have harg : (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)
-          - (EuclideanSpace.single j (1 : ℝ) - (n : ℝ)⁻¹ • one)
-          = EuclideanSpace.single i (1 : ℝ)
-            - EuclideanSpace.single j (1 : ℝ) := by abel
-      have e1 : (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one))
-          - (m + c • ρ (EuclideanSpace.single j (1 : ℝ) - (n : ℝ)⁻¹ • one))
-          = c • (ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)
-            - ρ (EuclideanSpace.single j (1 : ℝ) - (n : ℝ)⁻¹ • one)) := by
-        rw [smul_sub]
-        abel
-      have e2 : ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)
-          - ρ (EuclideanSpace.single j (1 : ℝ) - (n : ℝ)⁻¹ • one)
-          = ρ (EuclideanSpace.single i (1 : ℝ)
-            - EuclideanSpace.single j (1 : ℝ)) := by
-        rw [← map_sub, harg]
-      rw [e1, e2]
-    have hnorm2 : ‖(m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one))
-        - (m + c • ρ (EuclideanSpace.single j (1 : ℝ)
-          - (n : ℝ)⁻¹ • one))‖ ^ 2 = s ^ 2 := by
-      rw [hsub, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hc2,
-        LinearIsometryEquiv.norm_map]
-      rw [bq_single_sub_norm2 (fun h => hij h)]
-      ring
-    rw [← dist_eq_norm] at hnorm2
-    exact (pow_left_inj₀ dist_nonneg hs.le two_ne_zero).mp hnorm2
-  · -- helper facts shared by the two distance formulas
-    have horth : ∀ i, ⟪(m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m, u⟫_ℝ = 0 := by
-      intro i
-      have hsub : (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m
-          = c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one) := by
-        abel
-      rw [hsub, real_inner_smul_left]
-      have hinner : ⟪ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one),
-          u⟫_ℝ = 0 := by
-        conv_lhs => rw [← hρa]
-        rw [LinearIsometryEquiv.inner_map_map]
-        have hleft : ⟪EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one,
-            one⟫_ℝ = 0 := by
-          rw [inner_sub_left, real_inner_smul_left, bq_single_one_inner,
-            real_inner_self_eq_norm_sq, bq_one_norm2,
-            inv_mul_cancel₀ hnR, sub_self]
-        have hrr : ⟪EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one,
-            a⟫_ℝ = 0 := by
-          rw [ha_def, inner_smul_right, hleft, mul_zero]
-        exact hrr
-      rw [hinner, mul_zero]
-    have hrad : ∀ i, ‖(m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m‖ ^ 2
-        = s ^ 2 * ((n : ℝ) - 1) / (2 * (n : ℝ)) := by
-      intro i
-      have hsub : (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m
-          = c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one) := by
-        abel
-      rw [hsub, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hc2,
-        LinearIsometryEquiv.norm_map,
-        bq_single_centered_norm2 hnR i]
-      field_simp
-    have hxm : x - m = -(((d / 2)) • u) := by
-      have hhalf : ((d / 2)) • u = ((1 / 2 : ℝ)) • (y - x) := by
-        rw [hu_def, ← mul_smul]
-        congr 1
-        field_simp
-      have hxm2 : x - m = -(((1 / 2 : ℝ)) • (y - x)) := by
-        rw [hm_def]
-        module
-      rw [hxm2, hhalf]
-    have hym : y - m = (((d / 2)) • u) := by
-      have hhalf : ((d / 2)) • u = ((1 / 2 : ℝ)) • (y - x) := by
-        rw [hu_def, ← mul_smul]
-        congr 1
-        field_simp
-      have hym2 : y - m = (((1 / 2 : ℝ)) • (y - x)) := by
-        rw [hm_def]
-        module
-      rw [hym2, hhalf]
-    have hxm_norm2 : ‖x - m‖ ^ 2 = d ^ 2 / 4 := by
-      rw [hxm, norm_neg, norm_smul, hu1, mul_one, Real.norm_eq_abs,
-        abs_of_pos (by positivity : (0 : ℝ) < d / 2)]
-      ring
-    -- dist x formula
+  have horth : ∀ i, ⟪y - x, c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)⟫_ℝ
+      = 0 := by
     intro i
-    have hdecomp : x - (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one))
-        = (x - m) - ((m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m) := by abel
-    have hcross : ⟪x - m, (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m⟫_ℝ = 0 := by
-      rw [hxm, inner_neg_left, real_inner_smul_left]
-      have h0 := horth i
-      rw [real_inner_comm] at h0
-      rw [h0, mul_zero, neg_zero]
-    have hexp := norm_sub_sq_real (x - m)
-      ((m + c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)) - m)
-    rw [hcross, mul_zero, sub_zero] at hexp
-    rw [← hdecomp, hxm_norm2, hrad i] at hexp
-    rw [← dist_eq_norm, hd_def] at *
-    linarith [hexp]
-  · intro i
-    have horth : ⟪(m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m, u⟫_ℝ = 0 := by
-      have hsub : (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m
-          = c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one) := by
-        abel
-      rw [hsub, real_inner_smul_left]
-      have hinner : ⟪ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one),
-          u⟫_ℝ = 0 := by
-        conv_lhs => rw [← hρa]
-        rw [LinearIsometryEquiv.inner_map_map]
-        have hleft : ⟪EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one,
-            one⟫_ℝ = 0 := by
-          rw [inner_sub_left, real_inner_smul_left, bq_single_one_inner,
-            real_inner_self_eq_norm_sq, bq_one_norm2,
-            inv_mul_cancel₀ hnR, sub_self]
-        have hrr : ⟪EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one,
-            a⟫_ℝ = 0 := by
-          rw [ha_def, inner_smul_right, hleft, mul_zero]
-        exact hrr
-      rw [hinner, mul_zero]
-    have hrad : ‖(m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m‖ ^ 2
-        = s ^ 2 * ((n : ℝ) - 1) / (2 * (n : ℝ)) := by
-      have hsub : (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m
-          = c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one) := by
-        abel
-      rw [hsub, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hc2,
-        LinearIsometryEquiv.norm_map,
-        bq_single_centered_norm2 hnR i]
-      field_simp
-    have hym : y - m = (((d / 2)) • u) := by
-      have hhalf : ((d / 2)) • u = ((1 / 2 : ℝ)) • (y - x) := by
-        rw [hu_def, ← mul_smul]
-        congr 1
-        field_simp
-      have hym2 : y - m = (((1 / 2 : ℝ)) • (y - x)) := by
-        rw [hm_def]
-        module
-      rw [hym2, hhalf]
-    have hym_norm2 : ‖y - m‖ ^ 2 = d ^ 2 / 4 := by
-      rw [hym, norm_smul, hu1, mul_one, Real.norm_eq_abs,
-        abs_of_pos (by positivity : (0 : ℝ) < d / 2)]
-      ring
-    have hdecomp : y - (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one))
-        = (y - m) - ((m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-          - (n : ℝ)⁻¹ • one)) - m) := by abel
-    have hcross : ⟪y - m, (m + c • ρ (EuclideanSpace.single i (1 : ℝ)
-        - (n : ℝ)⁻¹ • one)) - m⟫_ℝ = 0 := by
-      rw [hym, real_inner_smul_left]
-      have h0 := horth
-      rw [real_inner_comm] at h0
-      rw [h0, mul_zero]
-    have hexp := norm_sub_sq_real (y - m)
-      ((m + c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)) - m)
-    rw [hcross, mul_zero, sub_zero] at hexp
-    rw [← hdecomp, hym_norm2, hrad] at hexp
-    rw [← dist_eq_norm, hd_def] at *
-    linarith [hexp]
+    have h : ⟪ρ one, ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)⟫_ℝ = 0 := by
+      rw [LinearIsometryEquiv.inner_map_map, inner_sub_right, real_inner_smul_right,
+        real_inner_comm, bq_single_one_inner, real_inner_self_eq_norm_sq, bq_one_norm2,
+        inv_mul_cancel₀ hnR, sub_self]
+    rw [hρ, real_inner_smul_left] at h
+    rw [real_inner_smul_right, (mul_eq_zero.mp h).resolve_left ht.ne', mul_zero]
+  have hrad : ∀ i, ‖c • ρ (EuclideanSpace.single i (1 : ℝ) - (n : ℝ)⁻¹ • one)‖ ^ 2
+      = s ^ 2 * ((n : ℝ) - 1) / (2 * (n : ℝ)) := by
+    intro i
+    rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hc2,
+      LinearIsometryEquiv.norm_map, bq_single_centered_norm2 hnR i]
+    field_simp
+  -- the simplex vertices
+  refine ⟨fun i => (1 / 2 : ℝ) • (x + y) + c • ρ (EuclideanSpace.single i (1 : ℝ)
+    - (n : ℝ)⁻¹ • one), fun i j hij => ?_, fun i => ?_, fun i => ?_⟩
+  · refine (sq_eq_sq₀ dist_nonneg hs.le).mp ?_
+    rw [dist_add_left, dist_eq_norm, ← smul_sub, ← map_sub, sub_sub_sub_cancel_right,
+      norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hc2, LinearIsometryEquiv.norm_map,
+      bq_single_sub_norm2 hij]
+    ring
+  · rw [(bq_dist_midpoint_add_sq x y _ (horth i)).1, hrad]
+  · rw [(bq_dist_midpoint_add_sq x y _ (horth i)).2, hrad]
 
 /-- Rigidity gives weak preservation. -/
 private theorem bq_wpres_of_regular_simplex {n : ℕ} (hn : 2 ≤ n)
@@ -861,25 +413,18 @@ private theorem bq_wpres_of_regular_simplex {n : ℕ} (hn : 2 ≤ n)
       exact h
     field_simp [hnR] at hform ⊢
     linarith
-  have hpre : ∀ i, dist x (v i) = r := by
-    intro i
-    have h2 := hvx i
-    rw [hn_cast, hxy] at h2
-    rw [hRval] at h2
-    have hnn : (0 : ℝ) ≤ dist x (v i) := dist_nonneg
-    exact (pow_left_inj₀ hnn hr.le two_ne_zero).mp h2
-  have hpre2 : ∀ i, dist y (v i) = r := by
-    intro i
-    have h2 := hvy i
-    rw [hn_cast, hxy] at h2
-    rw [hRval] at h2
-    have hnn : (0 : ℝ) ≤ dist y (v i) := dist_nonneg
-    exact (pow_left_inj₀ hnn hr.le two_ne_zero).mp h2
+  have hroot : ∀ {a : ℝ}, 0 ≤ a → a ^ 2 = dist x y ^ 2 / 4
+      + s ^ 2 * (((m + 2 : ℕ) : ℝ) - 1) / (2 * ((m + 2 : ℕ) : ℝ)) → a = r := by
+    intro a ha h2
+    rw [hn_cast, hxy, hRval] at h2
+    exact (pow_left_inj₀ ha hr.le two_ne_zero).mp h2
   have himg_dist : ∀ i j, i ≠ j → dist (f (v i)) (f (v j)) = s := by
     intro i j hij
     exact hPs _ _ (hvdist i j hij)
-  have himg_x : ∀ i, dist (f x) (f (v i)) = r := fun i => hPr _ _ (hpre i)
-  have himg_y : ∀ i, dist (f y) (f (v i)) = r := fun i => hPr _ _ (hpre2 i)
+  have himg_x : ∀ i, dist (f x) (f (v i)) = r :=
+    fun i => hPr _ _ (hroot dist_nonneg (hvx i))
+  have himg_y : ∀ i, dist (f y) (f (v i)) = r :=
+    fun i => hPr _ _ (hroot dist_nonneg (hvy i))
   have hN3 := bq_regular_simplex_apex_dichotomy hs (f ∘ v)
     (fun i j hij => himg_dist i j hij) (f x) (f y) r himg_x himg_y
   rcases hN3 with h | h
@@ -899,151 +444,47 @@ private theorem bq_wpres_of_regular_simplex {n : ℕ} (hn : 2 ≤ n)
 private theorem bq_exists_unit_orthogonal {n : ℕ} (hn : 2 ≤ n)
     (v : EuclideanSpace ℝ (Fin n)) (hv : v ≠ 0) :
     ∃ w : EuclideanSpace ℝ (Fin n), ‖w‖ = 1 ∧ ⟪v, w⟫_ℝ = 0 := by
-  -- span{v} is 1-dimensional, hence not ⊤
-  have hfin : Module.finrank ℝ (ℝ ∙ v) = 1 := finrank_span_singleton hv
-  have hne : (ℝ ∙ v : Submodule ℝ (EuclideanSpace ℝ (Fin n))) ≠ ⊤ := by
+  have hne : (ℝ ∙ v)ᗮ ≠ ⊥ := by
     intro hcon
-    rw [hcon, finrank_top ℝ _, finrank_euclideanSpace_fin] at hfin
+    have h := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ v)
+    rw [hcon, finrank_bot, finrank_span_singleton hv, finrank_euclideanSpace_fin] at h
     omega
-  obtain ⟨w₀, hw₀⟩ : ∃ w₀, w₀ ∉ (ℝ ∙ v : Submodule ℝ (EuclideanSpace ℝ (Fin n))) := by
-    by_contra hall
-    apply hne
-    rw [Submodule.eq_top_iff']
-    intro x
-    by_contra hx
-    exact hall ⟨x, hx⟩
-  -- Gram–Schmidt step
-  have hvn : ‖v‖ ≠ 0 := fun h => hv (norm_eq_zero.mp h)
-  have hv2 : (‖v‖ ^ 2) ≠ 0 := pow_ne_zero 2 hvn
-  set w₁ : EuclideanSpace ℝ (Fin n) := w₀ - (⟪v, w₀⟫_ℝ / ‖v‖ ^ 2) • v with hw₁
-  have horth : ⟪v, w₁⟫_ℝ = 0 := by
-    rw [hw₁, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq]
-    field_simp
-    ring
-  have hw₁ne : w₁ ≠ 0 := by
-    intro hcon
-    apply hw₀
-    have h0 : w₀ = (⟪v, w₀⟫_ℝ / ‖v‖ ^ 2) • v := by
-      rw [hw₁] at hcon
-      simpa using eq_of_sub_eq_zero hcon
-    rw [h0]
-    exact Submodule.mem_span_singleton.mpr ⟨_, rfl⟩
-  have hw₁n : ‖w₁‖ ≠ 0 := fun h => hw₁ne (norm_eq_zero.mp h)
-  refine ⟨‖w₁‖⁻¹ • w₁, ?_, ?_⟩
-  · rw [norm_smul, norm_inv, norm_norm]
-    exact inv_mul_cancel₀ hw₁n
-  · rw [inner_smul_right, horth, mul_zero]
+  obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  exact ⟨‖w‖⁻¹ • w, norm_smul_inv_norm hw0, by
+    rw [real_inner_smul_right, Submodule.mem_orthogonal_singleton_iff_inner_right.mp hw,
+      mul_zero]⟩
 
-/-- Two spheres in ℝ^n (n ≥ 2) intersect when the triangle inequalities hold. -/
+/-- Two spheres in ℝ^n (n ≥ 2), the first of radius `s₁ ≥ 0`, intersect when the triangle
+    inequalities `|s₁ - s₂| ≤ dist x y ≤ s₁ + s₂` hold for their centers and radii. -/
 private theorem bq_sphere_inter_nonempty {n : ℕ} (hn : 2 ≤ n)
-    (s₁ s₂ : ℝ) (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂)
+    (s₁ s₂ : ℝ) (hs₁ : 0 ≤ s₁)
     (x y : EuclideanSpace ℝ (Fin n))
     (hlo : |s₁ - s₂| ≤ dist x y) (hhi : dist x y ≤ s₁ + s₂) :
     ∃ z, dist x z = s₁ ∧ dist y z = s₂ := by
-  by_cases hxy : x = y
-  · subst hxy
-    rw [dist_self] at hlo
-    have heq : s₁ = s₂ :=
-      sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm hlo (abs_nonneg _)))
-    subst heq
-    by_cases hs : s₁ = 0
-    · subst hs; exact ⟨x, by simp, by simp⟩
-    · -- use a standard basis vector, which is already unit
-      have hbasis : ‖EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ)‖ = 1 := by
-        simp
-      refine ⟨x + s₁ • EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ), ?_, ?_⟩ <;> {
-        rw [dist_eq_norm, norm_sub_rev]
-        have hsub : (x + s₁ • EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ)) - x
-          = s₁ • EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ) := by abel
-        rw [hsub, norm_smul, hbasis, mul_one, Real.norm_eq_abs, abs_of_nonneg hs₁]
-      }
-  · have hd : 0 < dist x y := dist_pos.mpr hxy
-    have hdne : dist x y ≠ 0 := ne_of_gt hd
-    set d := dist x y with hddef
-    have hdir : ‖y - x‖ = d := by rw [hddef, norm_sub_rev, ← dist_eq_norm]
-    -- unit direction from x to y
-    set u : EuclideanSpace ℝ (Fin n) := d⁻¹ • (y - x) with hu
-    have hu1 : ‖u‖ = 1 := by
-      have hnn : (0 : ℝ) ≤ d⁻¹ := inv_nonneg.mpr (le_of_lt hd)
-      rw [hu, norm_smul, Real.norm_eq_abs, abs_of_nonneg hnn, hdir]
-      exact inv_mul_cancel₀ hdne
-    -- unit vector orthogonal to y - x
-    obtain ⟨w, hw1, hworth⟩ :=
-      bq_exists_unit_orthogonal hn (y - x) (sub_ne_zero.mpr (Ne.symm hxy))
-    have huw : ⟪u, w⟫_ℝ = 0 := by
-      rw [hu, real_inner_smul_left, hworth, mul_zero]
-    have hwu : ⟪w, u⟫_ℝ = 0 := by rw [real_inner_comm]; exact huw
-    -- signed distance along u and height
-    set a : ℝ := (s₁ ^ 2 - s₂ ^ 2 + d ^ 2) / (2 * d) with hadef
-    have h2d : (0 : ℝ) < 2 * d := by linarith [hd]
-    have h2dne : (2 : ℝ) * d ≠ 0 := ne_of_gt h2d
-    -- key bounds: (s₁ - d)² ≤ s₂² and s₂² ≤ (s₁ + d)²
-    have hle := abs_le.mp hlo
-    have hA1 : (s₁ - d) ^ 2 ≤ s₂ ^ 2 := by
-      apply sq_le_sq' _ _
-      · linarith [hhi]
-      · linarith [hle.2]
-    have hA2 : s₂ ^ 2 ≤ (s₁ + d) ^ 2 := by
-      apply sq_le_sq' _ _
-      · have hsd : (0 : ℝ) ≤ s₁ + d := by linarith [hs₁, hd]
-        linarith [hs₂]
-      · linarith [hle.1]
-    have hAbs : |s₁ ^ 2 - s₂ ^ 2 + d ^ 2| ≤ 2 * d * s₁ := by
-      rw [abs_le]
-      constructor
-      · have h := hA2
-        nlinarith [h]
-      · have h := hA1
-        nlinarith [h]
-    have ha2 : a ^ 2 ≤ s₁ ^ 2 := by
-      have hnn2 : (0 : ℝ) ≤ 2 * d * s₁ :=
-        mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hd)) hs₁
-      rw [hadef, div_pow, div_le_iff₀ (pow_pos h2d 2)]
-      have hsq : s₁ ^ 2 * (2 * d) ^ 2 = (2 * d * s₁) ^ 2 := by ring
-      rw [hsq]
-      exact sq_le_sq.mpr (by rwa [abs_of_nonneg hnn2])
-    set h : ℝ := Real.sqrt (s₁ ^ 2 - a ^ 2) with hhdef
-    have hh2 : h ^ 2 = s₁ ^ 2 - a ^ 2 := Real.sq_sqrt (by linarith [ha2])
-    have hau : ‖a • u‖ = |a| := by
-      rw [norm_smul, hu1, mul_one, Real.norm_eq_abs]
-    have hhw : ‖h • w‖ = |h| := by
-      rw [norm_smul, hw1, mul_one, Real.norm_eq_abs]
-    have euw : ⟪a • u, h • w⟫_ℝ = 0 := by
-      rw [real_inner_smul_left, real_inner_smul_right, huw, mul_zero, mul_zero]
-    -- the intersection point
-    refine ⟨x + a • u + h • w, ?_, ?_⟩
-    · -- dist x z = s₁
-      have e1 : (x + a • u + h • w) - x = a • u + h • w := by abel
-      have enorm : ‖a • u + h • w‖ ^ 2 = s₁ ^ 2 := by
-        rw [norm_add_sq_real, euw, mul_zero, add_zero, hau, hhw, sq_abs, sq_abs, hh2]
-        ring
-      have hdist2 : dist x (x + a • u + h • w) ^ 2 = s₁ ^ 2 := by
-        rw [dist_eq_norm, norm_sub_rev, e1]; exact enorm
-      exact (pow_left_inj₀ dist_nonneg hs₁ two_ne_zero).mp hdist2
-    · -- dist y z = s₂
-      have hyx : y - x = d • u := by
-        rw [hu, smul_inv_smul₀ hdne]
-      have hxy' : x - y = -(d • u) := by rw [← hyx]; abel
-      have e2 : (x + a • u + h • w) - y = -((d - a) • u) + h • w := by
-        have hdecomp : (x + a • u + h • w) - y = (x - y) + (a • u + h • w) := by abel
-        rw [hdecomp, hxy', ← neg_smul, ← add_assoc, ← add_smul]
-        congr 1
-        rw [← neg_smul]
-        congr 1
-        ring
-      have hneg1 : ‖-((d - a) • u)‖ = |d - a| := by
-        rw [norm_neg, norm_smul, hu1, mul_one, Real.norm_eq_abs]
-      have hneg : ⟪-((d - a) • u), h • w⟫_ℝ = 0 := by
-        rw [inner_neg_left, real_inner_smul_left, real_inner_smul_right, huw]
-        ring
-      have enorm : ‖(x + a • u + h • w) - y‖ ^ 2 = s₂ ^ 2 := by
-        have hval : (d - a) ^ 2 + (s₁ ^ 2 - a ^ 2) = s₂ ^ 2 := by
-          rw [hadef]; field_simp; ring
-        rw [e2, norm_add_sq_real, hneg, mul_zero, add_zero, hneg1, hhw, sq_abs, sq_abs, hh2]
-        linarith [hval]
-      have hdist2 : dist y (x + a • u + h • w) ^ 2 = s₂ ^ 2 := by
-        rw [dist_eq_norm, norm_sub_rev]; exact enorm
-      exact (pow_left_inj₀ dist_nonneg hs₂ two_ne_zero).mp hdist2
+  obtain ⟨u, hu1, hu⟩ : ∃ u, ‖u‖ = 1 ∧ y - x = dist x y • u := by
+    by_cases hxy : x = y
+    · exact ⟨EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ), by simp, by simp [hxy]⟩
+    · have hd : ‖y - x‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr (Ne.symm hxy))
+      refine ⟨‖y - x‖⁻¹ • (y - x), norm_smul_inv_norm (norm_ne_zero_iff.mp hd), ?_⟩
+      rw [dist_comm, dist_eq_norm, smul_inv_smul₀ hd]
+  have hmem : ∀ a, |a| = s₁ → x + a • u ∈ Metric.sphere x s₁ := by
+    intro a ha
+    rw [mem_sphere_iff_norm, add_sub_cancel_left, norm_smul, hu1, mul_one, Real.norm_eq_abs, ha]
+  have hval : ∀ a, dist y (x + a • u) = |dist x y - a| := by
+    intro a
+    rw [dist_eq_norm, ← sub_sub, hu, ← sub_smul, norm_smul, hu1, mul_one, Real.norm_eq_abs]
+  -- the distance to `y` takes every intermediate value on the connected sphere about `x`
+  have hrank : 1 < Module.rank ℝ (EuclideanSpace ℝ (Fin n)) := by
+    rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
+    exact_mod_cast hn
+  have hle := abs_le.mp hlo
+  obtain ⟨z, hz, hyz⟩ := (isPreconnected_sphere hrank x s₁).intermediate_value
+    (hmem s₁ (abs_of_nonneg hs₁)) (hmem (-s₁) (by rw [abs_neg, abs_of_nonneg hs₁]))
+    (continuous_const.dist continuous_id).continuousOn
+    (show s₂ ∈ Set.Icc (dist y (x + s₁ • u)) (dist y (x + (-s₁) • u)) from
+      ⟨by rw [hval, abs_le]; constructor <;> linarith,
+        by rw [hval]; exact le_trans (by linarith) (le_abs_self _)⟩)
+  exact ⟨z, by rw [dist_comm]; exact hz, hyz⟩
 
 /-- Kite configuration around a pair. -/
 private theorem bq_exists_kite_config {n : ℕ} (hn : 2 ≤ n)
@@ -1055,70 +496,14 @@ private theorem bq_exists_kite_config {n : ℕ} (hn : 2 ≤ n)
       ∧ dist y q ^ 2 = dist x y ^ 2 / 4 + τ ^ 2 := by
   obtain ⟨u, hu1, huorth⟩ :=
     bq_exists_unit_orthogonal hn (y - x) (sub_ne_zero.mpr (Ne.symm hxy))
-  set d := dist x y with hd_def
-  have hnorm : ‖x - y‖ = d := (dist_eq_norm _ _).symm
-  have hnorm2 : ‖y - x‖ = d := by rw [norm_sub_rev]; exact hnorm
-  set m : EuclideanSpace ℝ (Fin n) := ((1 / 2 : ℝ)) • (x + y) with hm_def
-  have hxm : x - m = ((1 / 2 : ℝ)) • (x - y) := by rw [hm_def]; module
-  have hym : y - m = ((1 / 2 : ℝ)) • (y - x) := by rw [hm_def]; module
-  have hxu : ⟪x - y, u⟫_ℝ = 0 := by
-    have e : (x - y) = -((y - x)) := by abel
-    rw [e, inner_neg_left, huorth, neg_zero]
-  have hcross : ⟪x - m, u⟫_ℝ = 0 := by
-    rw [hxm, real_inner_smul_left, hxu, mul_zero]
-  have hcross2 : ⟪y - m, u⟫_ℝ = 0 := by
-    rw [hym, real_inner_smul_left, huorth, mul_zero]
-  have hxm2 : ‖x - m‖ ^ 2 = d ^ 2 / 4 := by
-    have e : ‖x - m‖ = d / 2 := by
-      rw [hxm, norm_smul, Real.norm_eq_abs, hnorm,
-        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      ring
-    rw [e]; ring
-  have hym2 : ‖y - m‖ ^ 2 = d ^ 2 / 4 := by
-    have e : ‖y - m‖ = d / 2 := by
-      rw [hym, norm_smul, Real.norm_eq_abs, hnorm2,
-        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      ring
-    rw [e]; ring
-  have hru : ∀ r : ℝ, ‖r • u‖ ^ 2 = r ^ 2 := by
+  have key : ∀ r : ℝ, dist x ((1 / 2 : ℝ) • (x + y) + r • u) ^ 2 = dist x y ^ 2 / 4 + r ^ 2
+      ∧ dist y ((1 / 2 : ℝ) • (x + y) + r • u) ^ 2 = dist x y ^ 2 / 4 + r ^ 2 := by
     intro r
-    rw [norm_smul, hu1, mul_one, Real.norm_eq_abs, sq_abs]
-  have keyx : ∀ r : ℝ, ‖x - (m + r • u)‖ ^ 2 = d ^ 2 / 4 + r ^ 2 := by
-    intro r
-    have hdecomp : x - (m + r • u) = (x - m) - r • u := by abel
-    have hexp := norm_sub_sq_real (x - m) (r • u)
-    have hIr : ⟪x - m, r • u⟫_ℝ = 0 := by
-      rw [real_inner_smul_right, hcross, mul_zero]
-    rw [hIr, hru, mul_zero, sub_zero] at hexp
-    rw [← hdecomp, hxm2] at hexp
-    exact hexp
-  have keyy : ∀ r : ℝ, ‖y - (m + r • u)‖ ^ 2 = d ^ 2 / 4 + r ^ 2 := by
-    intro r
-    have hdecomp : y - (m + r • u) = (y - m) - r • u := by abel
-    have hexp := norm_sub_sq_real (y - m) (r • u)
-    have hIr : ⟪y - m, r • u⟫_ℝ = 0 := by
-      rw [real_inner_smul_right, hcross2, mul_zero]
-    rw [hIr, hru, mul_zero, sub_zero] at hexp
-    rw [← hdecomp, hym2] at hexp
-    exact hexp
-  have hpq : (m + σ • u) - (m + τ • u) = (σ - τ) • u := by
-    have e : (m + σ • u) - (m + τ • u) = (σ • u - τ • u) := by abel
-    rw [e, ← sub_smul]
-  have hdistpq : dist (m + σ • u) (m + τ • u) = |σ - τ| := by
-    rw [dist_eq_norm, hpq, norm_smul, hu1, mul_one, Real.norm_eq_abs]
-  refine ⟨m + σ • u, m + τ • u, hdistpq, ?_, ?_, ?_, ?_⟩
-  · have g := keyx σ
-    rw [← dist_eq_norm, hd_def] at g
-    exact g
-  · have g := keyy σ
-    rw [← dist_eq_norm, hd_def] at g
-    exact g
-  · have g := keyx τ
-    rw [← dist_eq_norm, hd_def] at g
-    exact g
-  · have g := keyy τ
-    rw [← dist_eq_norm, hd_def] at g
-    exact g
+    have h := bq_dist_midpoint_add_sq x y (r • u) (by
+      rw [real_inner_smul_right, huorth, mul_zero])
+    rwa [norm_smul, hu1, mul_one, Real.norm_eq_abs, sq_abs] at h
+  refine ⟨_, _, ?_, (key σ).1, (key σ).2, (key τ).1, (key τ).2⟩
+  rw [dist_add_left, dist_eq_norm, ← sub_smul, norm_smul, hu1, mul_one, Real.norm_eq_abs]
 
 /-- Arbitrarily small positive preserved distances force continuity. -/
 private theorem bq_continuous_of_small_preserved {n : ℕ} (hn : 2 ≤ n)
@@ -1137,7 +522,7 @@ private theorem bq_continuous_of_small_preserved {n : ℕ} (hn : 2 ≤ n)
     rw [dist_comm]
     have : dist y x < 2 * s := hy
     linarith [this]
-  obtain ⟨z, hxz, hyz⟩ := bq_sphere_inter_nonempty hn s s (le_of_lt hs0) (le_of_lt hs0)
+  obtain ⟨z, hxz, hyz⟩ := bq_sphere_inter_nonempty hn s s (le_of_lt hs0)
     x y (by rw [sub_self, abs_zero]; exact dist_nonneg) hdy
   have h1 : dist (f x) (f z) = s := hpres x z hxz
   have h2 : dist (f y) (f z) = s := hpres y z hyz
@@ -1195,26 +580,19 @@ private theorem bq_isometry_of_dense_preserved
       exact hlim
     exact tendsto_nhds_unique hfd hval
 
+/-- If `0 ≤ a` and `√a ^ k * b ^ j = 1`, then `a ^ k * (b ^ 2) ^ j = 1`. -/
+private theorem bq_sq_unit_relation {a b : ℝ} (ha : 0 ≤ a) {k j : ℕ}
+    (h : Real.sqrt a ^ k * b ^ j = 1) : a ^ k * (b ^ 2) ^ j = 1 := by
+  rw [← Real.sq_sqrt ha, pow_right_comm, pow_right_comm b, ← mul_pow, h, one_pow]
+
 /-- No multiplicative relation between √(11/3) and 1/√3. -/
 private theorem bq_no_unit_relation_kite : ∀ k j : ℕ,
     (Real.sqrt (11 / 3)) ^ k * (1 / Real.sqrt 3) ^ j = 1 → k = 0 ∧ j = 0 := by
   intro k j h
-  have h3nn : (0 : ℝ) ≤ 3 := by norm_num
-  have h113nn : (0 : ℝ) ≤ (11 / 3 : ℝ) := by norm_num
   -- square both sides: (11/3)^k * (1/3)^j = 1
-  have hsq : ((11 / 3 : ℝ)) ^ k * ((1 / 3 : ℝ)) ^ j = 1 := by
-    have h2 := congrArg (· ^ 2) h
-    simp only [one_pow] at h2
-    rw [mul_pow] at h2
-    have e1 : ((Real.sqrt (11 / 3)) ^ k) ^ 2 = ((11 / 3 : ℝ)) ^ k := by
-      rw [← pow_mul, show k * 2 = 2 * k from mul_comm _ _, pow_mul,
-        Real.sq_sqrt h113nn]
-    have e2 : ((1 / Real.sqrt 3) ^ j) ^ 2 = ((1 / 3 : ℝ)) ^ j := by
-      rw [← pow_mul, show j * 2 = 2 * j from mul_comm _ _, pow_mul]
-      congr 1
-      rw [div_pow, one_pow, Real.sq_sqrt h3nn]
-    rw [e1, e2] at h2
-    exact h2
+  have hsq := bq_sq_unit_relation (by norm_num) h
+  rw [show (1 / Real.sqrt 3) ^ 2 = 1 / 3 by
+    rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]] at hsq
   -- clear denominators: 11^k = 3^(k+j) in ℝ
   have hR : (11 : ℝ) ^ k = 3 ^ (k + j) := by
     rw [div_pow, div_pow, one_pow, div_mul_div_comm, mul_one] at hsq
@@ -1261,7 +639,7 @@ private theorem bq_pres_of_wpres {n : ℕ} (hn : 2 ≤ n)
       have htri2 : dist x y ≤ e + t := by
         rw [hxy]
         linarith [he.le]
-      obtain ⟨z, hxz, hyz⟩ := bq_sphere_inter_nonempty hn e t he.le ht x y htri1 htri2
+      obtain ⟨z, hxz, hyz⟩ := bq_sphere_inter_nonempty hn e t he.le x y htri1 htri2
       have h1 : dist (f x) (f z) = e := hpres x z hxz
       rcases hw y z hyz with h2 | h2
       · rw [hcollapse] at h1
@@ -1269,6 +647,41 @@ private theorem bq_pres_of_wpres {n : ℕ} (hn : 2 ≤ n)
         exact absurd h2 hne
       · rw [hcollapse, h2, dist_self] at h1
         linarith [he]
+
+/-- For `n ≥ 2`, let `0 < d`, `1 ≤ 2 * c` and `c ≠ 1`. If `f` preserves the distance `d`, and points
+    at distance `c * d` have images at distance `c * d` or equal, then `f` preserves `c * d`. -/
+private theorem bq_pres_mul_of_wpres {n : ℕ} (hn : 2 ≤ n)
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    {c d : ℝ} (hd : 0 < d) (hc : 1 ≤ 2 * c) (hc1 : c ≠ 1)
+    (hw : ∀ x y, dist x y = c * d → dist (f x) (f y) = c * d ∨ f x = f y)
+    (hpres : ∀ x y, dist x y = d → dist (f x) (f y) = d) :
+    ∀ x y, dist x y = c * d → dist (f x) (f y) = c * d := by
+  refine bq_pres_of_wpres hn f (c * d) d hd ?_ (fun h => hc1 ?_) hw hpres
+  · rw [← mul_assoc]
+    exact le_mul_of_one_le_left hd.le hc
+  · exact (mul_eq_right₀ hd.ne').mp h.symm
+
+/-- Let `0 < c` and `0 < e`. If `f` preserves the distance `e`, and preserves the distance `c * d`
+    whenever it preserves the distance `d > 0`, then it preserves every distance `c ^ m * e`. -/
+private theorem bq_pres_pow_mul {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    {c e : ℝ} (hc : 0 < c) (he : 0 < e)
+    (hstep : ∀ d : ℝ, 0 < d → (∀ x y, dist x y = d → dist (f x) (f y) = d) →
+      ∀ x y, dist x y = c * d → dist (f x) (f y) = c * d)
+    (hpres : ∀ x y, dist x y = e → dist (f x) (f y) = e) (m : ℕ) :
+    ∀ x y, dist x y = c ^ m * e → dist (f x) (f y) = c ^ m * e := by
+  induction m with
+  | zero => simpa only [pow_zero, one_mul] using hpres
+  | succ m ih =>
+    rw [pow_succ', mul_assoc]
+    exact hstep _ (mul_pos (pow_pos hc m) he) ih
+
+/-- 1 < √(2(n+1)/n) for n > 0. -/
+private theorem bq_one_lt_c {n : ℕ} (hn : 0 < n) :
+    (1 : ℝ) < Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) := by
+  have hnPos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+  rw [Real.lt_sqrt zero_le_one, one_pow, lt_div_iff₀ hnPos]
+  linarith
 
 /-- Preservation scales by c = √(2(n+1)/n). -/
 private theorem bq_pres_mul_c {n : ℕ} (hn : 2 ≤ n)
@@ -1280,18 +693,13 @@ private theorem bq_pres_mul_c {n : ℕ} (hn : 2 ≤ n)
   have hn0 : n ≠ 0 := by omega
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn0
   have hnPos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have hX : (1 : ℝ) < 2 * ((n : ℝ) + 1) / (n : ℝ) := by
-    field_simp
-    linarith [hnPos]
-  have hc : (1 : ℝ) < Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) := by
-    conv_lhs => rw [← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt (by norm_num) hX
+  have hc := bq_one_lt_c (by omega : 0 < n)
   have hc0 : (0 : ℝ) < Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) :=
     lt_trans zero_lt_one hc
   set c : ℝ := Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) with hc_def
   have ht : 0 < c * d := mul_pos hc0 hd
   have hcsq : c ^ 2 = 2 * ((n : ℝ) + 1) / (n : ℝ) :=
-    Real.sq_sqrt (zero_le_one.trans hX.le)
+    Real.sq_sqrt (by positivity)
   have hformula : (c * d) ^ 2
       = 4 * d ^ 2 - 2 * d ^ 2 * ((n : ℝ) - 1) / (n : ℝ) := by
     rw [mul_pow, hcsq]
@@ -1299,253 +707,61 @@ private theorem bq_pres_mul_c {n : ℕ} (hn : 2 ≤ n)
     ring
   have hw := bq_wpres_of_regular_simplex hn f d d (c * d) hd ht hd
     hformula hpres hpres
-  have hle : d ≤ 2 * (c * d) := by
-    have h12 : (1 : ℝ) ≤ 2 * c := by linarith [hc]
-    have h := (le_mul_iff_one_le_right hd).mpr h12
-    linarith [h]
-  have hne : d ≠ c * d := by
-    intro hcon
-    have h1 : c * d = 1 * d := by rw [one_mul]; exact hcon.symm
-    have hc1 : c = 1 := mul_right_cancel₀ (ne_of_gt hd) h1
-    linarith [hc]
-  exact bq_pres_of_wpres hn f (c * d) d hd hle hne hw hpres
+  exact bq_pres_mul_of_wpres hn f hd (by linarith) hc.ne' hw hpres
 
 /-- 1 < c and 0 < q < 1 for n ≥ 3. -/
 private theorem bq_cq_bounds {n : ℕ} (hn : 3 ≤ n) :
     (1 : ℝ) < Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ))
     ∧ 0 < (2 : ℝ) / (n : ℝ) ∧ (2 : ℝ) / (n : ℝ) < 1 := by
   have hnPos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have hX : (1 : ℝ) < 2 * ((n : ℝ) + 1) / (n : ℝ) := by
-    field_simp
-    linarith [hnPos]
-  have hc : (1 : ℝ) < Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) := by
-    conv_lhs => rw [← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt (by norm_num) hX
-  refine ⟨hc, div_pos (by norm_num) hnPos, ?_⟩
+  refine ⟨bq_one_lt_c (by omega), div_pos (by norm_num) hnPos, ?_⟩
   rw [div_lt_one hnPos]
   have : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   linarith [this]
-
-/-- Dirichlet gives an arbitrarily small nonzero ℕ-combination. -/
-private theorem bq_kronecker_step {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
-    (hirr : Irrational (α / β)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ k j : ℕ, 0 < |((k : ℝ) * α - (j : ℝ) * β)| ∧
-      |((k : ℝ) * α - (j : ℝ) * β)| < ε := by
-  have hβR : β ≠ 0 := ne_of_gt hβ
-  have hξ : (0 : ℝ) < α / β := div_pos hα hβ
-  obtain ⟨N, hN⟩ := exists_nat_gt (β / ε)
-  set nn : ℕ := N + 1 with hnn_def
-  have hn_pos : 0 < nn := by omega
-  obtain ⟨p, q, hq0, hqn, happrox⟩ :=
-    Real.exists_int_int_abs_mul_sub_le (α / β) hn_pos
-  -- q > 0 as a real
-  have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq0
-  have hqξ : (0 : ℝ) < (q : ℝ) * (α / β) := mul_pos hqR hξ
-  -- 1/(nn+1) ≤ 1/2
-  have hnnR : (1 : ℝ) / (nn + 1) ≤ 1 / 2 := by
-    apply one_div_le_one_div_of_le (by norm_num)
-    have : (2 : ℝ) ≤ (nn : ℝ) + 1 := by
-      have : 1 ≤ nn := hn_pos
-      have hN1 : (1 : ℝ) ≤ (nn : ℝ) := by exact_mod_cast this
-      linarith [hN1]
-    exact this
-  -- p ≥ 0
-  have hp0 : 0 ≤ p := by
-    by_contra hlt
-    push Not at hlt
-    have hle : p ≤ -1 := by omega
-    have hcast : (p : ℝ) ≤ -1 := by exact_mod_cast hle
-    have hbnd : (q : ℝ) * (α / β) - (p : ℝ) ≤ 1 / (nn + 1) :=
-      (abs_le.mp happrox).2
-    have hge : (q : ℝ) * (α / β) - (p : ℝ) > -1 := by linarith [hqξ, hcast]
-    have hle2 : (1 : ℝ) / (nn + 1) ≤ 1 := le_trans hnnR (by norm_num)
-    linarith [hbnd, hge, hle2]
-  have hkR : ((q.toNat : ℕ) : ℝ) = (q : ℝ) := by
-    have h1 : ((q.toNat : ℕ) : ℤ) = q := Int.toNat_of_nonneg hq0.le
-    exact_mod_cast h1
-  have hjR : ((p.toNat : ℕ) : ℝ) = (p : ℝ) := by
-    have h1 : ((p.toNat : ℕ) : ℤ) = p := Int.toNat_of_nonneg hp0
-    exact_mod_cast h1
-  have hδeq : (q.toNat : ℝ) * α - (p.toNat : ℝ) * β
-      = β * ((q : ℝ) * (α / β) - (p : ℝ)) := by
-    rw [hkR, hjR]
-    field_simp
-  -- the Dirichlet error is nonzero by irrationality
-  have hne : (q : ℝ) * (α / β) - (p : ℝ) ≠ 0 := by
-    intro h0
-    have h1 : (q : ℝ) * (α / β) = (p : ℝ) := by linarith [h0]
-    have hqa : (q : ℝ) * α = (p : ℝ) * β := by
-      calc (q : ℝ) * α = ((q : ℝ) * (α / β)) * β := by
-            rw [mul_assoc, div_mul_cancel₀ _ hβR]
-        _ = (p : ℝ) * β := by rw [h1]
-    have hrat : α / β = (((p / q : ℚ)) : ℝ) := by
-      rw [Rat.cast_div]
-      push_cast
-      rw [div_eq_div_iff hβR (by exact_mod_cast ne_of_gt hq0)]
-      linear_combination hqa
-    exact hirr ⟨_, hrat.symm⟩
-  -- smallness: β/(nn+1) < ε
-  have hsmall : β / ((nn : ℝ) + 1) < ε := by
-    have hN' : β / ε < (N : ℝ) := hN
-    have hbe : β < (N : ℝ) * ε := by
-      rwa [div_lt_iff₀ hε] at hN'
-    have hden : (0 : ℝ) < (nn : ℝ) + 1 := by
-      have hN1 : (0 : ℝ) ≤ (nn : ℝ) := Nat.cast_nonneg _
-      linarith [hN1]
-    have hnn_cast : ((nn : ℕ) : ℝ) = (N : ℝ) + 1 := by
-      rw [hnn_def]
-      push_cast
-      ring
-    rw [hnn_cast]
-    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (N : ℝ) + 1 + 1)]
-    nlinarith [hbe, hε, Nat.cast_nonneg (α := ℝ) N]
-  have hδabs : |(q.toNat : ℝ) * α - (p.toNat : ℝ) * β|
-      = β * |(q : ℝ) * (α / β) - (p : ℝ)| := by
-    rw [hδeq, abs_mul, abs_of_pos hβ]
-  have happrox_le : |(q : ℝ) * (α / β) - (p : ℝ)| ≤ 1 / ((nn : ℝ) + 1) :=
-    happrox
-  refine ⟨q.toNat, p.toNat, ?_, ?_⟩
-  · rw [hδabs]
-    exact mul_pos hβ (abs_pos.mpr hne)
-  · rw [hδabs]
-    calc β * |(q : ℝ) * (α / β) - (p : ℝ)|
-        ≤ β * (1 / ((nn : ℝ) + 1)) := by
-          apply mul_le_mul_of_nonneg_left happrox_le hβ.le
-      _ = β / ((nn : ℝ) + 1) := by rw [mul_one_div]
-      _ < ε := hsmall
 
 /-- ℕ-combinations kα − jβ are dense. -/
 private theorem bq_additive_dense {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hirr : Irrational (α / β)) (T ε : ℝ) (hε : 0 < ε) :
     ∃ k j : ℕ, |(((k : ℝ) * α - (j : ℝ) * β) - T)| < ε := by
-  obtain ⟨k₀, j₀, hpos, hsmall⟩ := bq_kronecker_step hα hβ hirr hε
-  set δ : ℝ := (k₀ : ℝ) * α - (j₀ : ℝ) * β with hδdef
-  have hne : δ ≠ 0 := abs_pos.mp hpos
-  rcases lt_or_gt_of_ne hne with hneg | hposδ
-  · -- δ < 0: shift target down by Kα, approximate with multiples going to −∞
-    obtain ⟨K, hK⟩ := exists_nat_gt (T / α)
-    have hKa : T < (K : ℝ) * α := by
-      have h1 : T / α < (K : ℝ) := hK
-      rwa [div_lt_iff₀ hα] at h1
-    set T2 : ℝ := T - (K : ℝ) * α with hT2def
-    have hT2 : T2 ≤ 0 := by linarith [hKa]
-    set e : ℝ := -δ with he_def
-    have he : 0 < e := by linarith [hneg]
-    set L : ℕ := ⌊(-T2) / e⌋₊ with hLdef
-    have hL1 : T2 ≤ (L : ℝ) * δ := by
-      have hf : (L : ℝ) ≤ (-T2) / e :=
-        Nat.floor_le (div_nonneg (by linarith [hT2]) he.le)
-      have hf2 : (L : ℝ) * e ≤ -T2 := by rwa [le_div_iff₀ he] at hf
-      rw [he_def] at hf2
-      linarith [hf2]
-    have hL2 : ((L : ℝ) + 1) * δ < T2 := by
-      have hf : (-T2) / e < (L : ℝ) + 1 := Nat.lt_floor_add_one _
-      have hf2 : -T2 < ((L : ℝ) + 1) * e := by rwa [div_lt_iff₀ he] at hf
-      rw [he_def] at hf2
-      linarith [hf2]
-    have hclose : |(L : ℝ) * δ - T2| < ε := by
-      have habs : |δ| = -δ := abs_of_neg hneg
-      rw [abs_lt]
-      constructor <;> linarith [hL1, hL2, hsmall, habs, hε]
-    refine ⟨L * k₀ + K, L * j₀, ?_⟩
-    have hkj : ((L * k₀ + K : ℕ) : ℝ) * α - ((L * j₀ : ℕ) : ℝ) * β
-        = (L : ℝ) * δ + (K : ℝ) * α := by
-      push_cast
-      rw [hδdef]
-      ring
-    have hTeq : ((L * k₀ + K : ℕ) : ℝ) * α - ((L * j₀ : ℕ) : ℝ) * β - T
-        = (L : ℝ) * δ - T2 := by
-      rw [hkj, hT2def]
-      ring
-    rw [hTeq]
-    exact hclose
-  · -- δ > 0: shift target up by Jβ, approximate with multiples going to +∞
-    obtain ⟨J, hJ⟩ := exists_nat_gt ((-T) / β)
-    have hJa : -T < (J : ℝ) * β := by
-      have h1 : (-T) / β < (J : ℝ) := hJ
-      rwa [div_lt_iff₀ hβ] at h1
-    set T2 : ℝ := T + (J : ℝ) * β with hT2def
-    have hT2 : 0 ≤ T2 := by linarith [hJa]
-    set L : ℕ := ⌊T2 / δ⌋₊ with hLdef
-    have hL1 : (L : ℝ) * δ ≤ T2 := by
-      have hf : (L : ℝ) ≤ T2 / δ :=
-        Nat.floor_le (div_nonneg hT2 hposδ.le)
-      rwa [le_div_iff₀ hposδ] at hf
-    have hL2 : T2 < ((L : ℝ) + 1) * δ := by
-      have hf : T2 / δ < (L : ℝ) + 1 := Nat.lt_floor_add_one _
-      rwa [div_lt_iff₀ hposδ] at hf
-    have hclose : |(L : ℝ) * δ - T2| < ε := by
-      have habs : |δ| = δ := abs_of_pos hposδ
-      rw [abs_lt]
-      constructor <;> linarith [hL1, hL2, hsmall, habs, hε]
-    refine ⟨L * k₀, L * j₀ + J, ?_⟩
-    have hkj : ((L * k₀ : ℕ) : ℝ) * α - ((L * j₀ + J : ℕ) : ℝ) * β
-        = (L : ℝ) * δ - (J : ℝ) * β := by
-      push_cast
-      rw [hδdef]
-      ring
-    have hTeq : ((L * k₀ : ℕ) : ℝ) * α - ((L * j₀ + J : ℕ) : ℝ) * β - T
-        = (L : ℝ) * δ - T2 := by
-      rw [hkj, hT2def]
-      ring
-    rw [hTeq]
-    exact hclose
+  have : Fact (0 < β) := ⟨hβ⟩
+  -- the multiples of `α` return near `T` modulo `β` infinitely often
+  have hcl : MapClusterPt (T : AddCircle β) Filter.atTop
+      (fun k : ℕ => k • (α : AddCircle β)) :=
+    ((mapClusterPt_atTop_nsmul_tfae (T : AddCircle β) (α : AddCircle β)).out 1 4).mpr
+      (AddCircle.denseRange_zsmul_coe_iff.mpr hirr _)
+  have hnear := (QuotientAddGroup.isOpenMap_coe (N := AddSubgroup.zmultiples β)).image_mem_nhds
+    (Metric.ball_mem_nhds T hε)
+  obtain ⟨k, ⟨t, ht, hkt⟩, hk⟩ := ((hcl.frequently hnear).and_eventually
+    (Filter.eventually_ge_atTop ⌈(T + ε) / α⌉₊)).exists
+  rw [Metric.mem_ball, Real.dist_eq] at ht
+  obtain ⟨j, hj⟩ : ∃ j : ℤ, j • β = -t + k • α :=
+    AddSubgroup.mem_zmultiples_iff.mp (QuotientAddGroup.eq.mp hkt)
+  rw [zsmul_eq_mul, nsmul_eq_mul] at hj
+  have hkα : T + ε ≤ k * α := (div_le_iff₀ hα).mp (Nat.ceil_le.mp hk)
+  have hj0 : 0 < (j : ℝ) := pos_of_mul_pos_left (by linarith [(abs_lt.mp ht).2]) hβ.le
+  lift j to ℕ using by exact_mod_cast hj0.le
+  refine ⟨k, j, ?_⟩
+  rw [Int.cast_natCast] at hj
+  rwa [hj, show k * α - (-t + k * α) = t by ring]
 
 /-- Log ratio is irrational when powers never hit 1. -/
 private theorem bq_log_irrational {A B : ℝ} (hA : 1 < A) (hB0 : 0 < B)
     (hB1 : B < 1)
     (H : ∀ k j : ℕ, A ^ k * B ^ j = 1 → k = 0 ∧ j = 0) :
     Irrational (Real.log A / (-Real.log B)) := by
-  have hA0 : (0 : ℝ) < A := by linarith [hA]
-  have hlogA : 0 < Real.log A := Real.log_pos hA
-  have hlogB : Real.log B < 0 := Real.log_neg hB0 hB1
-  have hβ : (0 : ℝ) < -Real.log B := by linarith [hlogB]
-  intro hcon
-  obtain ⟨r, hr⟩ := hcon
-  have hrpos : (0 : ℝ) < ((r : ℚ) : ℝ) := by
-    rw [hr]
-    exact div_pos hlogA hβ
-  have hrQ : 0 < r := Rat.cast_pos.mp hrpos
-  have hnum : 0 < r.num := Rat.num_pos.mpr hrQ
-  have hden : 0 < r.den := r.pos
-  -- clear to naturals
-  have hnumR : ((r.num.toNat : ℕ) : ℝ) = ((r.num : ℤ) : ℝ) := by
-    have h1 : ((r.num.toNat : ℕ) : ℤ) = r.num :=
-      Int.toNat_of_nonneg (le_of_lt hnum)
-    exact_mod_cast h1
-  have hqr : ((r : ℚ) : ℝ)
-      = ((r.num : ℤ) : ℝ) / ((r.den : ℕ) : ℝ) := by
-    have h := Rat.num_div_den r
-    have h2 := congrArg ((↑) : ℚ → ℝ) h
-    simp only [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast] at h2
-    exact h2.symm
-  have hrel : Real.log A / (-Real.log B) = ((r : ℚ) : ℝ) := hr.symm
-  have hcross : (r.num.toNat : ℝ) * (-Real.log B)
-      = (r.den : ℝ) * Real.log A := by
-    have h1 : Real.log A * ((r.den : ℕ) : ℝ)
-        = ((r.num : ℤ) : ℝ) * (-Real.log B) := by
-      have h2 : Real.log A / (-Real.log B)
-          = ((r.num : ℤ) : ℝ) / ((r.den : ℕ) : ℝ) := by rw [hrel, hqr]
-      have hdenR : ((r.den : ℕ) : ℝ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (ne_of_gt hden)
-      rw [div_eq_div_iff (ne_of_gt hβ) hdenR] at h2
-      linarith [h2]
-    rw [hnumR]
-    linarith [h1]
-  -- exponentiate to a unit relation
-  have hApos : (0 : ℝ) < A ^ r.den := pow_pos hA0 _
+  have hβ : (0 : ℝ) < -Real.log B := neg_pos.mpr (Real.log_neg hB0 hB1)
+  rintro ⟨r, hr⟩
+  have hrQ : 0 < r := Rat.cast_pos.mp (hr ▸ div_pos (Real.log_pos hA) hβ)
+  have hnumR : ((r.num.toNat : ℕ) : ℝ) = (r.num : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (Rat.num_pos.mpr hrQ).le
+  -- clear denominators and exponentiate to a unit relation
+  rw [Rat.cast_def, ← hnumR, div_eq_div_iff (Nat.cast_ne_zero.mpr r.den_ne_zero) hβ.ne'] at hr
+  have hApos : (0 : ℝ) < A ^ r.den := pow_pos (zero_lt_one.trans hA) _
   have hBpos : (0 : ℝ) < B ^ r.num.toNat := pow_pos hB0 _
   have hlog_eq : Real.log (A ^ r.den * B ^ r.num.toNat) = 0 := by
-    rw [Real.log_mul (ne_of_gt hApos) (ne_of_gt hBpos),
-      Real.log_pow, Real.log_pow]
-    linarith [hcross]
-  have hunit : A ^ r.den * B ^ r.num.toNat = 1 := by
-    have h := Real.exp_log (mul_pos hApos hBpos)
-    rw [hlog_eq, Real.exp_zero] at h
-    exact h.symm
-  have hcon2 := H r.den r.num.toNat hunit
-  have : r.den ≠ 0 := ne_of_gt hden
-  exact this hcon2.1
+    rw [Real.log_mul hApos.ne' hBpos.ne', Real.log_pow, Real.log_pow]
+    linarith
+  exact r.den_ne_zero (H _ _ (Real.eq_one_of_pos_of_log_eq_zero (mul_pos hApos hBpos) hlog_eq)).1
 
 /-- Density of A^k B^j in (0, ∞). -/
 private theorem bq_dense_pow_mul_pow (A B : ℝ) (hA : 1 < A)
@@ -1589,29 +805,11 @@ private theorem bq_no_unit_relation_simplex {n : ℕ} (hn : 3 ≤ n) (k j : ℕ)
     k = 0 ∧ j = 0 := by
   have hnPos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hnR : (n : ℝ) ≠ 0 := ne_of_gt hnPos
-  have hX : (1 : ℝ) < 2 * ((n : ℝ) + 1) / (n : ℝ) := by
-    field_simp
-    linarith [hnPos]
-  have hXnn : (0 : ℝ) ≤ 2 * ((n : ℝ) + 1) / (n : ℝ) :=
-    zero_le_one.trans hX.le
-  set c : ℝ := Real.sqrt (2 * ((n : ℝ) + 1) / (n : ℝ)) with hc_def
-  set q : ℝ := (2 : ℝ) / (n : ℝ) with hq_def
-  have ec : c ^ 2 = 2 * ((n : ℝ) + 1) / (n : ℝ) := Real.sq_sqrt hXnn
-  have eqq : q ^ 2 = 4 / (n : ℝ) ^ 2 := by
-    rw [hq_def, div_pow]
-    norm_num
   -- square the relation
-  have hsq : (2 * ((n : ℝ) + 1) / (n : ℝ)) ^ k * (4 / (n : ℝ) ^ 2) ^ j
-      = 1 := by
-    have h2 := congrArg (· ^ 2) h
-    simp only [one_pow] at h2
-    rw [mul_pow] at h2
-    have e1 : (c ^ k) ^ 2 = (c ^ 2) ^ k := by
-      rw [← pow_mul, ← pow_mul, mul_comm k 2]
-    have e2 : (q ^ j) ^ 2 = (q ^ 2) ^ j := by
-      rw [← pow_mul, ← pow_mul, mul_comm j 2]
-    rw [e1, e2, ec, eqq] at h2
-    exact h2
+  have hsq := bq_sq_unit_relation (by positivity) h
+  rw [show ((2 : ℝ) / (n : ℝ)) ^ 2 = 4 / (n : ℝ) ^ 2 by
+    rw [div_pow]
+    norm_num] at hsq
   -- clear denominators to a Nat equation
   have hR : (2 : ℝ) ^ k * ((n : ℝ) + 1) ^ k * (4 : ℝ) ^ j
       = (n : ℝ) ^ (k + 2 * j) := by
@@ -1688,19 +886,7 @@ private theorem bq_pres_pow_of_three_le {n : ℕ} (hn : 3 ≤ n)
     exact bq_no_unit_relation_simplex hn k j h
   -- Step 1: Pres (c^k)
   have step1 : ∀ k x y, dist x y = c ^ k → dist (f x) (f y) = c ^ k := by
-    intro k
-    induction k with
-    | zero =>
-      intro x y hxy
-      simp only [pow_zero] at hxy ⊢
-      exact hf x y hxy
-    | succ k ih =>
-      intro x y hxy
-      have hpos : (0 : ℝ) < c ^ k := pow_pos hc0 _
-      have hstep := bq_pres_mul_c hn2 f (c ^ k) hpos (ih)
-      have heq : c ^ (k + 1) = c * c ^ k := pow_succ' c k
-      rw [heq] at hxy ⊢
-      exact hstep x y hxy
+    simpa only [mul_one] using bq_pres_pow_mul f hc0 one_pos (bq_pres_mul_c hn2 f) hf
   -- Step 2: WPres (q*d) from Pres d and Pres (c*d)
   have step2 : ∀ d : ℝ, 0 < d →
       (∀ x y, dist x y = d → dist (f x) (f y) = d) →
@@ -1717,6 +903,16 @@ private theorem bq_pres_pow_of_three_le {n : ℕ} (hn : 3 ≤ n)
       ring
     exact bq_wpres_of_regular_simplex hn2 f d (c * d) (q * d) hcd hqd hd
       hformula hPd hPcd x y hxy
+  -- the same step for d = c^k q^j
+  have step2' : ∀ j k : ℕ,
+      (∀ x y, dist x y = c ^ k * q ^ j → dist (f x) (f y) = c ^ k * q ^ j) →
+      (∀ x y, dist x y = c ^ (k + 1) * q ^ j → dist (f x) (f y) = c ^ (k + 1) * q ^ j) →
+      ∀ x y, dist x y = c ^ k * q ^ (j + 1) →
+        dist (f x) (f y) = c ^ k * q ^ (j + 1) ∨ f x = f y := by
+    intro j k hPd hPcd
+    rw [pow_succ', mul_assoc] at hPcd
+    rw [pow_succ', mul_left_comm]
+    exact step2 _ (mul_pos (pow_pos hc0 _) (pow_pos hq0 _)) hPd hPcd
   -- Step 3: bounded induction
   have step3 : ∀ j k, c ^ k * q ^ j ≥ 1 / 2 →
       ∀ x y, dist x y = c ^ k * q ^ j → dist (f x) (f y) = c ^ k * q ^ j := by
@@ -1747,29 +943,13 @@ private theorem bq_pres_pow_of_three_le {n : ℕ} (hn : 3 ≤ n)
           mul_le_mul_of_nonneg_right hc1.le hpos0.le
         rw [one_mul] at hle
         linarith [hge1, e, hle]
-      have hPd := ih k hge1
-      have hPcd : ∀ x y, dist x y = c * (c ^ k * q ^ j) →
-          dist (f x) (f y) = c * (c ^ k * q ^ j) := by
-        have h := ih (k + 1) hge2
-        have e : c ^ (k + 1) * q ^ j = c * (c ^ k * q ^ j) := by
-          rw [pow_succ']
-          ring
-        rwa [e] at h
-      have hw := step2 (c ^ k * q ^ j) hpos0 hPd hPcd
-      have e3 : c ^ k * q ^ (j + 1) = q * (c ^ k * q ^ j) := by
-        rw [pow_succ]
-        ring
-      have hw2 : ∀ x y, dist x y = c ^ k * q ^ (j + 1) →
-          dist (f x) (f y) = c ^ k * q ^ (j + 1) ∨ f x = f y := by
-        rw [e3]
-        exact hw
       have h12 : (1 : ℝ) ≤ 2 * (c ^ k * q ^ (j + 1)) := by linarith [hk]
       have hne : (1 : ℝ) ≠ c ^ k * q ^ (j + 1) := by
         intro hcon
         have h0 := Hrel k (j + 1) hcon.symm
         omega
       exact bq_pres_of_wpres hn2 f (c ^ k * q ^ (j + 1)) 1 zero_lt_one h12
-        hne hw2 hf x y hxy
+        hne (step2' j k (ih k hge1) (ih (k + 1) hge2)) hf x y hxy
   -- Step 4: injectivity
   have hinj : Function.Injective f := by
     intro x y hfeq
@@ -1802,7 +982,7 @@ private theorem bq_pres_pow_of_three_le {n : ℕ} (hn : 3 ≤ n)
       have : M < u + u' := by linarith [huI.1, hu'I.1]
       linarith [this, hMt, ht_def]
     obtain ⟨z, hzx, hzy⟩ := bq_sphere_inter_nonempty hn2 u u'
-      (by linarith [huI.1, hM1]) (by linarith [hu'I.1, hM1]) x y hlo hhi
+      (by linarith [huI.1, hM1]) x y hlo hhi
     have h1 := hPu x z hzx
     have h2 := hPu' y z hzy
     rw [← hfeq] at h2
@@ -1818,56 +998,13 @@ private theorem bq_pres_pow_of_three_le {n : ℕ} (hn : 3 ≤ n)
       exact step1 k x y hxy
     | succ j ih =>
       intro k x y hxy
-      have hposd : (0 : ℝ) < c ^ k * q ^ j :=
-        mul_pos (pow_pos hc0 _) (pow_pos hq0 _)
-      have hPd := ih k
-      have hPcd : ∀ x y, dist x y = c * (c ^ k * q ^ j) →
-          dist (f x) (f y) = c * (c ^ k * q ^ j) := by
-        have h := ih (k + 1)
-        have e : c ^ (k + 1) * q ^ j = c * (c ^ k * q ^ j) := by
-          rw [pow_succ']
-          ring
-        rwa [e] at h
-      have hw := step2 (c ^ k * q ^ j) hposd hPd hPcd
-      have e3 : c ^ k * q ^ (j + 1) = q * (c ^ k * q ^ j) := by
-        rw [pow_succ]
-        ring
-      rw [e3] at hxy
-      rcases hw x y hxy with h | h
-      · rw [← e3] at h
-        exact h
+      rcases step2' j k (ih k) (ih (k + 1)) x y hxy with h | h
+      · exact h
       · exfalso
-        have hxy0 : x = y := hinj h
-        rw [hxy0, dist_self] at hxy
-        have hpos2 : (0 : ℝ) < q * (c ^ k * q ^ j) := mul_pos hq0 hposd
-        -- hxy : 0 = q*d, but q*d > 0
-        linarith [hxy, hpos2]
+        rw [hinj h, dist_self] at hxy
+        exact (mul_pos (pow_pos hc0 k) (pow_pos hq0 (j + 1))).ne hxy
   intro k j x y hxy
   exact key j k x y hxy
-
-/-- Scale step for `Fin 2`: weak preservation plus a helper upgrades to preservation.
-    Packages `bq_wpres_of_regular_simplex` with `bq_pres_of_wpres` for `n = 2`,
-    where the simplex relation simplifies to `t ^ 2 = 4 * r ^ 2 - s ^ 2`. -/
-private theorem bq_pres_scale_step_fin2
-    (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
-    (r s t e : ℝ) (hs : 0 < s) (ht : 0 < t) (hr : 0 < r)
-    (hformula : t ^ 2 = 4 * r ^ 2 - s ^ 2)
-    (he : 0 < e) (hle : e ≤ 2 * t) (hne : e ≠ t)
-    (hPr : ∀ x y, dist x y = r → dist (f x) (f y) = r)
-    (hPs : ∀ x y, dist x y = s → dist (f x) (f y) = s)
-    (hPe : ∀ x y, dist x y = e → dist (f x) (f y) = e) :
-    ∀ x y, dist x y = t → dist (f x) (f y) = t := by
-  have hn2 : (2 : ℕ) ≤ 2 := by norm_num
-  apply bq_pres_of_wpres hn2 f t e he hle hne _ hPe
-  intro x y hxy
-  apply bq_wpres_of_regular_simplex hn2 f r s t hs ht hr _ hPr hPs x y hxy
-  have h2 : ((((2 : ℕ)) : ℝ) - 1) / (((2 : ℕ)) : ℝ) = 1 / 2 := by norm_num
-  have hmid : 4 * r ^ 2 - 2 * s ^ 2 * ((((2 : ℕ)) : ℝ) - 1) / (((2 : ℕ)) : ℝ)
-      = 4 * r ^ 2 - s ^ 2 := by
-    rw [mul_div_assoc, h2]
-    ring
-  rw [hmid]
-  exact hformula
 
 /-- Growth by `√3` on the plane, from `bq_pres_mul_c` with `n = 2`. -/
 private theorem bq_pres_mul_sqrt3_fin2
@@ -1882,6 +1019,12 @@ private theorem bq_pres_mul_sqrt3_fin2
     norm_num
   rwa [hc] at hstep
 
+/-- 1 < √(11/3) and 0 < 1/√3 < 1. -/
+private theorem bq_kite_bounds :
+    (1 : ℝ) < Real.sqrt (11 / 3) ∧ 0 < 1 / Real.sqrt 3 ∧ 1 / Real.sqrt 3 < 1 := by
+  refine ⟨?_, by positivity, (div_lt_one (by positivity)).mpr ?_⟩ <;>
+    exact (Real.lt_sqrt zero_le_one).mpr (by norm_num)
+
 /-- All `√(11/3)^k (1/√3)^j` preserved on the plane. -/
 private theorem bq_pres_pow_of_eq_two
     (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
@@ -1889,6 +1032,7 @@ private theorem bq_pres_pow_of_eq_two
     ∀ k j : ℕ, ∀ x y,
       dist x y = (Real.sqrt (11 / 3)) ^ k * (1 / Real.sqrt 3) ^ j →
       dist (f x) (f y) = (Real.sqrt (11 / 3)) ^ k * (1 / Real.sqrt 3) ^ j := by
+  obtain ⟨hA1, hBpos, hBlt1⟩ := bq_kite_bounds
   set A : ℝ := Real.sqrt (11 / 3) with hA_def
   set B : ℝ := 1 / Real.sqrt 3 with hB_def
   have h3pos : (0 : ℝ) < 3 := by norm_num
@@ -1896,24 +1040,10 @@ private theorem bq_pres_pow_of_eq_two
   have hsqrt3pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr h3pos
   have hsqrt3ne : Real.sqrt 3 ≠ 0 := ne_of_gt hsqrt3pos
   have hsqrt3sq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt h3nn
-  have hApos : (0 : ℝ) < A := by
-    rw [hA_def]
-    exact Real.sqrt_pos.mpr (by norm_num)
+  have hApos : (0 : ℝ) < A := zero_lt_one.trans hA1
   have hAsq : A ^ 2 = 11 / 3 := by
     rw [hA_def]
     exact Real.sq_sqrt (by norm_num)
-  have hA1 : (1 : ℝ) < A := by
-    rw [hA_def, ← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hBpos : (0 : ℝ) < B := by
-    rw [hB_def]
-    positivity
-  have hBlt1 : B < 1 := by
-    have h13 : (1 : ℝ) < Real.sqrt 3 := by
-      conv_lhs => rw [← Real.sqrt_one]
-      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    rw [hB_def]
-    exact (div_lt_one hsqrt3pos).mpr h13
   have hBsq : B ^ 2 = 1 / 3 := by
     rw [hB_def, div_pow, one_pow, hsqrt3sq]
   -- Step (ii): growth by √(11/3) via the asymmetric kite
@@ -1921,16 +1051,6 @@ private theorem bq_pres_pow_of_eq_two
       ∀ x y, dist x y = A * d → dist (f x) (f y) = A * d := by
     intro d hd hPd
     have hPsqrt := bq_pres_mul_sqrt3_fin2 f d hd hPd
-    have hle : d ≤ 2 * (A * d) := by
-      have h12 : (1 : ℝ) ≤ 2 * A := by linarith [hA1]
-      have h := (le_mul_iff_one_le_right hd).mpr h12
-      linarith [h]
-    have hne : d ≠ A * d := by
-      intro hcon
-      have hA1' : A = 1 := by
-        have h1 : A * d = 1 * d := by rw [one_mul]; exact hcon.symm
-        exact mul_right_cancel₀ (ne_of_gt hd) h1
-      linarith [hA1]
     have hw : ∀ x y, dist x y = A * d →
         dist (f x) (f y) = A * d ∨ f x = f y := by
       intro x y hxy_t
@@ -1955,24 +1075,11 @@ private theorem bq_pres_pow_of_eq_two
       rw [hxy_t, hAsq_d, hσsq] at hyp
       rw [hxy_t, hAsq_d, hτsq] at hxq
       rw [hxy_t, hAsq_d, hτsq] at hyq
-      have hxp_d : dist x p = d := by
-        have h2 : dist x p ^ 2 = d ^ 2 := by linarith [hxp]
-        exact (pow_left_inj₀ dist_nonneg hd.le two_ne_zero).mp h2
-      have hyp_d : dist y p = d := by
-        have h2 : dist y p ^ 2 = d ^ 2 := by linarith [hyp]
-        exact (pow_left_inj₀ dist_nonneg hd.le two_ne_zero).mp h2
-      have hxq_d : dist x q = Real.sqrt 3 * d := by
-        have h2 : dist x q ^ 2 = (Real.sqrt 3 * d) ^ 2 := by
-          rw [hsqrt3d]; linarith [hxq]
-        have hnn : (0 : ℝ) ≤ Real.sqrt 3 * d :=
-          mul_nonneg (Real.sqrt_nonneg _) hd.le
-        exact (pow_left_inj₀ dist_nonneg hnn two_ne_zero).mp h2
-      have hyq_d : dist y q = Real.sqrt 3 * d := by
-        have h2 : dist y q ^ 2 = (Real.sqrt 3 * d) ^ 2 := by
-          rw [hsqrt3d]; linarith [hyq]
-        have hnn : (0 : ℝ) ≤ Real.sqrt 3 * d :=
-          mul_nonneg (Real.sqrt_nonneg _) hd.le
-        exact (pow_left_inj₀ dist_nonneg hnn two_ne_zero).mp h2
+      have hnn : (0 : ℝ) ≤ Real.sqrt 3 * d := mul_nonneg (Real.sqrt_nonneg _) hd.le
+      have hxp_d : dist x p = d := (sq_eq_sq₀ dist_nonneg hd.le).mp (by linarith)
+      have hyp_d : dist y p = d := (sq_eq_sq₀ dist_nonneg hd.le).mp (by linarith)
+      have hxq_d : dist x q = Real.sqrt 3 * d := (sq_eq_sq₀ dist_nonneg hnn).mp (by linarith)
+      have hyq_d : dist y q = Real.sqrt 3 * d := (sq_eq_sq₀ dist_nonneg hnn).mp (by linarith)
       have hdiff : σ - τ = -(Real.sqrt 3 * d) := by
         have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt h3nn
         have h2s : (2 : ℝ) * Real.sqrt 3 ≠ 0 :=
@@ -2014,8 +1121,7 @@ private theorem bq_pres_pow_of_eq_two
             rw [mul_pow, hAsq]; ring
           rw [eA]; linarith [h]
         exact (pow_left_inj₀ dist_nonneg htpos.le two_ne_zero).mp ht2
-    intro x y hxy_t
-    exact bq_pres_of_wpres (by norm_num) f (A * d) d hd hle hne hw hPd x y hxy_t
+    exact bq_pres_mul_of_wpres le_rfl f hd (by linarith) hA1.ne' hw hPd
   -- Step (iii): shrinking by √3 via the simplex step
   have stepB : ∀ d : ℝ, 0 < d → (∀ x y, dist x y = d → dist (f x) (f y) = d) →
       ∀ x y, dist x y = B * d → dist (f x) (f y) = B * d := by
@@ -2023,143 +1129,20 @@ private theorem bq_pres_pow_of_eq_two
     have hAd : (0 : ℝ) < A * d := mul_pos hApos hd
     have hBd : (0 : ℝ) < B * d := mul_pos hBpos hd
     have hPAd := stepA d hd hPd
-    have hformula : (B * d) ^ 2 = 4 * d ^ 2 - (A * d) ^ 2 := by
-      have e1 : (B * d) ^ 2 = (1 / 3) * d ^ 2 := by rw [mul_pow, hBsq]
-      have e2 : (A * d) ^ 2 = (11 / 3) * d ^ 2 := by rw [mul_pow, hAsq]
-      rw [e1, e2]; ring
-    have hle : d ≤ 2 * (B * d) := by
-      have h32 : Real.sqrt 3 ≤ 2 := by
-        have h4 : (2 : ℝ) = Real.sqrt (2 ^ 2) := (Real.sqrt_sq (by norm_num)).symm
-        rw [h4]
-        exact Real.sqrt_le_sqrt (by norm_num)
-      have hB2 : (1 : ℝ) ≤ 2 * B := by
-        have e : (2 : ℝ) * B = 2 / Real.sqrt 3 := by rw [hB_def]; ring
-        rw [e, le_div_iff₀ hsqrt3pos, one_mul]
-        exact h32
-      have h := (le_mul_iff_one_le_right hd).mpr hB2
-      linarith [h]
-    have hne : d ≠ B * d := by
-      intro hcon
-      have hB1' : B = 1 := by
-        have h1 : B * d = 1 * d := by rw [one_mul]; exact hcon.symm
-        exact mul_right_cancel₀ (ne_of_gt hd) h1
-      linarith [hBlt1]
-    exact bq_pres_scale_step_fin2 f d (A * d) (B * d) d
-      hAd hBd hd hformula hd hle hne hPd hPAd hPd
-  -- Double induction on k (stepA) and j (stepB)
-  have stepA' : ∀ e : ℝ, 0 < e → (∀ x y, dist x y = e → dist (f x) (f y) = e) →
-      ∀ m : ℕ, ∀ x y, dist x y = A ^ m * e → dist (f x) (f y) = A ^ m * e := by
-    intro e he hPe m
-    induction m with
-    | zero =>
-      intro x y hxy
-      simp only [pow_zero, one_mul] at hxy ⊢
-      exact hPe x y hxy
-    | succ m ih =>
-      intro x y hxy
-      have hpos : (0 : ℝ) < A ^ m * e := mul_pos (pow_pos hApos _) he
-      have hstep := stepA (A ^ m * e) hpos ih
-      have heq : A ^ (m + 1) * e = A * (A ^ m * e) := by rw [pow_succ']; ring
-      rw [heq] at hxy ⊢
-      exact hstep x y hxy
-  have key : ∀ j k : ℕ, ∀ x y, dist x y = A ^ k * B ^ j →
-      dist (f x) (f y) = A ^ k * B ^ j := by
-    intro j
-    induction j with
-    | zero =>
-      intro k x y hxy
-      simp only [pow_zero, mul_one] at hxy ⊢
-      have h := stepA' 1 zero_lt_one hf k x y
-      simp only [mul_one] at h
-      exact h hxy
-    | succ j ih =>
-      intro k x y hxy
-      have hpos : (0 : ℝ) < A ^ k * B ^ j :=
-        mul_pos (pow_pos hApos _) (pow_pos hBpos _)
-      have hstep := stepB (A ^ k * B ^ j) hpos (ih k)
-      have heq : A ^ k * B ^ (j + 1) = B * (A ^ k * B ^ j) := by
-        rw [pow_succ]; ring
-      rw [heq] at hxy ⊢
-      exact hstep x y hxy
-  intro k j x y hxy
-  exact key j k x y hxy
-
-/-- Squared norm of an orthonormal combination. -/
-private theorem bq_norm_pair {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (e1 e2 : V) (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1) (hortho : ⟪e1, e2⟫_ℝ = 0)
-    (a b : ℝ) : ‖a • e1 + b • e2‖ ^ 2 = a ^ 2 + b ^ 2 := by
-  have horth : ⟪a • e1, b • e2⟫_ℝ = 0 := by
-    rw [real_inner_smul_left, real_inner_smul_right, hortho, mul_zero, mul_zero]
-  have hexp := norm_add_sq_real (a • e1) (b • e2)
-  rw [horth, mul_zero, add_zero] at hexp
-  have h1 : ‖a • e1‖ ^ 2 = a ^ 2 := by
-    rw [norm_smul, he1, mul_one, Real.norm_eq_abs, sq_abs]
-  have h2 : ‖b • e2‖ ^ 2 = b ^ 2 := by
-    rw [norm_smul, he2, mul_one, Real.norm_eq_abs, sq_abs]
-  rw [h1, h2] at hexp
-  exact hexp
-
-/-- Orthonormal expansion in the Euclidean plane. -/
-private theorem bq_basis_expand_fin2 (e1 e2 : EuclideanSpace ℝ (Fin 2))
-    (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1) (hortho : ⟪e1, e2⟫_ℝ = 0)
-    (w : EuclideanSpace ℝ (Fin 2)) :
-    w = ⟪w, e1⟫_ℝ • e1 + ⟪w, e2⟫_ℝ • e2 := by
-  set z : EuclideanSpace ℝ (Fin 2)
-    := w - (⟪w, e1⟫_ℝ • e1 + ⟪w, e2⟫_ℝ • e2) with hz
-  have hsym : ⟪e2, e1⟫_ℝ = 0 := by
-    rw [real_inner_comm]
-    exact hortho
-  have hz1 : ⟪z, e1⟫_ℝ = 0 := by
-    rw [hz, inner_sub_left, inner_add_left, real_inner_smul_left,
-      real_inner_smul_left, real_inner_self_eq_norm_sq, he1, hsym]
-    ring
-  have hz2 : ⟪z, e2⟫_ℝ = 0 := by
-    rw [hz, inner_sub_left, inner_add_left, real_inner_smul_left,
-      real_inner_smul_left, hortho, real_inner_self_eq_norm_sq, he2]
-    ring
-  have horth : Orthonormal ℝ (fun i : Fin 2 => ![e1, e2] i) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp [he1, he2, hortho, hsym]
-  have hindep := horth.linearIndependent
-  have hspan : Submodule.span ℝ (Set.range (fun i : Fin 2 => ![e1, e2] i)) = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    rw [finrank_span_eq_card hindep]
-    rw [finrank_euclideanSpace_fin]
-    simp [Fintype.card_fin]
-  have hzmem : z ∈ (Submodule.span ℝ (Set.range (fun i : Fin 2 => ![e1, e2] i)))ᗮ := by
-    rw [Submodule.mem_orthogonal']
-    intro u hu
-    induction hu using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨k, rfl⟩ := hx
-      fin_cases k <;> simp [hz1, hz2]
-    | zero => simp
-    | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
-    | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
-  rw [hspan] at hzmem
-  have hmem : z ∈ (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin 2))) := Submodule.mem_top
-  have hzself : ⟪z, z⟫_ℝ = 0 :=
-    Submodule.inner_right_of_mem_orthogonal hmem hzmem
-  have hnorm : ‖z‖ ^ 2 = 0 := by
-    rw [← real_inner_self_eq_norm_sq]
-    exact hzself
-  have hznorm : ‖z‖ = 0 := by nlinarith [hnorm, norm_nonneg z]
-  have hz0 : z = 0 := norm_eq_zero.mp hznorm
-  have hzz : w - (⟪w, e1⟫_ℝ • e1 + ⟪w, e2⟫_ℝ • e2) = 0 := hz0
-  have := congrArg (· + (⟪w, e1⟫_ℝ • e1 + ⟪w, e2⟫_ℝ • e2)) hzz
-  simpa using this
-
-/-- A vector orthogonal to `e1` is parallel to `e2` in the Euclidean plane. -/
-private theorem bq_ortho_parallel_fin2 (e1 e2 : EuclideanSpace ℝ (Fin 2))
-    (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1) (hortho : ⟪e1, e2⟫_ℝ = 0)
-    (w : EuclideanSpace ℝ (Fin 2)) (hw : ⟪w, e1⟫_ℝ = 0) :
-    ∃ t : ℝ, w = t • e2 := by
-  refine ⟨⟪w, e2⟫_ℝ, ?_⟩
-  have hexp := bq_basis_expand_fin2 e1 e2 he1 he2 hortho w
-  rw [hw, zero_smul, zero_add] at hexp
-  exact hexp
+    have hformula : (B * d) ^ 2
+        = 4 * d ^ 2 - 2 * (A * d) ^ 2 * (((2 : ℕ) : ℝ) - 1) / ((2 : ℕ) : ℝ) := by
+      rw [mul_pow, mul_pow, hAsq, hBsq]
+      push_cast
+      ring
+    have hB2 : (1 : ℝ) ≤ 2 * B := by
+      rw [hB_def, mul_one_div, one_le_div hsqrt3pos]
+      exact Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+    exact bq_pres_mul_of_wpres le_rfl f hd hB2 hBlt1.ne
+      (bq_wpres_of_regular_simplex le_rfl f d (A * d) (B * d) hAd hBd hd hformula hPd hPAd) hPd
+  -- iterate stepB, then stepA
+  intro k j
+  simpa only [mul_one] using bq_pres_pow_mul f hApos (mul_pos (pow_pos hBpos j) one_pos) stepA
+    (bq_pres_pow_mul f hBpos one_pos stepB hf j) k
 
 /-- Density of preserved distances. -/
 private theorem bq_dense_nonneg_preserved {n : ℕ} (hn : 2 ≤ n)
@@ -2200,15 +1183,7 @@ private theorem bq_dense_nonneg_preserved {n : ℕ} (hn : 2 ≤ n)
   rcases eq_or_lt_of_le hn with h | h
   · -- `n = 2`: the asymmetric kite values
     subst h
-    have hA : (1 : ℝ) < Real.sqrt (11 / 3) := by
-      rw [← Real.sqrt_one]
-      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    have hB0 : (0 : ℝ) < 1 / Real.sqrt 3 := by positivity
-    have hB1 : (1 / Real.sqrt 3 : ℝ) < 1 := by
-      have h13 : (1 : ℝ) < Real.sqrt 3 := by
-        conv_lhs => rw [← Real.sqrt_one]
-        exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-      exact (div_lt_one (Real.sqrt_pos.mpr (by norm_num))).mpr h13
+    obtain ⟨hA, hB0, hB1⟩ := bq_kite_bounds
     have hpres := bq_pres_pow_of_eq_two f hf
     exact closure_of_dense _ _ hA hB0 hB1
       (fun k j h => bq_no_unit_relation_kite k j h) hpres

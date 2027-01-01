@@ -22,12 +22,12 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutCircularArcDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -35,27 +35,31 @@ import Mathlib.Tactic.Linarith
 
 This module proves `simpleMaxCutCircularArc_mem_NP`.
 
-A certificate for an instance `(n, E, K)` has four parts. For the edge at each position of `E`
-it lists, for each of the two endpoints, an arc `(a, b)` of the circle and a side (zero or not),
-together with a tag. It lists the tags of at least `K` crossing positions, whose endpoints lie
-on different sides, in strictly decreasing order with their number. Finally it either lists all
-vertices `0, …, n - 1` in increasing order, each of them an endpoint of an edge, or all arcs are
-intervals that do not wrap around the circle.
+The verifier checks a decoded instance `(n, E, K)` against a four-part certificate. For each
+position of `E` it expects a tag and, for each endpoint, an arc `(a, b)` and a side (zero or not).
+It checks a strictly decreasing list of tags of crossing positions, whose endpoints lie on
+different sides, and a count equal to the list length and at least `K`. Unless all listed arcs
+are nonwrapping, it also checks that the vertex list enumerates `0, …, n - 1` in increasing
+order and that every listed vertex is an endpoint of an edge.
 
 The check asks that every edge joins two distinct vertices below `n`, that `0 < K`, that for any
 two endpoints of any two positions equal vertices carry equal data and distinct vertices carry
 meeting arcs exactly when they are adjacent, that no edge is listed in both orientations, that
 equal edges carry equal tags and that the tags strictly decrease, so that `E` has no repeated edge.
-Two arcs meet exactly when one of them contains the first endpoint of the other, which reads the
-meeting of arcs on comparisons of their endpoints only. Vertices in no edge are possible only when
-no arc wraps around; they then get pairwise distinct points after all listed arcs.
+Two closed arcs on the circle meet exactly when one contains the first endpoint of the other.
+In a passing certificate for a graph with isolated vertices, no listed arc wraps around, so the
+isolated vertices can be assigned pairwise distinct points after all listed arcs.
 
-For completeness, when some vertex is in no edge, the circle is cut at the first endpoint of its
-arc, which no other used arc contains, so that the used arcs become intervals. Every endpoint is
-then replaced by its rank among the endpoints of the arcs of the edge endpoints, which keeps all
-numbers at most `4 |E|` and the certificate quadratic in the input length, although `n` is binary;
-when every vertex is in an edge, `n ≤ 2 |E|`. The check is read on raw bit strings with the
-polynomial-time loops over frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`.
+For a well-formed circular-arc instance with a cut of at least `K` edges, completeness constructs
+a passing certificate. If some vertex is isolated, cut the circle at the first endpoint of its
+arc, which no used arc contains, and leave the vertex list empty. Otherwise `n ≤ 2 |E|`, so all
+vertices can be listed. In either case replacing each used arc endpoint by its rank among the
+`4 |E|` endpoint occurrences preserves intersections. For every bit string `x` decoding to such
+an instance, the constructed witness has encoded length at most `300 (|x| + 1)²`.
+
+The verifier compares pairs of positions and checks list order by comparing consecutive entries
+with a sentinel appended. We prove that this Boolean check is `PolyRaw` and use
+`mem_NP_of_polyRaw` for decoding and canonicalization.
 -/
 
 @[expose] public section
@@ -64,9 +68,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircularArc
 
 open MaxCut (MaxCutInstance MaxCutFeasible)
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
 
 section Helpers
 
@@ -135,7 +139,7 @@ private def chainR {α : Type} (R : α → α → Bool) (s : α) (l : List α) :
 /-- The check on every two positions. -/
 private def pairsOk (E : Edges) (C : List Entry) : Bool :=
   decide (E.length = C.length) && (E.zip C).all fun p =>
-    decide (E.length = C.length) && (E.zip C).all fun q => pairOk E p.1 p.2 q.1 q.2
+    (E.zip C).all fun q => pairOk E p.1 p.2 q.1 q.2
 
 /-- The tag `d` is that of a crossing entry. -/
 private def tagOk (C : List Entry) (d : ℕ) : Bool :=
@@ -266,26 +270,6 @@ private theorem chainR_of_pairwise {α : Type} {R : α → α → Bool} (s : α)
 
 /-! ### Soundness -/
 
-private theorem exists_mem_zip {α β : Type} : ∀ {E : List α} {D : List β},
-    E.length = D.length → ∀ {e : α}, e ∈ E → ∃ d, (e, d) ∈ E.zip D
-  | [], _, _, _, he => absurd he List.not_mem_nil
-  | _ :: _, [], hl, _, _ => absurd hl (by simp)
-  | x :: E, d :: D, hl, e, he => by
-    rcases List.mem_cons.mp he with rfl | he
-    · exact ⟨d, by simp⟩
-    · obtain ⟨d', hd'⟩ := exists_mem_zip (by simpa using hl) he
-      exact ⟨d', by simp [hd']⟩
-
-private theorem exists_mem_zip_right {α β : Type} : ∀ {E : List α} {D : List β},
-    E.length = D.length → ∀ {d : β}, d ∈ D → ∃ e, (e, d) ∈ E.zip D
-  | _, [], _, _, hd => absurd hd List.not_mem_nil
-  | [], _ :: _, hl, _, _ => absurd hl (by simp)
-  | x :: E, d :: D, hl, d', hd => by
-    rcases List.mem_cons.mp hd with rfl | hd
-    · exact ⟨x, by simp⟩
-    · obtain ⟨e', he'⟩ := exists_mem_zip_right (by simpa using hl) hd
-      exact ⟨e', by simp [he']⟩
-
 /-- The endpoints of all positions with their data. -/
 private def ends (L : List ((ℕ × ℕ) × Entry)) : List (ℕ × Data) :=
   L.flatMap fun p => [(p.1.1, p.2.1), (p.1.2, p.2.2.1)]
@@ -379,17 +363,15 @@ private theorem check_sound {i : MaxCutInstance} {c : Certificate}
   simp only [check, Bool.and_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hE, hK⟩, hpairs⟩, hchC⟩, hDlen⟩, hmK⟩, hchD⟩, hD⟩, hmode⟩ := h
   simp only [pairsOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hpairs
-  obtain ⟨hlen, hpair⟩ := hpairs
+  obtain ⟨hlen, hP⟩ := hpairs
   rw [List.all_eq_true] at hE hD
   have hK' : 0 < K := of_decide_eq_true hK
   have hmK' : K ≤ m := by simpa using hmK
   have hDlen' : D.length = m := of_decide_eq_true hDlen
   set L := E.zip C with hL
-  have hP : ∀ p ∈ L, ∀ q ∈ L, pairOk E p.1 p.2 q.1 q.2 = true :=
-    fun p hp q hq => (hpair p hp).2 q hq
   have hnot : ∀ e ∈ E, ∃ p ∈ L, p.1 = e := fun e he => by
-    obtain ⟨d, hd⟩ := exists_mem_zip hlen he
-    exact ⟨_, hd, rfl⟩
+    rw [← List.map_fst_zip hlen.le] at he
+    exact List.mem_map.mp he
   have hEdge : ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 := fun e he => by
     simpa [edgeOk, and_assoc] using hE e he
   set A := ends L with hAdef
@@ -510,8 +492,9 @@ private theorem check_sound {i : MaxCutInstance} {c : Certificate}
         have := hD d hd
         simp only [tagOk, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at this
         obtain ⟨c, hc, hcd, hcx⟩ := this
-        obtain ⟨e, he⟩ := exists_mem_zip_right hlen hc
-        exact List.mem_map.mpr ⟨(e, c), List.mem_filter.mpr ⟨he, hcx⟩, hcd⟩
+        rw [← List.map_snd_zip hlen.symm.le] at hc
+        obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+        exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, hcx⟩, hcd⟩
       have := hDnd.length_le_of_subset hsub
       simp only [List.length_map] at this ⊢
       omega
@@ -739,21 +722,6 @@ private theorem tagsOf_le (f : ℕ × ℕ → Data × Data) : ∀ {E : Edges} {d
     · have := tagsOf_le f h
       omega
 
-private theorem zip_inj {α β : Type} : ∀ {E : List α} {D : List β}, E.Nodup →
-    ∀ {p q : α × β}, p ∈ E.zip D → q ∈ E.zip D → p.1 = q.1 → p = q
-  | [], _, _, _, _, hp, _, _ => absurd hp (by simp)
-  | _ :: _, [], _, _, _, hp, _, _ => absurd hp (by simp)
-  | e :: E, d :: D, hn, p, q, hp, hq, h => by
-    rw [List.zip_cons_cons, List.mem_cons] at hp hq
-    have hn' := List.nodup_cons.mp hn
-    rcases hp with rfl | hp <;> rcases hq with rfl | hq
-    · rfl
-    · have h' : e = q.1 := h
-      exact absurd (h' ▸ (List.of_mem_zip hq).1) hn'.1
-    · have h' : e = p.1 := h.symm
-      exact absurd (h' ▸ (List.of_mem_zip hp).1) hn'.1
-    · exact zip_inj hn'.2 hp hq h
-
 private theorem crossD_dataOf (E : Edges) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ) (v w : ℕ) :
     crossD (dataOf E arc S v) (dataOf E arc S w) = true ↔
       (v ∈ S ∧ w ∉ S) ∨ (v ∉ S ∧ w ∈ S) := by
@@ -773,8 +741,11 @@ private theorem endOk_dataOf {E : Edges} {arc : ℕ → ℕ × ℕ} {S : Finset 
   simp only [dataOf]
   rw [onArc_rk hv₂ hw₁, onArc_rk hw₂ hv₁]
 
-/-- **Completeness.** A well-formed instance whose edge endpoints carry arcs representing the
-graph, with a large cut, passes the certificate of the rank-compressed arcs. -/
+/-- **Completeness.** Let `(n, E, K)` be well formed for MAXIMUM CUT with `0 < K`, and let `S`
+cut at least `K` edges. Suppose distinct vertices occurring in `E` are adjacent exactly when
+one of their arcs contains the start of the other. The rank-compressed certificate passes if
+`V` lists `0, …, n - 1` in order and each occurs in `E`, or if `V` is empty and no arc of a
+vertex occurring in `E` wraps around. -/
 private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (n, E, K))
     (hK : 0 < K) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ)
     (hadj : ∀ v w, IsEnd E v → IsEnd E w → v ≠ w →
@@ -786,13 +757,14 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
       (V = [] ∧ ∀ v, IsEnd E v → (arc v).1 ≤ (arc v).2)) :
     check (n, E, K) (certFor E arc S V) = true := by
   simp only [check, certFor, Bool.and_eq_true, Bool.or_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, decide_eq_true hK⟩, ?_⟩, chain_certOf _ E⟩, by simp [certFor]⟩, ?_⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, decide_eq_true hK⟩, ?_⟩, chain_certOf _ E⟩, by simp⟩, ?_⟩,
     chain_tagsOf _ E⟩, ?_⟩, ?_⟩
   · refine List.all_eq_true.mpr fun e he => ?_
     obtain ⟨h₁, h₂, h₃, -⟩ := hw.2 e he
     simp [edgeOk, h₁, h₂, h₃]
   · simp only [pairsOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
-    refine ⟨(length_certOf _ E).symm, fun p hp => ⟨(length_certOf _ E).symm, fun q hq => ?_⟩⟩
+    have hlen := (length_certOf (pairData E arc S) E).symm
+    refine ⟨hlen, fun p hp q hq => ?_⟩
     obtain ⟨hp₁, hp₂⟩ := mem_zip_certOf _ hp
     obtain ⟨hq₁, hq₂⟩ := mem_zip_certOf _ hq
     have hpE := (List.of_mem_zip hp).1
@@ -801,10 +773,13 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
     have hp₂' : IsEnd E p.1.2 := ⟨p.1, hpE, Or.inr rfl⟩
     have hq₁' : IsEnd E q.1.1 := ⟨q.1, hqE, Or.inl rfl⟩
     have hq₂' : IsEnd E q.1.2 := ⟨q.1, hqE, Or.inr rfl⟩
+    have hnd : ((E.zip (certOf (pairData E arc S) E)).map Prod.fst).Nodup := by
+      rw [List.map_fst_zip hlen.le]
+      exact hw.1
     rw [pairOk_iff, hp₁, hp₂, hq₁, hq₂]
     refine ⟨endOk_dataOf hadj hp₁' hq₁', endOk_dataOf hadj hp₁' hq₂',
       endOk_dataOf hadj hp₂' hq₁', endOk_dataOf hadj hp₂' hq₂', fun h₁₂ => ?_,
-      fun h => by rw [zip_inj hw.1 hp hq h]⟩
+      fun h => by rw [List.inj_on_of_nodup_map hnd hp hq h]⟩
     have hrev := (hw.2 _ hqE).2.2.2
     have : (q.1.2, q.1.1) = p.1 := Prod.ext h₁₂.1.symm h₁₂.2.symm
     rw [this] at hrev
@@ -833,45 +808,11 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
         h₁, h₂, pairData]
       exact ⟨hc₁, hc₂⟩
 
-/-! ### The certificate is short -/
+/-! ### Encoded length of the constructed witness -/
 
-private theorem size_le_of_le {n N : ℕ} (h : n ≤ N) : n.size ≤ N := by
-  have hN : N < 2 ^ N := by
-    clear h
-    induction N with
-    | zero => decide
-    | succ N ih => rw [pow_succ]; omega
-  exact (Nat.size_le_size h).trans (Nat.size_le.mpr hN)
-
-private theorem length_encode_data (r : Data) (N : ℕ) (h : r.1 ≤ N ∧ r.2.1 ≤ N ∧ r.2.2 ≤ N) :
-    (bitEncode r).length ≤ 5 * N + 2 := by
-  obtain ⟨h₁, h₂, h₃⟩ := h
-  change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have := size_le_of_le h₁
-  have := size_le_of_le h₂
-  have := size_le_of_le h₃
-  omega
-
-private theorem length_encode_cert (C : List Entry) (N : ℕ)
-    (h : ∀ c ∈ C, (c.1.1 ≤ N ∧ c.1.2.1 ≤ N ∧ c.1.2.2 ≤ N) ∧
-      (c.2.1.1 ≤ N ∧ c.2.1.2.1 ≤ N ∧ c.2.1.2.2 ≤ N) ∧ c.2.2 ≤ N) :
-    (bitEncode C).length ≤ C.length * (50 * N + 30) := by
-  induction C with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons c C ih =>
-    obtain ⟨h₁, h₂, h₃⟩ := h c (by simp)
-    have hC := ih fun d hd => h d (by simp [hd])
-    change (delimit (delimit (bitEncode c.1) ++ (delimit (bitEncode c.2.1) ++
-      bitEncode c.2.2)) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_cons, Nat.add_mul]
-    have := length_encode_data c.1 N h₁
-    have := length_encode_data c.2.1 N h₂
-    have := size_le_of_le h₃
-    omega
-
-/-- **The certificate is short.** It is at most `300 (|x| + 1)²` bits long on an encoding `x`. -/
+/-- If `x` decodes to `(n, E, K)` and `V` has at most `2 |E| + 1` entries, each strictly below
+`2 |E| + 1`, then `certFor E arc S V` has encoded length at most `300 (|x| + 1)²` for any arc
+assignment `arc` and finite side set `S`. -/
 private theorem length_certFor {x : List Bool} {n K : ℕ} {E : Edges}
     (hx : bitDecode x = some ((n, E, K) : MaxCutInstance)) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ)
     (V : List ℕ) (hV₁ : V.length ≤ 2 * E.length + 1) (hV₂ : ∀ v ∈ V, v < 2 * E.length + 1) :
@@ -888,23 +829,26 @@ private theorem length_certFor {x : List Bool} {n K : ℕ} {E : Edges}
   have hVb := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le V
     (2 * E.length + 1) hV₁ hV₂
   have hX := length_xsOf E arc
-  have hr : ∀ v, (dataOf E arc S v).1 ≤ 4 * E.length + 1 ∧
-      (dataOf E arc S v).2.1 ≤ 4 * E.length + 1 ∧ (dataOf E arc S v).2.2 ≤ 4 * E.length + 1 := by
-    intro v
-    simp only [dataOf]
-    have := rk_le_length (xsOf E arc) (arc v).1
-    have := rk_le_length (xsOf E arc) (arc v).2
-    refine ⟨by omega, by omega, by split <;> omega⟩
-  have hCb := length_encode_cert (certOf (pairData E arc S) E) (4 * E.length + 1) fun c hc => by
+  have hr (v : ℕ) : (bitEncode (dataOf E arc S v)).length ≤ 20 * E.length + 3 := by
+    have ha := (size_le_self _).trans (rk_le_length (xsOf E arc) (arc v).1)
+    have hb := (size_le_self _).trans (rk_le_length (xsOf E arc) (arc v).2)
+    have hs : (if v ∈ S then 0 else 1 : ℕ).size ≤ 1 :=
+      (size_le_self _).trans (by split <;> decide)
+    simp only [dataOf, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  have hCb := length_bitEncode_list_le (l := certOf (pairData E arc S) E)
+      (m := 81 * E.length + 14) fun c hc => by
     obtain ⟨e, -, h₁, h₂, h₃⟩ := mem_certOf _ hc
-    rw [h₁, h₂]
-    exact ⟨hr e.1, hr e.2, by omega⟩
+    rw [length_bitEncode_prod c, length_bitEncode_prod c.2, h₁, h₂,
+      BinaryNatEncoding.length_bitEncode]
+    simp only [pairData]
+    have := hr e.1
+    have := hr e.2
+    have := (size_le_self _).trans h₃
+    omega
   rw [length_certOf] at hCb
-  have hmb := size_le_of_le hD₁
-  change (delimit (bitEncode (tagsOf (pairData E arc S) E).length) ++
-    (delimit (bitEncode (tagsOf (pairData E arc S) E)) ++ (delimit (bitEncode V) ++
-      bitEncode (certOf (pairData E arc S) E)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  have hmb := (size_le_self _).trans hD₁
+  simp only [certFor, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   have hsq : (E.length + 1) ^ 2 ≤ (x.length + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
   nlinarith
 
@@ -980,456 +924,28 @@ private theorem exists_cert {x : List Bool} {n K : ℕ} {E : Edges}
     exact ⟨certFor E arcR S [], check_complete hmc hK arcR S hadjR (hcut arcR) []
       (Or.inr ⟨rfl, hnw⟩), length_certFor hx arcR S [] (by simp) (by simp)⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time checks on the decoded graph and certificate -/
 
-/-- The point `p` lies on the arc `(a, b)`, read on raw numbers. -/
-private def onArcRaw (a b p : List Bool) : Bool :=
-  if decide (decodeNat b < decodeNat a) then
-    !decide (decodeNat p < decodeNat a) || !decide (decodeNat b < decodeNat p)
-  else !decide (decodeNat p < decodeNat a) && !decide (decodeNat b < decodeNat p)
+-- Register the rules locally: `PolyRawFunProp` would also bring in real logarithms.
+attribute [local fun_prop] PolyRaw PolyRaw.id PolyRaw.const PolyRaw.comp PolyRaw.pair
+  PolyRaw.fst PolyRaw.snd PolyRaw.zip PolyRaw.tail PolyRaw.length PolyRaw.cons PolyRaw.append
+  PolyRaw.lt PolyRaw.eqNat PolyRaw.ite PolyRaw.listFlatMap PolyRaw.isNil
 
-/-- The arcs of two raw endpoint data meet. -/
-private def meetsRaw (r s : List Bool) : Bool :=
-  onArcRaw (firstFrame r) (firstFrame (afterFrame r)) (firstFrame s) ||
-    onArcRaw (firstFrame s) (firstFrame (afterFrame s)) (firstFrame r)
-
-/-- Equality of raw endpoint data. -/
-private def dataEqRaw (r s : List Bool) : Bool :=
-  decide (decodeNat (firstFrame r) = decodeNat (firstFrame s)) &&
-    decide (decodeNat (firstFrame (afterFrame r)) = decodeNat (firstFrame (afterFrame s))) &&
-    decide (decodeNat (afterFrame (afterFrame r)) = decodeNat (afterFrame (afterFrame s)))
-
-/-- An edge `f` joining the pair `k`, read on `delimit v ++ w` and the raw edge. -/
-private def adjMatchRaw (k f : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame f) = decodeNat (firstFrame k)) &&
-      decide (decodeNat (afterFrame f) = decodeNat (afterFrame k))) ||
-    (decide (decodeNat (firstFrame f) = decodeNat (afterFrame k)) &&
-      decide (decodeNat (afterFrame f) = decodeNat (firstFrame k)))
-
-/-- The check on the raw data `r` of the raw vertex `v` and the raw data `s` of the raw
-vertex `w`. -/
-private def endOkRaw (E v r w s : List Bool) : Bool :=
-  if decide (decodeNat v = decodeNat w) then dataEqRaw r s
-  else (anyF adjMatchRaw (delimit v ++ w) E == meetsRaw r s)
-
-/-- The check on two positions, read on the raw edge list, edges and entries. -/
-private def pairOkRaw (E e c e' c' : List Bool) : Bool :=
-  endOkRaw E (firstFrame e) (firstFrame c) (firstFrame e') (firstFrame c') &&
-    endOkRaw E (firstFrame e) (firstFrame c) (afterFrame e') (firstFrame (afterFrame c')) &&
-    endOkRaw E (afterFrame e) (firstFrame (afterFrame c)) (firstFrame e') (firstFrame c') &&
-    endOkRaw E (afterFrame e) (firstFrame (afterFrame c)) (afterFrame e')
-      (firstFrame (afterFrame c')) &&
-    !(decide (decodeNat (firstFrame e) = decodeNat (afterFrame e')) &&
-      decide (decodeNat (afterFrame e) = decodeNat (firstFrame e'))) &&
-    (!(decide (decodeNat (firstFrame e) = decodeNat (firstFrame e')) &&
-        decide (decodeNat (afterFrame e) = decodeNat (afterFrame e'))) ||
-      decide (decodeNat (afterFrame (afterFrame c)) = decodeNat (afterFrame (afterFrame c'))))
-
-/-- The inner loop step, read on `delimit (delimit E ++ C) ++ (delimit e ++ c)`. -/
-private def innerRaw (k e' c' : List Bool) : Bool :=
-  pairOkRaw (firstFrame (firstFrame k)) (firstFrame (afterFrame k))
-    (afterFrame (afterFrame k)) e' c'
-
-/-- The outer loop step, read on `delimit E ++ C`. -/
-private def outerRaw (k e c : List Bool) : Bool :=
-  all2 innerRaw (delimit k ++ (delimit e ++ c)) (firstFrame k) (afterFrame k)
-
-/-- The check on every two positions, read on the raw edge list and entries. -/
-private def pairsRaw (E C : List Bool) : Bool := all2 outerRaw (delimit E ++ C) E C
-
-/-- An edge joining two distinct vertices below `n`, read on `n`. -/
-private def edgeOkRaw (k e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) < decodeNat k) &&
-    decide (decodeNat (afterFrame e) < decodeNat k) &&
-    !decide (decodeNat (firstFrame e) = decodeNat (afterFrame e))
-
-/-- Neither arc of a raw entry wraps around. -/
-private def noWrapRaw (_k c : List Bool) : Bool :=
-  !decide (decodeNat (firstFrame (afterFrame (firstFrame c))) <
-      decodeNat (firstFrame (firstFrame c))) &&
-    !decide (decodeNat (firstFrame (afterFrame (firstFrame (afterFrame c)))) <
-      decodeNat (firstFrame (firstFrame (afterFrame c))))
-
-/-- The endpoints of a raw entry lie on different sides. -/
-private def crossRaw (c : List Bool) : Bool :=
-  decide (decodeNat (afterFrame (afterFrame (firstFrame c))) = decodeNat []) !=
-    decide (decodeNat (afterFrame (afterFrame (firstFrame (afterFrame c)))) = decodeNat [])
-
-/-- The raw entry `c` is crossing with tag `d`. -/
-private def tagRaw (d c : List Bool) : Bool :=
-  decide (decodeNat (afterFrame (afterFrame c)) = decodeNat d) && crossRaw c
-
-/-- The tag `d` is that of a crossing raw entry of `C`. -/
-private def tagOkRaw (C d : List Bool) : Bool := anyF tagRaw d C
-
-/-- The raw edge `e` has the raw vertex `v` as an endpoint. -/
-private def activeRaw (v e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) = decodeNat v) || decide (decodeNat (afterFrame e) = decodeNat v)
-
-/-- The raw vertex `v` is an endpoint of an edge of `E`. -/
-private def isEndRaw (E v : List Bool) : Bool := anyF activeRaw v E
-
-/-- The tag of the raw entry `y` is below that of `x`. -/
-private def chainRaw (_k x y : List Bool) : Bool :=
-  decide (decodeNat (afterFrame (afterFrame y)) < decodeNat (afterFrame (afterFrame x)))
-
-/-- The raw number `y` is below `x`. -/
-private def decRaw (_k x y : List Bool) : Bool := decide (decodeNat y < decodeNat x)
-
-/-- The raw number `x` is below `y`. -/
-private def incRaw (_k x y : List Bool) : Bool := decide (decodeNat x < decodeNat y)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF edgeOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    decide (decodeNat [] < decodeNat (afterFrame (afterFrame x))) &&
-    pairsRaw (firstFrame (afterFrame x)) (afterFrame (afterFrame (afterFrame w))) &&
-    all2 chainRaw [] (afterFrame (afterFrame (afterFrame w)))
-      (afterFrame (afterFrame (afterFrame (afterFrame w)) ++ delimit (bitEncode sentinel))) &&
-    frameCountEq (firstFrame w) (firstFrame (afterFrame w)) &&
-    !decide (decodeNat (firstFrame w) < decodeNat (afterFrame (afterFrame x))) &&
-    all2 decRaw [] (firstFrame (afterFrame w))
-      (afterFrame (firstFrame (afterFrame w) ++ delimit (bitEncode (0 : ℕ)))) &&
-    allF tagOkRaw (afterFrame (afterFrame (afterFrame w))) (firstFrame (afterFrame w)) &&
-    ((frameCountEq (firstFrame x) (firstFrame (afterFrame (afterFrame w))) &&
-        all2 incRaw [] (firstFrame (afterFrame (afterFrame w)))
-          (afterFrame (firstFrame (afterFrame (afterFrame w)) ++ delimit (firstFrame x))) &&
-        allF isEndRaw (firstFrame (afterFrame x)) (firstFrame (afterFrame (afterFrame w)))) ||
-      allF noWrapRaw [] (afterFrame (afterFrame (afterFrame w))))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MaxCutInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_nil : decodeNat [] = 0 := (decodeNat_eq_zero_iff []).mpr rfl
-
-private theorem nat_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
-    decodeNat p = n :=
-  Option.some.inj h
-
-private theorem data_fields {s : List Bool} {t : Data} (h : bitDecode s = some t) :
-    decodeNat (firstFrame s) = t.1 ∧ decodeNat (firstFrame (afterFrame s)) = t.2.1 ∧
-      decodeNat (afterFrame (afterFrame s)) = t.2.2 := by
-  obtain ⟨a, b, c⟩ := t
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  exact ⟨nat_of_decode h₁, nat_of_decode h₃, nat_of_decode h₄⟩
-
-private theorem entry_fields {c : List Bool} {γ : Entry} (h : bitDecode c = some γ) :
-    bitDecode (α := Data) (firstFrame c) = some γ.1 ∧
-      bitDecode (α := Data) (firstFrame (afterFrame c)) = some γ.2.1 ∧
-      decodeNat (afterFrame (afterFrame c)) = γ.2.2 := by
-  obtain ⟨s, t, k⟩ := γ
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  exact ⟨h₁, h₃, nat_of_decode h₄⟩
-
-private theorem edge_fields {e : List Bool} {ε : ℕ × ℕ} (h : bitDecode e = some ε) :
-    decodeNat (firstFrame e) = ε.1 ∧ decodeNat (afterFrame e) = ε.2 := by
-  obtain ⟨u, w⟩ := ε
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact ⟨nat_of_decode h₁, nat_of_decode h₂⟩
-
-private theorem dataEqRaw_eq {s t : List Bool} {σ τ : Data} (hs : bitDecode s = some σ)
-    (ht : bitDecode t = some τ) : dataEqRaw s t = dataEq σ τ := by
-  obtain ⟨h₁, h₂, h₃⟩ := data_fields hs
-  obtain ⟨h₅, h₆, h₇⟩ := data_fields ht
-  simp only [dataEqRaw, dataEq, h₁, h₂, h₃, h₅, h₆, h₇]
-
-private theorem meetsRaw_eq {s t : List Bool} {σ τ : Data} (hs : bitDecode s = some σ)
-    (ht : bitDecode t = some τ) : meetsRaw s t = meetsB σ τ := by
-  obtain ⟨h₁, h₂, -⟩ := data_fields hs
-  obtain ⟨h₅, h₆, -⟩ := data_fields ht
-  simp only [meetsRaw, onArcRaw, meetsB, onArcB, h₁, h₂, h₅, h₆]
-
-private theorem crossRaw_eq {c : List Bool} {γ : Entry} (hc : bitDecode c = some γ) :
-    crossRaw c = crossD γ.1 γ.2.1 := by
-  obtain ⟨hh, hv, -⟩ := entry_fields hc
-  obtain ⟨-, -, h₃⟩ := data_fields hh
-  obtain ⟨-, -, h₆⟩ := data_fields hv
-  simp only [crossRaw, crossD, h₃, h₆, decodeNat_nil]
-
-private theorem endOkRaw_eq {Er v r w s : List Bool} {E : Edges} {ν ω : ℕ} {ρ σ : Data}
-    (hE : bitDecode Er = some E) (hv : decodeNat v = ν) (hr : bitDecode r = some ρ)
-    (hw : decodeNat w = ω) (hs : bitDecode s = some σ) :
-    endOkRaw Er v r w s = endOk E ν ρ ω σ := by
-  have hi : anyF adjMatchRaw (delimit v ++ w) Er = isAdj E ν ω := by
-    rw [anyF_decode (Q := fun f => (decide (f.1 = ν) && decide (f.2 = ω)) ||
-      (decide (f.1 = ω) && decide (f.2 = ν))) hE]
-    · rfl
-    · intro f φ hf
-      obtain ⟨hf₁, hf₂⟩ := edge_fields hf
-      simp only [adjMatchRaw, firstFrame_delimit, afterFrame_delimit, hf₁, hf₂, hv, hw]
-  simp only [endOkRaw, endOk, hv, hw, hi, dataEqRaw_eq hr hs, meetsRaw_eq hr hs]
-
-private theorem pairOkRaw_eq {Er e c e' c' : List Bool} {E : Edges} {ε ε' : ℕ × ℕ}
-    {γ γ' : Entry} (hE : bitDecode Er = some E) (he : bitDecode e = some ε)
-    (hc : bitDecode c = some γ) (he' : bitDecode e' = some ε')
-    (hc' : bitDecode c' = some γ') : pairOkRaw Er e c e' c' = pairOk E ε γ ε' γ' := by
-  obtain ⟨he₁, he₂⟩ := edge_fields he
-  obtain ⟨he₁', he₂'⟩ := edge_fields he'
-  obtain ⟨hh, hv, hk⟩ := entry_fields hc
-  obtain ⟨hh', hv', hk'⟩ := entry_fields hc'
-  simp only [pairOkRaw, pairOk, he₁, he₂, he₁', he₂', hk, hk',
-    endOkRaw_eq hE he₁ hh he₁' hh', endOkRaw_eq hE he₁ hh he₂' hv',
-    endOkRaw_eq hE he₂ hv he₁' hh', endOkRaw_eq hE he₂ hv he₂' hv']
-
-private theorem outerRaw_eq {Er Cr e c : List Bool} {E : Edges} {C : List Entry}
-    {ε : ℕ × ℕ} {γ : Entry} (hE : bitDecode Er = some E) (hC : bitDecode Cr = some C)
-    (he : bitDecode e = some ε) (hc : bitDecode c = some γ) :
-    outerRaw (delimit Er ++ Cr) e c =
-      (decide (E.length = C.length) && (E.zip C).all fun q => pairOk E ε γ q.1 q.2) := by
-  simp only [outerRaw, firstFrame_delimit, afterFrame_delimit]
-  exact all2_decode hE hC fun e' c' ε' γ' he' hc' => by
-    simp only [innerRaw, firstFrame_delimit, afterFrame_delimit]
-    exact pairOkRaw_eq hE he hc he' hc'
-
-private theorem pairsRaw_eq {Er Cr : List Bool} {E : Edges} {C : List Entry}
-    (hE : bitDecode Er = some E) (hC : bitDecode Cr = some C) :
-    pairsRaw Er Cr = pairsOk E C := by
-  rw [pairsRaw, all2_decode hE hC fun e c ε γ he hc => outerRaw_eq hE hC he hc]
-  rfl
-
-private theorem decode_after_append {α : Type} [BitstringEncoding α] {x p : List Bool}
-    {C : List α} {d : α} (hx : bitDecode x = some C) (hp : bitDecode p = some d) :
-    bitDecode (α := List α) (afterFrame (x ++ delimit p)) = some (C ++ [d]).tail := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some C at hx
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have ex := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-  subst ex
-  cases bs with
-  | nil =>
-    have hC : C = [] := by simpa using hm.symm
-    subst hC
-    rw [List.map_nil, List.flatten_nil, List.nil_append, ← List.append_nil (delimit p),
-      afterFrame_delimit]
-    rfl
-  | cons b bs =>
-    obtain ⟨c, hc, C', hC', rfl⟩ : ∃ c, bitDecode (α := α) b = some c ∧
-        ∃ C', bs.mapM (bitDecode (α := α)) = some C' ∧ C = c :: C' := by
-      cases h₁ : bitDecode (α := α) b <;>
-        cases h₂ : bs.mapM (bitDecode (α := α)) <;> simp_all
-    have he : ((b :: bs).map delimit).flatten ++ delimit p =
-        delimit b ++ ((bs ++ [p]).map delimit).flatten := by simp
-    rw [he, afterFrame_delimit]
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit]
-    simp [hC', hp]
-
-private theorem chain_len {α : Type} (l : List α) (s : α) :
-    decide (l.length = (l ++ [s]).tail.length) = true := by
-  simp
-
-private theorem checkRaw_eq {x w : List Bool} {i : MaxCutInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨m, D, V, C⟩ := c
-  obtain ⟨hn, hEK⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hEK
-  obtain ⟨hm, hDVC⟩ := decode_pair_fields hw
-  obtain ⟨hD, hVC⟩ := decode_pair_fields hDVC
-  obtain ⟨hV, hC⟩ := decode_pair_fields hVC
-  have hs : bitDecode (α := Entry) (bitEncode sentinel) = some sentinel := bitDecode_bitEncode _
-  have h0 : bitDecode (α := ℕ) (bitEncode (0 : ℕ)) = some 0 := bitDecode_bitEncode _
-  simp only [checkRaw, check]
-  rw [allF_decode (Q := edgeOk n) hE fun e ε he => by
-      obtain ⟨h₁, h₂⟩ := edge_fields he
-      simp only [edgeOkRaw, h₁, h₂, edgeOk, nat_of_decode hn],
-    pairsRaw_eq hE hC,
-    all2_decode (Q := fun γ δ : Entry => decide (δ.2.2 < γ.2.2)) hC (decode_after_append hC hs)
-      fun c c' γ γ' hc hc' => by
-        simp only [chainRaw, (entry_fields hc).2.2, (entry_fields hc').2.2],
-    frameCountEq_decode hD,
-    all2_decode (Q := fun a b : ℕ => decide (b < a)) hD (decode_after_append hD h0)
-      fun a b α β ha hb => by simp only [decRaw, nat_of_decode ha, nat_of_decode hb],
-    allF_decode (Q := tagOk C) hD fun d δ hd => by
-      simp only [tagOkRaw]
-      rw [anyF_decode (Q := fun c => decide (c.2.2 = δ) && crossD c.1 c.2.1) hC]
-      · rfl
-      · intro c γ hc
-        simp only [tagRaw, (entry_fields hc).2.2, nat_of_decode hd, crossRaw_eq hc],
-    frameCountEq_decode hV,
-    all2_decode (Q := fun a b : ℕ => decide (a < b)) hV (decode_after_append hV hn)
-      fun a b α β ha hb => by simp only [incRaw, nat_of_decode ha, nat_of_decode hb],
-    allF_decode (Q := isEnd E) hV fun v ν hv => by
-      simp only [isEndRaw]
-      rw [anyF_decode (Q := fun e => decide (e.1 = ν) || decide (e.2 = ν)) hE]
-      · rfl
-      · intro e ε he
-        obtain ⟨h₁, h₂⟩ := edge_fields he
-        simp only [activeRaw, h₁, h₂, nat_of_decode hv],
-    allF_decode (Q := noWrap) hC fun c γ hc => by
-      obtain ⟨hh, hv, -⟩ := entry_fields hc
-      obtain ⟨h₁, h₂, -⟩ := data_fields hh
-      obtain ⟨h₄, h₅, -⟩ := data_fields hv
-      simp only [noWrapRaw, noWrap, h₁, h₂, h₄, h₅]]
-  simp only [chain_len, Bool.true_and, nat_of_decode hn, nat_of_decode hK, nat_of_decode hm,
-    decodeNat_nil]
-  rfl
-
-private theorem verify_of_decode {x w : List Bool} {i : MaxCutInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := MaxCutInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyOnArc {a b p : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hp : IsPolyTime p) :
-    IsPolyTime fun s => onArcRaw (a s) (b s) (p s) :=
-  polyIteB (polyNatLt hb ha)
-    (combine Bool.or (polyNotB (polyNatLt hp ha)) (polyNotB (polyNatLt hb hp)))
-    (combine Bool.and (polyNotB (polyNatLt hp ha)) (polyNotB (polyNatLt hb hp)))
-
-private theorem polyMeets {P Q : List Bool → List Bool} (hP : IsPolyTime P)
-    (hQ : IsPolyTime Q) : IsPolyTime fun s => meetsRaw (P s) (Q s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.or (polyOnArc (hP.comp hF) ((hP.comp hA).comp hF) (hQ.comp hF))
-    (polyOnArc (hQ.comp hF) ((hQ.comp hA).comp hF) (hP.comp hF))
-
-private theorem polyDataEq {P Q : List Bool → List Bool} (hP : IsPolyTime P)
-    (hQ : IsPolyTime Q) : IsPolyTime fun s => dataEqRaw (P s) (Q s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.and (combine Bool.and (polyNatEq (hP.comp hF) (hQ.comp hF))
-    (polyNatEq ((hP.comp hA).comp hF) ((hQ.comp hA).comp hF)))
-    (polyNatEq ((hP.comp hA).comp hA) ((hQ.comp hA).comp hA))
-
-private theorem polyEndOk {E v r w s : List Bool → List Bool} (hE : IsPolyTime E)
-    (hv : IsPolyTime v) (hr : IsPolyTime r) (hw : IsPolyTime w) (hs : IsPolyTime s) :
-    IsPolyTime fun t => endOkRaw (E t) (v t) (r t) (w t) (s t) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hMatch : IsPolyTime fun s => adjMatchRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA)))
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hA)) (polyNatEq (hA.comp hA) (hF.comp hF)))
-  exact polyIteB (polyNatEq hv hw) (polyDataEq hr hs)
-    (combine (· == ·) (polyAnyF hMatch (polyPack hv hw) hE) (polyMeets hr hs))
-
-private theorem polyPairOk {E e c e' c' : List Bool → List Bool} (hE : IsPolyTime E)
-    (he : IsPolyTime e) (hc : IsPolyTime c) (he' : IsPolyTime e') (hc' : IsPolyTime c') :
-    IsPolyTime fun s => pairOkRaw (E s) (e s) (c s) (e' s) (c' s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyEndOk hE (he.comp hF) (hc.comp hF) (he'.comp hF) (hc'.comp hF))
-    (polyEndOk hE (he.comp hF) (hc.comp hF) (he'.comp hA) ((hc'.comp hA).comp hF)))
-    (polyEndOk hE (he.comp hA) ((hc.comp hA).comp hF) (he'.comp hF) (hc'.comp hF)))
-    (polyEndOk hE (he.comp hA) ((hc.comp hA).comp hF) (he'.comp hA) ((hc'.comp hA).comp hF)))
-    (polyNotB (combine Bool.and (polyNatEq (he.comp hF) (he'.comp hA))
-      (polyNatEq (he.comp hA) (he'.comp hF)))))
-    (combine Bool.or (polyNotB (combine Bool.and (polyNatEq (he.comp hF) (he'.comp hF))
-      (polyNatEq (he.comp hA) (he'.comp hA))))
-      (polyNatEq ((hc.comp hA).comp hA) ((hc'.comp hA).comp hA)))
-
-private theorem polyPairs {X Y : List Bool → List Bool} (hX : IsPolyTime X)
-    (hY : IsPolyTime Y) : IsPolyTime fun s => pairsRaw (X s) (Y s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hInner : IsPolyTime fun s => innerRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyPairOk ((hF.comp hF).comp hF) ((hF.comp hA).comp hF) ((hF.comp hA).comp hA)
-      (hA.comp hF) (hA.comp hA)
-  have hOuter : IsPolyTime fun s => outerRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyAll2 hInner (polyPack hF (polyPack (hA.comp hF) (hA.comp hA))) (hF.comp hF)
-      (hF.comp hA)
-  exact polyAll2 hOuter (polyPack hX hY) hX hY
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hNil := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hEdge : IsPolyTime fun s => edgeOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) hF)
-      (polyNatLt (hA.comp hA) hF)) (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
-  have hChain : IsPolyTime fun s => chainRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt (((hA.comp hA).comp hA).comp hA) (((hA.comp hF).comp hA).comp hA)
-  have hDec : IsPolyTime fun s => decRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt (hA.comp hA) (hA.comp hF)
-  have hInc : IsPolyTime fun s => incRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt (hA.comp hF) (hA.comp hA)
-  have hCross : ∀ {c : List Bool → List Bool}, IsPolyTime c →
-      IsPolyTime fun s => crossRaw (c s) :=
-    fun hc => combine (· != ·) (polyNatEq (((hc.comp hF).comp hA).comp hA) hNil)
-      (polyNatEq ((((hc.comp hA).comp hF).comp hA).comp hA) hNil)
-  have hTag : IsPolyTime fun s => tagRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq ((hA.comp hA).comp hA) hF) (hCross hA)
-  have hTagOk : IsPolyTime fun s => tagOkRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hTag hA hF
-  have hActive : IsPolyTime fun s => activeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (hA.comp hF) hF) (polyNatEq (hA.comp hA) hF)
-  have hIsEnd : IsPolyTime fun s => isEndRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hActive hA hF
-  have hNoWrap : IsPolyTime fun s => noWrapRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and
-      (polyNotB (polyNatLt (((hA.comp hF).comp hA).comp hF) ((hA.comp hF).comp hF)))
-      (polyNotB (polyNatLt ((((hA.comp hA).comp hF).comp hA).comp hF)
-        (((hA.comp hA).comp hF).comp hF)))
-  have hn := hX.comp hF
-  have hE := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  have hm := hW.comp hF
-  have hD := (hW.comp hA).comp hF
-  have hV := ((hW.comp hA).comp hA).comp hF
-  have hC := ((hW.comp hA).comp hA).comp hA
-  have happ := @Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyAllF hEdge hn hE) (polyNatLt hNil hK)) (polyPairs hE hC))
-      (polyAll2 hChain hNil hC ((happ hC (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
-        (delimit (bitEncode sentinel)))).comp hA)))
-      (polyFrameCountEq hm hD)) (polyNotB (polyNatLt hm hK)))
-      (polyAll2 hDec hNil hD ((happ hD (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
-        (delimit (bitEncode (0 : ℕ))))).comp hA)))
-      (polyAllF hTagOk hC hD))
-    (combine Bool.or (combine Bool.and (combine Bool.and (polyFrameCountEq hn hV)
-      (polyAll2 hInc hNil hV ((happ hV
-        (hn.comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)).comp hA)))
-      (polyAllF hIsEnd hE hV))
-      (polyAllF hNoWrap hNil hC))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hdata : PolyDecodable Data :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hinst : PolyDecodable MaxCutInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-        (polyDecodable_list
-          (polyDecodable_prod hdata (polyDecodable_prod hdata polyDecodable_nat)))))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+open PolyRaw in
+private theorem checkPoly :
+    PolyRaw (fun z : MaxCutInstance × Certificate => check z.1 z.2) := by
+  have hAnd : PolyRaw (fun p : Bool × Bool => p.1 && p.2) := boolOp Bool.and fst snd
+  have hOr : PolyRaw (fun p : Bool × Bool => p.1 || p.2) := boolOp Bool.or fst snd
+  have hNot : PolyRaw (fun p : Bool => !p) := boolOp (fun a _ => !a) PolyRaw.id PolyRaw.id
+  have hEq : PolyRaw (fun p : Bool × Bool => p.1 == p.2) := boolOp (· == ·) fst snd
+  have all_eq {α : Type} (l : List α) (p : α → Bool) :
+      l.all p = (l.flatMap fun x => if p x then [] else [x]).isEmpty := by
+    rw [Bool.eq_iff_iff]
+    simp
+  unfold check edgeOk pairsOk pairOk endOk dataEq isAdj meetsB onArcB chainR tagOk crossD
+    isEnd noWrap
+  simp only [List.any_eq_not_all_not, all_eq, bne]
+  fun_prop
 
 end Helpers
 
@@ -1438,25 +954,25 @@ bounded certificate checkable in polynomial time. -/
 public theorem simpleMaxCutCircularArc_mem_NP :
     simpleMaxCutCircularArcDec ∈ Cslib.Complexity.NP
     := by
-  classical
-  refine ⟨Polynomial.C 300 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MaxCutInstance) x with
-  | none =>
-    simp [simpleMaxCutCircularArcDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [simpleMaxCutCircularArcDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := exists_cert hx hw hf
-      refine ⟨bitEncode c, by simpa using hlen, ?_⟩
-      rw [verify_of_decode hx (bitDecode_bitEncode _)]
-      exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hl := polyDecodable_list hn
+  have he := polyDecodable_list (polyDecodable_prod hn hn)
+  have hi : PolyDecodable MaxCutInstance := polyDecodable_prod hn (polyDecodable_prod he hn)
+  have hd : PolyDecodable Data := polyDecodable_prod hn (polyDecodable_prod hn hn)
+  have hc : PolyDecodable Certificate := polyDecodable_prod hn (polyDecodable_prod hl
+    (polyDecodable_prod hl (polyDecodable_list (polyDecodable_prod hd (polyDecodable_prod hd hn)))))
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have ci := polyCanonical_prod cn (polyCanonical_prod ce cn)
+  have cd : PolyCanonical Data := polyCanonical_prod cn (polyCanonical_prod cn cn)
+  have cc : PolyCanonical Certificate := polyCanonical_prod cn (polyCanonical_prod cl
+    (polyCanonical_prod cl (polyCanonical_list (polyCanonical_prod cd (polyCanonical_prod cd cn)))))
+  refine mem_NP_of_polyRaw ci hi cc hc (P := fun i => WellFormed i ∧ MaxCutFeasible i)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (Polynomial.C 300 * (Polynomial.X + 1) ^ 2)
+    (fun i hg => ?_)
+  · cases hx : bitDecode (α := MaxCutInstance) x <;> simp [simpleMaxCutCircularArcDec, hx]
+  · obtain ⟨c, hc, hlen⟩ := exists_cert (bitDecode_bitEncode i) hg.1 hg.2
+    exact ⟨c, hc, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircularArc

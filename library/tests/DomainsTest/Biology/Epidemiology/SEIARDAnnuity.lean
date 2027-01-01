@@ -136,7 +136,7 @@ theorem mainA_applied :
         1 * occupancyAnnuity 1 iA aA / (1 - (1 + 2 + 0) * occupancyAnnuity 1 iA aA) ∧
       levelPremium 1 sA eA iA aA * occupancyAnnuity 1 sA eA = occupancyAnnuity 1 iA aA) :=
   annuity_identity_and_level_premium 0 1 (1/2) 1 2 2 0 0 1 1 (fun _ => 1) sA eA iA aA rA dA
-    hparamsA hNA hNLA hinterestA hsA heA hiA haA hrA hdA hfracA rfl rfl hinitialA
+    hNLA hinterestA hsA heA hiA haA hrA hdA hfracA rfl rfl hinitialA
 
 /-- Instance A premium annuity: `Ase = 1/2`. -/
 theorem annuity_susc_exposed_A : occupancyAnnuity 1 sA eA = 1/2 := by
@@ -315,7 +315,7 @@ theorem mainB_applied :
         1 * occupancyAnnuity 1 iB aB / (1 - (1 + 1 + 1) * occupancyAnnuity 1 iB aB) ∧
       levelPremium 1 sB eB iB aB * occupancyAnnuity 1 sB eB = occupancyAnnuity 1 iB aB) :=
   annuity_identity_and_level_premium 0 1 (1/2) 1 1 1 1 1 1 1 (fun _ => 1) sB eB iB aB rB dB
-    hparamsB hNB hNLB hinterestB hsB heB hiB haB hrB hdB hfracB rfl rfl hinitialB
+    hNLB hinterestB hsB heB hiB haB hrB hdB hfracB rfl rfl hinitialB
 
 /-- Instance B premium annuity vanishes: `Ase = 0`. -/
 theorem annuity_susc_exposed_B : occupancyAnnuity 1 sB eB = 0 := by

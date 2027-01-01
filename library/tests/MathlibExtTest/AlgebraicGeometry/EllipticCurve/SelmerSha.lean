@@ -52,9 +52,9 @@ example (hm : m ≠ 0) :
     Function.Exact (W.kummerMapSelmer f hm) (W.selmerToSha f m) :=
   AddMonoidHom.exact_iff.2 (W.range_kummerMapSelmer f hm).symm
 
-example (hm : m ≠ 0) (x : ContinuousCohomology.tateShafarevich f W.galoisPoints 1)
+example (x : ContinuousCohomology.tateShafarevich f W.galoisPoints 1)
     (hx : (m : ℤ) • x = 0) : ∃ c, W.selmerToSha f m c = x :=
-  AddMonoidHom.mem_range.1 ((W.range_selmerToSha f hm).symm ▸ hx)
+  AddMonoidHom.mem_range.1 ((W.range_selmerToSha f).symm ▸ hx)
 
 example (P : (W.toAffine⁄K).Point) :
     W.selmerToSha f 2 (W.kummerMapSelmer f two_ne_zero P) = 0 :=

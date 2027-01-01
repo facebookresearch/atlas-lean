@@ -15,7 +15,7 @@ prominences with an automatic histogram threshold (for example Li or Otsu).
 
 ## Depends on
 
-- [Contact-probability scaling and observed-over-expected maps](contact-probability-scaling-and-observed-over-expected-maps.md)
+- [Contact-probability scaling](contact-probability-scaling.md)
 
 ## Expansion
 

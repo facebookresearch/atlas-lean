@@ -17,10 +17,9 @@ The minimizers are exactly the normalized eigenfunctions for $E_0$.
 ## Proof depends on
 
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
-
-## Expansion
-
-Attach the form identity $Q(f,g)=\langle f,Lg\rangle_r$ for $g\in D(L)$ and the endpoint estimate for boundary terms of either sign (Teschl, §5.4, (5.73), p. 161, and Problem 5.23, p. 166).
+- [The quadratic form of a regular Sturm–Liouville operator on its domain](form-identity-on-the-operator-domain.md)
+- [Endpoint values on the form domain of a regular Sturm–Liouville operator](endpoint-estimate-on-the-form-domain.md)
+- [Lower bound for the regular Sturm–Liouville form](lower-bound-for-the-regular-sturm-liouville-form.md): the eigenvalues are bounded below.
 
 ## Sources
 

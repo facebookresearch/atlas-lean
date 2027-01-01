@@ -24,30 +24,27 @@ open MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitCha
 
 private def three (E : Pairs) : Inst := ((2, [[(1, [1])], [(1, [1])], [(1, [1])]], 3), E)
 
-private def witness (R : Pairs) := bitEncode (([(1, 0), (1, 1), (1, 2)] : Pairs), R)
-
--- The nested list encoding of the three jobs is deeper than the default reduction limit.
-section
-set_option maxRecDepth 4096
+private def witness (R : Pairs) : Pairs × Pairs := ([(1, 0), (1, 1), (1, 2)], R)
 
 -- The entry (0,1) and arc (1,2) justify discarding the shortcut (0,2).
-example : verify (bitEncode (three [(0, 1), (1, 2), (0, 2)]), witness [(0, 1)]) = true := by
-  decide
+example : check (three [(0, 1), (1, 2), (0, 2)], witness [(0, 1)]) = true := by decide
 
 -- Neither an empty table nor an invented path makes the two successors comparable.
-example : verify (bitEncode (three [(0, 1), (0, 2)]), witness []) = false := by decide
-example : verify (bitEncode (three [(0, 1), (0, 2)]), witness [(0, 0)]) = false := by decide
+example : check (three [(0, 1), (0, 2)], witness []) = false := by decide
+example : check (three [(0, 1), (0, 2)], witness [(0, 0)]) = false := by decide
 
-end
+private def two : Inst := ((2, [[(1, [1])], [(1, [1, 2])]], 1), [])
 
+example : check (two, [(1, 0), (1, 0)], []) = false := by decide
+example : check (two, [(1, 0), (2, 0)], []) = true := by decide
 example : uniqueTest (bitEncode ([(1, 0), (1, 0)] : Pairs)) = false := by decide
 example : uniqueTest (bitEncode ([(1, 0), (2, 0)] : Pairs)) = true := by decide
 
--- A noncanonical machine number may appear in the instance, but not in the schedule.
-example : verify (delimit (delimit [false] ++ delimit []), bitEncode (([], []) : Pairs × Pairs)) =
-    true := by decide
+-- The raw checker allows a noncanonical machine number in the instance but not the schedule.
+example : checkRaw (delimit (delimit [false] ++ delimit []))
+    (bitEncode (([], []) : Pairs × Pairs)) = true := by decide
 example : uniqueTest (delimit (delimit [false])) = false := by decide
-example : verify ([true], witness []) = false := by decide
+example : multipurposeParallelTwoMachinesUnitChainsMakespanDec [true] = false := rfl
 
 example : multipurposeParallelTwoMachinesUnitChainsMakespanDec ∈ Cslib.Complexity.NP :=
   multipurposeParallelTwoMachinesUnitChainsMakespan_mem_NP

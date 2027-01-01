@@ -35,22 +35,6 @@ Corollary 1 appears only in the journal version (INTEGERS 26 (2026), A115, PDF).
 Proposition 5, also only in the journal version, is proved in
 `MathlibExt.NumberTheory.DivisorsShortIntervalExistsShortIntervalDivisorCountSqrtWindowLe`. -/
 
-/-- **Lower bound for constants bounding divisors in short windows.** There is an absolute
-constant $c > 0$ with the following property. Let $\theta$, $\varepsilon$ and $k$ be real numbers
-with $0 < \theta < 1$ and $0 < \varepsilon < \theta$, and suppose that for every integer $n \ge 1$
-the number of divisors $d$ of $n$ with $n^\theta \le d \le n^\theta + n^{\theta - \varepsilon}$ is
-at most $k$. Then $c \sqrt{\varepsilon} \, (\theta(1 - \theta))^{3/2} \,
-\left(1 / (\theta^\theta (1 - \theta)^{1 - \theta})\right)^{1/\varepsilon} \le k$.
-
-Source: Patrick Letendre, *Divisors of an Integer in a Short Interval*, INTEGERS 26 (2026),
-Article A115, Theorem 2 (`integers-2026-A115-thm-2`). -/
-public theorem_wanted exists_lower_bound_conjecture_constant :
-    ∃ c : ℝ, 0 < c ∧ ∀ θ ε k : ℝ, 0 < θ → θ < 1 → 0 < ε → ε < θ →
-      (∀ n : ℕ, 1 ≤ n →
-        (shortIntervalDivisorCount n ((n : ℝ) ^ θ) ((n : ℝ) ^ (θ - ε)) : ℝ) ≤ k) →
-      c * Real.sqrt ε * (θ * (1 - θ)) ^ (3 / 2 : ℝ) *
-          (1 / (θ ^ θ * (1 - θ) ^ (1 - θ))) ^ (1 / ε) ≤ k
-
 
 end
 

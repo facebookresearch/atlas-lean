@@ -1,12 +1,14 @@
 # Minimax property of the Chebyshev polynomials
 
-If $p$ is a monic real polynomial of degree $n$ and $|p(x)| \le M$ for every $x \in [-1, 1]$,
-then $M \ge 2^{1-n}$. Among monic polynomials of degree $n$, none is smaller on $[-1, 1]$ than
-$2^{1-n} T_n$.
+If $p$ is a monic real polynomial of degree at most $n$ and $|p(x)| \le M$ for every
+$x \in [-1, 1]$, then $M \ge 2^{1-n}$, where $2^{1-n}$ stands for $1/2^{n-1}$ with $n - 1$ read as
+$0$ when $n = 0$, so the bound is $1$ at $n = 0$. Among monic polynomials of degree $n$, none is smaller on
+$[-1, 1]$ than $2^{1-n} T_n$; Chebyshev's statement, for degree exactly $n$, is the special case.
 
-Proof: $2^{n-1} p / M$ is bounded by $1$ on $[-1, 1]$ and has leading coefficient
-$2^{n-1}/M$, which by the extremal property of the leading coefficient of $T_n$ is at most
-$2^{n-1}$.
+Proof: if $p$ has degree $0$, then $p = 1$ and $M \ge 1 \ge 2^{1-n}$. For $p$ of degree
+$1 \le d \le n$, $p / M$ is bounded by $1$ on $[-1, 1]$ and has leading coefficient $1/M$, which by
+the extremal property of the leading coefficient of $T_d$ is at most $2^{d-1}$; so
+$M \ge 2^{1-d} \ge 2^{1-n}$.
 
 ## Background
 

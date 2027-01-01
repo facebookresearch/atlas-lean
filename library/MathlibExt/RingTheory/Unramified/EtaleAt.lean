@@ -98,59 +98,15 @@ private theorem height_le_height_of_isUnramifiedAt [IsNoetherianRing R] [IsNoeth
     [Algebra.EssFiniteType R E]
     (𝔔 : Ideal E) [𝔔.IsPrime] [Algebra.IsUnramifiedAt R 𝔔] :
     𝔔.height ≤ (𝔔.under R).height := by
-  set 𝔭 := 𝔔.under R with h𝔭
-  haveI : 𝔔.LiesOver 𝔭 := ⟨rfl⟩
-  letI := Localization.AtPrime.algebraOfLiesOver 𝔭 𝔔
-  have hmap : 𝔭.map (algebraMap R (Localization.AtPrime 𝔔)) = maximalIdeal _ :=
-    ((Algebra.isUnramifiedAt_iff_map_eq R 𝔭 𝔔).mp inferInstance).2
-  have hle := Ideal.height_le_height_add_of_liesOver 𝔭 𝔔
-  suffices h0 : (𝔔.map (Ideal.Quotient.mk (𝔭.map (algebraMap R E)))).height = 0 by
-    rw [h0, add_zero] at hle; exact hle
-  have hker : RingHom.ker (Ideal.Quotient.mk (𝔭.map (algebraMap R E))) ≤ 𝔔 := by
-    rw [Ideal.mk_ker]; exact Ideal.map_le_iff_le_comap.mpr le_rfl
-  haveI hprime : (𝔔.map (Ideal.Quotient.mk (𝔭.map (algebraMap R E)))).IsPrime :=
-    Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective hker
-  rw [Ideal.height_eq_zero_iff]
-  refine ⟨⟨hprime, bot_le⟩, ?_⟩
-  rintro J' ⟨hJ', -⟩ hJ'le
-  set J : Ideal E := J'.comap (Ideal.Quotient.mk (𝔭.map (algebraMap R E))) with hJ
-  haveI : J.IsPrime := Ideal.IsPrime.comap _
-  have hJ𝔔 : J ≤ 𝔔 := by
-    have hmono := Ideal.comap_mono (f := Ideal.Quotient.mk (𝔭.map (algebraMap R E))) hJ'le
-    rwa [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-      ← RingHom.ker_eq_comap_bot, sup_eq_left.mpr hker] at hmono
-  have h𝔭J : 𝔭.map (algebraMap R E) ≤ J := by
-    intro x hx
-    rw [hJ, Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hx]
-    exact J'.zero_mem
-  have h𝔔J : 𝔔 ≤ J := by
-    intro x hx
-    have hx' : algebraMap E (Localization.AtPrime 𝔔) x ∈
-        maximalIdeal (Localization.AtPrime 𝔔) := by
-      rw [← Localization.AtPrime.map_eq_maximalIdeal]; exact Ideal.mem_map_of_mem _ hx
-    rw [← hmap] at hx'
-    have hx'' : algebraMap E (Localization.AtPrime 𝔔) x ∈
-        (𝔭.map (algebraMap R E)).map (algebraMap E (Localization.AtPrime 𝔔)) := by
-      rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq]; exact hx'
-    rw [IsLocalization.mem_map_algebraMap_iff 𝔔.primeCompl] at hx''
-    obtain ⟨⟨y, s⟩, hys⟩ := hx''
-    dsimp only at hys
-    rw [← map_mul] at hys
-    obtain ⟨t, ht⟩ := (IsLocalization.eq_iff_exists 𝔔.primeCompl (Localization.AtPrime 𝔔)).mp hys
-    have hmem : (t : E) * ((s : E) * x) ∈ J := by
-      have htx : (t : E) * (x * (s : E)) = (t : E) * (y : E) := ht
-      rw [mul_comm (s : E) x, htx]
-      exact J.mul_mem_left _ (h𝔭J y.2)
-    have ht' : (t : E) ∉ J := fun h => t.2 (hJ𝔔 h)
-    have hs' : (s : E) ∉ J := fun h => s.2 (hJ𝔔 h)
-    rcases (‹J.IsPrime›).mem_or_mem hmem with h | h
-    · exact absurd h ht'
-    rcases (‹J.IsPrime›).mem_or_mem h with h | h
-    · exact absurd h hs'
-    · exact h
-  calc 𝔔.map (Ideal.Quotient.mk (𝔭.map (algebraMap R E)))
-      ≤ J.map (Ideal.Quotient.mk (𝔭.map (algebraMap R E))) := Ideal.map_mono h𝔔J
-    _ = J' := Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective _
+  let := Localization.AtPrime.algebraOfLiesOver (𝔔.under R) 𝔔
+  have : (maximalIdeal (Localization.AtPrime 𝔔)).LiesOver (𝔔.under R) := .trans _ 𝔔 _
+  have : IsNoetherianRing (Localization.AtPrime 𝔔) :=
+    IsLocalization.isNoetherianRing 𝔔.primeCompl _ inferInstance
+  have h := Ideal.height_le_height_add_of_liesOver (𝔔.under R)
+    (maximalIdeal (Localization.AtPrime 𝔔))
+  rwa [Algebra.IsUnramifiedAt.map_eq R (𝔔.under R) 𝔔, Ideal.map_quotient_self, Ideal.height_bot,
+    add_zero, ← IsLocalization.height_under 𝔔.primeCompl,
+    IsLocalization.AtPrime.under_maximalIdeal _ 𝔔] at h
 
 end Algebra.IsUnramifiedAt.DimensionAux
 

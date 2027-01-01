@@ -552,103 +552,38 @@ private theorem two_family_class {n : ℕ} (p : Nat.Partition n) (q k : ℕ)
     (((List.range' 1 q).reverse ++ List.replicate k 1 : List ℕ) : Multiset ℕ)} :
       Finset (Multiset ℕ)) = _
   rw [one_tail_max q k hq]
+private theorem exceptional_class {n c : ℕ} {p : Nat.Partition n} {l : List ℕ}
+    (hd : diagonalSequence p.parts = diagonalOfList l) (hc : (diagonalClass p).card = c)
+    (s : Finset (Nat.Partition l.sum)) (hs : c ≤ s.card)
+    (hv : ∀ a : s,
+      (∀ j ∈ Finset.Icc 0 l.length, diagonalSequence a.val.parts j = diagonalOfList l j) ∧
+      diagonalSequence a.val.parts (l.length + 1) = 0) :
+    n = l.sum ∧ (diagonalClass p).image (·.parts) = s.image (·.parts) := by
+  have hsize := size_of_sequence p l hd
+  subst n
+  refine ⟨rfl, congrArg (Finset.image Nat.Partition.parts) ?_⟩
+  refine Finset.eq_of_superset_of_card_ge ?_ (hc.le.trans hs)
+  intro a ha
+  obtain ⟨h, hz⟩ := hv ⟨a, ha⟩
+  exact mem_diagonalClass_iff.mpr ((sequence_eq_of_values a l h hz).trans hd.symm)
 private theorem exceptional_two_class {n : ℕ} (p : Nat.Partition n)
     (hd : diagonalSequence p.parts = diagonalOfList [1, 1])
     (hc : (diagonalClass p).card = 2) :
     n = 2 ∧ (diagonalClass p).image (·.parts) = {{2}, {1, 1}} := by
-  classical
-  have hsize := size_of_sequence p [1, 1] hd
-  change n = 2 at hsize
-  subst n
-  let a : Nat.Partition 2 := Nat.Partition.ofMultiset {2}
-  have ha : a ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values a [1, 1] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  let b : Nat.Partition 2 := Nat.Partition.ofMultiset {1, 1}
-  have hb : b ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values b [1, 1] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  have hclass : {a, b} = diagonalClass p := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    · rw [hc]
-      decide +kernel
-  refine ⟨rfl, ?_⟩
-  rw [← hclass]
-  simp only [Finset.image_insert, Finset.image_singleton]
-  rfl
+  exact exceptional_class hd hc {.ofMultiset {2}, .ofMultiset {1, 1}}
+    (by decide +kernel) (by decide +kernel)
 private theorem exceptional_three_one_class {n : ℕ} (p : Nat.Partition n)
     (hd : diagonalSequence p.parts = diagonalOfList [1, 2, 1])
     (hc : (diagonalClass p).card = 3) :
     n = 4 ∧ (diagonalClass p).image (·.parts) = {{3, 1}, {2, 2}, {2, 1, 1}} := by
-  classical
-  have hsize := size_of_sequence p [1, 2, 1] hd
-  change n = 4 at hsize
-  subst n
-  let a : Nat.Partition 4 := Nat.Partition.ofMultiset {3, 1}
-  have ha : a ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values a [1, 2, 1] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  let b : Nat.Partition 4 := Nat.Partition.ofMultiset {2, 2}
-  have hb : b ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values b [1, 2, 1] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  let c : Nat.Partition 4 := Nat.Partition.ofMultiset {2, 1, 1}
-  have hcmem : c ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values c [1, 2, 1] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  have hclass : {a, b, c} = diagonalClass p := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact ha
-      · exact hb
-      · exact hcmem
-    · rw [hc]
-      decide +kernel
-  refine ⟨rfl, ?_⟩
-  rw [← hclass]
-  simp only [Finset.image_insert, Finset.image_singleton]
-  rfl
+  exact exceptional_class hd hc {.ofMultiset {3, 1}, .ofMultiset {2, 2}, .ofMultiset {2, 1, 1}}
+    (by decide +kernel) (by decide +kernel)
 private theorem exceptional_three_two_class {n : ℕ} (p : Nat.Partition n)
     (hd : diagonalSequence p.parts = diagonalOfList [1, 2, 2])
     (hc : (diagonalClass p).card = 3) :
     n = 5 ∧ (diagonalClass p).image (·.parts) = {{3, 2}, {3, 1, 1}, {2, 2, 1}} := by
-  classical
-  have hsize := size_of_sequence p [1, 2, 2] hd
-  change n = 5 at hsize
-  subst n
-  let a : Nat.Partition 5 := Nat.Partition.ofMultiset {3, 2}
-  have ha : a ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values a [1, 2, 2] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  let b : Nat.Partition 5 := Nat.Partition.ofMultiset {3, 1, 1}
-  have hb : b ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values b [1, 2, 2] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  let c : Nat.Partition 5 := Nat.Partition.ofMultiset {2, 2, 1}
-  have hcmem : c ∈ diagonalClass p := by
-    apply mem_diagonalClass_iff.mpr
-    exact (sequence_eq_of_values c [1, 2, 2] (by decide +kernel) (by decide +kernel)).trans hd.symm
-  have hclass : {a, b, c} = diagonalClass p := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact ha
-      · exact hb
-      · exact hcmem
-    · rw [hc]
-      decide +kernel
-  refine ⟨rfl, ?_⟩
-  rw [← hclass]
-  simp only [Finset.image_insert, Finset.image_singleton]
-  rfl
+  exact exceptional_class hd hc {.ofMultiset {3, 2}, .ofMultiset {3, 1, 1}, .ofMultiset {2, 2, 1}}
+    (by decide +kernel) (by decide +kernel)
 open Finset YoungDiagram in
 private def crossDiagram (q k : ℕ) : YoungDiagram where
   cells := ((range (q + k)) ×ˢ (range (q + k))).filter

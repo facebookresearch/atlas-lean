@@ -1,6 +1,6 @@
 # A finite planar point set in general position has a Delaunay triangulation
 
-Let `P` be a set of `n ≥ 3` points in the plane, not all on one line. Suppose that no
+Let `P` be a finite set of points in the plane, not all on one line. Suppose that no
 three distinct points of `P` are collinear and no four distinct points of `P` are
 cocircular. Then `P` has a triangulation in which the open circumdisk of every triangle
 contains no point of `P`.

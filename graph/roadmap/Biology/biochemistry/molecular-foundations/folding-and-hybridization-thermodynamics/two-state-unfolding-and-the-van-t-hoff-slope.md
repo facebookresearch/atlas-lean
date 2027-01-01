@@ -2,7 +2,7 @@
 
 In the constant-enthalpy two-state unfolding model $N \rightleftharpoons U$, the equilibrium constant obeys the van 't Hoff equation $d\ln K_{NU}/dT = \Delta H^\circ/(R T^2)$, a unique positive midpoint $T_m = \Delta H^\circ/\Delta S^\circ$ exists whenever $\Delta S^\circ \neq 0$ and $\Delta H^\circ/\Delta S^\circ > 0$, and the melting-curve slope at $T_m$ is $\Delta H^\circ/(4 R T_m^2)$.
 
-**Setting.** Work in the constant-enthalpy ($\Delta C_p = 0$) specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, temperature-independent constants $\Delta H^\circ, \Delta S^\circ \in \mathbb{R}$, $\Delta G^\circ(T) = \Delta H^\circ - T\Delta S^\circ$, $K_{NU}(T) = \exp(-\Delta G^\circ(T)/(R T))$, and $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$ for $T > 0$.
+**Setting.** Work in the constant-enthalpy ($\Delta C_p = 0$) specialization of the [two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md) with gas constant $R > 0$, temperature-independent constants $\Delta H^\circ, \Delta S^\circ \in \mathbb{R}$, $\Delta G^\circ(T) = \Delta H^\circ - T\Delta S^\circ$, $K_{NU}(T) = \exp(-\Delta G^\circ(T)/(R T))$, and $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$ for $T > 0$.
 
 **Theorem.**
 
@@ -31,14 +31,6 @@ In the constant-enthalpy two-state unfolding model $N \rightleftharpoons U$, the
     $$
     K_{NU}(T) = \exp\!\left[-\frac{\Delta H^\circ}{R}\left(\frac{1}{T} - \frac{1}{T_m}\right)\right] \quad (T > 0), \qquad \left.\frac{d\Theta_U}{dT}\right|_{T = T_m} = \frac{\Delta H^\circ}{4 R T_m^2}.
     $$
-
-## Depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
-
-## Proof depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
 
 ## Proof sketch
 

@@ -70,16 +70,38 @@ open MathlibExt.Probability MathlibExt.Biology.PopulationGenetics.Moran
 
 @[expose] public section
 
--- The probability that one step of the Moran process with `N` individuals, `i` of them mutants
--- with fitness `f i` and the others residents with fitness `g i`, raises the number of mutants:
--- a mutant reproduces, with probability `i f i / (i f i + (N - i) g i)`, and a resident dies,
--- with probability `(N - i) / N`.
+/-- **Up-step probability of the frequency-dependent Moran process.** In the Moran process with
+$N$ individuals, $i$ of them mutants with fitness $f_i$ and the others residents with fitness
+$g_i$, a parent chosen proportionally to fitness replaces a uniformly chosen individual with its
+offspring, and the probability that one step raises the number of mutants is
+$\alpha_i = \frac{i f_i}{i f_i + (N - i) g_i} \cdot \frac{N - i}{N}$.
+
+Here $N$ and $i$ are any natural numbers and $f$ and $g$ any real functions, with real
+subtraction ($N - i < 0$ when $i > N$) and division by $0$ read as $0$. Allowing this is introduced
+here; the page's setting, $N \ge 1$ and $f_i > 0$, $g_i > 0$ for $1 \le i < N$, is the intended
+one.
+
+Source: as defined on the repository page `frequency-dependent-moran-fixation-product-formu.md` in
+the folder `moran-model/` of `graph/roadmap/Biology/population-genetics/`, which credits
+[M. A. Nowak, A. Sasaki, C. Taylor and D. Fudenberg, *Emergence of cooperation and evolutionary
+stability in finite populations*][nowak2004emergence] (not read; unverified). -/
 noncomputable def upProb (N : ℕ) (f g : ℕ → ℝ) (i : ℕ) : ℝ :=
   i * f i / (i * f i + (N - i) * g i) * ((N - i) / N)
 
--- The probability that one step of that Moran process lowers the number of mutants: a resident
--- reproduces, with probability `(N - i) g i / (i f i + (N - i) g i)`, and a mutant dies, with
--- probability `i / N`.
+/-- **Down-step probability of the frequency-dependent Moran process.** In the Moran process with
+$N$ individuals, $i$ of them mutants with fitness $f_i$ and the others residents with fitness
+$g_i$, the probability that one step lowers the number of mutants is
+$\beta_i = \frac{(N - i) g_i}{i f_i + (N - i) g_i} \cdot \frac{i}{N}$.
+
+Here $N$ and $i$ are any natural numbers and $f$ and $g$ any real functions, with real
+subtraction ($N - i < 0$ when $i > N$) and division by $0$ read as $0$. Allowing this is introduced
+here; the page's setting, $N \ge 1$ and $f_i > 0$, $g_i > 0$ for $1 \le i < N$, is the intended
+one.
+
+Source: as defined on the repository page `frequency-dependent-moran-fixation-product-formu.md` in
+the folder `moran-model/` of `graph/roadmap/Biology/population-genetics/`, which credits
+[M. A. Nowak, A. Sasaki, C. Taylor and D. Fudenberg, *Emergence of cooperation and evolutionary
+stability in finite populations*][nowak2004emergence] (not read; unverified). -/
 noncomputable def downProb (N : ℕ) (f g : ℕ → ℝ) (i : ℕ) : ℝ :=
   (N - i) * g i / (i * f i + (N - i) * g i) * (i / N)
 

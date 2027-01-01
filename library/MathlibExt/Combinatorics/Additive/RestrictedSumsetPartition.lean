@@ -184,14 +184,6 @@ private def digitVector (Q m x : ℕ) [NeZero (Q ^ m)] : Fin m → Fin Q :=
 private def encodeVector {Q m : ℕ} (v : Fin m → Fin Q) : ℕ :=
   (finFunctionFinEquiv v : ℕ) + 1
 
-private lemma encodeVector_injective (Q m : ℕ) :
-    Function.Injective (@encodeVector Q m) := by
-  intro v w h
-  apply finFunctionFinEquiv.injective
-  apply Fin.ext
-  simp only [encodeVector] at h
-  omega
-
 private lemma digitVector_encode (Q m : ℕ) [NeZero (Q ^ m)] (v : Fin m → Fin Q) :
     digitVector Q m (encodeVector v) = v := by
   apply finFunctionFinEquiv.injective
@@ -551,12 +543,6 @@ lemma digit_counterexample (t : ℕ) (ht : 5 ≤ t) :
 private def shift25 (a : ℕ) (s : Finset ℕ) : Finset ℕ :=
   s.image (a + ·)
 
-private lemma shift25_injective (a : ℕ) : Function.Injective (shift25 a) := by
-  intro s t h
-  ext x
-  have hmem := Finset.ext_iff.mp h (a + x)
-  simpa [shift25] using hmem
-
 private def shiftPartition25 {s : Finset ℕ} (a : ℕ) (P : Finpartition s) :
     Finpartition (shift25 a s) where
   parts := P.parts.image (shift25 a)
@@ -564,57 +550,15 @@ private def shiftPartition25 {s : Finset ℕ} (a : ℕ) (P : Finpartition s) :
     rw [Finset.supIndep_iff_pairwiseDisjoint]
     simp only [Set.PairwiseDisjoint, Set.Pairwise, Finset.mem_coe, Finset.mem_image]
     rintro A ⟨p, hp, rfl⟩ B ⟨q, hq, rfl⟩ hAB
-    rw [Function.onFun, id_eq, Finset.disjoint_left]
-    intro z hzp hzq
-    change z ∈ shift25 a p at hzp
-    change z ∈ shift25 a q at hzq
-    rw [shift25, Finset.mem_image] at hzp hzq
-    obtain ⟨x, hx, rfl⟩ := hzp
-    obtain ⟨y, hy, hxy⟩ := hzq
-    have hxy' : x = y := by omega
-    subst y
-    have hd := P.disjoint hp hq (fun h => hAB (congrArg (shift25 a) h))
-    change Disjoint p q at hd
-    rw [Finset.disjoint_left] at hd
-    exact hd hx hy
+    exact (Finset.disjoint_image (add_right_injective a)).2
+      (P.disjoint hp hq (ne_of_apply_ne (shift25 a) hAB))
   sup_parts := by
-    ext x
-    simp only [Finset.mem_sup, Finset.mem_image]
-    constructor
-    · rintro ⟨u, ⟨p, hp, hpu⟩, hu⟩
-      subst u
-      change x ∈ shift25 a p at hu
-      rw [shift25, Finset.mem_image] at hu
-      obtain ⟨y, hy, rfl⟩ := hu
-      rw [shift25, Finset.mem_image]
-      refine ⟨y, ?_, rfl⟩
-      rw [← P.sup_parts, Finset.mem_sup]
-      exact ⟨p, hp, hy⟩
-    · change x ∈ s.image (a + ·) → _
-      rw [Finset.mem_image]
-      rintro ⟨y, hy, rfl⟩
-      rw [← P.sup_parts, Finset.mem_sup] at hy
-      obtain ⟨p, hp, hyp⟩ := hy
-      refine ⟨shift25 a p, ⟨p, hp, rfl⟩, ?_⟩
-      change a + y ∈ shift25 a p
-      exact Finset.mem_image.mpr ⟨y, hyp, rfl⟩
+    rw [Finset.sup_image, Function.id_comp]
+    exact P.sup_parts_apply Finset.image_union (Finset.image_empty _)
   bot_notMem := by
     rw [Finset.mem_image]
     rintro ⟨p, hp, hzero⟩
-    have hpzero : p = ∅ := by
-      ext x
-      simp only [Finset.notMem_empty, iff_false]
-      intro hx
-      have hm : a + x ∈ shift25 a p := by
-        exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
-      rw [hzero] at hm
-      exact (Finset.notMem_empty _ hm).elim
-    subst p
-    exact P.bot_notMem hp
-
-private lemma shiftPartition25_card {s : Finset ℕ} (a : ℕ) (P : Finpartition s) :
-    #(shiftPartition25 a P).parts = #P.parts := by
-  exact Finset.card_image_iff.mpr fun _ _ _ _ h => shift25_injective a h
+    exact P.ne_empty hp (Finset.image_eq_empty.mp hzero)
 
 private def repeatPartition25 {B : ℕ} (q : ℕ) (hB : 0 < B)
     (P : Finpartition (Icc 1 B)) : Finpartition (Icc 1 (q * B)) := by
@@ -622,10 +566,8 @@ private def repeatPartition25 {B : ℕ} (q : ℕ) (hB : 0 < B)
   let part : (i : Fin q) → Finpartition (block i) := fun i => shiftPartition25 (i.1 * B) P
   have hind : (Finset.univ : Finset (Fin q)).SupIndep block := by
     rw [Finset.supIndep_iff_pairwiseDisjoint]
-    simp only [Set.PairwiseDisjoint, Set.Pairwise, Finset.mem_coe, Finset.mem_univ,
-      Function.onFun, id_eq, ne_eq, forall_const]
-    intro i j hij
-    rw [Finset.disjoint_left]
+    intro i _ j _ hij
+    refine Finset.disjoint_left.mpr ?_
     intro x hxi hxj
     simp only [block, shift25, Finset.mem_image, Finset.mem_Icc] at hxi hxj
     obtain ⟨u, ⟨hu1, huB⟩, hux⟩ := hxi
@@ -661,40 +603,14 @@ private def repeatPartition25 {B : ℕ} (q : ℕ) (hB : 0 < B)
               (x - 1) % B + B * ((x - 1) / B) + 1 = (x - 1) + 1 :=
                 congrArg (· + 1) (Nat.mod_add_div (x - 1) B)
               _ = x := Nat.sub_add_cancel hx1
-  exact {
-    parts := (Finset.univ : Finset (Fin q)).biUnion fun i => (part i).parts
-    supIndep := Finset.SupIndep.biUnion (by
-      change (Finset.univ : Finset (Fin q)).SupIndep
-        (fun i => (part i).parts.sup id)
-      have heq : (fun i => (part i).parts.sup id) = block := by
-        funext i
-        exact (part i).sup_parts
-      rw [heq]
-      exact hind)
-      (fun i _ => (part i).supIndep)
-    sup_parts := by
-      rw [Finset.sup_biUnion]
-      calc
-        (Finset.univ : Finset (Fin q)).sup (fun i => (part i).parts.sup id) =
-            (Finset.univ : Finset (Fin q)).sup block := by
-              apply Finset.sup_congr rfl
-              intro i _
-              exact (part i).sup_parts
-        _ = Icc 1 (q * B) := hsup
-    bot_notMem := by
-      rw [Finset.mem_biUnion]
-      push Not
-      exact fun i _ => (part i).bot_notMem }
+  exact (Finpartition.combine part hind).copy hsup
 
 private lemma repeatPartition25_card_le {B : ℕ} (q : ℕ) (hB : 0 < B)
     (P : Finpartition (Icc 1 B)) :
     #(repeatPartition25 q hB P).parts ≤ q * #P.parts := by
-  simp only [repeatPartition25]
-  rw [show q * #P.parts = ∑ _i : Fin q, #P.parts by simp]
-  calc
-    _ ≤ ∑ i : Fin q, #(shiftPartition25 (i.1 * B) P).parts :=
-      Finset.card_biUnion_le
-    _ = _ := by simp [shiftPartition25_card]
+  simp only [repeatPartition25, Finpartition.copy_parts, Finpartition.combine_parts]
+  refine (Finset.card_biUnion_le_card_mul _ _ #P.parts ?_).trans (by simp)
+  exact fun _ _ => Finset.card_image_le
 
 private lemma restrictedSumset_shift25 (a : ℕ) (s : Finset ℕ) :
     (shift25 a s).restrictedSumset = shift25 (2 * a) s.restrictedSumset := by
@@ -723,38 +639,14 @@ private lemma repeatPartition25_sum_le {B : ℕ} (q : ℕ) (hB : 0 < B)
     (P : Finpartition (Icc 1 B)) :
     #((repeatPartition25 q hB P).parts.biUnion Finset.restrictedSumset) ≤
       q * #(P.parts.biUnion Finset.restrictedSumset) := by
-  let U := (Finset.univ : Finset (Fin q)).biUnion fun i =>
-    shift25 (2 * (i.1 * B)) (P.parts.biUnion Finset.restrictedSumset)
-  have hsub : (repeatPartition25 q hB P).parts.biUnion Finset.restrictedSumset ⊆ U := by
-    intro z hz
-    rw [Finset.mem_biUnion] at hz
-    obtain ⟨p, hp, hzp⟩ := hz
-    simp only [repeatPartition25, Finset.mem_biUnion, Finset.mem_univ, true_and] at hp
-    obtain ⟨i, hp⟩ := hp
-    change p ∈ P.parts.image (shift25 (i.1 * B)) at hp
-    rw [Finset.mem_image] at hp
-    obtain ⟨p0, hp0, rfl⟩ := hp
-    rw [restrictedSumset_shift25] at hzp
-    dsimp [U]
-    rw [Finset.mem_biUnion]
-    refine ⟨i, Finset.mem_univ _, ?_⟩
-    rw [shift25, Finset.mem_image] at hzp ⊢
-    obtain ⟨w, hw, rfl⟩ := hzp
-    refine ⟨w, ?_, rfl⟩
-    rw [Finset.mem_biUnion]
-    exact ⟨p0, hp0, hw⟩
-  calc
-    _ ≤ #U := Finset.card_le_card hsub
-    _ ≤ ∑ i : Fin q, #(shift25 (2 * (i.1 * B))
-        (P.parts.biUnion Finset.restrictedSumset)) := Finset.card_biUnion_le
-    _ = q * #(P.parts.biUnion Finset.restrictedSumset) := by
-      have hc : ∀ i : Fin q, #(shift25 (2 * (i.1 * B))
-          (P.parts.biUnion Finset.restrictedSumset)) =
-          #(P.parts.biUnion Finset.restrictedSumset) := by
-        intro i
-        exact Finset.card_image_iff.mpr fun _ _ _ _ h => Nat.add_left_cancel h
-      simp_rw [hc]
-      simp
+  simp only [repeatPartition25, Finpartition.copy_parts, Finpartition.combine_parts,
+    Finset.biUnion_biUnion]
+  refine (Finset.card_biUnion_le_card_mul _ _ #(P.parts.biUnion Finset.restrictedSumset) ?_).trans
+    (by simp)
+  intro i _
+  simp only [shiftPartition25, Finset.image_biUnion, restrictedSumset_shift25]
+  simp only [shift25, ← Finset.biUnion_image]
+  exact Finset.card_image_le
 
 
 private lemma restrict_partition25 {s t : Finset ℕ} (P : Finpartition s) (ht : t ⊆ s) :
@@ -762,44 +654,14 @@ private lemma restrict_partition25 {s t : Finset ℕ} (P : Finpartition s) (ht :
       #Q.parts ≤ #P.parts ∧
       Q.parts.biUnion Finset.restrictedSumset ⊆
         P.parts.biUnion Finset.restrictedSumset := by
-  let raw := P.parts.image (fun p => p ∩ t)
-  have hind : raw.SupIndep id := by
-    rw [Finset.supIndep_iff_pairwiseDisjoint]
-    simp only [Set.PairwiseDisjoint, Set.Pairwise, Finset.mem_coe, raw, Finset.mem_image]
-    rintro A ⟨p, hp, rfl⟩ B ⟨q, hq, rfl⟩ hAB
-    exact (P.disjoint hp hq (fun h => hAB (congrArg (fun u => u ∩ t) h))).mono
-      (Finset.inter_subset_left) (Finset.inter_subset_left)
-  have hsup : raw.sup id = t := by
-    apply Finset.ext
-    intro x
-    rw [Finset.mem_sup]
-    constructor
-    · rintro ⟨u, hu, hxu⟩
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hu
-      exact (Finset.mem_inter.mp hxu).2
-    · intro hxt
-      obtain ⟨p, hp, hxp⟩ := P.exists_mem (ht hxt)
-      refine ⟨p ∩ t, Finset.mem_image.mpr ⟨p, hp, rfl⟩, ?_⟩
-      exact Finset.mem_inter.mpr ⟨hxp, hxt⟩
-  let Q : Finpartition t := Finpartition.ofErase raw hind hsup
-  refine ⟨Q, ?_, ?_⟩
-  · calc
-      #Q.parts ≤ #raw := Finset.card_erase_le
-      _ ≤ #P.parts := Finset.card_image_le
-  · intro z hz
-    rw [Finset.mem_biUnion] at hz ⊢
-    obtain ⟨u, huQ, hzu⟩ := hz
-    change u ∈ (P.parts.image (fun p => p ∩ t)).erase ∅ at huQ
-    have huRaw : u ∈ P.parts.image (fun p => p ∩ t) := (Finset.mem_erase.mp huQ).2
-    obtain ⟨p, hp, hup⟩ := Finset.mem_image.mp huRaw
-    subst u
-    refine ⟨p, hp, ?_⟩
-    rw [Finset.restrictedSumset] at hzu ⊢
-    obtain ⟨xy, hxy, rfl⟩ := Finset.mem_image.mp hzu
-    refine Finset.mem_image.mpr ⟨xy, ?_, rfl⟩
-    rw [Finset.mem_offDiag] at hxy ⊢
-    exact ⟨(Finset.mem_inter.mp hxy.1).1,
-      (Finset.mem_inter.mp hxy.2.1).1, hxy.2.2⟩
+  refine ⟨P.restrict ht, ?_, ?_⟩
+  · rw [Finpartition.parts_restrict]
+    exact Finset.card_erase_le.trans Finset.card_image_le
+  · rw [Finpartition.parts_restrict]
+    refine (Finset.biUnion_subset_biUnion_of_subset_left _ (Finset.erase_subset _ _)).trans ?_
+    rw [Finset.image_biUnion]
+    exact Finset.biUnion_mono fun _ _ =>
+      Finset.image_subset_image (Finset.offDiag_mono Finset.inter_subset_left)
 
 
 

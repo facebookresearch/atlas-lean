@@ -17,6 +17,7 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
 - [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
 - [Stereographic projection maps circles on the sphere to circles in the extended plane](stereographic-projection-of-circles.md)
+- [Möbius transformations form a group under composition](mobius-group.md)
 
 ## Related topics
 
@@ -27,6 +28,7 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Distances under stereographic projection](../../../Geometry/euclidean-geometry/solid-and-spherical/spherical-geometry/distances-under-stereographic-projection/README.md) and [Chordal distance on the Riemann sphere](../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md).
 - [Meromorphic functions on the Riemann sphere](../cauchy-theory/meromorphic-functions-on-the-riemann-sphere/README.md).
 - Möbius maps between discs and half-planes: [A Möbius map from the unit disk onto the upper half-plane](../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md), [Automorphisms of the open unit disc](../geometric-function-theory/unit-disc-automorphisms.md), and the classification of Möbius transformations by their trace in [Parabolic, strictly hyperbolic and elliptic Mobius transformations](../geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/parabolic-strictly-hyperbolic-and-elliptic-mobiu/README.md).
+- [The cross ratio with marked points $0$, $1$, and $\infty$ equals its input](cross-ratio-at-the-standard-triple.md)
 
 ## Sources
 

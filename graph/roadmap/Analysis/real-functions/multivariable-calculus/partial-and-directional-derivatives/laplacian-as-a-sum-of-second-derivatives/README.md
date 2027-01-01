@@ -9,6 +9,7 @@ The basis-dependent expression takes the trace of the second derivative. The Lap
 ## Statements
 
 - [An orthonormal-basis trace formula](an-orthonormal-basis-trace-formula.md) (`InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis`)
+- [Laplacian of a difference](laplacian-of-a-difference.md) (`ContDiffAt.laplacian_sub`)
 
 ## In Mathlib
 

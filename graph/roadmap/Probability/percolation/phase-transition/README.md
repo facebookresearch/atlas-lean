@@ -14,6 +14,7 @@ The percolation probability $\theta$, bounds $0 < p_c < 1$ (Peierls and enclosur
 - [Peierls argument for bond percolation](peierls-argument-for-bond-percolation/README.md)
 - [Sharp thresholds from influences](sharp-thresholds-from-influences/README.md)
 - [Uniqueness of the infinite cluster](uniqueness-of-the-infinite-cluster/README.md)
+- [Connection probabilities of bond percolation in graphs of bounded degree](connection-probabilities-in-bounded-degree-graphs.md)
 
 - [Labeled bond percolation](labeled-bond-percolation/README.md)
 - [Far exit darts on the boundary of a finite cluster](far-dart-contour/README.md)

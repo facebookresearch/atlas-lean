@@ -42,7 +42,7 @@ set_option backward.isDefEq.respectTransparency false
 
 universe u
 
-private theorem cycle_comp (k : Type u) [Field k] {C : DGCat k}
+private theorem cycle_comp (k : Type u) [CommRing k] {C : DGCat k}
     {M N P : RightModule k C} (a : M ⟶ N) (b : N ⟶ P) :
     moduleCycle (a ≫ b) = dgComp k (moduleCycle a) (moduleCycle b) rfl := by
   simp only [moduleCycle, DGFunctor.homEquivDGCycles_comp, dgCompZero_def]
@@ -53,14 +53,14 @@ private theorem cycle_pushed (k : Type u) [Field k] {C E : DGCat k}
     moduleCycle (pushedModuleMap L M N a) = L.functor.dgMap 0 (moduleCycle a) := by
   exact congrArg Subtype.val ((DGFunctor.homEquivDGCycles k _ _).apply_symm_apply _)
 
-private theorem cycle_component (k : Type u) [Field k] {C : DGCat k}
+private theorem cycle_component (k : Type u) [CommRing k] {C : DGCat k}
     {M N : RightModule k C} (a : M ⟶ N) (x : Cᵒᵖ) (r : ℤ) :
     (DGFunctor.dgApp k 0 x (moduleCycle a) : Cochain _ _ 0).v r r (by omega) =
       (moduleComponent a x).f r := by
   rw [moduleCycle, DGFunctor.dgApp_homEquivDGCycles_apply]
   simp only [moduleComponent, Cocycle.homOf, Cocycle.mk, DGNatTrans.dgApp_eq_dgClosedHom]
 
-private theorem heq_cochain (k : Type u) [Field k]
+private theorem heq_cochain (k : Type u) [CommRing k]
     (K L K' L' : Cochains k) (eK : K = K') (eL : L = L')
     (a : Cochain K L 0) (b : Cochain K' L' 0) (h : HEq a b) (r : ℤ) :
     a.v r r (by omega) ≫ (eqToIso eL).hom.f r = (eqToIso eK).hom.f r ≫ b.v r r (by omega) := by
@@ -86,7 +86,7 @@ private theorem restriction_component (k : Type u) [Field k] {A B : DGCat k}
   exact heq_cochain k _ _ _ _ _ _ _ _ h r
 
 
-private theorem tensor_comp_cast (k : Type u) [Field k]
+private theorem tensor_comp_cast (k : Type u) [CommRing k]
     {X Y Z W W' : Cochains k} (a : X ⟶ Y) (b : Z ⟶ W) (h : W = W') :
     a ⊗ₘ (b ≫ eqToHom h) = (a ⊗ₘ b) ≫ eqToHom (congrArg (fun T => Y ⊗ T) h) := by
   calc
@@ -94,7 +94,7 @@ private theorem tensor_comp_cast (k : Type u) [Field k]
     _ = (a ⊗ₘ b) ≫ (𝟙 Y ⊗ₘ eqToHom h) := (tensorHom_comp_tensorHom _ _ _ _).symm
     _ = _ := by rw [id_tensorHom, whiskerLeft_eqToHom]
 
-private theorem map_path_comp (k : Type u) [Field k] {A B C : DGCat k}
+private theorem map_path_comp (k : Type u) [CommRing k] {A B C : DGCat k}
     (f : A ⟶ B) (g : B ⟶ C) (a b : A) (xs : List A) :
     mapPathTensor (f.comp (Cochains k) g) a xs b =
       mapPathTensor f a xs b ≫ mapPathTensor g (f.obj a) (xs.map f.obj) (f.obj b) ≫
@@ -134,7 +134,7 @@ private theorem map_path_inclusion_comp (k : Type u) [Field k] {A B C : DGCat k}
     congrArg (fun t => mapPathTensor f a v.val b ≫
       mapPathTensor g (f.obj a) (v.val.map f.obj) (f.obj b) ≫ t) hi
 
-private theorem component_comp_zero (k : Type u) [Field k] {C : DGCat k}
+private theorem component_comp_zero (k : Type u) [CommRing k] {C : DGCat k}
     {M N P : RightModule k C} (a : DGHom k 0 M N) (b : DGHom k 0 N P)
     (x : Cᵒᵖ) (r : ℤ) :
     (DGFunctor.dgApp k 0 x (dgComp k a b rfl) : Cochain _ _ 0).v r r (by omega) =
@@ -172,16 +172,16 @@ private theorem restriction_naturality (k : Type u) [Field k] {A B C : DGCat k}
   simp only [← Category.assoc, ← HomologicalComplex.comp_f, R.value_eq]
   rfl
 
-private theorem comp_assoc_zero (k : Type u) [Field k] {C : DGCat k}
+private theorem comp_assoc_zero (k : Type u) [CommRing k] {C : DGCat k}
     {M N P Q : RightModule k C} (a : DGHom k 0 M N) (b : DGHom k 0 N P)
     (c : DGHom k 0 P Q) :
     dgComp k (dgComp k a b rfl) c rfl = dgComp k a (dgComp k b c rfl) rfl :=
   dgComp_assoc k a b c rfl rfl rfl
 
-private theorem cycle_id (k : Type u) [Field k] {C : DGCat k} (M : RightModule k C) :
+private theorem cycle_id (k : Type u) [CommRing k] {C : DGCat k} (M : RightModule k C) :
     moduleCycle (𝟙 M) = dgId k M := DGFunctor.homEquivDGCycles_id k
 
-private theorem inverse_square (k : Type u) [Field k] {C : DGCat k}
+private theorem inverse_square (k : Type u) [CommRing k] {C : DGCat k}
     {M M' N N' : RightModule k C} (I : M ≅ M') (J : N ≅ N')
     (a : DGHom k 0 M N) (b : DGHom k 0 M' N')
     (h : dgComp k a (moduleCycle J.hom) rfl = dgComp k (moduleCycle I.hom) b rfl) :
@@ -224,7 +224,7 @@ private theorem composition_mate (k : Type u) [Field k] {A B C : DGCat k}
   simp only [comp_assoc_zero]
   rw [← comp_assoc_zero k (Lf.unit M) (Rf.functor.dgMap 0 (moduleCycle a)), ← Lf.hom_formula]
 
-private theorem coproduct_degree_ext (k : Type u) [Field k] {I : Type u}
+private theorem coproduct_degree_ext (k : Type u) [CommRing k] {I : Type u}
     (V : I → Cochains k) (r : ℤ) {N : ModuleCat k} (a b : (∐ V).X r ⟶ N)
     (h : ∀ i, (Sigma.ι V i).f r ≫ a = (Sigma.ι V i).f r ≫ b) : a = b := by
   apply (isColimitOfPreserves (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) r)
@@ -232,7 +232,7 @@ private theorem coproduct_degree_ext (k : Type u) [Field k] {I : Type u}
   intro i
   exact h i.as
 
-private theorem diagonal_values_ext (k : Type u) [Field k] (C : DGCat k)
+private theorem diagonal_values_ext (k : Type u) [CommRing k] (C : DGCat k)
     (x : C) (y : Cᵒᵖ) (r : ℤ) (N : ModuleCat.{u} k)
     (a b : DiagonalValues C x y r →ₗ[k] N)
     (h : ∀ (n : ℕ) (v : PathVertices C n) (z : (pathTensor C y.unop v.val x).X (r + (n : ℤ))),

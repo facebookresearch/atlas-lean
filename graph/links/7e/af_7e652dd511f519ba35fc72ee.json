@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/savitch-nspace-in-dspace-squared.md"}], "id": "af_7e652dd511f519ba35fc72ee", "object": [{"location": {"declaration": "Cslib.Complexity.Savitch.NSPACE_subset_DSPACE_sq"}}]}

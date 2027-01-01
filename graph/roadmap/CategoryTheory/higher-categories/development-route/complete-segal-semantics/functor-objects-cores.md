@@ -4,21 +4,37 @@ In Rezk's complete Segal-space model, the internal exponential Y^X of complete S
 
 ## Depends on
 
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 - [Enriched Yoneda, weighted limits and Kan extension](../../../enriched-categories/development-route/enriched-yoneda-kan.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](../../../../Topology/homotopical-algebra/model-category-development/left-bousfield-localization.md)
+- [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
+- [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
+- [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
+- [Monoidal closed category](../../../monoidal-categories/closed-monoidal-categories/monoidal-closed-category.md)
+- [Self-enrichment by internal homs](../../../enriched-categories/transport-and-change-of-base/self-enrichment-by-internal-homs/statement.md)
+- [Simplicial enrichment of an ordinary category](../../../enriched-categories/simplicial-enrichment-of-an-ordinary-category/statement.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Quillen equivalences](../../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+
+## Proof depends on
+
+- [The presheaf formula for a chosen internal hom](../../../monoidal-categories/closed-monoidal-categories/closed-structures-on-functor-categories/exp-obj-iso-chosen-exp.md)
+- [The cosimplicial family of standard simplices](../../../../Topology/simplicial-homotopy-theory/simplicial-sets/the-standard-simplices-as-representables/the-cosimplicial-family-of-standard-simplices.md)
+- [Derived mapping spaces in a simplicial model category](../../../../Topology/homotopical-algebra/model-category-development/derived-mappings.md)
 
 ## Expansion
 
-1. The Rezk internal functor object Y^X, its completeness and its degree-zero derived mapping space.
-2. Equivalence arrows and paths in that object space, giving the one-fold core interpretation.
-3. Evaluation, identity, composition and currying through the Cartesian closed universal property.
-4. Strong, lax and oplax functor objects between complete n-fold Segal spaces.
-5. Symmetric monoidal Γ diagrams, their derived mapping spaces, and their lax/oplax functor objects.
-6. The named local weak classes and derived presentation comparisons used in each construction.
+1. For complete Segal spaces $X,Y$, the identification of the degree-zero space of $Y^X$ with the simplicial mapping space $\operatorname{Map}(X,Y)$ and its comparison with the derived mapping space in Rezk's model.
+2. For functors $F,G:X\to Y$, the weak equivalence between the space of equivalences from $F$ to $G$ in $Y^X$ and the path space from $F$ to $G$ in $\operatorname{Map}(X,Y)$.
+3. For complete Segal spaces $X,Y,Z$, evaluation $X\times Y^X\to Y$, the identity point of $X^X$, composition $Y^X\times Z^Y\to Z^X$ and the currying bijection between maps $X\times Z\to Y$ and maps $Z\to Y^X$.
+4. For complete $n$-fold Segal spaces $B,C$ with $n\ge 1$, the derived product adjunction for the strong functor object and the complete functor objects with lax and oplax transformations.
+5. The identification of the object space of each of these three functor objects with the derived mapping space from $B$ to $C$.
+6. For symmetric monoidal $B,C$, the derived mapping space of special Γ diagrams and the functor objects with symmetric monoidal lax and oplax transformations.
 
 ## Source-specific criteria
 

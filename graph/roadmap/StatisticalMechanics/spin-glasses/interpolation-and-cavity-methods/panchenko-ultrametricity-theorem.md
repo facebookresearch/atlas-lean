@@ -14,8 +14,6 @@ $$
 \mathbb{P}\Big(R_{1,2} \ge \min\big(R_{1,3},\, R_{2,3}\big)\Big) = 1.
 $$
 
-Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces the Gibbs overlap distribution to coincide with a Ruelle probability cascade (hierarchical tree of pure states), which in turn yields the matching Aizenman–Sims–Starr cavity lower bound completing the proof of the Parisi formula for general mixed $p$-spin models.
-
 ## Depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
@@ -24,16 +22,20 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 ## Proof depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
+- [Existence of regular conditional distributions](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md): the law of $R_{1,n+1}$ given $R^n$
+- [Uniqueness of the conditional expectation](../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md): identification of each conditional moment
+- [Compactly supported measures are determined by their moments](../../../Analysis/harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/ext-of-forall-integral-pow-eq-of-compl-i.md): uniqueness of the overlap law on $[-1,1]$ given its moments
+- [Invariance under overlap reweighting](overlap-reweighting-invariance.md): the invariance principle used in the proof of random-measure ultrametricity
 - [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
 - [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md)
+- [The support of a measure on a hereditarily Lindelöf space is conull](../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/support-of-a-measure-is-conull.md): upper bound for the norms of the replicas
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): lower bound for these norms
 
 ## Background
 
 - [The Parisi formula for the SK model](../sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md): Parisi formula for the Sherrington–Kirkpatrick model
-
-## Expansion
-
-- Prove that the identities above for the power test functions $R_{1,n+1}^p$ imply the same identities for bounded [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) test functions of $R_{1,n+1}$ on $[-1,1]$ (not covered in Panchenko, 2015, arXiv:1112.1003v2, Section 1).
+- [Ruelle probability cascades](../spherical-parisi-and-cavity-bridge/ruelle-probability-cascades.md): random ultrametric overlap arrays
+- [Aizenman–Sims–Starr extended variational cavity principle](../spherical-parisi-and-cavity-bridge/aizenman-sims-starr-extended-variational-principle.md): a lower bound for the free energy by overlap structures
 
 ## Sources
 
@@ -41,3 +43,4 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 - D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
 - arXiv:1112.1003v2 (2015), read; published as *Annals of Mathematics* 177 (2013), 383–393.
+- D. Panchenko, ["The Parisi ultrametricity conjecture"](https://doi.org/10.4007/annals.2013.177.1.8), *Annals of Mathematics* 177 (2013), p. 383, (1.1)–(1.2) (bounded measurable tests and the conditional mixture for random measures), and pp. 385–386, Theorem 2, (2.4) (overlap reweighting).

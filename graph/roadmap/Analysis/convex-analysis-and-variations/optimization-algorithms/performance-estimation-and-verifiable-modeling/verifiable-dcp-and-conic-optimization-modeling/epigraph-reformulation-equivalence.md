@@ -1,26 +1,41 @@
 # Epigraph reformulation equivalence and convexity characterization
 
-A function $f \colon \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$ is convex if and only if its epigraph $\operatorname{epi}(f) = \{(x, t) \in \mathbb{R}^n \times \mathbb{R} : f(x) \le t\}$ is convex, and minimizing $f_0(x)$ over $x \in C$ is exactly equivalent to minimizing the linear objective $t$ over $(x, t) \in \operatorname{epi}(f_0) \cap (C \times \mathbb{R})$.
-
-Let $C \subseteq \mathbb{R}^n$ be a set and let $f_0 \colon \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$ be proper. Define the **epigraph** of $f_0$ by $\operatorname{epi}(f_0) := \{(x, t) \in \mathbb{R}^n \times \mathbb{R} : f_0(x) \le t\}$.
-
-**Convexity characterization:** $f_0$ is convex if and only if $\operatorname{epi}(f_0)$ is a convex subset of $\mathbb{R}^n \times \mathbb{R}$ (and $f_0$ is lower semicontinuous iff $\operatorname{epi}(f_0)$ is closed).
-
-**Optimization equivalence:** Consider the original problem $(P)$: $\inf\{f_0(x) : x \in C\}$ and its **epigraph form** $(P_{\text{epi}})$:
+Let $n$ be a nonnegative integer and $C \subseteq \mathbb{R}^n$ any set, possibly empty.
+Let $f_0 \colon \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$ be proper, meaning that its domain
+$\operatorname{dom} f_0 = \{x : f_0(x) < +\infty\}$ is nonempty. Its **epigraph** is
 
 $$
-\inf_{(x, t) \in \mathbb{R}^n \times \mathbb{R}} \bigl\{\, t : (x, t) \in \operatorname{epi}(f_0),\; x \in C \,\bigr\}.
+\operatorname{epi}(f_0) = \{(x,t) \in \mathbb{R}^n \times \mathbb{R} : f_0(x) \le t\}.
 $$
 
-Then $\operatorname{val}(P) = \operatorname{val}(P_{\text{epi}})$ in $[-\infty, +\infty]$. Specifically, every $x \in C \cap \operatorname{dom} f_0$ lifts to the feasible pair $(x, f_0(x))$ with equal objective value $f_0(x)$; conversely, every feasible $(x, t)$ of $(P_{\text{epi}})$ projects to $x \in C \cap \operatorname{dom} f_0$ with $f_0(x) \le t$. Consequently, for $x^\star \in C \cap \operatorname{dom} f_0$, $x^\star$ is optimal for $(P)$ if and only if $(x^\star, f_0(x^\star))$ is optimal for $(P_{\text{epi}})$, and every optimal $(x^\star, t^\star)$ of $(P_{\text{epi}})$ satisfies $t^\star = f_0(x^\star)$ with $x^\star$ optimal for $(P)$.
+**Convexity characterization:** $f_0$ is convex if and only if $\operatorname{epi}(f_0)$ is convex,
+and $f_0$ is lower semicontinuous if and only if $\operatorname{epi}(f_0)$ is closed.
+Here convexity of $f_0$ means that for all $x,y \in \mathbb{R}^n$ and $0 < \theta < 1$,
 
-## Depends on
+$$
+f_0(\theta x + (1-\theta)y) \le \theta f_0(x) + (1-\theta) f_0(y),
+$$
 
-- [Lower semicontinuous functions have closed epigraphs](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/is-closed-epi-real.md)
+where a positive multiple of $+\infty$ is $+\infty$.
 
-## Proof depends on
+**Optimization equivalence:** Compare minimizing $f_0$ over $C$ with minimizing the linear
+objective $t$ over the feasible pairs $(x,t) \in \operatorname{epi}(f_0)$ with $x \in C$.
+Their values agree in $[-\infty,+\infty]$, with $\inf \emptyset = +\infty$:
 
-- [Lower semicontinuous functions have closed epigraphs](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/is-closed-epi-real.md)
+$$
+\inf_{x \in C} f_0(x) = \inf_{(x,t) \in \operatorname{epi}(f_0),\, x \in C} t.
+$$
+
+No convexity or lower semicontinuity is required for this equivalence, and $C$ need not meet
+$\operatorname{dom} f_0$.
+
+- Each $x \in C \cap \operatorname{dom} f_0$ lifts to a feasible pair $(x,f_0(x))$ with the same
+  objective value. Conversely, every feasible $(x,t)$ projects to $x \in C \cap \operatorname{dom} f_0$
+  with $f_0(x) \le t$.
+- For $x^\star \in C \cap \operatorname{dom} f_0$, $x^\star$ minimizes $f_0$ over $C$ if and only if
+  $(x^\star,f_0(x^\star))$ minimizes $t$ over the feasible pairs.
+- Every optimal feasible pair $(x^\star,t^\star)$ satisfies $t^\star = f_0(x^\star)$, and $x^\star$
+  minimizes $f_0$ over $C$.
 
 ## Informally uses
 
@@ -28,5 +43,5 @@ Then $\operatorname{val}(P) = \operatorname{val}(P_{\text{epi}})$ in $[-\infty, 
 
 ## Sources
 
-- S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004, Section 3.1.7, Section 4.1.1 (optimal points are feasible, so lie in the domain of the problem) and Section 4.1.3 (eq. (4.11)), [book site](https://web.stanford.edu/~boyd/cvxbook/).
-- R. T. Rockafellar, *Convex Analysis*, Princeton University Press, 1970, Section 4, [doi:10.1515/9781400873173](https://doi.org/10.1515/9781400873173).
+- S. Boyd and L. Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), Cambridge University Press, 2004, §§3.1.1–3.1.2 and 3.1.7 (pp. 67–68, 75), §4.1.1 (pp. 127–128), §4.1.3 (eq. (4.11), p. 134) and Appendix A.3.3 (pp. 639–640). The book uses closed sublevel sets and problems given by constraint functions. The lower semicontinuity formulation and the equivalence for arbitrary $C$, including the equality of infima and the lift and projection, are derived here.
+- R. T. Rockafellar, *Convex Analysis*, Princeton University Press, 1970, Section 4 (not read; unverified).

@@ -26,13 +26,15 @@ included.
 
 namespace MathlibExt.Analysis.Fourier.RectangularDFTAdapter
 
-/-- Transform every row: `ZMod.dft` along the column index `j` for each fixed row `i`. -/
-noncomputable def rowDFT {m n : ℕ} [NeZero m] [NeZero n] (x : ZMod m × ZMod n → ℂ) :
+/-- Transform every row: `ZMod.dft` along the column index `j` for each fixed row `i`. Only the
+row length `n` must be positive; the number of rows `m` is arbitrary. -/
+noncomputable def rowDFT {m n : ℕ} [NeZero n] (x : ZMod m × ZMod n → ℂ) :
     ZMod m × ZMod n → ℂ :=
   fun p => ZMod.dft (fun j : ZMod n => x (p.1, j)) p.2
 
-/-- Transform every column: `ZMod.dft` along the row index `i` for each fixed column. -/
-noncomputable def columnDFT {m n : ℕ} [NeZero m] [NeZero n] (y : ZMod m × ZMod n → ℂ) :
+/-- Transform every column: `ZMod.dft` along the row index `i` for each fixed column. Only the
+column length `m` must be positive; the number of columns `n` is arbitrary. -/
+noncomputable def columnDFT {m n : ℕ} [NeZero m] (y : ZMod m × ZMod n → ℂ) :
     ZMod m × ZMod n → ℂ :=
   fun p => ZMod.dft (fun i : ZMod m => y (i, p.2)) p.1
 
@@ -41,13 +43,15 @@ noncomputable def rowColumnDFT {m n : ℕ} [NeZero m] [NeZero n] (x : ZMod m × 
     ZMod m × ZMod n → ℂ :=
   columnDFT (rowDFT x)
 
-/-- Inverse transform of every row: `ZMod.dft.symm` along the column index. -/
-noncomputable def rowInvDFT {m n : ℕ} [NeZero m] [NeZero n] (X : ZMod m × ZMod n → ℂ) :
+/-- Inverse transform of every row: `ZMod.dft.symm` along the column index. Only the row
+length `n` must be positive; the number of rows `m` is arbitrary. -/
+noncomputable def rowInvDFT {m n : ℕ} [NeZero n] (X : ZMod m × ZMod n → ℂ) :
     ZMod m × ZMod n → ℂ :=
   fun p => ZMod.dft.symm (fun l : ZMod n => X (p.1, l)) p.2
 
-/-- Inverse transform of every column: `ZMod.dft.symm` along the row index. -/
-noncomputable def columnInvDFT {m n : ℕ} [NeZero m] [NeZero n] (X : ZMod m × ZMod n → ℂ) :
+/-- Inverse transform of every column: `ZMod.dft.symm` along the row index. Only the column
+length `m` must be positive; the number of columns `n` is arbitrary. -/
+noncomputable def columnInvDFT {m n : ℕ} [NeZero m] (X : ZMod m × ZMod n → ℂ) :
     ZMod m × ZMod n → ℂ :=
   fun p => ZMod.dft.symm (fun k : ZMod m => X (k, p.2)) p.1
 
@@ -154,28 +158,28 @@ theorem rectangularInvDFT_eq_invDft2Sum {m n : ℕ} [NeZero m] [NeZero n]
   intro l _
   exact char_mul_inv X i k j l
 
-private lemma columnInvDFT_columnDFT {m n : ℕ} [NeZero m] [NeZero n]
+private lemma columnInvDFT_columnDFT {m n : ℕ} [NeZero m]
     (y : ZMod m × ZMod n → ℂ) : columnInvDFT (columnDFT y) = y := by
   funext p
   obtain ⟨i, j⟩ := p
   simp only [columnInvDFT, columnDFT]
   exact congrFun (LinearEquiv.symm_apply_apply ZMod.dft (fun i => y (i, j))) i
 
-private lemma rowInvDFT_rowDFT {m n : ℕ} [NeZero m] [NeZero n]
+private lemma rowInvDFT_rowDFT {m n : ℕ} [NeZero n]
     (y : ZMod m × ZMod n → ℂ) : rowInvDFT (rowDFT y) = y := by
   funext p
   obtain ⟨i, j⟩ := p
   simp only [rowInvDFT, rowDFT]
   exact congrFun (LinearEquiv.symm_apply_apply ZMod.dft (fun j => y (i, j))) j
 
-private lemma columnDFT_columnInvDFT {m n : ℕ} [NeZero m] [NeZero n]
+private lemma columnDFT_columnInvDFT {m n : ℕ} [NeZero m]
     (y : ZMod m × ZMod n → ℂ) : columnDFT (columnInvDFT y) = y := by
   funext p
   obtain ⟨i, j⟩ := p
   simp only [columnDFT, columnInvDFT]
   exact congrFun (LinearEquiv.apply_symm_apply ZMod.dft (fun i => y (i, j))) i
 
-private lemma rowDFT_rowInvDFT {m n : ℕ} [NeZero m] [NeZero n]
+private lemma rowDFT_rowInvDFT {m n : ℕ} [NeZero n]
     (y : ZMod m × ZMod n → ℂ) : rowDFT (rowInvDFT y) = y := by
   funext p
   obtain ⟨i, j⟩ := p
@@ -214,7 +218,7 @@ private lemma col_step {m n : ℕ} [NeZero m] [NeZero n] (x y : ZMod m × ZMod n
   simp only [columnInvDFT, rowColumnDFT, columnDFT]
   exact congrFun (invDFT_mul_dft_1d _ _) a
 
-private lemma row_step {m n : ℕ} [NeZero m] [NeZero n] (x y : ZMod m × ZMod n → ℂ)
+private lemma row_step {m n : ℕ} [NeZero n] (x y : ZMod m × ZMod n → ℂ)
     (s i : ZMod m) (t : ZMod n) :
     ZMod.dft.symm (fun l => rowDFT x (i, l) * rowDFT y (s - i, l)) t =
       ∑ j, x (i, j) * y (s - i, t - j) := by

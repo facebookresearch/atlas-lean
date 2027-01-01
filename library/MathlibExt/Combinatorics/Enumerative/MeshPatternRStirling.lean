@@ -173,16 +173,6 @@ private theorem meshWantedCount_eq_meshN {n k : ℕ} (hn : 0 < n)
   rw [houter]
   congr 1
 
--- Helper N9: the Wanted generating sum equals the canonical polynomial.
-private theorem sum_X_pow_meshWantedCount_eq_PolyN {n k : ℕ} (hn : 0 < n) :
-    (∑ σ : Equiv.Perm (Fin n), (Polynomial.X : Polynomial ℕ) ^ meshWantedCount k σ) =
-      PolyN n k := by
-  show (∑ σ : Equiv.Perm (Fin n), (Polynomial.X : Polynomial ℕ) ^ meshWantedCount k σ) =
-    ∑ σ : Equiv.Perm (Fin n), (Polynomial.X : Polynomial ℕ) ^ meshN k σ
-  apply Finset.sum_congr rfl
-  intro σ _
-  rw [meshWantedCount_eq_meshN hn σ]
-
 /--
 **Distribution of the canonical mesh-pattern statistic.** Let $2 \le k \le n$ and let $j$ be a
 natural number. For a permutation $\sigma$ of $\{1, \dots, n\}$ with positions numbered

@@ -12,6 +12,7 @@
 - [Composition of circle reparametrizations](comp-2.md)
 - [Isotopy of parametrized knots](isotopic.md)
 - [Isotopy of parametrized links](isotopic-2.md)
+- [Connected sum of oriented knots](connected-sum-of-oriented-knots.md)
 - [Trace of a parametrized link](trace.md)
 - [Total contour length of a parametrized link](total-contour-length.md)
 - [Ropelength ratio of a parametrized link](ropelength-ratio.md)

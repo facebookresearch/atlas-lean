@@ -5,19 +5,18 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Consider a p
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Field](../../rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Field](../../rings-and-fields/field.md), with coefficients in $F$, not restricted to the prime field.
+- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), with `Polynomial.Monic` and divisibility in $F[X]$.
 
 ## Proof depends on
 
 None; this is a definition.
 
-## Expansion
-
-Use the indicated coefficient field and divisibility in its polynomial ring. The prime-field additive-polynomial case is related reading, not a restriction of the coefficients here.
-
 ## Related results
 
+- [Monicity in terms of the leading coefficient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/Defs.lean#L59-L60 "Polynomial.Monic")
+- [Divisibility in terms of a factor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Divisibility/Basic.lean#L60-L61 "dvd_def")
+- [Subspace root polynomial](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial.md)
 - [Additive polynomials over $\mathbb{F}_p$](../../../Logic/model-theory/part-01/diophantine-definability-with-additive-polynomia/additive-polynomials.md)
 - [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/vanishing-test.md)
 

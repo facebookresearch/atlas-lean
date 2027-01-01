@@ -2,7 +2,7 @@
 
 Edge universality compares the extreme eigenvalues of a random matrix with those of a Gaussian ensemble. The statements for generalized Wigner ensembles and for real Wigner matrices with identically distributed entries use different assumptions.
 
-- **Subexponential generalized Wigner ensembles.** The [edge comparison theorem for generalized Wigner matrices](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/dyson-bm-bulk-and-edge-universality/edge-dyson-bm-relaxation-and-tracy-widom-universality.md) specifies the normalized variance profile and compares the rescaled eigenvalues with the GOE in the real symmetric class or the GUE in the complex Hermitian class. The [GUE edge limit](gue-edge-scaling-tracy-widom-limit.md) describes the largest eigenvalue in the Gaussian unitary case.
+- **Subexponential generalized Wigner ensembles.** The [edge comparison theorem for generalized Wigner matrices](../../high-dimensional-probability/random-matrices/wigner-s-semicircle-law/dyson-bm-bulk-and-edge-universality/edge-universality-for-generalized-wigner-matrices.md) specifies the normalized variance profile and compares the rescaled eigenvalues with the GOE in the real symmetric class or the GUE in the complex Hermitian class. The [GUE edge limit](gue-edge-scaling-tracy-widom-limit.md) describes the largest eigenvalue in the Gaussian unitary case.
 - **Identically distributed real entries.** The [sharp tail criterion for the real Wigner upper edge](sharp-real-wigner-edge-tail-criterion.md) concerns the largest eigenvalue, centered at $2$ and scaled by $N^{2/3}$, with the entries of the matrix divided by $\sqrt N$. It states the tail condition directly rather than assuming a finite fourth moment.
 
 ## Ingredients of the edge comparison

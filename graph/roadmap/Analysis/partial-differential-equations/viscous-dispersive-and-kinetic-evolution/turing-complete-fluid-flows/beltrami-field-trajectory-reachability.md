@@ -20,11 +20,19 @@ The field is fixed; the points and open sets of the definition of Turing complet
 
 ## Proof depends on
 
+- [Beltrami continuation of entire planar potential gradients](beltrami-continuation-of-entire-planar-potential-gradients.md)
+- [A weakly robust Turing complete gradient field on the plane](weakly-robust-turing-complete-gradient-field.md)
 - [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 
-The proof constructs a smooth function $f$ on $\mathbb R^2$ whose gradient field is Turing complete in a robust way, approximates $f$ by an entire function $F$ so closely that $\nabla_{\mathbb R^2} F$ is still Turing complete, and then extends $\nabla_{\mathbb R^2} F$ to a Beltrami field $u$ on all of $\mathbb R^3$ with $u(x, y, 0) = \partial_x F\, \partial_x + \partial_y F\, \partial_y$, by a global Cauchy–Kovalevskaya theorem for the curl operator proved in the same paper for entire Cauchy data. The plane $\{z = 0\}$ is invariant under the flow of $u$, so $u$ inherits Turing completeness, and the undecidability of the halting problem gives the undecidable trajectories. Earlier Turing complete steady Euler flows in dimension $3$ used a metric adapted to the construction rather than the Euclidean one. A good expansion links pages for the global Cauchy–Kovalevskaya theorem for the curl operator with entire Cauchy data and for the robustly Turing complete gradient field on $\mathbb R^2$ (Sections 3 and 4 of the source).
+Add a page for the entire approximation theorem used in Section 5, with pointwise error bounds on a smooth planar function and its first derivatives.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Earlier Turing complete steady Euler flows in dimension $3$ used a metric adapted to the construction rather than the Euclidean one.
 
 ## Sources
 

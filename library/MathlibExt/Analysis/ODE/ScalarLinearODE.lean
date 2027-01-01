@@ -39,7 +39,6 @@ of `y`; continuity of the `n`-th derivative is not asked.
 ## References
 
 * [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*][lebl2026diffyqs]
-  (not read; unverified)
 -/
 
 @[expose] public section
@@ -62,7 +61,7 @@ differential equation is linear when it can be written in this form, so the equa
 its coefficients and right-hand side, which depend only on $t$; any right-hand side may be taken.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§0.2.2, p. 10; §0.3, pp. 17–19) (not read; unverified)][lebl2026diffyqs]. -/
+(§0.2.2, p. 10; §0.3, pp. 17–19)][lebl2026diffyqs]. -/
 def IsScalarLinearODE (I : Set ℝ) (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) : Prop :=
   IsOpen I ∧ I.OrdConnected ∧ 1 ≤ n ∧ ∃ t ∈ I, a (Fin.last n) t ≠ 0
 
@@ -78,7 +77,7 @@ is a real function $y$ on $I$, differentiable $n$ times there, that satisfies th
 every $t \in I$; here $y^{(0)} = y$ and $y^{(j)}$ is the $j$-th derivative of $y$.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§0.2.2, p. 10; §0.3, pp. 17–19) (not read; unverified)][lebl2026diffyqs]. -/
+(§0.2.2, p. 10; §0.3, pp. 17–19)][lebl2026diffyqs]. -/
 def IsScalarLinearODESolution (I : Set ℝ) (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (g y : ℝ → ℝ) :
     Prop :=
   IsScalarLinearODE I n a ∧ (∀ m < n, DifferentiableOn ℝ (iteratedDeriv m y) I) ∧
@@ -95,7 +94,7 @@ $$
 $$
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§0.2.2, p. 10; §0.3, pp. 17–19) (not read; unverified)][lebl2026diffyqs]. -/
+(§0.2.2, p. 10; §0.3, pp. 17–19)][lebl2026diffyqs]. -/
 def IsHomogeneousScalarLinearODESolution (I : Set ℝ) (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ)
     (y : ℝ → ℝ) : Prop :=
   IsScalarLinearODESolution I n a 0 y

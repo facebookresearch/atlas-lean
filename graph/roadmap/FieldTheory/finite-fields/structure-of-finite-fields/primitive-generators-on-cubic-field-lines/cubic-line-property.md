@@ -28,6 +28,7 @@ Thus outside the set, for every eligible $\gamma$ and every nonzero $\beta$ one 
 - The authors report that after reducing the pairs $(\beta,\gamma)$ by symmetries of the line, their finite-field computations verified the line property in every remaining candidate case (§§4–5, pp. 6–9).
 - [Improved character-sum bound on a scaled cubic line](cubic-line-character-sum-bound.md)
 - [Reduced search criterion for primitive points on cubic lines](cubic-line-reduced-search.md)
+- [Powers below the degree of the minimal polynomial are linearly independent](../../../../RingTheory/algebras-and-differentials/generators-and-presentations-of-algebras/power-bases-of-algebras/independence-of-powers-below-the-minimal-degree.md)
 
 ## Expansion
 

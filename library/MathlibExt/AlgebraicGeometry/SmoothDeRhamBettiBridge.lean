@@ -115,7 +115,13 @@ def formDifferential (p : ℕ) : formPresheaf n M p ⟶ formPresheaf n M (p + 1)
 def sheafDifferential (p : ℕ) : formSheaf n M p ⟶ formSheaf n M (p + 1) :=
   (presheafToSheaf (Opens.grothendieckTopology M) (ModuleCat.{0} ℝ)).map (formDifferential n M p)
 
-variable [ExteriorTheory ℝ (Ambient n) M]
+/-- The global exterior-derivative laws `ExteriorTheory` are the case `U = ⊤` of
+`LocalExteriorTheory`, so they need not be assumed separately. -/
+instance localExteriorTheory_toExteriorTheory : ExteriorTheory ℝ (Ambient n) M where
+  smooth p α := LocalExteriorTheory.smooth (n := n) ⊤ p α
+  add p α β := LocalExteriorTheory.add (n := n) ⊤ p α β
+  smul p c α := LocalExteriorTheory.smul (n := n) ⊤ p c α
+  square_zero p α := LocalExteriorTheory.square (n := n) ⊤ p α
 
 def constantFormPresheafMap {p : ℕ} (alpha : RealForms n M p) :
     (Functor.const (Opens M)ᵒᵖ).obj (ModuleCat.of ℝ ℝ) ⟶ formPresheaf n M p where
@@ -255,13 +261,17 @@ def constantTensorUnit : realConstantSheaf M ⟶
     (constantTensorPresheafMap M)
 
 class IntegerCoefficientTheory : Prop where
-  [additive : (extendIntegerSheaf M).Additive]
   [limits : PreservesFiniteLimits (extendIntegerSheaf M)]
   [colimits : PreservesFiniteColimits (extendIntegerSheaf M)]
   [unitIso : IsIso (constantTensorUnit M)]
 
-attribute [instance] IntegerCoefficientTheory.additive IntegerCoefficientTheory.limits
+attribute [instance] IntegerCoefficientTheory.limits
   IntegerCoefficientTheory.colimits IntegerCoefficientTheory.unitIso
+
+/-- The real scalar extension of integer sheaves is additive. -/
+instance IntegerCoefficientTheory.additive [IntegerCoefficientTheory M] :
+    (extendIntegerSheaf M).Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 variable [IntegerCoefficientTheory M]
 

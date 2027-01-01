@@ -10,7 +10,22 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Ladder renewal growth in the symmetric Lévy-flight regime](levy-ladder-renewal-asymptotics.md)
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
+- [Time reversal of a finite random walk](time-reversal-of-a-random-walk.md)
+- [The top gap of a reversed path is the original bottom gap](top-gap-of-a-reversed-path.md)
+- [Top and bottom gaps of a random walk have the same law](equal-laws-of-the-extreme-gaps.md)
+- [Mean of the stationary first gap for integrable increments](mean-of-the-stationary-first-gap-for-integrable-increments.md)
 - [Mean of the stationary first gap across the Lévy index one](stationary-levy-first-gap-mean-transition.md)
+- [Positive-meander occupation measure](positive-meander-occupation-measure.md)
+- [Strict ladder renewal measure equals positive-meander occupation](ladder-renewal-meander-identity.md)
+- [Pollaczek–Spitzer transform of positive-meander occupation at one](meander-transform-at-one.md)
+- [Ordinary Laplace transform of cumulative meander occupation](meander-cumulative-laplace-transform.md)
+- [Scaled log-integral limit for a symmetric Lévy-flight increment law](levy-scaled-log-integral-limit.md)
+- [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md) — constructs the two chains by splitting increments according to their arrival positions.
+- [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md) — gives the joint total-variation limit at any fixed number of ranks from the top.
+- [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md) — identifies the two independent post-start minima with first ladder-height laws.
+- [First ladder-height tail from the renewal function](first-ladder-height-tail-from-renewal-function.md) — integrates the density of the exiting jump against the ascending ladder renewal function.
+- [Rescaling a shifted power integral of ladder renewal growth](shifted-power-integral-of-ladder-renewal-growth.md) — Gives a uniform integrable bound and evaluates the limiting beta integral.
+- [Density tail of the first ascending ladder height of a Lévy flight](levy-first-ascending-ladder-height-density-tail.md) — Obtains the exact density constant directly from the renewal measure, including its atom at zero.
 
 ## Sources
 

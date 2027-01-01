@@ -5,3 +5,4 @@ For $N>0$, a real eigenvalue vector $\lambda\in\mathbb R^N$, a field vector $c\i
 ## Sources
 
 - [Pinned source definition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InvariantIsing.lean#L14-L226) (not read; unverified)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

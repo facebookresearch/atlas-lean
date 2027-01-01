@@ -84,7 +84,6 @@ public theorem multispecies_transport_conserved_combinations
     (hsub : Set.prod I (Set.Icc a b) ⊆ U)
     (hc : ContDiffOn ℝ 1 (Function.uncurry c) U)
     (hJ : ContDiffOn ℝ 1 (Function.uncurry J) U)
-    (hr : Continuous r)
     (hpde : ∀ t ∈ I, ∀ x ∈ Set.Icc a b, ∀ i,
       deriv (fun τ => c τ x i) t
         + MathlibExt.Probability.FokkerPlanck.divergence (fun y k => J t y i k) x
@@ -100,7 +99,6 @@ public theorem multispecies_transport_conserved_combinations
             = ∫ x in Set.Icc a b, ∑ i, l i * c t₂ x i)
     := by
   classical
-  have _ := hr
   let u : ℝ → (Fin 3 → ℝ) → ℝ := fun t x => ∑ i, l i * c t x i
   let q : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ := fun t x k => ∑ i, l i * J t x i k
   have hu : ContDiffOn ℝ 1 (Function.uncurry u) U :=

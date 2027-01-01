@@ -2,7 +2,7 @@
 
 Integer programming, semidefinite programming, and approximation paradigms: Jain's iterative rounding for survivable network design, primal–dual covering LPs, Arora–Rao–Vazirani SDP rounding for sparsest cut, the Sherali–Adams, Lovász–Schrijver, and Lasserre / Sum-of-Squares hierarchies, SDP Slater duality, and Lovász theta on perfect graphs.
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Survivable network design and its cut-covering relaxation](survivable-network-design/README.md)
 - [Laminar basis uncrossing lemma for survivable network design](laminar-basis-uncrossing-lemma.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
 - [Jain's iterative rounding 2-approximation for survivable network design](jain-iterative-rounding-sndp-theorem.md)
@@ -10,7 +10,9 @@ Integer programming, semidefinite programming, and approximation paradigms: Jain
 - [Value of a covering integer program](optimum.md)
 - [Primal–dual approximation schema for covering linear programs](primal-dual-approximation-schema-for-covering-lps.md)
 - [Negative-type metrics and the Goemans–Linial SDP relaxation](negative-type-metric-and-goemans-linial-sdp.md)
-- [Arora–Rao–Vazirani structure theorem for negative-type metrics](arv-structure-theorem-for-negative-type-metrics.md)
+- [Spread representations and Δ-separated sets](delta-separated-sets-and-spread-representations.md)
+- [Set-find reaches a separation of order log^(−2/3) n](set-find-reaches-log-two-thirds-separation.md)
+- [The ARV structure theorem](arv-structure-theorem-statement.md)
 - [Arora–Rao–Vazirani sparsest cut approximation theorem](arora-rao-vazirani-sparsest-cut-theorem.md)
 - [Sherali–Adams polyhedral lift-and-project hierarchy](sherali-adams-polyhedral-hierarchy.md)
 - [Monotonicity and exactness of the Sherali–Adams hierarchy](sherali-adams-hierarchy-exactness.md)

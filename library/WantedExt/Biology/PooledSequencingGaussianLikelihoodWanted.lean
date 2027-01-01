@@ -71,7 +71,7 @@ def IsLikelihoodEstimate {Θ : Type*} (ℓ : Θ → ℝ) (A : Set Θ) (θ : Θ) 
   `likelihoodRatioStatistic ℓ θ₀ θ₁ = 2 (log ℓ θ₁ - log ℓ θ₀)`, and it is nonnegative. -/
 def LikelihoodInference {Θ : Type*} (ℓ : Θ → ℝ) (admissible : Set Θ) : Prop :=
   (∀ (A : Set Θ) (θ : Θ), A ⊆ admissible →
-    IsLikelihoodEstimate ℓ A θ ↔ θ ∈ A ∧ ∀ ζ ∈ A, ℓ ζ ≤ ℓ θ) ∧
+    (IsLikelihoodEstimate ℓ A θ ↔ θ ∈ A ∧ ∀ ζ ∈ A, ℓ ζ ≤ ℓ θ)) ∧
   (∀ (A₀ A₁ : Set Θ) (θ₀ θ₁ : Θ), A₀ ⊆ A₁ → A₁ ⊆ admissible →
     IsLikelihoodEstimate ℓ A₀ θ₀ → IsLikelihoodEstimate ℓ A₁ θ₁ →
     0 < ℓ θ₀ → 0 < ℓ θ₁ →

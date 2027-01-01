@@ -1,6 +1,6 @@
 # Under bilateral free disposal a single contract dominates a menu whose working types have a least element
 
-In [screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), take two efforts, $E = \{0, 1\}$, let $\Theta$ be a compact topological space, and let $\succeq$ be a continuous weak order on $\Theta$ (complete and transitive, with closed upper and lower contour sets), as in the source's Proposition 3. Write $\Delta p^\theta = p^\theta_1 - p^\theta_0$ and $\Delta c^\theta = c^\theta_1 - c^\theta_0$, and call a vector $g \in \mathbb{R}^N$ *nondecreasing* if $g_1 \le \dots \le g_N$. Assume:
+In the [screening model](screening-moral-hazard/screening-model.md), take the discrete effort space $E=\{0,1\}$, let $\Theta$ be a compact topological space, and let $\succeq$ be a transitive relation on $\Theta$. Write $\Delta p^\theta = p^\theta_1 - p^\theta_0$ and $\Delta c^\theta = c^\theta_1 - c^\theta_0$, and call a vector $g \in \mathbb{R}^N$ *nondecreasing* if $g_1 \le \dots \le g_N$. Assume:
 
 1. *incremental distributions are ordered*: if $\theta_H \succeq \theta_L$ then $\sum_i \Delta p^{\theta_H}_i g_i \ge \sum_i \Delta p^{\theta_L}_i g_i$ for every nondecreasing $g$;
 2. *incremental costs are nonincreasing in type*: if $\theta_H \succeq \theta_L$ then $\Delta c^{\theta_H} \le \Delta c^{\theta_L}$;
@@ -13,6 +13,8 @@ A contract $w$ satisfies *bilateral free disposal* if $0 \le w_{i+1} - w_i \le x
 $$
 u^\theta_{\bar e(\theta)}(\bar w) \ \ge\ u^\theta_{e(\theta)}(w^\theta) \quad \text{for every } \theta \in \Theta .
 $$
+
+## Proof sketch
 
 *Why.* If $\Theta_1$ is empty, let $w^* = 0$; otherwise let $w^* = w^{\theta^*}$. In the second case, incentive compatibility of type $\theta^*$ against effort $0$ gives $a := \sum_i \Delta p^{\theta^*}_i w^*_i \ge \Delta c^{\theta^*}$, and $a \ge 0$ by assumption 3 because $w^*$ is nondecreasing. Put $\bar w = \alpha w^*$, where $\alpha = 0$ if $\Theta_1$ is empty or $\Delta c^{\theta^*} \le 0$, and $\alpha = \Delta c^{\theta^*} / a \in (0, 1]$ otherwise. Scaling by $\alpha \in [0,1]$ preserves limited liability and bilateral free disposal, $0 \le \bar w \le w^*$, and when $\Theta_1$ is nonempty $\sum_i \Delta p^{\theta^*}_i \bar w_i \ge \Delta c^{\theta^*}$.
 
@@ -41,14 +43,6 @@ $$
     by assumption 3, since $x - \bar w$ is nondecreasing.
 
 Combining the three points gives the inequality for every type.
-
-## Depends on
-
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), for the model and mechanisms.
-
-## Proof depends on
-
-None: the argument above uses only the model and its own computations.
 
 ## Sources
 

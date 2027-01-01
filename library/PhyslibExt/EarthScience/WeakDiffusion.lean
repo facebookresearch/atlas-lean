@@ -435,24 +435,21 @@ lemma weak_diffusion_ibp
 
 /-! ## C. Uniqueness (energy argument) -/
 
-private lemma intervalIntegrable_of_memLp_Icc (f : ℝ → ℝ)
-    (hf : MemLp f 2 (volume.restrict (Set.Icc 0 1)))
-    (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
-    IntervalIntegrable f volume 0 x := by
-  have hInt : IntegrableOn f (Set.Icc 0 1) volume :=
-    MemLp.integrable (by norm_num) hf
-  have hsub : Set.Icc (0 : ℝ) x ⊆ Set.Icc 0 1 :=
-    Set.Icc_subset_Icc_right hx.2
-  have hOn : IntegrableOn f (Set.Icc (0 : ℝ) x) volume := hInt.mono hsub le_rfl
-  have hU : IntegrableOn f (Set.uIcc 0 x) volume := by
-    rw [Set.uIcc_of_le hx.1]
-    exact hOn
-  exact hU.intervalIntegrable
+/-- An `L²` function on `[0,1]` is interval integrable on every `[0,x]`, `x ∈ [0,1]`. -/
+private lemma intervalIntegrable_of_memLp_Icc (g : ℝ → ℝ)
+    (hg : MemLp g 2 (volume.restrict (Set.Icc 0 1))) (x : ℝ)
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    IntervalIntegrable g volume 0 x := by
+  have hIntOn : IntegrableOn g (Set.Icc 0 1) volume := hg.integrable one_le_two
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hx.1]
+  exact hIntOn.mono_set (fun t ht => ⟨ht.1.le, ht.2.trans hx.2⟩)
 
-/-- The difference of two `WeakH10` functions is a `WeakH10` function, with
-the difference function and the difference weak derivative: the `L²` field
-by `MemLp.sub`, the other two by linearity of the interval integral. -/
-private lemma weakH10_sub (u u' : WeakH10) :
+/-- Let $(u,g)$ and $(v,h)$ be pairs of functions $\mathbb R \to \mathbb R$ representing
+elements of $H^1_0(0,1)$: in each pair the second function is square integrable on $[0,1]$
+with integral zero, and the first is its primitive from $0$ on $[0,1]$. Then there is an
+element of $H^1_0(0,1)$ with representative $v-u$ and weak derivative $h-g$, both differences
+taken pointwise on $\mathbb R$. -/
+lemma weakH10_sub (u u' : WeakH10) :
     ∃ w : WeakH10, w.toFun = (fun x => u'.toFun x - u.toFun x)
       ∧ w.weakDeriv = (fun x => u'.weakDeriv x - u.weakDeriv x) := by
   refine ⟨⟨fun x => u'.toFun x - u.toFun x, fun x => u'.weakDeriv x - u.weakDeriv x,
@@ -564,23 +561,8 @@ private lemma weak_diffusion_eqOn_of_energy_zero_of_measurable
   obtain ⟨hx0, hx1⟩ := Set.mem_Icc.mp hx_mem
   have hu'_eq := u'.toFun_eq_integral x hx_mem
   have hu_eq := u.toFun_eq_integral x hx_mem
-  have hInt_u : Integrable u.weakDeriv (volume.restrict (Set.Icc 0 1)) :=
-    MemLp.integrable (by norm_num) u.weakDeriv_memLp
-  have hInt_u' : Integrable u'.weakDeriv (volume.restrict (Set.Icc 0 1)) :=
-    MemLp.integrable (by norm_num) u'.weakDeriv_memLp
-  have huIcc0x : Set.uIcc (0 : ℝ) x = Set.Icc 0 x := Set.uIcc_of_le hx0
-  have hIcc_sub : Set.Icc (0 : ℝ) x ⊆ Set.Icc 0 1 := by
-    intro y hy
-    obtain ⟨hy0, hyx⟩ := Set.mem_Icc.mp hy
-    exact Set.mem_Icc.mpr ⟨hy0, le_trans hyx hx1⟩
-  have hII_u : IntervalIntegrable u.weakDeriv volume 0 x := by
-    apply IntegrableOn.intervalIntegrable
-    rw [huIcc0x]
-    exact IntegrableOn.mono_set hInt_u hIcc_sub
-  have hII_u' : IntervalIntegrable u'.weakDeriv volume 0 x := by
-    apply IntegrableOn.intervalIntegrable
-    rw [huIcc0x]
-    exact IntegrableOn.mono_set hInt_u' hIcc_sub
+  have hII_u := intervalIntegrable_of_memLp_Icc _ u.weakDeriv_memLp x hx_mem
+  have hII_u' := intervalIntegrable_of_memLp_Icc _ u'.weakDeriv_memLp x hx_mem
   have hIoc_sub : Set.Ioc (0 : ℝ) x ⊆ Set.Ioc 0 1 :=
     Set.Ioc_subset_Ioc_right hx1
   have hΔw_zero_x :

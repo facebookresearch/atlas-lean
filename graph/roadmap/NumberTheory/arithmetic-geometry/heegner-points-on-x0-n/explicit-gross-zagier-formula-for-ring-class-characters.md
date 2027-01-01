@@ -22,7 +22,8 @@ $P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\
 
 ## Expansion
 
-This node is still to be broken down. A good expansion derives it from the source's general explicit Gross–Zagier formula, its Theorem 1.5 (p. 2532), through its Special case 2 (pp. 2533–2534) and the Example after it (p. 2534); Theorem 1.5 is proved in its §2D (p. 2553), from its Proposition 2.5 and its Lemmas 3.13 and 3.14 of §3.
+
+The specialization of Theorem 1.5 (p. 2532) through Special case 2 and its Example (pp. 2533–2534) uses the local correction sets, the explicit torus-fixed CM point, and the cusp-normalized test vector. To complete the specialization, identify the adelic Heegner cycles with the ideal-class sums and track the height over $K$, the degree pairing, and the Petersson normalization. The proof of Theorem 1.5 itself remains to be expanded through §2D (p. 2553), Proposition 2.5, and Lemmas 3.13 and 3.14.
 
 ## Depends on
 
@@ -36,6 +37,9 @@ This node is still to be broken down. A good expansion derives it from the sourc
 ## Proof depends on
 
 Its proof is that of the source below, as the Expansion describes.
+- [Local correction sets in the ring class Gross–Zagier formula](ring-class-gross-zagier-local-correction-sets.md)
+- [The torus-fixed CM point on $X_0(N)$](torus-fixed-cm-point-on-x0-n.md)
+- [A cusp-normalized modular parametrization is a Gross–Zagier test vector](modular-parametrization-as-gross-zagier-test-vector.md)
 
 ## Sources
 

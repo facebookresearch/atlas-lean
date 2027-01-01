@@ -17,7 +17,7 @@ Consequently, $\operatorname{Kh}^{i,j}(L; R)$ is a well-defined bigraded $R$-mod
 
 ## Proof depends on
 
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Reidemeister's theorem for oriented links](../combinatorial-link-polynomials/reidemeister-theorem-for-oriented-links.md)
 - [Reidemeister I homotopy invariance of the Khovanov complex](khovanov-reidemeister-i-invariance.md)
 - [Reidemeister II homotopy invariance of the Khovanov complex](khovanov-reidemeister-ii-invariance.md)
 - [Reidemeister III homotopy invariance of the Khovanov complex](khovanov-reidemeister-iii-invariance.md)

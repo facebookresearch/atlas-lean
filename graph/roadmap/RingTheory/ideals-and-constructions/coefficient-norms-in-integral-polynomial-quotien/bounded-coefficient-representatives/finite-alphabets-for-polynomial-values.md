@@ -24,14 +24,15 @@ The conjugates are the complex roots of the minimal polynomial over $\mathbb Q$,
 
 ## Proof depends on
 
-- The introduction recalls the necessity result of Akiyama and Zaïmi: a finite integer alphabet representing all polynomial values forces algebraicity and the stated alternatives for the conjugates.
+- [Representing the integers forces conjugate bounds](representing-the-integers-forces-conjugate-bounds.md)
 - Under the hypothesis that no conjugate lies inside the unit circle, Lemma 1 gives a finite auxiliary alphabet in $\mathbb Z[\alpha]$ and a constant $c>0$ so that for each $\beta\in\mathbb Z[\alpha]$ one can choose a digit $\varepsilon$ with $\gamma=(\beta-\varepsilon)/\alpha\in\mathbb Z[\alpha]$ and $|\gamma|_v<\max\{|\beta|_v,c\}$ simultaneously at the archimedean places and the finite places dividing the denominator ideal of $(\alpha)$.
 - Lemma 2, citing Steiner and Thuswaldner, makes the diagonal copy of the additive group of $\mathbb Z[\alpha]$ discrete in the product of these completions, so a bounded region there contains only finitely many possible terminal remainders.
-- Lemma 3, recalled from earlier work of Akiyama, Thuswaldner and Zaïmi, replaces a finite auxiliary alphabet representing $\mathbb Z[\alpha]$ by a finite alphabet in $\mathbb Z$ representing the same values.
+- [Terminal remainders for digit descent](terminal-remainders-for-digit-descent.md)
+- [Integer digits from polynomial digits](integer-digits-from-polynomial-digits.md)
 
 ## Expansion
 
-Formalize the digit sums and prove the equivalence with the two alternatives for the rational conjugates, distinguishing the auxiliary alphabet in the descent from the integer alphabet in the statement.
+Check the precise set of places and the descent and discreteness hypotheses in Lemmas 1–2 against the cited version. Relate the maximum of the local absolute values to the finite-sublevel condition for terminal remainders.
 
 ## Related results
 

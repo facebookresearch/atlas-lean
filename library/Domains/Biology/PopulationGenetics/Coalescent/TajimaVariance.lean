@@ -202,23 +202,23 @@ private theorem integral_eq_of_condExp_ae_eq {m : MeasurableSpace Ω} (hm : m �
     [SigmaFinite (μ.trim hm)] {f g : Ω → ℝ} (h : μ[f | m] =ᵐ[μ] g) : μ[f] = μ[g] := by
   rw [← integral_condExp hm, integral_congr_ae h]
 
-/-- For a sample of size `n ≥ 2` and a sub-σ-algebra `m` on which `μ` is σ-finite, if for every
-sample pair `s` the count `D s` is integrable, `E[D s | m] = θ τ s` holds `μ`-almost everywhere,
-and `E[τ s] = 1`, then the mean number of pairwise differences has mean `θ`. -/
-private theorem integral_meanPairDiff_of_integral_eq_one {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
-    [SigmaFinite (μ.trim hm)] {D τ : Finset (Fin n) → Ω → ℝ} {θ : ℝ} (hn : 2 ≤ n)
-    (hτi : ∀ s ∈ samplePairs n, μ[τ s] = 1)
-    (hDint : ∀ s ∈ samplePairs n, Integrable (D s) μ)
-    (hD : ∀ s ∈ samplePairs n, μ[D s | m] =ᵐ[μ] fun ω => θ * τ s ω) :
-    μ[meanPairDiff n D] = θ := by
-  have hDi : ∀ s ∈ samplePairs n, μ[D s] = θ := by
-    intro s hs
-    rw [integral_eq_of_condExp_ae_eq hm (hD s hs), integral_const_mul, hτi s hs, mul_one]
-  have hCn : (n.choose 2 : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.choose_pos hn).ne'
-  unfold meanPairDiff
-  rw [integral_const_mul, integral_finsetSum _ hDint, sum_congr rfl hDi]
-  simp [hCn]
+/-- A pair with conditional mean `θ τ` and mean coalescence time `1` has mean count `θ`. -/
+private theorem integral_pairDiff_of_mean_one {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    [hμ : SigmaFinite (μ.trim hm)] {D τ : Ω → ℝ} {θ : ℝ}
+    (hτ : μ[τ] = 1) (hD : μ[D | m] =ᵐ[μ] fun ω => θ * τ ω) : μ[D] = θ := by
+  rw [integral_eq_of_condExp_ae_eq hm hD, integral_const_mul, hτ, mul_one]
+
+/-- Compute covariance when the conditional product moment is a linear combination of two
+integrable quantities. -/
+private theorem covariance_of_condExp_mul [hμ : IsProbabilityMeasure μ]
+    {m : MeasurableSpace Ω} (hm : m ≤ mΩ) {X Y U V : Ω → ℝ} {a b : ℝ}
+    (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) (hU : Integrable U μ) (hV : Integrable V μ)
+    (hXY : μ[fun ω => X ω * Y ω | m] =ᵐ[μ] fun ω => a * U ω + b * V ω) :
+    cov[X, Y; μ] = a * μ[U] + b * μ[V] - μ[X] * μ[Y] := by
+  rw [covariance_eq_sub hX hY]
+  change μ[fun ω => X ω * Y ω] - _ = _
+  rw [integral_eq_of_condExp_ae_eq hm hXY, integral_add (hU.const_mul _) (hV.const_mul _),
+    integral_const_mul, integral_const_mul]
 
 /-- The variance of `π` from the moments of the pair coalescence times (proof of
 `variance_meanPairDiff`). -/
@@ -245,43 +245,30 @@ private theorem variance_meanPairDiff_aux [IsProbabilityMeasure μ] {m : Measura
   classical
   have hτint : ∀ s ∈ samplePairs n, Integrable (τ s) μ :=
     fun s hs => (hτm s hs).integrable one_le_two
-  have hDint : ∀ s ∈ samplePairs n, Integrable (D s) μ :=
-    fun s hs => (hD2 s hs).integrable one_le_two
-  have hprod : ∀ s ∈ samplePairs n, ∀ t ∈ samplePairs n,
-      Integrable (fun ω => D s ω * D t ω) μ :=
-    fun s hs t ht => (hD2 s hs).integrable_mul (hD2 t ht)
-  have hτprod : ∀ s ∈ samplePairs n, ∀ t ∈ samplePairs n,
-      Integrable (fun ω => τ s ω * τ t ω) μ :=
-    fun s hs t ht => (hτm s hs).integrable_mul (hτm t ht)
-  have hCcard : #(samplePairs n) = n.choose 2 := by simp
-  have hformula : ∀ s ∈ samplePairs n, ∀ t ∈ samplePairs n,
-      Integrable (ℓ s t) μ → μ[fun ω => D s ω * D t ω] =
-        θ ^ 2 * μ[fun ω => τ s ω * τ t ω] + θ / 2 * μ[ℓ s t] := by
-    intro s hs t ht hLint
-    rw [integral_eq_of_condExp_ae_eq hm (hDD s hs t ht),
-      integral_add ((hτprod s hs t ht).const_mul _) (hLint.const_mul _)]
-    rw [integral_const_mul, integral_const_mul]
+  have hDi : ∀ s ∈ samplePairs n, μ[D s] = θ := fun s hs =>
+    integral_pairDiff_of_mean_one hm (hτi s hs) (hD s hs)
+  have hformula (s) (hs : s ∈ samplePairs n) (t) (ht : t ∈ samplePairs n)
+      {l : ℝ} (hl : μ[ℓ s t] = l) (hl0 : l ≠ 0) :
+      cov[D s, D t; μ] = θ ^ 2 * μ[fun ω => τ s ω * τ t ω] + θ / 2 * l - θ * θ := by
+    have hLint : Integrable (ℓ s t) μ := Integrable.of_integral_ne_zero (hl.trans_ne hl0)
+    rw [covariance_of_condExp_mul (U := fun ω => τ s ω * τ t ω) hm (hD2 s hs) (hD2 t ht)
+      ((hτm s hs).integrable_mul (hτm t ht)) hLint (hDD s hs t ht), hl, hDi s hs, hDi t ht]
   let g : ℕ → ℝ := fun k =>
-    if k = 2 then 2 * θ ^ 2 + θ else
-      if k = 1 then (4 / 3) * θ ^ 2 + θ / 2 else (11 / 9) * θ ^ 2 + θ / 3
-  have hmoment : ∀ s ∈ samplePairs n, ∀ t ∈ samplePairs n,
-      μ[fun ω => D s ω * D t ω] = g #(s ∩ t) := by
+    if k = 2 then θ ^ 2 + θ else
+      if k = 1 then θ ^ 2 / 3 + θ / 2 else 2 * θ ^ 2 / 9 + θ / 3
+  have hcov : ∀ s ∈ samplePairs n, ∀ t ∈ samplePairs n,
+      cov[D s, D t; μ] = g #(s ∩ t) := by
     intro s hs t ht
     by_cases htwo : #(s ∩ t) = 2
     · have heq := (pair_inter_eq_two hs ht).mp htwo
       subst t
-      have hLint : Integrable (ℓ s s) μ :=
-        ((hτint s hs).const_mul 2).congr (hℓ₂ s hs).symm
       have hLi : μ[ℓ s s] = 2 := by
         rw [integral_congr_ae (hℓ₂ s hs), integral_const_mul, hτi s hs, mul_one]
-      rw [hformula s hs s hs hLint, hτ₂ s hs, hLi]
+      rw [hformula s hs s hs hLi (by norm_num), hτ₂ s hs]
       simp [g, pair_card hs]
       ring
     · by_cases hone : #(s ∩ t) = 1
       · have hsd := pair_symmDiff hs ht hone
-        have hLint : Integrable (ℓ s t) μ :=
-          (((hτint s hs).add (hτint t ht)).sub (hτint _ hsd)).congr
-            (hℓ₁ s hs t ht hone).symm
         have hLi : μ[ℓ s t] = 1 := by
           rw [integral_congr_ae (hℓ₁ s hs t ht hone)]
           rw [integral_sub (show Integrable (fun ω => τ s ω + τ t ω) μ from
@@ -289,44 +276,22 @@ private theorem variance_meanPairDiff_aux [IsProbabilityMeasure μ] {m : Measura
           rw [integral_add (hτint s hs) (hτint t ht)]
           rw [hτi s hs, hτi t ht, hτi _ hsd]
           norm_num
-        rw [hformula s hs t ht hLint, hτ₁ s hs t ht hone, hLi]
+        rw [hformula s hs t ht hLi one_ne_zero, hτ₁ s hs t ht hone]
         simp [g, hone]
         ring
       · have hle : #(s ∩ t) ≤ 2 := (pair_card hs) ▸ card_le_card inter_subset_left
         have hzero : #(s ∩ t) = 0 := by omega
         have hd : Disjoint s t := disjoint_iff_inter_eq_empty.mpr (card_eq_zero.mp hzero)
-        have hLint : Integrable (ℓ s t) μ :=
-          Integrable.of_integral_ne_zero (by rw [hℓ₀ s hs t ht hd]; norm_num)
-        rw [hformula s hs t ht hLint, hτ₀ s hs t ht hd, hℓ₀ s hs t ht hd]
+        rw [hformula s hs t ht (hℓ₀ s hs t ht hd) (by norm_num), hτ₀ s hs t ht hd]
         simp [g, hzero]
         ring
-  have hπsquare : μ[(meanPairDiff n D) ^ 2] = (n.choose 2 : ℝ)⁻¹ ^ 2 *
-      ∑ s ∈ samplePairs n, ∑ t ∈ samplePairs n, μ[fun ω => D s ω * D t ω] := by
-    have hpoint : (meanPairDiff n D) ^ 2 = fun ω => (n.choose 2 : ℝ)⁻¹ ^ 2 *
-        ∑ s ∈ samplePairs n, ∑ t ∈ samplePairs n, D s ω * D t ω := by
-      funext ω
-      change ((n.choose 2 : ℝ)⁻¹ * ∑ s ∈ samplePairs n, D s ω) ^ 2 = _
-      rw [mul_pow, pow_two (∑ s ∈ samplePairs n, D s ω), sum_mul_sum]
-    rw [hpoint, integral_const_mul]
-    congr 1
-    rw [integral_finsetSum _ (fun s hs =>
-      integrable_finsetSum _ (fun t ht => hprod s hs t ht))]
-    apply sum_congr rfl
-    intro s hs
-    exact integral_finsetSum _ (fun t ht => hprod s hs t ht)
-  have hsum : (∑ s ∈ samplePairs n, ∑ t ∈ samplePairs n,
-      μ[fun ω => D s ω * D t ω]) = (n.choose 2 : ℝ) *
-        (g 2 + 2 * ((n - 2 : ℕ) : ℝ) * g 1 + ((n - 2).choose 2 : ℝ) * g 0) := by
-    calc
-      _ = ∑ s ∈ samplePairs n,
-          (g 2 + 2 * ((n - 2 : ℕ) : ℝ) * g 1 + ((n - 2).choose 2 : ℝ) * g 0) := by
-        apply sum_congr rfl
-        intro s hs
-        rw [sum_congr rfl (fun t ht => hmoment s hs t ht)]
-        exact sum_samplePairs_card_inter hs g
-      _ = _ := by rw [sum_const, nsmul_eq_mul, hCcard]
-  rw [variance_eq_sub (memLp_meanPairDiff hD2),
-    integral_meanPairDiff_of_integral_eq_one hm hn hτi hDint hD, hπsquare, hsum]
+  have hrow (s) (hs : s ∈ samplePairs n) :
+      ∑ t ∈ samplePairs n, cov[D s, D t; μ] =
+        g 2 + 2 * ((n - 2 : ℕ) : ℝ) * g 1 + ((n - 2).choose 2 : ℝ) * g 0 :=
+    (sum_congr rfl (hcov s hs)).trans (sum_samplePairs_card_inter hs g)
+  unfold meanPairDiff
+  rw [variance_const_mul, variance_fun_sum' hD2, sum_congr rfl hrow,
+    sum_const, nsmul_eq_mul, card_powersetCard, card_univ, Fintype.card_fin]
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℝ) ≠ 0 := by linarith
   have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
@@ -407,10 +372,7 @@ private theorem covariance_meanPairDiff_segSites_aux {Ω : Type*} {mΩ : Measura
     exact_mod_cast (lt_of_lt_of_le (by norm_num : 0 < 2) hn)
   have hchoose : (n.choose 2 : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.choose_pos hn).ne'
-  have hcard : (samplePairs n).card = n.choose 2 := by
-    simp [samplePairs]
-  have ha : 0 ≤ tajimaA1 n := by
-    exact sum_nonneg fun i _ => inv_nonneg.mpr (Nat.cast_nonneg i)
+  have ha := (tajimaA1_pos hn).le
   have hτLi : ∀ s ∈ samplePairs n, Integrable (fun ω => τ s ω * L ω) μ := by
     intro s hs
     apply Integrable.of_integral_ne_zero
@@ -422,29 +384,17 @@ private theorem covariance_meanPairDiff_segSites_aux {Ω : Type*} {mΩ : Measura
       μ[S] = μ[fun ω => θ / 2 * L ω] := integral_eq_of_condExp_ae_eq (f := S) hm hS
       _ = θ / 2 * μ[L] := hL.integral_smul (θ / 2)
       _ = θ * tajimaA1 n := by rw [hLi]; ring
-  have hDSi : ∀ s ∈ samplePairs n,
-      μ[fun ω => D s ω * S ω] =
-        θ ^ 2 / 2 * (2 * tajimaA1 n + ((n : ℝ) + 2) / n) + θ := by
-    intro s hs
-    rw [integral_eq_of_condExp_ae_eq hm (hDS s hs),
-      integral_add ((hτLi s hs).const_mul _)
-        (((hτm s hs).integrable (by norm_num)).const_mul _),
-      integral_const_mul, integral_const_mul, hτL s hs, hτi s hs, mul_one]
-  have hπSi : μ[fun ω => meanPairDiff n D ω * S ω] =
-      θ ^ 2 / 2 * (2 * tajimaA1 n + ((n : ℝ) + 2) / n) + θ := by
-    simp_rw [meanPairDiff, mul_assoc, sum_mul]
-    rw [integral_const_mul,
-      integral_finsetSum (f := fun s ω => D s ω * S ω) _
-        (fun s hs => (hD2 s hs).integrable_mul hS2),
-      sum_congr rfl hDSi]
-    simp only [sum_const, nsmul_eq_mul, hcard]
-    rw [← mul_assoc, inv_mul_cancel₀ hchoose, one_mul]
-  rw [covariance_eq_sub (memLp_meanPairDiff hD2) hS2]
-  change μ[fun ω => meanPairDiff n D ω * S ω] - μ[meanPairDiff n D] * μ[S] = _
-  rw [hπSi, integral_meanPairDiff_of_integral_eq_one hm hn hτi
-    (fun s hs => (hD2 s hs).integrable one_le_two) hD, hSi]
-  field_simp
-  ring
+  have hcov (s) (hs : s ∈ samplePairs n) :
+      cov[D s, S; μ] = θ + ((n : ℝ) + 2) / (2 * n) * θ ^ 2 := by
+    rw [covariance_of_condExp_mul hm (hD2 s hs) hS2 (hτLi s hs)
+      ((hτm s hs).integrable one_le_two) (hDS s hs), hτL s hs, hτi s hs,
+      integral_pairDiff_of_mean_one hm (hτi s hs) (hD s hs), hSi]
+    field_simp
+    ring
+  unfold meanPairDiff
+  rw [covariance_const_mul_left, covariance_fun_sum_left' hD2 hS2, sum_congr rfl hcov,
+    sum_const, nsmul_eq_mul]
+  simp [hchoose]
 
 /-! ### A weighted sum of pair-separation probabilities
 

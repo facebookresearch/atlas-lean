@@ -14,7 +14,6 @@ public import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MathlibExt.Analysis.InnerProductSpace.KantorovichInequality
 
 
 /-!
@@ -140,13 +139,6 @@ private theorem column_inner (m r : ℕ) (F : Matrix (Fin m) (Fin r) ℝ)
     (i j : Fin r) : inner ℝ (column m r F i) (column m r F j) = (Fᵀ * F) i j := by
   simp [column, PiLp.inner_apply, RCLike.inner_apply, Matrix.mul_apply, mul_comm]
 
-private theorem column_orthonormal (m r : ℕ) (F : Matrix (Fin m) (Fin r) ℝ)
-    (hF : Fᵀ * F = 1) : Orthonormal ℝ (column m r F) := by
-  rw [orthonormal_iff_ite]
-  intro i j
-  rw [column_inner, hF]
-  simp [Matrix.one_apply]
-
 private theorem quadratic_trace (m r : ℕ) (M : Matrix (Fin m) (Fin m) ℝ)
     (F : Matrix (Fin m) (Fin r) ℝ) :
     trace (Fᵀ * M * F) = ∑ j, inner ℝ (column m r F j)
@@ -154,84 +146,6 @@ private theorem quadratic_trace (m r : ℕ) (M : Matrix (Fin m) (Fin m) ℝ)
   rw [Matrix.mul_assoc]
   simp [trace, Matrix.mul_apply, column, PiLp.inner_apply, RCLike.inner_apply,
     Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, mul_comm]
-
-private theorem sum_first (T r : ℕ) (hrT : r ≤ T) (f : Fin T → ℝ) :
-    (∑ i : Fin T, if i.val < r then f i else 0) =
-      ∑ j : Fin r, f (Fin.castLE hrT j) := by
-  rw [← Finset.sum_filter]
-  symm
-  apply Finset.sum_bij (fun j _ => Fin.castLE hrT j)
-  · intro j _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact j.isLt
-  · intro i _ j _ hij
-    exact Fin.castLE_injective hrT hij
-  · intro i hi
-    have hir : i.val < r := (Finset.mem_filter.mp hi).2
-    exact ⟨⟨i.val, hir⟩, Finset.mem_univ _, Fin.ext rfl⟩
-  · intro j _
-    rfl
-
-private theorem weighted_top (T r : ℕ) (hr : 1 ≤ r) (hrT : r ≤ T)
-    (lam w : Fin T → ℝ) (hlam : Antitone lam)
-    (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1) (hws : ∑ i, w i = (r : ℝ)) :
-    ∑ i, w i * lam i ≤ ∑ j : Fin r, lam (Fin.castLE hrT j) := by
-  have hr0 : 0 < r := hr
-  let k : Fin T := ⟨r - 1, lt_of_lt_of_le (Nat.sub_lt hr0 (by decide)) hrT⟩
-  have hk (i : Fin T) : (lam i - lam k) * w i ≤
-      if i.val < r then lam i - lam k else 0 := by
-    by_cases hi : i.val < r
-    · rw [ite_eq_left hi]
-      have hik : i ≤ k := by
-        change i.val ≤ r - 1
-        omega
-      have := hlam hik
-      nlinarith [hw1 i]
-    · rw [ite_eq_right hi]
-      have hki : k ≤ i := by
-        change r - 1 ≤ i.val
-        omega
-      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hlam hki)) (hw0 i)
-  have hs := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hk i)
-  rw [sum_first T r hrT] at hs
-  simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, hws,
-    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hs
-  have he : (∑ i, lam i * w i) = ∑ i, w i * lam i := by
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
-  rw [he] at hs
-  linarith
-
-private theorem trace_bound_unit (T r : ℕ) (hr : 1 ≤ r) (hrT : r ≤ T)
-    (M : Matrix (Fin T) (Fin T) ℝ) (hM : M.toEuclideanLin.IsSymmetric)
-    (F : Matrix (Fin T) (Fin r) ℝ) (hF : Fᵀ * F = 1) :
-    trace (Fᵀ * M * F) ≤
-      ∑ j : Fin r, hM.eigenvalues (by simp) (Fin.castLE hrT j) := by
-  let hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin T)) = T := by simp
-  let b := hM.eigenvectorBasis hn
-  let w : Fin T → ℝ := fun i => ∑ j, (b.repr (column T r F j) i) ^ 2
-  have ho := column_orthonormal T r F hF
-  have hw0 (i) : 0 ≤ w i := Finset.sum_nonneg fun j _ => sq_nonneg _
-  have hw1 (i) : w i ≤ 1 := by
-    have h := ho.sum_inner_products_le (b i) (s := Finset.univ)
-    simpa only [w, b.repr_apply_apply, real_inner_comm,
-      Real.norm_eq_abs, sq_abs, b.norm_eq_one, one_pow] using h
-  have hws : ∑ i, w i = (r : ℝ) := by
-    change (∑ i, ∑ j, (b.repr (column T r F j) i) ^ 2) = _
-    rw [Finset.sum_comm]
-    simp only [b,
-      MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.sum_weights_eq_norm_sq,
-      ho.norm_eq_one, one_pow, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, mul_one]
-  have ht : trace (Fᵀ * M * F) = ∑ i, w i * hM.eigenvalues hn i := by
-    rw [quadratic_trace]
-    simp_rw [
-      MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.rayleigh_eq_weighted_sum hM hn]
-    rw [Finset.sum_comm]
-    simp only [w, Finset.sum_mul, b]
-  rw [ht]
-  exact weighted_top T r hr hrT _ w (hM.eigenvalues_antitone hn) hw0 hw1 hws
 
 private theorem gram_scaled (T r : ℕ) (a : ℝ) (F : Matrix (Fin T) (Fin r) ℝ) :
     (a • F)ᵀ * (a • F) = (a * a) • (Fᵀ * F) := by
@@ -257,7 +171,46 @@ private theorem trace_bound (T r : ℕ) (hr : 1 ≤ r) (hrT : r ≤ T)
     rw [inv_pow, Real.sq_sqrt hT.le, inv_mul_cancel₀ (ne_of_gt hT)]
   have hU : (a • F)ᵀ * (a • F) = 1 := by
     rw [gram_scaled, hF, smul_smul, ← pow_two, ha, one_smul]
-  have hb := trace_bound_unit T r hr hrT M hM (a • F) hU
+  let u := column T r (a • F)
+  have hu : Orthonormal ℝ u := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    simp only [u, column_inner, hU, Matrix.one_apply]
+  have hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin T)) = T := by simp
+  let b := hM.eigenvectorBasis hn
+  let lam := hM.eigenvalues hn
+  have hanti : Antitone lam := hM.eigenvalues_antitone hn
+  let : NeZero r := ⟨Nat.ne_of_gt hr⟩
+  let k := Fin.castLE hrT (⊤ : Fin r)
+  let w (i : Fin T) := ∑ j, inner ℝ (u j) (b i) ^ 2
+  -- Shift by the last selected eigenvalue so the omitted terms are nonpositive.
+  have hshift (j : Fin r) : inner ℝ (u j) (M.toEuclideanLin (u j)) - lam k =
+      ∑ i, (lam i - lam k) * inner ℝ (u j) (b i) ^ 2 := by
+    simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, b.sum_sq_inner_left,
+      hu.norm_eq_one, one_pow, mul_one]
+    rw [← b.sum_inner_mul_inner]
+    refine congrArg (· - lam k) (Finset.sum_congr rfl fun i _ => ?_)
+    have heig : M.toEuclideanLin (b i) = lam i • b i := hM.apply_eigenvectorBasis hn i
+    rw [← hM (b i) (u j), heig, real_inner_smul_left, real_inner_comm (b i)]
+    ring
+  have hb : trace ((a • F)ᵀ * M * (a • F)) ≤ ∑ j, lam (Fin.castLE hrT j) := by
+    rw [quadratic_trace, ← sub_le_sub_iff_right (∑ _ : Fin r, lam k),
+      ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    change (∑ j, (inner ℝ (u j) (M.toEuclideanLin (u j)) - lam k)) ≤ _
+    simp_rw [hshift]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum]
+    calc
+      _ ≤ ∑ i ≤ k, (lam i - lam k) * w i := by
+        refine Finset.sum_le_sum_of_subset_of_nonpos (Finset.subset_univ _) fun i _ hi => ?_
+        simp only [Finset.mem_Iic, not_le] at hi
+        exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hanti hi.le))
+          (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      _ ≤ ∑ i ≤ k, (lam i - lam k) := by
+        refine Finset.sum_le_sum fun i hi => mul_le_of_le_one_right
+          (sub_nonneg.mpr (hanti (Finset.mem_Iic.mp hi))) ?_
+        simpa [w, Real.norm_eq_abs] using hu.sum_inner_products_le (b i) (s := Finset.univ)
+      _ = _ := by rw [Fin.sum_Iic_castLE, Finset.Iic_top]
   rw [trace_scaled] at hb
   have h := mul_le_mul_of_nonneg_left hb hT.le
   rw [← mul_assoc, mul_comm (T : ℝ) (a ^ 2), ha, one_mul] at h

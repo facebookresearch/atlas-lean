@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/information-economics-and-contracts/extreme-points-and-majorization/mean-preserving-spreads.md"}], "id": "af_5d5b582256f5d4eede81b735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.UnitIntervalMajorization.meanPreservingSpreads"}}]}

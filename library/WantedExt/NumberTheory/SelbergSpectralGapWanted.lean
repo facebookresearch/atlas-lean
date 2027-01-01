@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap
+public import MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted
 
 @[expose] public section
 
@@ -27,11 +28,13 @@ exceptional-eigenvalue gap `√(max (0, 1/4 - λ₁(Γ)))` in the smooth
 
 The provider proves the elementary bounds `0 ≤ C₆₁ ≤ 1/2` (the
 catalogue's trivial lower row `0`) and the equivalence of `C₆₁ = 0` with
-the absence of exceptional eigenvalues. The requests below are the
-catalogue's two upper rows, in eigenvalue form and in the derived gap
-form: Selberg's theorem `λ₁(Γ) ≥ 3/16` (so `C₆₁ ≤ 1/4`) and the
-Kim--Sarnak bound `λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2` (so
-`C₆₁ ≤ 7/64`). The model-scope gaps recorded in the provider apply:
+the absence of exceptional eigenvalues. Selberg's derived gap bound
+`selbergUpperBound_wanted` (`C₆₁ ≤ 1/4`) is proved and re-exported from
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted`;
+the remaining requests below are Selberg's eigenvalue form
+`λ₁(Γ) ≥ 3/16` and the Kim--Sarnak bounds
+`λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2` and `C₆₁ ≤ 7/64`.
+The model-scope gaps recorded in the provider apply:
 no self-adjoint spectral theory, discreteness below `1/4`, or
 covering-independence of the `L²` condition is formalized.
 -/
@@ -51,14 +54,6 @@ theorem_wanted selberg_threeSixteenths_wanted
     (Γ : Subgroup SL(2, ℤ)) (hΓ : IsCongruenceSubgroup Γ) (lam : ℝ)
     (hlam : IsEigenvalue Γ lam) :
     ¬ (0 < lam ∧ lam < 3 / 16)
-
-/-- **Selberg's bound on the spectral-gap constant.** Selberg's congruence spectral-gap constant
-$C_{61}$ is at most $1/4$.
-
-Source: Selberg's theorem `λ₁(Γ) ≥ 3/16`, catalogue upper row
-`C₆₁ ≤ 1/4`. -/
-theorem_wanted selbergUpperBound_wanted :
-    selbergConstant ≤ 1 / 4
 
 /-- **Kim–Sarnak eigenvalue bound.** Let $\Gamma$ be a congruence subgroup of
 $\mathrm{SL}(2, \mathbb{Z})$ and let $\lambda$ be a real eigenvalue of the hyperbolic Laplacian
@@ -82,5 +77,32 @@ Source: Kim--Sarnak bound `λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2`,
 catalogue best upper row `C₆₁ ≤ 7/64`. -/
 theorem_wanted kimSarnakUpperBound_wanted :
     selbergConstant ≤ 7 / 64
+
+/-- **Selberg's eigenvalue conjecture.** Selberg's congruence spectral-gap constant $C_{61}$
+equals $0$, where $C_{61}$ is the supremum over all congruence subgroups
+$\Gamma \subseteq \mathrm{SL}(2, \mathbb{Z})$ of
+$\theta(\Gamma) = \sqrt{\max(0, 1/4 - \lambda_1(\Gamma))}$ in the smooth $L^2$ eigenfunction
+model of `MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap`.
+
+Since `selbergConstant_eq_zero_iff` is proved in
+`MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap`, this equality is equivalent to
+`SelbergEigenvalueConjecture`: no congruence subgroup has a nonzero hyperbolic Laplacian
+eigenvalue in $(0, 1/4)$. As of 13 December 2026, *Optimization Constants in Mathematics*
+(constant 61a, commit `e43a740f04d2439fee8818e1def909ad3f679ae9`) records the
+established range $0 \le C_{61} \le 7/64$ (Kim and Sarnak, Appendix 2 of Kim 2003), and
+Selberg's eigenvalue conjecture remains open; this `theorem_wanted` target neither proves nor
+assumes it.
+
+Source: W. Luo, Z. Rudnick and P. Sarnak, *On Selberg's eigenvalue conjecture*, Geometric and
+Functional Analysis **5**(2) (1995), 387–401, https://doi.org/10.1007/BF01895672; H. H. Kim,
+*Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of
+$\mathrm{GL}_2$* (with Appendix 1 by D. Ramakrishnan and Appendix 2 by H. H. Kim and
+P. Sarnak), Journal of the American Mathematical Society **16**(1) (2003), 139–183,
+https://doi.org/10.1090/S0894-0347-02-00410-1; D. Davis, P. Ivanisvili, T. Tao and contributors,
+*Optimization Constants in Mathematics* (2026), constant 61a at commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`,
+https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/61a.md. -/
+public theorem_wanted selbergEigenvalueConjecture_holds :
+    selbergConstant = 0
 
 end MathlibExt.NumberTheory.SelbergSpectralGap

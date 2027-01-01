@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/galled-trees-and-cluster-networks/admits-temporal-labelling.md"}], "id": "af_724d7a34140b0b432f7fa023", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.AdmitsTemporalLabelling"}}]}

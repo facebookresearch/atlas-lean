@@ -11,11 +11,12 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import MathlibExt.Geometry.Manifold.MorseTheory
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import MathlibExt.Geometry.Manifold.LocalDiffeomorphOfBijectiveMFDeriv
 
 @[expose] public section
 
@@ -108,120 +109,6 @@ private lemma perm_initial_segment {n : ℕ} (s : Finset (Fin n)) :
 
 /-- The top smoothness order is nonzero. -/
 private lemma top_order_ne_zero : ((⊤ : ℕ∞) : ℕ∞ω) ≠ 0 := by simp
-
-/-- The unit interval `Ι 0 1` lies in `Icc 0 1`. -/
-private lemma uIoc01_subset_Icc01 : Set.uIoc (0 : ℝ) 1 ⊆ Set.Icc 0 1 := by
-  rw [Set.uIoc_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
-  exact Set.Ioc_subset_Icc_self
-
-/-- Local uniform bound for a continuous integrand on `[0,1] × ball`. -/
-private lemma parametric_bound {n : ℕ} {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {J : ℝ × EuclideanSpace ℝ (Fin n) → F} (hJ : Continuous J)
-    (x₀ : EuclideanSpace ℝ (Fin n)) :
-    ∃ C, ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x ∈ Metric.ball x₀ 1, ‖J (t, x)‖ ≤ C := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc.prod
-    (isCompact_closedBall x₀ 1)).exists_bound_of_continuousOn hJ.continuousOn
-  exact ⟨C, fun t ht x hx =>
-    hC (t, x) ⟨ht, Metric.mem_closedBall.mpr (le_of_lt (Metric.mem_ball.mp hx))⟩⟩
-
-/-- Finite-order smoothness of a parametric interval integral over `[0,1]`. -/
-private theorem contDiffAt_parametric_aux {n : ℕ} :
-    ∀ (m : ℕ) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    {H : ℝ × EuclideanSpace ℝ (Fin n) → F} (_ : ContDiff ℝ (⊤ : ℕ∞) H)
-    (x₀ : EuclideanSpace ℝ (Fin n)),
-    ContDiffAt ℝ (m : ℕ∞ω) (fun x => ∫ t in (0 : ℝ)..1, H (t, x)) x₀ := by
-  intro m
-  induction m with
-  | zero =>
-    intro F iN iS iC H hH x₀
-    have hcast : ((0 : ℕ) : ℕ∞ω) = 0 := by simp
-    rw [hcast, contDiffAt_zero]
-    refine ⟨Metric.ball x₀ 1, Metric.ball_mem_nhds x₀ (by norm_num),
-      fun x₁ _ => ?_⟩
-    obtain ⟨C, hC⟩ := parametric_bound hH.continuous x₁
-    have hmem : Metric.ball x₁ (1 : ℝ) ∈ 𝓝 x₁ :=
-      Metric.ball_mem_nhds _ (by norm_num)
-    have hAt : ContinuousAt (fun x => ∫ t in (0 : ℝ)..1, H (t, x)) x₁ := by
-      refine intervalIntegral.continuousAt_of_dominated_interval
-        (F := fun x t => H (t, x)) (x₀ := x₁) (bound := fun _ => C)
-        (a := 0) (b := 1) (μ := MeasureTheory.volume) ?_ ?_ ?_ ?_
-      · exact Filter.Eventually.of_forall fun x =>
-          (hH.continuous.comp
-            (continuous_id.prodMk continuous_const)).stronglyMeasurable.aestronglyMeasurable
-      · refine Filter.eventually_of_mem hmem fun x hx => ?_
-        exact Filter.Eventually.of_forall fun t ht =>
-          hC t (uIoc01_subset_Icc01 ht) x hx
-      · exact intervalIntegrable_const
-      · exact Filter.Eventually.of_forall fun t _ =>
-          hH.continuous.continuousAt.comp (continuousAt_const.prodMk continuousAt_id)
-    exact hAt.continuousWithinAt
-  | succ m ih =>
-    intro F iN iS iC H hH x₀
-    have hcast : ((m + 1 : ℕ) : ℕ∞ω) = (m : ℕ∞ω) + 1 := by simp
-    rw [hcast, contDiffAt_succ_iff_hasFDerivAt]
-    have hinner : ContDiff ℝ (⊤ : ℕ∞)
-        (fun q : (ℝ × EuclideanSpace ℝ (Fin n)) × EuclideanSpace ℝ (Fin n) =>
-          (q.1.1, q.2)) :=
-      (contDiff_fst.comp contDiff_fst).prodMk contDiff_snd
-    have hf2 : ContDiff ℝ (⊤ : ℕ∞)
-        (Function.uncurry (fun p : ℝ × EuclideanSpace ℝ (Fin n) =>
-          fun x' : EuclideanSpace ℝ (Fin n) => H (p.1, x'))) :=
-      hH.comp hinner
-    have hle : ((⊤ : ℕ∞) : ℕ∞ω) + 1 ≤ (⊤ : ℕ∞) := by simp
-    have hD2 : ContDiff ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × EuclideanSpace ℝ (Fin n) =>
-          fderiv ℝ (fun x' : EuclideanSpace ℝ (Fin n) => H (p.1, x')) p.2) :=
-      ContDiff.fderiv hf2 contDiff_snd hle
-    have hG' : ContDiffAt ℝ (m : ℕ∞ω)
-        (fun x : EuclideanSpace ℝ (Fin n) =>
-          ∫ t in (0 : ℝ)..1,
-            fderiv ℝ (fun x' : EuclideanSpace ℝ (Fin n) => H (t, x')) x) x₀ :=
-      ih hD2 x₀
-    refine ⟨fun x : EuclideanSpace ℝ (Fin n) =>
-      ∫ t in (0 : ℝ)..1, fderiv ℝ (fun x' : EuclideanSpace ℝ (Fin n) => H (t, x')) x,
-      ⟨Metric.ball x₀ 1, Metric.ball_mem_nhds x₀ (by norm_num), fun x₁ hx₁ => ?_⟩,
-      hG'⟩
-    obtain ⟨C, hC⟩ := parametric_bound hD2.continuous x₀
-    refine intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (F := fun x t => H (t, x))
-      (F' := fun x t => fderiv ℝ (fun x' : EuclideanSpace ℝ (Fin n) => H (t, x')) x)
-      (x₀ := x₁) (s := Metric.ball x₀ 1) (bound := fun _ => C)
-      (a := 0) (b := 1) (μ := MeasureTheory.volume) (𝕜 := ℝ) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · exact Metric.isOpen_ball.mem_nhds hx₁
-    · exact Filter.Eventually.of_forall fun x =>
-        (hH.continuous.comp
-          (continuous_id.prodMk continuous_const)).stronglyMeasurable.aestronglyMeasurable
-    · exact (hH.continuous.comp
-        (continuous_id.prodMk continuous_const)).intervalIntegrable _ _
-    · exact (hD2.continuous.comp
-        (continuous_id.prodMk continuous_const)).stronglyMeasurable.aestronglyMeasurable
-    · exact Filter.Eventually.of_forall fun t ht x hx =>
-        hC t (uIoc01_subset_Icc01 ht) x hx
-    · exact intervalIntegrable_const
-    · refine Filter.Eventually.of_forall fun t _ x _ => ?_
-      have hdiff : DifferentiableAt ℝ
-          (fun x : EuclideanSpace ℝ (Fin n) => H (t, x)) x :=
-        DifferentiableAt.comp x (hH.contDiffAt.differentiableAt top_order_ne_zero)
-          ((differentiableAt_const t).prodMk differentiableAt_id)
-      exact hdiff.hasFDerivAt
-
-/-- A parametric interval integral of a smooth integrand over `[0,1]` is smooth. -/
-private theorem contDiff_parametric_intervalIntegral {n : ℕ} {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    (H : ℝ × EuclideanSpace ℝ (Fin n) → F) (hH : ContDiff ℝ (⊤ : ℕ∞) H) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun x => ∫ t in (0 : ℝ)..1, H (t, x)) := by
-  refine contDiff_infty.mpr fun m => ?_
-  rw [contDiff_iff_contDiffAt]
-  intro x₀
-  exact contDiffAt_parametric_aux m hH x₀
-
-/-- `ContDiffOn` on a set from pointwise `ContDiffAt`. -/
-private lemma contDiffOn_of_contDiffAt {E F : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {V : Set E}
-    {f : E → F}
-    (h : ∀ x ∈ V, ContDiffAt ℝ (⊤ : ℕ∞) f x) : ContDiffOn ℝ (⊤ : ℕ∞) f V := by
-  intro x hx
-  exact (h x hx).contDiffWithinAt
 
 /-- `ContDiffAt` from `ContDiffOn` on an open set. -/
 private lemma contDiffAt_of_contDiffOn_of_mem_open {E F : Type*}
@@ -396,40 +283,12 @@ private lemma morse_coeff_smooth {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → �
   have hcoeff : ∀ i j : Fin n, ContDiff ℝ (⊤ : ℕ∞)
       (fun x : EuclideanSpace ℝ (Fin n) => morseCoeff f x i j) := by
     intro i j
-    have htmp := contDiff_parametric_intervalIntegral
-      (fun p : ℝ × EuclideanSpace ℝ (Fin n) =>
-        (1 - p.1) * (fderiv ℝ (fderiv ℝ f)) (p.1 • p.2) (eVec j) (eVec i))
-      (hscal i j)
-    simpa [morseCoeff] using htmp
+    exact ((hscal i j).comp (contDiff_snd.prodMk contDiff_fst)).parametric_intervalIntegral
   rw [contDiff_pi]
   intro i
   rw [contDiff_pi]
   intro j
   exact hcoeff i j
-
-/-- The scalar integral `∫₀¹ (1 - t) dt = 1 / 2`. -/
-private lemma morse_scalar_half :
-    (∫ t in (0 : ℝ)..1, (1 - t)) = 1 / 2 := by
-  have hF : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
-      HasDerivAt (fun t : ℝ => t - t ^ 2 / 2) (1 - t) t := by
-    intro t _
-    have h4 := (hasDerivAt_id t).sub
-      (((hasDerivAt_id t).mul (hasDerivAt_id t)).div_const (2 : ℝ))
-    have e1 : (fun t : ℝ => t - t ^ 2 / 2)
-        = id - (fun x : ℝ => id x * id x / 2) := by
-      funext x
-      simp only [id_eq, Pi.sub_apply]
-      ring
-    have e2 : (1 : ℝ) - t = 1 - (1 * t + t * 1) / 2 := by ring
-    rw [e1, e2]
-    exact h4
-  have hint : IntervalIntegrable (fun t : ℝ => 1 - t) MeasureTheory.volume 0 1 :=
-    (continuous_const.sub continuous_id).intervalIntegrable 0 1
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hF hint
-  have hval : (fun t : ℝ => t - t ^ 2 / 2) (1 : ℝ)
-      - (fun t : ℝ => t - t ^ 2 / 2) (0 : ℝ) = 1 / 2 := by norm_num
-  rw [hFTC]
-  exact hval
 
 /-- The coefficient matrix at the critical point is half the Hessian matrix. -/
 private lemma morse_coeff_zero {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -442,7 +301,9 @@ private lemma morse_coeff_zero {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ
     intro t
     rw [smul_zero]
   simp only [morseCoeff]
-  simp_rw [hzero, intervalIntegral.integral_mul_const, morse_scalar_half]
+  simp_rw [hzero, intervalIntegral.integral_mul_const]
+  rw [intervalIntegral.integral_comp_sub_left (fun t => t), integral_id]
+  norm_num
 
 /-- The coefficient matrix is symmetric. -/
 private lemma morse_coeff_symm {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -859,122 +720,6 @@ private theorem morse_exists_diagonalizing {n : ℕ}
   · simp only [hik, ite_false]
     ring
 
-/-- The inverse function theorem as a smooth partial homeomorphism: around a
-point with invertible derivative, `g` coincides with a partial homeomorphism
-whose inverse is smooth on its whole target. -/
-private theorem morse_ift_homeomorph {F₁ F₂ : Type*}
-    [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
-    [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [CompleteSpace F₁]
-    {g : F₁ → F₂} {U : Set F₁} {a : F₁} {g' : F₁ ≃L[ℝ] F₂}
-    (hU : IsOpen U) (ha : a ∈ U) (hg : ContDiffOn ℝ (⊤ : ℕ∞) g U)
-    (hderiv : HasFDerivAt g (g' : F₁ →L[ℝ] F₂) a) :
-    ∃ h : OpenPartialHomeomorph F₁ F₂, a ∈ h.source ∧ h.source ⊆ U ∧
-      ⇑h = g ∧ ContDiffOn ℝ (⊤ : ℕ∞) g h.source ∧
-      ContDiffOn ℝ (⊤ : ℕ∞) h.symm h.target := by
-  have hga : ContDiffAt ℝ (⊤ : ℕ∞) g a :=
-    contDiffAt_of_contDiffOn_of_mem_open hU hg ha
-  have hcont : ContinuousOn (fderiv ℝ g) U :=
-    hg.continuousOn_fderiv_of_isOpen hU (by simp)
-  have ha_range : fderiv ℝ g a
-      ∈ Set.range ContinuousLinearEquiv.toContinuousLinearMap :=
-    ⟨g', hderiv.fderiv.symm⟩
-  have hWopen : IsOpen {x ∈ U |
-      fderiv ℝ g x ∈ Set.range ContinuousLinearEquiv.toContinuousLinearMap} := by
-    rw [isOpen_iff_mem_nhds]
-    intro x hx
-    obtain ⟨hxU, hxr⟩ := hx
-    have hcat : ContinuousAt (fderiv ℝ g) x :=
-      hcont.continuousAt (hU.mem_nhds hxU)
-    have hmem : (fderiv ℝ g) ⁻¹'
-        (Set.range ContinuousLinearEquiv.toContinuousLinearMap) ∈ 𝓝 x :=
-      hcat.preimage_mem_nhds (ContinuousLinearEquiv.isOpen.mem_nhds hxr)
-    have hinter := Filter.inter_mem (hU.mem_nhds hxU) hmem
-    refine mem_of_superset hinter ?_
-    rintro y ⟨hyU, hyP⟩
-    exact ⟨hyU, hyP⟩
-  have haW : a ∈ {x ∈ U |
-      fderiv ℝ g x ∈ Set.range ContinuousLinearEquiv.toContinuousLinearMap} :=
-    ⟨ha, ha_range⟩
-  set h0 := hga.toOpenPartialHomeomorph g hderiv top_order_ne_zero with hh0def
-  have hcoe : ⇑h0 = g :=
-    ContDiffAt.toOpenPartialHomeomorph_coe hga hderiv top_order_ne_zero
-  have hmem : a ∈ h0.source :=
-    ContDiffAt.mem_toOpenPartialHomeomorph_source hga hderiv top_order_ne_zero
-  set h := h0.restrOpen _ hWopen with hhdef
-  have hcoeh : ⇑h = g := by
-    rw [hhdef, OpenPartialHomeomorph.coe_restrOpen]
-    exact hcoe
-  have hsource : h.source = h0.source ∩ {x ∈ U |
-      fderiv ℝ g x ∈ Set.range ContinuousLinearEquiv.toContinuousLinearMap} := by
-    rw [hhdef]
-    exact OpenPartialHomeomorph.restrOpen_source h0 _ hWopen
-  refine ⟨h, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hsource]
-    exact ⟨hmem, haW⟩
-  · intro x hx
-    rw [hsource] at hx
-    exact hx.2.1
-  · exact hcoeh
-  · apply hg.mono
-    intro x hx
-    rw [hsource] at hx
-    exact hx.2.1
-  · apply contDiffOn_of_contDiffAt
-    intro y hy
-    have hxy : ⇑h.symm y ∈ h0.source ∩ {x ∈ U |
-        fderiv ℝ g x ∈ Set.range ContinuousLinearEquiv.toContinuousLinearMap} := by
-      have hbase : ⇑h.symm y ∈ h.source := h.map_target hy
-      rwa [hsource] at hbase
-    obtain ⟨-, hxU, hxrange⟩ := hxy
-    obtain ⟨e, he⟩ := hxrange
-    have hAt : ContDiffAt ℝ (⊤ : ℕ∞) g (⇑h.symm y) :=
-      contDiffAt_of_contDiffOn_of_mem_open hU hg hxU
-    have hdiff : DifferentiableAt ℝ g (⇑h.symm y) :=
-      hAt.differentiableAt top_order_ne_zero
-    have hfx : fderiv ℝ g (⇑h.symm y) = (e : F₁ →L[ℝ] F₂) := he.symm
-    have hHas : HasFDerivAt g (e : F₁ →L[ℝ] F₂) (⇑h.symm y) := by
-      have hbase := hdiff.hasFDerivAt
-      rwa [hfx] at hbase
-    have hHas' : HasFDerivAt ⇑h (e : F₁ →L[ℝ] F₂) (⇑h.symm y) := by
-      rw [hcoeh]
-      exact hHas
-    have hAt' : ContDiffAt ℝ (⊤ : ℕ∞) ⇑h (⇑h.symm y) := by
-      rw [hcoeh]
-      exact hAt
-    exact OpenPartialHomeomorph.contDiffAt_symm h hy hHas' hAt'
-
-/-- An invertible derivative gives a smooth local diffeomorphism: the missing
-bridge from `HasFDerivAt` with a linear equivalence to `IsLocalDiffeomorphAt`. -/
-private theorem morse_isLocalDiffeomorphAt {n : ℕ}
-    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {U : Set (EuclideanSpace ℝ (Fin n))} {a : EuclideanSpace ℝ (Fin n)}
-    {g' : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n)}
-    (hU : IsOpen U) (ha : a ∈ U) (hg : ContDiffOn ℝ (⊤ : ℕ∞) g U)
-    (hderiv : HasFDerivAt g (g' : EuclideanSpace ℝ (Fin n) →L[ℝ]
-      EuclideanSpace ℝ (Fin n)) a) :
-    IsLocalDiffeomorphAt (𝓘(ℝ, EuclideanSpace ℝ (Fin n)))
-      (𝓘(ℝ, EuclideanSpace ℝ (Fin n))) (⊤ : ℕ∞) g a := by
-  obtain ⟨h, hamem, -, hEq, hgS, hsymmS⟩ :=
-    morse_ift_homeomorph hU ha hg hderiv
-  have hmd : ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin n)))
-      (𝓘(ℝ, EuclideanSpace ℝ (Fin n))) (⊤ : ℕ∞) h h.source := by
-    rw [contMDiffOn_iff_contDiffOn]
-    exact ContDiffOn.congr hgS (fun x _ => congrFun hEq x)
-  have hmds : ContMDiffOn (𝓘(ℝ, EuclideanSpace ℝ (Fin n)))
-      (𝓘(ℝ, EuclideanSpace ℝ (Fin n))) (⊤ : ℕ∞) h.symm h.target := by
-    rw [contMDiffOn_iff_contDiffOn]
-    exact hsymmS
-  set Φ : PartialDiffeomorph (𝓘(ℝ, EuclideanSpace ℝ (Fin n)))
-      (𝓘(ℝ, EuclideanSpace ℝ (Fin n))) (EuclideanSpace ℝ (Fin n))
-      (EuclideanSpace ℝ (Fin n)) (⊤ : ℕ∞) :=
-      PartialDiffeomorph.mk h.toPartialEquiv h.open_source h.open_target
-        hmd hmds with hΦdef
-  have hfun : ⇑Φ.toPartialEquiv = g := hEq
-  have hmemΦ : a ∈ Φ.source := hamem
-  have base := PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ hmemΦ
-  rw [hfun] at base
-  exact base
-
 set_option synthInstance.maxHeartbeats 100000 in
 -- Raising the synthesis heartbeat budget: the algebra-scalar instance
 -- for the derivative of squaring needs a deeper search than the default
@@ -1065,11 +810,22 @@ private theorem morse_sqrt_near_one {n : ℕ} :
             EuclideanSpace ℝ (Fin n))) 1 := hbase
     rw [hD] at htest
     exact htest
-  obtain ⟨h, hamem, -, hcoeh, _hgS, hsymmS⟩ :=
-    morse_ift_homeomorph isOpen_univ (Set.mem_univ 1) hq_smooth.contDiffOn
-      hderiv
+  have hloc := hderiv.isLocalDiffeomorphAt (by simp)
+    (Filter.Eventually.of_forall fun _ => hq_smooth.contDiffAt)
+  obtain ⟨h, hamem, hcoeh, hsymmS⟩ :
+      ∃ h : OpenPartialHomeomorph
+          (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
+          (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)),
+        1 ∈ h.source ∧ (∀ Y ∈ h.source, h Y = Y * Y) ∧
+          ContDiffOn ℝ (⊤ : ℕ∞) h.symm h.target := by
+    refine ⟨hloc.localInverse.symm.toOpenPartialHomeomorph,
+      hloc.localInverse_mem_target, fun Y hY => ?_,
+      hloc.contMDiffOn_localInverse.contDiffOn⟩
+    have hbase := hloc.localInverse_right_inv (hloc.localInverse.map_target hY)
+    have hYY := hloc.localInverse.right_inv hY
+    exact hbase.symm.trans (congrArg (fun Z => Z * Z) hYY)
   have h11 : (h 1 : EuclideanSpace ℝ (Fin n) →L[ℝ]
-      EuclideanSpace ℝ (Fin n)) = 1 := by simp [hcoeh]
+      EuclideanSpace ℝ (Fin n)) = 1 := by simp [hcoeh 1 hamem]
   have hmem1 : (1 : EuclideanSpace ℝ (Fin n) →L[ℝ]
       EuclideanSpace ℝ (Fin n)) ∈ h.target := by
     have hbase := h.map_source hamem
@@ -1090,13 +846,14 @@ private theorem morse_sqrt_near_one {n : ℕ} :
         (h.symm X : EuclideanSpace ℝ (Fin n) →L[ℝ]
           EuclideanSpace ℝ (Fin n)) *
         (h.symm X : EuclideanSpace ℝ (Fin n) →L[ℝ]
-          EuclideanSpace ℝ (Fin n)) := congrFun hcoeh _
+          EuclideanSpace ℝ (Fin n)) :=
+      hcoeh _ (h.map_target hX)
     rw [hqX] at hbase
     exact hbase
   have hunique : ∀ X ∈ h.target, ∀ Y ∈ h.source, Y * Y = X → Y = h.symm X := by
     intro X _ Y hY hYY
     have hqY : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
-        EuclideanSpace ℝ (Fin n)) = Y * Y := by simp [hcoeh]
+        EuclideanSpace ℝ (Fin n)) = Y * Y := hcoeh Y hY
     have hYX : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
         EuclideanSpace ℝ (Fin n)) = X := by rw [hqY]; exact hYY
     have hbase := h.left_inv hY
@@ -1487,8 +1244,10 @@ theorem morse_lemma
         rw [ContinuousLinearMap.one_def, ContinuousLinearMap.id_comp]
       rw [heq] at hcomp
       exact hcomp
-    exact morse_isLocalDiffeomorphAt (hOopen.preimage L.continuous)
-      (by simpa using h0O) hφsmooth hφderiv
+    have hOL := hOopen.preimage L.continuous
+    exact hφderiv.isLocalDiffeomorphAt (by simp) <|
+      Filter.eventually_of_mem (hOL.mem_nhds (by simpa using h0O))
+        fun _ hx => hφsmooth.contDiffAt (hOL.mem_nhds hx)
   · simp [hψ0]
   · exact hOopen.preimage L.continuous
   · simpa using h0O

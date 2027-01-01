@@ -14,6 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.Immersion
 
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import MathlibExt.Analysis.Calculus.ContDiffGermExtension
 import MathlibExt.Geometry.Manifold.LocalGraph
 
 /-!
@@ -101,53 +102,6 @@ theorem _root_.ContDiff.isImmersion_graph
   simpa using levelParam_isImmersion_equiv_graph h hh
     (ContinuousLinearEquiv.refl ℝ (E × F))
 
-private theorem levelParam_exists_contDiff_extension
-    {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {s : Set E} {x : E} {g : E → F}
-    (hs : s ∈ 𝓝 x) (hg : ContDiffOn ℝ 1 g s) :
-    ∃ U : Set E, IsOpen U ∧ U ∈ 𝓝 x ∧ U ⊆ s ∧
-      ∃ h : E → F, ContDiff ℝ 1 h ∧ Set.EqOn h g U := by
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hs
-  let χ : ContDiffBump x := {
-    rIn := r / 3
-    rOut := (2 * r) / 3
-    rIn_pos := by positivity
-    rIn_lt_rOut := by linarith }
-  let h : E → F := fun y => χ y • g y
-  have hh_ball : ContDiffOn ℝ 1 h (Metric.ball x r) := by
-    exact χ.contDiff.contDiffOn.smul (hg.mono hball)
-  have hh_out : ContDiffOn ℝ 1 h ((Metric.closedBall x χ.rOut)ᶜ) := by
-    have hz : ContDiffOn ℝ 1 (fun _ : E => (0 : F))
-        ((Metric.closedBall x χ.rOut)ᶜ) := contDiffOn_const
-    apply hz.congr
-    intro y hy
-    have hdist : χ.rOut ≤ dist y x := by
-      simp only [Set.mem_compl_iff, Metric.mem_closedBall] at hy
-      exact le_of_not_ge hy
-    simp [h, χ.zero_of_le_dist hdist]
-  have hcover : Metric.ball x r ∪ (Metric.closedBall x χ.rOut)ᶜ = Set.univ := by
-    have hout : χ.rOut < r := by
-      dsimp [χ]
-      linarith
-    have hclosed : Metric.closedBall x χ.rOut ⊆ Metric.ball x r :=
-      Metric.closedBall_subset_ball hout
-    ext y
-    simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_univ, iff_true]
-    by_cases hy : y ∈ Metric.closedBall x χ.rOut
-    · exact Or.inl (hclosed hy)
-    · exact Or.inr hy
-  have hh : ContDiff ℝ 1 h := contDiff_of_contDiffOn_union_of_isOpen
-    hh_ball hh_out hcover Metric.isOpen_ball Metric.isClosed_closedBall.isOpen_compl
-  refine ⟨Metric.ball x χ.rIn, Metric.isOpen_ball, Metric.ball_mem_nhds x χ.rIn_pos,
-    (Metric.ball_subset_ball ?_).trans hball, h, hh, ?_⟩
-  · dsimp [χ]
-    linarith
-  intro y hy
-  have hy' : y ∈ Metric.closedBall x χ.rIn := Metric.ball_subset_closedBall hy
-  simp [h, χ.one_of_mem_closedBall hy']
-
 /-- Suppose that, in the coordinates `e : E ≃ G × F`, the set `S` agrees on `V` with the graph
 of `g` over `U₀`, and that `h = g` on `U`. If `x ∈ V ∩ S` and `(e x).1 ∈ U`, then `x` is the
 point `e.symm ((e x).1, h (e x).1)` of the graph of `h`. -/
@@ -230,18 +184,19 @@ theorem regularLevelSet_localParametrization
       (G := EuclideanSpace ℝ (Fin k))
       (F := EuclideanSpace ℝ (Fin m))
       (by simp only [finrank_euclideanSpace_fin]) f hf x₀ hreg
-  obtain ⟨U, hUopen, hUnhds, hUsub, h, hh, hhg⟩ :=
-    levelParam_exists_contDiff_extension hU₀ hg
   let u₀ := (e x₀).1
+  obtain ⟨h, hh, heq⟩ := (hg.mono interior_subset).exists_contDiff_eventuallyEq
+    (n := 1) isOpen_interior (mem_interior_iff_mem_nhds.mpr hU₀)
+  obtain ⟨U, hU, hUopen, hu₀⟩ := mem_nhds_iff.mp (Filter.inter_mem hU₀ heq)
+  have hUsub : U ⊆ U₀ := hU.trans Set.inter_subset_left
+  have hhg : Set.EqOn h g U := fun _ hu => (hU hu).2
   let φ := fun u => e.symm (u, h u)
   let V := V₀ ∩ e ⁻¹'
     {p : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin m) | p.1 ∈ U}
-  have hu₀ : u₀ ∈ U := by
-    exact mem_of_mem_nhds hUnhds
   have hV : V ∈ 𝓝 x₀ := by
     apply Filter.inter_mem hV₀
     change (Prod.fst ∘ e) ⁻¹' U ∈ 𝓝 x₀
-    exact (continuous_fst.comp e.continuous).continuousAt.preimage_mem_nhds hUnhds
+    exact (continuous_fst.comp e.continuous).continuousAt.preimage_mem_nhds (hUopen.mem_nhds hu₀)
   have hφu₀ : φ u₀ = x₀ :=
     levelParam_symm_graph e.toEquiv hhg hgraph ⟨mem_of_mem_nhds hV₀, rfl⟩ hu₀
   have hφdiff : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin k))

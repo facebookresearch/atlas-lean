@@ -15,13 +15,20 @@ and its quotient by $u(p)$, the integral of $d$ against the fixation-conditioned
 - [Green function, occupation times and mean exit times of a one-dimensional diffusion](../../selection-duality-and-general-one-dimensional-di/green-function-occupation-times-and-mean-exit-ti.md)
 - [Sojourn density conditioned on fixation](../../selection-duality-and-general-one-dimensional-di/conditional-green.md)
 
+## Proof depends on
+
+- [Green function, occupation times and mean exit times of a one-dimensional diffusion](../../selection-duality-and-general-one-dimensional-di/green-function-occupation-times-and-mean-exit-ti.md), for the total deficit of one origin and its finiteness for bounded $d$
+- [Moments of path functionals on the event of fixation](../../../../../Probability/stochastic-calculus/one-dimensional-diffusions/outcome-weighted-moment-recursion.md), the case $n = 1$, for the part carried by origins that fix
+- [Mean contribution of a stationary stream of origins](../../../../../Probability/point-processes/palm-calculus-and-point-processes/mean-contribution-of-a-stationary-stream-of-origins.md), for the deficit per unit time of a stationary stream of origins
+
+## Related results
+
+- [Substitutional load at one locus with dominance](substitutional-load-with-dominance.md), the deficit $d$ for an advantageous allele
+- [Expected total substitutional load and load for one gene substitution](substitutional-load-of-a-gene-substitution.md) and [Substitutional load per generation under a steady flux of advantageous mutations](substitutional-load-under-a-steady-flux-of-mutations.md), with the pages that follow from them, for the formulas of Kimura and Maruyama
+
 ## Expansion
 
-1. The deficit functions for deleterious and advantageous alleles with dominance $h$.
-2. The total deficit of one origin as a Green potential, and its finiteness for bounded $d$.
-3. The fixation-weighted deficit, the deficit per substitution, and the lost-origin remainder.
-4. The deficit per unit time of a stationary stream of origins.
-5. Source-specific load formulas, such as those of Kimura and Maruyama (1969) for the substitutional load in a finite population, as separate statements.
+The five steps that were named here have pages or are in the linked results: the deficit functions are explicit in the text, the total, the part of the origins that fix and the stationary stream are listed under Proof depends on, and the formulas from the literature are under Related results. A source check compares the split of the load with the article of Ewens (1972).
 
 ## Sources
 

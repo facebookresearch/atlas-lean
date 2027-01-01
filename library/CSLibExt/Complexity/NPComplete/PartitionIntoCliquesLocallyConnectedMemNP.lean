@@ -421,7 +421,7 @@ private theorem sound {x w : Bits} (hv : verify (x, w) = true) :
     exact (h v).2 u hne (congrArg Fin.val (hv.trans hu.symm))
 
 -- Connected neighbourhoods are nonempty, so every vertex occurs in the edge list.
-private theorem vertex_bound {i : PartitionIntoCliquesInstance} (hw : WellFormed i) :
+public theorem vertex_bound {i : PartitionIntoCliquesInstance} (hw : WellFormed i) :
     i.1 ≤ 2 * i.2.1.length := by
   let ends := i.2.1.map Prod.fst ++ i.2.1.map Prod.snd
   have hs : Finset.range i.1 ⊆ ends.toFinset := by

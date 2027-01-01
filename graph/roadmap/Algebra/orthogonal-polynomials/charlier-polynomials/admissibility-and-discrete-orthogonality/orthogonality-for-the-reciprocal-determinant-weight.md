@@ -26,12 +26,13 @@ Here $\delta_x$ is unit mass at $x$: orthogonality means that the integral of $c
 
 - [Even runs characterize positivity of the shifted Charlier measure](even-runs-and-the-casorati-sign.md), for the positive-parameter sign test in Lemma 4.3.
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../zeros-of-polynomials/card-roots-le-degree.md), for the impossibility of infinitely many distinct real zeros of the nonzero Casorati polynomial.
-- Durán, Theorem 3.3 (v3, pp. 17–18): the transformed polynomials are eigenfunctions of the same difference operator, with distinct eigenvalues indexed by $n\in\sigma_F$.
-- Durán, Lemmas 2.4–2.5 (p. 9) and proof of Theorem 4.4 (p. 24): the weight and the shift coefficients satisfy the symmetry and boundary identities, so distinct eigenvalues give orthogonality for the measure’s bilinear form.
+- [A common difference equation for Charlier determinants](a-common-difference-equation-for-charlier-determinants.md)
+- [Signed summation by parts with adjacent denominators](signed-summation-by-parts-with-adjacent-denominators.md)
+- For a signed atomic measure, the integral of a function is the sum of its values multiplied by the masses whenever this sum converges absolutely.
 
 ## Expansion
 
-Formalize Theorem 4.4, arXiv:1309.1175v3, p. 24, with the nonvanishing hypothesis in both sign cases. Use the eigenvalue argument on the span of the indexed polynomials, without assuming that the weight is positive.
+Check the eigenvalue normalization and the two adjacent denominator factors against the source. Use the common difference equation with $m=n-u_F$ and $Q=\Omega_F^a$. The transformed determinant is a polynomial in $x$ by expansion in products of shifted polynomials. Apply signed summation by parts to two such determinants: distinct indices give distinct $n-u_F$. Absolute convergence also holds for the constant polynomial, so the signed measure has finite total variation.
 
 ## Sources
 

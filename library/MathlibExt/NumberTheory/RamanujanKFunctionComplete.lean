@@ -77,19 +77,6 @@ private lemma poch_pair {Q : ℂ} (hQ : ‖Q‖ < 1) (a : ℂ) :
   exact (hasProd_qPochhammerInf (a ^ 2) (Q ^ 2) (norm_pow_lt hQ two_ne_zero)).congr_fun
     fun n => by ring
 
-private lemma ramanujanK_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
-    ramanujanK q ≠ 0 := by
-  have h10 : ‖q ^ 10‖ < 1 := norm_pow_lt hq (by decide)
-  have hp (i : ℕ) (hi : i ≠ 0) : P (q ^ i) (q ^ 10) ≠ 0 :=
-    poch_ne_zero (norm_pow_lt hq hi) h10
-  unfold ramanujanK
-  refine div_ne_zero (mul_ne_zero hq0 ?_) ?_
-  · exact mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (by simpa only [pow_one] using hp 1 (by decide)) (hp 2 (by decide)))
-      (hp 8 (by decide))) (hp 9 (by decide))
-  · exact mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (hp 3 (by decide)) (hp 4 (by decide))) (hp 6 (by decide))) (hp 7 (by decide))
-
 private noncomputable def minusTheta (q : ℂ) (i : ℕ) : ℂ := θ (-q ^ i) (-q ^ (10 - i))
 
 private lemma minus_eq {q : ℂ} (hq : ‖q‖ < 1) {i : ℕ} (hi : i ≤ 10) :
@@ -112,6 +99,12 @@ private lemma k_eq {q : ℂ} (hq : ‖q‖ < 1) :
   simp (disch := decide) only [minus_eq hq, ramanujanK, pow_one]
   field_simp [diag_ne_zero hq (n := 10) (by decide)]
 
+private lemma ramanujanK_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
+    ramanujanK q ≠ 0 := by
+  rw [k_eq hq]
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero hq0 (minus_ne_zero hq 1)) (minus_ne_zero hq 2))
+    (mul_ne_zero (minus_ne_zero hq 3) (minus_ne_zero hq 4))
+
 private lemma euler_split_five {q : ℂ} (hq : ‖q‖ < 1) :
     P q q = P (q ^ 5) (q ^ 5) *
       (P q (q ^ 5) * P (q ^ 2) (q ^ 5) * P (q ^ 3) (q ^ 5) * P (q ^ 4) (q ^ 5)) := by
@@ -133,6 +126,21 @@ private lemma euler_split_ten {q : ℂ} (hq : ‖q‖ < 1) :
   simp (disch := decide) only [minus_eq hq, pow_one, Nat.reduceSub]
   rw [hsplit10, hsplit52]
   ring
+
+/-- For `‖q‖ < 1` and `a * b = q ^ 5`, expand the theta function at base `q ^ 5`. -/
+private lemma theta_five {q : ℂ} (hq : ‖q‖ < 1) (a b : ℂ) (he : a * b = q ^ 5) :
+    θ a b = P (q ^ 5) (q ^ 5) * P (-a) (q ^ 5) * P (-b) (q ^ 5) := by
+  have h5 : ‖q ^ 5‖ < 1 := norm_pow_lt hq (by decide)
+  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h5), he]
+
+/-- For `‖q‖ < 1`, split the Euler product at `q ^ 2` into pairs of opposite arguments. -/
+private lemma euler_split_paired {q : ℂ} (hq : ‖q‖ < 1) :
+    P (q ^ 2) (q ^ 2) = P (q ^ 10) (q ^ 10) *
+      ((P q (q ^ 5) * P (-q) (q ^ 5)) * (P (q ^ 2) (q ^ 5) * P (-q ^ 2) (q ^ 5)) *
+        (P (q ^ 3) (q ^ 5) * P (-q ^ 3) (q ^ 5)) * (P (q ^ 4) (q ^ 5) * P (-q ^ 4) (q ^ 5))) := by
+  have h5 : ‖q ^ 5‖ < 1 := norm_pow_lt hq (by decide)
+  simp only [poch_pair h5, ← pow_mul, Nat.reduceMul]
+  simpa only [← pow_mul, Nat.reduceMul] using euler_split_five (norm_pow_lt hq two_ne_zero)
 
 private lemma minusTheta_sq_diff {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
     (minusTheta q 3 * minusTheta q 4) ^ 2 - (q * minusTheta q 1 * minusTheta q 2) ^ 2 =
@@ -171,47 +179,13 @@ private lemma minusTheta_sq_diff {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
   have hC2 : C = (S + T) / 2 := by linear_combination -hsum / 2
   have hD2 : D = (S - T) / 2 := by linear_combination -hsub / 2
   have hCD : C ^ 2 - D ^ 2 = S * T := by rw [hC2, hD2]; ring
-  have h5 : ‖q ^ 5‖ < 1 := norm_pow_lt hq (by decide)
-  have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt hq two_ne_zero
-  have hθ (a b : ℂ) (he : a * b = q ^ 5) :
-      θ a b = P (q ^ 5) (q ^ 5) * P (-a) (q ^ 5) * P (-b) (q ^ 5) := by
-    rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h5), he]
-  have hS : S = P (q ^ 5) (q ^ 5) ^ 2 *
-      (P (-q) (q ^ 5) * P (-q ^ 4) (q ^ 5) * P (q ^ 3) (q ^ 5) * P (q ^ 2) (q ^ 5)) := by
-    dsimp only [S]
-    rw [hθ q (q ^ 4) (by ring), hθ (-q ^ 3) (-q ^ 2) (by ring)]
-    simp only [neg_neg]
-    ring
-  have hT : T = P (q ^ 5) (q ^ 5) ^ 2 *
-      (P q (q ^ 5) * P (q ^ 4) (q ^ 5) * P (-q ^ 3) (q ^ 5) * P (-q ^ 2) (q ^ 5)) := by
-    dsimp only [T]
-    rw [hθ (-q) (-q ^ 4) (by ring), hθ (q ^ 3) (q ^ 2) (by ring)]
-    simp only [neg_neg]
-    ring
-  have hp (i : ℕ) : P (q ^ i) (q ^ 5) * P (-q ^ i) (q ^ 5) = P (q ^ (2 * i)) (q ^ 10) := by
-    have h := poch_pair h5 (q ^ i)
-    rwa [← pow_mul, mul_comm i 2, ← pow_mul] at h
-  have hf2 : P (q ^ 2) (q ^ 2) = P (q ^ 10) (q ^ 10) *
-      (P (q ^ 2) (q ^ 10) * P (q ^ 4) (q ^ 10) * P (q ^ 6) (q ^ 10) * P (q ^ 8) (q ^ 10)) := by
-    simpa only [← pow_mul, Nat.reduceMul] using euler_split_five h2
   change C ^ 2 - D ^ 2 = _
-  rw [hCD, hS, hT, eq_div_iff (diag_ne_zero hq (n := 10) (by decide)), hf2]
-  have hp1 : P q (q ^ 5) * P (-q) (q ^ 5) = P (q ^ 2) (q ^ 10) := by
-    simpa only [pow_one, mul_one] using hp 1
-  have hp2 : P (q ^ 2) (q ^ 5) * P (-q ^ 2) (q ^ 5) = P (q ^ 4) (q ^ 10) := hp 2
-  have hp3 : P (q ^ 3) (q ^ 5) * P (-q ^ 3) (q ^ 5) = P (q ^ 6) (q ^ 10) := hp 3
-  have hp4 : P (q ^ 4) (q ^ 5) * P (-q ^ 4) (q ^ 5) = P (q ^ 8) (q ^ 10) := hp 4
-  calc
-    P (q ^ 5) (q ^ 5) ^ 2 *
-        (P (-q) (q ^ 5) * P (-q ^ 4) (q ^ 5) * P (q ^ 3) (q ^ 5) * P (q ^ 2) (q ^ 5)) *
-        (P (q ^ 5) (q ^ 5) ^ 2 *
-          (P q (q ^ 5) * P (q ^ 4) (q ^ 5) * P (-q ^ 3) (q ^ 5) * P (-q ^ 2) (q ^ 5))) *
-        P (q ^ 10) (q ^ 10)
-      = P (q ^ 10) (q ^ 10) *
-          ((P q (q ^ 5) * P (-q) (q ^ 5)) * (P (q ^ 2) (q ^ 5) * P (-q ^ 2) (q ^ 5)) *
-            (P (q ^ 3) (q ^ 5) * P (-q ^ 3) (q ^ 5)) * (P (q ^ 4) (q ^ 5) * P (-q ^ 4) (q ^ 5))) *
-          P (q ^ 5) (q ^ 5) ^ 4 := by ring
-    _ = _ := by rw [hp1, hp2, hp3, hp4]
+  rw [hCD, eq_div_iff (diag_ne_zero hq (n := 10) (by decide)), euler_split_paired hq]
+  dsimp only [S, T]
+  rw [theta_five hq q (q ^ 4) (by ring), theta_five hq (-q ^ 3) (-q ^ 2) (by ring),
+    theta_five hq (-q) (-q ^ 4) (by ring), theta_five hq (q ^ 3) (q ^ 2) (by ring)]
+  simp only [neg_neg]
+  ring
 
 /-- Equation (5) of Guadalupe (2026), Lemma 2. -/
 private lemma eta_eq_five {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
@@ -238,6 +212,15 @@ private lemma eta_eq_five {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
           diag_ne_zero hq (n := 5) (by decide), diag_ne_zero hq (n := 10) (by decide)]
     _ = 1 / (D / C) - D / C := by field_simp [hC, hD]
 
+/-- For nonzero `q` with `‖q‖ < 1`, the first eta quotient does not vanish. -/
+private lemma eta_five_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
+    1 / ramanujanK q - ramanujanK q ≠ 0 := by
+  rw [← eta_eq_five hq hq0]
+  exact div_ne_zero (mul_ne_zero (diag_ne_zero hq two_ne_zero)
+    (pow_ne_zero 5 (diag_ne_zero hq (by decide))))
+    (mul_ne_zero (mul_ne_zero hq0 (poch1_ne_zero hq))
+      (pow_ne_zero 5 (diag_ne_zero hq (by decide))))
+
 /-- Equation (7) of Guadalupe (2026), Lemma 2, deduced from Equation (5), `ramanujanK_sq_relation`,
 and `ramanujanK_div_sub_div_sq`. -/
 private lemma eta_eq_seven {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
@@ -261,13 +244,7 @@ private lemma eta_eq_seven {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
       field_simp [hX, hY]
       ring
     linear_combination (1 / X - 2 - X + (X / Y + Y / X)) * hsum.symm + h4
-  have h5ne : 1 / X - X ≠ 0 := by
-    rw [← h5]
-    refine div_ne_zero (mul_ne_zero (diag_ne_zero hq two_ne_zero)
-      (pow_ne_zero 5 (diag_ne_zero hq (by decide))))
-      (mul_ne_zero (mul_ne_zero hq0 (poch1_ne_zero hq))
-        (pow_ne_zero 5 (diag_ne_zero hq (by decide))))
-  apply mul_left_cancel₀ h5ne
+  apply mul_left_cancel₀ (eta_five_ne_zero hq hq0)
   rw [hprod, ← h5]
   field_simp [hq0, poch1_ne_zero hq, diag_ne_zero hq two_ne_zero,
     diag_ne_zero hq (n := 5) (by decide), diag_ne_zero hq (n := 10) (by decide)]
@@ -393,73 +370,110 @@ private lemma twice_tri_neg (n : ℤ) :
   have he : (-n) * (-n + 1) = n * (n - 1) := by ring
   simpa only [he] using twice_tri_pos (-n)
 
-private lemma psi_term_eq (q : ℂ) (n : ℤ) :
-    ramanujanThetaTerm q (q ^ 3) n = q ^ (2 * n * n - n).toNat := by
-  unfold ramanujanThetaTerm
-  rw [← pow_mul, ← pow_add]
-  congr 1
-  have h1 := twice_tri_pos n
-  have h2 := twice_tri_neg n
-  have hnn : 0 ≤ 2 * n * n - n := by
-    rcases le_or_gt 0 n with h | h
-    · nlinarith
-    · nlinarith
-  apply Int.ofNat_inj.mp
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Int.toNat_of_nonneg hnn]
-  linarith
-
-private lemma theta14_term_eq (q : ℂ) (a : ℤ) :
-    ramanujanThetaTerm q (q ^ 4) a = q ^ ((5 * a * a - 3 * a) / 2).toNat := by
-  unfold ramanujanThetaTerm
-  rw [← pow_mul, ← pow_add]
-  congr 1
-  have h1 := twice_tri_pos a
-  have h2 := twice_tri_neg a
-  have hev : 2 * ((5 * a * a - 3 * a) / 2) = 5 * a * a - 3 * a := by
-    have : Even (5 * a * a - 3 * a) := by
-      have : 5 * a * a - 3 * a = 4 * a * a - 4 * a + a * (a + 1) := by ring
-      rw [this]
-      exact (Even.sub ⟨2 * a * a, by ring⟩ ⟨2 * a, by ring⟩).add (Int.even_mul_succ_self a)
-    exact Int.two_mul_ediv_two_of_even this
-  have hnn : 0 ≤ (5 * a * a - 3 * a) / 2 := by
-    apply Int.ediv_nonneg _ (by decide)
-    rcases le_or_gt a 0 with h | h
-    · nlinarith
-    · nlinarith
-  apply Int.ofNat_inj.mp
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Int.toNat_of_nonneg hnn]
-  linarith
-
-private lemma theta23_term_eq (q : ℂ) (b : ℤ) :
-    ramanujanThetaTerm (q ^ 2) (q ^ 3) b = q ^ ((5 * b * b - b) / 2).toNat := by
+/-- Write each theta term at natural powers of `q` as a single power, recording twice
+its exponent to avoid integer division. -/
+private lemma theta_term_pow (q : ℂ) (r s : ℕ) (n : ℤ) :
+    ∃ k : ℕ, ramanujanThetaTerm (q ^ r) (q ^ s) n = q ^ k ∧
+      2 * (k : ℤ) = r * (n * (n + 1)) + s * (n * (n - 1)) := by
   unfold ramanujanThetaTerm
   rw [← pow_mul, ← pow_mul, ← pow_add]
-  congr 1
-  have h1 := twice_tri_pos b
-  have h2 := twice_tri_neg b
-  have hev : 2 * ((5 * b * b - b) / 2) = 5 * b * b - b := by
-    have : Even (5 * b * b - b) := by
-      have : 5 * b * b - b = 4 * b * b - 2 * b + b * (b + 1) := by ring
-      rw [this]
-      exact (Even.sub (⟨2 * b * b, by ring⟩) (⟨b, by ring⟩)).add (Int.even_mul_succ_self b)
-    exact Int.two_mul_ediv_two_of_even this
-  have hnn : 0 ≤ (5 * b * b - b) / 2 := by
-    apply Int.ediv_nonneg _ (by decide)
-    rcases le_or_gt b 0 with h | h
-    · nlinarith
-    · nlinarith
-  apply Int.ofNat_inj.mp
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_ofNat,
-    Int.toNat_of_nonneg hnn]
-  linarith
+  refine ⟨_, rfl, ?_⟩
+  push_cast
+  linear_combination (r : ℤ) * twice_tri_pos n + (s : ℤ) * twice_tri_neg n
 
-private lemma hasSum_mul_of_summable_norm {f g : ℤ → ℂ} {s t : ℂ}
-    (hf : Summable (fun n => ‖f n‖)) (hg : Summable (fun n => ‖g n‖))
-    (hs : HasSum f s) (ht : HasSum g t) :
-    HasSum (fun p : ℤ × ℤ => f p.1 * g p.2) (s * t) := by
-  refine hs.mul ht (Summable.of_norm ?_)
-  simp_rw [norm_mul]
-  exact hf.mul_of_nonneg hg (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
+/-- The exponent of a pair of ψ terms is determined by a sum of two odd squares. -/
+private lemma psi_pair_pow (q : ℂ) (m n : ℤ) :
+    ∃ k : ℕ, ramanujanThetaTerm q (q ^ 3) m * ramanujanThetaTerm q (q ^ 3) n = q ^ k ∧
+      8 * (k : ℤ) + 2 = (4 * m - 1) ^ 2 + (4 * n - 1) ^ 2 := by
+  obtain ⟨i, hi, hmi⟩ := theta_term_pow q 1 3 m
+  obtain ⟨j, hj, hnj⟩ := theta_term_pow q 1 3 n
+  refine ⟨i + j, ?_, ?_⟩
+  · simpa only [pow_one, pow_add] using congrArg₂ (· * ·) hi hj
+  · push_cast at hmi hnj ⊢
+    linear_combination 4 * hmi + 4 * hnj
+
+/-- The product of two theta series is a double sum when both argument products
+have norm less than one. -/
+private lemma theta_mul_hasSum {a b c d : ℂ} (hab : ‖a * b‖ < 1) (hcd : ‖c * d‖ < 1) :
+    HasSum (fun p : ℤ × ℤ => ramanujanThetaTerm a b p.1 * ramanujanThetaTerm c d p.2)
+      (θ a b * θ c d) := by
+  have hf := ramanujanTheta_summable a b hab
+  have hg := ramanujanTheta_summable c d hcd
+  exact hf.of_norm.hasSum.mul hg.of_norm.hasSum (summable_mul_of_summable_norm hf hg)
+
+/-- On the right summand, the signed coordinate permutations preserve the scaled sum
+of squares of the shifted indices. -/
+private lemma psiSplitFwd_inr_sq (a b : ℤ) :
+    let p := psiSplitFwd (.inr (a, b))
+    5 * ((4 * p.1 - 1) ^ 2 + (4 * p.2 - 1) ^ 2) = (10 * a - 3) ^ 2 + (10 * b - 1) ^ 2 := by
+  dsimp only [psiSplitFwd]
+  set A : ℤ := 10 * a - 3
+  set B : ℤ := 10 * b - 1
+  set x0 : ℤ := (2 * A - B) / 5
+  set y0 : ℤ := (A + 2 * B) / 5
+  have hx0 : 5 * x0 = 2 * A - B := by omega
+  have hy0 : 5 * y0 = A + 2 * B := by omega
+  have hxy : 5 * (x0 ^ 2 + y0 ^ 2) = A ^ 2 + B ^ 2 := by
+    have h : 25 * (x0 ^ 2 + y0 ^ 2) = 5 * (A ^ 2 + B ^ 2) := by
+      calc
+        25 * (x0 ^ 2 + y0 ^ 2) = (5 * x0) ^ 2 + (5 * y0) ^ 2 := by ring
+        _ = (2 * A - B) ^ 2 + (A + 2 * B) ^ 2 := by rw [hx0, hy0]
+        _ = 5 * (A ^ 2 + B ^ 2) := by ring
+    linarith
+  rw [← hxy]
+  congr 1
+  split_ifs with h1 h2 h3 <;> dsimp only
+  · have hm : 4 * ((-y0 + 1) / 4) - 1 = -y0 := by omega
+    have hn : 4 * ((-x0 + 1) / 4) - 1 = -x0 := by omega
+    rw [hm, hn]; ring
+  · have hm : 4 * ((x0 + 1) / 4) - 1 = x0 := by omega
+    have hn : 4 * ((-y0 + 1) / 4) - 1 = -y0 := by omega
+    rw [hm, hn]; ring
+  · have hm : 4 * ((-x0 + 1) / 4) - 1 = -x0 := by omega
+    have hn : 4 * ((y0 + 1) / 4) - 1 = y0 := by omega
+    rw [hm, hn]; ring
+  · have hodd_x : x0 % 2 = 1 := by omega
+    have hodd_y : y0 % 2 = 1 := by omega
+    have hm : 4 * ((y0 + 1) / 4) - 1 = y0 := by omega
+    have hn : 4 * ((x0 + 1) / 4) - 1 = x0 := by omega
+    rw [hm, hn]; ring
+
+private lemma psiSplitFwd_inl_term (q : ℂ) (u v : ℤ) :
+    let p := psiSplitFwd (.inl (u, v))
+    ramanujanThetaTerm q (q ^ 3) p.1 * ramanujanThetaTerm q (q ^ 3) p.2 =
+      q * (ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) u *
+        ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) v) := by
+  dsimp only [psiSplitFwd]
+  set m : ℤ := (2 * (4 * u - 1) - (4 * v - 1) + 1) / 4
+  set n : ℤ := (-(4 * u - 1) - 2 * (4 * v - 1) + 1) / 4
+  have hm : 4 * m - 1 = 2 * (4 * u - 1) - (4 * v - 1) := by omega
+  have hn : 4 * n - 1 = -(4 * u - 1) - 2 * (4 * v - 1) := by omega
+  have hsq : (4 * m - 1) ^ 2 + (4 * n - 1) ^ 2 = 5 * ((4 * u - 1) ^ 2 + (4 * v - 1) ^ 2) := by
+    rw [hm, hn]; ring
+  obtain ⟨i, hi, hui⟩ := psi_pair_pow (q ^ 5) u v
+  obtain ⟨j, hj, hmj⟩ := psi_pair_pow q m n
+  rw [hi, hj, ← pow_mul, ← pow_succ']
+  congr 1
+  apply Int.ofNat_inj.mp
+  push_cast
+  linarith only [hsq, hui, hmj]
+
+private lemma psiSplitFwd_inr_term (q : ℂ) (a b : ℤ) :
+    let p := psiSplitFwd (.inr (a, b))
+    ramanujanThetaTerm q (q ^ 3) p.1 * ramanujanThetaTerm q (q ^ 3) p.2 =
+      ramanujanThetaTerm q (q ^ 4) a * ramanujanThetaTerm (q ^ 2) (q ^ 3) b := by
+  intro p
+  obtain ⟨i, hi, hai⟩ := theta_term_pow q 1 4 a
+  obtain ⟨j, hj, hbj⟩ := theta_term_pow q 2 3 b
+  obtain ⟨k, hk, hmk⟩ := psi_pair_pow q p.1 p.2
+  rw [pow_one] at hi
+  rw [hk, hi, hj, ← pow_add]
+  congr 1
+  apply Int.ofNat_inj.mp
+  push_cast at hai hbj ⊢
+  have hsq : 5 * ((4 * p.1 - 1) ^ 2 + (4 * p.2 - 1) ^ 2) =
+      (10 * a - 3) ^ 2 + (10 * b - 1) ^ 2 := psiSplitFwd_inr_sq a b
+  linarith only [hai, hbj, hmk, hsq]
 
 private lemma psi_sq_split {q : ℂ} (hq : ‖q‖ < 1) :
     θ q (q ^ 3) ^ 2 = q * θ (q ^ 5) ((q ^ 5) ^ 3) ^ 2 + θ q (q ^ 4) * θ (q ^ 2) (q ^ 3) := by
@@ -476,116 +490,12 @@ private lemma psi_sq_split {q : ℂ} (hq : ‖q‖ < 1) :
   have h23 : ‖q ^ 2 * q ^ 3‖ < 1 := by
     rw [show q ^ 2 * q ^ 3 = q ^ 5 by ring]
     exact h5
-  have hs1 := ramanujanTheta_summable q (q ^ 3) h4
-  have hs5 := ramanujanTheta_summable (q ^ 5) ((q ^ 5) ^ 3) h20
-  have hs14 := ramanujanTheta_summable q (q ^ 4) h14
-  have hs23 := ramanujanTheta_summable (q ^ 2) (q ^ 3) h23
-  have hL : HasSum (fun p : ℤ × ℤ => ramanujanThetaTerm q (q ^ 3) p.1 *
-      ramanujanThetaTerm q (q ^ 3) p.2) (θ q (q ^ 3) ^ 2) := by
-    rw [sq]
-    exact hasSum_mul_of_summable_norm hs1 hs1 hs1.of_norm.hasSum hs1.of_norm.hasSum
-  have hR1 : HasSum (fun p : ℤ × ℤ => q * (ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) p.1 *
-      ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) p.2)) (q * θ (q ^ 5) ((q ^ 5) ^ 3) ^ 2) := by
-    rw [sq]
-    exact (hasSum_mul_of_summable_norm hs5 hs5 hs5.of_norm.hasSum hs5.of_norm.hasSum).mul_left q
-  have hR2 : HasSum (fun p : ℤ × ℤ => ramanujanThetaTerm q (q ^ 4) p.1 *
-      ramanujanThetaTerm (q ^ 2) (q ^ 3) p.2) (θ q (q ^ 4) * θ (q ^ 2) (q ^ 3)) :=
-    hasSum_mul_of_summable_norm hs14 hs23 hs14.of_norm.hasSum hs23.of_norm.hasSum
-  have hR : HasSum (Sum.elim
-      (fun p : ℤ × ℤ => q * (ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) p.1 *
-        ramanujanThetaTerm (q ^ 5) ((q ^ 5) ^ 3) p.2))
-      (fun p : ℤ × ℤ => ramanujanThetaTerm q (q ^ 4) p.1 *
-        ramanujanThetaTerm (q ^ 2) (q ^ 3) p.2))
-      (q * θ (q ^ 5) ((q ^ 5) ^ 3) ^ 2 + θ q (q ^ 4) * θ (q ^ 2) (q ^ 3)) :=
-    hR1.sum hR2
-  have hL' := psiSplitEquiv.hasSum_iff.mpr hL
-  refine hL'.unique (hR.congr_fun ?_)
-  rintro (⟨u, v⟩ | ⟨a, b⟩)
-  · simp only [Function.comp_apply, Sum.elim_inl, psiSplitEquiv, Equiv.coe_fn_mk, psiSplitFwd,
-      psi_term_eq]
-    rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add, ← pow_succ']
-    congr 1
-    set m : ℤ := (2 * (4 * u - 1) - (4 * v - 1) + 1) / 4
-    set n : ℤ := (-(4 * u - 1) - 2 * (4 * v - 1) + 1) / 4
-    have hm : 4 * m - 1 = 2 * (4 * u - 1) - (4 * v - 1) := by omega
-    have hn : 4 * n - 1 = -(4 * u - 1) - 2 * (4 * v - 1) := by omega
-    have hsq : (4 * m - 1) ^ 2 + (4 * n - 1) ^ 2 = 5 * ((4 * u - 1) ^ 2 + (4 * v - 1) ^ 2) := by
-      rw [hm, hn]; ring
-    have hnn_u : 0 ≤ 2 * u * u - u := by rcases le_or_gt 0 u with h | h <;> nlinarith
-    have hnn_v : 0 ≤ 2 * v * v - v := by rcases le_or_gt 0 v with h | h <;> nlinarith
-    have hnn_m : 0 ≤ 2 * m * m - m := by rcases le_or_gt 0 m with h | h <;> nlinarith
-    have hnn_n : 0 ≤ 2 * n * n - n := by rcases le_or_gt 0 n with h | h <;> nlinarith
-    apply Int.ofNat_inj.mp
-    rw [Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_one, Nat.cast_mul, Nat.cast_mul,
-      Nat.cast_ofNat, Int.toNat_of_nonneg hnn_u, Int.toNat_of_nonneg hnn_v,
-      Int.toNat_of_nonneg hnn_m, Int.toNat_of_nonneg hnn_n]
-    linarith
-  · simp only [Function.comp_apply, Sum.elim_inr, psiSplitEquiv, Equiv.coe_fn_mk, psiSplitFwd,
-      psi_term_eq, theta14_term_eq, theta23_term_eq]
-    rw [← pow_add, ← pow_add]
-    congr 1
-    set A : ℤ := 10 * a - 3
-    set B : ℤ := 10 * b - 1
-    set x0 : ℤ := (2 * A - B) / 5
-    set y0 : ℤ := (A + 2 * B) / 5
-    have hx0 : 5 * x0 = 2 * A - B := by omega
-    have hy0 : 5 * y0 = A + 2 * B := by omega
-    have hxy : 5 * (x0 ^ 2 + y0 ^ 2) = A ^ 2 + B ^ 2 := by
-      have h : 25 * (x0 ^ 2 + y0 ^ 2) = 5 * (A ^ 2 + B ^ 2) := by
-        calc
-          25 * (x0 ^ 2 + y0 ^ 2) = (5 * x0) ^ 2 + (5 * y0) ^ 2 := by ring
-          _ = (2 * A - B) ^ 2 + (A + 2 * B) ^ 2 := by rw [hx0, hy0]
-          _ = 5 * (A ^ 2 + B ^ 2) := by ring
-      linarith
-    have hAB : 40 * ((5 * a * a - 3 * a) / 2 + (5 * b * b - b) / 2) + 10 = A ^ 2 + B ^ 2 := by
-      have ha2 : 2 * ((5 * a * a - 3 * a) / 2) = 5 * a * a - 3 * a := by
-        have : 5 * a * a - 3 * a = 4 * a * a - 4 * a + a * (a + 1) := by ring
-        rw [this]
-        exact Int.two_mul_ediv_two_of_even
-          ((Even.sub ⟨2 * a * a, by ring⟩ ⟨2 * a, by ring⟩).add (Int.even_mul_succ_self a))
-      have hb2 : 2 * ((5 * b * b - b) / 2) = 5 * b * b - b := by
-        have : 5 * b * b - b = 4 * b * b - 2 * b + b * (b + 1) := by ring
-        rw [this]
-        exact Int.two_mul_ediv_two_of_even
-          ((Even.sub ⟨2 * b * b, by ring⟩ ⟨b, by ring⟩).add (Int.even_mul_succ_self b))
-      dsimp only [A, B]
-      linarith
-    have hnn_a : 0 ≤ (5 * a * a - 3 * a) / 2 := by
-      apply Int.ediv_nonneg _ (by decide)
-      rcases le_or_gt a 0 with h | h <;> nlinarith
-    have hnn_b : 0 ≤ (5 * b * b - b) / 2 := by
-      apply Int.ediv_nonneg _ (by decide)
-      rcases le_or_gt b 0 with h | h <;> nlinarith
-    have hfinish : ∀ m n : ℤ,
-        (4 * m - 1) ^ 2 + (4 * n - 1) ^ 2 = x0 ^ 2 + y0 ^ 2 →
-        (2 * m * m - m).toNat + (2 * n * n - n).toNat =
-          ((5 * a * a - 3 * a) / 2).toNat + ((5 * b * b - b) / 2).toNat := by
-      intro m n hmn
-      have hnn_m : 0 ≤ 2 * m * m - m := by rcases le_or_gt 0 m with h | h <;> nlinarith
-      have hnn_n : 0 ≤ 2 * n * n - n := by rcases le_or_gt 0 n with h | h <;> nlinarith
-      apply Int.ofNat_inj.mp
-      rw [Nat.cast_add, Nat.cast_add, Int.toNat_of_nonneg hnn_a, Int.toNat_of_nonneg hnn_b,
-        Int.toNat_of_nonneg hnn_m, Int.toNat_of_nonneg hnn_n]
-      linarith
-    split_ifs with h1 h2 h3 <;> dsimp only
-    · apply hfinish
-      have hm : 4 * ((-y0 + 1) / 4) - 1 = -y0 := by omega
-      have hn : 4 * ((-x0 + 1) / 4) - 1 = -x0 := by omega
-      rw [hm, hn]; ring
-    · apply hfinish
-      have hm : 4 * ((x0 + 1) / 4) - 1 = x0 := by omega
-      have hn : 4 * ((-y0 + 1) / 4) - 1 = -y0 := by omega
-      rw [hm, hn]; ring
-    · apply hfinish
-      have hm : 4 * ((-x0 + 1) / 4) - 1 = -x0 := by omega
-      have hn : 4 * ((y0 + 1) / 4) - 1 = y0 := by omega
-      rw [hm, hn]; ring
-    · apply hfinish
-      have hodd_x : x0 % 2 = 1 := by omega
-      have hodd_y : y0 % 2 = 1 := by omega
-      have hm : 4 * ((y0 + 1) / 4) - 1 = y0 := by omega
-      have hn : 4 * ((x0 + 1) / 4) - 1 = x0 := by omega
-      rw [hm, hn]; ring
+  rw [sq, sq]
+  have hL := psiSplitEquiv.hasSum_iff.mpr (theta_mul_hasSum h4 h4)
+  refine hL.unique (HasSum.sum ?_ ?_)
+  · exact ((theta_mul_hasSum h20 h20).mul_left q).congr_fun fun ⟨u, v⟩ =>
+      psiSplitFwd_inl_term q u v
+  · exact (theta_mul_hasSum h14 h23).congr_fun fun ⟨a, b⟩ => psiSplitFwd_inr_term q a b
 
 /-- Equation (6) of Guadalupe (2026), Lemma 2, deduced from `psi_sq_split` and Equation (5). -/
 private lemma eta_eq_six {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
@@ -593,41 +503,15 @@ private lemma eta_eq_six {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
         (q * P q q ^ 2 * P (q ^ 10) (q ^ 10) ^ 4) =
       1 / ramanujanK q + 1 - ramanujanK q := by
   have h5 : ‖q ^ 5‖ < 1 := norm_pow_lt hq (by decide)
-  have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt hq two_ne_zero
   have hpsi1 := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
   have hpsi5 : θ (q ^ 5) ((q ^ 5) ^ 3) = P (q ^ 10) (q ^ 10) ^ 2 / P (q ^ 5) (q ^ 5) := by
     simpa only [← pow_mul, Nat.reduceMul] using (ramanujan_psi_f_chi_eq_qPochhammer (q ^ 5) h5).1
-  have hθ (a b : ℂ) (he : a * b = q ^ 5) :
-      θ a b = P (q ^ 5) (q ^ 5) * P (-a) (q ^ 5) * P (-b) (q ^ 5) := by
-    rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h5), he]
-  have hp (i : ℕ) : P (q ^ i) (q ^ 5) * P (-q ^ i) (q ^ 5) = P (q ^ (2 * i)) (q ^ 10) := by
-    have h := poch_pair h5 (q ^ i)
-    rwa [← pow_mul, mul_comm i 2, ← pow_mul] at h
-  have hf1 := euler_split_five hq
-  have hf2 : P (q ^ 2) (q ^ 2) = P (q ^ 10) (q ^ 10) *
-      (P (q ^ 2) (q ^ 10) * P (q ^ 4) (q ^ 10) * P (q ^ 6) (q ^ 10) * P (q ^ 8) (q ^ 10)) := by
-    simpa only [← pow_mul, Nat.reduceMul] using euler_split_five h2
   have hprod : θ q (q ^ 4) * θ (q ^ 2) (q ^ 3) =
       P (q ^ 2) (q ^ 2) * P (q ^ 5) (q ^ 5) ^ 3 / (P q q * P (q ^ 10) (q ^ 10)) := by
-    rw [hθ q (q ^ 4) (by ring), hθ (q ^ 2) (q ^ 3) (by ring),
+    rw [theta_five hq q (q ^ 4) (by ring), theta_five hq (q ^ 2) (q ^ 3) (by ring),
       eq_div_iff (mul_ne_zero (poch1_ne_zero hq) (diag_ne_zero hq (n := 10) (by decide))),
-      hf1, hf2]
-    have hp1 : P q (q ^ 5) * P (-q) (q ^ 5) = P (q ^ 2) (q ^ 10) := by
-      simpa only [pow_one, mul_one] using hp 1
-    have hp2 : P (q ^ 2) (q ^ 5) * P (-q ^ 2) (q ^ 5) = P (q ^ 4) (q ^ 10) := hp 2
-    have hp3 : P (q ^ 3) (q ^ 5) * P (-q ^ 3) (q ^ 5) = P (q ^ 6) (q ^ 10) := hp 3
-    have hp4 : P (q ^ 4) (q ^ 5) * P (-q ^ 4) (q ^ 5) = P (q ^ 8) (q ^ 10) := hp 4
-    calc
-      P (q ^ 5) (q ^ 5) * P (-q) (q ^ 5) * P (-q ^ 4) (q ^ 5) *
-          (P (q ^ 5) (q ^ 5) * P (-q ^ 2) (q ^ 5) * P (-q ^ 3) (q ^ 5)) *
-          (P (q ^ 5) (q ^ 5) *
-            (P q (q ^ 5) * P (q ^ 2) (q ^ 5) * P (q ^ 3) (q ^ 5) * P (q ^ 4) (q ^ 5)) *
-            P (q ^ 10) (q ^ 10))
-        = P (q ^ 10) (q ^ 10) *
-            ((P q (q ^ 5) * P (-q) (q ^ 5)) * (P (q ^ 2) (q ^ 5) * P (-q ^ 2) (q ^ 5)) *
-              (P (q ^ 3) (q ^ 5) * P (-q ^ 3) (q ^ 5)) *
-              (P (q ^ 4) (q ^ 5) * P (-q ^ 4) (q ^ 5))) * P (q ^ 5) (q ^ 5) ^ 3 := by ring
-      _ = _ := by rw [hp1, hp2, hp3, hp4]
+      euler_split_five hq, euler_split_paired hq]
+    ring
   have hsplit := psi_sq_split hq
   rw [hpsi1, hpsi5, hprod] at hsplit
   have h5eq := eta_eq_five hq hq0
@@ -639,6 +523,35 @@ private lemma eta_eq_six {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
       diag_ne_zero hq (n := 10) (by decide)] at hsplit ⊢
     linear_combination hsplit
   linear_combination hdiff + h5eq
+
+/-- For nonzero `q` with `‖q‖ < 1`, the three eta quotients and the two factors obtained
+by clearing the denominator in the last two are nonzero. -/
+private lemma eta_factors_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
+    let X := ramanujanK q
+    1 / X - X ≠ 0 ∧ 1 / X + 1 - X ≠ 0 ∧ 1 / X - 4 - X ≠ 0 ∧
+      1 + X - X ^ 2 ≠ 0 ∧ 1 - 4 * X - X ^ 2 ≠ 0 := by
+  let X := ramanujanK q
+  have hX : X ≠ 0 := ramanujanK_ne_zero hq hq0
+  obtain ⟨h6, h7⟩ : 1 / X + 1 - X ≠ 0 ∧ 1 / X - 4 - X ≠ 0 := by
+    dsimp only [X]
+    rw [← eta_eq_six hq hq0, ← eta_eq_seven hq hq0]
+    simp [hq0, poch1_ne_zero hq, diag_ne_zero hq two_ne_zero,
+      diag_ne_zero hq (n := 5) (by decide), diag_ne_zero hq (n := 10) (by decide)]
+  exact ⟨eta_five_ne_zero hq hq0, h6, h7,
+    fun h => h6 (by field_simp [hX]; linear_combination h),
+    fun h => h7 (by field_simp [hX]; linear_combination h)⟩
+
+/-- For nonzero `X`, clear the reciprocal in both combinations of eta quotients. -/
+private lemma eta_ratios (X : ℂ) (hX : X ≠ 0) :
+    (1 / X + 1 - X) / (1 / X - 4 - X) = (1 + X - X ^ 2) / (1 - 4 * X - X ^ 2) ∧
+    (1 / X - X) * (1 / X - 4 - X) / (1 / X + 1 - X) =
+      (1 - X ^ 2) * (1 - 4 * X - X ^ 2) / (X * (1 + X - X ^ 2)) := by
+  have h5 : X * (1 / X - X) = 1 - X ^ 2 := by field_simp
+  have h6 : X * (1 / X + 1 - X) = 1 + X - X ^ 2 := by field_simp
+  have h7 : X * (1 / X - 4 - X) = 1 - 4 * X - X ^ 2 := by field_simp
+  rw [← h5, ← h6, ← h7, mul_div_mul_left _ _ hX, mul_mul_mul_comm X _ X _,
+    ← mul_assoc X X, mul_div_mul_left _ _ (mul_ne_zero hX hX)]
+  exact ⟨rfl, rfl⟩
 
 /-! ### Product forms for $\varphi$, $\psi$, and $f$ -/
 
@@ -756,6 +669,8 @@ public theorem ramanujan_theta_level_ten (q : ℂ) (hq : ‖q‖ < 1) :
   obtain ⟨h5q, h6q, h7q⟩ := ramanujanK_eta_quotients q hq hq0
   obtain ⟨h5q2, h6q2, h7q2⟩ := ramanujanK_eta_quotients (q ^ 2) h2 (pow_ne_zero 2 hq0)
   simp only [← pow_mul, Nat.reduceMul] at h5q2 h6q2 h7q2
+  obtain ⟨hE5X, hE6X, hE7X, hE6Xp, hE7Xp⟩ := eta_factors_ne_zero hq hq0
+  obtain ⟨hE5Y, hE6Y, hE7Y, hE6Yp, hE7Yp⟩ := eta_factors_ne_zero h2 (pow_ne_zero 2 hq0)
   have hrel := ramanujanK_sq_relation q hq
   set X := ramanujanK q
   set Y := ramanujanK (q ^ 2)
@@ -767,36 +682,6 @@ public theorem ramanujan_theta_level_ten (q : ℂ) (hq : ‖q‖ < 1) :
   set f5 := qPochhammerInfRaw (q ^ 5) (q ^ 5)
   set f10 := qPochhammerInfRaw (q ^ 10) (q ^ 10)
   set f20 := qPochhammerInfRaw (q ^ 20) (q ^ 20)
-  have hE5X : 1 / X - X ≠ 0 := by
-    rw [← h5q]
-    exact div_ne_zero (mul_ne_zero hf2 (pow_ne_zero 5 hf5))
-      (mul_ne_zero (mul_ne_zero hq0 hf1) (pow_ne_zero 5 hf10))
-  have hE6X : 1 / X + 1 - X ≠ 0 := by
-    rw [← h6q]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 4 hf2) (pow_ne_zero 2 hf5))
-      (mul_ne_zero (mul_ne_zero hq0 (pow_ne_zero 2 hf1)) (pow_ne_zero 4 hf10))
-  have hE7X : 1 / X - 4 - X ≠ 0 := by
-    rw [← h7q]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 3 hf1) hf5)
-      (mul_ne_zero (mul_ne_zero hq0 hf2) (pow_ne_zero 3 hf10))
-  have hE5Y : 1 / Y - Y ≠ 0 := by
-    rw [← h5q2]
-    exact div_ne_zero (mul_ne_zero hf4 (pow_ne_zero 5 hf10))
-      (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq0) hf2) (pow_ne_zero 5 hf20))
-  have hE6Y : 1 / Y + 1 - Y ≠ 0 := by
-    rw [← h6q2]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 4 hf4) (pow_ne_zero 2 hf10))
-      (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq0) (pow_ne_zero 2 hf2)) (pow_ne_zero 4 hf20))
-  have hE7Y : 1 / Y - 4 - Y ≠ 0 := by
-    rw [← h7q2]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 3 hf2) hf10)
-      (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq0) hf4) (pow_ne_zero 3 hf20))
-  have hE5Xp : 1 - X ^ 2 ≠ 0 := fun h => hE5X (by field_simp [hX]; linear_combination h)
-  have hE6Xp : 1 + X - X ^ 2 ≠ 0 := fun h => hE6X (by field_simp [hX]; linear_combination h)
-  have hE7Xp : 1 - 4 * X - X ^ 2 ≠ 0 := fun h => hE7X (by field_simp [hX]; linear_combination h)
-  have hE5Yp : 1 - Y ^ 2 ≠ 0 := fun h => hE5Y (by field_simp [hY]; linear_combination h)
-  have hE6Yp : 1 + Y - Y ^ 2 ≠ 0 := fun h => hE6Y (by field_simp [hY]; linear_combination h)
-  have hE7Yp : 1 - 4 * Y - Y ^ 2 ≠ 0 := fun h => hE7Y (by field_simp [hY]; linear_combination h)
   -- Rewrite all theta and Euler factors in terms of f1, f2, f4, f5, f10, f20.
   have hphi1 : ramanujanThetaRaw q q = f2 ^ 5 / (f1 ^ 2 * f4 ^ 2) := phi_pos_eq hq
   have hphi5 : ramanujanThetaRaw (q ^ 5) (q ^ 5) = f10 ^ 5 / (f5 ^ 2 * f20 ^ 2) := by
@@ -833,24 +718,12 @@ public theorem ramanujan_theta_level_ten (q : ℂ) (hq : ‖q‖ < 1) :
       rw [← h6q2, ← h7q2]
       field_simp [hq0, hf2, hf4, hf10, hf20]
     have hAB : A ^ 2 + B + 2 * A * B = 4 * A * B ^ 2 := by
-      have hA' : A * (1 - 4 * X - X ^ 2) = 1 + X - X ^ 2 := by
-        dsimp only [A]
-        field_simp [hX, hE7X, hE7Xp]
-        exact div_self (fun h => hE7Xp (by linear_combination h))
-      have hB' : B * (1 - 4 * Y - Y ^ 2) = 1 + Y - Y ^ 2 := by
-        dsimp only [B]
-        field_simp [hY, hE7Y, hE7Yp]
-        exact div_self (fun h => hE7Yp (by linear_combination h))
-      apply mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 hE7Xp) (pow_ne_zero 2 hE7Yp))
-      have h1 : (A ^ 2 + B + 2 * A * B) * ((1 - 4 * X - X ^ 2) ^ 2 * (1 - 4 * Y - Y ^ 2) ^ 2) =
-          (A * (1 - 4 * X - X ^ 2)) ^ 2 * (1 - 4 * Y - Y ^ 2) ^ 2 +
-            (B * (1 - 4 * Y - Y ^ 2)) * (1 - 4 * X - X ^ 2) ^ 2 * (1 - 4 * Y - Y ^ 2) +
-            2 * (A * (1 - 4 * X - X ^ 2)) * (B * (1 - 4 * Y - Y ^ 2)) *
-              (1 - 4 * X - X ^ 2) * (1 - 4 * Y - Y ^ 2) := by ring
-      have h2 : (4 * A * B ^ 2) * ((1 - 4 * X - X ^ 2) ^ 2 * (1 - 4 * Y - Y ^ 2) ^ 2) =
-          4 * (A * (1 - 4 * X - X ^ 2)) * (B * (1 - 4 * Y - Y ^ 2)) ^ 2 *
-            (1 - 4 * X - X ^ 2) := by ring
-      rw [h1, h2, hA', hB']
+      dsimp only [A, B]
+      rw [(eta_ratios X hX).1, (eta_ratios Y hY).1]
+      set dX := 1 - 4 * X - X ^ 2
+      set dY := 1 - 4 * Y - Y ^ 2
+      field_simp [hE7Xp, hE7Yp]
+      dsimp only [dX, dY]
       linear_combination
         (25 * X ^ 2 * Y ^ 2 - 25 * X ^ 2 * Y - 50 * X * Y + 25 * Y + 25) * hrel
     have hBne : B ≠ 0 := div_ne_zero hE6Y hE7Y
@@ -892,22 +765,10 @@ public theorem ramanujan_theta_level_ten (q : ℂ) (hq : ‖q‖ < 1) :
     have hUne : U ≠ 0 := div_ne_zero (mul_ne_zero hE5X hE7X) hE6X
     have hVne : V ≠ 0 := div_ne_zero (mul_ne_zero hE5Y hE7Y) hE6Y
     have hUV : V / U = U + 16 / V + 8 := by
-      have hU' : U * (X * (1 + X - X ^ 2)) = (1 - X ^ 2) * (1 - 4 * X - X ^ 2) := by
-        dsimp only [U]; field_simp [hX, hE6X, hE6Xp]
-      have hV' : V * (Y * (1 + Y - Y ^ 2)) = (1 - Y ^ 2) * (1 - 4 * Y - Y ^ 2) := by
-        dsimp only [V]; field_simp [hY, hE6Y, hE6Yp]
       have hUV0 : V ^ 2 = U ^ 2 * V + 16 * U + 8 * U * V := by
-        set dU := X * (1 + X - X ^ 2)
-        set dV := Y * (1 + Y - Y ^ 2)
-        have hdU : dU ≠ 0 := mul_ne_zero hX hE6Xp
-        have hdV : dV ≠ 0 := mul_ne_zero hY hE6Yp
-        apply mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 hdU) (pow_ne_zero 2 hdV))
-        have h1 : V ^ 2 * (dU ^ 2 * dV ^ 2) = (V * dV) ^ 2 * dU ^ 2 := by ring
-        have h2 : (U ^ 2 * V + 16 * U + 8 * U * V) * (dU ^ 2 * dV ^ 2) =
-            (U * dU) ^ 2 * (V * dV) * dV + 16 * (U * dU) * dU * dV ^ 2 +
-              8 * (U * dU) * dU * (V * dV) * dV := by ring
-        rw [h1, h2, hU', hV']
-        dsimp only [dU, dV]
+        dsimp only [U, V]
+        rw [(eta_ratios X hX).2, (eta_ratios Y hY).2]
+        field_simp [hX, hY, hE6Xp, hE6Yp]
         linear_combination
           ((1 + 2 * X - X ^ 2 - 2 * X ^ 3 + X ^ 4) +
             (-2 + 14 * X - 8 * X ^ 2 - 16 * X ^ 3 + 3 * X ^ 4 - X ^ 6) * Y +

@@ -582,42 +582,6 @@ def mergeHeaps : BinaryTree α → BinaryTree α → BinaryTree α
 termination_by l r => numNodes l + numNodes r
 decreasing_by all_goals simp only [numNodes]; omega
 
-/-- The numNodes of a mergeHeaps is the sum of the sizes. -/
-theorem mergeHeaps_size (l r : BinaryTree α) :
-    numNodes (mergeHeaps l r) = numNodes l + numNodes r := by
-  induction l, r using mergeHeaps.induct with
-  | case1 r => simp [mergeHeaps, numNodes]
-  | case2 l => simp [mergeHeaps, numNodes]
-  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      simp only [mergeHeaps, hle, ite_true]
-      simp only [numNodes]
-      omega
-  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      simp only [mergeHeaps, hle, ite_false]
-      simp only [numNodes]
-      omega
-
-/-- The element set of a mergeHeaps is the union of the element sets. -/
-theorem set_mergeHeaps (l r : BinaryTree α) :
-    {y | y ∈ mergeHeaps l r} = {y | y ∈ l} ∪ {y | y ∈ r} := by
-  induction l, r using mergeHeaps.induct with
-  | case1 r => simp [mergeHeaps]
-  | case2 l => simp [mergeHeaps]
-  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      simp only [mergeHeaps, hle, ite_true]
-      ext y
-      have hmerge : y ∈ mergeHeaps l₁ r₁ ↔ y ∈ l₁ ∨ y ∈ r₁ := by
-        simpa using Set.ext_iff.mp ih y
-      simp [hmerge]
-      tauto
-  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      simp only [mergeHeaps, hle, ite_false]
-      ext y
-      have hmerge : y ∈ mergeHeaps l₂ r₂ ↔ y ∈ l₂ ∨ y ∈ r₂ := by
-        simpa using Set.ext_iff.mp ih y
-      simp [hmerge]
-      tauto
-
 /-- The multiset of a mergeHeaps is the sum of the multisets. -/
 theorem mset_mergeHeaps_sort (l r : BinaryTree α) :
     msetTree (mergeHeaps l r) = msetTree l + msetTree r := by
@@ -643,6 +607,17 @@ theorem mset_mergeHeaps_sort (l r : BinaryTree α) :
       rw [m2, m3]
       ac_rfl
 
+/-- The numNodes of a mergeHeaps is the sum of the sizes. -/
+theorem mergeHeaps_size (l r : BinaryTree α) :
+    numNodes (mergeHeaps l r) = numNodes l + numNodes r := by
+  simp only [size_eq_card_msetTree, mset_mergeHeaps_sort, Multiset.card_add]
+
+/-- The element set of a mergeHeaps is the union of the element sets. -/
+theorem set_mergeHeaps (l r : BinaryTree α) :
+    {y | y ∈ mergeHeaps l r} = {y | y ∈ l} ∪ {y | y ∈ r} := by
+  ext y
+  simp only [Set.mem_ofPred_eq, Set.mem_union, mem_msetTree, mset_mergeHeaps_sort, Multiset.mem_add]
+
 /-- Merging two heaps yields a heap:
     `CartesianTree.HeapOrdered (mergeHeaps l r)` when
     `CartesianTree.HeapOrdered l` and `CartesianTree.HeapOrdered r`, with
@@ -654,54 +629,19 @@ theorem mergeHeaps_heap {l r : BinaryTree α} (hl : CartesianTree.HeapOrdered l)
   | case1 r => simpa [mergeHeaps] using hr
   | case2 l => simpa [mergeHeaps] using hl
   | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
-      rw [heap_node] at hhl
-      obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hih : CartesianTree.HeapOrdered (mergeHeaps l₁ r₁) := ih hhl1 hhr1
-      have hmerge : mergeHeaps (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (mergeHeaps l₁ r₁) a₁ (Node l₂ a₂ r₂) := by
-        simp [mergeHeaps, hle]
-      rw [hmerge, heap_node]
-      refine ⟨?_, ?_, hih, hr⟩
-      · intro y hy
-        have hy' : y ∈ msetTree (mergeHeaps l₁ r₁) := hy
-        rw [mset_mergeHeaps_sort] at hy'
-        simp only [Multiset.mem_add] at hy'
-        rcases hy' with hy1 | hy1
-        · exact heap_root_le hl y (by
-            rw [show msetTree (Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inl ((Multiset.mem_add).mpr (Or.inr hy1))))
-        · exact heap_root_le hl y (by
-            rw [show msetTree (Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inr hy1))
-      · intro y hy
-        exact le_trans hle (heap_root_le hr y hy)
+      obtain ⟨hleft, hright, hl₁, hr₁⟩ := heap_node.mp hl
+      rw [mergeHeaps, ite_eq_left hle, heap_node]
+      refine ⟨?_, fun y hy => hle.trans (heap_root_le hr y hy), ih hl₁ hr₁, hr⟩
+      intro y hy
+      rw [mset_mergeHeaps_sort, Multiset.mem_add] at hy
+      exact hy.elim (hleft y) (hright y)
   | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
-      rw [heap_node] at hhl
-      obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hhr : CartesianTree.HeapOrdered (Node l₂ a₂ r₂) := hr
-      rw [heap_node] at hhr
-      obtain ⟨_, _, hhr1, hhr2⟩ := hhr
-      have hih : CartesianTree.HeapOrdered (mergeHeaps l₂ r₂) := ih hhr1 hhr2
-      have hmerge : mergeHeaps (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (Node l₁ a₁ r₁) a₂ (mergeHeaps l₂ r₂) := by
-        simp [mergeHeaps, hle]
-      rw [hmerge, heap_node]
-      refine ⟨?_, ?_, hl, hih⟩
-      · intro y hy
-        exact le_trans (le_of_lt (lt_of_not_ge hle)) (heap_root_le hl y hy)
-      · intro y hy
-        have hy' : y ∈ msetTree (mergeHeaps l₂ r₂) := hy
-        rw [mset_mergeHeaps_sort] at hy'
-        simp only [Multiset.mem_add] at hy'
-        rcases hy' with hy1 | hy1
-        · exact heap_root_le hr y (by
-            rw [show msetTree (Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inl ((Multiset.mem_add).mpr (Or.inr hy1))))
-        · exact heap_root_le hr y (by
-            rw [show msetTree (Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inr hy1))
+      obtain ⟨hleft, hright, hl₂, hr₂⟩ := heap_node.mp hr
+      rw [mergeHeaps, ite_eq_right hle, heap_node]
+      refine ⟨fun y hy => (le_of_not_ge hle).trans (heap_root_le hl y hy), ?_, hl, ih hl₂ hr₂⟩
+      intro y hy
+      rw [mset_mergeHeaps_sort, Multiset.mem_add] at hy
+      exact hy.elim (hleft y) (hright y)
 
 /-- Extract by repeatedly merging children: `listOfA Leaf = []` and
     `listOfA (Node l a r) = a :: listOfA (mergeHeaps l r)` — emit the root,
@@ -717,36 +657,6 @@ decreasing_by simp only [mergeHeaps_size, numNodes]; omega
 theorem listOfA_node (l : BinaryTree α) (a : α) (r : BinaryTree α) :
     listOfA (Node l a r) = a :: listOfA (mergeHeaps l r) := by
   simp [listOfA]
-
-/-- Extraction by repeated merging, at the level of element sets:
-    `y ∈ listOfA t ↔ y ∈ t`, for every `t`, proved by strong
-    induction on `numNodes t`. Stated as an `Iff` over `List.Mem`
-    (the List→Set coercion is not in scope with this file's narrow
-    imports). -/
-theorem set_listOfA : ∀ (t : BinaryTree α) (y : α),
-    y ∈ listOfA t ↔ y ∈ t := by
-  intro t
-  induction h : numNodes t using Nat.strong_induction_on generalizing t with
-  | _ m ih =>
-      cases t with
-      | nil =>
-          intro y
-          simp [listOfA]
-      | node a l r =>
-          intro y
-          have hlt : numNodes (mergeHeaps l r) < m := by
-            have hms := mergeHeaps_size l r
-            have : numNodes (Node l a r) = m := h
-            simp only [numNodes] at this ⊢
-            omega
-          have h1 := ih (numNodes (mergeHeaps l r)) hlt (mergeHeaps l r) rfl
-          rw [listOfA_node]
-          simp only [List.mem_cons]
-          have hmerge : y ∈ mergeHeaps l r ↔ y ∈ l ∨ y ∈ r := by
-            simpa using Set.ext_iff.mp (set_mergeHeaps l r) y
-          rw [h1 y, hmerge]
-          simp
-          tauto
 
 /-- Extraction by repeated merging preserves the multiset, for every `t` and with no hypotheses,
     by strong induction on `numNodes t`. -/
@@ -771,6 +681,16 @@ theorem mset_listOfA : ∀ (t : BinaryTree α), ((listOfA t : List α) : Multise
           rw [hcoe, h1]
           ac_rfl
 
+/-- Extraction by repeated merging, at the level of element sets:
+    `y ∈ listOfA t ↔ y ∈ t`, for every `t`, proved by strong
+    induction on `numNodes t`. Stated as an `Iff` over `List.Mem`
+    (the List→Set coercion is not in scope with this file's narrow
+    imports). -/
+theorem set_listOfA : ∀ (t : BinaryTree α) (y : α),
+    y ∈ listOfA t ↔ y ∈ t := by
+  intro t y
+  rw [mem_msetTree, ← mset_listOfA, Multiset.mem_coe]
+
 /-- Extraction by repeated merging produces a sorted list:
     `List.Pairwise (· ≤ ·) (listOfA t)` when `CartesianTree.HeapOrdered t`, with no `braun`
     hypothesis, by strong induction on `numNodes t`. -/
@@ -783,20 +703,13 @@ theorem sorted_listOfA : ∀ (t : BinaryTree α), CartesianTree.HeapOrdered t �
       | nil => intro _; simp [listOfA]
       | node a l r =>
           intro ht
-          have htNode : CartesianTree.HeapOrdered (Node l a r) := ht
-          rw [heap_node] at ht
-          obtain ⟨_, _, htl, htr⟩ := ht
+          obtain ⟨_, _, htl, htr⟩ := heap_node.mp ht
           rw [listOfA_node]
           refine List.pairwise_cons.mpr ⟨?_, ?_⟩
           · intro b hb
-            have hb' : b ∈ mergeHeaps l r := by
-              have hs := set_listOfA (mergeHeaps l r) b
-              exact hs.mp hb
-            have hmerge : b ∈ mergeHeaps l r ↔ b ∈ l ∨ b ∈ r := by
-              simpa using Set.ext_iff.mp (set_mergeHeaps l r) b
-            rcases hmerge.mp hb' with hb1 | hb1
-            · exact heap_root_le htNode b (mem_msetTree.mp (by simp [hb1]))
-            · exact heap_root_le htNode b (mem_msetTree.mp (by simp [hb1]))
+            apply heap_root_le ht b
+            rw [← mem_msetTree, ← set_listOfA, listOfA_node]
+            exact List.mem_cons_of_mem _ hb
           · have hlt : numNodes (mergeHeaps l r) < m := by
               have hms := mergeHeaps_size l r
               have : numNodes (Node l a r) = m := h
@@ -1012,59 +925,8 @@ theorem mset_listOfB : ∀ (t : BinaryTree α), braun t →
     `y ∈ listOfB' t ↔ y ∈ t` when `braun t`. -/
 theorem set_listOfB : ∀ (t : BinaryTree α), braun t →
     ∀ (y : α), y ∈ listOfB' t ↔ y ∈ t := by
-  intro t
-  induction h : numNodes t using Nat.strong_induction_on generalizing t with
-  | _ m ih =>
-      cases t with
-      | nil => intro _ y; simp [listOfB', listOfB]
-      | node a l r =>
-          intro hb y
-          rw [listOfB'_node hb]
-          simp only [List.mem_cons]
-          constructor
-          · rintro (rfl | hy)
-            · simp
-            · have hlt : numNodes (delMin (Node l a r)) < m := by
-                have hsz := size_delMin (t := Node l a r) hb
-                have : numNodes (Node l a r) = m := h
-                have hpos : 0 < numNodes (Node l a r) := by simp [numNodes]
-                omega
-              have h1 := ih (numNodes (delMin (Node l a r))) hlt
-                (delMin (Node l a r)) rfl (braun_delMin hb) y
-              have hy' : y ∈ delMin (Node l a r) := h1.mp hy
-              have hy_mset : y ∈ msetTree (delMin (Node l a r)) :=
-                mem_msetTree.mp hy'
-              have hy_le : y ∈ msetTree (Node l a r) := by
-                have hdelm : msetTree (delMin (Node l a r)) =
-                    msetTree (Node l a r) - {a} :=
-                  mset_delMin hb l a r rfl
-                rw [hdelm] at hy_mset
-                exact Multiset.mem_of_le (Multiset.sub_le_self _ _) hy_mset
-              exact mem_msetTree.mpr hy_le
-          · intro hy
-            by_cases hya : y = a
-            · exact Or.inl hya
-            · right
-              have hlt : numNodes (delMin (Node l a r)) < m := by
-                have hsz := size_delMin (t := Node l a r) hb
-                have : numNodes (Node l a r) = m := h
-                have hpos : 0 < numNodes (Node l a r) := by simp [numNodes]
-                omega
-              have h1 := ih (numNodes (delMin (Node l a r))) hlt
-                (delMin (Node l a r)) rfl (braun_delMin hb) y
-              apply h1.mpr
-              have hy_mset : y ∈ msetTree (Node l a r) :=
-                mem_msetTree.mp hy
-              have hdelm : msetTree (delMin (Node l a r)) =
-                  msetTree (Node l a r) - {a} :=
-                mset_delMin hb l a r rfl
-              rw [mem_msetTree, hdelm]
-              have hcount : (msetTree (Node l a r) - {a}).count y =
-                  (msetTree (Node l a r)).count y := by
-                rw [Multiset.count_sub, Multiset.count_singleton]
-                simp [hya]
-              rw [← Multiset.count_pos, hcount]
-              exact Multiset.count_pos.mpr hy_mset
+  intro t hb y
+  rw [mem_msetTree, ← mset_listOfB t hb, Multiset.mem_coe]
 
 /-- Extraction by repeated deletion produces a sorted list:
     `List.Pairwise (· ≤ ·) (listOfB' t)` when `braun t` and `CartesianTree.HeapOrdered t`,
@@ -1079,7 +941,6 @@ theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → CartesianTree.Heap
       | node a l r =>
           intro hb ht
           rw [listOfB'_node hb]
-          have htNode : CartesianTree.HeapOrdered (Node l a r) := ht
           have hlt : numNodes (delMin (Node l a r)) < m := by
             have hsz := size_delMin (t := Node l a r) hb
             have : numNodes (Node l a r) = m := h
@@ -1089,18 +950,9 @@ theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → CartesianTree.Heap
             (delMin (Node l a r)) rfl (braun_delMin hb) (heap_delMin ht hb)
           refine List.pairwise_cons.mpr ⟨?_, h1⟩
           intro b hb_mem
-          have hb' : b ∈ delMin (Node l a r) := by
-            have hs := set_listOfB (delMin (Node l a r)) (braun_delMin hb) b
-            exact hs.mp hb_mem
-          have hb_mset : b ∈ msetTree (delMin (Node l a r)) :=
-            mem_msetTree.mp hb'
-          have hb_le : b ∈ msetTree (Node l a r) := by
-            have hdelm : msetTree (delMin (Node l a r)) =
-                msetTree (Node l a r) - {a} :=
-              mset_delMin hb l a r rfl
-            rw [hdelm] at hb_mset
-            exact Multiset.mem_of_le (Multiset.sub_le_self _ _) hb_mset
-          exact heap_root_le htNode b hb_le
+          apply heap_root_le ht b
+          rw [← mem_msetTree, ← set_listOfB _ hb, listOfB'_node hb]
+          exact List.mem_cons_of_mem _ hb_mem
 
 /-- the `heapify` heap of a list. -/
 def heapOfB (xs : List α) : BinaryTree α := (heapify xs.length xs).1

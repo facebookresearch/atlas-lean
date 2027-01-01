@@ -15,13 +15,15 @@ The complementary summand uses $(n_i-k_i)e_i$ in the same cyclic order. A **prop
 
 ## Proof depends on
 
-- [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md)
-- [Minkowski sum of two convex polygons](../../../../ComputerScience/computational-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
+- [Splitting lattice edges by supporting lines](splitting-lattice-edges-by-supporting-lines.md): use the same outward normal in both summands, including for segments and points.
+- [Realizing a closed list of lattice steps](realizing-a-closed-list-of-lattice-steps.md): take partial sums for the selected list and for its complement.
+- [Primitive directions and the edge sequence of a lattice polygon](oriented-lattice-edges.md): a common choice of starting vertex fixes the translation.
+- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md): the sum of the two finite hulls is again a lattice polytope.
 
 ## Expansion
 
 Formalize the test of Gao–Lauder, Lemma 13 (p. 13), including zero selections, complementary selections and segment summands.
+Check the convention for a segment traversed twice against the discussion on pp. 12–13.
 
 ## Sources
 

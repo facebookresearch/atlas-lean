@@ -30,5 +30,5 @@ So any root-finding method applies to $\varphi$: bisection once $\varphi(s_1) < 
 ## Sources
 
 - E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 6.1: the problem (97), the initial value problem (98)–(99), the shooting equation (100), bisection (Section 6.1.1), the Newton–Raphson iteration (101) with the variational problem (102)–(103) for $\xi = \partial u/\partial s$, and multiple shooting (107)–(109). <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 10.2, "Shooting". <https://fncbook.com/shooting>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 10.2, "Shooting".
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, uniqueness of solutions of ODEs with a field Lipschitz in the state: [ODE_solution_unique_of_mem_Icc_right](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/ODE/ExistUnique.lean#L194 "ODE_solution_unique_of_mem_Icc_right").

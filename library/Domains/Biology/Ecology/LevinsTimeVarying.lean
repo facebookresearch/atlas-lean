@@ -491,10 +491,6 @@ private theorem exp_integral_ge {D : ℝ → ℝ} {B : ℝ} (hB : ∀ t, 0 ≤ t
     (hr : 0 ≤ r) (hrt : r ≤ t) : exp (-(B * (t - r))) ≤ exp (∫ q in r..t, D q) :=
   exp_le_exp.2 (by linarith [(abs_le.1 (abs_integral_le hB hr hrt)).1])
 
-private theorem exp_integral_le {D : ℝ → ℝ} {B : ℝ} (hB : ∀ t, 0 ≤ t → |D t| ≤ B) {r t : ℝ}
-    (hr : 0 ≤ r) (hrt : r ≤ t) : exp (∫ q in r..t, D q) ≤ exp (B * (t - r)) :=
-  exp_le_exp.2 (abs_le.1 (abs_integral_le hB hr hrt)).2
-
 -- If `1 / p` stays below `M` from time `T` on, the upper Bohl exponent of `e - c` is negative.
 private theorem upperBohl_neg_of_bdd (hc : Continuous c) (he : Continuous e) {B cs : ℝ}
     (hcs : 0 < cs) (hcl : ∀ t, cs ≤ c t) (hDB : ∀ t, 0 ≤ t → |e t - c t| ≤ B)

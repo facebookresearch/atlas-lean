@@ -61,11 +61,12 @@ theorem eq_volume_of_isAddLeftInvariant {ι : Type*} [Fintype ι] (P : Measure (
       (by rw [measure_univ]; exact ENNReal.one_ne_top)
   exact Measure.isAddHaarMeasure_eq_of_isProbabilityMeasure P volume
 
-/-- **Invariant pushforwards to a unit torus.** Let `ι` be a finite index type, `Θ` an additive
-map from an additive commutative group `A` to `UnitAddTorus ι`, and `P` a probability measure on
-`A` for which `Θ` is almost everywhere measurable. If the pushforward of `P` along `Θ` is
-invariant under left addition, it is the volume. -/
-theorem map_eq_volume_of_isAddLeftInvariant {A : Type*} [AddCommGroup A]
+/-- **Invariant pushforwards to a unit torus.** Let `ι` be a finite index type, `A` a type with
+an addition and a zero (an `AddZeroClass`), `Θ` an additive map from `A` to `UnitAddTorus ι`, and
+`P` a probability measure on `A` for which `Θ` is almost everywhere measurable. If the pushforward
+of `P` along `Θ` is invariant under left addition, it is the volume. The case of an additive
+commutative group `A` is a special case. -/
+theorem map_eq_volume_of_isAddLeftInvariant {A : Type*} [AddZeroClass A]
     [MeasurableSpace A] {ι : Type*} [Fintype ι] {Θ : A →+ UnitAddTorus ι}
     {P : Measure A} [IsProbabilityMeasure P] (hΘm : AEMeasurable Θ P)
     (hinv : (Measure.map Θ P).IsAddLeftInvariant) :

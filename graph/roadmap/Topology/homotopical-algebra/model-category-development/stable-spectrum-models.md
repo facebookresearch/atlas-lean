@@ -9,8 +9,41 @@ Let C be a closed symmetric monoidal model category and T a cofibrant stabilizin
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
 - [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 - [Simplicial set](../../simplicial-homotopy-theory/simplicial-set.md)
+- [Cellular generating families](stable-spectrum-model-prerequisites/cellular-generators.md)
+- [Sequential spectra for a Quillen endofunctor](stable-spectrum-model-prerequisites/sequential-spectra/spectra.md)
+- [Free sequential spectra and evaluation](stable-spectrum-model-prerequisites/sequential-spectra/free-evaluation.md)
+- [The commutative sphere monoid of a coordinate](stable-spectrum-model-prerequisites/symmetric-spectra/sphere-monoid.md)
+- [Symmetric spectra as sphere modules](stable-spectrum-model-prerequisites/symmetric-spectra/sphere-modules.md)
+- [Free symmetric spectra and evaluation](stable-spectrum-model-prerequisites/symmetric-spectra/free-evaluation.md)
+- [Sequential stabilization maps](stable-spectrum-model-prerequisites/sequential-spectra/stabilization-maps.md)
+- [Symmetric stabilization maps](stable-spectrum-model-prerequisites/symmetric-spectra/stabilization-maps.md)
+- [Untwisted prolongation of the coordinate](stable-spectrum-model-prerequisites/sequential-spectra/prolongation.md)
+- [Shift adjunction on sequential spectra](stable-spectrum-model-prerequisites/sequential-spectra/shifts.md)
+- [The tensor action on symmetric spectra](stable-spectrum-model-prerequisites/symmetric-spectra/tensor-action.md)
+- [Shift adjunction on symmetric spectra](stable-spectrum-model-prerequisites/symmetric-spectra/shifts.md)
+- [Free sphere spectra of based spaces](stable-spectrum-model-prerequisites/free-sphere-spectra.md)
+- [The successor map for sphere spectra](stable-spectrum-model-prerequisites/sphere-successor.md)
+
+## Proof depends on
+
+- [Compactness of the free generating endpoints](stable-spectrum-model-prerequisites/free-compactness.md)
+- [Projective model structure on sequential spectra](stable-spectrum-model-prerequisites/sequential-spectra/projective-model.md)
+- [Cellularity of the sequential projective model](stable-spectrum-model-prerequisites/sequential-spectra/projective-cellularity.md)
+- [Projective model structure on symmetric spectra](stable-spectrum-model-prerequisites/symmetric-spectra/projective-model.md)
+- [The sequential free adjunction is Quillen](stable-spectrum-model-prerequisites/sequential-spectra/projective-free-adjunction.md)
+- [The symmetric free adjunction is Quillen](stable-spectrum-model-prerequisites/symmetric-spectra/projective-free-adjunction.md)
+- [Stable model structure on sequential spectra](stable-spectrum-model-prerequisites/sequential-spectra/stable-model.md)
+- [Stable model structure on symmetric spectra](stable-spectrum-model-prerequisites/symmetric-spectra/stable-model.md)
+- [Fibrant sequential spectra](stable-spectrum-model-prerequisites/sequential-spectra/fibrant-spectra.md)
+- [Fibrant symmetric spectra](stable-spectrum-model-prerequisites/symmetric-spectra/fibrant-spectra.md)
+- [Inverting the sequential coordinate](stable-spectrum-model-prerequisites/sequential-spectra/coordinate-inversion.md)
+- [Inverting the symmetric coordinate](stable-spectrum-model-prerequisites/symmetric-spectra/coordinate-inversion.md)
+- [Precomposition by the sphere successor map](stable-spectrum-model-prerequisites/successor-transpose.md)
+- [The free sphere comparison with degree zero](stable-spectrum-model-prerequisites/sphere-composite.md)
 
 ## Expansion
+
+The [prerequisite chapters](stable-spectrum-model-prerequisites/README.md) separate the two cellular constructions. For **1.1–1.3**, also give the full reconstruction and ordinary–enriched comparison below. For **1.4–1.6**, keep the prescribed generators and factorizations, distinguish the weaker level hypotheses from the cellular case, and treat ordinary suspension and the two-index sphere-power tests separately.
 
 Retain the following mathematical requirements and their distinct source hypotheses.
 

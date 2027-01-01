@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.GameTheory.SocialChoice.DivisorApportionment
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Order.Bounds.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -31,6 +33,12 @@ of the `δ`-divisor method changes.
 * `rounding δ r`: the `δ`-rounding `⟦r⟧_δ`.
 * `divisorMethod I δ`: the output `f(p, H; δ)` of the `δ`-divisor method.
 * `breakingPoints I`: the breaking points of `I`.
+* `threshold I δ`: the threshold `λ_H(δ)` of `I`, the `H`-th smallest value at `δ` of the seat
+  lines `ℓ_{i,t}(δ) = (t + δ) / p_i` (`seatLine`, `seatLines`), through the `h`-th smallest value of
+  a finite family of affine maps (`level`).
+* `IsLevelVertex F h δ`: a vertex of the level `λ^F_h` of a finite family `F` of affine maps.
+* `MeetsThreshold I x`, `IsThresholdVertex I δ`: a seat line meeting the threshold, and a vertex of
+  the threshold.
 
 ## Main results
 
@@ -50,6 +58,10 @@ of the `δ`-divisor method changes.
   `DivisorApportionment`, with `s(0) = 0`.
 * The fields `Instance.p` and `Instance.H` carry `--` comments, as helpers, so that they get no
   pages of their own.
+* The seat lines and the helper `level` are stated in the docstring of `threshold` and carry `--`
+  comments, like `IsBreakingSeq`. The seat lines are affine maps on all of `ℝ`, and
+  `level F h δ` is the infimum of the reals `y` with at least `h` indices `j` such that
+  `F j δ ≤ y`.
 
 ## References
 
@@ -57,6 +69,13 @@ of the `δ`-divisor method changes.
   Combinatorial Insights for Monotone Apportionment*, Mathematics of Operations Research,
   Articles in Advance (2025), 1–35, doi:10.1287/moor.2024.0817 (the version read: the published
   version, posted on J. Correa's page), Section 2 and Section 3 (p. 5) with Definition 1.
+* For `threshold`, as credited on the repository page
+  `graph/roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/`
+  `stationary-divisor-methods/seat-lines-and-the-threshold-of-an-apportionment-instance.md`:
+  [J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo, *New
+  Combinatorial Insights for Monotone Apportionment*][cembrano2025monotone] (Section 3.2 (the
+  family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line
+  arrangement)) (not read; unverified).
 -/
 
 @[expose] public section
@@ -66,8 +85,8 @@ namespace MathlibExt.GameTheory.SocialChoice.StationaryDivisorMethods
 open Finset DivisorApportionment
 
 /-- **Apportionment instance.** An apportionment instance $(p, H)$ consists of a population vector
-$p$, with a population $p_i \ge 1$ for each state $i$ of a set of states, and a house size
-$H \ge 1$.
+$p$, with a positive integer population $p_i$ for each state $i$ of a set of states, which may be
+empty, and a positive integer house size $H$.
 
 Source: introduced here, for the instances of J. Cembrano, J. Correa, U. Schmidt-Kraepelin,
 A. Tsigonias-Dimitriadis and V. Verdugo, *New Combinatorial Insights for Monotone Apportionment*,
@@ -319,5 +338,124 @@ theorem divisorMethod_eq_apportionmentSet (I : Instance ι) {δ : ℝ} (h0 : 0 �
       calc Fintype.card ι = ∑ _i : ι, 1 := by simp
         _ ≤ ∑ i, x i := sum_le_sum fun i _ => hge i
     omega
+
+/-! ### Seat lines and the threshold -/
+
+section SeatLines
+
+omit [Fintype ι] in
+-- Helper, stated in the docstring of `threshold`: the seat line `ℓ_{i,t}(δ) = (t + δ) / p_i` of the
+-- state `i` and the integer `t`, as an affine map on `ℝ`.
+@[nolint docBlame]
+noncomputable def seatLine (I : Instance ι) (i : ι) (t : ℕ) : ℝ →ᵃ[ℝ] ℝ where
+  toFun δ := (t + δ) / I.p i
+  linear := (I.p i : ℝ)⁻¹ • LinearMap.id
+  map_vadd' δ v := by
+    simp only [vadd_eq_add, LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul]
+    ring
+
+omit [Fintype ι] in
+-- Helper, stated in the docstring of `threshold`: the family `L(p, H)` of the `nH` seat lines
+-- `ℓ_{i,t}`, indexed by the pairs `(i, t)` with `t < H`.
+@[nolint docBlame]
+noncomputable def seatLines (I : Instance ι) (x : ι × Fin I.H) : ℝ →ᵃ[ℝ] ℝ :=
+  seatLine I x.1 x.2
+
+-- Helper, the minimum in the docstring of `threshold`: for a finite indexed family `F` of affine
+-- maps, the infimum of the reals `y` with at least `h` indices `j` such that `F j δ ≤ y`.
+@[nolint docBlame]
+noncomputable def level {κ : Type*} [Fintype κ] (F : κ → ℝ →ᵃ[ℝ] ℝ) (h : ℕ) (δ : ℝ) : ℝ :=
+  sInf {y : ℝ | h ≤ (univ.filter fun j => F j δ ≤ y).card}
+
+/-- **Seat lines and the threshold of an apportionment instance.** Let $(p, H)$ be an
+apportionment instance with $n \ge 1$ states. Its *seat lines* are the affine functions
+
+$$\ell_{i,t}(\delta) = \frac{t + \delta}{p_i}, \qquad \delta \in [0, 1],$$
+
+for $i \in \{1, \dots, n\}$ and $t \in \{0, \dots, H - 1\}$; they form a family $L(p, H)$ of $nH$
+members indexed by $(i, t)$. For $\delta \in [0, 1]$ the *threshold* is
+
+$$\lambda_H(\delta) = \min\bigl\{\lambda \in \mathbb{R} :
+|\{(i, t) : \ell_{i,t}(\delta) \le \lambda\}| \ge H\bigr\},$$
+
+the $H$-th smallest of the $nH$ values $\ell_{i,t}(\delta)$ counted with multiplicity.
+
+Here the seat lines are affine maps on $\mathbb{R}$ (`seatLine`, indexed as `seatLines`), and the
+minimum is taken as the infimum of the same set (`level`). The Lean form is introduced here.
+Allowing every real $\delta$, and an apportionment instance with no states, where the infimum is
+$0$, is introduced here; the ranges above are the intended ones.
+
+Source: as defined on the repository page
+`graph/roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/`
+`stationary-divisor-methods/seat-lines-and-the-threshold-of-an-apportionment-instance.md`, which
+credits [J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo,
+*New Combinatorial Insights for Monotone Apportionment*][cembrano2025monotone] (Section 3.2 (the
+family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line
+arrangement)) (not read; unverified). -/
+noncomputable def threshold (I : Instance ι) (δ : ℝ) : ℝ :=
+  level (seatLines I) I.H δ
+
+/-- **Vertices of a level of a family of affine maps.** Let $F$ be a finite indexed family of
+affine functions on $[0, 1]$ and $h$ an integer with $1 \le h \le |F|$, and for
+$\delta \in [0, 1]$ let $\lambda^F_h(\delta)$ be the $h$-th smallest of the values $\ell(\delta)$,
+$\ell \in F$, counted with multiplicity. A *vertex* of $\lambda^F_h$ is a point
+$\delta \in [0, 1]$ at which two members of $F$ that differ as functions both take the value
+$\lambda^F_h(\delta)$; two different indices of $F$ may name the same function.
+
+Here the members of $F$ are affine maps on $\mathbb{R}$, and $\lambda^F_h(\delta)$ is the infimum
+of the reals $y$ with at least $h$ indices $j$ such that $F_j(\delta) \le y$ (`level`). The Lean
+form is introduced here. Allowing every natural number $h$, for which the infimum is $0$ outside
+the range above, is introduced here; the range above is the intended one.
+
+Source: as defined on the repository page
+`graph/roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/`
+`stationary-divisor-methods/seat-lines-and-the-threshold-of-an-apportionment-instance.md`, which
+credits [J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo,
+*New Combinatorial Insights for Monotone Apportionment*][cembrano2025monotone] (Section 3.2 (the
+family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line
+arrangement)) (not read; unverified). -/
+def IsLevelVertex {κ : Type*} [Fintype κ] (F : κ → ℝ →ᵃ[ℝ] ℝ) (h : ℕ) (δ : ℝ) : Prop :=
+  δ ∈ Set.Icc (0 : ℝ) 1 ∧ ∃ j k, F j ≠ F k ∧ F j δ = level F h δ ∧ F k δ = level F h δ
+
+/-- **Seat lines meeting the threshold.** Let $(p, H)$ be an apportionment instance with $n \ge 1$
+states, with seat lines $\ell_{i,t}(\delta) = (t + \delta) / p_i$ for $i \in \{1, \dots, n\}$ and
+$t \in \{0, \dots, H - 1\}$, and with threshold $\lambda_H(\delta)$, the $H$-th smallest of the
+$nH$ values $\ell_{i,t}(\delta)$ counted with multiplicity. A seat line $\ell_{i,t}$ *meets*
+$\lambda_H$ if $\ell_{i,t}(\delta) = \lambda_H(\delta)$ for some $\delta \in [0, 1]$.
+
+Here the seat lines are indexed by the pairs $(i, t)$ (`seatLines`), and the threshold is
+`threshold`. The Lean form is introduced here.
+
+Source: as defined on the repository page
+`graph/roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/`
+`stationary-divisor-methods/seat-lines-and-the-threshold-of-an-apportionment-instance.md`, which
+credits [J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo,
+*New Combinatorial Insights for Monotone Apportionment*][cembrano2025monotone] (Section 3.2 (the
+family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line
+arrangement)) (not read; unverified). -/
+def MeetsThreshold (I : Instance ι) (x : ι × Fin I.H) : Prop :=
+  ∃ δ ∈ Set.Icc (0 : ℝ) 1, seatLines I x δ = threshold I δ
+
+/-- **Vertices of the threshold.** Let $(p, H)$ be an apportionment instance with $n \ge 1$
+states, with seat lines $\ell_{i,t}(\delta) = (t + \delta) / p_i$ for $i \in \{1, \dots, n\}$ and
+$t \in \{0, \dots, H - 1\}$, and with threshold $\lambda_H(\delta)$, the $H$-th smallest of the
+$nH$ values $\ell_{i,t}(\delta)$ counted with multiplicity. A *vertex* of $\lambda_H$ is a point
+$\delta \in [0, 1]$ at which two seat lines that differ as functions both take the value
+$\lambda_H(\delta)$; two different pairs $(i, t)$ may name the same function.
+
+Here the vertices of $\lambda_H$ are those of the level $\lambda^{L(p, H)}_H$ of the family of seat
+lines (`IsLevelVertex`). The Lean form is introduced here.
+
+Source: as defined on the repository page
+`graph/roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/`
+`stationary-divisor-methods/seat-lines-and-the-threshold-of-an-apportionment-instance.md`, which
+credits [J. Cembrano, J. Correa, U. Schmidt-Kraepelin, A. Tsigonias-Dimitriadis and V. Verdugo,
+*New Combinatorial Insights for Monotone Apportionment*][cembrano2025monotone] (Section 3.2 (the
+family $L(p, H)$ and the threshold $\lambda_H$) and Section 3.3 (the $k$-level of a line
+arrangement)) (not read; unverified). -/
+def IsThresholdVertex (I : Instance ι) (δ : ℝ) : Prop :=
+  IsLevelVertex (seatLines I) I.H δ
+
+end SeatLines
 
 end MathlibExt.GameTheory.SocialChoice.StationaryDivisorMethods

@@ -14,7 +14,7 @@ The pole-location theorem makes $\sigma$ the only zero of $1-G$ on the closed $\
 
 ## Depends on
 
-- [Supercritical sequence generating function](supercritical-sequence.md)
+- [Supercritical sequence generating function](../../is-supercritical-sequence.md)
 - [Span and period of a coefficient support](support-span.md)
 
 ## Proof depends on

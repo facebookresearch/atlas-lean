@@ -16,3 +16,4 @@ Let $P$ be the labelled perfect-matching polytope of a finite loopless multigrap
 
 - [Radial extension in the matching polytope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Face.lean#L262-L306).
 - [Mixing inequality and `maxMatchingEntropy_lowerSemicontinuousOn`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Continuity.lean#L19-L60); [nonnegativity of maximum entropy](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Entropy.lean#L151-L156).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

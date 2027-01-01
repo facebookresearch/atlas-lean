@@ -11,6 +11,7 @@ module
 public import MathlibExt.InformationTheory.ConditionalEntropy
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 public import Mathlib.Probability.Kernel.Composition.ParallelComp
+import MathlibExt.InformationTheory.ConditionalKLDivergence
 import Mathlib.Probability.Kernel.Composition.Lemmas
 
 /-!
@@ -65,11 +66,7 @@ theorem measureMutualInformation_map_swap (μ : ProbabilityMeasure (X × Y)) :
     rw [Measure.map_map measurable_snd measurable_swap]; rfl
   rw [h1, h2, ← Measure.prod_swap]
   congr 1
-  apply le_antisymm (klDiv_map_le _ _ measurable_swap)
-  have := klDiv_map_le (m.map Prod.swap) (((m.map Prod.fst).prod (m.map Prod.snd)).map Prod.swap)
-    measurable_swap
-  rwa [Measure.map_map measurable_swap measurable_swap, Measure.map_map measurable_swap
-    measurable_swap, Prod.swap_swap_eq, Measure.map_id, Measure.map_id] at this
+  exact klDiv_map_measurableEquiv MeasurableEquiv.prodComm m _
 
 /-- The first marginal of `(Kernel.id ∥ₖ κ) ∘ₘ μ` is that of `μ`. -/
 private theorem map_fst_parallelComp (μ : Measure (X × Y)) (κ : Kernel Y Z) [IsMarkovKernel κ] :

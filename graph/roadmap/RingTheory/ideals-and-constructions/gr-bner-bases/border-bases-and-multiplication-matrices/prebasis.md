@@ -11,6 +11,8 @@ The column indexed by $j$ supplies exactly the coefficients for rewriting $b_j$.
 - [A finite order ideal of monomials and its border](order-ideal-and-border.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
+- [The linear combination map for a finite family](../../../../LinearAlgebra/bases-and-dimension/linear-combinations-and-spans/linear-combination-map-for-a-finite-family.md)
 
 ## Proof depends on
 
@@ -18,11 +20,12 @@ None; this is a definition.
 
 ## Expansion
 
-Index the linear combination by the chosen monomials of $O$, separately for each member of the border.
+- The family of coefficient columns $c_j:O\to K$, with $c_j(t_i)=\gamma_{ij}$ for each $b_j\in\partial O$.
 
 ## Related results
 
 - [Generator minus its representation in a monomial basis](../../ideals-of-points-and-standard-monomials/interpolation-defect.md)
+- [Agreement of linear combination maps on a finite index set](../../../../LinearAlgebra/bases-and-dimension/linear-combinations-and-spans/agreement-of-linear-combination-maps-on-a-finite-index-set.md)
 
 ## Sources
 

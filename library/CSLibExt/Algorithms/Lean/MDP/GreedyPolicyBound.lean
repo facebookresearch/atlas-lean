@@ -26,6 +26,8 @@ acted on by one-step lookahead the constant is `2 γ / (1 - γ)`:
 * `optimalValue_sub_policyValue_greedy_valueIteration_le`: after `n` steps of value iteration
   from `V`, the greedy policy is within `2 γ / (1 - γ) * dist V (T V) * γ ^ n / (1 - γ)` of
   optimal in every state (compare AJKS Theorem 1.12, stated for Q-value iteration).
+* `dist_optimalValue_policyValue_le_residual_of_greedy`: for any policy `π` greedy for `V`, the
+  current Bellman residual gives the stopping bound `‖V* - V^π‖∞ ≤ 2 γ / (1 - γ) * ‖V - T V‖∞`.
 * `dist_optimalValue_policyValue_le_of_greedy`: any deterministic policy `π` with `T_π W = T W`,
   whatever its choice among tied maximizing actions, satisfies
   `‖V* - V^π‖∞ ≤ 2 γ / (1 - γ) * ‖V* - W‖∞` (Munos 2007, equation (2.3)).
@@ -88,6 +90,28 @@ theorem optimalValue_sub_policyValue_greedy_valueIteration_le (V : S → ℝ) (n
   refine (optimalValue_sub_policyValue_greedy_le hM hγ0 hγ1 (fun s' => ?_) s).2
   rw [← Real.dist_eq]
   exact (dist_le_pi_dist _ _ s').trans hd
+
+/-- **A posteriori stopping rule for value iteration.** Consider a Markov decision process with
+finitely many states, a finite nonempty action set, real rewards, stochastic transitions and
+discount $0 \le \gamma < 1$. Let $T$ be the Bellman optimality operator and $V$ any real-valued
+function on the states. For any deterministic stationary policy $\pi$ greedy for $V$ (its Bellman
+operator satisfies $T_\pi V = TV$), the optimal value $V^*$ and policy value $V^\pi$ satisfy
+$\|V^* - V^\pi\|_\infty \le \frac{2\gamma}{1-\gamma}\|V - TV\|_\infty$ in the sup norm,
+which is zero on the empty state space.
+
+Source: R. J. Williams and L. C. Baird, "Tight performance bounds on greedy policies based on
+imperfect value functions", Northeastern University, Technical Report NU-CCS-93-14 (1993). -/
+theorem dist_optimalValue_policyValue_le_residual_of_greedy (V : S → ℝ) (π : S → A)
+    (hgreedy : policyBellman M γ π V = bellman M γ V) :
+    dist (optimalValue M γ hM hγ0 hγ1) (policyValue M γ hM hγ0 hγ1 π) ≤
+      2 * γ / (1 - γ) * dist V (bellman M γ V) := by
+  -- Both contractions take the same first step, so bound each fixed point's distance from TV.
+  have hopt := dist_valueIteration_le hM hγ0 hγ1 V 1
+  have hπ := (policyBellman_contracting hM hγ0 hγ1 π).apriori_dist_iterate_fixedPoint_le V 1
+  rw [valueIteration, Function.iterate_one, pow_one] at hopt
+  rw [Function.iterate_one, hgreedy, Real.coe_toNNReal γ hγ0, pow_one] at hπ
+  refine (dist_triangle_left _ _ (bellman M γ V)).trans ?_
+  exact (add_le_add hopt hπ).trans_eq (by ring)
 
 /-- **Sup-norm loss for any greedy policy** (Munos 2007, equation (2.3)). For a stochastic MDP
 with finite nonempty state and action sets, real rewards and `0 ≤ γ < 1`, let `W` be a value

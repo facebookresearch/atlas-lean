@@ -16,11 +16,9 @@ $$\Pr\bigl(y_i(t) = m\bigr) = \frac{\Gamma(m+k_i)}{\Gamma(k_i)\, m!}\, q(t)^{k_i
 
 for $m = 0, 1, 2, \dots$; the success probability $q(t)$ is the same for every clone. The clone sizes $y_1(t), \dots, y_N(t)$ are independent.
 
-**Readings.** $y_i(t)$ is the number of successes before $k_i$ failures, a failure being a cell that arrived by seeding rather than by division in the metastasis; equivalently it is the total size of the surviving lineages founded by clone $i$. The influx $k_i$ (seeding relative to division) is the only clone-specific parameter.
+**Readings.** Each seeding rate $\lambda_i$ is positive. The interarrival times and lineage sizes, taken together for each clone, are independent across clones. The [fixed-time model](is-clonal-seeding.md) specifies no trajectory for a lineage. At each $t\ge 0$, conditional on the arrival times of clone $i$, the lineages founded by then have independent sizes at $t$, each with [Kendall's law](../../../Probability/branching-processes/linear-birth-death-process/prob.md) at its age. The survival interpretation of $\rho$ refers to the [limiting extinction probability](../../../Probability/branching-processes/linear-birth-death-process/tendsto-extinction-prob-of-lt.md) $1-\rho=d/b$ for a single birth–death process.
 
-## Depends on
-
-- [Negative binomial mass function with real shape](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md)
+The [clone size](clone-size.md) $y_i(t)$ is the sum of those sizes and is integrable. The only clone-specific parameter in its unconditional [negative binomial law](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md) is the shape $k_i=\lambda_i/b$, a positive real number that need not be an integer.
 
 ## Proof sketch
 

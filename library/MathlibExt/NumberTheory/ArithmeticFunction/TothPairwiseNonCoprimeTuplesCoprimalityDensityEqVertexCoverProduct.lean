@@ -39,9 +39,15 @@ namespace MetaMathlibExt
 
 open CoprimalityDensityIndependentSet
 
--- Group the independent sets by their intersection with the cover. Within a fiber,
--- the vertices outside the cover that are not adjacent to the intersection are free.
-private theorem sum_indep_eq_sum_vertex_cover {k : ℕ} {R : Type*} [CommRing R]
+/-- **Independent-set sums through a vertex cover.** Let $R$ be a commutative ring,
+$z_0, \dots, z_{k-1} \in R$, $E$ a set of ordered pairs of elements of $\{0, \dots, k-1\}$, and
+$J$ a vertex cover of $E$, that is, every pair of $E$ has an entry in $J$. Call a set independent if
+no pair of $E$ has both entries in it, and let $N(L)$ be the set of $i$ with $(l, i) \in E$ or
+$(i, l) \in E$ for some $l \in L$. Then
+$$\sum_{S \text{ independent}} \prod_{i \in S} z_i \prod_{i \notin S} (1 - z_i) =
+\sum_{\substack{L \subseteq J \\ L \text{ independent}}} \prod_{l \in L} z_l
+\prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} (1 - z_i). $$ -/
+public theorem sum_independent_weight_eq_sum_vertex_cover {k : ℕ} {R : Type*} [CommRing R]
     (E : Finset (Fin k × Fin k)) (J : Finset (Fin k))
     (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J) (z : Fin k → R) :
     ∑ S ∈ univ.filter (fun S : Finset (Fin k) => ∀ e ∈ E, ¬ (e.1 ∈ S ∧ e.2 ∈ S)),
@@ -107,23 +113,22 @@ private theorem sum_indep_eq_sum_vertex_cover {k : ℕ} {R : Type*} [CommRing R]
   rw [hfiber]
   exact sum_weight_with_prescribed_vertices L B hLB z
 
--- The finite combinatorial argument also applies without the hypotheses on `k` and `E`.
-set_option linter.unusedVariables false in
-/-- **Vertex-cover Euler product for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. Let $J \subseteq \{1, \dots, k\}$ be a vertex cover
-of $G$, that is, every edge of $E$ has an endpoint in $J$. For $L \subseteq J$ let $N(L)$ be the
-set of vertices adjacent to some vertex of $L$. Then
-$$A_G = \prod_p \sum_{L} \left(\frac{1}{p}\right)^{|L|}
+/-- **Vertex-cover Euler product for the coprimality density.** Let $k$ be a natural number, let
+$E$ be any finite set of pairs in $\mathrm{Fin}\, k \times \mathrm{Fin}\, k$, and let $A_E$ be its
+coprimality density. Let $J \subseteq \mathrm{Fin}\, k$ be a vertex cover of $E$, that is, every
+pair of $E$ has an endpoint in $J$. For $L \subseteq J$ let $N(L)$ be the set of vertices adjacent
+to some vertex of $L$ via $E$. Then
+$$A_E = \prod_p \sum_{L} \left(\frac{1}{p}\right)^{|L|}
 \left(1 - \frac{1}{p}\right)^{|J \setminus L| + |N(L) \setminus J|},$$
 where the product runs over all primes $p$ and the sum over all independent sets $L \subseteq J$
-of $G$, that is, subsets of $J$ such that no edge of $E$ has both endpoints in $L$.
+of $E$, that is, subsets of $J$ such that no pair of $E$ has both endpoints in $L$.
 
 Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
 Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
+(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). The source assumes $k \ge 2$ and
+strictly ordered pairs $e_1 < e_2$; the general case is derived here. -/
+public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ}
+    (E : Finset (Fin k × Fin k))
     (J : Finset (Fin k)) (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J) :
     coprimalityDensity E =
       ∏' p : Nat.Primes, ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
@@ -133,31 +138,32 @@ public theorem coprimalityDensity_eq_vertex_cover_product {k : ℕ} (hk : 2 ≤ 
   apply tprod_congr
   intro p
   let x := 1 / ((p : ℕ) : ℝ)
-  have h := sum_indep_eq_sum_vertex_cover E J hJ (fun _ => x)
+  have h := sum_independent_weight_eq_sum_vertex_cover E J hJ (fun _ => x)
   simp only [prod_const, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] at h
   rw [h]
   refine sum_congr rfl fun L _ => ?_
   rw [card_union_of_disjoint]
   exact disjoint_left.mpr fun i hi hi' => (mem_sdiff.mp hi').2 (mem_sdiff.mp hi).1
 
--- The argument uses distinct endpoints, not the ambient lower bound on `k`.
-set_option linter.unusedVariables false in
-/-- **Absolute convergence of the vertex-cover Euler product.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $J$ be a vertex cover of $G$, that is, every edge of $E$ has an endpoint in $J$. For
-$L \subseteq J$ let $N(L)$ be the set of vertices adjacent to some vertex of $L$. For complex
-numbers $s = (s_1, \dots, s_k)$ and a prime $p$ put
+/-- **Absolute convergence of the vertex-cover Euler product.** Let $k$ be a natural number, let
+$E$ be a set of pairs $(a, b)$ in $\mathrm{Fin}\, k \times \mathrm{Fin}\, k$ with $a < b$, let $G$
+be the graph on $\mathrm{Fin}\, k$ with edge set $E$, and let $J$ be a vertex cover of $G$, that
+is, every edge of $E$ has an endpoint in $J$. For $L \subseteq J$ let $N(L)$ be the set of
+vertices adjacent to some vertex of $L$. For complex numbers $s = (s_1, \dots, s_k)$ and a prime
+$p$ put
 $$D'_{G,p}(s) = \sum_{L} \prod_{\ell \in L} p^{-s_\ell}
 \prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} \left(1 - p^{-s_i}\right),$$
-the sum running over all independent sets $L \subseteq J$ of $G$, that is, subsets of $J$ such that
-no edge of $E$ has both endpoints in $L$. Suppose that $\operatorname{Re} \sum_{i \in T} s_i > 1$
-for every set $T$ of at least two vertices each of which lies on some edge of $E$. Then
-$\sum_p |D'_{G,p}(s) - 1| < \infty$, the sum running over all primes $p$.
+the sum running over all independent sets $L \subseteq J$ of $G$, that is, subsets of $J$ such
+that no edge of $E$ has both endpoints in $L$. Suppose that
+$\operatorname{Re} \sum_{i \in T} s_i > 1$ for every set $T$ of at least two vertices each of
+which lies on some edge of $E$. Then $\sum_p |D'_{G,p}(s) - 1| < \infty$, the sum running over
+all primes $p$.
 
 Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
 Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 7 (`jis-2024-24.8.5-thm-7`). -/
-public theorem coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
+(2024), Article 24.8.5, Theorem 7 (`jis-2024-24.8.5-thm-7`). The source assumes $k \ge 2$; the
+cases $k = 0, 1$ (where $E = \emptyset$) are derived here. -/
+public theorem coprimality_euler_factor_summable {k : ℕ}
     (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
     (J : Finset (Fin k)) (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J) (s : Fin k → ℂ)
     (hs : ∀ T : Finset (Fin k), (∀ i ∈ T, ∃ e ∈ E, e.1 = i ∨ e.2 = i) → 2 ≤ T.card →
@@ -199,7 +205,7 @@ public theorem coprimality_euler_factor_summable {k : ℕ} (hk : 2 ≤ k)
     summable_sum fun F hF => hsum F hF
   refine hbound.of_nonneg_of_le (fun _ => norm_nonneg _) fun p => ?_
   let z (i : Fin k) := ((p : ℕ) : ℂ) ^ (-s i)
-  rw [← sum_indep_eq_sum_vertex_cover E J hJ z,
+  rw [← sum_independent_weight_eq_sum_vertex_cover E J hJ z,
     ← sum_edges_eq_sum_independent_weighted E z]
   change ‖(∑ F ∈ E.powerset, term F p) - 1‖ ≤ _
   have hzero : term ∅ p = 1 := by simp [term, V]

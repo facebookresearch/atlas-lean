@@ -16,7 +16,6 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.ZPow
-import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 import Mathlib.LinearAlgebra.AffineSpace.Slope
 
 /-!
@@ -57,43 +56,18 @@ private theorem presentValue_discountFactor_eq_zpow (c : ℕ → ℝ) (s : Finse
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [zpow_neg, zpow_natCast, mul_comm]
 
-/-- The affine shift `r ↦ 1 + r`. -/
-private def shift1 : ℝ →ᵃ[ℝ] ℝ where
-  toFun := fun r => 1 + r
-  linear := LinearMap.id
-  map_vadd' := fun p v => by simp only [vadd_eq_add, LinearMap.id_apply]; ring
-
-@[simp]
-private theorem shift1_apply (r : ℝ) : shift1 r = 1 + r := rfl
-
-private theorem shift1_preimage : ⇑shift1 ⁻¹' Set.Ioi 0 = Set.Ioi (-1) := by
-  ext r
-  simp only [Set.mem_preimage, Set.mem_Ioi, shift1_apply]
-  constructor <;> intro h <;> linarith
-
 /-- Each summand is convex on `(-1, ∞)` for nonnegative cash flows. -/
 private theorem convexOn_term (c : ℕ → ℝ) (t : ℕ) (hct : 0 ≤ c t) :
     ConvexOn ℝ (Set.Ioi (-1)) (fun r => c t * (1 + r) ^ (-(t : ℤ))) := by
-  have h1 : ConvexOn ℝ (⇑shift1 ⁻¹' Set.Ioi 0) ((fun x => x ^ (-(t : ℤ))) ∘ ⇑shift1) :=
-    (convexOn_zpow _).comp_affineMap shift1
-  rw [shift1_preimage] at h1
-  have h2 := ConvexOn.smul hct h1
-  simpa [smul_eq_mul, Function.comp_apply, shift1_apply] using h2
+  simpa using ((convexOn_zpow (-(t : ℤ))).translate_right 1).smul hct
 
 /-- Each summand is differentiable at any yield above `-1`. -/
 private theorem hasDerivAt_term (c : ℕ → ℝ) (t : ℕ) (r₀ : ℝ) (hr₀ : -1 < r₀) :
     HasDerivAt (fun r => c t * (1 + r) ^ (-(t : ℤ)))
       (c t * (↑(-(t : ℤ)) * (1 + r₀) ^ (-(t : ℤ) - 1) * 1)) r₀ := by
-  have hne : (1 : ℝ) + r₀ ≠ 0 := ne_of_gt (by linarith)
-  have houter : HasDerivAt (fun x : ℝ => x ^ (-(t : ℤ)))
-      (↑(-(t : ℤ)) * (1 + r₀) ^ (-(t : ℤ) - 1)) (1 + r₀) :=
-    hasDerivAt_zpow (-(t : ℤ)) _ (Or.inl hne)
-  have hinner : HasDerivAt (fun r : ℝ => 1 + r) 1 r₀ :=
-    HasDerivAt.const_add 1 (hasDerivAt_id r₀)
-  have hcomp : HasDerivAt (fun r : ℝ => (1 + r) ^ (-(t : ℤ)))
-      ((↑(-(t : ℤ)) * (1 + r₀) ^ (-(t : ℤ) - 1)) * 1) r₀ :=
-    HasDerivAt.comp r₀ houter hinner
-  exact HasDerivAt.const_mul (c t) hcomp
+  have hne : 1 + r₀ ≠ 0 := ne_of_gt (by linarith)
+  exact ((hasDerivAt_zpow _ _ (Or.inl hne)).comp r₀
+    ((hasDerivAt_id' r₀).const_add 1)).const_mul (c t)
 
 /-- The constant-rate present value is differentiable in the yield at any `r₀ > -1`,
 with derivative `-presentValue (discountFactor r₀) s (fun t => t * c t) / (1 + r₀)`. -/

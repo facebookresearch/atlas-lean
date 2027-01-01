@@ -53,7 +53,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, p. 36, the random-walk matrix; the book multiplies a probability row by the walk
 matrix; here probability columns use destination-first entries counting uniform outgoing
 labels. -/
-noncomputable def transition (s : V → D → V) : Matrix V V ℝ := of fun y x ↦
+@[expose] noncomputable def transition (s : V → D → V) : Matrix V V ℝ := of fun y x ↦
   ((univ.filter fun d ↦ s x d = y).card : ℝ) / Fintype.card D
 
 omit [Nonempty D] [Fintype V] [Nonempty V] in
@@ -111,7 +111,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, Lemma 2.51, p. 37; states ‖πMᵗ−u‖₂ ≤ λ(G)ᵗ‖π−u‖₂ ≤ λ(G)ᵗ for regular digraphs. Here the
 squared column-vector bound uses a supplied contraction; λ ≥ 0 is unused in this proof. -/
 theorem mixing (s : V → D → V) (reg : ∀ y, ∑ x, transition s y x = 1) {lam : ℝ}
-    (_hl : 0 ≤ lam) (hs : IsSpectralBound (transition s) lam) (p : V → ℝ)
+    (hs : IsSpectralBound (transition s) lam) (p : V → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hm : ∑ x, p x = 1) (t : ℕ) :
     let u : V → ℝ := fun _ ↦ (Fintype.card V : ℝ)⁻¹
     let v := (transition s ^ t) *ᵥ p - u
@@ -164,7 +164,7 @@ theorem endpoint_lower (s : V → D → V) (reg : ∀ y, ∑ x, transition s y x
     induction k with
     | zero => ext i; simp [endMass, avg, p]
     | succ k ih => rw [pow_succ', ← mulVec_mulVec, ih, endpoint_succ]
-  obtain ⟨h,h'⟩ := mixing s reg hl hs p
+  obtain ⟨h,h'⟩ := mixing s reg hs p
     (fun i ↦ by dsimp [p]; split_ifs <;> positivity) (by simp [p]) t
   rw [hpow] at h
   let w (i : V) := endMass s t x i - (Fintype.card V : ℝ)⁻¹

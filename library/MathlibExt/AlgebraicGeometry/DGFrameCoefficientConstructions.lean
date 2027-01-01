@@ -7,13 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
+public import MathlibExt.AlgebraicGeometry.DGFrameAllSimplexUnits
 
 /-!
 # Tensoring the endpoints and retraction of a DG frame
 
 Tensoring with the coefficient category defines an ordinary functor on DG categories.
-Consequently it preserves the split retraction of the two endpoints of the mapping frame.
+Consequently it preserves the common retraction of the vertices of each simplex of the frame.
 -/
 
 set_option autoImplicit false
@@ -48,8 +48,6 @@ def tensorWithIdentity {V : Type w} [Category.{v} V] [MonoidalCategory V] [Braid
 
 end MathlibExt.DGSource
 
-namespace WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted
-
 open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory
 open MathlibExt.DGSource
 open MathlibExt.CategoryTheory.DGModelContracts
@@ -63,13 +61,13 @@ open scoped Simplicial
 
 universe u
 
-/--
-The actual source endpoint and degeneracy maps induce their fixed tensor-generator envelope maps.
--/
-def native_frame_envelope_retraction (k : Type u) [CommRing k]
-    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (A : SAlg k) :
-  FrameEnvelopeRetraction F (N := N) A := by
+namespace MathlibExt.AlgebraicGeometry.DGFrameAllSimplexUnits
+
+/-- For every degree of a DG frame, the vertex maps and their common retraction
+induce a split retraction of envelopes with the coefficient category fixed. -/
+def simplexEnvelopeRetraction {k : Type u} [CommRing k] {T : DGCat k}
+    (F : DGFrame k (oppositeCategory T)) (N : ShuffleAlgebraFunctor k) (A : SAlg k)
+    (n : SimplexCategory) : SimplexEnvelopeRetraction F (N := N) A n := by
   let C := coefficientCategory N A
   let H {X Y : DGCat k} (f : X ⟶ Y) : TensorMapModel f (𝟙 C) := {
     functor := tensorWithIdentity f C
@@ -91,16 +89,32 @@ def native_frame_envelope_retraction (k : Type u) [CommRing k]
       change ((f.map _ _ ≫ g.map _ _) ⊗ₘ 𝟙 _) ≫ 𝟙 _ =
         (f.map _ _ ⊗ₘ 𝟙 _) ≫ (g.map _ _ ⊗ₘ 𝟙 _)
       simp only [tensorHom_comp_tensorHom, Category.comp_id] }
-  let s (i : Fin 2) : oppositeCategory (F.diagram.obj ⦋0⦌) ⟶
-      oppositeCategory (F.diagram.obj ⦋1⦌) :=
-    EnrichedFunctor.op (V := Cochains k) (frameEndpoint F i)
-  let r : oppositeCategory (F.diagram.obj ⦋1⦌) ⟶ oppositeCategory (F.diagram.obj ⦋0⦌) :=
-    EnrichedFunctor.op (V := Cochains k) (frameRetraction F)
+  let s (i : Fin (n.len + 1)) : oppositeCategory (F.diagram.obj ⦋0⦌) ⟶
+      oppositeCategory (F.diagram.obj n) :=
+    EnrichedFunctor.op (V := Cochains k) (simplexEndpoint F n i)
+  let r : oppositeCategory (F.diagram.obj n) ⟶ oppositeCategory (F.diagram.obj ⦋0⦌) :=
+    EnrichedFunctor.op (V := Cochains k) (simplexRetraction F n)
   refine ⟨fun i => H (s i), H r, ?_⟩
   intro i
   change Q.map (s i) ≫ Q.map r = 𝟙 _
   have h : s i ≫ r = 𝟙 _ :=
-    congrArg (EnrichedFunctor.op (V := Cochains k)) (frameEndpoint_retraction F i)
+    congrArg (EnrichedFunctor.op (V := Cochains k)) (simplexEndpoint_retraction F n i)
   rw [← Q.map_comp, h, Q.map_id]
+
+end MathlibExt.AlgebraicGeometry.DGFrameAllSimplexUnits
+
+namespace WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted
+
+open MathlibExt.AlgebraicGeometry.DGFrameAllSimplexUnits
+
+/--
+The actual source endpoint and degeneracy maps induce their fixed tensor-generator envelope maps.
+-/
+def native_frame_envelope_retraction (k : Type u) [CommRing k]
+    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
+    (N : ShuffleAlgebraFunctor k) (A : SAlg k) :
+  FrameEnvelopeRetraction F (N := N) A :=
+  let B := simplexEnvelopeRetraction F N A ⦋1⦌
+  ⟨B.endpoint, B.retraction, B.commutes⟩
 
 end WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted

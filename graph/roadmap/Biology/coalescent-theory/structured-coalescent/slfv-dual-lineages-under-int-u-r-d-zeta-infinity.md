@@ -18,7 +18,24 @@ process, when $n \ge 2$.
 ## Depends on
 
 - [Lineages of the spatial Λ-Fleming–Viot model with bounded event radius](slfv-dual-lineages-bounded-radius-and-finite-eve.md)
+- [Poisson random measure with σ-finite intensity](../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
+- [Markov kernels](../../../Probability/kernels/markov-kernels/a-probability-law-at-every-input.md)
 - [Semigroup and generator of a Markov chain on a Poisson clock](../../../Probability/markov-chains/construction-of-markov-chains/poissonized-markov-chain-semigroup.md)
+
+## Proof depends on
+
+- [Integration against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Mass under reweighting of an s-finite kernel](../../../Probability/kernels/a-kernel-weighted-by-a-density/mass-under-reweighting-of-an-s-finite-kernel.md)
+- [The section formula for a joint transition](../../../Probability/kernels/joint-kernels-from-sequential-transitions/the-section-formula-for-a-joint-transition.md)
+- [Markov chain construction on a standard Borel space](../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-construction.md)
+- [Independent thinning of a Poisson process](../../../Probability/point-processes/poisson-processes/thinning-2.md)
+
+## Expansion
+
+- Measurability of the least-label transition on spatially labelled partitions, including states where distinct blocks share a location.
+- Equality of the joint rate measures of the center, radius, impact and parent location under the least-label rule and the Poisson event model for each nonempty set of affected blocks.
+- The Markov property for Poisson-clocked chains with self-transitions on a Polish space, and equality in law at different clock rates when the initial laws and off-diagonal jump kernels agree.
 
 ## Sources
 

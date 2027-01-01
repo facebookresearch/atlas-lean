@@ -36,4 +36,4 @@ Tchetgen 2023, published edition: Assumptions 1–6, Theorem 1 and Equations 2�
 
 ## Sources
 
-- O. Dukes, I. Shpitser, and E. J. Tchetgen Tchetgen, "Proximal mediation analysis", Biometrika (2023), <https://doi.org/10.1093/biomet/asad015>; accepted version in the journal's format <https://par.nsf.gov/servlets/purl/10428415>. Numbering of the published edition: Assumptions 1–6, Theorem 1 and Equations 2–6. The arXiv preprint (2109.11904) numbers these differently.
+- O. Dukes, I. Shpitser, and E. J. Tchetgen Tchetgen, "Proximal mediation analysis", Biometrika (2023), <https://doi.org/10.1093/biomet/asad015>; accepted version in the journal's format. Numbering of the published edition: Assumptions 1–6, Theorem 1 and Equations 2–6. The arXiv preprint (2109.11904) numbers these differently.

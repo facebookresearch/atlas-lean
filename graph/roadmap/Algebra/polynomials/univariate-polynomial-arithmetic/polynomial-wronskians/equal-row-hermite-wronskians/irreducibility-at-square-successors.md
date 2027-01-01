@@ -32,6 +32,7 @@ $$
 - Lemma 37 rules out degrees from $q$ through $n$ for this prime, which exceeds $2n/3$.
 - [Hermite derivative congruence at the reduced index](hermite-derivatives-mod-odd-integer.md)
 - [An odd prime divisor for a large integer with square successor](square-successor-odd-prime-divisor.md)
+- [Testing irreducibility by monic divisors up to half the degree](../../monic-polynomials-of-fixed-degree/monic-divisors-up-to-half-the-degree.md)
 
 ## Expansion
 

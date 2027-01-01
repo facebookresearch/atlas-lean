@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/residence-times-multipatch-sis-model/resident-population-tendsto.md"}], "id": "af_8f4ea98f328f826797f91f81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ResidenceTimesSIS.residentPopulation_tendsto"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/xassociation/joint-coefficients.md"}], "id": "af_23bbc905beeed4dbf8a14d27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.XAssociation.jointCoefficients"}}]}

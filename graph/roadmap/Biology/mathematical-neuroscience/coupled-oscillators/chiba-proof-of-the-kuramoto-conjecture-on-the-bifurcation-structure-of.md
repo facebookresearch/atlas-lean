@@ -1,23 +1,48 @@
 # Proof of the Kuramoto conjecture for the continuum Kuramoto model
 
-In the continuum limit of the Kuramoto model with natural-frequency density $g$ and coupling strength $K$, let $K_c = 2/(\pi g(0))$ and let $\eta(t)$ be the continuum order parameter, with the incoherent (de-synchronized) state $r \equiv 0$ as the trivial steady state. Chiba proves:
+Let $g$ be an even, continuous probability density on $\mathbb R$, strictly decreasing on $[0,\infty)$ (Chiba's convention for unimodality). In the continuum Kuramoto equation on the phase circle $\mathbb T=\mathbb R/(2\pi\mathbb Z)$ with coupling $K>0$, let $\eta(t)$ be the mean of $e^{i\theta}$ over phase and frequency, $r(t)=|\eta(t)|$ and
 
-1. (Theorem 1.1) If $g$ is even, unimodal and continuous and $K > K_c$, the trivial state is linearly unstable; this linear instability was essentially obtained by Strogatz and Mirollo.
-2. (Theorem 1.2) If $g$ is the Gaussian density or an even, unimodal rational function bounded on $\mathbb{R}$, and $0 < K < K_c$, there is $\delta > 0$ such that if the Fourier coefficients $\bigl|\int_0^{2\pi} e^{ij\theta} h(\theta)\, d\theta\bigr|$ of the initial condition are at most $\delta$ for $j = 1, 2, \dots$, then $\eta(t)$ decays to zero exponentially; the stability holds in the topology of a rigged Hilbert space.
-3. (Theorem 1.3, nondegenerate case) For the same $g$, assume in addition $g''(0) < 0$. Then there is $\varepsilon_0 > 0$ such that for $K_c < K < K_c + \varepsilon_0$ the continuum model has a branch of partially synchronized steady states bifurcating from the incoherent state, whose order parameter has modulus
+$$
+K_c=\frac{2}{\pi g(0)}.
+$$
 
-    $$r_\infty(K) = \sqrt{\frac{-16}{\pi K_c^4\, g''(0)}}\, \sqrt{K - K_c} + O(K - K_c),$$
+The incoherent state has uniform phase law at each frequency. The following statements distinguish its linear instability, nonlinear damping and the onset of a nonzero stationary order parameter.
 
-    which is the bifurcation conjectured by Kuramoto. The hypothesis $g''(0) < 0$ is needed for the amplitude to be defined: the admissible rational density $g(\omega) = C/(1 + \omega^4)$ has $g''(0) = 0$. The convergence $r(t) \to r_\infty(K)$ as $t \to \infty$ is claimed only for initial conditions in a basin specified as part of the statement, not for every initial condition with small Fourier coefficients: the uniform initial phase density $h = 1/(2\pi)$, with any $g$, has all the specified Fourier coefficients zero, and its order parameter stays $r(t) = 0$ for all $t$, also above $K_c$. Chiba's printed Theorem 1.3 is worded for small initial conditions in general; this counterexample shows that at least the incoherent state must be excluded.
+1. **Above threshold.** For every $K>K_c$ incoherence is linearly unstable: the first-mode operator has a positive real eigenvalue, and a perturbation along its eigenvector gives an exponentially growing linearized order parameter. Chiba credits the linear instability result to Strogatz and Mirollo.
+2. **Below threshold.** Let $g$ be the standard Gaussian density or a bounded rational density satisfying the assumptions above. For each $0<K<K_c$ there is $\delta>0$ such that $\eta(t)$ decays exponentially to zero whenever the initial phase probability law $h$ is independent of frequency and satisfies
 
-## Expansion
+    $$
+    \left|\int_{\mathbb T}e^{ij\theta}h(d\theta)\right|\le\delta
+    \quad\text{for every integer }j\ge1.
+    $$
 
-1. The model: the continuum Kuramoto equation for the density of oscillators over phases and frequencies, the order parameter, and the incoherent state.
-2. Theorem 1.1: the linearized operator, its continuous spectrum on the imaginary axis, and the eigenvalue for $K > K_c$.
-3. The rigged Hilbert space, the generalized spectral theory and the resonance poles, leading to the stability of Theorem 1.2 (Theorem 6.1 of the source).
-4. The centre-manifold reduction on the rigged Hilbert space and the bifurcation of Theorem 1.3 with the amplitude formula for $g''(0) < 0$ (Theorem 7.10 of the source), followed by a separate basin statement: an explicit set of small initial conditions, excluding the incoherent state, from which $r(t) \to r_\infty(K)$.
-5. For the Lorentzian $g$, the same picture from the Ott–Antonsen reduction of the continuum model, as a separate statement.
+    The [weak stability statement](kuramoto-subcritical-damping.md) specifies the tested modes and how the smallness threshold depends on the test space.
+3. **Nondegenerate bifurcation.** For the densities in part 2 with $g''(0)<0$, there exists $\varepsilon_0>0$ such that for $K_c<K<K_c+\varepsilon_0$ a branch of partially locked stationary states bifurcates from incoherence. Choose the phase so that the order parameter is positive real and the locked oscillators occupy the principal arcsine phase. The order-parameter modulus satisfies, as $K\downarrow K_c$,
+
+    $$
+    r_\infty(K)=\sqrt{\frac{-16}{\pi K_c^4 g''(0)}}\,\sqrt{K-K_c}+O(K-K_c).
+    $$
+
+The branch formula is not a convergence assertion for all small initial data.
+
+For convergence $r(t)\to r_\infty(K)$, see the separate [local basin around the principal partially locked state](kuramoto-locked-basin.md), with its frequency regularity and perturbation norm. The [Lorentzian Ott–Antonsen reduction](kuramoto-lorentzian-onset.md) gives a separate description on an invariant family.
+
+## Depends on
+
+- [Continuum Kuramoto flow and order parameter](continuum-kuramoto-flow.md)
+- [Incoherent stationary state](kuramoto-incoherence.md)
+- [First-mode linearization](kuramoto-moment-hierarchy.md)
+- [Principal partially locked measure](kuramoto-locked-measure.md)
+
+## Proof depends on
+
+- [A growing first mode above the Kuramoto threshold](kuramoto-growing-mode.md)
+- [Subcritical damping in the nonlinear Kuramoto equation](kuramoto-subcritical-damping.md)
+- [Center-manifold reduction for the Gaussian density](kuramoto-center-reduction.md)
+- [Finite-dimensional test pairing for rational densities](kuramoto-test-pairing.md)
+- [Mean-field Kuramoto critical coupling and square-root onset](../../../Dynamics/smooth-dynamics/synchronization-and-collective-motion/mean-field-kuramoto-critical-coupling.md)
 
 ## Sources
 
-- H. Chiba, A proof of the Kuramoto conjecture for a bifurcation structure of the infinite-dimensional Kuramoto model, Ergodic Theory Dynam. Systems 35 (2015), 762–834, Theorems 1.1–1.3. <https://arxiv.org/abs/1008.0249>
+- H. Chiba, [A proof of the Kuramoto conjecture for a bifurcation structure of the infinite dimensional Kuramoto model](https://arxiv.org/abs/1008.0249v2), *Ergodic Theory and Dynamical Systems* 35 (2015), 762–834, §1, Theorems 1.1–1.3, (2.1), start of §3, Corollary 3.6, §5.3, Theorem 6.1 and §7.5, Theorem 7.10, (7.81), (7.97)–(7.98) and Lemma 7.12. Part 3 uses the nondegenerate stationary branch, not the unrestricted initial-data claim.
+- H. Dietert, B. Fernandez and D. Gérard-Varet, [Landau damping to partially locked states in the Kuramoto model](https://arxiv.org/abs/1606.04470v1), *Communications on Pure and Applied Mathematics* 71 (2018), §§1.1–1.2, Theorem 2.1, the discussion of incoherence after it, Corollary 2.2 and §6.1.

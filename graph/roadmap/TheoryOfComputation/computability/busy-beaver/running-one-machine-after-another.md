@@ -22,3 +22,8 @@ Statement prerequisites:
 
 - T. Radó, "On non-computable functions", *Bell System Technical Journal* 41(3):877–884, 1962: Section V, the symbolic diagram
   $M_x^0 \to M_F \to M_F$ in the proof of the Theorem (p. 881), whose cards are "written out with consecutive indices".
+- Pascal Michel, *The Busy Beaver Competition: a historical survey*, v7 (30 November 2022),
+  §2, <https://arxiv.org/pdf/0906.3749v7>. Michel counts working states and requires a halting
+  instruction to write one and move right. Here halting allows either bit and either movement.
+  The $a+b$ construction, including an empty phase, preserves the head and tape at handover;
+  this is proved here.

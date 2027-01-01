@@ -12,11 +12,19 @@ In each case $h_1$ and $h_2$ are analytic at $0$ and both take the value $1$ the
 - [Indicial equation and characteristic exponents of a second-order equation](indicial-equation-and-characteristic-exponents.md)
 - [Regular singular point of a second-order linear equation](fuchs-pole-condition-for-a-scalar-equation.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
+- [Principal value of a complex power](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
+- [Radius of convergence in terms of uniform coefficient bounds](../../calculus-in-normed-spaces/analytic-maps/radius-of-convergence-of-multilinear-power-serie/the-radius-from-uniform-coefficient-bounds.md)
 - [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Proof depends on
 
+- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](simple-pole-criterion-for-a-normalized-power-solution.md)
+- [Vanishing of the Wronskian under local linear dependence](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian-eq-zero-of-sum-mul-eventually.md)
+- [Existence and uniqueness for analytic linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
+- [Cauchy’s bounds on Taylor coefficients](../cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
+- [Norm of a scalar power series coefficient as a multilinear map](../../sequences-and-series/power-series/norm-of-scalar-series-term.md)
+- [Analyticity of a power series sum inside its disc of convergence](../../sequences-and-series/power-series/sum-analytic-on-ball-of-convergence.md)
 - [Coefficient identity for a scalar Frobenius solution](frobenius-coefficient-identity.md)
 
 ## Expansion

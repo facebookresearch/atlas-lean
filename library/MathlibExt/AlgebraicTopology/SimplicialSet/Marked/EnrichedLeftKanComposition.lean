@@ -21,20 +21,25 @@ No model structure or left-extension outcome is assumed.
 -/
 
 noncomputable section
-universe u v
+universe u v w₁ w₂
 open CategoryTheory
 
 namespace SSet.Marked
 attribute [local instance] markedSimplicialCategory enrichedDiagramCategory
 
+/-- The actual whole marked restriction functor composes along the original enriched index
+  composite. The categories `C` and `D` may lie in any universes, independent of each other and of
+  the coefficient universe `u`. -/
+theorem enrichedDiagramRestrict_comp {C : Type w₁} {D : Type w₂}
+    [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
+    {E : Type v} [EnrichedCategory SSet.{u} E]
+    (j : EnrichedFunctor SSet.{u} C D) (k : EnrichedFunctor SSet.{u} D E) :
+    enrichedDiagramRestrict k ⋙ enrichedDiagramRestrict j =
+      enrichedDiagramRestrict (j.comp SSet.{u} k) := rfl
+
 variable {C D : Type u} [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D]
     {E : Type v} [EnrichedCategory SSet.{u} E]
     (j : EnrichedFunctor SSet.{u} C D) (k : EnrichedFunctor SSet.{u} D E)
-
-/-- The actual whole marked restriction functor composes along the original enriched index composite. -/
-theorem enrichedDiagramRestrict_comp :
-    enrichedDiagramRestrict k ⋙ enrichedDiagramRestrict j =
-      enrichedDiagramRestrict (j.comp SSet.{u} k) := rfl
 
 /-- The two actual native left-extension adjunctions compose to the same original composite restriction. -/
 def enrichedLeftKanCompositionAdjunction :
@@ -49,13 +54,6 @@ def enrichedLeftKanCompositionNatIso :
       EnrichedLeftKan.leftExtension (j.comp SSet.{u} k) :=
   Adjunction.leftAdjointUniq (enrichedLeftKanCompositionAdjunction j k)
     (EnrichedLeftKan.adjunction (j.comp SSet.{u} k))
-
-/-- The whole forward composite comparison is the actual transpose of the original composite unit. -/
-theorem enrichedLeftKanComposition_hom_unit (W : EnrichedDiagram C) :
-    (enrichedLeftKanCompositionAdjunction j k).homEquiv _ _
-      ((enrichedLeftKanCompositionNatIso j k).hom.app W) =
-        (EnrichedLeftKan.adjunction (j.comp SSet.{u} k)).unit.app W :=
-  Adjunction.homEquiv_leftAdjointUniq_hom_app _ _ W
 
 /-- The whole original unit square uses the actual composite restriction and comparison map. -/
 theorem enrichedLeftKanComposition_unit_square (W : EnrichedDiagram C) :

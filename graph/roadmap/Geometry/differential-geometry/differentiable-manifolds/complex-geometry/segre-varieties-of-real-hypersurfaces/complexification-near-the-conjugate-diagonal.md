@@ -8,15 +8,19 @@ Let $U\subseteq\mathbb C^n$ be a domain and let $f:U\to\mathbb C$ be real-analyt
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use analytic order $\omega$ over $\mathbb R$ on the open set of real coordinates, not merely $C^\infty$.
+- [Real-analytic functions in real coordinates](../../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): applied to the two real components of the function.
+- [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 
 ## Proof depends on
 
-- [Uniqueness on the conjugate diagonal](conjugate-diagonal-uniqueness.md): on a connected sufficiently small overlap meeting the conjugate diagonal, the local complexifications agree.
+- [A mixed power series complexifies on the product of its polydiscs](../../../../../Analysis/complex-analysis/several-complex-variables/regularity-of-holomorphic-functions-of-several-v/a-mixed-power-series-complexifies-on-the-product-of-its-polydiscs.md)
+- [Gluing holomorphic functions on conjugate products](gluing-on-conjugate-products.md)
+- [Uniqueness on the conjugate diagonal](conjugate-diagonal-uniqueness.md): for uniqueness of the extension on the chosen domain.
 
 ## Expansion
 
-Attach the independent-variable convergence on product polydiscs and compatible choice of a domain around the diagonal in Proposition 3.1.5, pp. 106–107.
+Check the real-coordinate convergence convention and the neighborhood in Proposition 3.1.5 against the cited text. Isolate the passage from a real-coordinate series at each center to an absolutely convergent series in the coordinates and their conjugates on a smaller polydisc.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §3.1, Definition 3.1.1, p. 104, and Proposition 3.1.5, p. 107.
+- Jiří Lebl, *Tasty Bits of Several Complex Variables*, v4.5 (December 9, 2026), §3.1, Definition 3.1.1, p. 104, and Proposition 3.1.5, p. 107.

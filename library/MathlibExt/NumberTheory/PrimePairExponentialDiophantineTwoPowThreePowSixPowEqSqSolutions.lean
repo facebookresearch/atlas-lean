@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPo
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTeraiPythagoreanOfPrimeOfModEight
 
+import MathlibExt.NumberTheory.SmallPrimePowerSquares
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -99,69 +100,6 @@ private lemma two_pow_add_one {y n : ℕ} (h : 2 ^ n + 1 = 3 ^ y) :
     · have hm := three_mod_eight (2 * b + 1)
       simp only [show (2 * b + 1) % 2 ≠ 0 by omega, ite_false] at hm
       omega
-
-private lemma sq_eq_sq_add_three_pow {u y z : ℕ} (h₃ : ¬3 ∣ u)
-    (h : u ^ 2 + 3 ^ y = z ^ 2) : 2 * u + 1 = 3 ^ y ∧ z = u + 1 := by
-  have hzu : u < z := by
-    by_contra! hzu
-    have := Nat.pow_le_pow_left hzu 2
-    have : 0 < (3 : ℕ) ^ y := by positivity
-    omega
-  obtain ⟨d, rfl⟩ : ∃ d, z = u + d := ⟨z - u, by omega⟩
-  -- Both factors are powers of three. If both were divisible by three, so would their gap.
-  have hd : d * (d + 2 * u) = 3 ^ y := by nlinarith only [h]
-  obtain ⟨a, _, ha⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (Dvd.intro _ hd)
-  obtain ⟨b, _, hb⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (Dvd.intro_left _ hd)
-  have ha0 : a = 0 := by
-    by_contra hne
-    have hbne : b ≠ 0 := by
-      intro hzero
-      simp [hzero] at hb
-      omega
-    have hda : 3 ∣ d := ha ▸ dvd_pow_self 3 hne
-    have hdb : 3 ∣ d + 2 * u := hb ▸ dvd_pow_self 3 hbne
-    exact h₃ (by omega)
-  have hd1 : d = 1 := by simpa [ha0] using ha
-  exact ⟨by simpa [hd1, Nat.add_comm] using hd, by rw [hd1]⟩
-
-private lemma add_three {x y z : ℕ} (h : (2 : ℤ) ^ x + 3 ^ y = (z : ℤ) ^ 2) :
-    (x, y, z) = (0, 1, 2) ∨ (x, y, z) = (3, 0, 3) ∨ (x, y, z) = (4, 2, 5) := by
-  have hn : (2 : ℕ) ^ x + 3 ^ y = z ^ 2 := by exact_mod_cast h
-  by_cases hy : y = 0
-  · subst y
-    have hs := (prime_pow_add_one_eq_sq_iff Nat.prime_two x z).mp (by simpa using hn)
-    simpa using hs
-  by_cases hx : x = 0
-  · subst x
-    have hs := (prime_pow_add_one_eq_sq_iff Nat.prime_three y z).mp
-      (by simpa [add_comm] using hn)
-    simpa using hs
-  obtain ⟨a, ha | ha⟩ := Nat.even_or_odd' x
-  · subst x
-    have h₃ : ¬3 ∣ (2 : ℕ) ^ a :=
-      fun hd => (by decide : ¬3 ∣ (2 : ℕ)) (Nat.prime_three.dvd_of_dvd_pow hd)
-    rw [Nat.mul_comm 2 a, pow_mul] at hn
-    obtain ⟨he, hz⟩ := sq_eq_sq_add_three_pow h₃ hn
-    rw [← pow_succ'] at he
-    rcases two_pow_add_one he with hs | hs
-    · simp only [Prod.mk.injEq] at hs
-      omega
-    · simp only [Prod.mk.injEq] at hs
-      obtain ⟨rfl, ha⟩ := hs
-      obtain rfl : a = 2 := by omega
-      norm_num at hz ⊢
-      exact hz
-  · exfalso
-    have hm := ((show (2 : ℕ) ^ 2 ≡ 1 [MOD 3] by decide).pow a).mul
-      (Nat.ModEq.refl 2)
-    have hm' : (2 : ℕ) ^ x % 3 = 2 := by
-      simpa [ha, Nat.ModEq, pow_succ, pow_mul] using hm
-    have hd : 3 ∣ (3 : ℕ) ^ y := dvd_pow_self _ hy
-    have hz : z ^ 2 % 3 = 0 ∨ z ^ 2 % 3 = 1 := by
-      rw [Nat.pow_mod]
-      have := Nat.mod_lt z (by decide : 0 < 3)
-      interval_cases z % 3 <;> decide
-    omega
 
 private lemma sub_three {x y z : ℕ} (h : (2 : ℤ) ^ x - 3 ^ y = (z : ℤ) ^ 2) :
     (x, y, z) = (0, 0, 0) ∨ (x, y, z) = (1, 0, 1) ∨ (x, y, z) = (2, 1, 1) := by
@@ -420,8 +358,8 @@ private lemma add_six {x y z : ℕ} (h : (2 : ℤ) ^ x + 6 ^ y = (z : ℤ) ^ 2) 
     (x, y, z) = (3, 0, 3) ∨ (x, y, z) = (6, 2, 10) := by
   by_cases hy : y = 0
   · subst y
-    have hh : (2 : ℤ) ^ x + 3 ^ (0 : ℕ) = (z : ℤ) ^ 2 := by simpa using h
-    simpa using add_three hh
+    have hh : 2 ^ x + 3 ^ 0 = z ^ 2 := by exact_mod_cast h
+    simpa using (Nat.two_pow_add_three_pow_eq_sq_iff x 0 z).mp hh
   rw [six_pow] at h
   rcases lt_trichotomy x y with hxy | rfl | hyx
   · obtain ⟨d, rfl⟩ : ∃ d, y = x + d := ⟨y - x, by omega⟩
@@ -436,7 +374,8 @@ private lemma add_six {x y z : ℕ} (h : (2 : ℤ) ^ x + 6 ^ y = (z : ℤ) ^ 2) 
     rw [pow_add, ← mul_add] at h
     obtain ⟨b, w, hb, hz, hw⟩ := strip_power_of_two
       (odd_residual (y := y) (by omega : d ≠ 0)).1 h
-    rcases add_three hw with hs | hs | hs <;> simp only [Prod.mk.injEq] at hs
+    rcases (Nat.two_pow_add_three_pow_eq_sq_iff d y w).mp (by exact_mod_cast hw) with
+      hs | hs | hs <;> simp only [Prod.mk.injEq] at hs
     · omega
     · omega
     · obtain ⟨rfl, rfl, rfl⟩ := hs
@@ -599,7 +538,7 @@ public theorem two_pow_three_pow_six_pow_eq_sq_solutions :
     := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x y z
-    exact ⟨add_three, by rintro (h | h | h) <;> cases h <;> decide⟩
+    exact_mod_cast Nat.two_pow_add_three_pow_eq_sq_iff x y z
   · intro x y z
     exact ⟨sub_three, by rintro (h | h | h) <;> cases h <;> decide⟩
   · intro x y z

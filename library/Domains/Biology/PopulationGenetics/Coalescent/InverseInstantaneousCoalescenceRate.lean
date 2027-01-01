@@ -100,6 +100,10 @@ $$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}=h(t)^{-1}.$$
 For $t\ge 0$, the IICR is $+\infty$ when $f(t)=0$ and $R(t)>0$, and it is undefined exactly when
 $R(t)=0$. Two measurable densities of $F$ give IICRs that agree Lebesgue-almost everywhere.
 
+No separate support assumption `F (Iio 0) = 0` is needed: having a Lebesgue density `f` already
+makes `F` atomless, and all conclusions hold for any probability measure `F` on `ℝ` with density
+`f`.
+
 Source: S. Boitard, A. Arredondo, L. Chikhi, and O. Mazet, "Heterogeneity in effective size across
 the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications for
 demographic inference under linked selection", Genetics (2022), definition of the IICR and Equation
@@ -110,7 +114,7 @@ structured: instantaneous coalescence rates and human evolution--lessons for anc
 size inference?", Heredity 116 (2016), 362–371, Equations 5 and 9,
 <https://doi.org/10.1038/hdy.2015.104>. -/
 public theorem iicr_eq_reciprocal_hazard (F : Measure ℝ) [IsProbabilityMeasure F]
-    (f : ℝ → ℝ≥0∞) (hf : Measurable f) (hnonneg : F (Iio 0) = 0)
+    (f : ℝ → ℝ≥0∞) (hf : Measurable f)
     (hdensity : volume.withDensity f = F) :
     (∀ t : ℝ, F (Ici t) = survival F t) ∧
     (hazardMeasure F = volume.withDensity (fun t => f t / survival F t)) ∧
@@ -124,7 +128,6 @@ public theorem iicr_eq_reciprocal_hazard (F : Measure ℝ) [IsProbabilityMeasure
     (∀ g : ℝ → ℝ≥0∞, Measurable g → volume.withDensity g = F →
       iicr F f =ᵐ[volume] iicr F g)
     := by
-  have _ := hnonneg
   have htail : ∀ t : ℝ, F (Ici t) = survival F t := by
     have : NullSingletonClass F := hdensity ▸ nullSingletonClass_withDensity f
     intro t

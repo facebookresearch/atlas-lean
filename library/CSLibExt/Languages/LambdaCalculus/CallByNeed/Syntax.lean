@@ -217,12 +217,6 @@ private theorem lookup_getD_cases_of_mem {V : Type u} [DecidableEq V] (σ : List
     exact Or.inl ⟨hx, h₂⟩
   · exact Or.inr h
 
-/-- A key of a filtered substitution list is a key of the list. -/
-private theorem mem_keys_of_mem_keys_filter {V : Type u} {σ : List (V × V)} {P : V × V → Bool}
-    {y : V} (h : y ∈ (σ.filter P).map Prod.fst) : y ∈ σ.map Prod.fst := by
-  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp h
-  exact List.mem_map.mpr ⟨q, (List.mem_filter.mp hq).1, rfl⟩
-
 /-- A value of a filtered substitution list is a value of the list. -/
 private theorem mem_vals_of_mem_vals_filter {V : Type u} {σ : List (V × V)} {P : V × V → Bool}
     {y : V} (h : y ∈ (σ.filter P).map Prod.snd) : y ∈ σ.map Prod.snd := by

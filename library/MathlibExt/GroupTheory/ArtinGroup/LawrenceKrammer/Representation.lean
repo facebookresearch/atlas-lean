@@ -64,10 +64,12 @@ in the increasing-pair basis. Indices are zero-based. -/
   else lawrenceKrammerVector n i j
 
 /-- The linear extension of the prescribed generator columns. -/
-private def generatorOperator {R : Type*} [CommRing R] (n : ℕ) (q t : R) (k : ℕ) :
+@[expose] def Internal.generatorOperator {R : Type*} [CommRing R] (n : ℕ) (q t : R) (k : ℕ) :
     Module.End R (LawrenceKrammerIndex n → R) :=
   (Pi.basisFun R (LawrenceKrammerIndex n)).constr R
     (fun p => lawrenceKrammerColumn n q t k p.1.1.val p.1.2.val)
+
+open Internal
 
 /-- A valid coordinate vector is the corresponding standard basis vector. -/
 private lemma coordinate_basis {R : Type*} [CommRing R] (n : ℕ) (p : LawrenceKrammerIndex n) :

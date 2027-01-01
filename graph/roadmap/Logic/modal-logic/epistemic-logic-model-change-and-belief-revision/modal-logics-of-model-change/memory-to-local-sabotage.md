@@ -2,30 +2,66 @@
 
 There is a computable translation from formulas of $\mathcal{ML}(\mathsf r,\mathsf k)$
 to formulas of $\mathcal{ML}(\langle sb\rangle)$ that preserves and reflects satisfiability.
-On the source side, satisfiability uses initially empty memory. The marker $s$ is chosen not
-to occur in the input formula. There is no normal form assumption on the input.
+On the source side, satisfiability uses initially empty memory. There is no normal form
+assumption on the input.
 
-The translation uses a fresh letter $s$ for a spy point. The structural constraints connect the
-spy to the worlds of the simulated model in both directions. At an unremembered world, the
-translation of remember uses two local sabotage moves: delete the edge from the current world
-to the spy, then delete the edge back. The test for known is $\neg\Diamond s$. The branch for
-an already remembered world evaluates the continuation without another deletion.
+**The translation.** Let $\varphi$ be a formula of $\mathcal{ML}(\mathsf r,\mathsf k)$ of
+[modal depth](memory-logic-modal-depth.md) $d$, and let $s$ be a propositional letter that does not
+occur in $\varphi$. Define $\tau$ on the formulas without $s$ by $\tau(p)=p$,
+$\tau(\neg\psi)=\neg\tau(\psi)$, $\tau(\psi\wedge\chi)=\tau(\psi)\wedge\tau(\chi)$ and
+
+$$
+\begin{aligned}
+\tau(\mathsf k)&=\neg\Diamond s,\qquad \tau(\Diamond\psi)=\Diamond(\neg s\wedge\tau(\psi)),\\
+\tau(\mathsf r\psi)&=\bigl(\neg\Diamond s\wedge\tau(\psi)\bigr)\vee
+ \bigl(\Diamond s\wedge\langle sb\rangle(s\wedge\langle sb\rangle(\neg s\wedge\neg\Diamond s\wedge\tau(\psi)))\bigr).
+\end{aligned}
+$$
+
+Let $\Gamma$ be the formula that says that a world has [its own spy world](spy-clusters-in-local-sabotage-logic.md),
+and put $\Gamma_0=\Gamma$ and $\Gamma_{i+1}=\Box(\neg s\to\Gamma_i)$. Then $\varphi$ is satisfiable with
+initially empty memory if and only if $\Gamma_0\wedge\dots\wedge\Gamma_d\wedge\tau(\varphi)$ is satisfiable.
+
+At an unremembered world, the translation of remember uses two local sabotage moves: delete the
+edge from the current world to its spy world, then delete the edge back. The test for known is
+$\neg\Diamond s$. The branch for an already remembered world evaluates the continuation without
+another deletion.
 
 ## Depends on
 
 - [Monomodal memory logic](monomodal-memory-logic.md)
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
+- [Modal depth of a memory-logic formula](memory-logic-modal-depth.md)
+- [A local sabotage formula for a world with its own spy world](spy-clusters-in-local-sabotage-logic.md), for the formula $\Gamma$
 
 ## Proof depends on
 
+- [A local sabotage formula for a world with its own spy world](spy-clusters-in-local-sabotage-logic.md)
 - [Delete rel](delete-rel.md)
 - [Update valuation](update-valuation.md)
 
 ## Expansion
 
-Separate the structural constraints’ generated-component and return-edge properties (Proposition 5.1.2) from the induction proving equisatisfiability (Theorem 5.1.4).
+First compare the structural constraints with those in the source, which connect one spy point to the whole generated part of the model. A good expansion gives a page to the correspondence between the memories $S$ and the models in which the edges between the worlds of $S$ and their spy worlds have been deleted in both directions.
+
+**The source's constraints.** Fervari, 2014, uses one spy world for the whole model.
+
+- $\mathit{Cond}_s$ is the conjunction of $s\wedge\Box\neg s\wedge\Box\Diamond s$, $\Box\Box(s\to\neg\Diamond s)$, $[sb][sb](s\to\Box\Diamond s)$, $\Box[sb](s\to\Diamond\neg\Diamond s)$, $\Box\Box(\neg s\to\Diamond(s\wedge\neg\Diamond s))$, $\Box[sb](\neg s\to[sb](s\to\Box\Box(\neg s\to\Diamond s)))$, $\Box\Box(\neg s\to[sb](s\to\Diamond\Diamond(\neg s\wedge\neg\Diamond s)))$ and $\Box\Box(\neg s\to[sb](s\to\Diamond\neg\Diamond s))$ (Definition 5.1.1).
+- The translation is $\mathrm{Tr}(\varphi)=\Diamond(\varphi)'$, where $(p)'=p$, $(\mathsf k)'=\neg\Diamond s$, $(\neg\psi)'=\neg(\psi)'$, $(\psi\wedge\chi)'=(\psi)'\wedge(\chi)'$, $(\Diamond\psi)'=\Diamond(\neg s\wedge(\psi)')$ and $(\mathsf r\psi)'=(\Diamond s\to\langle sb\rangle(s\wedge\langle sb\rangle(\neg\Diamond s\wedge(\psi)')))\wedge(\neg\Diamond s\to(\psi)')$ (Definition 5.1.3).
+- The *spy extension* of a model $(W,R,V)$ by a world $e\notin W$ has the worlds $W\cup\{e\}$, the relation $R$ together with the edges in both directions between $e$ and every world of $W$, and $V$ extended by making $s$ true exactly at $e$ (proof of Theorem 5.1.4).
+
+To prove about them:
+
+- If $\mathcal M,w\models\mathit{Cond}_s$, then $(v,w)\in R$ for every $v\ne w$ with $(w,v)\in R$ (stated without proof in Proposition 5.1.2).
+- $\psi$ holds at a world $w$ of $(W,R,V)$ with memory $M$ if and only if $(\psi)'$ holds at $w$ in the spy extension with the edges between $e$ and the worlds of $M$ removed (stated without proof in the proof of Theorem 5.1.4).
+- The spy extension satisfies $\mathit{Cond}_s$ at $e$ if and only if every world of $W$ has at most one predecessor in $(W,R)$.
+
+The source claims more, and that fails, so its constraints cannot take the place of those on this page as they stand.
+
+- By Proposition 5.1.2, $w$ would be the only world satisfying $s$ in the part of $\mathcal M$ generated by $w$, and it would have an edge to every other world there. Take the worlds $0,1,2,3$ with the edges $(0,2)$, $(1,2)$, $(1,3)$, $(2,0)$, $(2,3)$ and $(3,1)$, and let $s$ be true exactly at $0$ and $1$. Then $\mathit{Cond}_s$ holds at $0$, although $0$ reaches $1$ and has no edge to $3$. If $p$ is true exactly at $3$, then $(\Diamond p)'$ holds at $2$, but $\Diamond p$ fails at $2$ in the memory model on the successors of $0$, which the source takes in the proof of Theorem 5.1.4.
+- By the same proof, every spy extension would satisfy $\mathit{Cond}_s$ at $e$. Let $u\in W$ have two predecessors $v$ and $v'$ in $(W,R)$. After the edges $(v,u)$ and $(u,e)$ are deleted, $u$ is still reached from $e$ in two steps, through $v'$, and has no successor satisfying $s$. So the sixth conjunct fails.
 
 ## Sources
 
-- R. A. Fervari, *Relation-Changing Modal Logics*, accepted PhD thesis, Universidad Nacional de Córdoba, 2014 ([thesis PDF](https://meals-project.eu/sites/default/files/thesis_0.pdf)): §5.1, Definitions 5.1.1 and 5.1.3, Proposition 5.1.2 and Theorems 5.1.4–5.1.5, pp. 54–57.
+- R. A. Fervari, *Relation-Changing Modal Logics*, PhD thesis, Universidad Nacional de Córdoba, 2014 ([thesis PDF](https://meals-project.eu/sites/default/files/thesis_0.pdf)), §5.1, Definitions 5.1.1 and 5.1.3, Proposition 5.1.2 and Theorems 5.1.4–5.1.5, pp. 54–57, for a translation with one letter and for the representation of memory by deleted edges to a spy point and back (read in this PDF). The constraints for bounded depth used here, their proof and the two examples against the source's constraints are derived here.

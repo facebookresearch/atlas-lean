@@ -111,7 +111,7 @@ public theorem tsum_fibPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
         linear_combination -hnum
       _ = x ^ 2 + 4 := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_odd hx (Or.inl rfl)
-          (k := 1) (lam := 3) (by decide) (by decide)]
+          (k := 1) (lam := 3) (by decide)]
         simp
   · calc
       _ = ∑' n : ℕ, (x ^ 2 + 4) * (1 / F[x, 2 * n + 2] ^ 3 -
@@ -138,7 +138,7 @@ public theorem tsum_fibPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
         linear_combination -hnum
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_sub_even hx (Or.inl rfl)
-          (k := 2) (lam := 3) (by decide) (by decide)]
+          (k := 2) (lam := 3) (by decide)]
         have hIcc : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
         rw [hIcc, Finset.sum_pair (by decide)]
         norm_num only [Nat.reduceMul, hf₂, hf₄, mul_pow]

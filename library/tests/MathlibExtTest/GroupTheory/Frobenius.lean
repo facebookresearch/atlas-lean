@@ -22,11 +22,10 @@ open MathlibExt.GroupTheory.FrobeniusWanted.GroupTheory Equiv
 -- no fixed points.
 example (G X : Type) [Group G] [Fintype G] [Fintype X] [MulAction G X] [FaithfulSMul G X]
     (hcard : 2 ≤ Fintype.card X) (htrans : ∀ x y : X, ∃ g : G, g • x = y)
-    (hstab : ∀ x : X, MulAction.stabilizer G x ≠ ⊥)
     (hfrob : ∀ g : G, g ≠ 1 → ∀ x y : X, g • x = x → g • y = y → x = y)
     (g h : G) (hg : ∀ x : X, g • x ≠ x) (hh : ∀ x : X, h • x ≠ x) :
     g * h = 1 ∨ ∀ x : X, (g * h) • x ≠ x := by
-  obtain ⟨N, -, hN⟩ := frobenius_kernel_isNormal G X hcard htrans hstab hfrob
+  obtain ⟨N, -, hN⟩ := frobenius_kernel_isNormal G X hcard htrans hfrob
   have hmem : ∀ k : G, k ∈ N ↔ k = 1 ∨ ∀ x : X, k • x ≠ x := fun k => by
     rw [← SetLike.mem_coe, hN]
     rfl
@@ -52,7 +51,7 @@ private theorem fixes_at_most_one :
 -- the 3-cycle `finRotate 3` and not the transposition `swap 0 1` (it fixes `2`).
 example : ∃ N : Subgroup (Perm (Fin 3)), N.Normal ∧ finRotate 3 ∈ N ∧ swap 0 1 ∉ N := by
   obtain ⟨N, hNormal, hN⟩ := frobenius_kernel_isNormal (Perm (Fin 3)) (Fin 3) (by simp)
-    transitive stabilizer_ne_bot fixes_at_most_one
+    transitive fixes_at_most_one
   have hmem : ∀ k : Perm (Fin 3), k ∈ N ↔ k = 1 ∨ ∀ x : Fin 3, k • x ≠ x := fun k => by
     rw [← SetLike.mem_coe, hN]
     rfl

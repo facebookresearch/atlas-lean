@@ -10,21 +10,13 @@ Then $E + v_d\times B = 0$, and $x \in C^2(\mathbb R; \mathbb R^3)$ solves the n
 
 $$x(t) = x(0) + v_d\, t + y(t),$$
 
-where $y$ is a motion in the field $B$ alone: uniform circular motion with angular velocity $-qB/m$ in the plane perpendicular to $B$ plus a uniform motion along $B$. The drift is independent of $q$ and $m$. A particle starting at rest in the plane perpendicular to $B$ traces a cycloid.
+where $y$ is a motion in the field $B$ alone: uniform circular motion with angular velocity $-qB/m$ in the plane perpendicular to $B$ plus a uniform motion along $B$. The drift is independent of $q$ and $m$. A particle starting at rest in the plane perpendicular to $B$ traces a cycloid if $E \ne 0$. If $E = 0$, it stays at rest.
 
-The nonrelativistic law is accurate when $|v_d|$ and the circling speed are small compared with $c$; in the relativistic setting the decomposition holds in the frame moving with $v_d$ when $|E| < c|B|$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Helical motion of a charge in a uniform magnetic field](helical-motion-in-a-uniform-magnetic-field.md)
+The nonrelativistic law is accurate when $|v_d|$, the circling speed and the speed parallel to $B$ are small compared with $c$; in the relativistic setting the decomposition holds in the frame moving with $v_d$ when $|E| < c|B|$.
 
 ## Expansion
 
-Compute $v_d\times B = ((E\cdot B)B - |B|^2 E)/|B|^2 = -E$. Substituting $\dot x = v_d + w$ cancels $E$ exactly, leaving the pure magnetic equation, whose solutions are those of the uniform-field helix at $\gamma = 1$. For the cycloid, $w(0) = -v_d$ is perpendicular to $B$ and the circle has radius $m|v_d|/(|q|\,|B|)$, so the guiding centre moves at $v_d$ and the particle comes to rest once per period. The source argues by transforming to the frame moving with the drift.
+Compute $v_d\times B = ((E\cdot B)B - |B|^2 E)/|B|^2 = -E$. Substituting $\dot x = v_d + w$ cancels $E$ exactly, leaving the pure magnetic equation, whose solutions are those of the uniform-field helix at $\gamma = 1$. For the cycloid with $E \ne 0$, $w(0) = -v_d$ is perpendicular to $B$ and the circle has radius $m|v_d|/(|q|\,|B|)$, so the guiding centre moves at $v_d$ and the particle comes to rest once per period. The source argues by transforming to the frame moving with the drift.
 
 ## Sources
 

@@ -69,6 +69,42 @@ def DifferentiallyPrivate (Adj : X → X → Prop) (M : X → Measure Ω) (ε : 
 def histogramAdj {U : Type*} [Fintype U] (x y : U → ℕ) : Prop :=
   ∑ u, |(x u : ℤ) - y u| ≤ 1
 
+private theorem eq_of_histogram_dist_le_zero {U : Type*} [Fintype U] {x y : U → ℕ}
+    (h : ∑ u, |(x u : ℤ) - y u| ≤ 0) : x = y := by
+  have hz := le_antisymm h (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+  simpa [funext_iff, sub_eq_zero] using
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _).mp hz
+
+private theorem exists_histogram_step {U : Type*} [Fintype U] [DecidableEq U] {x y : U → ℕ}
+    {k : ℕ} (hxy : ∑ u, |(x u : ℤ) - y u| ≤ (k : ℤ) + 1) :
+    ∃ z : U → ℕ, (x = z ∨ ∃ u, x = z + Pi.single u 1 ∨ z = x + Pi.single u 1) ∧
+      ∑ v, |(z v : ℤ) - y v| ≤ k := by
+  by_cases h : x = y
+  · exact ⟨y, Or.inl h, by simp⟩
+  obtain ⟨u, hu⟩ := Function.ne_iff.mp h
+  -- Move `x` one step towards `y` at coordinate `u`.
+  let z : U → ℕ := Function.update x u (if x u < y u then x u + 1 else x u - 1)
+  have hoff (v : U) (hv : v ≠ u) : z v = x v := Function.update_of_ne hv _ _
+  have hmove : (x u = z u + 1 ∨ z u = x u + 1) ∧
+      |(z u : ℤ) - y u| + 1 = |(x u : ℤ) - y u| := by
+    simp only [z, Function.update_self, abs_eq_max_neg]
+    split <;> omega
+  refine ⟨z, Or.inr ⟨u, ?_⟩, ?_⟩
+  · have add_single {a b : U → ℕ} (ha : a u = b u + 1) (heq : ∀ v ≠ u, a v = b v) :
+        a = b + Pi.single u 1 := by
+      funext v
+      by_cases hv : v = u
+      · simpa [hv] using ha
+      · simpa [Pi.single_eq_of_ne hv] using heq v hv
+    exact hmove.1.imp (fun ha ↦ add_single ha fun v hv ↦ (hoff v hv).symm)
+      (fun ha ↦ add_single ha hoff)
+  · have hrest : ∑ v ∈ Finset.univ.erase u, |(z v : ℤ) - y v| =
+        ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| :=
+      Finset.sum_congr rfl fun v hv ↦ by rw [hoff v (Finset.ne_of_mem_erase hv)]
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ u), ← hmove.2, ← add_assoc] at hxy
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ u), hrest]
+    exact le_of_add_le_add_right hxy
+
 /-- **Single-record characterization of histogram adjacency.** Two natural-number histograms
 `x` and `y` over a finite type with decidable equality are neighbours exactly when they coincide
 or one is obtained from the other by adding `1` at one coordinate and leaving all other counts
@@ -78,35 +114,10 @@ theorem histogramAdj_iff_eq_or_add_single {U : Type*} [Fintype U] [DecidableEq U
     histogramAdj x y ↔ x = y ∨ ∃ u, x = y + Pi.single u 1 ∨ y = x + Pi.single u 1 := by
   constructor
   · intro h
-    by_cases hxy : x = y
-    · exact Or.inl hxy
-    obtain ⟨u, hu⟩ : ∃ u, x u ≠ y u := not_forall.mp fun heq ↦ hxy (funext heq)
-    change ∑ v, |(x v : ℤ) - y v| ≤ 1 at h
-    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ u)] at h
-    have hu' : (x u : ℤ) ≠ y u := by exact_mod_cast hu
-    have hpos := abs_pos.mpr (sub_ne_zero.mpr hu')
-    have hrest : 0 ≤ ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| :=
-      Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-    have hzero : ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| = 0 := by omega
-    have heq (v : U) (hv : v ≠ u) : x v = y v := by
-      have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)).mp hzero v
-        (Finset.mem_erase.mpr ⟨hv, Finset.mem_univ _⟩)
-      have := abs_eq_zero.mp hz
-      omega
-    have hone : |(x u : ℤ) - y u| = 1 := by omega
-    have hcount : x u = y u + 1 ∨ y u = x u + 1 := by
-      rcases abs_cases ((x u : ℤ) - y u) with hsign | hsign <;> omega
-    refine Or.inr ⟨u, hcount.imp (fun hx ↦ ?_) (fun hy ↦ ?_)⟩
-    · funext v
-      by_cases hv : v = u
-      · subst v
-        simpa using hx
-      · simpa [Pi.single_eq_of_ne hv] using heq v hv
-    · funext v
-      by_cases hv : v = u
-      · subst v
-        simpa using hy
-      · simpa [Pi.single_eq_of_ne hv] using (heq v hv).symm
+    obtain ⟨z, hstep, hdist⟩ := exists_histogram_step (x := x) (y := y) (k := 0)
+      (by simpa [histogramAdj] using h)
+    have hzy : z = y := eq_of_histogram_dist_le_zero (by simpa using hdist)
+    exact hzy ▸ hstep
   · have hinc (z : U → ℕ) (u : U) : histogramAdj (z + Pi.single u 1) z := by
       rw [histogramAdj, Finset.sum_eq_single u]
       · simp
@@ -154,9 +165,13 @@ theorem DifferentiallyPrivate.map (h : DifferentiallyPrivate Adj M ε δ) {f : �
   intro x y hxy S hS
   simpa only [Measure.map_apply hf hS] using h hxy _ (hf hS)
 
-/-- Layer-cake step of post-processing: an `(ε, δ)` bound on events gives the same bound on the
-integral of a measurable function with values in `[0, 1]`. -/
-private theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : ℝ≥0∞}
+/-- **For measures $\mu$ and $\nu$ with $\mu(S) \le c\, \nu(S) + \delta$ for every measurable set
+$S$, and a measurable function $g$ with values in $[0, 1]$:
+$\int g \, d\mu \le c \int g \, d\nu + \delta$**, as lower integrals with values in the extended
+nonnegative reals. This is the layer-cake step of post-processing.
+
+Source: derived here. -/
+theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : ℝ≥0∞}
     (h : ∀ S, MeasurableSet S → μ S ≤ c * ν S + δ) {g : Ω → ℝ} (hg : Measurable g)
     (hg0 : ∀ ω, 0 ≤ g ω) (hg1 : ∀ ω, g ω ≤ 1) :
     ∫⁻ ω, ENNReal.ofReal (g ω) ∂μ ≤ c * ∫⁻ ω, ENNReal.ofReal (g ω) ∂ν + δ := by
@@ -193,6 +208,42 @@ private theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : �
               simp
           _ = δ := mul_one δ
 
+/-- **For an $(\varepsilon, \delta)$-differentially private mechanism $M$ with $\delta \ne \infty$,
+neighbours $x$ and $y$ with probability laws $M(x)$ and $M(y)$, and a measurable function $f$ with
+values in $[0, 1]$: $\int f \, dM(x) \le e^\varepsilon \int f \, dM(y) + \delta$.**
+
+Source: derived here. -/
+theorem dp_integral_le {x y : X} (hM : DifferentiallyPrivate Adj M ε δ) (hxy : Adj x y)
+    [IsProbabilityMeasure (M x)] [IsProbabilityMeasure (M y)]
+    {f : Ω → ℝ} (hf : Measurable f) (hf0 : ∀ ω, 0 ≤ f ω) (hf1 : ∀ ω, f ω ≤ 1)
+    (hδ : δ ≠ ⊤) :
+    ∫ ω, f ω ∂(M x) ≤ Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
+  have hxInt : Integrable f (M x) :=
+    Integrable.of_mem_Icc 0 1 hf.aemeasurable (Filter.Eventually.of_forall fun ω ↦ ⟨hf0 ω, hf1 ω⟩)
+  have hyInt : Integrable f (M y) :=
+    Integrable.of_mem_Icc 0 1 hf.aemeasurable (Filter.Eventually.of_forall fun ω ↦ ⟨hf0 ω, hf1 ω⟩)
+  have hx0 : 0 ≤ ∫ ω, f ω ∂(M x) :=
+    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
+  have hy0 : 0 ≤ ∫ ω, f ω ∂(M y) :=
+    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
+  have key := lintegral_le_of_forall_measurableSet (hM hxy) hf hf0 hf1
+  rw [← ofReal_integral_eq_lintegral_ofReal hxInt (Filter.Eventually.of_forall hf0),
+    ← ofReal_integral_eq_lintegral_ofReal hyInt (Filter.Eventually.of_forall hf0)] at key
+  have hfin : ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ ≠ ⊤ :=
+    ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+      hδ⟩
+  have hle : (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal
+      ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal :=
+    (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top hfin).mpr key
+  calc ∫ ω, f ω ∂(M x) = (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal :=
+        (ENNReal.toReal_ofReal hx0).symm
+    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal := hle
+    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y))).toReal
+          + δ.toReal := ENNReal.toReal_add_le
+    _ = Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
+        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (le_of_lt (Real.exp_pos ε)),
+          ENNReal.toReal_ofReal hy0]
+
 /-- **Post-processing by a Markov kernel.** If `M` is `(ε, δ)`-differentially private and
 `κ : Kernel Ω Ω'` is a Markov kernel (a randomized map applied to the output, independent of the
 database), then `x ↦ (M x).bind κ` is `(ε, δ)`-differentially private (Dwork and Roth, 2014,
@@ -206,6 +257,19 @@ theorem DifferentiallyPrivate.bind (h : DifferentiallyPrivate Adj M ε δ) (κ :
   simp only [ENNReal.ofReal_toReal (measure_ne_top (κ _) S)] at key
   simpa only [Measure.bind_apply hS κ.aemeasurable] using key
 
+private theorem iterate_privacy_bound {k : ℕ} (p : ℕ → ℝ≥0∞)
+    (h : ∀ i < k, p i ≤ ENNReal.ofReal (Real.exp ε) * p (i + 1) + δ) :
+    p 0 ≤ ENNReal.ofReal (Real.exp (k * ε)) * p k +
+      (∑ i ∈ Finset.range k, ENNReal.ofReal (Real.exp (i * ε))) * δ := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    refine (ih fun i hi ↦ h i (Nat.lt_succ_of_lt hi)).trans ?_
+    refine (add_le_add (mul_le_mul_right (h k (Nat.lt_succ_self k)) _) le_rfl).trans_eq ?_
+    rw [Finset.sum_range_succ, mul_add, ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+      ← Real.exp_add, add_mul, add_assoc, add_comm (ENNReal.ofReal (Real.exp (k * ε)) * δ),
+      Nat.cast_succ, add_mul, one_mul]
+
 /-- **Group privacy along a chain.** If `M` is `ε`-differentially private and `z 0, …, z k` is a
 chain of databases with `Adj (z i) (z (i + 1))` for `i < k`, then
 `M (z 0) S ≤ exp (k ε) · M (z k) S` for every measurable `S` (Dwork and Roth, 2014, Theorem 2.2,
@@ -213,19 +277,8 @@ whose groups of size `k` are such chains). -/
 theorem DifferentiallyPrivate.group (h : DifferentiallyPrivate Adj M ε 0) {k : ℕ} {z : ℕ → X}
     (hz : ∀ i < k, Adj (z i) (z (i + 1))) {S : Set Ω} (hS : MeasurableSet S) :
     M (z 0) S ≤ ENNReal.ofReal (Real.exp (k * ε)) * M (z k) S := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    refine (ih fun i hi ↦ hz i (by omega)).trans ?_
-    have hstep := h (hz k (by omega)) S hS
-    rw [add_zero] at hstep
-    calc ENNReal.ofReal (Real.exp (k * ε)) * M (z k) S
-        ≤ ENNReal.ofReal (Real.exp (k * ε)) * (ENNReal.ofReal (Real.exp ε) * M (z (k + 1)) S) :=
-          by gcongr
-      _ = ENNReal.ofReal (Real.exp (↑(k + 1) * ε)) * M (z (k + 1)) S := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
-          push_cast
-          ring_nf
+  simpa only [mul_zero, add_zero] using
+    iterate_privacy_bound (k := k) (fun i ↦ M (z i) S) (fun i hi ↦ h (hz i hi) S hS)
 
 /-- **Group privacy along a chain, approximate case.** If `M` is `(ε, δ)`-differentially private
 and `z 0, …, z k` is a chain with `Adj (z i) (z (i + 1))` for `i < k`, then for every measurable
@@ -235,22 +288,7 @@ theorem DifferentiallyPrivate.group_sum (h : DifferentiallyPrivate Adj M ε δ) 
     {z : ℕ → X} (hz : ∀ i < k, Adj (z i) (z (i + 1))) {S : Set Ω} (hS : MeasurableSet S) :
     M (z 0) S ≤ ENNReal.ofReal (Real.exp (k * ε)) * M (z k) S +
       (∑ i ∈ Finset.range k, ENNReal.ofReal (Real.exp (i * ε))) * δ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    refine (ih fun i hi ↦ hz i (by omega)).trans ?_
-    have hstep := h (hz k (by omega)) S hS
-    calc ENNReal.ofReal (Real.exp (k * ε)) * M (z k) S +
-          (∑ i ∈ Finset.range k, ENNReal.ofReal (Real.exp (i * ε))) * δ
-        ≤ ENNReal.ofReal (Real.exp (k * ε)) * (ENNReal.ofReal (Real.exp ε) * M (z (k + 1)) S + δ) +
-          (∑ i ∈ Finset.range k, ENNReal.ofReal (Real.exp (i * ε))) * δ := by gcongr
-      _ = ENNReal.ofReal (Real.exp (↑(k + 1) * ε)) * M (z (k + 1)) S +
-          (∑ i ∈ Finset.range (k + 1), ENNReal.ofReal (Real.exp (i * ε))) * δ := by
-          rw [Finset.sum_range_succ, mul_add, ← mul_assoc,
-            ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, add_mul, add_assoc,
-            add_comm (ENNReal.ofReal (Real.exp (k * ε)) * δ)]
-          push_cast
-          ring_nf
+  exact iterate_privacy_bound (fun i ↦ M (z i) S) fun i hi ↦ h (hz i hi) S hS
 
 /-- **Group privacy, approximate case.** If `M` is `(ε, δ)`-differentially private with
 `ε ≥ 0` and `z 0, …, z k` is a chain of neighbours, then for every measurable `S`,
@@ -276,20 +314,6 @@ theorem DifferentiallyPrivate.group_approx (h : DifferentiallyPrivate Adj M ε �
 
 /-- A histogram at `ℓ₁` distance at most `k` from another is joined to it by a chain of at most
 `k` neighbouring histograms. -/
-private theorem step_abs (a b : ℕ) (h : a ≠ b) :
-    |(((if a < b then a + 1 else a - 1 : ℕ)) : ℤ) - b| + 1 = |(a : ℤ) - b| ∧
-      |(a : ℤ) - ((if a < b then a + 1 else a - 1 : ℕ) : ℤ)| = 1 := by
-  have h' : (a : ℤ) ≠ b := by exact_mod_cast h
-  split_ifs with hlt
-  · constructor <;>
-    rcases abs_cases ((((a + 1 : ℕ)) : ℤ) - b) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
-    rcases abs_cases ((a : ℤ) - b) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-    rcases abs_cases ((a : ℤ) - ((a + 1 : ℕ) : ℤ)) with ⟨h3, _⟩ | ⟨h3, _⟩ <;> omega
-  · constructor <;>
-    rcases abs_cases ((((a - 1 : ℕ)) : ℤ) - b) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
-    rcases abs_cases ((a : ℤ) - b) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-    rcases abs_cases ((a : ℤ) - ((a - 1 : ℕ) : ℤ)) with ⟨h3, _⟩ | ⟨h3, _⟩ <;> omega
-
 private theorem exists_chain_histogram {U : Type*} [Fintype U] :
     ∀ (k : ℕ) (x y : U → ℕ), ∑ u, |(x u : ℤ) - y u| ≤ k →
       ∃ z : ℕ → U → ℕ, z 0 = x ∧ z k = y ∧ ∀ i < k, histogramAdj (z i) (z (i + 1)) := by
@@ -298,54 +322,18 @@ private theorem exists_chain_histogram {U : Type*} [Fintype U] :
   induction k with
   | zero =>
     intro x y hxy
-    have hxy' : x = y := by
-      funext u
-      have h0 : ∀ v ∈ Finset.univ, |(x v : ℤ) - y v| = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun v _ ↦ abs_nonneg _).mp
-          (le_antisymm (by exact_mod_cast hxy) (Finset.sum_nonneg fun v _ ↦ abs_nonneg _))
-      have := abs_eq_zero.mp (h0 u (Finset.mem_univ u))
-      omega
-    exact ⟨fun _ ↦ x, rfl, hxy', fun i hi ↦ by omega⟩
+    have heq : x = y := eq_of_histogram_dist_le_zero (by simpa using hxy)
+    exact ⟨fun _ ↦ x, rfl, heq, fun i hi ↦ by omega⟩
   | succ k ih =>
     intro x y hxy
-    by_cases hxy' : x = y
-    · refine ⟨fun _ ↦ x, rfl, hxy', fun i _ ↦ ?_⟩
-      simp [histogramAdj]
-    · obtain ⟨u, hu⟩ : ∃ u, x u ≠ y u := by
-        by_contra hne
-        push Not at hne
-        exact hxy' (funext hne)
-      -- move `x` one step towards `y` at coordinate `u`
-      set x' : U → ℕ := Function.update x u (if x u < y u then x u + 1 else x u - 1) with hx'
-      have hdist : ∑ v, |(x' v : ℤ) - y v| ≤ k := by
-        have hsplit : ∀ w : U → ℕ, ∑ v, |(w v : ℤ) - y v| =
-            |(w u : ℤ) - y u| + ∑ v ∈ Finset.univ.erase u, |(w v : ℤ) - y v| := fun w ↦
-          (Finset.add_sum_erase _ _ (Finset.mem_univ u)).symm
-        have hrest : ∑ v ∈ Finset.univ.erase u, |(x' v : ℤ) - y v| =
-            ∑ v ∈ Finset.univ.erase u, |(x v : ℤ) - y v| :=
-          Finset.sum_congr rfl fun v hv ↦ by
-            rw [hx', Function.update_of_ne (Finset.ne_of_mem_erase hv)]
-        have hu' : |(x' u : ℤ) - y u| + 1 = |(x u : ℤ) - y u| := by
-          rw [hx', Function.update_self]
-          exact (step_abs _ _ hu).1
-        rw [hsplit x] at hxy
-        rw [hsplit x', hrest]
-        push_cast at hxy
-        omega
-      obtain ⟨z, hz0, hzk, hz⟩ := ih x' y hdist
-      refine ⟨fun i ↦ if i = 0 then x else z (i - 1), by simp, by simpa using hzk, ?_⟩
-      intro i hi
-      rcases i with _ | i
-      · simp only [ite_true, show (0 : ℕ) + 1 ≠ 0 from one_ne_zero, ite_false, Nat.add_sub_cancel,
-          hz0, histogramAdj]
-        rw [Finset.sum_eq_single u]
-        · rw [hx', Function.update_self]
-          exact (step_abs _ _ hu).2.le
-        · intro v _ hv
-          rw [hx', Function.update_of_ne hv]
-          simp
-        · simp
-      · simpa using hz i (by omega)
+    rw [Nat.cast_succ] at hxy
+    obtain ⟨x', hstep, hdist⟩ := exists_histogram_step hxy
+    obtain ⟨z, hz0, hzk, hz⟩ := ih x' y hdist
+    refine ⟨fun i ↦ if i = 0 then x else z (i - 1), by simp, by simpa using hzk, ?_⟩
+    intro i hi
+    rcases i with _ | i
+    · simpa [hz0] using histogramAdj_iff_eq_or_add_single.mpr hstep
+    · simpa using hz i (by omega)
 
 /-- **Group privacy for histograms.** If `M` is `ε`-differentially private for neighbouring
 histograms, then for all histograms with `‖x - y‖₁ ≤ k` and every measurable `S`,

@@ -20,4 +20,6 @@
 - [Terminating generalized hypergeometric series are summable](summable-hypergeometric-of-neg-coe-nat-m.md)
 - [Terminating generalized hypergeometric series are finite sums](generalized-hypergeometric-tsum-eq-finse.md)
 - [Kummer equation for the complex hypergeometric series](kummer-equation-for-the-complex-hypergeometric-series.md)
+- [Contour integral for the Kummer function with lower parameter one](contour-integral-for-the-kummer-function-with-lower-parameter-one.md)
+- [The Kummer function on the positive imaginary axis as a sum of two loop integrals](kummer-function-as-a-sum-of-two-loop-integrals.md)
 - [Two branches of Kummer asymptotics on the positive imaginary axis](two-branches-of-kummer-asymptotics-on-the-positive-imaginary-axis.md)

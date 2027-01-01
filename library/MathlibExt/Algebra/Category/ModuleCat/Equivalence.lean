@@ -34,21 +34,6 @@ noncomputable def submoduleOrderIso :
   (subobjectModule M).symm.trans
     ((Equivalence.subobjectOrderIso e M).trans (subobjectModule (e.functor.obj M)))
 
-private theorem submoduleOrderIso_map_top :
-    submoduleOrderIso e M (⊤ : Submodule R M) = ⊤ := by
-  have h_le_top : (submoduleOrderIso e M) (⊤ : Submodule R M) ≤ ⊤ := le_top
-  have h_top_le : (⊤ : Submodule S (e.functor.obj M)) ≤ (submoduleOrderIso e M) ⊤ := by
-    have h_symm_le : (submoduleOrderIso e M).symm (⊤ : Submodule S (e.functor.obj M)) ≤ ⊤ :=
-      le_top
-    have h_mono := (submoduleOrderIso e M).monotone h_symm_le
-    -- `e (e.symm ⊤) = ⊤`
-    have h_apply : (submoduleOrderIso e M) ((submoduleOrderIso e M).symm ⊤) = ⊤ := by
-      simp
-    calc (⊤ : Submodule S (e.functor.obj M))
-        = (submoduleOrderIso e M) ((submoduleOrderIso e M).symm ⊤) := h_apply.symm
-      _ ≤ (submoduleOrderIso e M) (⊤ : Submodule R M) := h_mono
-  exact le_antisymm h_le_top h_top_le
-
 /-- Finite generation is preserved and reflected by any equivalence of module
 categories, with no additional hypotheses.
 
@@ -58,7 +43,7 @@ isomorphism sends `⊤` to `⊤`. -/
 theorem finite_iff :
     Module.Finite R M ↔ Module.Finite S (e.functor.obj M) := by
   let iso := submoduleOrderIso e M
-  have h_top : iso (⊤ : Submodule R M) = ⊤ := submoduleOrderIso_map_top e M
+  have h_top : iso (⊤ : Submodule R M) = ⊤ := map_top iso
   -- bridge `Module.Finite` ↔ `IsCompactElement ⊤`
   have hf_R : Module.Finite R M ↔ IsCompactElement (⊤ : Submodule R M) := by
     rw [Module.finite_def, Submodule.fg_iff_compact]

@@ -7,12 +7,6 @@ the total weight of edges between $S$ and its complement is negative); the Shapl
 the statement and its proof hold verbatim for real weights. The NP-completeness of deciding whether a negative cut exists is cited, not part of
 this statement.
 
-## Depends on
-
-- [Cooperative game with transferable utility](shapley-value/coop-game.md)
-- [Core allocation](bondareva-shapley-theorem/is-core-allocation.md)
-- [Shapley's formula](shapley-value/shapley-formula.md)
-
 ## Related topics
 
 - [Efficient value](shapley-value/is-efficient.md)

@@ -15,557 +15,115 @@ import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 import Mathlib.Order.Circular
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Order.CountableDenseLinearOrder
-import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Constructions
 
-@[expose] public section
-
-section
-namespace MetaMathlibExt.CameronHelpers
-
-private theorem sbtw_ne_of_sbtw {α : Type*} [CircularOrder α] {a b c : α} (h : sbtw a b c) :
-    a ≠ b ∧ b ≠ c ∧ a ≠ c := by
-  refine ⟨fun he => ?_, fun he => ?_, fun he => ?_⟩
-  · subst he; exact sbtw_irrefl_left h
-  · subst he; exact sbtw_irrefl_right h
-  · subst he; exact sbtw_irrefl_left_right h
-
-private theorem not_sbtw_of_eq {α : Type*} [CircularOrder α] {a b c : α}
-    (h : a = b ∨ b = c ∨ a = c) : ¬sbtw a b c := by
-  rcases h with rfl | rfl | rfl
-  · exact sbtw_irrefl_left
-  · exact sbtw_irrefl_right
-  · exact sbtw_irrefl_left_right
-
-private theorem exists_sbtw_of_ne {α : Type*} [CircularOrder α]
-    (hdense : ∀ a b : α, a ≠ b → ∃ c : α, c ≠ a ∧ c ≠ b ∧ btw a c b)
-    {a b : α} (hab : a ≠ b) : ∃ c : α, sbtw a c b := by
-  obtain ⟨c, hca, hcb, hbtw⟩ := hdense a b hab
-  refine ⟨c, sbtw_of_btw_not_btw hbtw fun hrev => ?_⟩
-  rcases btw_antisymm hbtw hrev with h | h | h
-  · exact hca h.symm
-  · exact hcb h
-  · exact hab h.symm
-
-end MetaMathlibExt.CameronHelpers
-end
-
-section
-namespace MetaMathlibExt.CameronCut3
-
-private theorem sbtw_total_of_ne {α : Type*} [CircularOrder α] {p x y : α}
-    (hxy : x ≠ y) (hxp : x ≠ p) (hyp : y ≠ p) : sbtw p x y ∨ sbtw p y x := by
-  rcases CircularOrder.btw_total p x y with h | h
-  · left
-    refine sbtw_of_btw_not_btw h fun hrev => ?_
-    rcases btw_antisymm h hrev with h1 | h1 | h1
-    · exact hxp h1.symm
-    · exact hxy h1
-    · exact hyp h1
-  · right
-    have h' : btw p y x := by rwa [btw_cyclic] at h
-    refine sbtw_of_btw_not_btw h' fun hrev => ?_
-    rcases btw_antisymm h' hrev with h1 | h1 | h1
-    · exact hyp h1.symm
-    · exact hxy h1.symm
-    · exact hxp h1
-
-private theorem sbtw_arm {α : Type*} [CircularOrder α] {p x y z : α}
-    (hxy : x ≠ y) (hyz : y ≠ z) (hzx : z ≠ x)
-    (h1 : sbtw p x y) (h2 : sbtw p y z) : sbtw x y z := by
-  have htot : sbtw x y z ∨ sbtw x z y :=
-    sbtw_total_of_ne hyz hxy.symm hzx
-  rcases htot with h | h
-  · exact h
-  · exfalso
-    have hpcb : sbtw p z y := h1.trans_left h
-    exact sbtw_asymm h2 (sbtw_cyclic_left hpcb)
-
-end MetaMathlibExt.CameronCut3
-end
-
-section
-namespace MetaMathlibExt.CameronCut
-
-private instance cutLE {α : Type*} [CircularOrder α] (p : α) : LE {x : α // x ≠ p} :=
-  ⟨fun x y => x.val = y.val ∨ sbtw p x.val y.val⟩
-
-private instance cutLT {α : Type*} [CircularOrder α] (p : α) : LT {x : α // x ≠ p} :=
-  ⟨fun x y => x ≤ y ∧ ¬y ≤ x⟩
-
-private noncomputable instance cutDecLE {α : Type*} [CircularOrder α] (p : α) :
-    DecidableLE {x : α // x ≠ p} :=
-  fun _x _y => Classical.propDecidable _
-
-private noncomputable instance cutDecLT {α : Type*} [CircularOrder α] (p : α) :
-    DecidableLT {x : α // x ≠ p} :=
-  fun _x _y => Classical.propDecidable _
-
-private instance cutDecEq {α : Type*} [CircularOrder α] [DecidableEq α] (p : α) :
-    DecidableEq {x : α // x ≠ p} := fun x y =>
-  match decEq x.val y.val with
-  | isTrue h => isTrue (Subtype.ext h)
-  | isFalse h => isFalse (fun hxy => h (congrArg Subtype.val hxy))
-
-private instance cutPreorder {α : Type*} [CircularOrder α] (p : α) :
-    Preorder {x : α // x ≠ p} where
-  le_refl x := Or.inl rfl
-  le_trans x y z hxy hyz := by
-    rcases hxy with h | hxy
-    · rw [Subtype.ext h]; exact hyz
-    · rcases hyz with h | hyz
-      · rw [Subtype.ext h] at hxy; exact Or.inr hxy
-      · exact Or.inr (sbtw_trans_right hxy hyz)
-
-private instance cutPartialOrder {α : Type*} [CircularOrder α] (p : α) :
-    PartialOrder {x : α // x ≠ p} where
-  le_antisymm x y hxy hyx := by
-    rcases hxy with h | hxy
-    · exact Subtype.ext h
-    · rcases hyx with h | hyx
-      · exact Subtype.ext h.symm
-      · have h1 : btw p x.val y.val := btw_of_sbtw hxy
-        have h2 : btw y.val x.val p := by
-          have h := btw_of_sbtw hyx
-          rwa [btw_cyclic, btw_cyclic] at h
-        rcases btw_antisymm h1 h2 with h | h | h
-        · exact (x.prop h.symm).elim
-        · exact Subtype.ext h
-        · exact (y.prop h).elim
-
-private noncomputable instance cutMin {α : Type*} [CircularOrder α] (p : α) :
-    Min {x : α // x ≠ p} :=
-  ⟨fun x y => if x ≤ y then x else y⟩
-
-private noncomputable instance cutMax {α : Type*} [CircularOrder α] (p : α) :
-    Max {x : α // x ≠ p} :=
-  ⟨fun x y => if x ≤ y then y else x⟩
-
-private noncomputable instance cutOrd {α : Type*} [CircularOrder α] [DecidableEq α] (p : α) :
-    Ord {x : α // x ≠ p} :=
-  ⟨fun x y => compareOfLessAndEq x y⟩
-
-private noncomputable instance cutLinearOrder {α : Type*} [CircularOrder α] [DecidableEq α] (p : α)
-    :
-    LinearOrder {x : α // x ≠ p} where
-  le_total x y := by
-    by_cases heq : x.val = y.val
-    · exact Or.inl (Or.inl heq)
-    · rcases CameronCut3.sbtw_total_of_ne heq x.prop y.prop with h | h
-      · exact Or.inl (Or.inr h)
-      · exact Or.inr (Or.inr h)
-  toDecidableLE _ _ := Classical.propDecidable _
-  toDecidableEq := inferInstance
-  toDecidableLT _ _ := Classical.propDecidable _
-  min_def _ _ := rfl
-  max_def _ _ := rfl
-  compare_eq_compareOfLessAndEq _ _ := rfl
-
-end MetaMathlibExt.CameronCut
-end
-
-section
-namespace MetaMathlibExt.CameronCut2
-
-private theorem cut_lt_iff {α : Type*} [CircularOrder α] {p : α}
-    {x y : {x : α // x ≠ p}} : x < y ↔ sbtw p x.val y.val := by
-  classical
-  constructor
-  · rintro ⟨h1, h2⟩
-    rcases h1 with heq | h
-    · have hxy : x = y := Subtype.ext heq
-      rw [hxy] at h2
-      exact (h2 (le_refl y)).elim
-    · exact h
-  · intro h
-    refine ⟨Or.inr h, ?_⟩
-    rintro (heq | hrev)
-    · rw [heq] at h; exact sbtw_irrefl_right h
-    · exact sbtw_asymm h (sbtw_cyclic_left hrev)
-
-end MetaMathlibExt.CameronCut2
-end
-
-section
-namespace MetaMathlibExt.CameronCut4
-
-open MetaMathlibExt.CameronCut3
-
-private theorem sbtw_cyclic_iff {α : Type*} [CircularOrder α] {p a b c : α}
-    (hap : a ≠ p) (hbp : b ≠ p) (hcp : c ≠ p)
-    (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a) :
-    sbtw a b c ↔
-      (sbtw p a b ∧ sbtw p b c) ∨ (sbtw p b c ∧ sbtw p c a) ∨
-        (sbtw p c a ∧ sbtw p a b) := by
-  constructor
-  · intro h
-    have o1 := sbtw_total_of_ne hab hap hbp
-    have o2 := sbtw_total_of_ne hbc hbp hcp
-    have o3 := sbtw_total_of_ne hca hcp hap
-    rcases o1 with h1 | h1 <;> rcases o2 with h2 | h2 <;> rcases o3 with h3 | h3
-    · exact Or.inr (Or.inl ⟨h2, h3⟩)
-    · exact Or.inl ⟨h1, h2⟩
-    · exact Or.inr (Or.inr ⟨h3, h1⟩)
-    · exfalso
-      have hacb : sbtw a c b :=
-        sbtw_arm hca.symm hbc.symm hab.symm h3 h2
-      exact sbtw_asymm h (sbtw_cyclic_left hacb)
-    · exact Or.inr (Or.inl ⟨h2, h3⟩)
-    · exfalso
-      have hbac : sbtw b a c :=
-        sbtw_arm hab.symm hca.symm hbc.symm h1 h3
-      exact sbtw_asymm h (sbtw_cyclic_left (sbtw_cyclic_left hbac))
-    · exfalso
-      exact sbtw_asymm h (sbtw_arm hbc.symm hab.symm hca.symm h2 h1)
-    · exfalso
-      have hpca : sbtw p c a := sbtw_trans_right h2 h1
-      exact sbtw_asymm hpca (sbtw_cyclic_left h3)
-  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
-    · exact sbtw_arm hab hbc hca h1 h2
-    · exact sbtw_cyclic_right (sbtw_arm hbc hca hab h1 h2)
-    · exact sbtw_cyclic_right (sbtw_cyclic_right (sbtw_arm hca hab hbc h1 h2))
-
-end MetaMathlibExt.CameronCut4
-end
-
-section
-namespace MetaMathlibExt.CameronCut5
-
-open MetaMathlibExt.CameronCut3 MetaMathlibExt.CameronCut2 MetaMathlibExt.CameronHelpers
-
-private theorem cut_denselyOrdered {α : Type*} [CircularOrder α] {p : α}
-    (hdense : ∀ a b : α, a ≠ b → ∃ c : α, c ≠ a ∧ c ≠ b ∧ btw a c b) :
-    DenselyOrdered {x : α // x ≠ p} := by
-  classical
-  refine ⟨fun x y hxy => ?_⟩
-  rw [cut_lt_iff] at hxy
-  obtain ⟨-, hne1, -⟩ := sbtw_ne_of_sbtw hxy
-  -- hne1 : x.val ≠ y.val
-  obtain ⟨w, hw⟩ := exists_sbtw_of_ne hdense hne1
-  -- hw : sbtw x.val w y.val
-  have hwp : w ≠ p := by
-    intro he
-    rw [he] at hw
-    have h1 : sbtw p y.val x.val := sbtw_cyclic_left hw
-    exact sbtw_asymm hxy (sbtw_cyclic_left h1)
-  have hxw : x.val ≠ w := (sbtw_ne_of_sbtw hw).1
-  have hwy : w ≠ y.val := (sbtw_ne_of_sbtw hw).2.1
-  have h3 : sbtw p w y.val := hxy.trans_left hw
-  have hleft : x < (⟨w, hwp⟩ : {x : α // x ≠ p}) := by
-    rw [cut_lt_iff]
-    change sbtw p x.val w
-    rcases lt_or_gt_of_ne
-        (show x ≠ (⟨w, hwp⟩ : {x : α // x ≠ p}) from
-          fun he => hxw (congrArg Subtype.val he)) with h | h
-    · exact cut_lt_iff.mp h
-    · exfalso
-      rw [cut_lt_iff] at h
-      have hwyx : sbtw w y.val x.val := sbtw_cyclic_left hw
-      have hpyx : sbtw p y.val x.val := h.trans_left hwyx
-      exact sbtw_asymm hxy (sbtw_cyclic_left hpyx)
-  have hright : (⟨w, hwp⟩ : {x : α // x ≠ p}) < y := by
-    rw [cut_lt_iff]
-    change sbtw p w y.val
-    exact h3
-  exact ⟨⟨w, hwp⟩, hleft, hright⟩
-
-end MetaMathlibExt.CameronCut5
-end
-
-section
-namespace MetaMathlibExt.CameronCut6
-
-open MetaMathlibExt.CameronCut3 MetaMathlibExt.CameronCut2 MetaMathlibExt.CameronHelpers
-
-private theorem cut_noMinOrder {α : Type*} [CircularOrder α] {p : α}
-    (hdense : ∀ a b : α, a ≠ b → ∃ c : α, c ≠ a ∧ c ≠ b ∧ btw a c b) :
-    NoMinOrder {x : α // x ≠ p} := by
-  classical
-  refine ⟨fun x => ?_⟩
-  obtain ⟨c, hc⟩ := exists_sbtw_of_ne hdense (Ne.symm x.prop)
-  -- hc : sbtw p c x.val
-  have hcp : c ≠ p := Ne.symm (sbtw_ne_of_sbtw hc).1
-  -- (a≠b ∧ b≠c ∧ a≠c) with a=p,b=c,c=x: p≠c; so c≠p is symm
-  refine ⟨⟨c, hcp⟩, ?_⟩
-  rw [cut_lt_iff]
-  exact hc
-
-private theorem cut_noMaxOrder {α : Type*} [CircularOrder α] {p : α}
-    (hdense : ∀ a b : α, a ≠ b → ∃ c : α, c ≠ a ∧ c ≠ b ∧ btw a c b) :
-    NoMaxOrder {x : α // x ≠ p} := by
-  classical
-  refine ⟨fun x => ?_⟩
-  obtain ⟨c, hc⟩ := exists_sbtw_of_ne hdense x.prop
-  -- hc : sbtw x.val c p
-  have hcp : c ≠ p := (sbtw_ne_of_sbtw hc).2.1
-  refine ⟨⟨c, hcp⟩, ?_⟩
-  rw [cut_lt_iff]
-  change sbtw p x.val c
-  exact sbtw_cyclic_left (sbtw_cyclic_left hc)
-
-private theorem cut_nonempty {α : Type*} [Infinite α] {p : α} :
-    Nonempty {x : α // x ≠ p} := by
-  obtain ⟨a, -, ha⟩ := Set.infinite_univ.exists_notMem_finset ({p} : Finset α)
-  exact ⟨⟨a, by simpa using ha⟩⟩
-
-end MetaMathlibExt.CameronCut6
-end
-
-section
-namespace MetaMathlibExt.CameronLinear
-
-private theorem exists_orderIso_map {L : Type*} [LinearOrder L] [Countable L]
-    [DenselyOrdered L] [NoMinOrder L] [NoMaxOrder L] [Nonempty L]
-    {k : ℕ} (s t : Fin k → L) (hs : StrictMono s) (ht : StrictMono t) :
-    ∃ F : L ≃o L, ∀ i, F (s i) = t i := by
-  cases nonempty_encodable L
-  have hcmp : ∀ i j, cmp (s i) (s j) = cmp (t i) (t j) := by
-    intro i j
-    rcases lt_trichotomy i j with h | h | h
-    · rw [(cmp_eq_lt_iff _ _).mpr (hs h), (cmp_eq_lt_iff _ _).mpr (ht h)]
-    · subst h; exact (cmp_self_eq_eq _).trans (cmp_self_eq_eq _).symm
-    · rw [(cmp_eq_gt_iff _ _).mpr (hs h), (cmp_eq_gt_iff _ _).mpr (ht h)]
-  let f₀ : Order.PartialIso L L :=
-    ⟨Finset.image (fun i => (s i, t i)) Finset.univ, fun p hp q hq => by
-      rw [Finset.mem_image] at hp hq
-      obtain ⟨i, _, rfl⟩ := hp
-      obtain ⟨j, _, rfl⟩ := hq
-      exact hcmp i j⟩
-  let to_cofinal : L ⊕ L → Order.Cofinal (Order.PartialIso L L) := fun q =>
-    Sum.recOn q (Order.PartialIso.definedAtLeft L) (Order.PartialIso.definedAtRight L)
-  let our_ideal := Order.idealOfCofinals f₀ to_cofinal
-  let F a :=
-    Order.PartialIso.funOfIdeal a our_ideal
-      (Order.cofinal_meets_idealOfCofinals _ to_cofinal (Sum.inl a))
-  let G b :=
-    Order.PartialIso.invOfIdeal b our_ideal
-      (Order.cofinal_meets_idealOfCofinals _ to_cofinal (Sum.inr b))
-  have hmem : f₀ ∈ our_ideal := Order.mem_idealOfCofinals _ _
-  have hmap : ∀ i, (F (s i)).val = t i := by
-    intro i
-    rcases (F (s i)).prop with ⟨f, hf, ha⟩
-    rcases our_ideal.directed _ hf _ hmem with ⟨m, _, fm, gm⟩
-    have h1 : (s i, (F (s i)).val) ∈ (m.val : Finset (L × L)) := fm ha
-    have h2 : (s i, t i) ∈ (m.val : Finset (L × L)) :=
-      gm (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
-    have hfunc := m.prop _ h1 _ h2
-    simp only at hfunc
-    rw [cmp_self_eq_eq] at hfunc
-    exact (cmp_eq_eq_iff _ _).mp hfunc.symm
-  refine ⟨OrderIso.ofCmpEqCmp (fun a => (F a).val) (fun b => (G b).val) fun a b => ?_, fun i => hmap
-      i⟩
-  rcases (F a).prop with ⟨f, hf, ha⟩
-  rcases (G b).prop with ⟨g, hg, hb⟩
-  rcases our_ideal.directed _ hf _ hg with ⟨m, _, fm, gm⟩
-  exact m.prop (a, _) (fm ha) (_, b) (gm hb)
-
-end MetaMathlibExt.CameronLinear
-end
-
-section
-namespace MetaMathlibExt.CameronAssemble
-
-open MetaMathlibExt.CameronCut3 MetaMathlibExt.CameronCut2 MetaMathlibExt.CameronHelpers
-  MetaMathlibExt.CameronCut4 MetaMathlibExt.CameronCut5 MetaMathlibExt.CameronCut6
-  MetaMathlibExt.CameronLinear
-
-/-- Let `α` be a circularly ordered type with decidable equality. If `p ∉ s` and `s.card = k`,
-there is an order embedding `e : Fin k ↪o {x // x ≠ p}` into the cut at `p`, whose strict order
-is `sbtw p`. For each point `w` of the cut, `w.val ∈ s` if and only if `e i = w` for some `i`. -/
-private theorem exists_orderEmbedding_cut {α : Type*} [DecidableEq α] [CircularOrder α]
-    {p : α} {s : Finset α} {k : ℕ} (hp : p ∉ s) (hk : s.card = k) :
-    ∃ e : Fin k ↪o {x : α // x ≠ p}, ∀ w : {x : α // x ≠ p}, w.val ∈ s ↔ ∃ i, e i = w := by
-  let SL : Finset {x : α // x ≠ p} := s.subtype (· ≠ p)
-  have hSL : SL.card = k := by
-    rw [Finset.card_subtype, Finset.filter_true_of_mem fun a ha => ne_of_mem_of_not_mem ha hp, hk]
-  refine ⟨SL.orderEmbOfFin hSL, fun w => ?_⟩
-  rw [← Set.mem_range, Finset.range_orderEmbOfFin SL hSL, Finset.mem_coe, Finset.mem_subtype]
-
-private theorem exists_perm_map_powerset {α : Type*} [DecidableEq α] [Countable α] [Infinite α]
-    [CircularOrder α]
-    (hdense : ∀ a b : α, a ≠ b → ∃ c : α, c ≠ a ∧ c ≠ b ∧ btw a c b)
-    (k : ℕ) (x y : ↥(Set.powersetCard α k)) :
-    ∃ g : Equiv.Perm α, (∀ a b c : α, btw a b c ↔ btw (g a) (g b) (g c)) ∧
-      (x.val).image (fun a => g a) = y.val := by
-  have hS : (x.val).card = k := x.prop
-  have hT : (y.val).card = k := y.prop
-  obtain ⟨p, -, hp⟩ := Set.infinite_univ.exists_notMem_finset ((x.val) ∪ (y.val))
-  have hpS : p ∉ (x.val : Finset α) := fun h => hp (Finset.mem_union_left _ h)
-  have hpT : p ∉ (y.val : Finset α) := fun h => hp (Finset.mem_union_right _ h)
-  have := cut_denselyOrdered (p := p) hdense
-  have := cut_noMinOrder (p := p) hdense
-  have := cut_noMaxOrder (p := p) hdense
-  have := cut_nonempty (p := p)
-  -- transfer the two k-sets into the cut
-  obtain ⟨sL, mem_sL⟩ := exists_orderEmbedding_cut hpS hS
-  obtain ⟨tL, mem_tL⟩ := exists_orderEmbedding_cut hpT hT
-  obtain ⟨F, hF⟩ := exists_orderIso_map (⇑sL) (⇑tL) sL.strictMono tL.strictMono
-  -- the full permutation: F on the cut, fixed p
-  let σ : Equiv.Perm α :=
-    { toFun := fun a => if h : a = p then p else (F ⟨a, h⟩).val,
-      invFun := fun a => if h : a = p then p else (F.symm ⟨a, h⟩).val,
-      left_inv := by
-        intro b
-        by_cases hb : b = p
-        · rw [hb]; simp
-        · have hFp : (F ⟨b, hb⟩).val ≠ p := (F ⟨b, hb⟩).prop
-          simp only [dite_eq_right hb, dite_eq_right hFp]
-          exact congrArg Subtype.val (F.symm_apply_apply ⟨b, hb⟩),
-      right_inv := by
-        intro b
-        by_cases hb : b = p
-        · rw [hb]; simp
-        · have hFp : (F.symm ⟨b, hb⟩).val ≠ p := (F.symm ⟨b, hb⟩).prop
-          simp only [dite_eq_right hb, dite_eq_right hFp]
-          exact congrArg Subtype.val (F.apply_symm_apply ⟨b, hb⟩) }
-  have hσp : σ p = p := dite_eq_left rfl
-  have hσa : ∀ (a : α) (h : a ≠ p), σ a = (F ⟨a, h⟩).val := fun a h => dite_eq_right h
-  have hσne : ∀ (a : α) (h : a ≠ p), σ a ≠ p := fun a h => by
-    rw [hσa a h]; exact (F ⟨a, h⟩).prop
-  have hσinj : Function.Injective σ := σ.injective
-  -- transfer of strict betweenness through the cut isomorphism
-  have transfer : ∀ u v : α, ∀ hu : u ≠ p, ∀ hv : v ≠ p,
-      sbtw p u v ↔ sbtw p (σ u) (σ v) := by
-    intro u v hu hv
-    rw [hσa u hu, hσa v hv]
-    have c1 : sbtw p u v ↔ ((⟨u, hu⟩ : {s : α // s ≠ p}) < ⟨v, hv⟩) :=
-      (cut_lt_iff (x := (⟨u, hu⟩ : {s : α // s ≠ p})) (y := (⟨v, hv⟩ : {s : α // s ≠ p}))).symm
-    have c2 : ((⟨u, hu⟩ : {s : α // s ≠ p}) < ⟨v, hv⟩) ↔
-        (F (⟨u, hu⟩ : {s : α // s ≠ p}) < F (⟨v, hv⟩ : {s : α // s ≠ p})) :=
-      F.lt_iff_lt.symm
-    have c3 : (F (⟨u, hu⟩ : {s : α // s ≠ p}) < F (⟨v, hv⟩ : {s : α // s ≠ p})) ↔
-        sbtw p (F ⟨u, hu⟩).val (F ⟨v, hv⟩).val :=
-      cut_lt_iff
-    exact c1.trans (c2.trans c3)
-  have hsbtw : ∀ a b c : α, sbtw a b c ↔ sbtw (σ a) (σ b) (σ c) := by
-    intro a b c
-    by_cases hrep : a = b ∨ b = c ∨ a = c
-    · have hrep' : σ a = σ b ∨ σ b = σ c ∨ σ a = σ c := by
-        rcases hrep with h | h | h
-        · exact Or.inl (congrArg σ h)
-        · exact Or.inr (Or.inl (congrArg σ h))
-        · exact Or.inr (Or.inr (congrArg σ h))
-      exact iff_of_false (not_sbtw_of_eq hrep) (not_sbtw_of_eq hrep')
-    · have hab : a ≠ b := fun h => hrep (Or.inl h)
-      have hbc : b ≠ c := fun h => hrep (Or.inr (Or.inl h))
-      have hac : a ≠ c := fun h => hrep (Or.inr (Or.inr h))
-      by_cases ha : a = p <;> by_cases hb : b = p <;> by_cases hc : c = p
-      · rw [ha, hb, hc, hσp]
-      · rw [ha, hb, hσp]
-        exact iff_of_false sbtw_irrefl_left sbtw_irrefl_left
-      · rw [ha, hc, hσp]
-        exact iff_of_false sbtw_irrefl_left_right sbtw_irrefl_left_right
-      · rw [ha, hσp]
-        exact transfer b c hb hc
-      · rw [hb, hc, hσp]
-        exact iff_of_false sbtw_irrefl_right sbtw_irrefl_right
-      · rw [hb]
-        have e1 : sbtw a p c ↔ sbtw p c a := sbtw_cyclic.trans sbtw_cyclic
-        have e2 : sbtw (σ a) p (σ c) ↔ sbtw p (σ c) (σ a) :=
-          sbtw_cyclic.trans sbtw_cyclic
-        rw [hσp]
-        exact e1.trans ((transfer c a hc ha).trans e2.symm)
-      · rw [hc]
-        have e1 : sbtw a b p ↔ sbtw p a b := sbtw_cyclic
-        have e2 : sbtw (σ a) (σ b) p ↔ sbtw p (σ a) (σ b) := sbtw_cyclic
-        rw [hσp]
-        exact e1.trans ((transfer a b ha hb).trans e2.symm)
-      · have hap : a ≠ p := ha
-        have hbp : b ≠ p := hb
-        have hcp : c ≠ p := hc
-        have hσa' : σ a ≠ p := hσne a hap
-        have hσb' : σ b ≠ p := hσne b hbp
-        have hσc' : σ c ≠ p := hσne c hcp
-        have hab' : σ a ≠ σ b := fun h => hab (hσinj h)
-        have hbc' : σ b ≠ σ c := fun h => hbc (hσinj h)
-        have hca' : σ c ≠ σ a := fun h => hac.symm (hσinj h)
-        rw [sbtw_cyclic_iff hap hbp hcp hab hbc hac.symm,
-          sbtw_cyclic_iff hσa' hσb' hσc' hab' hbc' hca']
-        exact or_congr (and_congr (transfer a b hap hbp) (transfer b c hbp hcp))
-          (or_congr (and_congr (transfer b c hbp hcp) (transfer c a hcp hap))
-            (and_congr (transfer c a hcp hap) (transfer a b hap hbp)))
-  -- btw preservation from sbtw preservation
-  have hbtw : ∀ a b c : α, btw a b c ↔ btw (σ a) (σ b) (σ c) := by
-    intro a b c
-    rw [btw_iff_not_sbtw, btw_iff_not_sbtw]
-    exact not_congr (hsbtw c b a)
-  -- σ carries x.val onto y.val
-  have himg : (x.val).image (fun a => σ a) = y.val := by
-    apply Finset.ext
-    intro a
-    rw [Finset.mem_image]
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      have hbp : b ≠ p := fun h => hpS (h ▸ hb)
-      obtain ⟨i, hi⟩ := (mem_sL ⟨b, hbp⟩).mp hb
-      -- hi : sL i = ⟨b, hbp⟩
-      have hFi : F ⟨b, hbp⟩ = tL i := by rw [← hi]; exact hF i
-      rw [hσa b hbp, hFi]
-      exact (mem_tL (tL i)).mpr ⟨i, rfl⟩
-    · intro ha
-      have hap : a ≠ p := fun h => hpT (h ▸ ha)
-      obtain ⟨j, hj⟩ := (mem_tL ⟨a, hap⟩).mp ha
-      -- hj : tL j = ⟨a, hap⟩
-      have hFL : F (sL j) = ⟨a, hap⟩ := by rw [hF j]; exact hj
-      have hmemS : (sL j).val ∈ x.val := (mem_sL (sL j)).mpr ⟨j, rfl⟩
-      refine ⟨(sL j).val, hmemS, ?_⟩
-      have hne : (sL j).val ≠ p := (sL j).prop
-      rw [hσa _ hne]
-      exact congrArg Subtype.val hFL
-  exact ⟨σ, hbtw, himg⟩
-
-end MetaMathlibExt.CameronAssemble
-end
-section
-
-namespace MetaMathlibExt.CameronAssembleClosed
-
-private theorem isClosed_circularOrderAutSubgroup {α : Type*} [CircularOrder α] :
-    @IsClosed (Equiv.Perm α) (Equiv.Perm.pointwiseTopology (α := α))
-      ↑(MetaMathlibExt.circularOrderAutSubgroup α) := by
-  let : TopologicalSpace (Equiv.Perm α) := Equiv.Perm.pointwiseTopology (α := α)
-  let : TopologicalSpace α := ⊥
-  have : DiscreteTopology α := ⟨rfl⟩
-  have : DiscreteTopology (Fin 3 → α) := Pi.discreteTopology
-  have hcoe : Continuous (fun σ : Equiv.Perm α => (σ : α → α)) := continuous_induced_dom
-  have heval : ∀ a : α, Continuous (fun σ : Equiv.Perm α => σ a) :=
-    fun a => (continuous_apply a).comp hcoe
-  have hfib : ∀ a b c : α,
-      IsClosed {σ : Equiv.Perm α | (btw a b c ↔ btw (σ a) (σ b) (σ c))} := by
-    intro a b c
-    let f : Equiv.Perm α → (Fin 3 → α) := fun σ => ![σ a, σ b, σ c]
-    have hf : Continuous f := by
-      rw [continuous_pi_iff]
-      intro i
-      fin_cases i
-      · simpa [f] using heval a
-      · simpa [f] using heval b
-      · simpa [f] using heval c
-    have heq : {σ : Equiv.Perm α | (btw a b c ↔ btw (σ a) (σ b) (σ c))}
-        = f ⁻¹' {p : Fin 3 → α | (btw a b c ↔ btw (p 0) (p 1) (p 2))} := by
-      ext σ
-      simp [f]
-    rw [heq]
-    exact IsClosed.preimage hf (isClosed_discrete _)
-  have hset : (↑(MetaMathlibExt.circularOrderAutSubgroup α) : Set (Equiv.Perm α))
-      = ⋂ a, ⋂ b, ⋂ c, {σ : Equiv.Perm α | (btw a b c ↔ btw (σ a) (σ b) (σ c))} := by
-    ext σ
-    simp [MetaMathlibExt.mem_circularOrderAutSubgroup, Set.mem_iInter]
-  rw [hset]
-  exact isClosed_iInter fun a => isClosed_iInter fun b => isClosed_iInter fun c => hfib a b c
-
-end MetaMathlibExt.CameronAssembleClosed
-
-end
-
-section
 /-!
 # Cameron circular-order group
 
-Proves the closed, highly homogeneous circular-order automorphism group.
+The automorphism group of a countably infinite dense circular order is closed in the topology of
+pointwise convergence and highly homogeneous.
 -/
 
+@[expose] public section
+
 namespace MetaMathlibExt.CameronCircularOrderGroupWanted
+
+section Cut
+
+variable {α : Type*} [CircularOrder α] {p a b c : α}
+
+private theorem sbtw_or_sbtw (hab : a ≠ b) (ha : a ≠ p) (hb : b ≠ p) :
+    sbtw p a b ∨ sbtw p b a := by
+  by_contra! h
+  rw [← btw_iff_not_sbtw, ← btw_iff_not_sbtw] at h
+  rcases h.1.antisymm h.2.cyclic_right with h | h | h
+  exacts [hab h.symm, ha h, hb h.symm]
+
+/-- The cut at `p`: the points other than `p` are linearly ordered, with `a < b` when
+`sbtw p a b`, that is, when going around from `p` one meets `a` before `b`. -/
+private noncomputable instance cutLinearOrder (p : α) : LinearOrder {a : α // a ≠ p} :=
+  letI r (a b : {a : α // a ≠ p}) : Prop := sbtw p a.val b.val
+  haveI : IsStrictTotalOrder _ r :=
+    { trichotomous a b ha hb := by
+        by_contra h
+        exact (sbtw_or_sbtw (Subtype.coe_injective.ne h) a.2 b.2).elim ha hb
+      irrefl _ := sbtw_irrefl_right
+      trans _ _ _ := sbtw_trans_right }
+  haveI := Classical.decRel r
+  linearOrderOfSTO r
+
+/-- Going once around the circle from `p`, with `p` itself met first, one meets `a` before `b`. -/
+private def Before (p a b : α) : Prop := a = p ∧ b ≠ p ∨ sbtw p a b
+
+private theorem Before.sbtw (h : Before p a b) (h' : Before p b c) : sbtw a b c := by
+  rcases h with ⟨rfl, hb⟩ | h <;> rcases h' with ⟨rfl, -⟩ | h'
+  exacts [(hb rfl).elim, h', (sbtw_irrefl_left_right h).elim,
+    (sbtw_trans_right h'.cyclic_left h.cyclic_right).cyclic_right]
+
+private theorem before_or_before (h : a ≠ b) : Before p a b ∨ Before p b a := by
+  by_cases ha : a = p
+  · exact .inl (.inl ⟨ha, fun hb => h (ha.trans hb.symm)⟩)
+  by_cases hb : b = p
+  · exact .inr (.inl ⟨hb, ha⟩)
+  · exact (sbtw_or_sbtw h ha hb).imp .inr .inr
+
+private theorem sbtw_iff_before : sbtw a b c ↔
+    Before p a b ∧ Before p b c ∨ Before p b c ∧ Before p c a ∨ Before p c a ∧ Before p a b := by
+  refine ⟨fun h => ?_, ?_⟩
+  · have hab : a ≠ b := by rintro rfl; exact sbtw_irrefl_left h
+    have hbc : b ≠ c := by rintro rfl; exact sbtw_irrefl_right h
+    have hca : c ≠ a := by rintro rfl; exact sbtw_irrefl_left_right h
+    rcases before_or_before (p := p) hab with h1 | h1 <;>
+      rcases before_or_before (p := p) hbc with h2 | h2 <;>
+      rcases before_or_before (p := p) hca with h3 | h3
+    exacts [.inl ⟨h1, h2⟩, .inl ⟨h1, h2⟩, .inr (.inr ⟨h3, h1⟩),
+      (h.not_sbtw (h3.sbtw h2).cyclic_left).elim, .inr (.inl ⟨h2, h3⟩),
+      (h.not_sbtw (h1.sbtw h3).cyclic_right).elim, (h.not_sbtw (h2.sbtw h1)).elim,
+      (h.not_sbtw (h2.sbtw h1)).elim]
+  · rintro (⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩)
+    exacts [h.sbtw h', (h.sbtw h').cyclic_right, (h.sbtw h').cyclic_left]
+
+/-- A set of `k` points that does not contain `p` is the image of an order embedding of `Fin k`
+into the cut at `p`. -/
+private theorem exists_orderEmbedding {s : Finset α} {k : ℕ} (hk : s.card = k)
+    (hp : p ∉ s) : ∃ e : Fin k ↪o {a : α // a ≠ p}, ∀ a, a ∈ s ↔ ∃ i, (e i).val = a := by
+  classical
+  have h : (s.subtype (· ≠ p)).card = k := by
+    rw [Finset.card_subtype, Finset.filter_true_of_mem fun a ha => ne_of_mem_of_not_mem ha hp, hk]
+  refine ⟨(s.subtype (· ≠ p)).orderEmbOfFin h, fun a => ⟨fun ha => ?_, ?_⟩⟩
+  · obtain ⟨i, hi⟩ := ((s.subtype (· ≠ p)).range_orderEmbOfFin h).ge
+      (Finset.mem_subtype.2 ha : (⟨a, ne_of_mem_of_not_mem ha hp⟩ : {a : α // a ≠ p}) ∈ _)
+    exact ⟨i, congrArg Subtype.val hi⟩
+  · rintro ⟨i, rfl⟩
+    exact Finset.mem_subtype.1 (Finset.orderEmbOfFin_mem _ h i)
+
+end Cut
+
+/-- In a nonempty countable dense linear order without a least or a greatest element, any two
+strictly increasing sequences of the same finite length are matched, term by term, by some order
+automorphism. -/
+private theorem exists_orderIso_apply_eq {L : Type*} [LinearOrder L] [Countable L]
+    [DenselyOrdered L] [NoMinOrder L] [NoMaxOrder L] [Nonempty L] {k : ℕ} (s t : Fin k ↪o L) :
+    ∃ F : L ≃o L, ∀ i, F (s i) = t i := by
+  cases nonempty_encodable L
+  let f₀ : Order.PartialIso L L := ⟨Finset.univ.image fun i => (s i, t i), by
+    simp only [Finset.mem_image, Finset.mem_univ, true_and]
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+    exact (s.strictMono.cmp_map_eq i j).trans (t.strictMono.cmp_map_eq i j).symm⟩
+  let D : L ⊕ L → Order.Cofinal (Order.PartialIso L L) :=
+    Sum.elim (Order.PartialIso.definedAtLeft L) (Order.PartialIso.definedAtRight L)
+  let I := Order.idealOfCofinals f₀ D
+  have key {a b a' b' : L} (h : ∃ f ∈ I, (a, b) ∈ f.val) (h' : ∃ f ∈ I, (a', b') ∈ f.val) :
+      cmp a a' = cmp b b' := by
+    obtain ⟨⟨f, hf, h⟩, g, hg, h'⟩ := And.intro h h'
+    obtain ⟨m, _, fm, gm⟩ := I.directed _ hf _ hg
+    exact m.prop (a, _) (fm h) (a', _) (gm h')
+  let F a := Order.PartialIso.funOfIdeal a I (Order.cofinal_meets_idealOfCofinals _ D (.inl a))
+  let G b := Order.PartialIso.invOfIdeal b I (Order.cofinal_meets_idealOfCofinals _ D (.inr b))
+  refine ⟨.ofCmpEqCmp (fun a => F a) (fun b => G b) fun a b => key (F a).2 (G b).2, fun i => ?_⟩
+  have h := key (F (s i)).2
+    ⟨f₀, Order.mem_idealOfCofinals _ _, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
+  exact (cmp_eq_eq_iff _ _).1 (h.symm.trans (cmp_self_eq_eq _))
 
 /--
 **The automorphism group of a countably infinite dense circular order is closed and highly
@@ -596,19 +154,66 @@ theorem circularOrderAutSubgroup_isClosed_and_highlyHomogeneous
       ↑(MetaMathlibExt.circularOrderAutSubgroup α) ∧
       MetaMathlibExt.IsHighlyHomogeneous (MetaMathlibExt.circularOrderAutSubgroup α) := by
   constructor
-  · exact MetaMathlibExt.CameronAssembleClosed.isClosed_circularOrderAutSubgroup
-  · intro k
+  · let : TopologicalSpace (Equiv.Perm α) := Equiv.Perm.pointwiseTopology
+    let : TopologicalSpace α := ⊥
+    have : DiscreteTopology α := ⟨rfl⟩
+    have h (a : α) : Continuous fun σ : Equiv.Perm α => σ a :=
+      (continuous_apply a).comp continuous_induced_dom
+    change IsClosed {σ : Equiv.Perm α | ∀ a b c, btw a b c ↔ btw (σ a) (σ b) (σ c)}
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun a => isClosed_iInter fun b => isClosed_iInter fun c =>
+      (isClosed_discrete {p : α × α × α | btw a b c ↔ btw p.1 p.2.1 p.2.2}).preimage
+        ((h a).prodMk ((h b).prodMk (h c)))
+  -- Given two `k`-element sets, cut the circle at a point `p` outside both.
+  refine fun k => ⟨fun x y => ?_⟩
+  obtain ⟨p, hp⟩ := Infinite.exists_notMem_finset (x.val ∪ y.val)
+  rw [Finset.mem_union, not_or] at hp
+  have hd {a b : α} (h : a ≠ b) : ∃ c, sbtw a c b := by
+    obtain ⟨c, hca, hcb, hc⟩ := hdense a b h
+    refine ⟨c, hc.sbtw_of_not_btw fun h' => ?_⟩
+    rcases hc.antisymm h' with h' | h' | h'
+    exacts [hca h'.symm, hcb h', h h'.symm]
+  -- The cut at `p` is a nonempty dense linear order without endpoints.
+  have : DenselyOrdered {a : α // a ≠ p} := ⟨fun a b (hab : sbtw p a.val b.val) => by
+    obtain ⟨c, hc⟩ := hd (a := a.val) (b := b.val) fun h =>
+      sbtw_irrefl_right (h ▸ hab : sbtw p b.val b.val)
+    have hpc : sbtw p a.val c := (sbtw_trans_right hc hab.cyclic_left).cyclic_right
+    exact ⟨⟨c, by rintro rfl; exact sbtw_irrefl_left_right hpc⟩, hpc, hab.trans_left hc⟩⟩
+  have : NoMinOrder {a : α // a ≠ p} := ⟨fun a => by
+    obtain ⟨c, hc⟩ := hd a.2.symm
+    exact ⟨⟨c, by rintro rfl; exact sbtw_irrefl_left hc⟩, hc⟩⟩
+  have : NoMaxOrder {a : α // a ≠ p} := ⟨fun a => by
+    obtain ⟨c, hc⟩ := hd a.2
+    exact ⟨⟨c, by rintro rfl; exact sbtw_irrefl_right hc⟩, hc.cyclic_right⟩⟩
+  have : Nonempty {a : α // a ≠ p} := (exists_ne p).elim fun a ha => ⟨⟨a, ha⟩⟩
+  -- An automorphism `F` of the cut matches the two sets. Extend it to the circle by fixing `p`.
+  obtain ⟨s, hs⟩ := exists_orderEmbedding x.prop hp.1
+  obtain ⟨t, ht⟩ := exists_orderEmbedding y.prop hp.2
+  obtain ⟨F, hF⟩ := exists_orderIso_apply_eq s t
+  let σ : Equiv.Perm α := Equiv.Perm.ofSubtype F.toEquiv
+  have hσp : σ p = p := Equiv.Perm.ofSubtype_apply_of_not_mem _ (by simp)
+  have hσ (a : {a : α // a ≠ p}) : σ a.val = (F a).val :=
+    Equiv.Perm.ofSubtype_apply_coe F.toEquiv a
+  have hσi (a : α) : σ a = p ↔ a = p := σ.injective.eq_iff' hσp
+  -- The extension preserves the order around the circle from `p`, hence circular betweenness.
+  have hB (a b : α) : Before p a b ↔ Before p (σ a) (σ b) := by
+    rcases eq_or_ne a p with rfl | ha
+    · simp [Before, hσp, hσi, sbtw_irrefl_left]
+    rcases eq_or_ne b p with rfl | hb
+    · simp [Before, hσp, hσi, ha, sbtw_irrefl_left_right]
+    · simp only [Before, hσi, ha, false_and, false_or]
+      rw [hσ ⟨a, ha⟩, hσ ⟨b, hb⟩]
+      exact (F.lt_iff_lt (x := ⟨a, ha⟩) (y := ⟨b, hb⟩)).symm
+  refine ⟨⟨σ, fun a b c => ?_⟩, Subtype.ext (Finset.ext fun b => ?_)⟩
+  · rw [btw_iff_not_sbtw, btw_iff_not_sbtw, sbtw_iff_before (p := p), sbtw_iff_before (p := p),
+      hB c b, hB b a, hB a c]
+  · change b ∈ x.val.image σ ↔ _
+    have h (i : Fin k) : σ (s i).val = (t i).val := by rw [hσ, hF]
+    simp only [Finset.mem_image, hs, ht]
     constructor
-    intro x y
-    obtain ⟨σ, hσbtw, himg⟩ :=
-      MetaMathlibExt.CameronAssemble.exists_perm_map_powerset hdense k x y
-    refine ⟨⟨σ, (MetaMathlibExt.mem_circularOrderAutSubgroup σ).mpr hσbtw⟩, ?_⟩
-    apply Subtype.ext
-    have e1 : (((⟨σ, (MetaMathlibExt.mem_circularOrderAutSubgroup σ).mpr hσbtw⟩ :
-        MetaMathlibExt.circularOrderAutSubgroup α) • x).val : Finset α)
-        = ((σ • x).val : Finset α) := rfl
-    rw [e1, Set.powersetCard.coe_smul, Finset.smul_finset_def]
-    simp_rw [Equiv.Perm.smul_def]
-    exact himg
+    · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
+      exact ⟨i, (h i).symm⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨_, ⟨i, rfl⟩, h i⟩
 
 end MetaMathlibExt.CameronCircularOrderGroupWanted

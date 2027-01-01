@@ -766,22 +766,6 @@ private lemma powersetCard_activeGroup (n : ℕ) (s : State n) (B : Finset (Fin 
   · rintro ⟨⟨hp,hc⟩,hpB⟩
     exact ⟨hpB,hc⟩
 
-private lemma sum_freeze_groups (n : ℕ) (s : State n)
-    (π : Finpartition (univ : Finset (Fin n))) (h : compatible n s π)
-    (f : Finset (Fin n) → ℝ) :
-    (∑ A ∈ s.active, if A ∈ π.parts then f A else 0) =
-      ∑ B ∈ π.parts, if (activeGroup n s B).card = 1 then f B else 0 := by
-  classical
-  trans ∑ B ∈ π.parts, if B ∈ s.active then f B else 0
-  · rw [←sum_filter,←sum_filter]
-    congr 1
-    ext A
-    simp only [mem_filter]
-    tauto
-  · apply sum_congr rfl
-    intro B hB
-    simp only [group_card_one_iff n s π h B hB]
-
 private lemma sum_merge_groups (n : ℕ) (s : State n)
     (π : Finpartition (univ : Finset (Fin n)))
     (f : Finset (Finset (Fin n)) → ℝ) :

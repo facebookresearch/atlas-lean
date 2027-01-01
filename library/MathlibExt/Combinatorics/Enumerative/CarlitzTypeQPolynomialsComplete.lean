@@ -23,7 +23,6 @@ import Mathlib.Topology.NhdsWithin
 import MathlibExt.Combinatorics.Enumerative.CarlitzBetaClosedForms
 import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsExtendedCarlitzBetaEqTsum
 import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsTendstoQInterpolantDivQBracket
-import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
 
 /-!
 # Extended Carlitz $q$-Bernoulli numbers, $q$-Stirling expansions, and Bernoulli limits
@@ -85,260 +84,93 @@ private theorem qBracket_add {q : ℝ} (hq0 : 0 < q) (a b : ℝ) :
   simp only [qBracket, Real.rpow_add hq0]
   ring
 
-/-- `i * (i + 1) / 2` cast to `ℝ` satisfies the triangular recurrence. -/
-private theorem cast_tri_succ (i : ℕ) :
-    (((i + 1) * (i + 2) / 2 : ℕ) : ℝ) = ((i * (i + 1) / 2 : ℕ) : ℝ) + (i : ℝ) + 1 := by
-  have h : (i + 1) * (i + 2) / 2 = i * (i + 1) / 2 + (i + 1) := by
-    simpa only [Nat.add_sub_cancel, mul_comm ((i + 1) + 1) (i + 1), mul_comm (i + 1) i] using
-      (Nat.triangle_succ (i + 1))
-  rw [h]
-  push_cast
-  ring
+/-- For real `q > 0` with `q ≠ 1` and `N k : ℕ`, writing `[x]_i = [x][x - 1]⋯[x - i + 1]`,
+`∑_{i=0}^{N} q^{i(k+1)} [N]_i / [k + 1 + N]_{i+1} = 1 / [k + 1]`. The sum telescopes: `[k + 1]`
+times its `i`-th term is `W i - W (i + 1)` with `W i = q^{i(k+1)} [N]_i / [k + 1 + N]_i`. -/
+private theorem sum_qFalling_div_telescoping {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (N k : ℕ) :
+    ∑ i ∈ range (N + 1), q ^ (i * (k + 1)) * (∏ j ∈ range i, qBracket q ((N : ℝ) - j)) /
+        ∏ j ∈ range (i + 1), qBracket q (((k + 1 + N : ℕ) : ℝ) - j) =
+      (qBracket q ((k + 1 : ℕ) : ℝ))⁻¹ := by
+  let W (i : ℕ) : ℝ := q ^ (i * (k + 1)) * (∏ j ∈ range i, qBracket q ((N : ℝ) - j)) /
+    ∏ j ∈ range i, qBracket q (((k + 1 + N : ℕ) : ℝ) - j)
+  have hk := qBracket_natCast_ne_zero hq0 hq1 k.succ_ne_zero
+  have hne (j : ℕ) (hj : j ≤ N) : qBracket q (((k + 1 + N : ℕ) : ℝ) - j) ≠ 0 := by
+    rw [← Nat.cast_sub (by omega)]
+    exact qBracket_natCast_ne_zero hq0 hq1 (by omega)
+  trans ∑ i ∈ range (N + 1), (qBracket q ((k + 1 : ℕ) : ℝ))⁻¹ * (W i - W (i + 1))
+  · refine sum_congr rfl fun i hi => ?_
+    have hNi := hne i (by grind)
+    have hprod : ∏ j ∈ range i, qBracket q (((k + 1 + N : ℕ) : ℝ) - j) ≠ 0 :=
+      prod_ne_zero_iff.mpr fun j hj => hne j (by grind)
+    have hadd := qBracket_add hq0 ((k + 1 : ℕ) : ℝ) ((N : ℝ) - i)
+    rw [← add_sub_assoc, ← Nat.cast_add, Real.rpow_natCast] at hadd
+    simp only [W, prod_range_succ]
+    field_simp
+    linear_combination -(q ^ (i * (k + 1)) * ∏ j ∈ range i, qBracket q ((N : ℝ) - j)) * hadd
+  · rw [← mul_sum, sum_range_sub']
+    simp [W, prod_range_succ, qBracket_zero]
 
-/-- Telescoping identity: for `q > 0`, `q ≠ 1`, and `N : ℕ`,
-`∑_{i=0}^{N} (q - 1)^i q^{i(i+1)/2 - (i+1)N} ([N]! / [N - i]!) = 1`. -/
-private theorem sum_qFactorial_telescoping {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (N : ℕ) :
-    ∑ i ∈ range (N + 1), (q - 1) ^ i *
-        q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
-        ((∏ j ∈ range N, qBracket q ((j : ℝ) + 1)) /
-          ∏ j ∈ range (N - i), qBracket q ((j : ℝ) + 1)) = 1 := by
-  let qF (m : ℕ) : ℝ := ∏ j ∈ range m, qBracket q ((j : ℝ) + 1)
-  let D (i : ℕ) : ℝ :=
-    if i ≤ N then
-      (q - 1) ^ i * q ^ (((i * (i - 1) / 2 : ℕ) : ℝ) - ((i * N : ℕ) : ℝ)) *
-        (qF N / qF (N - i))
-    else 0
-  have hstep : ∀ i ∈ range (N + 1),
-      (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
-          (qF N / qF (N - i)) = D i - D (i + 1) := by
-    intro i hi
-    have hiN : i ≤ N := Nat.le_of_lt_succ (mem_range.mp hi)
-    have h1 : i * (i + 1) / 2 = i * (i - 1) / 2 + i := by
-      rw [mul_comm i (i + 1), ← Nat.triangle_succ, Nat.add_sub_cancel]
-    by_cases hlt : i < N
-    · have hi1 : i + 1 ≤ N := hlt
-      simp only [D, hiN, hi1, ↓reduceIte]
-      have hqFne : qF (N - i - 1) ≠ 0 := qFactorial_ne_zero hq0 hq1 (N - i - 1)
-      have hqFsplit : qF (N - i) = qF (N - i - 1) * qBracket q ((N - i : ℕ) : ℝ) := by
-        have hsub : N - i = (N - i - 1) + 1 := by omega
-        conv_lhs => rw [hsub]
-        dsimp only [qF]
-        rw [prod_range_succ, ← Nat.cast_add_one, ← hsub]
-      have hqB : (q - 1) * qBracket q ((N - i : ℕ) : ℝ) = q ^ (N - i) - 1 :=
-        sub_one_mul_qBracket_natCast hq1 (N - i)
-      have htri : (((i + 1) * (i + 1 - 1) / 2 : ℕ) : ℝ) = ((i * (i + 1) / 2 : ℕ) : ℝ) := by
-        rw [Nat.add_sub_cancel, mul_comm]
-      have hexp :
-          q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) * q ^ (N - i) =
-          q ^ (((i * (i - 1) / 2 : ℕ) : ℝ) - ((i * N : ℕ) : ℝ)) := by
-        rw [← Real.rpow_natCast, ← Real.rpow_add hq0]
-        congr 1
-        rw [h1, Nat.cast_sub hiN]
-        push_cast
-        ring
-      have hqBne : qBracket q ((N - i : ℕ) : ℝ) ≠ 0 :=
-        qBracket_natCast_ne_zero hq0 hq1 (by omega)
-      rw [htri, show N - (i + 1) = N - i - 1 by omega, hqFsplit, pow_succ]
-      calc
-        _ = (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
-              (qF N / (qF (N - i - 1) * qBracket q ((N - i : ℕ) : ℝ))) := rfl
-        _ = (q - 1) ^ i * (q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
-              q ^ (N - i)) * (qF N / (qF (N - i - 1) * qBracket q ((N - i : ℕ) : ℝ))) -
-            (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
-              (q ^ (N - i) - 1) * (qF N / (qF (N - i - 1) * qBracket q ((N - i : ℕ) : ℝ))) := by
-            ring
-        _ = _ := by
-            rw [hexp, ← hqB]
-            field_simp [hqFne, hqBne]
-    · have hiEq : i = N := by omega
-      subst hiEq
-      have hnot : ¬ (i + 1 ≤ i) := by omega
-      simp only [D, le_rfl, hnot, ↓reduceIte, sub_zero]
-      congr 2
-      congr 1
-      rw [h1]
-      push_cast
-      ring
-  have htel := sum_range_sub' D (N + 1)
-  have hD0 : D 0 = 1 := by
-    have hqFne : qF N ≠ 0 := qFactorial_ne_zero hq0 hq1 N
-    simp [D, div_self hqFne]
-  have hDN1 : D (N + 1) = 0 := by simp [D]
-  rw [sum_congr rfl hstep, htel, hD0, hDN1, sub_zero]
-
-/-- Equivalence of the two closed forms for the inner sum of `φ_r(q, k)` (with `r = m + 1`). -/
+/-- For real `q > 0` with `q ≠ 1` and `m k : ℕ`, the inner sums of the two closed forms of
+`φ_r(q, k)` with `r = m + 1` agree: `∑_{i=0}^{m} q^{ik} [m]_i / [k + m + 1]_{i+1}` equals
+`[m]! q^{-m} ∑_{i=0}^{m} (q - 1)^i q^{i(i+1)/2 - im} / ([m - i]! [k + i + 1])`. Both sides satisfy
+`X (m + 1) k = (1 - q^{-(m+1)}) X m (k + 1) + q^{-(m+1)} / [k + 1]`. -/
 private theorem inner_sum_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (m k : ℕ) :
-    ∑ i ∈ range (m + 1), q ^ (i * k) *
-        (∏ j ∈ range i, qBracket q (((m + 1 : ℕ) : ℝ) - 1 - j)) /
-        (∏ j ∈ range (i + 1), qBracket q (((k + (m + 1) : ℕ) : ℝ) - j)) =
-      (∏ j ∈ range m, qBracket q ((j : ℝ) + 1)) * q ^ (1 - ((m + 1 : ℕ) : ℝ)) *
+    ∑ i ∈ range (m + 1), q ^ (i * k) * (∏ j ∈ range i, qBracket q ((m : ℝ) - j)) /
+        ∏ j ∈ range (i + 1), qBracket q (((k + (m + 1) : ℕ) : ℝ) - j) =
+      (∏ j ∈ range m, qBracket q ((j : ℝ) + 1)) * q ^ (-(m : ℝ)) *
         ∑ i ∈ range (m + 1), (q - 1) ^ i *
           q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * m : ℕ) : ℝ)) /
           ((∏ j ∈ range (m - i), qBracket q ((j : ℝ) + 1)) *
             qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
-  let L (n : ℕ) : ℝ :=
-    ∑ i ∈ range (n + 1), q ^ (i * k) *
-      (∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - 1 - j)) /
-      (∏ j ∈ range (i + 1), qBracket q (((k + (n + 1) : ℕ) : ℝ) - j))
-  let R (n : ℕ) : ℝ :=
-    (∏ j ∈ range n, qBracket q ((j : ℝ) + 1)) * q ^ (1 - ((n + 1 : ℕ) : ℝ)) *
-      ∑ i ∈ range (n + 1), (q - 1) ^ i *
-        q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ)) /
-        ((∏ j ∈ range (n - i), qBracket q ((j : ℝ) + 1)) *
-          qBracket q ((k + i + 1 : ℕ) : ℝ))
-  change L m = R m
-  induction m with
-  | zero =>
-    simp [L, R]
+  induction m generalizing k with
+  | zero => simp
   | succ n ih =>
-    have hBne : qBracket q ((k + (n + 2) : ℕ) : ℝ) ≠ 0 :=
-      qBracket_natCast_ne_zero hq0 hq1 (by omega)
-    -- Recurrence for L: `[k + n + 2] * L (n + 1) - q^k * [n + 1] * L n = 1`.
-    have hL : qBracket q ((k + (n + 2) : ℕ) : ℝ) * L (n + 1) -
-        q ^ k * qBracket q ((n + 1 : ℕ) : ℝ) * L n = 1 := by
-      dsimp only [L]
-      rw [sum_range_succ' _ (n + 1), mul_add, mul_sum, mul_sum]
-      have h0 : qBracket q ((k + (n + 2) : ℕ) : ℝ) *
-          (q ^ (0 * k) * (∏ j ∈ range 0, qBracket q (((n + 2 : ℕ) : ℝ) - 1 - j)) /
-            ∏ j ∈ range 1, qBracket q (((k + (n + 2) : ℕ) : ℝ) - j)) = 1 := by
-        simp only [zero_mul, pow_zero, prod_range_zero, prod_range_one, Nat.cast_zero, sub_zero,
-          one_mul, one_div]
-        exact mul_inv_cancel₀ hBne
-      rw [h0]
-      suffices hcancel :
-          ∑ i ∈ range (n + 1), qBracket q ((k + (n + 2) : ℕ) : ℝ) *
-              (q ^ ((i + 1) * k) *
-                (∏ j ∈ range (i + 1), qBracket q (((n + 2 : ℕ) : ℝ) - 1 - j)) /
-                ∏ j ∈ range (i + 2), qBracket q (((k + (n + 2) : ℕ) : ℝ) - j)) =
-          ∑ i ∈ range (n + 1), q ^ k * qBracket q ((n + 1 : ℕ) : ℝ) *
-              (q ^ (i * k) *
-                (∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - 1 - j)) /
-                ∏ j ∈ range (i + 1), qBracket q (((k + (n + 1) : ℕ) : ℝ) - j)) by
-        rw [hcancel]; ring
+    have hs : q ^ (-((n + 1 : ℕ) : ℝ)) * q ^ (n + 1) = 1 := by
+      rw [Real.rpow_neg hq0.le, Real.rpow_natCast, inv_mul_cancel₀ (pow_ne_zero _ hq0.ne')]
+    have hn := sub_one_mul_qBracket_natCast hq1 (n + 1)
+    have hL (i : ℕ) : q ^ (i * k) * ∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - j) =
+        (q - 1) * qBracket q ((n + 1 : ℕ) : ℝ) * q ^ (-((n + 1 : ℕ) : ℝ)) *
+            (q ^ (i * (k + 1)) * ∏ j ∈ range i, qBracket q ((n : ℝ) - j)) +
+          q ^ (-((n + 1 : ℕ) : ℝ)) *
+            (q ^ (i * (k + 1)) * ∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - j)) := by
+      have hshift : (∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - j)) *
+          qBracket q (((n + 1 : ℕ) : ℝ) - i) =
+          (∏ j ∈ range i, qBracket q ((n : ℝ) - j)) * qBracket q ((n + 1 : ℕ) : ℝ) := by
+        rw [← prod_range_succ, prod_range_succ']
+        simp
+      have hadd := qBracket_add hq0 (i : ℝ) (((n + 1 : ℕ) : ℝ) - i)
+      rw [add_sub_cancel, Real.rpow_natCast] at hadd
+      have hi := sub_one_mul_qBracket_natCast hq1 i
+      generalize q ^ (-((n + 1 : ℕ) : ℝ)) = s at hs ⊢
+      linear_combination q ^ (i * k) * (s * q ^ i * (q - 1) * hshift +
+        (∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - j)) *
+          (s * ((q - 1) * hadd - hn + hi) - hs))
+    have hexp (i : ℕ) : q ^ (-((n + 1 : ℕ) : ℝ)) *
+        q ^ ((((i + 1) * (i + 1 + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) =
+        q ^ (-((n + 1 : ℕ) : ℝ)) * q ^ (-(n : ℝ)) *
+          q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ)) := by
+      have htri : (i + 1) * (i + 1 + 1) / 2 = i * (i + 1) / 2 + (i + 1) := by
+        grind [Nat.triangle_succ (i + 1)]
+      simp only [← Real.rpow_add hq0, htri]
+      push_cast
+      ring_nf
+    simp_rw [show k + (n + 1 + 1) = k + 1 + (n + 1) by omega, hL, add_div, sum_add_distrib,
+      mul_div_assoc, ← mul_sum, ← mul_div_assoc]
+    rw [sum_qFalling_div_telescoping hq0 hq1 (n + 1) k, sum_range_succ _ (n + 1),
+      prod_range_succ _ n, sub_self, qBracket_zero, mul_zero, mul_zero, zero_div, add_zero,
+      ih (k + 1), sum_range_succ' _ (n + 1), mul_add]
+    congr 1
+    · simp only [mul_sum]
       refine sum_congr rfl fun i _ => ?_
-      have hnum : ∏ j ∈ range (i + 1), qBracket q (((n + 2 : ℕ) : ℝ) - 1 - j) =
-          qBracket q ((n + 1 : ℕ) : ℝ) *
-            ∏ j ∈ range i, qBracket q (((n + 1 : ℕ) : ℝ) - 1 - j) := by
-        rw [prod_range_succ', mul_comm]
-        congr 1
-        · congr 1; push_cast; ring
-        · refine prod_congr rfl fun j _ => ?_
-          congr 1; push_cast; ring
-      have hden : ∏ j ∈ range (i + 2), qBracket q (((k + (n + 2) : ℕ) : ℝ) - j) =
-          qBracket q ((k + (n + 2) : ℕ) : ℝ) *
-            ∏ j ∈ range (i + 1), qBracket q (((k + (n + 1) : ℕ) : ℝ) - j) := by
-        rw [prod_range_succ', mul_comm]
-        congr 1
-        · simp
-        · refine prod_congr rfl fun j _ => ?_
-          congr 1; push_cast; ring
-      rw [hnum, hden, add_mul, one_mul, pow_add]
-      field_simp [hBne]
-    -- Recurrence for R: `[k + n + 2] * R (n + 1) - q^k * [n + 1] * R n = 1`.
-    have hR : qBracket q ((k + (n + 2) : ℕ) : ℝ) * R (n + 1) -
-        q ^ k * qBracket q ((n + 1 : ℕ) : ℝ) * R n = 1 := by
-      let qF (m : ℕ) : ℝ := ∏ j ∈ range m, qBracket q ((j : ℝ) + 1)
-      have hqFsplit : qF (n + 1) = qF n * qBracket q ((n + 1 : ℕ) : ℝ) := by
-        dsimp only [qF]
-        rw [prod_range_succ, Nat.cast_succ]
-      have hR1 : qBracket q ((k + (n + 2) : ℕ) : ℝ) * R (n + 1) =
-          ∑ i ∈ range (n + 2), (q - 1) ^ i *
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-            (qF (n + 1) / qF (n + 1 - i)) *
-            (qBracket q ((k + (n + 2) : ℕ) : ℝ) / qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
-        dsimp only [R, qF]
-        rw [mul_assoc, mul_sum, mul_sum, mul_sum]
-        refine sum_congr rfl fun i _ => ?_
-        have hexp : q ^ (1 - ((n + 2 : ℕ) : ℝ)) *
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * (n + 1) : ℕ) : ℝ)) =
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) := by
-          rw [← Real.rpow_add hq0]
-          congr 1
-          push_cast
-          ring
-        rw [← hexp]
-        ring
-      have hR0 : q ^ k * qBracket q ((n + 1 : ℕ) : ℝ) * R n =
-          ∑ i ∈ range (n + 1), (q - 1) ^ i *
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-            (qF (n + 1) / qF (n + 1 - i)) *
-            (q ^ (k + i + 1) * qBracket q ((n + 1 - i : ℕ) : ℝ) /
-              qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
-        dsimp only [R]
-        rw [show q ^ k * qBracket q ((n + 1 : ℕ) : ℝ) *
-            (qF n * q ^ (1 - ((n + 1 : ℕ) : ℝ)) *
-              ∑ i ∈ range (n + 1), (q - 1) ^ i *
-                q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ)) /
-                (qF (n - i) * qBracket q ((k + i + 1 : ℕ) : ℝ))) =
-            ∑ i ∈ range (n + 1), (q ^ k * (qF n * qBracket q ((n + 1 : ℕ) : ℝ)) *
-              q ^ (1 - ((n + 1 : ℕ) : ℝ))) *
-              ((q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ)) /
-                (qF (n - i) * qBracket q ((k + i + 1 : ℕ) : ℝ))) by
-          rw [← mul_sum]; ring]
-        refine sum_congr rfl fun i hi => ?_
-        have hin : i ≤ n := Nat.le_of_lt_succ (mem_range.mp hi)
-        have hqFsub : qF (n + 1 - i) = qF (n - i) * qBracket q ((n + 1 - i : ℕ) : ℝ) := by
-          have hsub : n + 1 - i = (n - i) + 1 := by omega
-          conv_lhs => rw [hsub]
-          dsimp only [qF]
-          rw [prod_range_succ, ← Nat.cast_add_one, ← hsub]
-        have hexp : q ^ k * q ^ (1 - ((n + 1 : ℕ) : ℝ)) *
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ)) =
-            q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-              q ^ (k + i + 1) := by
-          rw [← Real.rpow_natCast q k, ← Real.rpow_natCast q (k + i + 1),
-            ← Real.rpow_add hq0, ← Real.rpow_add hq0, ← Real.rpow_add hq0]
-          congr 1
-          push_cast
-          ring
-        have hqFne : qF (n - i) ≠ 0 := qFactorial_ne_zero hq0 hq1 (n - i)
-        have hqB1 : qBracket q ((n + 1 - i : ℕ) : ℝ) ≠ 0 :=
-          qBracket_natCast_ne_zero hq0 hq1 (by omega)
-        have hqB2 : qBracket q ((k + i + 1 : ℕ) : ℝ) ≠ 0 :=
-          qBracket_natCast_ne_zero hq0 hq1 (by omega)
-        rw [← hqFsplit, hqFsub]
-        calc
-          _ = (q ^ k * q ^ (1 - ((n + 1 : ℕ) : ℝ)) *
-                q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * n : ℕ) : ℝ))) *
-              (q - 1) ^ i * qF (n + 1) / (qF (n - i) * qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
-            ring
-          _ = _ := by
-            rw [hexp]
-            field_simp [hqFne, hqB1, hqB2]
-      rw [hR1, hR0, sum_range_succ _ (n + 1), add_sub_right_comm, ← sum_sub_distrib]
-      have hterm : ∀ i ∈ range (n + 1),
-          (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-              (qF (n + 1) / qF (n + 1 - i)) *
-              (qBracket q ((k + (n + 2) : ℕ) : ℝ) / qBracket q ((k + i + 1 : ℕ) : ℝ)) -
-          (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-              (qF (n + 1) / qF (n + 1 - i)) *
-              (q ^ (k + i + 1) * qBracket q ((n + 1 - i : ℕ) : ℝ) /
-                qBracket q ((k + i + 1 : ℕ) : ℝ)) =
-          (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * (n + 1) : ℕ) : ℝ)) *
-              (qF (n + 1) / qF (n + 1 - i)) := by
-        intro i hi
-        have hin : i ≤ n := Nat.le_of_lt_succ (mem_range.mp hi)
-        have hadd : qBracket q ((k + (n + 2) : ℕ) : ℝ) =
-            qBracket q ((k + i + 1 : ℕ) : ℝ) +
-              q ^ (k + i + 1) * qBracket q ((n + 1 - i : ℕ) : ℝ) := by
-          have hsum : ((k + (n + 2) : ℕ) : ℝ) =
-              ((k + i + 1 : ℕ) : ℝ) + ((n + 1 - i : ℕ) : ℝ) := by
-            rw [← Nat.cast_add]
-            congr 1
-            omega
-          rw [hsum, qBracket_add hq0, Real.rpow_natCast]
-        have hqBne : qBracket q ((k + i + 1 : ℕ) : ℝ) ≠ 0 :=
-          qBracket_natCast_ne_zero hq0 hq1 (by omega)
-        rw [← mul_sub, ← sub_div, hadd, add_sub_cancel_right, div_self hqBne, mul_one]
-      have hlast : qBracket q ((k + (n + 2) : ℕ) : ℝ) /
-          qBracket q ((k + (n + 1) + 1 : ℕ) : ℝ) = 1 := by
-        rw [show k + (n + 1) + 1 = k + (n + 2) by omega, div_self hBne]
-      rw [sum_congr rfl hterm, hlast, mul_one, ← sum_range_succ _ (n + 1)]
-      exact sum_qFactorial_telescoping hq0 hq1 (n + 1)
-    rw [ih] at hL
-    have heq : qBracket q ((k + (n + 2) : ℕ) : ℝ) * L (n + 1) =
-        qBracket q ((k + (n + 2) : ℕ) : ℝ) * R (n + 1) := by linarith
-    exact mul_left_cancel₀ hBne heq
+      rw [Nat.add_sub_add_right, prod_range_succ, ← Nat.cast_add_one,
+        show k + 1 + i + 1 = k + (i + 1) + 1 by omega]
+      linear_combination -((∏ j ∈ range n, qBracket q ((j : ℝ) + 1)) *
+        qBracket q ((n + 1 : ℕ) : ℝ) * (q - 1) ^ (i + 1) /
+        ((∏ j ∈ range (n - i), qBracket q ((j : ℝ) + 1)) *
+          qBracket q ((k + (i + 1) + 1 : ℕ) : ℝ))) * hexp i
+    · have hk := qBracket_natCast_ne_zero hq0 hq1 k.succ_ne_zero
+      have hF := qFactorial_ne_zero hq0 hq1 (n + 1)
+      simp [field]
 
 /-- The two closed forms of `φ_r(q, k)` agree for every `r ≥ 1` and `k : ℕ`. -/
 private theorem phi_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ} (hr : 0 < r) (k : ℕ) :
@@ -352,83 +184,9 @@ private theorem phi_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ} (hr : 0
           ((∏ j ∈ range (r - 1 - i), qBracket q ((j : ℝ) + 1)) *
             qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
-  rw [Nat.add_sub_cancel, inner_sum_eq hq0 hq1 m k]
+  rw [Nat.add_sub_cancel, Nat.cast_add_one m, add_sub_cancel_right, inner_sum_eq hq0 hq1 m k,
+    sub_add_cancel_right]
   ring
-
-/-- The explicit polynomial interpolating `q^{k(k-1)/2} ∑_{i<N} q^{ir} [i]_k` at `q^N`. -/
-private noncomputable def fallingInterpPoly (q : ℝ) (r k : ℕ) : Polynomial ℝ :=
-  (Polynomial.X - Polynomial.C 1) *
-    (Polynomial.C (((q - 1) ^ (k + 1))⁻¹) *
-      ((∏ j ∈ range k, (Polynomial.X - Polynomial.C (q ^ (j + 1)))) *
-        ∑ ℓ ∈ range r, Polynomial.C (q ^ (ℓ * k) *
-          (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-            ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-          Polynomial.X ^ (r - ℓ - 1)))
-
-private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ}
-    (hr : 0 < r) (k N : ℕ) :
-    (fallingInterpPoly q r k).eval (q ^ N) = q ^ (k * (k - 1) / 2) *
-      ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) := by
-  have hq1' : q - 1 ≠ 0 := sub_ne_zero.mpr hq1
-  rw [sum_qpow_mul_qFalling q hq0 hq1 r k N hr]
-  have hB : (∑ ℓ ∈ range r, Polynomial.C (q ^ (ℓ * k) *
-      (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-      Polynomial.X ^ (r - ℓ - 1)).eval (q ^ N) =
-      ∑ ℓ ∈ range r, (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-        (q ^ N) ^ (r - ℓ - 1) := by
-    rw [← Polynomial.coe_evalRingHom, map_sum]
-    refine sum_congr rfl fun ℓ _ => ?_
-    simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul, Polynomial.eval_pow]
-  have hEval : (fallingInterpPoly q r k).eval (q ^ N) =
-      ((q ^ N - 1) * ∏ j ∈ range k, ((q ^ N : ℝ) - q ^ (j + 1))) *
-        ((((q - 1) ^ (k + 1))⁻¹) *
-          ∑ ℓ ∈ range r,
-            (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-              ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-            (q ^ N) ^ (r - ℓ - 1)) := by
-    simp only [fallingInterpPoly, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
-      Polynomial.eval_C, Polynomial.eval_prod, hB]
-    ring
-  rw [hEval]
-  have hfactor (j : ℕ) : qBracket q ((N : ℝ) - j) = (q ^ N - q ^ j) / (q ^ j * (q - 1)) := by
-    rw [qBracket, Real.rpow_sub hq0, Real.rpow_natCast, Real.rpow_natCast]
-    field_simp [pow_ne_zero j hq0.ne', hq1']
-  have hden : (∏ j ∈ range (k + 1), q ^ j) * (q - 1) ^ (k + 1) =
-      ∏ j ∈ range (k + 1), (q ^ j * (q - 1)) := by
-    rw [prod_mul_distrib, prod_const, card_range]
-  have hfall : ∏ j ∈ range (k + 1), qBracket q ((N : ℝ) - j) =
-      (∏ j ∈ range (k + 1), ((q ^ N : ℝ) - q ^ j)) /
-        ((∏ j ∈ range (k + 1), q ^ j) * (q - 1) ^ (k + 1)) := by
-    rw [hden, ← prod_div_distrib]
-    exact prod_congr rfl fun j _ => hfactor j
-  have hprod : ∏ j ∈ range (k + 1), q ^ j = q ^ (k * (k - 1) / 2) * q ^ k := by
-    rw [prod_range_succ, prod_pow_eq_pow_sum, sum_range_id]
-  have hfull : (q ^ N - 1) * ∏ j ∈ range k, ((q ^ N : ℝ) - q ^ (j + 1)) =
-      ∏ j ∈ range (k + 1), ((q ^ N : ℝ) - q ^ j) := by
-    rw [prod_range_succ', pow_zero, mul_comm]
-  have hSB : (∑ ℓ ∈ range r, q ^ ((r - ℓ - 1) * N + (ℓ + 1) * k) *
-      (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) =
-      q ^ k * ∑ ℓ ∈ range r,
-        (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-          ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-        (q ^ N) ^ (r - ℓ - 1) := by
-    rw [mul_sum]
-    refine sum_congr rfl fun ℓ hℓ => ?_
-    have hden0 : ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j) ≠ 0 := by
-      have hℓ' : ℓ < r := mem_range.mp hℓ
-      refine prod_ne_zero_iff.mpr fun j hj => ?_
-      have hj' : j < ℓ + 1 := mem_range.mp hj
-      have hjr : j < k + r := by omega
-      rw [← Nat.cast_sub hjr.le]
-      exact qBracket_natCast_ne_zero hq0 hq1 (by omega)
-    rw [pow_add, pow_mul' q (r - ℓ - 1) N, add_mul, one_mul, pow_add]
-    field_simp [hden0]
-  rw [hfall, hprod, hfull, hSB]
-  field_simp [pow_ne_zero (k + 1) hq1', pow_ne_zero k hq0.ne',
-    pow_ne_zero (k * (k - 1) / 2) hq0.ne']
 
 /-- Polynomial whose evaluation at `q^N` is `∑_{i<N} q^{ir} [i]^n`, built from Theorem 2.3. -/
 private noncomputable def powerSumPoly (q : ℝ) (r n : ℕ) : Polynomial ℝ :=
@@ -540,19 +298,8 @@ private theorem qStirlingSecond_eq_zero_of_lt (q : ℝ) {m k : ℕ} (h : m < k) 
 private theorem continuous_qStirlingSecond (m k : ℕ) :
     Continuous (fun q : ℝ => qStirlingSecond q m k) := by
   induction m generalizing k with
-  | zero =>
-    cases k with
-    | zero => simpa [qStirlingSecond] using continuous_const
-    | succ k => simpa [qStirlingSecond] using continuous_const
-  | succ m ih =>
-    cases k with
-    | zero => simpa [qStirlingSecond] using continuous_const
-    | succ k =>
-      simp only [qStirlingSecond]
-      have hgeom : Continuous (fun q : ℝ => ∑ j ∈ range (k + 1), q ^ j) :=
-        continuous_iff_continuousAt.mpr fun x =>
-          tendsto_finsetSum (range (k + 1)) fun j _ => (continuous_pow j).continuousAt
-      exact (ih k).add (hgeom.mul (ih (k + 1)))
+  | zero => cases k <;> simp only [qStirlingSecond] <;> fun_prop
+  | succ m ih => cases k <;> simp only [qStirlingSecond] <;> fun_prop
 
 private theorem qStirlingSecond_spec {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (m : ℕ) (x : ℝ) :
     qBracket q x ^ m = ∑ k ∈ range (m + 1),
@@ -668,20 +415,13 @@ private theorem summable_qpow_mul_qBracket_pow {q : ℝ} (hq0 : 0 < q) (hq1 : q 
   have hqa1 : q ^ a < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
   have hgeo : Summable fun k : ℕ => (1 / (1 - q)) ^ m * (q ^ a) ^ k :=
     Summable.mul_left _ (summable_geometric_of_lt_one hqa0 hqa1)
+  have hpos : 0 < 1 - q := sub_pos.mpr hq1
+  have heq (k : ℕ) : qBracket q (k : ℝ) = (1 - q ^ k) / (1 - q) := by
+    rw [qBracket_natCast, ← neg_div_neg_eq, neg_sub, neg_sub]
   have hqBnn (k : ℕ) : 0 ≤ qBracket q (k : ℝ) := by
-    have hpos : 0 < 1 - q := sub_pos.mpr hq1
-    have heq : qBracket q (k : ℝ) = (1 - q ^ k) / (1 - q) := by
-      rw [qBracket, Real.rpow_natCast]
-      field_simp [sub_ne_zero.mpr (ne_of_lt hq1), hpos.ne']
-      ring
     rw [heq]
     exact div_nonneg (sub_nonneg.mpr (pow_le_one₀ hq0.le hq1.le)) hpos.le
   have hqBle (k : ℕ) : qBracket q (k : ℝ) ≤ 1 / (1 - q) := by
-    have hpos : 0 < 1 - q := sub_pos.mpr hq1
-    have heq : qBracket q (k : ℝ) = (1 - q ^ k) / (1 - q) := by
-      rw [qBracket, Real.rpow_natCast]
-      field_simp [sub_ne_zero.mpr (ne_of_lt hq1), hpos.ne']
-      ring
     rw [heq, div_le_div_iff_of_pos_right hpos]
     linarith [pow_nonneg hq0.le k]
   refine Summable.of_nonneg_of_le (fun k => mul_nonneg (pow_nonneg hq0.le _)
@@ -758,7 +498,8 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
               ((∏ j ∈ range (r - 1 - i), qBracket q ((j : ℝ) + 1)) *
                 qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
   refine ⟨?_, fun k => phi_eq hq0 hq1 hr k⟩
-  let P : Polynomial ℝ := ∑ k ∈ range (n + 1), Polynomial.C (S n k) * fallingInterpPoly q r k
+  obtain ⟨F, hF⟩ := exists_qFalling_sum_interpolant q hq0 hq1 r hr
+  let P : Polynomial ℝ := ∑ k ∈ range (n + 1), Polynomial.C (S n k) * F k
   have hPeq : P = powerSumPoly q r n := by
     have hinf : (Set.range (fun N : ℕ => (q : ℝ) ^ (N + 1))).Infinite :=
       Set.infinite_range_of_injective ((pow_right_injective₀ hq0 hq1).comp Nat.succ_injective)
@@ -767,30 +508,13 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
       rintro y ⟨N, rfl⟩
       simp only [Set.mem_ofPred_eq]
       rw [powerSumPoly_eval hq0 hq1 hr n (N + 1)]
-      have hPeval : P.eval (q ^ (N + 1)) = ∑ k ∈ range (n + 1),
-          S n k * (fallingInterpPoly q r k).eval (q ^ (N + 1)) := by
-        dsimp only [P]
-        rw [← Polynomial.coe_evalRingHom, map_sum]
-        refine sum_congr rfl fun k _ => ?_
-        simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul]
-      rw [hPeval]
-      calc ∑ k ∈ range (n + 1), S n k * (fallingInterpPoly q r k).eval (q ^ (N + 1))
-          = ∑ k ∈ range (n + 1), S n k * (q ^ (k * (k - 1) / 2) *
-              ∑ i ∈ range (N + 1), q ^ (i * r) *
-                ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) := by
-            refine sum_congr rfl fun k _ => ?_
-            rw [fallingInterpPoly_eval hq0 hq1 hr k (N + 1)]
-        _ = ∑ i ∈ range (N + 1), q ^ (r * i) * ∑ k ∈ range (n + 1),
-              q ^ (k * (k - 1) / 2) * S n k * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) := by
-            simp_rw [mul_sum]
-            rw [sum_comm]
-            refine sum_congr rfl fun i _ => ?_
-            refine sum_congr rfl fun k _ => ?_
-            rw [mul_comm r i]
-            ring
-        _ = ∑ i ∈ range (N + 1), q ^ (r * i) * qBracket q i ^ n := by
-            refine sum_congr rfl fun i _ => ?_
-            rw [← hS n (i : ℝ)]
+      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, hF]
+      simp_rw [hS n, mul_sum]
+      rw [sum_comm]
+      refine sum_congr rfl fun i _ => ?_
+      refine sum_congr rfl fun k _ => ?_
+      rw [mul_comm r i]
+      ring
     exact Polynomial.eq_of_infinite_eval_eq P (powerSumPoly q r n) (hinf.mono hsub)
   have hlim1 : Tendsto (fun x : ℝ => P.eval (q ^ x) / qBracket q x) (𝓝[≠] 0)
       (𝓝 (extendedCarlitzBetaPoly q r n 0)) := by
@@ -803,17 +527,14 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
             ∏ j ∈ range (i + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) * S n k)) := by
     have heq : (fun x : ℝ => P.eval (q ^ x) / qBracket q x) =
         fun x : ℝ => ∑ k ∈ range (n + 1),
-          ((fallingInterpPoly q r k).eval (q ^ x) / qBracket q x) * S n k := by
+          ((F k).eval (q ^ x) / qBracket q x) * S n k := by
       funext x
-      dsimp only [P]
-      rw [← Polynomial.coe_evalRingHom, map_sum, sum_div]
+      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, sum_div]
       refine sum_congr rfl fun k _ => ?_
-      simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul]
       ring
     rw [heq]
     refine tendsto_finsetSum (range (n + 1)) fun k _ => ?_
-    have hk := tendsto_qInterpolant_div_qBracket q hq0 hq1 r k hr (fallingInterpPoly q r k)
-      (fun N _ => fallingInterpPoly_eval hq0 hq1 hr k N)
+    have hk := tendsto_qInterpolant_div_qBracket q hq0 hq1 r k hr (F k) (fun N _ => hF k N)
     exact hk.mul_const (S n k)
   exact tendsto_nhds_unique hlim1 hlim2
 

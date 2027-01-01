@@ -177,12 +177,6 @@ private lemma rateScoreLog_eq_zero {a b : ℝ} (hb : 0 < b) {s : ι → ℝ} (hs
     {k : ι → ℕ} (h : rateScore a b s k = 0) : rateScoreLog a b s k = 0 := by
   rw [← rateScore_mul_self hb hs, h, zero_mul]
 
-private lemma rateScore_eq_zero_of_log {a b : ℝ} (hb : 0 < b) {s : ι → ℝ} (hs : ∀ i, 0 < s i)
-    {k : ι → ℕ} (h : rateScoreLog a b s k = 0) : rateScore a b s k = 0 := by
-  have := rateScore_mul_self (a := a) hb hs k
-  rw [h] at this
-  exact (mul_eq_zero.1 this).resolve_right hb.ne'
-
 /-- **The rate root solves the rate score equation.** For `a > 0`, positive size factors and some
 positive count, `b̂(a) > 0` and `∂ℓ/∂b (a, b̂(a)) = 0`. -/
 theorem rateRoot_spec {a : ℝ} [Nonempty ι] (ha : 0 < a) {s : ι → ℝ} (hs : ∀ i, 0 < s i)

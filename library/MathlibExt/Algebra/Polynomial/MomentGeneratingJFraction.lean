@@ -175,7 +175,6 @@ private lemma sub_C_eq_X_mul_of_coeff (H J : PowerSeries ℝ) (c : ℝ)
 private lemma hFeq (L : Polynomial ℝ →ₗ[ℝ] ℝ) (p : ℕ → Polynomial ℝ) (α β : ℕ → ℝ)
     (F : ℕ → PowerSeries ℝ)
     (hF : ∀ n k, PowerSeries.coeff k (F n) = L (Polynomial.X ^ k * p n))
-    (hC : ∀ (a : ℝ) (q : Polynomial ℝ), L (Polynomial.C a * q) = a * L q)
     (hX0 : ∀ k, Polynomial.X ^ (k + 1) * p 0
       = Polynomial.X ^ k * p 1 + Polynomial.C (α 0) * (Polynomial.X ^ k * p 0))
     (hXn : ∀ n k, 1 ≤ n → Polynomial.X ^ (k + 1) * p n
@@ -186,6 +185,7 @@ private lemma hFeq (L : Polynomial ℝ →ₗ[ℝ] ℝ) (p : ℕ → Polynomial 
     ∧ (∀ n, 1 ≤ n → F n - PowerSeries.C (L (p n))
       = PowerSeries.X * (F (n + 1) + PowerSeries.C (α n) * F n
         + PowerSeries.C (β n) * F (n - 1))) := by
+  have hC := hCsmul L
   have h0 : ∀ n, PowerSeries.coeff 0 (F n) = L (p n) := fun n => by
     rw [hF n 0, pow_zero, one_mul]
   refine ⟨sub_C_eq_X_mul_of_coeff _ _ _ (h0 0) fun K => ?_,
@@ -323,8 +323,6 @@ theorem moment_generating_function_as_J_fraction_general
     intro n
     rw [hP n, map_prod]
     simp [hS0]
-  have hCsmul' : ∀ (a : ℝ) (q : Polynomial ℝ), L (Polynomial.C a * q) = a * L q :=
-    fun a q => hCsmul L a q
   have hXp0' : Polynomial.X * p 0 = p 1 + Polynomial.C (α 0) * p 0 := hXp0 p α h0 h1
   have hXpn' : ∀ n, 1 ≤ n → Polynomial.X * p n
       = p (n + 1) + Polynomial.C (α n) * p n + Polynomial.C (β n) * p (n - 1) :=
@@ -336,7 +334,7 @@ theorem moment_generating_function_as_J_fraction_general
       = Polynomial.X ^ k * p (n + 1) + Polynomial.C (α n) * (Polynomial.X ^ k * p n)
         + Polynomial.C (β n) * (Polynomial.X ^ k * p (n - 1)) :=
     fun n k hn => hXkn p α β hXpn' n k hn
-  obtain ⟨hFeq0eq, hFeq2⟩ := hFeq L p α β F hF hCsmul' hX0' hXn'
+  obtain ⟨hFeq0eq, hFeq2⟩ := hFeq L p α β F hF hX0' hXn'
   have hbridge : ∀ φ : PowerSeries ℝ,
       PowerSeries.coeff 0 φ = PowerSeries.constantCoeff φ :=
     fun φ => congrFun PowerSeries.coeff_zero_eq_constantCoeff φ
@@ -417,22 +415,20 @@ theorem moment_generating_function_as_J_fraction_general
   exact ⟨S, hS0, hGfinal, fun n => (mul_comm _ _).trans (hSeq α β S hS n)⟩
 
 /--
-**Moment generating function as a J-fraction.** Let $p_0, p_1, \dots$ be real polynomials, each
-$p_n$ monic of degree $n$, let $L$ be an $\mathbb{R}$-linear functional on $\mathbb{R}[x]$, and
-let $(\alpha_n)$, $(\beta_n)$ and $(\mu_k)$ be real sequences. Suppose that $p_0 = 1$,
-$p_1 = x - \alpha_0$ and $p_{n+1} = (x - \alpha_n) p_n - \beta_n p_{n-1}$ for $n \ge 1$, that
-$\beta_n \ne 0$ for $n \ge 1$, that the $p_n$ are orthogonal for $L$, meaning $L(p_m p_n) = 0$
-for $m \ne n$ and $L(p_n^2) \ne 0$ for every $n$, that $\mu_k = L(x^k)$ for every $k$, and that
-$\mu_0 \ne 0$. Let $g = \sum_{k \ge 0} \mu_k x^k$ be the moment generating function. Then there
-are formal power series $S_0, S_1, \dots$ over $\mathbb{R}$, each with constant term $1$, such
-that $g = \mu_0 S_0$ and $S_n (1 - \alpha_n x - \beta_{n+1} x^2 S_{n+1}) = 1$ for every
-$n \ge 0$.
+**Moment generating function as a J-fraction.** Let $p_0, p_1, \dots$ be real polynomials, let
+$L$ be an $\mathbb{R}$-linear functional on $\mathbb{R}[x]$, and let $(\alpha_n)$, $(\beta_n)$
+and $(\mu_k)$ be real sequences. Suppose that $p_0 = 1$, $p_1 = x - \alpha_0$ and
+$p_{n+1} = (x - \alpha_n) p_n - \beta_n p_{n-1}$ for $n \ge 1$, that $L(p_m p_n) = 0$ for
+$m \ne n$, and that $\mu_k = L(x^k)$ for every $k$. Let $g = \sum_{k \ge 0} \mu_k x^k$ be the
+moment generating function. Then there are formal power series $S_0, S_1, \dots$ over
+$\mathbb{R}$, each with constant term $1$, such that $g = \mu_0 S_0$ and
+$S_n (1 - \alpha_n x - \beta_{n+1} x^2 S_{n+1}) = 1$ for every $n \ge 0$.
 
 These equations present $g$ as the J-fraction
 $\mu_0 / (1 - \alpha_0 x - \beta_1 x^2 / (1 - \alpha_1 x - \beta_2 x^2 / \cdots))$ with tails
-$S_n$. The hypotheses that each $p_n$ is monic of degree $n$, that $\beta_n \ne 0$, that
-$L(p_n^2) \ne 0$ and that $\mu_0 \ne 0$ are not needed, and orthogonality is used only through
-$L(p_n) = 0$ for $n \ge 1$.
+$S_n$. The source's theorem, which also assumes that each $p_n$ is monic of degree $n$, that
+$\beta_n \ne 0$ for $n \ge 1$, that $L(p_n^2) \ne 0$ for every $n$ and that $\mu_0 \ne 0$, is a
+special case. Orthogonality is used only through $L(p_n) = 0$ for $n \ge 1$.
 
 The source's recurrence line reads $\beta_n(x)$; it is read as $\beta_n p_{n-1}$, as in the
 surrounding lines 315–317 and 364–366 of the source.
@@ -451,16 +447,12 @@ theorem moment_generating_function_as_J_fraction
     (α β : ℕ → ℝ)
     (μ : ℕ → ℝ)
     (g : PowerSeries ℝ) :
-    (∀ n : ℕ, (p n).Monic ∧ (p n).natDegree = n) →
     (p 0 = 1) →
     (p 1 = Polynomial.X - Polynomial.C (α 0)) →
     (∀ n : ℕ, 1 ≤ n → p (n + 1) = (Polynomial.X - Polynomial.C (α n)) * p n - Polynomial.C (β n) * p
       (n - 1)) →
-    (∀ n : ℕ, 1 ≤ n → β n ≠ 0) →
     (∀ m n : ℕ, m ≠ n → L (p m * p n) = 0) →
-    (∀ n : ℕ, L (p n * p n) ≠ 0) →
     (∀ k : ℕ, μ k = L (Polynomial.X ^ k)) →
-    (μ 0 ≠ 0) →
     (g = PowerSeries.mk μ) →
     ∃ S : ℕ → PowerSeries ℝ,
       (∀ n : ℕ, PowerSeries.constantCoeff (S n) = 1) ∧
@@ -468,7 +460,7 @@ theorem moment_generating_function_as_J_fraction
       ∀ n : ℕ, S n *
         (1 - PowerSeries.C (α n) * PowerSeries.X - PowerSeries.C (β (n + 1)) * PowerSeries.X ^ 2 * S
         (n + 1)) = 1 := by
-  intro _ h0 h1 hrec _ horth _ hμ _ hg
+  intro h0 h1 hrec horth hμ hg
   subst hg
   have hLp : ∀ n : ℕ, 1 ≤ n → L (p n) = 0 := fun n hn => by
     simpa [h0] using horth n 0 (by omega)

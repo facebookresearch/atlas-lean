@@ -95,7 +95,9 @@ a formula in the event, of the product over the `m` clauses of `1 / C(n, k)` for
 
 Source: OpenAI, [FixedClauseThreshold.lean, lines 5–8](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FixedClauseThreshold.lean#L5-L8):
 proper clauses choose distinct variables uniformly with independent fair signs, and formulas
-are independent uniform clause draws with replacement. -/
+are independent uniform clause draws with replacement.
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem formulaProbability_eq_support_sign_product (n k m : ℕ) (hk : k ≤ n)
     (event : Formula n k m → Prop) :
     formulaProbability n k m event =

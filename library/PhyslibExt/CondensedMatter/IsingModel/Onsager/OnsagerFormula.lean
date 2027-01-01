@@ -41,7 +41,7 @@ convergence and continuity only.
 
 - `main_high_temperature_expansion` : the high-temperature expansion on any finite graph
 - `main_critical_beta_value` : `sinh 2β_c = 1`
-- `main_critical_beta_unique` : `β_c` is the unique positive solution
+- `main_critical_beta_unique` : `β_c` is the unique real solution
 - `main_pressure_continuous_at_critical` : Onsager's pressure is continuous at `β_c`
 - `main_torus_pressure_decomposition` : the torus pressure through the even-subgraph sum
 - `main_free_energy` : Onsager's formula
@@ -114,10 +114,10 @@ theorem main_critical_beta_value :
     Real.sinh (2 * ons_betaC) = 1 :=
   ons_betaC_sinh
 
-/-- `β_c` is the only positive `β` with `sinh 2β = 1`. -/
-theorem main_critical_beta_unique (beta : ℝ) (hbeta : 0 < beta) :
+/-- `β_c` is the unique real `β` with `sinh 2β = 1`. -/
+theorem main_critical_beta_unique (beta : ℝ) :
     Real.sinh (2 * beta) = 1 ↔ beta = ons_betaC :=
-  ons_betaC_unique beta hbeta
+  ons_betaC_unique beta
 
 /-- Onsager's pressure is continuous at `β_c`. Its non-analyticity there is not proved here. -/
 lemma main_pressure_continuous_at_critical :

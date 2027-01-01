@@ -3,6 +3,8 @@
 The pages introduce mapping classes, intersection numbers, Dehn twists and their relations. They also discuss generation and the curve complex, as well as the action of mapping classes on first homology and their outer action on the surface fundamental group.
 
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
+- [Extended mapping class group of an orientable surface](extended-mapping-class-group-of-a-surface.md)
+- [Pure mapping class group of an orientable surface](pure-mapping-class-group-of-a-surface.md)
 - [Geometric and algebraic intersection numbers on a surface](geometric-and-algebraic-intersection-numbers.md)
 - [Bigon criterion for minimal position of curves](bigon-criterion-for-minimal-position.md)
 - [Mapping class group of the torus is SL_2(Z)](mapping-class-group-of-torus.md)
@@ -19,6 +21,11 @@ The pages introduce mapping classes, intersection numbers, Dehn twists and their
 - [Teichmüller displacement of a mapping class](teichmuller-displacement-of-a-mapping-class.md)
 - [Short curves along a minimizing sequence for an unattained displacement](short-curves-along-minimizing-sequences.md)
 - [A reduction system from short curve iterates](reduction-by-short-curve-iterates.md)
-- [An invariant Teichmüller line at a positive displacement minimum](invariant-line-at-minimal-displacement.md)
+- [Continuation of a marked Teichmüller segment](continuation-of-a-marked-teichmuller-segment.md)
+- [Translation along a line through a displacement minimizer](translation-along-a-line-through-a-displacement-minimizer.md)
 - [Nielsen–Thurston classification of surface homeomorphisms](classification-of-mapping-classes.md)
 - [Masur–Minsky theorem: hyperbolicity of the curve complex](masur-minsky-hyperbolicity-of-curve-complex.md)
+- [The arc-and-curve graph of a surface](arc-and-curve-graph-of-a-surface.md)
+- [Unicorn paths in the arc graph](unicorn-paths.md)
+- [Unicorn triangles are 1-slim](unicorn-triangle-slimness.md)
+- [A 2-Lipschitz retraction onto the curve graph](arc-and-curve-graph-retraction.md)

@@ -62,22 +62,6 @@ variable {Ω ι : Type*}
 
 section Order
 
-private theorem mm_a_step_of_le {F : (ι → ℝ) → ι → ℝ}
-    {U : ℕ → ι → ℝ}
-    (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
-    (k : ℕ) (h : F (U k) ≤ U k) :
-    F (U k) ≤ U (k + 1) ∧ U (k + 1) ≤ U k := by
-  have e := congrFun (hU k)
-  constructor
-  · intro i
-    have hi : F (U k) i ≤ U k i := h i
-    have hei : U (k + 1) i = (U k i + F (U k) i) / 2 := e i
-    linarith
-  · intro i
-    have hi : F (U k) i ≤ U k i := h i
-    have hei : U (k + 1) i = (U k i + F (U k) i) / 2 := e i
-    linarith
-
 /-- **Lemma 4, upper sequence** (Tsitsiklis 1994, p. 193, eq. (16)). For a monotone map `F`, if
 `U (k + 1) = (U k + F (U k)) / 2` for every `k` and `F (U 0) ≤ U 0`, then
 `F (U k) ≤ U (k + 1) ≤ U k` for every `k`. -/
@@ -85,28 +69,13 @@ theorem apply_le_succ_le_of_avg {F : (ι → ℝ) → ι → ℝ} (hmono : Monot
     {U : ℕ → ι → ℝ} (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
     (h0 : F (U 0) ≤ U 0) (k : ℕ) :
     F (U k) ≤ U (k + 1) ∧ U (k + 1) ≤ U k := by
+  have hstep : ∀ k, F (U k) ≤ U k → F (U k) ≤ U (k + 1) ∧ U (k + 1) ≤ U k := by
+    intro k h
+    rw [hU]
+    exact ⟨fun i => by linarith [h i], fun i => by linarith [h i]⟩
   induction k with
-  | zero => exact mm_a_step_of_le hU 0 h0
-  | succ k ih =>
-    obtain ⟨hFk, hUk⟩ := ih
-    have hle : F (U (k + 1)) ≤ U (k + 1) := le_trans (hmono hUk) hFk
-    exact mm_a_step_of_le hU (k + 1) hle
-
-private theorem mm_a_step_of_ge {F : (ι → ℝ) → ι → ℝ}
-    {L : ℕ → ι → ℝ}
-    (hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2)
-    (k : ℕ) (h : L k ≤ F (L k)) :
-    L k ≤ L (k + 1) ∧ L (k + 1) ≤ F (L k) := by
-  have e := congrFun (hL k)
-  constructor
-  · intro i
-    have hi : L k i ≤ F (L k) i := h i
-    have hei : L (k + 1) i = (L k i + F (L k) i) / 2 := e i
-    linarith
-  · intro i
-    have hi : L k i ≤ F (L k) i := h i
-    have hei : L (k + 1) i = (L k i + F (L k) i) / 2 := e i
-    linarith
+  | zero => exact hstep 0 h0
+  | succ k ih => exact hstep (k + 1) ((hmono ih.2).trans ih.1)
 
 /-- **Lemma 4, lower sequence** (Tsitsiklis 1994, p. 193, eq. (17)). For a monotone map `F`, if
 `L (k + 1) = (L k + F (L k)) / 2` for every `k` and `L 0 ≤ F (L 0)`, then
@@ -115,32 +84,11 @@ theorem le_succ_le_apply_of_avg {F : (ι → ℝ) → ι → ℝ} (hmono : Monot
     {L : ℕ → ι → ℝ} (hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2)
     (h0 : L 0 ≤ F (L 0)) (k : ℕ) :
     L k ≤ L (k + 1) ∧ L (k + 1) ≤ F (L k) := by
-  induction k with
-  | zero => exact mm_a_step_of_ge hL 0 h0
-  | succ k ih =>
-    obtain ⟨hLk, hFk⟩ := ih
-    have hle : L (k + 1) ≤ F (L (k + 1)) := le_trans hFk (hmono hLk)
-    exact mm_a_step_of_ge hL (k + 1) hle
-
-private theorem mm_a_xstar_le_of_avg {F : (ι → ℝ) → ι → ℝ}
-    (hmono : Monotone F) {xstar : ι → ℝ} (hfix : F xstar = xstar)
-    {U : ℕ → ι → ℝ}
-    (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
-    (h0 : F (U 0) ≤ U 0) (hlow : xstar ≤ U 0) (k : ℕ) :
-    xstar ≤ U k := by
-  induction k with
-  | zero => exact hlow
-  | succ k ih =>
-    have hstep := (apply_le_succ_le_of_avg hmono hU h0 k).1
-    have h1 : F xstar ≤ U (k + 1) := le_trans (hmono ih) hstep
-    rwa [hfix] at h1
-
-private theorem mm_a_antitone_of_avg {F : (ι → ℝ) → ι → ℝ}
-    (hmono : Monotone F) {U : ℕ → ι → ℝ}
-    (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
-    (h0 : F (U 0) ≤ U 0) : Antitone U :=
-  antitone_nat_of_succ_le fun k =>
-    (apply_le_succ_le_of_avg hmono hU h0 k).2
+  -- the upper sequence for the map `y ↦ -F (-y)` and the sequence `-L k`
+  have h := apply_le_succ_le_of_avg (F := fun y => -F (-y)) (U := fun k => -L k)
+    (fun _ _ h => neg_le_neg (hmono (neg_le_neg h)))
+    (fun k => by funext i; simp only [hL, Pi.neg_apply, neg_neg]; ring) (by simpa using h0) k
+  simpa [and_comm] using h
 
 /-- For a continuous map `F` such that every fixed point of `F` equals `xstar`, if
 `U (k + 1) = (U k + F (U k)) / 2` for every `k` and each coordinate `U k i` converges to `V i`,
@@ -178,38 +126,16 @@ theorem tendsto_of_avg_of_apply_le {F : (ι → ℝ) → ι → ℝ} (hmono : Mo
     {U : ℕ → ι → ℝ} (hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2)
     (h0 : F (U 0) ≤ U 0) (hlow : xstar ≤ U 0) :
     Tendsto U atTop (𝓝 xstar) := by
-  have hanti : Antitone U := mm_a_antitone_of_avg hmono hU h0
-  set V : ι → ℝ := fun i => ⨅ k, U k i with hVdef
-  have hcoord : ∀ i, Tendsto (fun k => U k i) atTop (𝓝 (V i)) := by
-    intro i
-    have hmon : Antitone (fun k => U k i) := fun m n h => hanti h i
-    have hbdd : BddBelow (Set.range (fun k => U k i)) := by
-      refine ⟨xstar i, ?_⟩
-      rintro _ ⟨k, rfl⟩
-      exact (mm_a_xstar_le_of_avg hmono hfix hU h0 hlow k) i
-    have hlim := tendsto_atTop_ciInf hmon hbdd
-    simpa [hVdef] using hlim
-  exact mm_a_tendsto_of_coord_tendsto hcont huniq hU hcoord
-
-private theorem mm_a_le_xstar_of_avg {F : (ι → ℝ) → ι → ℝ}
-    (hmono : Monotone F) {xstar : ι → ℝ} (hfix : F xstar = xstar)
-    {L : ℕ → ι → ℝ}
-    (hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2)
-    (h0 : L 0 ≤ F (L 0)) (hup : L 0 ≤ xstar) (k : ℕ) :
-    L k ≤ xstar := by
-  induction k with
-  | zero => exact hup
-  | succ k ih =>
-    have hstep := (le_succ_le_apply_of_avg hmono hL h0 k).2
-    have h1 : L (k + 1) ≤ F xstar := le_trans hstep (hmono ih)
-    rwa [hfix] at h1
-
-private theorem mm_a_monotone_of_avg {F : (ι → ℝ) → ι → ℝ}
-    (hmono : Monotone F) {L : ℕ → ι → ℝ}
-    (hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2)
-    (h0 : L 0 ≤ F (L 0)) : Monotone L :=
-  monotone_nat_of_le_succ fun k =>
-    (le_succ_le_apply_of_avg hmono hL h0 k).1
+  have hstep := apply_le_succ_le_of_avg hmono hU h0
+  have hanti : Antitone U := antitone_nat_of_succ_le fun k => (hstep k).2
+  have hlb : ∀ k, xstar ≤ U k := by
+    intro k
+    induction k with
+    | zero => exact hlow
+    | succ k ih => exact (hfix.ge.trans (hmono ih)).trans (hstep k).1
+  exact mm_a_tendsto_of_coord_tendsto hcont huniq hU fun i =>
+    tendsto_atTop_ciInf (fun _ _ h => hanti h i)
+      ⟨xstar i, by rintro _ ⟨k, rfl⟩; exact hlb k i⟩
 
 /-- **Lemma 5, lower sequence** (Tsitsiklis 1994, p. 193). For a monotone, continuous map `F`
 whose only fixed point is `xstar`, if `L (k + 1) = (L k + F (L k)) / 2` for every `k`,
@@ -220,18 +146,13 @@ theorem tendsto_of_avg_of_le_apply {F : (ι → ℝ) → ι → ℝ} (hmono : Mo
     {L : ℕ → ι → ℝ} (hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2)
     (h0 : L 0 ≤ F (L 0)) (hup : L 0 ≤ xstar) :
     Tendsto L atTop (𝓝 xstar) := by
-  have hmonL : Monotone L := mm_a_monotone_of_avg hmono hL h0
-  set V : ι → ℝ := fun i => ⨆ k, L k i with hVdef
-  have hcoord : ∀ i, Tendsto (fun k => L k i) atTop (𝓝 (V i)) := by
-    intro i
-    have hmon : Monotone (fun k => L k i) := fun m n h => hmonL h i
-    have hbdd : BddAbove (Set.range (fun k => L k i)) := by
-      refine ⟨xstar i, ?_⟩
-      rintro _ ⟨k, rfl⟩
-      exact (mm_a_le_xstar_of_avg hmono hfix hL h0 hup k) i
-    have hlim := tendsto_atTop_ciSup hmon hbdd
-    simpa [hVdef] using hlim
-  exact mm_a_tendsto_of_coord_tendsto hcont huniq hL hcoord
+  -- the upper sequence for the map `y ↦ -F (-y)`, its fixed point `-xstar` and the sequence `-L k`
+  have h := tendsto_of_avg_of_apply_le (F := fun y => -F (-y)) (U := fun k => -L k)
+    (xstar := -xstar) (fun _ _ h => neg_le_neg (hmono (neg_le_neg h))) (by fun_prop)
+    (by simp [hfix]) (fun y hy => neg_eq_iff_eq_neg.mp (huniq (-y) (neg_eq_iff_eq_neg.mp hy)))
+    (fun k => by funext i; simp only [hL, Pi.neg_apply, neg_neg]; ring) (by simpa using h0)
+    (neg_le_neg hup)
+  simpa using h.neg
 
 end Order
 
@@ -306,6 +227,31 @@ theorem add_restart_le_of_monotone {F : (ι → ℝ) → ι → ℝ} {α w : ι 
     (fun s => by rw [mm_b_restart_succ]; ring) n
   linarith
 
+/-- Upper half of the order box step, for one coordinate. Let `a` and `y` be real sequences, let
+`R t₀` be a real sequence for every start `t₀`, and let `u` and `f` be real numbers. Suppose that
+`a t ∈ [0, 1]` for every `t` and the partial sums of `a` tend to infinity, that `y t ≤ u` for every
+late enough `t`, that every late enough `t₀` satisfies
+`y (t₀ + n) ≤ f + (u - f) * ∏ s < n, (1 - a (t₀ + s)) + R t₀ n` for every `n`, and that, for every
+`δ > 0`, every late enough `t₀` satisfies `|R t₀ n| ≤ δ` for every `n`. Then `y t ≤ (u + f) / 2`
+for every late enough `t`. -/
+private theorem eventually_le_avg {a y : ℕ → ℝ} {R : ℕ → ℕ → ℝ} {u f : ℝ}
+    (ha : ∀ t, a t ∈ Set.Icc (0 : ℝ) 1)
+    (hdiv : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop)
+    (hyu : ∀ᶠ t in atTop, y t ≤ u)
+    (hy : ∀ᶠ t₀ in atTop, ∀ n,
+      y (t₀ + n) ≤ f + (u - f) * ∏ s ∈ Finset.range n, (1 - a (t₀ + s)) + R t₀ n)
+    (hR : ∀ δ > 0, ∀ᶠ t₀ in atTop, ∀ n, |R t₀ n| ≤ δ) :
+    ∀ᶠ t in atTop, y t ≤ (u + f) / 2 := by
+  rcases le_or_gt u f with h | h
+  · exact hyu.mono fun t ht => by linarith
+  obtain ⟨t₀, hy₀, hR₀⟩ := (hy.and (hR ((u - f) / 4) (by linarith))).exists
+  have hprod := (tendsto_prod_one_sub_of_tendsto_sum ha hdiv t₀).eventually_le_const
+    (show (0 : ℝ) < 1 / 4 by norm_num)
+  filter_upwards [(tendsto_sub_atTop_nat t₀).eventually hprod, eventually_ge_atTop t₀] with t ht htt
+  have hyt := hy₀ (t - t₀)
+  rw [Nat.add_sub_cancel' htt] at hyt
+  linarith [mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr h.le), (abs_le.mp (hR₀ (t - t₀))).2]
+
 /-- **Order box step** (Tsitsiklis 1994, p. 195, Lemma 7 and its symmetric form). For finitely
 many coordinates, let `x` follow the asynchronous update with a monotone map `F`. Along a path
 `ω` on which the steps lie in `[0, 1]` and have divergent sums, every delayed index tends to
@@ -321,142 +267,26 @@ theorem order_box_step [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι 
     {L U : ι → ℝ} {T : ℕ} (hT : ∀ t ≥ T, L ≤ x t ω ∧ x t ω ≤ U) :
     ∃ T', ∀ t ≥ T', (fun i => (L i + F L i) / 2) ≤ x t ω ∧
       x t ω ≤ fun i => (U i + F U i) / 2 := by
-  classical
-  obtain ⟨s, hs⟩ := (Set.finite_univ : (Set.univ : Set ι).Finite).exists_finset_coe
-  have hmem : ∀ i : ι, i ∈ s := by
-    intro i
-    have h : i ∈ (↑s : Set ι) := by
-      rw [hs]
-      exact Set.mem_univ i
-    exact Finset.mem_coe.mp h
-  set G : Finset ℝ :=
-    Finset.image (fun i => U i - F U i) s ∪ Finset.image (fun i => F L i - L i) s with hG
-  set S : Finset ℝ := insert 1 (Finset.filter (fun g => 0 < g) G) with hS
-  have h1S : (1 : ℝ) ∈ S := by
-    rw [hS]
-    exact Finset.mem_insert_self 1 _
-  have hSpos : ∀ g ∈ S, 0 < g := by
-    intro g hg
-    rw [hS] at hg
-    simp only [Finset.mem_insert, Finset.mem_filter] at hg
-    rcases hg with rfl | ⟨-, hpos⟩
-    · norm_num
-    · exact hpos
-  have hSne : S.Nonempty := ⟨1, h1S⟩
-  have hminpos : 0 < Finset.min' S hSne := hSpos _ (Finset.min'_mem S hSne)
-  have hle : ∀ g ∈ S, Finset.min' S hSne ≤ g := fun g hg => Finset.min'_le S g hg
-  set δ : ℝ := Finset.min' S hSne / 4 with hδ
-  have hδ0 : 0 < δ := by
-    rw [hδ]
-    linarith
-  have hδU : ∀ i, 0 < U i - F U i → δ ≤ (U i - F U i) / 4 := by
-    intro i hi
-    rw [hδ]
-    have hgi : U i - F U i ∈ S := by
-      rw [hS]
-      simp only [Finset.mem_insert, Finset.mem_filter, hG, Finset.mem_union,
-        Finset.mem_image]
-      exact Or.inr ⟨Or.inl ⟨i, hmem i, rfl⟩, hi⟩
-    have h := hle _ hgi
-    linarith
-  have hδL : ∀ i, 0 < F L i - L i → δ ≤ (F L i - L i) / 4 := by
-    intro i hi
-    rw [hδ]
-    have hgi : F L i - L i ∈ S := by
-      rw [hS]
-      simp only [Finset.mem_insert, Finset.mem_filter, hG, Finset.mem_union,
-        Finset.mem_image]
-      exact Or.inr ⟨Or.inr ⟨i, hmem i, rfl⟩, hi⟩
-    have h := hle _ hgi
-    linarith
-  have hdelay : ∀ᶠ t in atTop, ∀ i j, T ≤ τ i j t ω :=
-    Filter.eventually_all.mpr fun i =>
-      Filter.eventually_all.mpr fun j =>
-        (hτ_lim i j).eventually (Filter.eventually_ge_atTop T)
-  obtain ⟨Td, hTd⟩ := Filter.eventually_atTop.mp hdelay
-  obtain ⟨TW, hTW⟩ := hW δ hδ0
-  set t₀ := max (max T Td) TW with ht₀def
-  have ht₀T : T ≤ t₀ := by
-    rw [ht₀def]
-    exact le_trans (le_max_left T Td) (le_max_left (max T Td) TW)
-  have ht₀Td : Td ≤ t₀ := by
-    rw [ht₀def]
-    exact le_trans (le_max_right T Td) (le_max_left (max T Td) TW)
-  have ht₀TW : TW ≤ t₀ := by
-    rw [ht₀def]
-    exact le_max_right (max T Td) TW
-  have h0U : x t₀ ω ≤ U := (hT t₀ ht₀T).2
-  have h0L : L ≤ x t₀ ω := (hT t₀ ht₀T).1
-  have hdelU : ∀ i n, delayedState x τ i (t₀ + n) ω ≤ U := by
-    intro i n j
-    change x (τ i j (t₀ + n) ω) ω j ≤ U j
-    have hτT : T ≤ τ i j (t₀ + n) ω := hTd (t₀ + n) (by omega) i j
-    exact (hT _ hτT).2 j
-  have hdelL : ∀ i n, L ≤ delayedState x τ i (t₀ + n) ω := by
-    intro i n j
-    change L j ≤ x (τ i j (t₀ + n) ω) ω j
-    have hτT : T ≤ τ i j (t₀ + n) ω := hTd (t₀ + n) (by omega) i j
-    exact (hT _ hτT).1 j
-  have hUp : ∀ i n, x (t₀ + n) ω i ≤
-      F U i + (U i - F U i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
-        restart (α i) (w i) t₀ n ω :=
-    fun i n => le_add_restart_of_monotone hx hmono hα h0U hdelU i n
-  have hLo : ∀ i n, F L i + (L i - F L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) +
-        restart (α i) (w i) t₀ n ω ≤ x (t₀ + n) ω i :=
-    fun i n => add_restart_le_of_monotone hx hmono hα h0L hdelL i n
-  have hprod : ∀ i, Tendsto
-      (fun n => ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω)) atTop (𝓝 0) :=
-    fun i => tendsto_prod_one_sub_of_tendsto_sum (hα i) (hα_div i) t₀
-  have h1i : ∀ i, ∀ᶠ n in atTop,
-      ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) < 1 / 4 :=
-    fun i => (hprod i).eventually (eventually_lt_nhds (show (0 : ℝ) < 1 / 4 by norm_num))
-  have hUnif : ∀ᶠ n in atTop, ∀ i,
-      ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤ 1 / 4 :=
-    Filter.eventually_all.mpr fun i => (h1i i).mono fun n hn => le_of_lt hn
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hUnif
-  refine ⟨t₀ + N, fun t ht => ?_⟩
-  have htt0 : t₀ ≤ t := by omega
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le htt0
-  have hnN : N ≤ n := by omega
-  have htT : T ≤ t₀ + n := by omega
-  constructor
-  · intro i
-    change (L i + F L i) / 2 ≤ x (t₀ + n) ω i
-    by_cases hgap : 0 < F L i - L i
-    · have hP := hN n hnN i
-      have hR := hTW i t₀ ht₀TW n
-      have hRge := (abs_le.mp hR).1
-      have hLo' := hLo i n
-      have hGP : (L i - F L i) / 4 ≤
-          (L i - F L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) := by
-        have h := mul_le_mul_of_nonneg_left hP (le_of_lt hgap)
-        have hlink : (L i - F L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) =
-            -((F L i - L i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω)) := by
-          ring
-        linarith
-      have hδ := hδL i hgap
-      linarith
-    · push Not at hgap
-      have hbox := (hT _ htT).1 i
-      have havg : (L i + F L i) / 2 ≤ L i := by linarith
-      exact le_trans havg hbox
-  · intro i
-    change x (t₀ + n) ω i ≤ (U i + F U i) / 2
-    by_cases hgap : 0 < U i - F U i
-    · have hP := hN n hnN i
-      have hR := hTW i t₀ ht₀TW n
-      have hRle := (abs_le.mp hR).2
-      have hUp' := hUp i n
-      have hGP : (U i - F U i) * ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤
-          (U i - F U i) / 4 := by
-        have h := mul_le_mul_of_nonneg_left hP (le_of_lt hgap)
-        linarith
-      have hδ := hδU i hgap
-      linarith
-    · push Not at hgap
-      have hbox := (hT _ htT).2 i
-      have havg : U i ≤ (U i + F U i) / 2 := by linarith
-      exact le_trans hbox havg
+  have hbox : ∀ᶠ t in atTop, L ≤ x t ω ∧ x t ω ≤ U := eventually_atTop.mpr ⟨T, hT⟩
+  have hdel : ∀ᶠ t₀ in atTop, ∀ t ≥ t₀, ∀ i j, L ≤ x (τ i j t ω) ω ∧ x (τ i j t ω) ω ≤ U :=
+    eventually_forall_ge_atTop.mpr <| eventually_all.mpr fun i => eventually_all.mpr fun j =>
+      (hτ_lim i j).eventually hbox
+  have hR : ∀ i, ∀ δ > 0, ∀ᶠ t₀ in atTop, ∀ n, |restart (α i) (w i) t₀ n ω| ≤ δ :=
+    fun i δ hδ => eventually_atTop.mpr ((hW δ hδ).imp fun _ h => h i)
+  have hup : ∀ i, ∀ᶠ t in atTop, x t ω i ≤ (U i + F U i) / 2 := fun i =>
+    eventually_le_avg (hα i) (hα_div i) (hbox.mono fun t h => h.2 i)
+      ((hbox.and hdel).mono fun t₀ h => le_add_restart_of_monotone hx hmono hα h.1.2
+        (fun i n j => (h.2 (t₀ + n) (Nat.le_add_right t₀ n) i j).2 j) i) (hR i)
+  -- the lower half is the upper half for the negated iterates, map values and noise
+  have hlo : ∀ i, ∀ᶠ t in atTop, -x t ω i ≤ (-L i + -F L i) / 2 := fun i =>
+    eventually_le_avg (R := fun t₀ n => -restart (α i) (w i) t₀ n ω) (hα i) (hα_div i)
+      (hbox.mono fun t h => neg_le_neg (h.1 i))
+      ((hbox.and hdel).mono fun t₀ h n => by
+        linarith [add_restart_le_of_monotone hx hmono hα h.1.1
+          (fun i n j => (h.2 (t₀ + n) (Nat.le_add_right t₀ n) i j).1 j) i n])
+      (by simpa using hR i)
+  obtain ⟨T', hT'⟩ := eventually_atTop.mp ((eventually_all.mpr hlo).and (eventually_all.mpr hup))
+  exact ⟨T', fun t ht => ⟨fun i => by linarith [(hT' t ht).1 i], (hT' t ht).2⟩⟩
 
 /-- **Theorem 2 along one path** (Tsitsiklis 1994, proof of Theorem 2, pp. 193-195). For
 finitely many coordinates, let `x` follow the asynchronous update with a monotone, continuous
@@ -479,99 +309,37 @@ theorem tendsto_of_monotone_of_restart_tail [Finite ι] {F : (ι → ℝ) → ι
     (hbdd : ∃ K, ∀ t i, |x t ω i| ≤ K) :
     Tendsto (fun t => x t ω) atTop (𝓝 xstar) := by
   obtain ⟨K, hK⟩ := hbdd
-  classical
-  have hSnonneg : ∀ i ∈ Set.finite_univ.toFinset, (0 : ℝ) ≤ |xstar i| :=
-    fun i _ => abs_nonneg _
-  have hleS : ∀ i : ι, |xstar i| ≤ ∑ j ∈ Set.finite_univ.toFinset, |xstar j| :=
-    fun i => Finset.single_le_sum hSnonneg
-      ((Set.Finite.mem_toFinset Set.finite_univ).mpr (Set.mem_univ i))
-  set r : ℝ := |K| + ∑ i ∈ Set.finite_univ.toFinset, |xstar i| + 1 with hrdef
-  have hr : 0 < r := by
-    rw [hrdef]
-    have h1 : (0 : ℝ) ≤ |K| := abs_nonneg _
-    have h2 : (0 : ℝ) ≤ ∑ i ∈ Set.finite_univ.toFinset, |xstar i| :=
-      Finset.sum_nonneg hSnonneg
-    linarith
-  set U : ℕ → ι → ℝ :=
-    Nat.rec (motive := fun _ => ι → ℝ) (fun i => xstar i + r)
-      (fun _ prev => fun i => (prev i + F prev i) / 2) with hUdef
-  set L : ℕ → ι → ℝ :=
-    Nat.rec (motive := fun _ => ι → ℝ) (fun i => xstar i - r)
-      (fun _ prev => fun i => (prev i + F prev i) / 2) with hLdef
-  have hU0 : U 0 = fun i => xstar i + r := rfl
-  have hL0 : L 0 = fun i => xstar i - r := rfl
-  have hU : ∀ k, U (k + 1) = fun i => (U k i + F (U k) i) / 2 := fun k => rfl
-  have hL : ∀ k, L (k + 1) = fun i => (L k i + F (L k) i) / 2 := fun k => rfl
-  have hfixi : ∀ i, F xstar i = xstar i := fun i => congrFun hfix i
+  obtain ⟨M, hM⟩ := Finite.exists_le fun j => |xstar j|
+  obtain ⟨r, hr, hKr⟩ : ∃ r, 0 < r ∧ K + M ≤ r :=
+    ⟨max (K + M) 1, lt_max_of_lt_right one_pos, le_max_left _ _⟩
+  let G : (ι → ℝ) → ι → ℝ := fun z i => (z i + F z i) / 2
+  have hG : ∀ z k, G^[k + 1] z = fun i => (G^[k] z i + F (G^[k] z) i) / 2 :=
+    fun z k => Function.iterate_succ_apply' G k z
   have h4 := h4d xstar r hr
-  have h0U : F (U 0) ≤ U 0 := by
-    rw [hU0]
-    refine le_trans h4.2.2 ?_
-    intro i
-    change F xstar i + r ≤ xstar i + r
-    rw [hfixi i]
-  have h0L : L 0 ≤ F (L 0) := by
-    rw [hL0]
-    refine le_trans ?_ h4.1
-    intro i
-    change xstar i - r ≤ F xstar i - r
-    rw [hfixi i]
-  have hlow : xstar ≤ U 0 := by
-    rw [hU0]
-    intro i
-    change xstar i ≤ xstar i + r
-    linarith [hr]
-  have hup : L 0 ≤ xstar := by
-    rw [hL0]
-    intro i
-    change xstar i - r ≤ xstar i
-    linarith [hr]
-  have hUtend :=
-    tendsto_of_avg_of_apply_le (U := U) hmono hcont hfix huniq hU h0U hlow
-  have hLtend :=
-    tendsto_of_avg_of_le_apply (L := L) hmono hcont hfix huniq hL h0L hup
-  have hbox : ∀ k, ∃ T, ∀ t ≥ T, L k ≤ x t ω ∧ x t ω ≤ U k := by
+  rw [hfix] at h4
+  have hUtend := tendsto_of_avg_of_apply_le (U := fun k => G^[k] fun i => xstar i + r) hmono hcont
+    hfix huniq (hG _) h4.2.2 fun i => le_add_of_nonneg_right hr.le
+  have hLtend := tendsto_of_avg_of_le_apply (L := fun k => G^[k] fun i => xstar i - r) hmono hcont
+    hfix huniq (hG _) h4.1 fun i => sub_le_self _ hr.le
+  have hbox : ∀ k, ∃ T, ∀ t ≥ T,
+      G^[k] (fun i => xstar i - r) ≤ x t ω ∧ x t ω ≤ G^[k] fun i => xstar i + r := by
     intro k
     induction k with
     | zero =>
-      refine ⟨0, fun t _ => ⟨fun i => ?_, fun i => ?_⟩⟩
-      · rw [hL0]
-        have habs : |x t ω i| ≤ K := hK t i
-        have hxlo : -K ≤ x t ω i := (abs_le.mp habs).1
-        have hK1 : K ≤ |K| := le_abs_self _
-        rw [hrdef]
-        linarith [hleS i, le_abs_self (xstar i)]
-      · rw [hU0]
-        have habs : |x t ω i| ≤ K := hK t i
-        have hxhi : x t ω i ≤ K := (abs_le.mp habs).2
-        have hK1 : K ≤ |K| := le_abs_self _
-        rw [hrdef]
-        linarith [hleS i, neg_abs_le (xstar i)]
+      refine ⟨0, fun t _ => ⟨fun i => ?_, fun i => ?_⟩⟩ <;>
+        simp only [Function.iterate_zero, id_eq] <;>
+        linarith [abs_le.mp (hK t i), abs_le.mp (hM i)]
     | succ k ih =>
       obtain ⟨T, hT⟩ := ih
-      obtain ⟨T', hT'⟩ := order_box_step hx hmono hα hα_div hτ_lim hW hT
-      refine ⟨T', ?_⟩
-      rwa [← hL k, ← hU k] at hT'
-  rw [tendsto_pi_nhds]
-  intro i
-  change Tendsto (fun t => x t ω i) atTop (𝓝 (xstar i))
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hUi : Tendsto (fun k => U k i) atTop (𝓝 (xstar i)) :=
-    (tendsto_pi_nhds.mp hUtend) i
-  have hLi : Tendsto (fun k => L k i) atTop (𝓝 (xstar i)) :=
-    (tendsto_pi_nhds.mp hLtend) i
-  obtain ⟨kU, hkU⟩ := (Metric.tendsto_nhds.mp hUi ε hε).exists
-  obtain ⟨kL, hkL⟩ := (Metric.tendsto_nhds.mp hLi ε hε).exists
-  obtain ⟨TU, hTU⟩ := hbox kU
-  obtain ⟨TL, hTL⟩ := hbox kL
-  rw [Real.dist_eq, abs_lt] at hkU hkL
-  obtain ⟨_, hkU2⟩ := hkU
-  obtain ⟨hkL1, _⟩ := hkL
-  filter_upwards [eventually_atTop.mpr ⟨TU, fun t ht => (hTU t ht).2 i⟩,
-    eventually_atTop.mpr ⟨TL, fun t ht => (hTL t ht).1 i⟩] with t hxU hxL
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> linarith
+      rw [hG, hG]
+      exact order_box_step hx hmono hα hα_div hτ_lim hW hT
+  refine tendsto_pi_nhds.mpr fun i => tendsto_order.mpr ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · obtain ⟨k, hk⟩ := ((tendsto_pi_nhds.mp hLtend i).eventually_const_lt ha).exists
+    obtain ⟨T, hT⟩ := hbox k
+    exact eventually_atTop.mpr ⟨T, fun t ht => hk.trans_le ((hT t ht).1 i)⟩
+  · obtain ⟨k, hk⟩ := ((tendsto_pi_nhds.mp hUtend i).eventually_lt_const hb).exists
+    obtain ⟨T, hT⟩ := hbox k
+    exact eventually_atTop.mpr ⟨T, fun t ht => ((hT t ht).2 i).trans_lt hk⟩
 
 end Pathwise
 

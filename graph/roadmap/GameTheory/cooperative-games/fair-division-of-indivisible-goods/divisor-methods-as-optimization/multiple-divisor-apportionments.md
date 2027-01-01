@@ -1,12 +1,14 @@
 # Multiple divisor apportionments occur exactly at ties
 
-Let $s$ be a [signpost sequence](signpost-rounding-and-apportionment-set.md) and let $v$ give a nonnegative weight to each of finitely many parties, with at least one positive weight. Write $J=\{j:v_j>0\}$. Let the house size $h$ be a nonnegative integer, with $h\ge |J|$ when $s(1)=0$.
+Let $s$ be a [signpost sequence](signpost-sequence.md) and let $v$ give a nonnegative weight to each of finitely many parties, with at least one positive weight. Write $J=\{j:v_j>0\}$. Let the house size $h$ be a nonnegative integer.
 
-Take $x\in A_v(h)$. A different vector $y\in A_v(h)$ exists if and only if the [max–min inequality](divisor-apportionment-optimality.md) is tight.
+Take $x$ in the [divisor apportionment set](divisor-apportionment-set.md) $A_v(h)$. A different vector $y\in A_v(h)$ exists if and only if the [max–min inequality](max-min-inequality.md) is tight.
 
 $$
 \max_{j\in J}\frac{s(x_j)}{v_j}=\min_{j\in J}\frac{s(x_j+1)}{v_j}.
 $$
+
+Gaffke and Pukelsheim (Corollary 5.2) include the house size assumption of Section 3, that $h\ge |J|$ when $s(1)=0$; because any house size $h$ with $x \in A_v(h)$ automatically satisfies it, the statement without that separate hypothesis is derived here.
 
 ## Sources
 

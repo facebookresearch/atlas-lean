@@ -12,15 +12,19 @@ Here $C^{\mathsf T}$ denotes transpose.
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
+- [Putting each vector's coordinates in a column](../../../../../LinearAlgebra/matrix-algebra/the-coordinate-matrix-of-a-vector-family/putting-each-vector-s-coordinates-in-a-column.md)
 
 ## Proof depends on
 
-- [Bézout matrix of two polynomials in a chosen basis](definition.md)
-- [Free module](../../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Bézout matrix of two polynomials in a chosen basis](definition.md), for the Cayley quotient and its two degree bounds.
+- [Inverting a change of basis matrix](../../../../../LinearAlgebra/matrix-algebra/the-coordinate-matrix-of-a-vector-family/inverting-a-change-of-basis-matrix.md): the columns of $C$ are the $\Phi$-coordinates of the $\Psi$ basis polynomials.
+- [Two basis changes in a bivariate polynomial expansion](two-basis-changes-in-a-bivariate-expansion.md): use $C$ in both variables. The second change contributes $C^{\mathsf T}$ on the right.
 
 ## Expansion
 
-A local page on the change matrix between two ordered bases, and one on transpose in a bilinear expansion, are still needed.
+Compare the direction of the change matrix with Díaz-Toca and Fioravanti, §2,
+after equation (2). Check the order of the two bases with a nonsymmetric change
+matrix.
 
 ## Sources
 

@@ -92,21 +92,6 @@ private lemma centre_value_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   simp only [quadraticPolynomial, quadForm_eq_inner, ha, ha', inner_neg_left]
   linarith
 
-private lemma centre_translation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (hA : A.IsSymm) (b : EuclideanSpace ℝ (Fin n)) (c : ℝ)
-    (a : EuclideanSpace ℝ (Fin n)) (ha : IsCentre A b a)
-    (x : EuclideanSpace ℝ (Fin n)) :
-    quadraticPolynomial A b c (x + a) =
-      quadForm A (WithLp.ofLp x) + quadraticPolynomial A b c a := by
-  have hT := Matrix.isSymmetric_toEuclideanLin_iff.mpr
-    (Matrix.isHermitian_iff_isSymm.mpr hA)
-  change Matrix.toEuclideanLin A a = -b at ha
-  have hcross : ⟪Matrix.toEuclideanLin A x, a⟫ = -⟪b, x⟫ := by
-    rw [hT, ha, inner_neg_right, real_inner_comm b x]
-  simp only [quadraticPolynomial, quadForm_eq_inner, map_add, inner_add_left,
-    inner_add_right, ha, inner_neg_left, hcross]
-  ring
-
 private lemma polynomial_translation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : A.IsSymm) (b : EuclideanSpace ℝ (Fin n)) (c : ℝ)
     (t x : EuclideanSpace ℝ (Fin n)) :
@@ -147,31 +132,16 @@ private lemma kernel_transport {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
       r * ⟪Matrix.toEuclideanLin A (U x), U y⟫)
     (x : EuclideanSpace ℝ (Fin n)) :
     Matrix.toEuclideanLin B x = 0 ↔ Matrix.toEuclideanLin A (U x) = 0 := by
-  constructor
-  · intro hx
-    apply ext_inner_right ℝ
-    intro y
-    have hh := hq x (U.symm y)
-    rw [hx, inner_zero_left, U.apply_symm_apply] at hh
-    rw [inner_zero_left]
-    exact (mul_eq_zero.mp hh.symm).resolve_left hr
-  · intro hx
-    apply ext_inner_right ℝ
-    intro y
-    rw [hq, hx, inner_zero_left, mul_zero, inner_zero_left]
+  rw [ext_iff_inner_right ℝ, ext_iff_inner_right ℝ]
+  simp only [hq, inner_zero_left, mul_eq_zero, hr, false_or]
+  symm
+  apply U.surjective.forall
 
 private lemma kernelComponent_mem {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) :
     Matrix.toEuclideanLin A (kernelComponent A b) = 0 := by
   apply LinearMap.mem_ker.mp
   exact Submodule.starProjection_apply_mem (LinearMap.ker (Matrix.toEuclideanLin A)) b
-
-private lemma kernelComponent_inner {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (b k : EuclideanSpace ℝ (Fin n)) (hk : Matrix.toEuclideanLin A k = 0) :
-    ⟪kernelComponent A b, k⟫ = ⟪b, k⟫ := by
-  change ⟪(LinearMap.ker (Matrix.toEuclideanLin A)).starProjection b, k⟫ = _
-  rw [Submodule.inner_starProjection_left_eq_right,
-    Submodule.starProjection_eq_self_iff.mpr hk]
 
 private lemma motion_kernelComponent {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (hA : A.IsSymm) (b d : EuclideanSpace ℝ (Fin n)) (r : ℝ) (hr : r ≠ 0)
@@ -181,30 +151,21 @@ private lemma motion_kernelComponent {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ
     (hq : ∀ x y, ⟪Matrix.toEuclideanLin B x, y⟫ =
       r * ⟪Matrix.toEuclideanLin A (U x), U y⟫) :
     kernelComponent B d = r • U.symm (kernelComponent A b) := by
-  let K := LinearMap.ker (Matrix.toEuclideanLin B)
-  have hz : K.starProjection (U.symm (kernelComponent A b)) =
-      U.symm (kernelComponent A b) := by
-    apply Submodule.starProjection_eq_self_iff.mpr
-    apply (kernel_transport A B r hr U hq _).mpr
-    simpa using kernelComponent_mem A b
-  apply ext_inner_right ℝ
-  intro x
-  let k := K.starProjection x
-  have hk : Matrix.toEuclideanLin B k = 0 :=
-    LinearMap.mem_ker.mp (Submodule.starProjection_apply_mem K x)
-  have hUk := (kernel_transport A B r hr U hq k).mp hk
-  have hAt : ⟪Matrix.toEuclideanLin A t, U k⟫ = 0 := by
-    rw [Matrix.isSymmetric_toEuclideanLin_iff.mpr
-      (Matrix.isHermitian_iff_isSymm.mpr hA), hUk, inner_zero_right]
-  have hv : ⟪kernelComponent B d, x⟫ = ⟪d, k⟫ :=
-    Submodule.inner_starProjection_left_eq_right K d x
-  have hu := U.inner_map_map (U.symm (kernelComponent A b)) k
-  simp only [U.apply_symm_apply] at hu
-  have hp := Submodule.inner_starProjection_left_eq_right K
-    (U.symm (kernelComponent A b)) x
-  rw [hz] at hp
-  rw [hv, hl k, inner_add_left, hAt, zero_add, ← kernelComponent_inner A b (U k) hUk,
-    hu, ← hp, inner_smul_left, conj_trivial]
+  have hker := kernel_transport A B r hr U hq
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    (K := LinearMap.ker (Matrix.toEuclideanLin B)) ?_ ?_
+  · apply Submodule.smul_mem
+    apply (hker _).mpr
+    rw [U.apply_symm_apply, kernelComponent_mem]
+  · intro k hk
+    have hUk := (hker k).mp hk
+    have hT := Matrix.isSymmetric_toEuclideanLin_iff.mpr
+      (Matrix.isHermitian_iff_isSymm.mpr hA)
+    rw [inner_sub_left, hl, inner_add_left, hT, hUk, inner_zero_right, zero_add,
+      inner_smul_left, conj_trivial, U.symm.inner_map_eq_flip, U.symm_symm,
+      ← mul_sub, ← inner_sub_left]
+    exact mul_eq_zero_of_right _ (Submodule.starProjection_inner_eq_zero
+      (K := LinearMap.ker (Matrix.toEuclideanLin A)) b (U k) hUk)
 
 private lemma motion_coefficients {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (hA : A.IsSymm) (hB : B.IsSymm) (b d : EuclideanSpace ℝ (Fin n))
@@ -327,6 +288,15 @@ private lemma spectral_permutation {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
       sq_nonneg (r * hAH.eigenvalues j - hBH.eigenvalues (σ j))) (Finset.mem_univ i)).trans hσ
   nlinarith [hi]
 
+/-- If $g(x+a') = r f(Ux+a)$ for every $x$ in real Euclidean space, with $U$ a linear
+isometric equivalence and $r$ a nonzero real number, the two equations are congruent. -/
+private lemma congruent_of_translates {n : ℕ} {f g : EuclideanSpace ℝ (Fin n) → ℝ}
+    {r : ℝ} (hr : r ≠ 0) (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
+    (a a' : EuclideanSpace ℝ (Fin n)) (h : ∀ x, g (x + a') = r * f (U x + a)) :
+    EquationsCongruent f g := by
+  refine ⟨r, hr, U, a - U a', fun x => ?_⟩
+  simpa only [sub_add_cancel, map_sub, sub_add_eq_add_sub, add_sub_assoc] using h (x - a')
+
 private lemma centred_congruence {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (hA : A.IsSymm) (hB : B.IsSymm) (b d : EuclideanSpace ℝ (Fin n))
     (c e : ℝ) (a a' : EuclideanSpace ℝ (Fin n)) (ha : IsCentre A b a)
@@ -337,16 +307,10 @@ private lemma centred_congruence {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
       (Matrix.isHermitian_iff_isSymm.mpr hB).eigenvalues (σ i)) :
     EquationsCongruent (quadraticPolynomial A b c) (quadraticPolynomial B d e) := by
   obtain ⟨U, hU⟩ := spectral_isometry A B hA hB r σ hσ
-  refine ⟨r, hr, U, a - U a', fun x => ?_⟩
-  have hg := centre_translation B hB d e a' ha' (x - a')
-  have hf := centre_translation A hA b c a ha (U (x - a'))
-  rw [sub_add_cancel] at hg
-  have ht : U (x - a') + a = U x + (a - U a') := by
-    rw [map_sub]
-    abel
-  rw [ht] at hf
-  rw [hg, hf, hU, hc]
-  ring
+  refine congruent_of_translates hr U a a' fun x => ?_
+  unfold IsCentre at ha ha'
+  rw [polynomial_translation B hB, polynomial_translation A hA, ha, ha', hU, hc]
+  simp [mul_add]
 
 private lemma uncentred_translation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : A.IsSymm) (b : EuclideanSpace ℝ (Fin n)) (c : ℝ)
@@ -355,20 +319,11 @@ private lemma uncentred_translation {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       quadraticPolynomial A b c (x + a) =
         quadForm A (WithLp.ofLp x) + 2 * ⟪kernelComponent A b, x⟫ := by
   let u := kernelComponent A b
-  let K := LinearMap.ker (Matrix.toEuclideanLin A)
-  have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr
-    (Matrix.isHermitian_iff_isSymm.mpr hA)
-  have hrange : Kᗮ = LinearMap.range (Matrix.toEuclideanLin A) := by
-    change (LinearMap.ker (Matrix.toEuclideanLin A))ᗮ = _
-    rw [← hsym.orthogonal_range, Submodule.orthogonal_orthogonal]
-  have hb : b - u ∈ LinearMap.range (Matrix.toEuclideanLin A) := by
-    rw [← hrange]
+  have hb : kernelComponent A (b - u) = 0 := by
+    rw [kernelComponent, Submodule.starProjection_apply_eq_zero_iff]
     exact Submodule.sub_starProjection_mem_orthogonal b
-  obtain ⟨s, hs⟩ := hb
-  let a := -s
-  have ha : Matrix.toEuclideanLin A a + b = u := by
-    simp only [a, map_neg, hs]
-    abel
+  obtain ⟨a, ha⟩ := (centre_iff_kernelComponent_eq_zero A hA (b - u)).mpr hb
+  rw [IsCentre, neg_sub, eq_sub_iff_add_eq] at ha
   let k := (-quadraticPolynomial A b c a / (2 * ‖u‖ ^ 2)) • u
   have huK : Matrix.toEuclideanLin A u = 0 := kernelComponent_mem A b
   have hk : Matrix.toEuclideanLin A k = 0 := by
@@ -437,13 +392,8 @@ private lemma uncentred_congruence {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     exact hh.symm
   obtain ⟨a, ha⟩ := uncentred_translation A hA b c hu
   obtain ⟨a', ha'⟩ := uncentred_translation B hB d e hv
-  refine ⟨r, hr, W, a - W a', fun x => ?_⟩
-  have hg := ha' (x - a')
-  have hf := ha (W (x - a'))
-  rw [sub_add_cancel] at hg
-  have ht : W (x - a') + a = W x + (a - W a') := by rw [map_sub]; abel
-  rw [ht] at hf
-  rw [hg, hf, hW, hlin]
+  refine congruent_of_translates hr W a a' fun x => ?_
+  rw [ha', ha, hW, hlin]
   ring
 
 /-- **Euclidean congruence of quadratic equations.** In dimension `n ≥ 1`, let
@@ -520,25 +470,11 @@ public theorem euclidean_congruence_quadratic_equations
     · have hvec := motion_kernelComponent A B hA b d r hr U t hl hbilin
       have hv : kernelComponent B d ≠ 0 := by
         rw [hvec]
-        intro hh
-        have hh' := (smul_eq_zero.mp hh).resolve_left hr
-        apply hu
-        simpa using congrArg U hh'
-      have hnorm : ‖kernelComponent B d‖ = |r| * ‖kernelComponent A b‖ := by
-        rw [hvec, norm_smul, Real.norm_eq_abs, U.symm.norm_map]
-      refine Or.inr (Or.inr ⟨hu, hv, ?_⟩)
-      by_cases hrpos : 0 < r
-      · refine ⟨1, Or.inl rfl, σ, fun i => ?_⟩
-        simp only [one_mul]
-        apply (div_eq_div_iff (norm_ne_zero_iff.mpr hu) (norm_ne_zero_iff.mpr hv)).mpr
-        rw [hnorm, abs_of_pos hrpos, ← hσ i]
-        ring
-      · have hrneg : r < 0 := lt_of_le_of_ne (le_of_not_gt hrpos) hr
-        refine ⟨-1, Or.inr rfl, σ, fun i => ?_⟩
-        rw [neg_one_mul, ← neg_div]
-        apply (div_eq_div_iff (norm_ne_zero_iff.mpr hu) (norm_ne_zero_iff.mpr hv)).mpr
-        rw [hnorm, abs_of_neg hrneg, ← hσ i]
-        ring
+        exact smul_ne_zero hr (U.symm.map_ne_zero_iff.mpr hu)
+      refine Or.inr (Or.inr ⟨hu, hv, r / |r|, ?_, σ, fun i => ?_⟩)
+      · apply (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp
+        rw [abs_div, abs_abs, div_self (abs_ne_zero.mpr hr)]
+      · rw [hvec, norm_smul, Real.norm_eq_abs, U.symm.norm_map, ← hσ i, div_mul_div_comm]
   · rintro (⟨a, a', ha, ha', hf, hg, σ, hσ⟩ |
       ⟨a, a', ha, ha', hf, hg, r, hr, σ, hσ⟩ | huncentred)
     · refine centred_congruence A B hA hB b d c e a a' ha ha'

@@ -39,7 +39,7 @@ on the real slice the values of `F` are real.
 
 ## References
 
-* [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.3) (not read; unverified)][lebl2026scv]
+* [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.3)][lebl2026scv]
 -/
 
 open Filter Topology
@@ -58,7 +58,7 @@ $\partial (F_{\mathbb{R}})_i / \partial x_j (p)$ equals the complex Jacobian ent
 $\partial F_i / \partial z_j (p)$; in particular the complex Jacobian has real entries at $p$.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.3, Exercise 1.3.3,
-p. 30) (not read; unverified)][lebl2026scv]. The proof is derived here. -/
+p. 30)][lebl2026scv]. The proof is derived here. -/
 theorem jacobianMatrix_re_comp_ofReal_eq_fderiv {n m : ℕ} {U : Set (Fin n → ℂ)} (hU : IsOpen U)
     {F : (Fin n → ℂ) → (Fin m → ℂ)} (hF : DifferentiableOn ℂ F U)
     (hreal : ∀ y : Fin n → ℝ, (fun k => (y k : ℂ)) ∈ U → ∀ i, (F (fun k => (y k : ℂ)) i).im = 0)

@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
-import MathlibExt.Combinatorics.SimpleGraph.GraphEnergy
+import MathlibExt.Combinatorics.SimpleGraph.McclellandGraphEnergy
 
 /-!
 # McClelland's bounds on graph energy

@@ -1,22 +1,34 @@
 # Background selection reduces the effective size to the mutation-free class
 
-At the [Poisson equilibrium of multiplicative mutation–selection balance](poisson-equilibrium-of-asexual-mutation-selection-balance.md) with genome-wide mutation rate $U$ and selection
-coefficient $s$, in an asexual haploid population (a non-recombining genome), the class carrying no deleterious mutation has frequency exactly
+Consider an asexual haploid population of census size $N$ with no recombination. In the deterministic
+model used for comparison, selection weights individuals carrying $k$ deleterious mutations by their
+fitness $(1-s)^k$, where $0<s<1$. Offspring inherit the parental mutations and acquire an independent
+Poisson number of new deleterious mutations with mean $U>0$ per genome per generation.
 
-$$f_0 = e^{-U/s}.$$
-
-Under the approximation that, in a non-recombining region, the neutral genealogy is that of the mutation-free class alone,
-because every other class descends from it within a few multiples of $1/s$ generations, and when selection is strong relative to drift in that class ($N s e^{-U/s} \gg 1$), the effective population size for
-linked neutral variation is
+At mutation–selection balance, suppose selection is strong relative to drift in the mutation-free
+class ($N s e^{-U/s} \gg 1$). The background selection approximation treats the neutral genealogy as
+that of the mutation-free class alone. It predicts the following effective population size $N_e$ for
+linked neutral variation:
 
 $$N_e \approx N e^{-U/s}.$$
 
-The first statement is exact; the second is an approximation, and neither diploid selection with heterozygous effects
-nor the effect of recombination, which weakens it, is covered here.
+The exponential factor is the [exact mutation-free frequency at the infinite-population Poisson equilibrium](poisson-equilibrium-of-asexual-mutation-selection-balance.md).
+The reduction in effective size is approximate and does not cover recombination or diploid selection
+with heterozygous effects.
 
 ## Depends on
 
-- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
+- [One generation of selection and Poisson mutation](generation.md)
+
+## Proof depends on
+
+- [Exact mutation-free frequency $e^{-U/s}$ at the Poisson equilibrium](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
+
+## Expansion
+
+Specify the finite-population reproduction and sampling rules and the statistic of the neutral
+genealogy that defines $N_e$. State a limit theorem giving the scaling of $N$, $U$ and $s$ under
+which the genealogy reduces to that of the mutation-free class and $N_e/(N e^{-U/s})$ tends to one.
 
 ## Sources
 

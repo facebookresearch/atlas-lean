@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 import Mathlib.Analysis.Real.OfDigits
+import Mathlib.Topology.Algebra.Order.Support
 
 /-!
 # Null images and the inverse-modulus integral
@@ -83,27 +84,22 @@ private lemma gapWeight_nonneg {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
   rw [gapWeight, gapTail_step hs n]
   linarith [hv n]
 
-private lemma gapWeight_sum {v : ℕ → ℝ} (n : ℕ) :
-    ∑ k ∈ Finset.range n, gapWeight v k = gapTail v 0 - gapTail v n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, gapWeight]
-    ring
+/-- If a real sequence `r` is antitone and tends to zero, then for every `n` the differences
+`r (k + n) - r (k + n + 1)`, indexed by `k`, sum to `r n`. -/
+private lemma hasSum_sub_succ {r : ℕ → ℝ} (ha : Antitone r) (ht : Tendsto r atTop (𝓝 0)) (n : ℕ) :
+    HasSum (fun k => r (k + n) - r (k + n + 1)) (r n) := by
+  rw [hasSum_iff_tendsto_nat_of_nonneg (fun k => sub_nonneg.mpr (ha (Nat.le_add_right _ 1)))]
+  simp_rw [show ∀ k, k + n + 1 = k + 1 + n by omega,
+    Finset.sum_range_sub' (fun k => r (k + n)), Nat.zero_add]
+  simpa using tendsto_const_nhds.sub (ht.comp (tendsto_add_atTop_nat n))
 
+/-- If `v` is nonnegative and `2 ^ n * v n` is summable, then for every `n` the gap weights of `v`
+from index `n` on sum to the gap tail of `v` at `n`. -/
 private lemma gapWeight_hasSum {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
-    (hs : Summable (fun n => (2 : ℝ) ^ n * v n)) :
-    HasSum (gapWeight v) (gapTail v 0) := by
-  rw [hasSum_iff_tendsto_nat_of_nonneg (gapWeight_nonneg hv hs)]
-  simp_rw [gapWeight_sum]
-  simpa using tendsto_const_nhds.sub (gapTail_tendsto hv hs)
-
-private lemma gapWeight_tail {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
     (hs : Summable (fun n => (2 : ℝ) ^ n * v n)) (n : ℕ) :
-    ∑' k, gapWeight v (k + n) = gapTail v n := by
-  have h := (gapWeight_hasSum hv hs).summable.sum_add_tsum_nat_add n
-  rw [(gapWeight_hasSum hv hs).tsum_eq, gapWeight_sum] at h
-  linarith
+    HasSum (fun k => gapWeight v (k + n)) (gapTail v n) :=
+  hasSum_sub_succ (antitone_nat_of_succ_le fun k => sub_nonneg.mp (gapWeight_nonneg hv hs k))
+    (gapTail_tendsto hv hs) n
 
 private noncomputable def gapCode (v : ℕ → ℝ) (a : ℕ → Fin 2) : ℝ :=
   ∑' n, (a n : ℝ) * gapWeight v n
@@ -112,7 +108,7 @@ private lemma gapCode_summable {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
     (hs : Summable (fun n => (2 : ℝ) ^ n * v n)) (a : ℕ → Fin 2) :
     Summable (fun n => (a n : ℝ) * gapWeight v n) := by
   refine Summable.of_nonneg_of_le (fun n => mul_nonneg (by positivity)
-    (gapWeight_nonneg hv hs n)) (fun n => ?_) (gapWeight_hasSum hv hs).summable
+    (gapWeight_nonneg hv hs n)) (fun n => ?_) (gapWeight_hasSum hv hs 0).summable
   have ha : (a n : ℝ) ≤ 1 := by exact_mod_cast Nat.le_of_lt_succ (a n).isLt
   exact mul_le_of_le_one_left (gapWeight_nonneg hv hs n) ha
 
@@ -122,18 +118,22 @@ private lemma gapCode_tail_bounds {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
       (∑' k, (a (k + n) : ℝ) * gapWeight v (k + n)) ≤ gapTail v n := by
   constructor
   · exact tsum_nonneg (fun k => mul_nonneg (by positivity) (gapWeight_nonneg hv hs _))
-  · rw [← gapWeight_tail hv hs n]
+  · rw [← (gapWeight_hasSum hv hs n).tsum_eq]
     apply ((summable_nat_add_iff n).2 (gapCode_summable hv hs a)).tsum_le_tsum
     · intro k
       have ha : (a (k + n) : ℝ) ≤ 1 := by
         exact_mod_cast Nat.le_of_lt_succ (a (k + n)).isLt
       exact mul_le_of_le_one_left (gapWeight_nonneg hv hs _) ha
-    · exact (summable_nat_add_iff n).2 (gapWeight_hasSum hv hs).summable
+    · exact (gapWeight_hasSum hv hs n).summable
 
 private lemma gapCode_separation {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
     (hs : Summable (fun n => (2 : ℝ) ^ n * v n))
     {a b : ℕ → Fin 2} {n : ℕ} (heq : ∀ k < n, a k = b k) (hne : a n ≠ b n) :
     v n ≤ |gapCode v a - gapCode v b| := by
+  wlog hlt : a n < b n generalizing a b
+  · rw [abs_sub_comm]
+    exact this (fun k hk => (heq k hk).symm) hne.symm (lt_of_le_of_ne (not_lt.mp hlt) hne.symm)
+  obtain ⟨ha0, hb1⟩ : a n = 0 ∧ b n = 1 := by omega
   have hsum : ∑ k ∈ Finset.range n, (a k : ℝ) * gapWeight v k =
       ∑ k ∈ Finset.range n, (b k : ℝ) * gapWeight v k :=
     Finset.sum_congr rfl (fun k hk => by rw [heq k (Finset.mem_range.mp hk)])
@@ -142,32 +142,14 @@ private lemma gapCode_separation {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
   rw [Finset.sum_range_succ] at hA hB
   change _ = gapCode v a at hA
   change _ = gapCode v b at hB
-  rw [hsum] at hA
+  simp only [hsum, ha0, Fin.val_zero, Nat.cast_zero, zero_mul, add_zero] at hA
+  simp only [hb1, Fin.val_one, Nat.cast_one, one_mul, gapWeight] at hB
   have ha := gapCode_tail_bounds hv hs a (n + 1)
   have hb := gapCode_tail_bounds hv hs b (n + 1)
   have hg := gapTail_step hs n
-  have hga : (a n).val < 2 := (a n).isLt
-  have hgb : (b n).val < 2 := (b n).isLt
-  have hab : (a n).val ≠ (b n).val := fun h => hne (Fin.ext h)
-  have hh : ((a n).val = 0 ∧ (b n).val = 1) ∨ ((a n).val = 1 ∧ (b n).val = 0) := by
-    omega
-  rcases hh with ⟨ha0, hb1⟩ | ⟨ha1, hb0⟩
-  · have hca : (a n : ℝ) = 0 := by exact_mod_cast ha0
-    have hcb : (b n : ℝ) = 1 := by exact_mod_cast hb1
-    rw [hca, zero_mul, add_zero] at hA
-    rw [hcb, one_mul] at hB
-    have h : v n ≤ gapCode v b - gapCode v a := by
-      rw [gapWeight] at hB
-      linarith
-    exact h.trans (by simpa only [neg_sub] using (neg_le_abs (gapCode v a - gapCode v b)))
-  · have hca : (a n : ℝ) = 1 := by exact_mod_cast ha1
-    have hcb : (b n : ℝ) = 0 := by exact_mod_cast hb0
-    rw [hca, one_mul] at hA
-    rw [hcb, zero_mul, add_zero] at hB
-    have h : v n ≤ gapCode v a - gapCode v b := by
-      rw [gapWeight] at hA
-      linarith
-    exact h.trans (le_abs_self _)
+  simp only [gapWeight] at hA ha hb
+  rw [abs_sub_comm]
+  exact le_trans (by linarith) (le_abs_self _)
 
 private noncomputable def gapEmbedding (d : ℕ) (v : ℕ → ℝ) (a : ℕ → Fin 2) :
     EuclideanSpace ℝ (Fin d) :=
@@ -203,15 +185,12 @@ private lemma gapEmbedding_injective {d : ℕ} (hd : 0 < d) {v : ℕ → ℝ}
     (hv : ∀ n, 0 < v n)
     (hs : ∀ i : Fin d, Summable (fun k => (2 : ℝ) ^ k * v (k * d + i))) :
     Function.Injective (gapEmbedding d v) := by
-  classical
   intro a b hab
   by_contra hne
-  have hex : ∃ n, a n ≠ b n := Function.ne_iff.mp hne
-  let n := Nat.find hex
-  have h0 := gapEmbedding_separation hd (fun k => (hv k).le) hs
-    (fun k hk => not_not.mp (Nat.find_min hex hk)) (Nat.find_spec hex)
+  have h0 := gapEmbedding_separation hd (fun k => (hv k).le) hs (a := a) (b := b)
+    (fun k hk => PiNat.apply_eq_of_lt_firstDiff hk) (PiNat.apply_firstDiff_ne hne)
   rw [hab, dist_self] at h0
-  exact (not_le_of_gt (hv n)) h0
+  exact (not_le_of_gt (hv _)) h0
 
 private lemma exists_positive_image_of_gaps {d : ℕ} (hd : 0 < d) {v : ℕ → ℝ}
     (hv : ∀ n, 0 < v n)
@@ -232,15 +211,13 @@ private lemma exists_positive_image_of_gaps {d : ℕ} (hd : 0 < d) {v : ℕ → 
     · simp only [f, heq, sub_self, abs_zero]
       exact hzero ▸ hm (show 0 ∈ Ici (0 : ℝ) by simp)
         (dist_nonneg : 0 ≤ dist x.val y.val) dist_nonneg
-    · have hex : ∃ n, lift x n ≠ lift y n := Function.ne_iff.mp heq
-      let n := Nat.find hex
-      have hearly : ∀ k < n, lift x k = lift y k :=
-        fun k hk => not_not.mp (Nat.find_min hex hk)
+    · have hearly : ∀ k < PiNat.firstDiff (lift x) (lift y), lift x k = lift y k :=
+        fun k hk => PiNat.apply_eq_of_lt_firstDiff hk
       have hsep := gapEmbedding_separation hd (fun k => (hv k).le) hs hearly
-        (Nat.find_spec hex)
+        (PiNat.apply_firstDiff_ne heq)
       rw [hlift, hlift] at hsep
       exact (Real.abs_ofDigits_sub_ofDigits_le hearly).trans
-        ((hω n).trans (hm (hv n).le dist_nonneg hsep))
+        ((hω _).trans (hm (hv _).le dist_nonneg hsep))
   · have hsubset : Icc (0 : ℝ) 1 ⊆ range f := by
       intro z hz
       obtain ⟨a, _, ha⟩ := Real.ofDigits_SurjOn (by norm_num : 1 < (2 : ℕ)) hz
@@ -259,8 +236,6 @@ private lemma bump_lipschitz_derivative {d : ℕ} {f : EuclideanSpace ℝ (Fin d
       ∫ t, φ.normed volume t • fderiv ℝ f (x - t) := by
   let F := fun (y t : EuclideanSpace ℝ (Fin d)) => φ.normed volume t * f (y - t)
   let D := fun t => φ.normed volume t • fderiv ℝ f (x - t)
-  have hφ : Integrable (φ.normed volume) volume :=
-    φ.continuous_normed.integrable_of_hasCompactSupport φ.hasCompactSupport_normed
   have hF : ∀ y, Integrable (F y) volume := by
     intro y
     exact (φ.hasCompactSupport_normed.convolutionExists_left_of_continuous_right
@@ -292,7 +267,7 @@ private lemma bump_lipschitz_derivative {d : ℕ} {f : EuclideanSpace ℝ (Fin d
   have hh := hasFDerivAt_integral_of_dominated_loc_of_lip
     (μ := volume) (𝕜 := ℝ) (F := F) (F' := D) (s := univ) (bound := fun t => φ.normed volume t * C)
     (by simp) (Filter.Eventually.of_forall fun y => (hF y).aestronglyMeasurable)
-    (hF x) hD hbound (hφ.mul_const C) hdiff
+    (hF x) hD hbound (φ.integrable_normed.mul_const C) hdiff
   exact hh.2.fderiv
 
 private lemma bump_lipschitz_energy {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -322,11 +297,10 @@ private lemma bump_lipschitz_energy {d : ℕ} {f : EuclideanSpace ℝ (Fin d) �
     _ = (∫⁻ t, ‖φ.normed volume t‖ₑ) * ∫⁻ x, ‖fderiv ℝ f x‖ₑ := by
       rw [lintegral_mul_const _ φ.continuous_normed.measurable.eNorm]
     _ = ∫⁻ x, ‖fderiv ℝ f x‖ₑ := by
-      have hφ : Integrable (φ.normed volume) volume :=
-        φ.continuous_normed.integrable_of_hasCompactSupport φ.hasCompactSupport_normed
       have h : (∫⁻ t, ‖φ.normed volume t‖ₑ) = 1 := by
         simp_rw [Real.eNorm_of_nonneg (φ.nonneg_normed _)]
-        rw [← ofReal_integral_eq_lintegral_ofReal hφ (Filter.Eventually.of_forall φ.nonneg_normed),
+        rw [← ofReal_integral_eq_lintegral_ofReal φ.integrable_normed
+            (Filter.Eventually.of_forall φ.nonneg_normed),
           φ.integral_normed, ENNReal.ofReal_one]
       rw [h, one_mul]
 
@@ -402,14 +376,6 @@ private lemma relaxedEnergy_le {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
   exact iInf_le_of_le u (iInf_le_of_le ⟨C, hu⟩ (iInf_le_of_le hc
     (iInf_le_of_le hb (iInf_le_of_le he le_rfl))))
 
-private lemma ennreal_mul_rpow_iInf {ι : Sort*} {c : ℝ≥0∞} {p : ℝ}
-    (hc0 : c ≠ 0) (hct : c ≠ ∞) (hp : 0 < p) (g : ι → ℝ≥0∞) :
-    c * (⨅ i, g i) ^ p = ⨅ i, c * (g i) ^ p := by
-  exact Monotone.map_iInf_of_continuousAt
-    ((ENNReal.continuous_const_mul hct).comp ENNReal.continuous_rpow_const).continuousAt
-    (fun a b hab => mul_le_mul le_rfl (ENNReal.rpow_le_rpow hab hp.le)
-      (by positivity) (by positivity)) (by simp [hp, hc0])
-
 private lemma relaxedEnergy_volume {d : ℕ} {p : ℝ} (hp : Real.HolderConjugate (d : ℝ) p)
     (S : Set (EuclideanSpace ℝ (Fin d))) :
     volume S ≤ (1 + lintegralPowLePowLIntegralFDerivConst
@@ -430,7 +396,7 @@ private lemma relaxedEnergy_volume {d : ℕ} {p : ℝ} (hp : Real.HolderConjugat
       (mul_le_mul (le_add_left le_rfl) le_rfl (by positivity) (by positivity)))
   change volume S ≤ c * (relaxedEnergy d S) ^ p
   rw [relaxedEnergy]
-  simp_rw [ennreal_mul_rpow_iInf hc0 hct hp.symm.pos]
+  simp_rw [ENNReal.iInf_rpow_of_pos hp.symm.pos, ENNReal.mul_iInf_of_ne hc0 hct]
   refine le_iInf fun u => le_iInf fun hu => le_iInf fun hc => le_iInf fun hb => le_iInf fun he => ?_
   obtain ⟨C, hC⟩ := hu
   exact hbound u hC hc he
@@ -468,6 +434,17 @@ private lemma lipschitz_energy_max {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) �
     (hf.max hg).ae_differentiableAt (μ := volume)] with x hfx hgx hmx
   exact fderiv_max_le hfx hgx hmx
 
+/-- If `u` and `v` take values in `[0, 1]`, `u` equals one on `S` and `v` equals one on `T`, then
+their pointwise maximum takes values in `[0, 1]` and equals one on `S ∪ T`. -/
+private lemma max_cutoff {X : Type*} {S T : Set X} {u v : X → ℝ}
+    (hu : ∀ x, 0 ≤ u x ∧ u x ≤ 1) (hv : ∀ x, 0 ≤ v x ∧ v x ≤ 1)
+    (hS : ∀ x ∈ S, u x = 1) (hT : ∀ x ∈ T, v x = 1) :
+    (∀ x, 0 ≤ max (u x) (v x) ∧ max (u x) (v x) ≤ 1) ∧ ∀ x ∈ S ∪ T, max (u x) (v x) = 1 := by
+  refine ⟨fun x => ⟨(hu x).1.trans (le_max_left _ _), max_le (hu x).2 (hv x).2⟩, ?_⟩
+  rintro x (hx | hx)
+  · rw [hS x hx, max_eq_left (hv x).2]
+  · rw [hT x hx, max_eq_right (hu x).2]
+
 private lemma relaxedEnergy_union {d : ℕ} (S T : Set (EuclideanSpace ℝ (Fin d))) :
     relaxedEnergy d (S ∪ T) ≤ relaxedEnergy d S + relaxedEnergy d T := by
   unfold relaxedEnergy
@@ -476,22 +453,8 @@ private lemma relaxedEnergy_union {d : ℕ} (S T : Set (EuclideanSpace ℝ (Fin 
     le_iInf fun g => le_iInf fun hg => le_iInf fun hgc => le_iInf fun hgb => le_iInf fun hge => ?_
   obtain ⟨C, hC⟩ := hf
   obtain ⟨D, hD⟩ := hg
-  have hmaxc : HasCompactSupport (fun x => max (f x) (g x)) := by
-    apply HasCompactSupport.of_support_subset_isCompact (hfc.union hgc)
-    intro x hx
-    by_contra hn
-    simp only [mem_union, not_or] at hn
-    have hfx := image_eq_zero_of_notMem_tsupport hn.1
-    have hgx := image_eq_zero_of_notMem_tsupport hn.2
-    exact hx (by simp [hfx, hgx])
-  have hmaxb : ∀ x, 0 ≤ max (f x) (g x) ∧ max (f x) (g x) ≤ 1 := fun x =>
-    ⟨(hfb x).1.trans (le_max_left _ _), max_le (hfb x).2 (hgb x).2⟩
-  have hmaxe : ∀ x ∈ S ∪ T, max (f x) (g x) = 1 := by
-    intro x hx
-    rcases hx with hx | hx
-    · rw [hfe x hx, max_eq_left (hgb x).2]
-    · rw [hge x hx, max_eq_right (hfb x).2]
-  exact (relaxedEnergy_le (hC.max hD) hmaxc hmaxb hmaxe).trans (lipschitz_energy_max hC hD)
+  obtain ⟨hmaxb, hmaxe⟩ := max_cutoff hfb hgb hfe hge
+  exact (relaxedEnergy_le (hC.max hD) (hfc.sup hgc) hmaxb hmaxe).trans (lipschitz_energy_max hC hD)
 
 private lemma relaxedEnergy_empty (d : ℕ) : relaxedEnergy d ∅ = 0 := by
   apply le_antisymm _ (by positivity)
@@ -504,13 +467,8 @@ private lemma relaxedEnergy_empty (d : ℕ) : relaxedEnergy d ∅ = 0 := by
 
 private lemma relaxedEnergy_finite_union {d : ℕ} {ι : Type*} (s : Finset ι)
     (A : ι → Set (EuclideanSpace ℝ (Fin d))) :
-    relaxedEnergy d (⋃ i ∈ s, A i) ≤ ∑ i ∈ s, relaxedEnergy d (A i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [relaxedEnergy_empty]
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.set_biUnion_insert]
-    exact (relaxedEnergy_union _ _).trans (add_le_add le_rfl ih)
+    relaxedEnergy d (⋃ i ∈ s, A i) ≤ ∑ i ∈ s, relaxedEnergy d (A i) :=
+  s.apply_union_le_sum (relaxedEnergy_empty d) (relaxedEnergy_union _ _)
 
 private noncomputable def collarCutoff {d : ℕ} (S : Set (EuclideanSpace ℝ (Fin d))) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -566,29 +524,6 @@ private lemma relaxedEnergy_finite {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d
       (lipschitz_energy_finite (collarCutoff_lipschitz S zero_lt_one)
         (collarCutoff_compact hS hb zero_lt_one))
 
-private lemma compactSupport_max {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : HasCompactSupport f) (hg : HasCompactSupport g) :
-    HasCompactSupport (fun x => max (f x) (g x)) := by
-  apply HasCompactSupport.of_support_subset_isCompact (hf.union hg)
-  intro x hx
-  by_contra hn
-  simp only [mem_union, not_or] at hn
-  have hfx := image_eq_zero_of_notMem_tsupport hn.1
-  have hgx := image_eq_zero_of_notMem_tsupport hn.2
-  exact hx (by simp [hfx, hgx])
-
-private lemma fderiv_zero_of_zero_nonneg {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : ∀ x, 0 ≤ f x) {x : EuclideanSpace ℝ (Fin d)} (hx : f x = 0) :
-    fderiv ℝ f x = 0 := by
-  apply IsLocalMin.fderiv_eq_zero
-  exact Filter.Eventually.of_forall (fun y => by simpa only [hx] using hf y)
-
-private lemma fderiv_zero_of_one_le {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : ∀ x, f x ≤ 1) {x : EuclideanSpace ℝ (Fin d)} (hx : f x = 1) :
-    fderiv ℝ f x = 0 := by
-  apply IsLocalMax.fderiv_eq_zero
-  exact Filter.Eventually.of_forall (fun y => by simpa only [hx] using hf y)
-
 private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace ℝ (Fin d))}
     (hS : S.Nonempty) (hb : Bornology.IsBounded S) {r : ℝ} (hr : 0 < r)
     {u : EuclideanSpace ℝ (Fin d) → ℝ} {C : ℝ≥0} (hu : LipschitzWith C u)
@@ -603,20 +538,16 @@ private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace �
   have hvc := collarCutoff_compact hS hb hr
   have hvb := collarCutoff_bounds S hr
   have hw := hv.max hu
-  have hwb : ∀ x, 0 ≤ w x ∧ w x ≤ 1 := fun x =>
-    ⟨(hvb x).1.trans (le_max_left _ _), max_le (hvb x).2 (hub x).2⟩
-  have hwe : ∀ x ∈ S ∪ T, w x = 1 := by
-    intro x hx
-    rcases hx with hx | hx
-    · simp only [w, v, collarCutoff_one r hx, max_eq_left (hub x).2]
-    · simp only [w, v, hue x hx, max_eq_right (hvb x).2]
+  obtain ⟨hwb, hwe⟩ : (∀ x, 0 ≤ w x ∧ w x ≤ 1) ∧ ∀ x ∈ S ∪ T, w x = 1 :=
+    max_cutoff hvb hub (fun x hx => collarCutoff_one r hx) hue
   have hbound : ∀ᵐ x, ‖fderiv ℝ w x‖ₑ ≤
       (thickening r S \ (S ∪ T)).indicator (fun _ => ENNReal.ofReal r⁻¹) x +
         ‖fderiv ℝ u x‖ₑ := by
     filter_upwards [hv.ae_differentiableAt (μ := volume), hu.ae_differentiableAt (μ := volume),
       hw.ae_differentiableAt (μ := volume)] with x hvx hux hwx
     by_cases hx : x ∈ S ∪ T
-    · rw [fderiv_zero_of_one_le (fun y => (hwb y).2) (hwe x hx)]
+    · rw [IsLocalMax.fderiv_eq_zero (f := w) (a := x)
+        (Eventually.of_forall fun y => (hwb y).2.trans_eq (hwe x hx).symm)]
       simp [eNorm_eq_nnNorm]
     · by_cases hxt : x ∈ thickening r S
       · rw [indicator_of_mem (show x ∈ thickening r S \ (S ∪ T) from ⟨hxt, hx⟩)]
@@ -627,11 +558,12 @@ private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace �
         simpa only [ofReal_norm] using ENNReal.ofReal_le_ofReal hn
       · rw [indicator_of_notMem (show x ∉ thickening r S \ (S ∪ T) from fun h => hxt h.1), zero_add]
         have hz : fderiv ℝ v x = 0 :=
-          fderiv_zero_of_zero_nonneg (fun y => (hvb y).1) (collarCutoff_zero hS hr hxt)
+          IsLocalMin.fderiv_eq_zero
+            (Eventually.of_forall fun y => (collarCutoff_zero hS hr hxt).trans_le (hvb y).1)
         have hh := fderiv_max_le hvx hux hwx
         change ‖fderiv ℝ w x‖ₑ ≤ ‖fderiv ℝ v x‖ₑ + ‖fderiv ℝ u x‖ₑ at hh
         simpa only [hz, eNorm_eq_nnNorm, nnNorm_zero, ENNReal.coe_zero, zero_add] using hh
-  have hwc := compactSupport_max hvc huc
+  have hwc := hvc.sup huc
   apply (relaxedEnergy_le hw hwc hwb (fun x hx => hwe x (Or.inl hx))).trans
   apply (lintegral_mono_ae hbound).trans
   rw [lintegral_add_right _ (measurable_fderiv ℝ u).eNorm]
@@ -663,13 +595,8 @@ private lemma modulus_pos {ω : ℝ → ℝ} (hm : StrictMonoOn ω (Ici 0)) (hz 
 
 private lemma modulus_slope_zero {ω : ℝ → ℝ} (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
     {r R : ℝ} (hr : 0 < r) (hR : r ≤ R) : ω r / r ≤ ω R / R := by
-  rcases hR.eq_or_lt with rfl | hR
-  · exact le_rfl
-  have h := hc.slope_mono_adjacent (x := 0) (y := r) (z := R) (by simp) (hr.le.trans hR.le) hr hR
-  simp only [hz, sub_zero] at h
-  have h' := (div_le_div_iff₀ hr (sub_pos.mpr hR)).mp h
-  apply (div_le_div_iff₀ hr (hr.trans hR)).mpr
-  nlinarith
+  simpa only [hz, sub_zero] using
+    hc.secant_mono (a := 0) (by simp) hr.le (hr.le.trans hR) hr.ne' (hr.trans_le hR).ne' hR
 
 private lemma modulus_unbounded {ω : ℝ → ℝ} (hm : StrictMonoOn ω (Ici 0))
     (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0) : Tendsto ω atTop atTop := by
@@ -755,9 +682,19 @@ private lemma modulus_increment_bound {d : ℕ} {ω : ℝ → ℝ}
   convert (le_div_iff₀ hR).mpr hh using 1
   ring
 
-private lemma sum_Ico_add_singleton {f : ℕ → ℝ} {n m : ℕ} (h : n ≤ m) :
-    ∑ k ∈ Finset.Ico n (m + 1), f k = ∑ k ∈ Finset.Ico n m, f k + f m := by
-  rw [Finset.sum_Ico_succ_top h]
+/-- Let `a` be a nonnegative real sequence, and suppose that for some start `n₀` and bound `C`
+every `m` is at most some `N` for which the sum of `a` over `[n₀, N)` is at most `C`. Then `a` is
+summable. -/
+private lemma summable_of_sum_Ico_le {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) {n₀ : ℕ} {C : ℝ}
+    (h : ∀ m, ∃ N, m ≤ N ∧ ∑ i ∈ Finset.Ico n₀ N, a i ≤ C) : Summable a := by
+  rw [← summable_nat_add_iff n₀]
+  refine summable_of_sum_range_le (c := C) (fun _ => ha _) fun m => ?_
+  obtain ⟨N, hN, hs⟩ := h (n₀ + m)
+  have hr : ∑ i ∈ Finset.range m, a (i + n₀) = ∑ i ∈ Finset.Ico n₀ (n₀ + m), a i := by
+    simp [Finset.sum_Ico_eq_sum_range, Nat.add_comm n₀]
+  rw [hr]
+  exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_right hN)
+    fun i _ _ => ha i).trans hs
 
 private lemma next_large_exists {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns : ¬ Summable a)
     {L : ℕ → ℕ → ℝ} {B : ℝ} (hB : ∀ n m, ∑ k ∈ Finset.Ico (n + 1) m, L n k ≤ B)
@@ -765,30 +702,12 @@ private lemma next_large_exists {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns :
   by_contra hn
   push Not at hn
   apply hns
-  refine summable_of_sum_range_le (c := (∑ k ∈ Finset.range (n + 1), a k) + a n * B) ha ?_
-  intro m
-  by_cases hnm : m ≤ n + 1
-  · apply le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnm)
-      (fun i hi hnot => ha i))
-    exact le_add_of_nonneg_right (mul_nonneg (ha n) (by
-      have := hB n (n + 1)
-      simpa using this))
-  · have hnm' : n + 1 ≤ m := le_of_not_ge hnm
-    rw [← Nat.Ico_zero_eq_range, (Finset.sum_Ico_consecutive _ (Nat.zero_le (n + 1)) hnm').symm]
-    rw [Nat.Ico_zero_eq_range]
-    apply add_le_add le_rfl
-    calc
-      ∑ k ∈ Finset.Ico (n + 1) m, a k ≤
-          ∑ k ∈ Finset.Ico (n + 1) m, L n k * a n := by
-        apply Finset.sum_le_sum
-        intro k hk
-        exact hn k (Nat.lt_of_succ_le (Finset.mem_Ico.mp hk).1)
-      _ = a n * ∑ k ∈ Finset.Ico (n + 1) m, L n k := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k hk
-        ring
-      _ ≤ a n * B := mul_le_mul_of_nonneg_left (hB n m) (ha n)
+  refine summable_of_sum_Ico_le ha (n₀ := n + 1) (C := B * a n) fun m => ⟨m, le_rfl, ?_⟩
+  calc
+    _ ≤ ∑ k ∈ Finset.Ico (n + 1) m, L n k * a n :=
+      Finset.sum_le_sum fun k hk => hn k (Finset.mem_Ico.mp hk).1
+    _ = (∑ k ∈ Finset.Ico (n + 1) m, L n k) * a n := (Finset.sum_mul _ _ _).symm
+    _ ≤ B * a n := mul_le_mul_of_nonneg_right (hB n m) (ha n)
 
 private lemma next_large_spec {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns : ¬ Summable a)
     {L : ℕ → ℕ → ℝ} {B : ℝ} (hB : ∀ n m, ∑ k ∈ Finset.Ico (n + 1) m, L n k ≤ B)
@@ -837,6 +756,7 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
       _ = _ := by simp
   let s := fun k => a (u k) / P k
   have hspos : ∀ k, 0 < s k := fun k => div_pos (ha _) (hPpos k)
+  have haP : ∀ k, a (u k) = s k * P k := fun k => (div_mul_cancel₀ _ (hPpos k).ne').symm
   have hs0 : s 0 = a n₀ := by simp [s, hu0, hP0]
   have hsstep : ∀ k, s (k + 1) = s k * (a (u (k + 1)) / a (u k)) /
       L (u k) (u (k + 1)) := by
@@ -903,47 +823,25 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
         intro j hj
         have hjk : j ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
         calc
-          a (u j) = s j * P j := by dsimp [s]; rw [div_mul_cancel₀ _ (hPpos j).ne']
+          a (u j) = s j * P j := haP j
           _ ≤ s k * (1 / 2 : ℝ) ^ j :=
             mul_le_mul (hsmono hjk) (hPbound j) (hPpos j).le (hspos k).le
       _ = s k * ∑ j ∈ Finset.range (k + 1), (1 / 2 : ℝ) ^ j := (Finset.mul_sum _ _ _).symm
-      _ ≤ s k * 2 := by
-        apply mul_le_mul_of_nonneg_left _ (hspos k).le
-        have h := (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-          (by norm_num : (1 / 2 : ℝ) < 1)).sum_le_tsum (Finset.range (k + 1))
-            (fun j hj => by positivity)
-        norm_num [tsum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-          (by norm_num : (1 / 2 : ℝ) < 1)] at h
-        exact h
+      _ ≤ s k * 2 := mul_le_mul_of_nonneg_left (sum_geometric_two_le _) (hspos k).le
       _ = 2 * s k := mul_comm _ _
   have hprefix : ∀ k, ∑ i ∈ Finset.Ico n₀ (u (k + 1) + 1), a i ≤ (2 * (B + 1) + A) * s k := by
     intro k
-    rw [sum_Ico_add_singleton (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))]
+    rw [Finset.sum_Ico_succ_top (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))]
     have h1 := (hsum k).trans (mul_le_mul_of_nonneg_left (hsumb k) (by linarith : 0 ≤ B + 1))
-    have ha_le : a (u k) ≤ s k := by
-      calc
-        _ = s k * P k := by dsimp [s]; rw [div_mul_cancel₀ _ (hPpos k).ne']
-        _ ≤ s k * 1 := mul_le_mul_of_nonneg_left ((hPbound k).trans
-          (pow_le_one₀ (by norm_num) (by norm_num))) (hspos k).le
-        _ = _ := mul_one _
+    have ha_le : a (u k) ≤ s k := (haP k).trans_le (mul_le_of_le_one_right (hspos k).le
+      ((hPbound k).trans (pow_le_one₀ (by norm_num) (by norm_num))))
     have h2 := (hjump k).trans (mul_le_mul_of_nonneg_left ha_le hA.le)
     nlinarith
   refine ⟨u, s, hu0, hu, hs0, hspos, hsmono, hsstep, hprefix, ?_⟩
   rintro ⟨M, hM⟩
-  apply hns
-  refine summable_of_sum_range_le
-    (c := (∑ i ∈ Finset.Ico 0 n₀, a i) + (2 * (B + 1) + A) * M)
-    (fun n => (ha n).le) ?_
-  intro m
-  have hmu : m ≤ u (m + 1) + 1 := (Nat.le_succ m).trans
-    ((hu.id_le (m + 1)).trans (Nat.le_succ _))
-  have hsup := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmu)
-    (fun i hi hnot => (ha i).le)
-  have h0u' : n₀ ≤ u (m + 1) := by simpa only [← hu0] using hu.monotone (Nat.zero_le (m + 1))
-  have h0u : n₀ ≤ u (m + 1) + 1 := h0u'.trans (Nat.le_succ _)
-  rw [← Nat.Ico_zero_eq_range (u (m + 1) + 1), (Finset.sum_Ico_consecutive _ (Nat.zero_le n₀) h0u).symm] at hsup
-  exact hsup.trans (add_le_add le_rfl ((hprefix m).trans
-    (mul_le_mul_of_nonneg_left (hM (mem_range_self m)) (by linarith))))
+  exact hns (summable_of_sum_Ico_le (fun n => (ha n).le) fun m => ⟨u (m + 1) + 1,
+    (Nat.le_succ m).trans ((hu.id_le (m + 1)).trans (Nat.le_succ _)),
+    (hprefix m).trans (mul_le_mul_of_nonneg_left (hM (mem_range_self m)) (by linarith))⟩)
 
 private lemma multiscale_first_failure {a T : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hns : ¬ Summable a)
     {A B c : ℝ} (hc : 0 < c) (hstep : ∀ n, a (n + 1) ≤ A * a n)
@@ -1021,18 +919,8 @@ private lemma telescoping_summable {a b : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (
       rw [(Finset.sum_Ico_consecutive _ (by omega : 1 ≤ u k + 1)
         (Nat.add_le_add_right (hu.monotone (Nat.le_succ k)) 1)).symm]
       linarith
-  refine summable_of_sum_range_le (c := a 0 + K * b 0) ha ?_
-  intro m
-  have hmu : m ≤ u m + 1 := (hu.id_le m).trans (Nat.le_succ _)
-  have hle := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmu)
-    (fun i hi hnot => ha i)
-  rw [← Nat.Ico_zero_eq_range (u m + 1), (Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 1)
-    (by omega : 1 ≤ u m + 1)).symm] at hle
-  have hs := hsum m
-  have hK' := mul_nonneg hK (hb (u m))
-  norm_num only [Finset.sum_Ico_succ_top (le_refl 0), Finset.Ico_self,
-    Finset.sum_empty, zero_add] at hle
-  exact hle.trans (by linarith : a 0 + ∑ i ∈ Finset.Ico 1 (u m + 1), a i ≤ a 0 + K * b 0)
+  exact summable_of_sum_Ico_le ha fun m => ⟨u m + 1, (hu.id_le m).trans (Nat.le_succ _),
+    (hsum m).trans (mul_le_mul_of_nonneg_left (sub_le_self _ (hb (u m))) hK)⟩
 
 private lemma finite_overlap_measure_le {X ι : Type*} [MeasurableSpace X] (μ : Measure X)
     (s : Finset ι) (A : ι → Set X) (T : Set X) (M : ℝ≥0∞)
@@ -1063,17 +951,10 @@ private lemma obstacle_sum_le {ι κ : Type*} (s : Finset ι) (t : Finset κ) (R
     (p : κ → ℝ≥0∞) (C : ℝ≥0∞)
     (hcount : ∀ j ∈ t, (∑ i ∈ s, if R i j then (1 : ℝ≥0∞) else 0) ≤ C) :
     (∑ i ∈ s, ∑ j ∈ t, if R i j then p j else 0) ≤ C * ∑ j ∈ t, p j := by
-  classical
   rw [Finset.sum_comm, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro j hj
-  calc
-    _ = (∑ i ∈ s, if R i j then (1 : ℝ≥0∞) else 0) * p j := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro i hi
-      split_ifs <;> simp
-    _ ≤ C * p j := mul_le_mul (hcount j hj) le_rfl (by positivity) (by positivity)
+  refine Finset.sum_le_sum fun j hj => ?_
+  simpa only [Finset.sum_mul, ite_mul, one_mul, zero_mul] using
+    mul_le_mul_left (hcount j hj) (p j)
 
 private lemma averaged_excision {d : ℕ} {ι κ : Type*} (s : Finset ι) (t : Finset κ)
     (E : ι → Set (EuclideanSpace ℝ (Fin d))) (A : κ → Set (EuclideanSpace ℝ (Fin d)))
@@ -1229,11 +1110,6 @@ private lemma labelCell_mono {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω
     exact le_min (by linarith) (by linarith)
   · exact min_le_min (by linarith) (by linarith)
 
-private lemma labelCell_contains_ball {d : ℕ} (ω : ℝ → ℝ) (F : ℝ → EuclideanSpace ℝ (Fin d))
-    {a b t : ℝ} (ht : t ∈ Icc 0 1) (ha : a < t) (hb : t < b) :
-    ball (F t) (modulusInverse ω (min (t - a) (b - t)) / 8) ⊆ labelCell ω F a b :=
-  fun _x hx => ⟨t, ht, ha, hb, hx⟩
-
 private lemma labelCell_bounded {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
     {F : ℝ → EuclideanSpace ℝ (Fin d)} (hF : Bornology.IsBounded (F '' Icc 0 1)) (a b : ℝ) :
@@ -1291,23 +1167,6 @@ private lemma labelCell_disjoint {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
   intro x hx hy
   have h := labelCell_separated hct hm hc hz hF (σ := 0) le_rfl (by simpa using hgap) hx hy
   simp only [modulusInverse_zero hct hm hc hz, zero_div, dist_self, lt_self_iff_false] at h
-
-private lemma labelCell_thickening_disjoint {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
-    (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
-    {F : ℝ → EuclideanSpace ℝ (Fin d)}
-    (hF : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |s - t| ≤ ω (dist (F s) (F t)))
-    {a b a' b' σ : ℝ} (hσ : 0 < σ) (hgap : b + σ ≤ a') :
-    Disjoint (thickening (modulusInverse ω σ / 8) (labelCell ω F a b))
-      (thickening (modulusInverse ω σ / 8) (labelCell ω F a' b')) := by
-  apply disjoint_left.mpr
-  intro x hx hy
-  obtain ⟨y, hy', hxy⟩ := mem_thickening_iff.mp hx
-  obtain ⟨z, hz', hxz⟩ := mem_thickening_iff.mp hy
-  have hsep := labelCell_separated hct hm hc hz hF hσ.le hgap hy' hz'
-  have htri := dist_triangle y x z
-  rw [dist_comm y x] at htri
-  have hpos := modulusInverse_pos hct hm hc hz hσ
-  linarith
 
 private lemma modulusInverse_scale_le {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
@@ -1428,6 +1287,28 @@ private lemma collarRadius_le {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn �
     (8 : ℝ) = 8 ^ (1 : ℕ) := by simp
     _ ≤ _ := pow_le_pow_right₀ (by norm_num) (by omega)
 
+/-- Let `ω` be continuous, strictly increasing and convex on `[0, ∞)` with `ω 0 = 0`, and suppose
+that `|s - t| ≤ ω (dist (F s) (F t))` for all `s` and `t` in `[0, 1]`. If `0 < σ` and
+`b + σ ≤ a'`, then the thickenings of the label cells of `(a, b)` and `(a', b')` by the collar
+radius at `σ` are disjoint. -/
+private lemma labelCell_collar_disjoint {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
+    (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
+    {F : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hF : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |s - t| ≤ ω (dist (F s) (F t)))
+    {a b a' b' σ : ℝ} (hσ : 0 < σ) (hgap : b + σ ≤ a') :
+    Disjoint (thickening (collarRadius d ω σ) (labelCell ω F a b))
+      (thickening (collarRadius d ω σ) (labelCell ω F a' b')) := by
+  apply disjoint_left.mpr
+  intro x hx hy
+  obtain ⟨y, hy', hxy⟩ := mem_thickening_iff.mp hx
+  obtain ⟨z, hz', hxz⟩ := mem_thickening_iff.mp hy
+  have hsep := labelCell_separated hct hm hc hz hF hσ.le hgap hy' hz'
+  have htri := dist_triangle y x z
+  rw [dist_comm y x] at htri
+  have hr := collarRadius_le (d := d) hct hm hc hz hσ
+  have hpos := modulusInverse_pos hct hm hc hz hσ
+  linarith
+
 private lemma labelCell_expand_collar {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
     (hanti : AntitoneOn (fun r => ω r / r ^ d) (Ioi 0))
@@ -1465,32 +1346,36 @@ private lemma count_integer_window (s : Finset ℤ) {T : ℝ} (hT : 0 ≤ T)
     have h' : j - a ≤ ⌊T⌋ := Int.le_floor.mpr (by exact_mod_cast h)
     exact Finset.mem_Icc.mpr ⟨haj, by omega⟩
   have hcard := Finset.card_le_card hsub
+  rw [Int.card_Icc] at hcard
   have hfloor : 0 ≤ ⌊T⌋ := Int.floor_nonneg.mpr hT
-  have hcard' : (s.card : ℤ) ≤ ⌊T⌋ + 1 := by
-    have hh := Int.card_Icc a (a + ⌊T⌋)
-    rw [hh] at hcard
-    have he : a + ⌊T⌋ + 1 - a = ⌊T⌋ + 1 := by ring
-    rw [he] at hcard
-    have hh' := Int.ofNat_le.mpr hcard
-    rwa [Int.toNat_of_nonneg (by omega : 0 ≤ ⌊T⌋ + 1)] at hh'
+  have hcard' : (s.card : ℤ) ≤ ⌊T⌋ + 1 := by omega
   have hreal : (s.card : ℝ) ≤ (⌊T⌋ : ℝ) + 1 := by exact_mod_cast hcard'
   exact hreal.trans (add_le_add (Int.floor_le T) le_rfl)
+
+/-- Let `f` be an extended nonnegative real function on the integers and `s` a finite set of
+integers. Suppose that `0 ≤ T`, that `j - i ≤ T` whenever `i ≤ j` are points of `s` at which `f`
+is nonzero, and that `f ≤ C` on `s`. Then the sum of `f` over `s` is at most `(T + 1) * C`. -/
+private lemma sum_integer_window_le (s : Finset ℤ) (f : ℤ → ℝ≥0∞) {T : ℝ} {C : ℝ≥0∞} (hT : 0 ≤ T)
+    (hsep : ∀ i ∈ s, ∀ j ∈ s, i ≤ j → f i ≠ 0 → f j ≠ 0 → (j - i : ℝ) ≤ T)
+    (hC : ∀ i ∈ s, f i ≤ C) : ∑ i ∈ s, f i ≤ ENNReal.ofReal (T + 1) * C := by
+  classical
+  have hcard := count_integer_window (s.filter fun i => f i ≠ 0) hT (by
+    intro i hi j hj hij
+    exact hsep i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1 hij
+      (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2)
+  rw [← Finset.sum_filter_ne_zero]
+  refine (Finset.sum_le_card_nsmul _ _ C fun i hi => hC i (Finset.mem_filter.mp hi).1).trans ?_
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_left (by exact_mod_cast ENNReal.ofReal_le_ofReal hcard) C
 
 private lemma sum_indicator_integer_window {X : Type*} (s : Finset ℤ) (A : ℤ → Set X) (x : X)
     {T : ℝ} (hT : 0 ≤ T)
     (hsep : ∀ i ∈ s, ∀ j ∈ s, i ≤ j → x ∈ A i → x ∈ A j → (j - i : ℝ) ≤ T) :
     (∑ i ∈ s, (A i).indicator (fun _ => (1 : ℝ≥0∞)) x) ≤ ENNReal.ofReal (T + 1) := by
-  classical
-  have hcard := count_integer_window (s.filter fun i => x ∈ A i) hT
-    (by
-      intro i hi j hj hij
-      exact hsep i (Finset.mem_filter.mp hi).1 j (Finset.mem_filter.mp hj).1 hij
-        (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2)
-  have heq : (∑ i ∈ s, (A i).indicator (fun _ => (1 : ℝ≥0∞)) x) =
-      ((s.filter fun i => x ∈ A i).card : ℝ≥0∞) := by
-    simp only [indicator_apply, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  rw [heq]
-  exact_mod_cast ENNReal.ofReal_le_ofReal hcard
+  simpa only [mul_one] using sum_integer_window_le s (fun i => (A i).indicator (fun _ => 1) x) hT
+    (fun i hi j hj hij hxi hxj =>
+      hsep i hi j hj hij (mem_of_indicator_ne_zero hxi) (mem_of_indicator_ne_zero hxj))
+    (fun i _ => indicator_le_self _ _ x)
 
 private noncomputable def gridCell {d : ℕ} (ω : ℝ → ℝ) (F : ℝ → EuclideanSpace ℝ (Fin d))
     (w : ℝ) (i : ℤ) := labelCell ω F ((i : ℝ) * w) ((i + 1 : ℝ) * w)
@@ -1501,6 +1386,17 @@ private noncomputable def gridEnvelope {d : ℕ} (ω : ℝ → ℝ) (F : ℝ →
 private noncomputable def gridAnnulus {d : ℕ} (ω : ℝ → ℝ) (F : ℝ → EuclideanSpace ℝ (Fin d))
     (w v : ℝ) (i j : ℤ) := thickening (collarRadius d ω v) (gridEnvelope ω F w v i j) \
       gridEnvelope ω F w v i j
+
+/-- Let `0 < w` and suppose that the interval from `i * w` to `(i + 1) * w` lies in `[0, 1]`. Then
+the grid cell of width `w` and index `i` contains the ball centered at the value of `F` at the
+midpoint of that interval, with radius one eighth of the inverse modulus at `w / 2`. -/
+private lemma ball_subset_gridCell {d : ℕ} (ω : ℝ → ℝ) (F : ℝ → EuclideanSpace ℝ (Fin d))
+    {w : ℝ} (hw : 0 < w) {i : ℤ} (hi0 : 0 ≤ (i : ℝ) * w) (hi1 : (i + 1 : ℝ) * w ≤ 1) :
+    ball (F ((i : ℝ) * w + w / 2)) (modulusInverse ω (w / 2) / 8) ⊆ gridCell ω F w i := by
+  intro x hx
+  refine ⟨(i : ℝ) * w + w / 2, ⟨by linarith, by linarith⟩, by linarith, by linarith, ?_⟩
+  rwa [show min ((i : ℝ) * w + w / 2 - (i : ℝ) * w)
+    ((i + 1 : ℝ) * w - ((i : ℝ) * w + w / 2)) = w / 2 by ring_nf; simp]
 
 private lemma gridCell_disjoint {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
@@ -1572,24 +1468,13 @@ private lemma gridAnnulus_obstacle_strip {d : ℕ} {ω : ℝ → ℝ} (hct : Con
     (j : ℝ) * v ∈ Ioo ((k - 1 : ℝ) * v - (i + 1 : ℝ) * w)
       ((k + 1 : ℝ) * v - (i + 1 : ℝ) * w) := by
   obtain ⟨x, hx, hxk⟩ := h
+  have hxk' := self_subset_thickening (collarRadius_pos (d := d) hct hm hc hz hv) _ hxk
   have not_far_left : (i : ℝ) * w - j * v < (k + 2 : ℝ) * v := by
     by_contra hn
-    have hgap : ((k + 1 : ℝ) * v) + v ≤ (i : ℝ) * w - j * v := by linarith
-    have hd := labelCell_thickening_disjoint hct hm hc hz hF hv hgap
-      (a := (k : ℝ) * v) (b' := (i + 1 : ℝ) * w + j * v)
-    have hxm := (thickening_mono (collarRadius_le hct hm hc hz hv) _) hx.1
-    have hxk' := self_subset_thickening
-      (div_pos (modulusInverse_pos hct hm hc hz hv) (by norm_num : (0 : ℝ) < 8)) _ hxk
-    exact disjoint_left.mp hd hxk' hxm
+    exact disjoint_left.mp (labelCell_collar_disjoint hct hm hc hz hF hv (by linarith)) hxk' hx.1
   have not_far_right : (k - 1 : ℝ) * v < (i + 1 : ℝ) * w + j * v := by
     by_contra hn
-    have hgap : ((i + 1 : ℝ) * w + j * v) + v ≤ (k : ℝ) * v := by linarith
-    have hd := labelCell_thickening_disjoint hct hm hc hz hF hv hgap
-      (a := (i : ℝ) * w - j * v) (b' := (k + 1 : ℝ) * v)
-    have hxm := (thickening_mono (collarRadius_le hct hm hc hz hv) _) hx.1
-    have hxk' := self_subset_thickening
-      (div_pos (modulusInverse_pos hct hm hc hz hv) (by norm_num : (0 : ℝ) < 8)) _ hxk
-    exact disjoint_left.mp hd hxm hxk'
+    exact disjoint_left.mp (labelCell_collar_disjoint hct hm hc hz hF hv (by linarith)) hx.1 hxk'
   have not_inside : (k : ℝ) * v < (i : ℝ) * w - j * v ∨
       (i + 1 : ℝ) * w + j * v < (k + 1 : ℝ) * v := by
     by_contra hn
@@ -1639,44 +1524,26 @@ private lemma gridAnnulus_obstacle_count {d : ℕ} {ω : ℝ → ℝ} (hct : Con
     (ht : ∀ j ∈ t, 0 ≤ j ∧ (j : ℝ) * v ≤ w) :
     (∑ i ∈ s, ∑ j ∈ t, if (gridAnnulus ω F w v i j ∩ gridCell ω F v k).Nonempty
       then (1 : ℝ≥0∞) else 0) ≤ 36 := by
-  let U := s.filter (fun i => ∃ j ∈ t, (gridAnnulus ω F w v i j ∩ gridCell ω F v k).Nonempty)
-  have hcard : (U.card : ℝ) ≤ 6 := by
-    apply (count_integer_window U (T := 5) (by norm_num) _).trans (by norm_num)
-    intro i hi i' hi' hii'
-    obtain ⟨j, hj, x, hx, hxk⟩ := (Finset.mem_filter.mp hi).2
-    obtain ⟨j', hj', y, hy, hyk⟩ := (Finset.mem_filter.mp hi').2
-    have hxw := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j hj).2 hx
-    have hyw := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j' hj').2 hy
-    have hleft : (k : ℝ) * v < (i + 3 : ℝ) * w := by
-      by_contra hn
-      exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF (le_of_not_gt hn)) hxw hxk
-    have hright : (i' - 2 : ℝ) * w < (k + 1 : ℝ) * v := by
-      by_contra hn
-      exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF (le_of_not_gt hn)) hyk hyw
-    have hdiff : (i' - i : ℝ) < 6 := by
-      apply (mul_lt_mul_iff_left₀ hw).mp
-      nlinarith
-    have hdint : i' - i < 6 := by exact_mod_cast hdiff
-    have hdint' : i' - i ≤ 5 := by omega
-    exact_mod_cast hdint'
-  calc
-    _ = ∑ i ∈ U, ∑ j ∈ t, if (gridAnnulus ω F w v i j ∩ gridCell ω F v k).Nonempty
-        then (1 : ℝ≥0∞) else 0 := by
-      apply Eq.symm
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro i hi hni
-      simp only [Finset.mem_filter, hi, true_and, not_exists, not_and] at hni
-      apply Finset.sum_eq_zero
-      intro j hj
-      simp [hni j hj]
-    _ ≤ ∑ _i ∈ U, (6 : ℝ≥0∞) := Finset.sum_le_sum (fun i hi =>
-      gridAnnulus_obstacle_count_steps hct hm hc hz hF hv t)
-    _ ≤ 36 := by
-      simp only [Finset.sum_const, nsmul_eq_mul]
-      have hh : (U.card : ℝ≥0∞) ≤ 6 := by exact_mod_cast hcard
-      calc
-        _ ≤ (6 : ℝ≥0∞) * 6 := mul_le_mul hh le_rfl (by positivity) (by positivity)
-        _ = _ := by norm_num
+  refine (sum_integer_window_le s _ (T := 5) (C := 6) (by norm_num) ?_ fun i _ =>
+    gridAnnulus_obstacle_count_steps hct hm hc hz hF hv t).trans (by norm_num)
+  intro i hi i' hi' hii' hne hne'
+  obtain ⟨j, hj, hjn⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+  obtain ⟨j', hj', hjn'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne'
+  obtain ⟨x, hx, hxk⟩ := (ite_ne_right_iff.mp hjn).1
+  obtain ⟨y, hy, hyk⟩ := (ite_ne_right_iff.mp hjn').1
+  have hxw := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j hj).2 hx
+  have hyw := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j' hj').2 hy
+  have hleft : (k : ℝ) * v < (i + 3 : ℝ) * w := by
+    by_contra hn
+    exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF (le_of_not_gt hn)) hxw hxk
+  have hright : (i' - 2 : ℝ) * w < (k + 1 : ℝ) * v := by
+    by_contra hn
+    exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF (le_of_not_gt hn)) hyk hyw
+  have hdiff : (i' - i : ℝ) < 6 := by
+    apply (mul_lt_mul_iff_left₀ hw).mp
+    nlinarith
+  have hdint : i' - i < 6 := by exact_mod_cast hdiff
+  exact_mod_cast (by omega : i' - i ≤ 5)
 
 private lemma modulusInverse_ratio {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
@@ -1727,43 +1594,20 @@ private lemma gridAnnulus_overlap {d : ℕ} {ω : ℝ → ℝ} (hct : Continuous
     (ht : ∀ j ∈ t, 0 ≤ j ∧ (j : ℝ) * v ≤ w) (x : EuclideanSpace ℝ (Fin d)) :
     (∑ i ∈ s, ∑ j ∈ t, (gridAnnulus ω F w v i j).indicator (fun _ => (1 : ℝ≥0∞)) x) ≤
       ENNReal.ofReal (12 * (w * modulusInverse ω v / (modulusInverse ω w * v))) := by
-  classical
-  let U := s.filter (fun i => ∃ j ∈ t, x ∈ gridAnnulus ω F w v i j)
-  have hcard : (U.card : ℝ) ≤ 6 := by
-    apply (count_integer_window U (T := 5) (by norm_num) _).trans (by norm_num)
-    intro i hi l hl hil
-    obtain ⟨j, hj, hxj⟩ := (Finset.mem_filter.mp hi).2
-    obtain ⟨k, hk, hxk⟩ := (Finset.mem_filter.mp hl).2
-    have hxi := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j hj).2 hxj
-    have hxl := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht k hk).2 hxk
-    have hlt : (l - i : ℝ) < 5 := by
-      by_contra hn
-      have hg : (i + 3 : ℝ) * w ≤ (l - 2 : ℝ) * w := by nlinarith
-      exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF hg) hxi hxl
-    exact hlt.le
-  let Q := w * modulusInverse ω v / (modulusInverse ω w * v)
-  have hQ : 0 ≤ Q := by
-    have h1 := modulusInverse_pos hct hm hc hz hw
-    have h2 := modulusInverse_pos hct hm hc hz hv
-    dsimp [Q]
-    positivity
-  calc
-    _ = ∑ i ∈ U, ∑ j ∈ t, (gridAnnulus ω F w v i j).indicator (fun _ => (1 : ℝ≥0∞)) x := by
-      apply Eq.symm
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro i hi hni
-      simp only [Finset.mem_filter, hi, true_and, not_exists, not_and] at hni
-      apply Finset.sum_eq_zero
-      intro j hj
-      exact indicator_of_notMem (hni j hj) _
-    _ ≤ ∑ i ∈ U, ENNReal.ofReal (2 * Q) := Finset.sum_le_sum (fun i hi =>
-      gridAnnulus_overlap_steps hct hm hc hz hanti F hw hv hvw t ht i x)
-    _ ≤ ENNReal.ofReal (12 * Q) := by
-      simp only [Finset.sum_const, nsmul_eq_mul]
-      have hcard' : (U.card : ℝ≥0∞) ≤ 6 := by exact_mod_cast hcard
-      calc
-        _ ≤ 6 * ENNReal.ofReal (2 * Q) := mul_le_mul hcard' le_rfl (by positivity) (by positivity)
-        _ = _ := by rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 6)]; congr 1; ring
+  refine (sum_integer_window_le s _ (T := 5) (by norm_num) ?_ fun i _ =>
+    gridAnnulus_overlap_steps hct hm hc hz hanti F hw hv hvw t ht i x).trans_eq ?_
+  · intro i hi l hl hil hne hne'
+    obtain ⟨j, hj, hjn⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+    obtain ⟨k, hk, hkn⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne'
+    have hxi := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht j hj).2
+      (mem_of_indicator_ne_zero hjn)
+    have hxl := gridAnnulus_wide hct hm hc hz hanti F hw hv hvw (ht k hk).2
+      (mem_of_indicator_ne_zero hkn)
+    by_contra hn
+    have hg : (i + 3 : ℝ) * w ≤ (l - 2 : ℝ) * w := by nlinarith
+    exact disjoint_left.mp (labelCell_disjoint hct hm hc hz hF hg) hxi hxl
+  · rw [← ENNReal.ofReal_mul (by norm_num)]
+    ring_nf
 
 private lemma grid_thickening_overlap {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
@@ -1776,11 +1620,7 @@ private lemma grid_thickening_overlap {d : ℕ} {ω : ℝ → ℝ} (hct : Contin
     (T := 2) (by norm_num) (by
       intro i hi j hj hij hxi hxj
       by_contra hn
-      have hg : ((i + 1 : ℝ) * w) + w ≤ (j : ℝ) * w := by nlinarith
-      have hd := labelCell_thickening_disjoint hct hm hc hz hF hw hg
-        (a := (i : ℝ) * w) (b' := (j + 1 : ℝ) * w)
-      exact disjoint_left.mp hd ((thickening_mono (collarRadius_le hct hm hc hz hw) _) hxi)
-        ((thickening_mono (collarRadius_le hct hm hc hz hw) _) hxj))
+      exact disjoint_left.mp (labelCell_collar_disjoint hct hm hc hz hF hw (by nlinarith)) hxi hxj)
   norm_num at h ⊢
   exact h
 
@@ -1868,17 +1708,9 @@ private lemma grid_cell_volume_positive {d : ℕ} {ω : ℝ → ℝ} (hct : Cont
     (F : ℝ → EuclideanSpace ℝ (Fin d)) {w : ℝ} (hw : 0 < w) {i : ℤ}
     (hi0 : 0 ≤ (i : ℝ) * w) (hi1 : (i + 1 : ℝ) * w ≤ 1) :
     0 < volume (gridCell ω F w i) := by
-  have hp : 0 < modulusInverse ω (w / 2) / 8 := by
-    exact div_pos (modulusInverse_pos hct hm hc hz (half_pos hw)) (by norm_num)
-  have ht : (i : ℝ) * w + w / 2 ∈ Icc (0 : ℝ) 1 := ⟨by nlinarith, by nlinarith⟩
-  have hball := labelCell_contains_ball ω F ht (a := (i : ℝ) * w) (b := (i + 1 : ℝ) * w)
-    (by linarith) (by nlinarith)
-  have he : min ((i : ℝ) * w + w / 2 - (i : ℝ) * w)
-      ((i + 1 : ℝ) * w - ((i : ℝ) * w + w / 2)) = w / 2 := by
-    ring_nf
-    simp
-  rw [he] at hball
-  exact (measure_ball_pos volume _ hp).trans_le (measure_mono hball)
+  exact (measure_ball_pos volume _
+    (div_pos (modulusInverse_pos hct hm hc hz (half_pos hw)) (by norm_num))).trans_le
+      (measure_mono (ball_subset_gridCell ω F hw hi0 hi1))
 
 private lemma grid_child_volume {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousOn ω (Ici 0))
     (hm : StrictMonoOn ω (Ici 0)) (hc : ConvexOn ℝ (Ici 0) ω) (hz : ω 0 = 0)
@@ -2019,10 +1851,6 @@ private lemma grid_pair_estimate {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
     have hi := (interiorGrid_mem hw).mp (Finset.mem_product.mp hij).1
     have hj := hJ j (Finset.mem_product.mp hij).2
     exact annuli_in_parent hct hm hc hz hanti F hw hv hvm hi.1 hi.2 hj.2
-  have hU : G \ ⋃ j ∈ ti, gridCell ω F v j ⊇
-      G \ ⋃ j ∈ t, gridCell ω F v j := by
-    exact sdiff_subset_sdiff (subset_refl _)
-      (iUnion₂_mono' (fun j hj => ⟨j, (Finset.mem_inter.mp hj).1, subset_refl _⟩))
   let G' := ⋃ ij ∈ s ×ˢ J, D ij
   have hgsub : G' ⊆ G := iUnion₂_subset hsub
   have hgeq : G' \ ⋃ j ∈ ti, gridCell ω F v j = G' \ ⋃ j ∈ t, gridCell ω F v j := by
@@ -2101,19 +1929,6 @@ private lemma grid_pair_estimate {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
   rw [add_mul, div_mul_cancel₀ _ hd]
   rw [← mul_assoc, mul_comm (collarRadius d ω v) (B : ℝ), hBr] at h'
   nlinarith
-
-private lemma power_difference_bound {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hyx : y ≤ x) (n : ℕ) :
-    x ^ (n + 1) - y ^ (n + 1) ≤ (n + 1 : ℝ) * x ^ n * (x - y) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hpow := pow_le_pow_left₀ hy hyx (n + 1)
-    have h1 := mul_le_mul_of_nonneg_left ih hx
-    have h2 := mul_le_mul_of_nonneg_right hpow (sub_nonneg.mpr hyx)
-    simp only [pow_succ] at hpow h2
-    push_cast
-    simp only [pow_succ] at h1 ⊢
-    nlinarith
 
 private lemma multiscale_volume_summable {d : ℕ} {Q H E D B : ℝ}
     (hQ : 1 < Q) (hH : 0 < H) (hE : 0 < E) (hD : 0 < D)
@@ -2283,14 +2098,8 @@ private lemma grid_root_radius_bound {d : ℕ} (hd : 2 ≤ d) {ω : ℝ → ℝ}
     have h := modulusInverse_scale_le hct hm hc hz (half_pos hw) (by norm_num : (1 : ℝ) ≤ 2)
     rw [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)] at h
     linarith
-  have ht : (i : ℝ) * w + w / 2 ∈ Icc (0 : ℝ) 1 := ⟨by nlinarith, by nlinarith⟩
-  have hball := labelCell_contains_ball ω F ht (a := (i : ℝ) * w) (b := (i + 1 : ℝ) * w)
-    (by linarith) (by nlinarith)
-  have hdep : min ((i : ℝ) * w + w / 2 - (i : ℝ) * w)
-      ((i + 1 : ℝ) * w - ((i : ℝ) * w + w / 2)) = w / 2 := by ring_nf; simp
-  rw [hdep] at hball
   have hball' : ball (F ((i : ℝ) * w + w / 2)) (r / 16) ⊆ gridCell ω F w i :=
-    (ball_subset_ball (by linarith)).trans hball
+    (ball_subset_ball (by linarith)).trans (ball_subset_gridCell ω F hw hi0 hi1)
   have hfinvol : volume (gridCell ω F w i) ≠ ∞ :=
     (labelCell_bounded hct hm hc hz hfin ((i : ℝ) * w) ((i + 1 : ℝ) * w)).measure_lt_top.ne
   have hvol' := ENNReal.toReal_mono hfinvol
@@ -2357,18 +2166,11 @@ private lemma geometric_kernel (Q : ℝ) (d : ℕ) (hQ : 16 ≤ Q) (hd : 2 ≤ d
   have hz0 : 0 ≤ z := Real.rpow_nonneg hQ0.le _
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hz1 : z < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by linarith) (by linarith)
-  have hs := (summable_geometric_of_lt_one hz0 hz1).mul_left 72
-  refine ⟨∑' k, (72 : ℝ) * z ^ k, ?_⟩
+  have hs := (summable_nat_add_iff 1).mpr ((summable_geometric_of_lt_one hz0 hz1).mul_left 72)
+  refine ⟨∑' k, (72 : ℝ) * z ^ (k + 1), ?_⟩
   intro n m
-  have heq : (∑ k ∈ Finset.Ico (n + 1) m, (72 : ℝ) * z ^ (k - n)) =
-      ∑ k ∈ (Finset.Ico (n + 1) m).image (fun k => k - n), (72 : ℝ) * z ^ k := by
-    rw [Finset.sum_image]
-    intro i hi j hj hij
-    dsimp only at hij
-    have hi' := (Finset.mem_Ico.mp hi).1
-    have hj' := (Finset.mem_Ico.mp hj).1
-    omega
-  rw [heq]
+  rw [Finset.sum_Ico_eq_sum_range]
+  simp only [show ∀ k, n + 1 + k - n = k + 1 by omega]
   exact hs.sum_le_tsum _ (fun k hk => mul_nonneg (by norm_num) (pow_nonneg hz0 _))
 
 private lemma geometric_kernel_half (Q : ℝ) (d : ℕ) (hQ : 256 ≤ Q) (hd : 2 ≤ d) :
@@ -2615,12 +2417,9 @@ private lemma interval_embedding_summable {d D : ℕ} (hd : 2 ≤ d) (hD : 1 < D
         ⋃ j ∈ children, gridCell ω F (w M) j))
       have hy : Y ^ d ≤ X n ^ d := by rw [hYpow]; linarith
       exact (pow_le_pow_iff_left₀ hY.le (hX n).le (by omega : d ≠ 0)).mp hy
-    have hdiff := power_difference_bound (hX n).le hY.le hYX (d - 1)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ d)] at hdiff
-    have hdim : ((d - 1 : ℕ) : ℝ) + 1 = d := by
-      rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-      ring
-    rw [hdim, hYpow] at hdiff
+    have hdiff := (le_abs_self _).trans (abs_pow_sub_pow_le (X n) Y d)
+    rw [abs_of_nonneg (sub_nonneg.mpr hYX), abs_of_pos (hX n), abs_of_pos hY, max_eq_left hYX,
+      mul_assoc, mul_comm (X n - Y), hYpow] at hdiff
     have hvd := hvol.trans hdiff
     change T n N ≤ 12 * (volume (gridCell ω F (w n) (i n) \
       ⋃ j ∈ children, gridCell ω F (w M) j)).toReal +
@@ -2755,16 +2554,6 @@ private lemma annular_partition {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (ha : St
     · simpa only [hn] using hm
     · exact le_of_not_gt (Nat.find_min hex (by omega))
 
-private lemma annular_partition_disjoint {r : ℕ → ℝ} (ha : Antitone r) :
-    Pairwise (fun n m => Disjoint (Ioc (r (n + 1)) (r n)) (Ioc (r (m + 1)) (r m))) := by
-  intro n m hnm
-  wlog h : n < m generalizing n m
-  · exact (this hnm.symm (lt_of_le_of_ne (le_of_not_gt h) hnm.symm)).symm
-  apply disjoint_left.mpr
-  intro x hx hy
-  have hh := ha (Nat.succ_le_iff.mpr h)
-  linarith [hx.1,hy.2]
-
 private lemma geometric_tail_from_differences {r : ℕ → ℝ} (hr : ∀ n, 0 ≤ r n) (ha : Antitone r)
     (ht : Tendsto r atTop (𝓝 0)) {q : ℝ} (hq : 1 < q)
     (hs : Summable (fun n => q ^ n * (r n - r (n + 1)))) :
@@ -2772,24 +2561,8 @@ private lemma geometric_tail_from_differences {r : ℕ → ℝ} (hr : ∀ n, 0 �
   let v := fun n => r n - r (n + 1)
   have hv : ∀ n, 0 ≤ v n := fun n => sub_nonneg.mpr (ha (Nat.le_succ n))
   have hq0 : 0 < q := zero_lt_one.trans hq
-  have hvs : HasSum v (r 0) := by
-    rw [hasSum_iff_tendsto_nat_of_nonneg hv]
-    have he : ∀ n, ∑ k ∈ Finset.range n, v k = r 0 - r n := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih => rw [Finset.sum_range_succ, ih]; dsimp [v]; ring
-    simp_rw [he]
-    simpa using tendsto_const_nhds.sub ht
-  have htail : ∀ n, ∑' k, v (k + n) = r n := by
-    intro n
-    have he : ∑ k ∈ Finset.range n, v k = r 0 - r n := by
-      induction n with
-      | zero => simp
-      | succ n ih => rw [Finset.sum_range_succ, ih]; dsimp [v]; ring
-    have h := hvs.summable.sum_add_tsum_nat_add n
-    rw [hvs.tsum_eq, he] at h
-    linarith
+  have hvs : HasSum v (r 0) := hasSum_sub_succ ha ht 0
+  have htail : ∀ n, ∑' k, v (k + n) = r n := fun n => (hasSum_sub_succ ha ht n).tsum_eq
   have hmul : ∀ n, Summable (fun k => q ^ n * v (k + n)) := fun n =>
     ((summable_nat_add_iff n).mpr hvs.summable).mul_left _
   have hdouble : ∀ N, ∑ n ∈ Finset.range N, q ^ n * r n ≤
@@ -2860,28 +2633,19 @@ private lemma dyadic_integral_bounds {d : ℕ} {ω : ℝ → ℝ}
     (∫⁻ r in Ioc (dyadicRadius ω (n + 1)) (dyadicRadius ω n), ENNReal.ofReal (inverseRoot d ω r)) ≤
       ENNReal.ofReal ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / d) * (dyadicRadius ω n - dyadicRadius ω (n + 1))) := by
   have hρ := dyadicRadius_pos hct hm hc hz
-  have hdec := dyadicRadius_antitone hct hm hc hz
-  have hlen : 0 ≤ dyadicRadius ω n - dyadicRadius ω (n + 1) := sub_nonneg.mpr (hdec.antitone (Nat.le_succ n))
   have hanti := inverseRoot_antitone (d := d) hm hz
-  constructor
-  · have he : ENNReal.ofReal ((2 : ℝ) ^ ((n : ℝ) / d) * (dyadicRadius ω n - dyadicRadius ω (n + 1))) =
-      ∫⁻ r in Ioc (dyadicRadius ω (n + 1)) (dyadicRadius ω n), ENNReal.ofReal ((2 : ℝ) ^ ((n : ℝ) / d)) := by
-        rw [setLIntegral_const, Real.volume_Ioc, ENNReal.ofReal_mul (by positivity)]
-    rw [he]
-    apply setLIntegral_mono' measurableSet_Ioc
-    intro r hr
-    apply ENNReal.ofReal_le_ofReal
-    rw [← inverseRoot_dyadic hct hm hc hz n]
-    exact hanti ((hρ _).trans hr.1) (hρ n) hr.2
-  · have he : ENNReal.ofReal ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / d) * (dyadicRadius ω n - dyadicRadius ω (n + 1))) =
-      ∫⁻ r in Ioc (dyadicRadius ω (n + 1)) (dyadicRadius ω n), ENNReal.ofReal ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) / d)) := by
-        rw [setLIntegral_const, Real.volume_Ioc, ENNReal.ofReal_mul (by positivity)]
-    rw [he]
-    apply setLIntegral_mono' measurableSet_Ioc
-    intro r hr
-    apply ENNReal.ofReal_le_ofReal
-    rw [← inverseRoot_dyadic hct hm hc hz (n + 1)]
-    exact hanti (hρ _) ((hρ _).trans hr.1) hr.1.le
+  have he : ∀ k : ℕ, ENNReal.ofReal ((2 : ℝ) ^ ((k : ℝ) / d) *
+      (dyadicRadius ω n - dyadicRadius ω (n + 1))) =
+      ∫⁻ r in Ioc (dyadicRadius ω (n + 1)) (dyadicRadius ω n),
+        ENNReal.ofReal (inverseRoot d ω (dyadicRadius ω k)) := by
+    intro k
+    rw [inverseRoot_dyadic hct hm hc hz, setLIntegral_const, Real.volume_Ioc,
+      ENNReal.ofReal_mul (by positivity)]
+  rw [he n, he (n + 1)]
+  exact ⟨setLIntegral_mono' measurableSet_Ioc fun r hr =>
+      ENNReal.ofReal_le_ofReal (hanti ((hρ _).trans hr.1) (hρ n) hr.2),
+    setLIntegral_mono' measurableSet_Ioc fun r hr =>
+      ENNReal.ofReal_le_ofReal (hanti (hρ _) ((hρ _).trans hr.1) hr.1.le)⟩
 
 private lemma dyadic_integral_series {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
     (hct : ContinuousOn ω (Ici 0)) (hm : StrictMonoOn ω (Ici 0))
@@ -2904,7 +2668,8 @@ private lemma dyadic_integral_series {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
   have heq : (∫⁻ t in Ioc 0 (r 0), ENNReal.ofReal (inverseRoot d ω t)) =
       ∑' n, ∫⁻ t in Ioc (r (n + 1)) (r n), ENNReal.ofReal (inverseRoot d ω t) := by
     rw [← annular_partition hr (dyadicRadius_antitone hct hm hc hz) ht]
-    exact lintegral_iUnion (fun _ => measurableSet_Ioc) (annular_partition_disjoint ha) _
+    exact lintegral_iUnion (fun _ => measurableSet_Ioc)
+      ((pairwise_disjoint_on _).2 fun _ _ h => (Ioc_disjoint_Ioc_of_le (ha h)).symm) _
   constructor
   · intro hfinite
     have hfin := hfinite
@@ -3026,21 +2791,8 @@ private lemma cumulativeVolume_increment {S : Set ℝ} (hS : Bornology.IsBounded
   have hfin : volume (S ∩ Iic y) ≠ ∞ := (hS.subset inter_subset_left).measure_lt_top.ne
   have h := measureReal_inter_add_sdiff (μ := volume) (s := S ∩ Iic y) (t := Iic x)
     measurableSet_Iic hfin
-  have h1 : (S ∩ Iic y) ∩ Iic x = S ∩ Iic x := by
-    ext t
-    simp only [mem_inter_iff, mem_Iic]
-    constructor
-    · exact fun ⟨⟨hS,hy⟩,hx⟩ => ⟨hS,hx⟩
-    · exact fun ⟨hS,hx⟩ => ⟨⟨hS,hx.trans hxy⟩,hx⟩
-  have h2 : (S ∩ Iic y) \ Iic x = S ∩ Ioc x y := by
-    ext t
-    simp only [Set.mem_sdiff, mem_inter_iff, mem_Iic, mem_Ioc, not_le]
-    aesop
-  rw [h1,h2] at h
-  dsimp only [cumulativeVolume]
-  change (volume (S ∩ Iic x)).toReal + (volume (S ∩ Ioc x y)).toReal =
-    (volume (S ∩ Iic y)).toReal at h
-  linarith
+  rw [inter_assoc, Iic_inter_Iic, min_eq_right hxy, inter_sdiff_assoc, Iic_sdiff_Iic] at h
+  exact sub_eq_of_eq_add' h.symm
 
 private lemma cumulativeVolume_lipschitz {S : Set ℝ} (hS : Bornology.IsBounded S) :
     LipschitzWith 1 (cumulativeVolume S) := by

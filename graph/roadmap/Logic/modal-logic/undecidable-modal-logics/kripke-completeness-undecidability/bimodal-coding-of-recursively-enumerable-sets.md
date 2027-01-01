@@ -11,6 +11,8 @@ The page assumes that formulas are coded by natural numbers through a Gödel num
 
 The source's claims beyond the statement above. The source reads recursion-theoretic notions informally: a set of positive integers is recursively enumerable when some effective procedure lists its members, in any order, and recursive when some effective procedure decides membership in it (Thomason, p. 342). Its positive integers form the set $N = \{1, 2, \ldots\}$ (p. 341), and it identifies formulas with natural numbers through a Gödel numbering that it leaves unspecified (p. 343).
 
+The source proves the lemma (pp. 343–344) from two constructions of its reference [7], S. K. Thomason, *Reduction of tense logic to modal logic II*, *Theoria* 41 (1975), 154–169, which was not read. On p. 343 the source reports a coding satisfying both conditions in a finite signature (Section 4 of [7], with condition 2 by inspection), and a coding satisfying condition 1 with one box (Section 2 of [7]). In the latter coding, on each connected, refined general frame validating the axiom, the truth set of each test formula is independent of the valuation.
+
 The page adds the coding of formulas and the readings of recursive enumerability and of computable sequences through multi-stack machines.
 
 ## Depends on
@@ -25,10 +27,29 @@ The page adds the coding of formulas and the readings of recursive enumerability
 ## Proof depends on
 
 - [General frames determine a finitely axiomatized normal polymodal logic](general-frames-determine-the-logic.md)
+- [Kripke frames for normal polymodal logics](kripke-frames-for-polymodal-logics.md)
+- [Normal modal logics with the universal modality](../../unification-and-admissibility/normal-modal-logics-with-the-universal-modality.md)
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
+- [Every r.e. predicate is the halting set of a machine with finite alphabets](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/exists-finite-tm2-halts-on-iff-of-re-pre.md)
+- [Halting agrees with evaluation for multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm2-halts-on-iff-eval-dom.md)
+- [Two-step single-tape translation of a multi-stack machine](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/tr.md)
+- [A multi-stack machine is supported by all its labels](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/supports-univ.md)
+- [The emulation visits finitely many states](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/tr-supports.md)
+- [The restricted machine evaluates like the original](../../../../TheoryOfComputation/turing-machines/single-tape/restricting-a-single-tape-machine-to-a-supportin/eval-restrict.md)
+- [The emulation halts iff the multi-stack machine halts](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/tr-eval-dom.md)
+- [Primitive recursive coding of a finite type](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primcodable-of-fintype.md)
+- [The input encoding of the single-tape emulation is primitive recursive](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primrec-tr-init-encode-nat.md)
+- [Single-tape halting many-one reduces to the word problem of a fixed Thue system](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-tm0-halts-on-eqv-gen.md)
+- [The word problem of a Thue system](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/thue-wp.md)
+- [One-step rewriting](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/step.md)
+- [Turing computable equals recursive](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
 
 ## Expansion
 
-The source proves the lemma (pp. 343–344) from two constructions of its reference [7], S. K. Thomason, *Reduction of tense logic to modal logic II*, *Theoria* 41 (1975), 154–169, which was not read. First, Section 4 of [7] gives, for each recursively enumerable set $C$, some $m$, some $\beta \in \mathcal L_m$ and some computable sequence of formulas of $\mathcal L_m$ that satisfy condition 1, and the source says that inspecting that construction shows condition 2 as well (p. 343). Second, the reduction procedure of Section 2 of [7] yields $\beta' \in \mathcal L_1$ and a computable sequence $\alpha'_1, \alpha'_2, \ldots$ in $\mathcal L_1$ satisfying condition 1 such that, on every connected, refined general frame for $\mathbf K_{\{1\}}$ on which $\beta'$ is valid, all valuations give $\alpha'_n$ the same value (p. 343). The source then forms $\beta$ by conjoining $\beta'$, $\Box_2 p \to \Box_1 p$ and the S5 axioms for $\Box_2$, sets $\alpha_n = \Box_2\alpha'_n$, shows that $\mathbf K_2 \oplus \{\beta\}$ is a conservative extension of $\mathbf K_{\{1\}} \oplus \{\beta'\}$ by giving a general frame for $\mathbf K_{\{1\}}$ on which $\beta'$ is valid the relation $\prec_2 = W \times W$, and obtains condition 2 since every connected, refined general frame that validates $\beta$ has $\prec_2 = W \times W$ (pp. 343–344). A good expansion gives the two results of [7] pages of their own and links them.
+Two modal results remain to be linked:
+
+- For each finite Thue system $R$ over a finite alphabet there are an axiom $\delta_R$ in the signature $\{1\}$ and a computable map from words $w$ to formulas $F_w$ built from the truth constant (a fixed propositional tautology), Boolean connectives and $\Box_1$ alone. Words equivalent under $R$ give tests with identical truth sets on every general frame validating $\delta_R$. For any two inequivalent words, some Kripke frame validating $\delta_R$ has a point where their tests differ. Words and rule sides may be empty.
+- Let $p$ be a propositional variable and $\Diamond_2$ the dual of $\Box_2$. On every connected bimodal general frame validating $\Box_2 p\to p$, $\Box_2 p\to\Box_2\Box_2 p$, $p\to\Box_2\Diamond_2 p$ and $\Box_2 p\to\Box_1 p$, if a formula $\chi$ has the same truth set under all admissible valuations, then either $\Box_2\chi$ or $\neg\Box_2\chi$ is valid.
 
 ## Sources
 

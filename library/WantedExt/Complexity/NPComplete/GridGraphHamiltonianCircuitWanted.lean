@@ -66,14 +66,6 @@ reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it wit
 NP-completeness.
 -/
 
-/-- The grid graph as a HAMILTONIAN CIRCUIT instance: one vertex per entry of the list and the
-grid edges. The vertex count is the length of the list, so a repeated site counts once per
-occurrence (its copies are distinct vertices, not adjacent to each other); under `WellFormed`
-the count is `|V|`. -/
-def toHamiltonianInstance (i : GridGraphHamiltonianCircuitInstance) :
-    HamiltonianCycleUndirectedInstance :=
-  (i.length, gridEdges i)
-
 open Classical in
 /-- HAMILTONIAN CIRCUIT IN GRID GRAPHS as a decision problem over bitstrings. -/
 noncomputable def gridGraphHamiltonianCircuitDec :

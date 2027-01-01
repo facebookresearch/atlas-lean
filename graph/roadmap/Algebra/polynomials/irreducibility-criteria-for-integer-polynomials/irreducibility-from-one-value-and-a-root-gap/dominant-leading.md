@@ -14,12 +14,11 @@ then $f$ is irreducible in $\mathbb Q[X]$. The base of the negative powers is po
 
 ## Proof depends on
 
-- [An annulus without roots gives an irreducibility test](annulus.md), for the factor-value estimate when all the roots lie on the inner side.
-- The proof of Proposition 1.5 on p. 516 divides the root equation by the highest power of the root and uses the triangle inequality to exclude roots of modulus at least $|m|-|q|$.
-
-## Expansion
-
-Formalize the inner-root estimate in Bonciocat–Bonciocat, Proposition 1.5 (pp. 513, 516).
+- [An annulus without roots gives an irreducibility test](annulus.md)
+- [Coefficients of the formal derivative](../../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md)
+- [The strict coefficient test on a disk](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/coefficient-test.md)
+- [A successful Pellet test counts roots with multiplicity](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/pellet-count.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../zeros-of-polynomials/card-roots-le-degree.md)
 
 ## Related results
 

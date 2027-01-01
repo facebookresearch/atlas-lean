@@ -10,14 +10,6 @@ $$X_{c,s} \succeq_c \varphi(S, C, P, q)(c) \quad \text{and} \quad c \mathrel{R_s
 
 Here $R_s$ is the weak form of $P_s$. College $c$ *can manipulate via pre-arrangement* if the first relation is strict for some student $s$ who satisfies the second.
 
-## Depends on
-
-- [College admissions with responsive preferences and dropping strategies](../college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Tayfun Sönmez, "Can pre-arranged matches be avoided in two-sided matching markets?", Journal of Economic Theory 86 (1999), 148–156, Section 3, the definition of manipulation via pre-arranged matches, which allows a hospital with capacity 0; read in the author-hosted copy of the published article.

@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.Height.AbsoluteLogHeightRoots
 The positive-leading convention is used by Voutier, *An effective lower bound for the height of
 algebraic numbers*, arXiv:1211.3110v1, Introduction. The unsigned primitive polynomial and absolute
 height are the existing canonical APIs. The sign-normalization proofs adapt the C40b implementation
-at formal-math commit `388108ea3ccda5b5bf9eb0b6d88f83ffecbfc528`.
+of an earlier development.
 -/
 
 @[expose] public section

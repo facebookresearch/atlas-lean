@@ -18,7 +18,9 @@ Both relations have three attributes. Variables are bit strings ordered lexicogr
 One case exercises a conflict after a single-column replacement, including its effect on
 another relation. Another case checks composition, where reversing two replacements would give
 a different image. The tests also distinguish a partial prefix and an empty successful instance
-from failure. Expected rows and outcomes are specified independently of the chase functions.
+from failure. A termination case checks on the rows themselves that the replaced variable leaves
+the active domain, and applies the termination theorem. Expected rows and outcomes are specified
+independently of the chase functions.
 -/
 
 namespace Cslib.Databases.FDChaseTests
@@ -305,5 +307,55 @@ example : ¬ ∃ p, Step emptyRhs initial p := by
   have h : f = ⟨{0}, ∅⟩ := hf
   subst f
   exact Finset.notMem_empty i hi
+
+-- Termination: the replaced variable y occurs in `initial` and, checked on the rows
+-- themselves, in no row of `middle`, so the first step shrinks the active domain.
+private theorem y_mem_initial :
+    (.inr y : Term) ∈ RelationalSchema.Instance.activeDomain (S := schema) initial.val :=
+  Set.mem_iUnion.mpr ⟨false, Set.mem_iUnion₂.mpr ⟨s₁, .inr rfl, 1, rfl⟩⟩
+
+private theorem y_not_mem_middle :
+    (.inr y : Term) ∉ RelationalSchema.Instance.activeDomain (S := schema) middle.val := by
+  intro h
+  obtain ⟨R, h⟩ := Set.mem_iUnion.mp h
+  obtain ⟨t, ht, i, hi⟩ := Set.mem_iUnion₂.mp h
+  cases R
+  · change t ∈ ({s₀} : Set Row) at ht
+    rw [Set.mem_singleton_iff] at ht
+    subst ht
+    exact (by decide : ∀ i : Fin 3, s₀ i ≠ .inr y) i hi
+  · change t ∈ ({t₀, t₁} : Set Row) at ht
+    rcases Set.mem_insert_iff.mp ht with rfl | ht
+    · exact (by decide : ∀ i : Fin 3, t₀ i ≠ .inr y) i hi
+    · rw [Set.mem_singleton_iff] at ht
+      subst ht
+      exact (by decide : ∀ i : Fin 3, t₁ i ≠ .inr y) i hi
+
+-- Client: the public shrinking theorem on the first step, matched against the direct check.
+example : RelationalSchema.Instance.activeDomain (S := schema) middle.val ⊂
+    RelationalSchema.Instance.activeDomain (S := schema) initial.val := by
+  rw [← initial_image]
+  exact initial_step.activeDomain_ssubset
+
+example : ¬ RelationalSchema.Instance.activeDomain (S := schema) initial.val ⊆
+    RelationalSchema.Instance.activeDomain (S := schema) middle.val :=
+  fun h => y_not_mem_middle (h y_mem_initial)
+
+-- Client: no infinite run exists from `initial`, where a non-failing step applies, nor from
+-- `conflict`, whose completed sequence fails.
+example (states : ℕ → Atoms) (replacements : ℕ → Bits × Term) :
+    ¬ InfiniteRun narrowDeps initial states replacements :=
+  not_infiniteRun states replacements
+
+example (states : ℕ → Atoms) (replacements : ℕ → Bits × Term) :
+    ¬ InfiniteRun wideDeps conflict states replacements :=
+  not_infiniteRun states replacements
+
+-- Repeating the applicable first step without moving to its image is not a run.
+example : ¬ InfiniteRun narrowDeps initial (fun _ => initial) (fun _ => (y, .inr x)) := by
+  rintro ⟨-, h⟩
+  have h₀ := (h 0).2
+  rw [initial_image] at h₀
+  exact y_not_mem_middle (h₀ ▸ y_mem_initial)
 
 end Cslib.Databases.FDChaseTests

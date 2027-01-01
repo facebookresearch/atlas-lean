@@ -10,13 +10,15 @@ with $0\log_20=0$. Consequently:
 2. it is strictly decreasing in $p_j$, from $1$ at $p_j=0$ to $0$ at $p_j=1$;
 3. the specificity score $\mathrm{S}_{i,j}=-\log_{10}\mathrm{JSD}(p,e_j)$ ranks genes for a fixed group $j$ exactly as the share $p_j=x_{i,j}/\sum_k x_{i,k}$ does, and is infinite only for expression confined to group $j$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 
 ## Proof sketch
 
-Since $M_j=(1+p_j)/2$ and $M_k=p_k/2$ for $k\ne j$, $\mathrm{KL}(p\|M)=\sum_{k\ne j}p_k\log_22+p_j\log_2\frac{2p_j}{1+p_j}$ and $\mathrm{KL}(e_j\|M)=\log_2\frac{2}{1+p_j}$; adding and using $\sum_{k\ne j}p_k=1-p_j$ gives the closed form. Its derivative in $p_j$ is $\tfrac12\log_2\frac{p_j}{1+p_j}<0$. So the distribution of expression over the other groups is irrelevant: a gene split evenly between two other groups and one concentrated in a single other group get the same score. The source's cancer core transcription-factor score is $\mathrm{S}_{i,j}$ computed on transcription-factor expression averaged by tumor type over 34 types, after shifting values to a minimum of zero and replacing zeros by a tiny constant (which perturbs the closed form only negligibly). It takes as candidate master transcription factors those in the top 5% both by the score and by expression level in that tumor type, and assesses scores against permutations of sample-to-type labels. The closed form and the ranking equivalence are derived here; the source states the score definition only.
+Since $M_j=(1+p_j)/2$ and $M_k=p_k/2$ for $k\ne j$, $\mathrm{KL}(p\|M)=\sum_{k\ne j}p_k\log_22+p_j\log_2\frac{2p_j}{1+p_j}$ and $\mathrm{KL}(e_j\|M)=\log_2\frac{2}{1+p_j}$; adding and using $\sum_{k\ne j}p_k=1-p_j$ gives the closed form. For $0<p_j<1$ the derivative of the closed form in $p_j$ is $\tfrac12\log_2\frac{p_j}{1+p_j}<0$, and the closed form is continuous on $[0,1]$. So the distribution of expression over the other groups is irrelevant: a gene split evenly between two other groups and one concentrated in a single other group get the same score. The source's cancer core transcription-factor score is $\mathrm{S}_{i,j}$ computed on transcription-factor expression averaged by tumor type over 34 types, after shifting values to a minimum of zero and replacing zeros by a tiny constant (the formula then uses the renormalized share; for a fixed profile with positive total, the divergence converges to its original value as the constant tends to zero). It takes as candidate master transcription factors those in the top 5% both by the score and by expression level in that tumor type, and assesses scores against permutations of sample-to-type labels. The closed form and the ranking equivalence are derived here; the source states the score definition only.
 
 ## Sources
 

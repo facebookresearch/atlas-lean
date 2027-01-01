@@ -272,9 +272,10 @@ private theorem rotate_mem_image_tupleRotationOrbit (l : List α) (n : ℕ) :
 
 namespace IndelCall
 
-/- The word whose length-`|d|` blocks are the indel strings of the calls of the type of `x`: its
-alternate sequence for an insertion, and the reference for a deletion. -/
-private def longer (R : List α) (x : IndelCall α) : List α :=
+/-- For a reference word $R$ over any alphabet and an indel call $x$, select the alternate
+word `x.alt R` for an insertion and $R$ for a deletion. This choice does not require $x$ to
+be valid. -/
+def longer (R : List α) (x : IndelCall α) : List α :=
   match x.type with
   | .insertion => x.alt R
   | .deletion => R
@@ -296,10 +297,14 @@ private theorem IsValid.block {R : List α} {x : IndelCall α} (hx : x.IsValid R
     simp only [longer] at hx ⊢
     exact hx
 
-/- The calls equivalent to a valid call `x` are the calls of its type whose string is the block
-of `longer R x` at their position, for the positions at which deleting that block from
-`longer R x` leaves the word that deleting the block at the position of `x` leaves. -/
-private theorem equivalent_iff {R : List α} {x : IndelCall α} (hx : x.IsValid R)
+/-- Let $x = (t,p,d)$ be an indel call on a reference word $R$ over any alphabet, with $n = |d|$.
+Assume $x$ is valid: $n > 0$ and either $t$ is insertion with $p \le |R|$, or $t$ is deletion
+with $p + n \le |R|$ and the $n$ letters after the first $p$ letters of $R$ spell $d$.
+Let $W$ be the alternate word of $x$ for an insertion and $R$ for a deletion.
+Then $x$ is equivalent on $R$ to a call $y = (u,q,e)$ if and only if $u = t$, $q + n \le |W|$,
+deleting the $n$ letters of $W$ after its first $q$ letters leaves the same word as deleting
+$n$ letters after its first $p$ letters, and $e$ is the block deleted at $q$. -/
+theorem equivalent_iff {R : List α} {x : IndelCall α} (hx : x.IsValid R)
     (y : IndelCall α) :
     x.Equivalent R y ↔ y.type = x.type ∧ y.pos + x.str.length ≤ (longer R x).length ∧
       (longer R x).take y.pos ++ (longer R x).drop (y.pos + x.str.length) =

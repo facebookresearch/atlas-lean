@@ -10,5 +10,5 @@
 - [Has Indep Increments nnreal](has-indep-increments-nnreal.md)
 - [Standard Brownian restrict law eq](standard-brownian-restrict-law-eq.md)
 - [Standard Brownian process Law eq](standard-brownian-process-law-eq.md)
-- [Measurable sle Driving Path](measurable-sle-driving-path.md)
+- [Measurability of a map into a dependent product from coordinate measurability](measurable-sle-driving-path.md)
 - [Standard Brownian sle Driving process Law eq](standard-brownian-sle-driving-process-la.md)

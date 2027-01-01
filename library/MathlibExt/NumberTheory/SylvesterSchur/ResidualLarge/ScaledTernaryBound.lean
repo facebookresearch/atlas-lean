@@ -66,25 +66,6 @@ private lemma scaled_ternary_bound_of_cancelled {n N A : ℕ}
           ring
     _ < 3 ^ n * 4 ^ n * N ^ n := Nat.mul_lt_mul_of_pos_left h hpos
 
-private lemma cancelled_bound_of_base_pow_exponent_cap {n N B A E : ℕ}
-    (hnpos : 0 < n) (hNlo : B * n < N) (hA : A ≤ E)
-    (hbase : n * (2 ^ n * 4 ^ E) < B ^ n) :
-    n * (2 ^ n * (n ^ n * 4 ^ A)) < N ^ n := by
-  have hA4 : 4 ^ A ≤ 4 ^ E := Nat.pow_le_pow_right (by norm_num : 0 < 4) hA
-  have hleft_le :
-      n * (2 ^ n * (n ^ n * 4 ^ A)) ≤ (n * (2 ^ n * 4 ^ E)) * n ^ n := by
-    calc
-      n * (2 ^ n * (n ^ n * 4 ^ A)) = (n * (2 ^ n * 4 ^ A)) * n ^ n := by
-        ring
-      _ ≤ (n * (2 ^ n * 4 ^ E)) * n ^ n := by
-        exact Nat.mul_le_mul_right _
-          (Nat.mul_le_mul_left n (Nat.mul_le_mul_left (2 ^ n) hA4))
-  have hright_lt : (n * (2 ^ n * 4 ^ E)) * n ^ n < B ^ n * n ^ n :=
-    Nat.mul_lt_mul_of_pos_right hbase (pow_pos hnpos n)
-  have hBN_le : (B * n) ^ n ≤ N ^ n := Nat.pow_le_pow_left hNlo.le n
-  have hBN : (B * n) ^ n = B ^ n * n ^ n := by rw [Nat.mul_pow]
-  exact hleft_le.trans_lt (hright_lt.trans_le (by simpa [hBN] using hBN_le))
-
 private lemma cancelled_bound_of_base_pow_exponent_cap_le {n N B A E : ℕ}
     (hnpos : 0 < n) (hNlo : B * n ≤ N) (hA : A ≤ E)
     (hbase : n * (2 ^ n * 4 ^ E) < B ^ n) :
@@ -130,27 +111,10 @@ private lemma self_le_two_pow_two_mul_div_one_twenty_eight_add_one {n : ℕ}
 
 private lemma range_3_base_exp {n : ℕ} (hn : 945 ≤ n) :
     n * (2 ^ n * 4 ^ (4 * n / 15)) < 3 ^ n := by
-  let D := 2 * (n / 128 + 1)
-  have hn_self : n ≤ 2 ^ D := by
-    dsimp [D]
-    exact self_le_two_pow_two_mul_div_one_twenty_eight_add_one (by omega : 512 ≤ n)
-  have hleft :
-      n * (2 ^ n * 4 ^ (4 * n / 15)) ≤ 2 ^ D * (2 ^ n * 4 ^ (4 * n / 15)) :=
-    Nat.mul_le_mul_right _ hn_self
-  have hpow : 2 ^ D * (2 ^ n * 4 ^ (4 * n / 15)) =
-      2 ^ (D + n + 2 * (4 * n / 15)) := by
-    rw [four_pow_eq_two_pow_two_mul (4 * n / 15)]
-    rw [← pow_add, ← pow_add]
-    congr 1
-    ring
-  have hexp : D + n + 2 * (4 * n / 15) < 19 * (n / 12) := by
-    dsimp [D]
-    omega
-  have hlt : 2 ^ (D + n + 2 * (4 * n / 15)) < 2 ^ (19 * (n / 12)) :=
-    Nat.pow_lt_pow_right (by norm_num : 1 < 2) hexp
-  exact hleft.trans_lt (by
-    rw [hpow]
-    exact hlt.trans_le (two_pow_nineteen_mul_div_twelve_le_three_pow n))
+  have hself := self_le_four_pow_div_one_twenty_eight_add_one (by omega : 512 ≤ n)
+  refine (Nat.mul_le_mul_right _ hself).trans_lt ?_
+  simpa using four_pow_mul_two_pow_mul_four_pow_lt_three_pow_mul_four_pow
+    (D := n / 128 + 1) (i := n) (E := 4 * n / 15) (n := 0) (by omega)
 
 private lemma range_4_base_exp {n : ℕ} (hn : 945 ≤ n) :
     n * (2 ^ n * 4 ^ (2 * n / 5)) < 4 ^ n := by
@@ -240,9 +204,7 @@ private lemma log_two_le_two_mul_sqrt_nthRoot_three {N : ℕ}
     dsimp [s]
     rw [Nat.le_sqrt]
     omega
-  have hNlt : N < (c + 1) ^ 3 := by
-    dsimp [c]
-    exact (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp (Nat.lt_succ_self _)
+  have hNlt : N < (c + 1) ^ 3 := Nat.lt_pow_nthRoot_add_one (by norm_num) N
   have hc_succ : c + 1 ≤ (s + 1) ^ 2 := by
     dsimp [s]
     exact Nat.succ_le_succ_sqrt' c
@@ -257,26 +219,18 @@ private lemma log_two_le_two_mul_sqrt_nthRoot_three {N : ℕ}
   dsimp [c, s] at hloglt ⊢
   omega
 
+private lemma log_two_le_of_nthRoot_lt {N A e : ℕ}
+    (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0) :
+    Nat.log 2 N ≤ e - 1 := by
+  have hNlt := (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp hroot
+  exact Nat.le_sub_one_of_lt (Nat.log_lt_of_lt_pow' he (hNlt.trans_le hpow))
+
 private lemma nthRoot_three_mul_log_le_of_nthRoot_lt {N A e M : ℕ}
     (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0)
     (hbound : (A - 1) * (e - 1) ≤ M) :
     Nat.nthRoot 3 N * Nat.log 2 N ≤ M := by
-  have hNlt : N < A ^ 3 := by
-    exact (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp hroot
-  have hloglt : Nat.log 2 N < e :=
-    Nat.log_lt_of_lt_pow' he (hNlt.trans_le hpow)
-  have hroot_le : Nat.nthRoot 3 N ≤ A - 1 := by omega
-  have hlog_le : Nat.log 2 N ≤ e - 1 := by omega
-  exact (Nat.mul_le_mul hroot_le hlog_le).trans hbound
-
-private lemma nthRoot_three_mul_log_le_mul_pred_of_nthRoot_lt {N A e : ℕ}
-    (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0) :
-    Nat.nthRoot 3 N * Nat.log 2 N ≤ Nat.nthRoot 3 N * (e - 1) := by
-  have hNlt : N < A ^ 3 := by
-    exact (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp hroot
-  have hloglt : Nat.log 2 N < e :=
-    Nat.log_lt_of_lt_pow' he (hNlt.trans_le hpow)
-  exact Nat.mul_le_mul_left _ (by omega)
+  exact (Nat.mul_le_mul (Nat.le_sub_one_of_lt hroot)
+    (log_two_le_of_nthRoot_lt hroot hpow he)).trans hbound
 
 private lemma nthRoot_three_pow_le_of_le {N M : ℕ} (hNM : N ≤ M) :
     (Nat.nthRoot 3 N) ^ 3 ≤ M :=
@@ -323,46 +277,34 @@ private lemma first_residual_large_exponent_le_three_mul_self {n N : ℕ}
     first_residual_large_root_log_le_two_mul_self hn hNhi
   omega
 
-private lemma sqrt_le_div_of_sq_mul_le {a B n N : ℕ} (ha : 0 < a)
-    (hpoly : a ^ 2 * (B * n) ≤ n ^ 2) (hNhi : N ≤ B * n) :
+private lemma sqrt_le_div_of_sq_mul_le {a M n N : ℕ} (ha : 0 < a)
+    (hpoly : a ^ 2 * M ≤ n ^ 2) (hNhi : N ≤ M) :
     Nat.sqrt N ≤ n / a := by
-  let s := Nat.sqrt N
-  have hs2 : s ^ 2 ≤ N := by
-    dsimp [s]
-    simpa [pow_two] using Nat.sqrt_le N
-  have hsq : (a * s) ^ 2 ≤ n ^ 2 := by
-    calc
-      (a * s) ^ 2 = a ^ 2 * s ^ 2 := by ring
-      _ ≤ a ^ 2 * N := Nat.mul_le_mul_left (a ^ 2) hs2
-      _ ≤ a ^ 2 * (B * n) := Nat.mul_le_mul_left (a ^ 2) hNhi
-      _ ≤ n ^ 2 := hpoly
-  have hle : a * s ≤ n :=
-    (Nat.pow_le_pow_iff_left (by norm_num : 2 ≠ 0)).mp hsq
-  rw [Nat.le_div_iff_mul_le ha]
-  simpa [s, Nat.mul_comm] using hle
+  rw [Nat.le_div_iff_mul_le ha, Nat.mul_comm]
+  apply (Nat.pow_le_pow_iff_left (by norm_num : 2 ≠ 0)).mp
+  rw [Nat.mul_pow]
+  exact (Nat.mul_le_mul_left _ ((Nat.sqrt_le' N).trans hNhi)).trans hpoly
 
 /-- **Square root bound on a linear range.** Let $n$ and $N$ be natural numbers with
 $900 \le n$ and $N \le 4n$. Then $\lfloor \sqrt{N} \rfloor \le \lfloor n/15 \rfloor$. -/
 lemma sqrt_le_div_fifteen_of_le_four_mul {n N : ℕ} (hn : 900 ≤ n)
     (hNhi : N ≤ 4 * n) :
     Nat.sqrt N ≤ n / 15 := by
-  exact sqrt_le_div_of_sq_mul_le (a := 15) (B := 4) (by norm_num)
+  exact sqrt_le_div_of_sq_mul_le (a := 15) (M := 4 * n) (by norm_num)
     (by nlinarith [hn]) hNhi
 
-private lemma const_log_product_le_one_fifth_of_le_four_mul {c n m : ℕ}
-    (hquad : 20 * m ≤ c ^ 2) (hc3n : c ^ 3 ≤ 4 * n) :
-    c * m ≤ n / 5 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 5)]
-  apply Nat.le_of_mul_le_mul_left (c := 4)
-  · have hcubic : (20 * m) * c ≤ c ^ 3 := by
-      calc
-        (20 * m) * c ≤ c ^ 2 * c := Nat.mul_le_mul_right c hquad
-        _ = c ^ 3 := by ring
-    calc
-      4 * (c * m * 5) = (20 * m) * c := by ring
-      _ ≤ c ^ 3 := hcubic
-      _ ≤ 4 * n := hc3n
-  · norm_num
+private lemma mul_le_div_of_sq_cube {a b c k l m n : ℕ} (hk : 0 < k) (hb : 0 < b)
+    (hl : l ≤ m) (hquad : k * b * m ≤ a * c ^ 2) (hcube : c ^ 3 ≤ k * n) :
+    c * l ≤ a * n / b := by
+  refine (Nat.mul_le_mul_left c hl).trans ?_
+  rw [Nat.le_div_iff_mul_le hb]
+  apply Nat.le_of_mul_le_mul_left _ hk
+  calc
+    k * (c * m * b) = k * b * m * c := by ring
+    _ ≤ a * c ^ 2 * c := Nat.mul_le_mul_right c hquad
+    _ = a * c ^ 3 := by ring
+    _ ≤ a * (k * n) := Nat.mul_le_mul_left a hcube
+    _ = k * (a * n) := by ring
 
 private lemma nthRoot_three_mul_log_le_one_fifth_of_lt {n N A e m : ℕ}
     (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0)
@@ -370,10 +312,9 @@ private lemma nthRoot_three_mul_log_le_one_fifth_of_lt {n N A e m : ℕ}
     (hquad : 20 * m ≤ (Nat.nthRoot 3 N) ^ 2)
     (hc3n : (Nat.nthRoot 3 N) ^ 3 ≤ 4 * n) :
     Nat.nthRoot 3 N * Nat.log 2 N ≤ n / 5 := by
-  have hlog :=
-    nthRoot_three_mul_log_le_mul_pred_of_nthRoot_lt hroot hpow he
-  exact hlog.trans <| (Nat.mul_le_mul_left _ hpred).trans <|
-    const_log_product_le_one_fifth_of_le_four_mul hquad hc3n
+  have hlog := (log_two_le_of_nthRoot_lt hroot hpow he).trans hpred
+  simpa only [one_mul] using mul_le_div_of_sq_cube (a := 1) (by norm_num : 0 < 4)
+    (by norm_num : 0 < 5) hlog (by simpa only [one_mul] using hquad) hc3n
 
 private lemma nthRoot_three_mul_log_le_one_fifth_of_nthRoot_ge
     {n N : ℕ} (hroot : 100 ≤ Nat.nthRoot 3 N)
@@ -381,33 +322,15 @@ private lemma nthRoot_three_mul_log_le_one_fifth_of_nthRoot_ge
     Nat.nthRoot 3 N * Nat.log 2 N ≤ n / 5 := by
   let c := Nat.nthRoot 3 N
   let s := Nat.sqrt c
-  have hlog : Nat.log 2 N ≤ 2 * s := by
-    dsimp [s, c]
-    exact log_two_le_two_mul_sqrt_nthRoot_three (N := N) (by simpa [c] using hroot)
-  have hs_le_c : s ≤ c := by
-    dsimp [s]
-    exact Nat.sqrt_le_self c
+  have hlog := log_two_le_two_mul_sqrt_nthRoot_three hroot
   have h40 : 40 * s ≤ c ^ 2 := by
     calc
       40 * s ≤ c * s := Nat.mul_le_mul_right s (by omega)
-      _ ≤ c * c := Nat.mul_le_mul_left c hs_le_c
+      _ ≤ c * c := Nat.mul_le_mul_left c (Nat.sqrt_le_self c)
       _ = c ^ 2 := by ring
-  have h10cs : 10 * (c * s) ≤ n := by
-    apply Nat.le_of_mul_le_mul_left (c := 4)
-    · calc
-        4 * (10 * (c * s)) = (40 * s) * c := by ring
-        _ ≤ c ^ 2 * c := Nat.mul_le_mul_right c h40
-        _ = c ^ 3 := by ring
-        _ ≤ 4 * n := by simpa [c] using hc3n
-    · norm_num
-  have htarget : c * (2 * s) ≤ n / 5 := by
-    rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 5)]
-    calc
-      c * (2 * s) * 5 = 10 * (c * s) := by ring
-      _ ≤ n := h10cs
-  calc
-    c * Nat.log 2 N ≤ c * (2 * s) := Nat.mul_le_mul_left c hlog
-    _ ≤ n / 5 := htarget
+  dsimp [s, c] at h40
+  simpa only [one_mul] using mul_le_div_of_sq_cube (a := 1) (by norm_num : 0 < 4)
+    (by norm_num : 0 < 5) hlog (by omega) hc3n
 
 private lemma nthRoot_three_mul_log_le_one_fifth_of_ge_sixteen
     {n N : ℕ} (hroot16 : 16 ≤ Nat.nthRoot 3 N)
@@ -474,7 +397,7 @@ private lemma first_residual_large_exponent_le_four_fifteenths {n N : ℕ}
 private lemma sqrt_le_div_ten_of_le_eight_mul {n N : ℕ} (hn : 800 ≤ n)
     (hNhi : N ≤ 8 * n) :
     Nat.sqrt N ≤ n / 10 := by
-  exact sqrt_le_div_of_sq_mul_le (a := 10) (B := 8) (by norm_num)
+  exact sqrt_le_div_of_sq_mul_le (a := 10) (M := 8 * n) (by norm_num)
     (by nlinarith [hn]) hNhi
 
 private lemma cube_succ_le_two_pow_three_mul_div_four_add_one {c : ℕ} (hc : 15 ≤ c) :
@@ -503,9 +426,7 @@ private lemma log_two_le_three_mul_nthRoot_three_div_four {N : ℕ}
     (hc : 15 ≤ Nat.nthRoot 3 N) :
     Nat.log 2 N ≤ 3 * Nat.nthRoot 3 N / 4 := by
   let c := Nat.nthRoot 3 N
-  have hNlt : N < (c + 1) ^ 3 := by
-    dsimp [c]
-    exact (Nat.nthRoot_lt_iff (by norm_num : 3 ≠ 0)).mp (Nat.lt_succ_self _)
+  have hNlt : N < (c + 1) ^ 3 := Nat.lt_pow_nthRoot_add_one (by norm_num) N
   have hcube : (c + 1) ^ 3 ≤ 2 ^ (3 * c / 4 + 1) :=
     cube_succ_le_two_pow_three_mul_div_four_add_one (by simpa [c] using hc)
   have hloglt : Nat.log 2 N < 3 * c / 4 + 1 :=
@@ -516,9 +437,7 @@ private lemma log_two_le_three_mul_nthRoot_three_div_four {N : ℕ}
 private lemma mul_three_mul_div_four_le_mul_div_of_scaled_sq {a b c n : ℕ}
     (hb : 0 < b) (hsq : 3 * b * c ^ 2 ≤ 4 * (a * n)) :
     c * (3 * c / 4) ≤ a * n / b := by
-  have hdivmul : 4 * (3 * c / 4) ≤ 3 * c := by
-    simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using
-      Nat.div_mul_le_self (3 * c) 4
+  have hdivmul : 4 * (3 * c / 4) ≤ 3 * c := Nat.mul_div_le _ _
   rw [Nat.le_div_iff_mul_le hb]
   apply Nat.le_of_mul_le_mul_left (c := 4)
   · calc
@@ -541,24 +460,25 @@ private lemma nthRoot_three_mul_log_le_mul_div_of_scaled_sq {a b n N : ℕ}
     _ ≤ a * n / b := mul_three_mul_div_four_le_mul_div_of_scaled_sq
       (a := a) (b := b) hb (by simpa [c] using hsq)
 
-private lemma first_residual_large_root_log_le_three_tenths_of_le_eight_mul {n N : ℕ}
-    (hn : 945 ≤ n) (hNhi : N ≤ 8 * n) :
-    Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / 10 := by
-  let c := Nat.nthRoot 3 N
-  by_cases hc20 : c < 20
-  · simpa [c] using
-      nthRoot_three_mul_log_le_of_nthRoot_lt
-        (N := N) (A := 20) (e := 13) (M := 3 * n / 10)
-        (by simpa [c] using hc20) (by norm_num) (by norm_num) (by omega)
-  · have hc20le : 20 ≤ c := by omega
-    have hc15 : 15 ≤ c := by omega
-    have hc3n : c ^ 3 ≤ 8 * n := by
-      simpa [c] using nthRoot_three_pow_le_of_le hNhi
-    have h5 : 5 * c ^ 2 ≤ 2 * n := by
-      nlinarith [hc20le, hc3n]
-    simpa [c] using
-      nthRoot_three_mul_log_le_mul_div_of_scaled_sq (a := 3) (b := 10) (n := n)
-        (N := N) (by simpa [c] using hc15) (by norm_num) (by nlinarith [h5])
+private lemma mul_sq_le_of_cube_le {c k M : ℕ} (hk : k ≤ c) (hc : c ^ 3 ≤ M) :
+    k * c ^ 2 ≤ M := by
+  calc
+    k * c ^ 2 ≤ c * c ^ 2 := Nat.mul_le_mul_right _ hk
+    _ = c ^ 3 := Nat.pow_succ'.symm
+    _ ≤ M := hc
+
+private lemma root_log_le_three_mul_div_of_mul_le {b n N : ℕ}
+    (hn : 945 ≤ n) (hb : 0 < b) (hb10 : b ≤ 10) (hN : b * N ≤ 80 * n) :
+    Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / b := by
+  by_cases hc : Nat.nthRoot 3 N < 20
+  · exact nthRoot_three_mul_log_le_of_nthRoot_lt (e := 13) hc (by norm_num) (by norm_num)
+      ((Nat.le_div_iff_mul_le hb).2 (by omega))
+  have hsq := mul_sq_le_of_cube_le (Nat.le_of_not_gt hc) (nthRoot_three_pow_le_of_le le_rfl)
+  have hscaled := (Nat.mul_le_mul_left b hsq).trans hN
+  rw [Nat.mul_left_comm] at hscaled
+  apply nthRoot_three_mul_log_le_mul_div_of_scaled_sq (by omega) hb
+  rw [Nat.mul_assoc 3]
+  omega
 
 private lemma first_residual_large_exponent_le_two_fifths {n N : ℕ}
     (hn : 945 ≤ n) (hNhi : N ≤ 8 * n) :
@@ -566,34 +486,15 @@ private lemma first_residual_large_exponent_le_two_fifths {n N : ℕ}
   have hsqrt : Nat.sqrt N ≤ n / 10 :=
     sqrt_le_div_ten_of_le_eight_mul (by omega : 800 ≤ n) hNhi
   have hroot_log : Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / 10 :=
-    first_residual_large_root_log_le_three_tenths_of_le_eight_mul hn hNhi
+    root_log_le_three_mul_div_of_mul_le hn (by norm_num) le_rfl (by omega)
   omega
 
 
 private lemma sqrt_le_div_seven_of_le_sixteen_mul {n N : ℕ} (hn : 784 ≤ n)
     (hNhi : N ≤ 16 * n) :
     Nat.sqrt N ≤ n / 7 := by
-  exact sqrt_le_div_of_sq_mul_le (a := 7) (B := 16) (by norm_num)
+  exact sqrt_le_div_of_sq_mul_le (a := 7) (M := 16 * n) (by norm_num)
     (by nlinarith [hn]) hNhi
-
-private lemma first_residual_large_root_log_le_three_fifths_of_le_sixteen_mul {n N : ℕ}
-    (hn : 945 ≤ n) (hNhi : N ≤ 16 * n) :
-    Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / 5 := by
-  let c := Nat.nthRoot 3 N
-  by_cases hc20 : c < 20
-  · simpa [c] using
-      nthRoot_three_mul_log_le_of_nthRoot_lt
-        (N := N) (A := 20) (e := 13) (M := 3 * n / 5)
-        (by simpa [c] using hc20) (by norm_num) (by norm_num) (by omega)
-  · have hc20le : 20 ≤ c := by omega
-    have hc15 : 15 ≤ c := by omega
-    have hc3n : c ^ 3 ≤ 16 * n := by
-      simpa [c] using nthRoot_three_pow_le_of_le hNhi
-    have h5 : 5 * c ^ 2 ≤ 4 * n := by
-      nlinarith [hc20le, hc3n]
-    simpa [c] using
-      nthRoot_three_mul_log_le_mul_div_of_scaled_sq (a := 3) (b := 5) (n := n)
-        (N := N) (by simpa [c] using hc15) (by norm_num) (by nlinarith [h5])
 
 private lemma first_residual_large_exponent_le_three_fourths {n N : ℕ}
     (hn : 945 ≤ n) (hNhi : N ≤ 16 * n) :
@@ -601,31 +502,15 @@ private lemma first_residual_large_exponent_le_three_fourths {n N : ℕ}
   have hsqrt : Nat.sqrt N ≤ n / 7 :=
     sqrt_le_div_seven_of_le_sixteen_mul (by omega : 784 ≤ n) hNhi
   have hroot_log : Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / 5 :=
-    first_residual_large_root_log_le_three_fifths_of_le_sixteen_mul hn hNhi
+    root_log_le_three_mul_div_of_mul_le hn (by norm_num) (by norm_num) (by omega)
   omega
 
 
 private lemma sqrt_le_div_three_of_le_sixty_four_mul {n N : ℕ} (hn : 576 ≤ n)
     (hNhi : N ≤ 64 * n) :
     Nat.sqrt N ≤ n / 3 := by
-  exact sqrt_le_div_of_sq_mul_le (a := 3) (B := 64) (by norm_num)
+  exact sqrt_le_div_of_sq_mul_le (a := 3) (M := 64 * n) (by norm_num)
     (by nlinarith [hn]) hNhi
-
-private lemma const_log_product_le_two_thirds_of_le_sixty_four_mul {c n m : ℕ}
-    (hquad : 96 * m ≤ c ^ 2) (hc3n : c ^ 3 ≤ 64 * n) :
-    c * m ≤ 2 * n / 3 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 3)]
-  apply Nat.le_of_mul_le_mul_left (c := 32)
-  · have hcubic : (96 * m) * c ≤ c ^ 3 := by
-      calc
-        (96 * m) * c ≤ c ^ 2 * c := Nat.mul_le_mul_right c hquad
-        _ = c ^ 3 := by ring
-    calc
-      32 * (c * m * 3) = (96 * m) * c := by ring
-      _ ≤ c ^ 3 := hcubic
-      _ ≤ 64 * n := hc3n
-      _ = 32 * (2 * n) := by ring
-  · norm_num
 
 private lemma nthRoot_three_mul_log_le_two_thirds_of_lt {n N A e m : ℕ}
     (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0)
@@ -633,36 +518,16 @@ private lemma nthRoot_three_mul_log_le_two_thirds_of_lt {n N A e m : ℕ}
     (hquad : 96 * m ≤ (Nat.nthRoot 3 N) ^ 2)
     (hc3n : (Nat.nthRoot 3 N) ^ 3 ≤ 64 * n) :
     Nat.nthRoot 3 N * Nat.log 2 N ≤ 2 * n / 3 := by
-  have hlog :=
-    nthRoot_three_mul_log_le_mul_pred_of_nthRoot_lt hroot hpow he
-  exact hlog.trans <| (Nat.mul_le_mul_left _ hpred).trans <|
-    const_log_product_le_two_thirds_of_le_sixty_four_mul hquad hc3n
+  have hlog := (log_two_le_of_nthRoot_lt hroot hpow he).trans hpred
+  exact mul_le_div_of_sq_cube (by norm_num : 0 < 64) (by norm_num) hlog (by omega) hc3n
 
 private lemma nthRoot_three_mul_log_le_two_thirds_of_nthRoot_ge
     {n N : ℕ} (hroot : 72 ≤ Nat.nthRoot 3 N)
     (hc3n : (Nat.nthRoot 3 N) ^ 3 ≤ 64 * n) :
     Nat.nthRoot 3 N * Nat.log 2 N ≤ 2 * n / 3 := by
-  let c := Nat.nthRoot 3 N
-  have hroot_c : 72 ≤ c := by
-    dsimp [c]
-    exact hroot
-  have hc15 : 15 ≤ c := by omega
-  have hsquare : 9 * c ^ 2 ≤ 8 * n := by
-    apply Nat.le_of_mul_le_mul_left (c := 8)
-    · have hc_sq : 72 * c ^ 2 ≤ c ^ 3 := by
-        calc
-          72 * c ^ 2 ≤ c * c ^ 2 :=
-            Nat.mul_le_mul_right (c ^ 2) hroot_c
-          _ = c ^ 3 := by ring
-      calc
-        8 * (9 * c ^ 2) = 72 * c ^ 2 := by ring
-        _ ≤ c ^ 3 := hc_sq
-        _ ≤ 64 * n := by simpa [c] using hc3n
-        _ = 8 * (8 * n) := by ring
-    · norm_num
-  simpa [c] using
-    nthRoot_three_mul_log_le_mul_div_of_scaled_sq (a := 2) (b := 3) (n := n)
-      (N := N) (by simpa [c] using hc15) (by norm_num) (by nlinarith [hsquare])
+  have hsq := mul_sq_le_of_cube_le hroot hc3n
+  exact nthRoot_three_mul_log_le_mul_div_of_scaled_sq (a := 2) (b := 3)
+    (by omega) (by norm_num) (by omega)
 
 private lemma first_residual_large_root_log_le_two_thirds_of_le_sixty_four_mul {n N : ℕ}
     (hn : 945 ≤ n) (hNhi : N ≤ 64 * n) :
@@ -705,37 +570,8 @@ private lemma first_residual_large_exponent_le_self {n N : ℕ}
 private lemma sqrt_le_three_mul_div_four_of_le_five_twelve_mul {n N : ℕ} (hn : 911 ≤ n)
     (hNhi : N ≤ 512 * n) :
     Nat.sqrt N ≤ 3 * n / 4 := by
-  let s := Nat.sqrt N
-  have hs2 : s ^ 2 ≤ N := by
-    dsimp [s]
-    simpa [pow_two] using Nat.sqrt_le N
-  have hpoly : 16 * (512 * n) ≤ (3 * n) ^ 2 := by nlinarith [hn]
-  have hsq : (4 * s) ^ 2 ≤ (3 * n) ^ 2 := by
-    calc
-      (4 * s) ^ 2 = 16 * s ^ 2 := by ring
-      _ ≤ 16 * N := Nat.mul_le_mul_left 16 hs2
-      _ ≤ 16 * (512 * n) := Nat.mul_le_mul_left 16 hNhi
-      _ ≤ (3 * n) ^ 2 := hpoly
-  have h4 : 4 * s ≤ 3 * n := by
-    exact (Nat.pow_le_pow_iff_left (by norm_num : 2 ≠ 0)).mp hsq
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 4)]
-  simpa [s, Nat.mul_comm] using h4
-
-private lemma const_log_product_le_three_halves {c n m : ℕ}
-    (hquad : 1024 * m ≤ 3 * c ^ 2) (hc3n : c ^ 3 ≤ 512 * n) :
-    c * m ≤ 3 * n / 2 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
-  apply Nat.le_of_mul_le_mul_left (c := 512)
-  · have hcubic : (1024 * m) * c ≤ 3 * c ^ 3 := by
-      calc
-        (1024 * m) * c ≤ (3 * c ^ 2) * c := Nat.mul_le_mul_right c hquad
-        _ = 3 * c ^ 3 := by ring
-    calc
-      512 * (c * m * 2) = (1024 * m) * c := by ring
-      _ ≤ 3 * c ^ 3 := hcubic
-      _ ≤ 3 * (512 * n) := Nat.mul_le_mul_left 3 hc3n
-      _ = 512 * (3 * n) := by ring
-  · norm_num
+  exact sqrt_le_div_of_sq_mul_le (a := 4) (M := 512 * n) (by norm_num)
+    (by nlinarith [hn]) hNhi
 
 private lemma nthRoot_three_mul_log_le_three_halves_of_lt {n N A e m : ℕ}
     (hroot : Nat.nthRoot 3 N < A) (hpow : A ^ 3 ≤ 2 ^ e) (he : e ≠ 0)
@@ -743,26 +579,15 @@ private lemma nthRoot_three_mul_log_le_three_halves_of_lt {n N A e m : ℕ}
     (hquad : 1024 * m ≤ 3 * (Nat.nthRoot 3 N) ^ 2)
     (hc3n : (Nat.nthRoot 3 N) ^ 3 ≤ 512 * n) :
     Nat.nthRoot 3 N * Nat.log 2 N ≤ 3 * n / 2 := by
-  have hlog :=
-    nthRoot_three_mul_log_le_mul_pred_of_nthRoot_lt hroot hpow he
-  exact hlog.trans <| (Nat.mul_le_mul_left _ hpred).trans <|
-    const_log_product_le_three_halves hquad hc3n
+  have hlog := (log_two_le_of_nthRoot_lt hroot hpow he).trans hpred
+  exact mul_le_div_of_sq_cube (by norm_num : 0 < 512) (by norm_num) hlog hquad hc3n
 
 private lemma nthRoot_three_sq_le_two_mul_of_ge_two_fifty_six
     {n N : ℕ} (hroot : 256 ≤ Nat.nthRoot 3 N)
     (hc3n : (Nat.nthRoot 3 N) ^ 3 ≤ 512 * n) :
     (Nat.nthRoot 3 N) ^ 2 ≤ 2 * n := by
-  let c := Nat.nthRoot 3 N
-  apply Nat.le_of_mul_le_mul_left (c := 256)
-  · have hc_sq : 256 * c ^ 2 ≤ c ^ 3 := by
-      calc
-        256 * c ^ 2 ≤ c * c ^ 2 := Nat.mul_le_mul_right (c ^ 2) (by simpa [c] using hroot)
-        _ = c ^ 3 := by ring
-    calc
-      256 * c ^ 2 ≤ c ^ 3 := hc_sq
-      _ ≤ 512 * n := by simpa [c] using hc3n
-      _ = 256 * (2 * n) := by ring
-  · norm_num
+  have hsq := mul_sq_le_of_cube_le hroot hc3n
+  omega
 
 private lemma nthRoot_three_mul_log_le_three_halves_of_sq_le
     {n N : ℕ} (hroot : 15 ≤ Nat.nthRoot 3 N)
@@ -780,12 +605,8 @@ private lemma nthRoot_three_mul_log_le_three_halves_of_lt_eighty_one
   by_cases hNpow19 : N < 2 ^ 19
   · have hloglt : Nat.log 2 N < 19 := Nat.log_lt_of_lt_pow' (by norm_num) hNpow19
     have hLle : Nat.log 2 N ≤ 18 := by omega
-    have hprod : c * Nat.log 2 N ≤ c * 18 := Nat.mul_le_mul_left c hLle
-    have hc_bound : c * 18 ≤ 3 * n / 2 :=
-      const_log_product_le_three_halves (c := c) (n := n) (m := 18)
-        (by nlinarith [hroot79]) (by simpa [c] using hc3n)
-    dsimp [c] at hprod ⊢
-    exact hprod.trans hc_bound
+    exact mul_le_div_of_sq_cube (by norm_num : 0 < 512) (by norm_num) hLle
+      (by nlinarith [hroot79]) hc3n
   · have hn1024 : 1024 ≤ n := by nlinarith [Nat.le_of_not_gt hNpow19, hNhi]
     simpa [c] using
       nthRoot_three_mul_log_le_of_nthRoot_lt
@@ -865,36 +686,36 @@ private lemma first_residual_large_cancelled_bound_range_4_8 {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 4 * n < N) (hNhi : N ≤ 8 * n) :
     n * (2 ^ n * (n ^ n *
       4 ^ (Nat.sqrt N + Nat.nthRoot 3 N * Nat.log 2 N))) < N ^ n := by
-  exact cancelled_bound_of_base_pow_exponent_cap (B := 4) (E := 2 * n / 5) (by omega)
-    hNlo (first_residual_large_exponent_le_two_fifths hn hNhi) (range_4_base_exp hn)
+  exact cancelled_bound_of_base_pow_exponent_cap_le (B := 4) (E := 2 * n / 5) (by omega)
+    hNlo.le (first_residual_large_exponent_le_two_fifths hn hNhi) (range_4_base_exp hn)
 
 private lemma first_residual_large_cancelled_bound_range_8_16 {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 8 * n < N) (hNhi : N ≤ 16 * n) :
     n * (2 ^ n * (n ^ n *
       4 ^ (Nat.sqrt N + Nat.nthRoot 3 N * Nat.log 2 N))) < N ^ n := by
-  exact cancelled_bound_of_base_pow_exponent_cap (B := 8) (E := 3 * n / 4) (by omega)
-    hNlo (first_residual_large_exponent_le_three_fourths hn hNhi) (range_8_base_exp hn)
+  exact cancelled_bound_of_base_pow_exponent_cap_le (B := 8) (E := 3 * n / 4) (by omega)
+    hNlo.le (first_residual_large_exponent_le_three_fourths hn hNhi) (range_8_base_exp hn)
 
 private lemma first_residual_large_cancelled_bound_range_16_64 {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 16 * n < N) (hNhi : N ≤ 64 * n) :
     n * (2 ^ n * (n ^ n *
       4 ^ (Nat.sqrt N + Nat.nthRoot 3 N * Nat.log 2 N))) < N ^ n := by
-  exact cancelled_bound_of_base_pow_exponent_cap (B := 16) (E := n) (by omega)
-    hNlo (first_residual_large_exponent_le_self hn hNhi) (range_16_base_exp hn)
+  exact cancelled_bound_of_base_pow_exponent_cap_le (B := 16) (E := n) (by omega)
+    hNlo.le (first_residual_large_exponent_le_self hn hNhi) (range_16_base_exp hn)
 
 private lemma first_residual_large_cancelled_bound_range_64_512 {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 64 * n < N) (hNhi : N ≤ 512 * n) :
     n * (2 ^ n * (n ^ n *
       4 ^ (Nat.sqrt N + Nat.nthRoot 3 N * Nat.log 2 N))) < N ^ n := by
-  exact cancelled_bound_of_base_pow_exponent_cap (B := 64) (E := 9 * n / 4) (by omega)
-    hNlo (first_residual_large_exponent_le_nine_fourths hn hNhi) (range_64_base_exp hn)
+  exact cancelled_bound_of_base_pow_exponent_cap_le (B := 64) (E := 9 * n / 4) (by omega)
+    hNlo.le (first_residual_large_exponent_le_nine_fourths hn hNhi) (range_64_base_exp hn)
 
 private lemma first_residual_large_cancelled_bound_range_512 {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 512 * n < N) (hNhi : N ≤ n ^ 2 + n) :
     n * (2 ^ n * (n ^ n *
       4 ^ (Nat.sqrt N + Nat.nthRoot 3 N * Nat.log 2 N))) < N ^ n := by
-  exact cancelled_bound_of_base_pow_exponent_cap (B := 512) (E := 3 * n) (by omega)
-    hNlo (first_residual_large_exponent_le_three_mul_self hn hNhi) (range_512_base_exp n)
+  exact cancelled_bound_of_base_pow_exponent_cap_le (B := 512) (E := 3 * n) (by omega)
+    hNlo.le (first_residual_large_exponent_le_three_mul_self hn hNhi) (range_512_base_exp n)
 
 private lemma first_residual_large_cancelled_bound {n N : ℕ}
     (hn : 945 ≤ n) (hNlo : 3 * n ≤ N) (hNhi : N ≤ n ^ 2 + n) :

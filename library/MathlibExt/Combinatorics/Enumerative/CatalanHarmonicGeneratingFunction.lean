@@ -210,7 +210,7 @@ private lemma mul_abs_pow_pred_le {r z a M : ℝ} {n : ℕ} (hn : 0 < n) (hr : 0
   rw [Nat.add_sub_cancel, key]
   exact mul_le_mul haM (pow_le_pow_left₀ (abs_nonneg z) hzr k) (by positivity) (ha.trans haM)
 
-private lemma dA_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
+private lemma dA_bound {r z : ℝ} (hrpos : 0 < r) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dA n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
   have e1 : ‖dA n z‖ = cbR n * (n:ℝ) * |z| ^ (n - 1) := by
     unfold dA
@@ -248,13 +248,13 @@ private lemma hasDerivAt_Aval {y : ℝ} (hy : |y| < 1 / 4) :
   (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
     (summable_cb_pow le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
-    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).1
+    (fun r hr hr1 n z hz => dA_bound hr hz n) hy).1
 
 private lemma summable_dA {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dA n y) :=
   (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
     (summable_cb_pow le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
-    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).2
+    (fun r hr hr1 n z hz => dA_bound hr hz n) hy).2
 
 private lemma dC_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dC n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
@@ -352,12 +352,6 @@ private lemma hasDerivAt_Fval {y : ℝ} (hy : |y| < 1 / 4) :
     (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
     (fun r hr hr1 => summable_uF hr.le hr1)
     (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).1
-
-private lemma summable_dF {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dF n y) :=
-  (hasDerivAt_tsum_of_bound (fun r n => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) term_deriv_F
-    (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
-    (fun r hr hr1 => summable_uF hr.le hr1)
-    (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).2
 
 /-- `y * (n * y^(n-1)) = n * y^n` for all `n` (including `n = 0`). -/
 private lemma ypow_lemma (y : ℝ) (n : ℕ) : y * ((n:ℝ) * y^(n-1)) = (n:ℝ) * y^n := by
@@ -583,6 +577,18 @@ private lemma hS (y : ℝ) (hy : y ∈ Set.Ioo (-1 / 4 : ℝ) (1 / 4)) : HasDeri
   rw [h2'] at h
   exact h
 
+/-- If real functions `f` and `g` have the same derivative `f' t` at every `t` in `(-1/4, 1/4)`
+and `f 0 = g 0`, then `f` and `g` agree on `(-1/4, 1/4)`. -/
+private lemma eqOn_Ioo_of_hasDerivAt {f g f' : ℝ → ℝ}
+    (hf : ∀ t ∈ Set.Ioo (-1 / 4 : ℝ) (1 / 4), HasDerivAt f (f' t) t)
+    (hg : ∀ t ∈ Set.Ioo (-1 / 4 : ℝ) (1 / 4), HasDerivAt g (f' t) t) (h0 : f 0 = g 0) :
+    Set.EqOn f g (Set.Ioo (-1 / 4 : ℝ) (1 / 4)) :=
+  isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
+    (fun t ht => (hf t ht).differentiableAt.differentiableWithinAt)
+    (fun t ht => (hg t ht).differentiableAt.differentiableWithinAt)
+    (fun t ht => (hf t ht).deriv.trans (hg t ht).deriv.symm)
+    (Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩) h0
+
 private lemma Aval_eq : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Aval y = (S y)⁻¹ := by
   have hP : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
       HasDerivAt (fun t => Aval t * S t) 0 t := by
@@ -603,40 +609,10 @@ private lemma Aval_eq : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Aval y = (S y)⁻¹ 
       · exact h
       · exact absurd h hne
     rwa [hval] at hmul
-  have hQ : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      HasDerivAt (fun t => (S t)⁻¹ * S t) 0 t := by
-    intro t ht
-    have h1 : HasDerivAt (fun _ : ℝ => (1:ℝ)) 0 t := hasDerivAt_const t 1
-    have hev : (fun t => (S t)⁻¹ * S t) =ᶠ[nhds t] (fun _ => 1) := by
-      have hnb : Set.Ioo (-1/4:ℝ) (1/4) ∈ nhds t := isOpen_Ioo.mem_nhds ht
-      filter_upwards [hnb] with s hs using inv_mul_cancel₀ (S_ne hs)
-    exact h1.congr_of_eventuallyEq hev
-  have hPdiff : DifferentiableOn ℝ (fun t => Aval t * S t) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hP t ht).differentiableAt.differentiableWithinAt
-  have hQdiff : DifferentiableOn ℝ (fun t => (S t)⁻¹ * S t) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hQ t ht).differentiableAt.differentiableWithinAt
-  have hderivP : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => Aval t * S t) t = 0 :=
-    fun t ht => (hP t ht).deriv
-  have hderivQ : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => (S t)⁻¹ * S t) t = 0 :=
-    fun t ht => (hQ t ht).deriv
-  have heq : Set.EqOn (deriv (fun t => Aval t * S t))
-      (deriv (fun t => (S t)⁻¹ * S t)) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hderivP t ht).trans (hderivQ t ht).symm
-  have h0mem : (0:ℝ) ∈ Set.Ioo (-1/4:ℝ) (1/4) :=
-    Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩
-  have hP0 : (fun t => Aval t * S t) 0 = (fun t => (S t)⁻¹ * S t) 0 := by
-    simp only []
-    rw [Aval_zero, S_zero]
-    norm_num
-  have hPQ : Set.EqOn (fun t => Aval t * S t) (fun t => (S t)⁻¹ * S t)
-      (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
-      hPdiff hQdiff heq h0mem hP0
   intro y hy
-  have h : Aval y * S y = (S y)⁻¹ * S y := hPQ hy
-  exact mul_right_cancel₀ (S_ne hy) h
+  have h : Aval y * S y = 1 :=
+    eqOn_Ioo_of_hasDerivAt hP (fun t _ => hasDerivAt_const t 1) (by simp [Aval_zero, S_zero]) hy
+  exact eq_inv_of_mul_eq_one_left h
 
 private lemma Cval_eq : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Cval y = 2/(1 + S y) := by
   have hL : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
@@ -662,35 +638,13 @@ private lemma Cval_eq : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Cval y = 2/(1 + S y)
       rw [hAval]
       field_simp
     rwa [hval] at hdiv
-  have hLdiff : DifferentiableOn ℝ (fun t => t * Cval t) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hL t ht).differentiableAt.differentiableWithinAt
-  have hMdiff : DifferentiableOn ℝ (fun t => (1 - S t)/2) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hM t ht).differentiableAt.differentiableWithinAt
-  have hderivL : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => t * Cval t) t = Aval t :=
-    fun t ht => (hL t ht).deriv
-  have hderivM : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => (1 - S t)/2) t = Aval t :=
-    fun t ht => (hM t ht).deriv
-  have heq : Set.EqOn (deriv (fun t => t * Cval t))
-      (deriv (fun t => (1 - S t)/2)) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hderivL t ht).trans (hderivM t ht).symm
-  have h0mem : (0:ℝ) ∈ Set.Ioo (-1/4:ℝ) (1/4) :=
-    Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩
-  have hLM0 : (fun t => t * Cval t) 0 = (fun t => (1 - S t)/2) 0 := by
-    simp only []
-    rw [S_zero]
-    simp
-  have hLM : Set.EqOn (fun t => t * Cval t) (fun t => (1 - S t)/2)
-      (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
-      hLdiff hMdiff heq h0mem hLM0
   intro y hy
   have hne := S_ne hy
   have h1S : (1:ℝ) + S y ≠ 0 := ne_of_gt (by linarith [S_pos hy])
   rcases eq_or_ne y 0 with rfl | hy0
   · rw [Cval_zero, S_zero]; norm_num
-  · have h : y * Cval y = (1 - S y)/2 := hLM hy
+  · have h : y * Cval y = (1 - S y)/2 :=
+      eqOn_Ioo_of_hasDerivAt hL hM (by simp [S_zero]) hy
     have h2y : (2:ℝ)*y ≠ 0 := mul_ne_zero two_ne_zero hy0
     have e2 : (1 - S y)*(1 + S y) = 4*y := by linear_combination -(S_sq hy)
     have e : (1 - S y)/(2*y) = 2/(1 + S y) := by
@@ -751,42 +705,9 @@ private lemma Bval_eq : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4),
       field_simp
       ring
     rwa [hvalK] at hKas
-  have hJdiff : DifferentiableOn ℝ (fun t => Bval t * S t) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hJ t ht).differentiableAt.differentiableWithinAt
-  have hKdiff : DifferentiableOn ℝ
-      (fun t => 2*(Real.log (1 + S t) - Real.log 2 - Real.log (S t)))
-      (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hK t ht).differentiableAt.differentiableWithinAt
-  have hderivJ : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => Bval t * S t) t = (4*Aval t - 2*Cval t)/S t :=
-    fun t ht => (hJ t ht).deriv
-  have hderivK : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => 2*(Real.log (1 + S t) - Real.log 2 - Real.log (S t))) t
-        = (4*Aval t - 2*Cval t)/S t :=
-    fun t ht => (hK t ht).deriv
-  have heq : Set.EqOn (deriv (fun t => Bval t * S t))
-      (deriv (fun t => 2*(Real.log (1 + S t) - Real.log 2 - Real.log (S t))))
-      (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hderivJ t ht).trans (hderivK t ht).symm
-  have h0mem : (0:ℝ) ∈ Set.Ioo (-1/4:ℝ) (1/4) :=
-    Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩
-  have hJK0 : (fun t => Bval t * S t) 0
-      = (fun t => 2*(Real.log (1 + S t) - Real.log 2 - Real.log (S t))) 0 := by
-    simp only []
-    rw [Bval_zero, S_zero]
-    norm_num [Real.log_one]
-  have hJK : Set.EqOn (fun t => Bval t * S t)
-      (fun t => 2*(Real.log (1 + S t) - Real.log 2 - Real.log (S t)))
-      (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
-      hJdiff hKdiff heq h0mem hJK0
   intro y hy
-  have h : Bval y * S y = 2*(Real.log (1 + S y) - Real.log 2 - Real.log (S y)) :=
-    hJK hy
-  have e : Bval y = 2*(Real.log (1 + S y) - Real.log 2 - Real.log (S y))/S y := by
-    rw [eq_div_iff (S_ne hy)]
-    exact h
-  exact e
+  rw [eq_div_iff (S_ne hy)]
+  exact eqOn_Ioo_of_hasDerivAt hJ hK (by norm_num [Bval_zero, S_zero]) hy
 
 private lemma Fval_eq_G : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Fval y
     = (Real.log 2 + S y * Real.log (2 * S y) - (1 + S y) * Real.log (1 + S y)) := by
@@ -822,42 +743,8 @@ private lemma Fval_eq_G : ∀ y ∈ Set.Ioo (-1/4:ℝ) (1/4), Fval y
       field_simp
       ring
     rwa [hvalG] at hGas0
-  have hFdiff : DifferentiableOn ℝ Fval (Set.Ioo (-1/4:ℝ) (1/4)) := by
-    intro t ht
-    have hye : |t| < 1/4 := memIoo_abs ht
-    exact (ODE_F' hye).differentiableAt.differentiableWithinAt
-  have hGdiff : DifferentiableOn ℝ
-      (fun t => Real.log 2 + S t * Real.log (2 * S t)
-        - (1 + S t) * Real.log (1 + S t)) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hG t ht).differentiableAt.differentiableWithinAt
-  have hderivF : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4), deriv Fval t = Bval t := by
-    intro t ht
-    have hye : |t| < 1/4 := memIoo_abs ht
-    exact (ODE_F' hye).deriv
-  have hderivG : ∀ t ∈ Set.Ioo (-1/4:ℝ) (1/4),
-      deriv (fun t => Real.log 2 + S t * Real.log (2 * S t)
-        - (1 + S t) * Real.log (1 + S t)) t = Bval t :=
-    fun t ht => (hG t ht).deriv
-  have heq : Set.EqOn (deriv Fval)
-      (deriv (fun t => Real.log 2 + S t * Real.log (2 * S t)
-        - (1 + S t) * Real.log (1 + S t))) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    fun t ht => (hderivF t ht).trans (hderivG t ht).symm
-  have h0mem : (0:ℝ) ∈ Set.Ioo (-1/4:ℝ) (1/4) :=
-    Set.mem_Ioo.mpr ⟨by norm_num, by norm_num⟩
-  have hFG0 : Fval 0
-      = (Real.log 2 + S 0 * Real.log (2 * S 0) - (1 + S 0) * Real.log (1 + S 0)) := by
-    rw [Fval_zero, S_zero]
-    have e1 : (2:ℝ)*(1:ℝ) = 2 := by norm_num
-    have e2 : (1:ℝ)+1 = 2 := by norm_num
-    rw [e1, e2]
-    ring
-  have hFG : Set.EqOn Fval
-      (fun t => Real.log 2 + S t * Real.log (2 * S t)
-        - (1 + S t) * Real.log (1 + S t)) (Set.Ioo (-1/4:ℝ) (1/4)) :=
-    isOpen_Ioo.eqOn_of_deriv_eq (convex_Ioo _ _).isPreconnected
-      hFdiff hGdiff heq h0mem hFG0
-  intro y hy
-  exact hFG hy
+  exact eqOn_Ioo_of_hasDerivAt (fun t ht => ODE_F' (memIoo_abs ht)) hG
+    (by norm_num [Fval_zero, S_zero]; ring)
 
 private lemma hcatchoose (n : ℕ) : (((Nat.choose (2*n) n/(n+1) : ℕ)) : ℝ) = catR n := by
   unfold catR

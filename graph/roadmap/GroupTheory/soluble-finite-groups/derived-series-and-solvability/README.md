@@ -16,11 +16,15 @@ Criteria for solvability: abelian subnormal series, composition factors of finit
 - [A nontrivial normal subgroup of a solvable group contains a nontrivial abelian normal subgroup](nontrivial-normal-subgroup-of-solvable-group-contains-abelian-normal-subgroup.md)
 - [A nontrivial finite group is solvable exactly when each nontrivial quotient has a nontrivial abelian normal subgroup](finite-solvable-iff-nontrivial-quotients-have-abelian-normal-subgroups.md)
 - [Minimal normal subgroups of finite solvable groups are elementary abelian](minimal-normal-subgroups-of-finite-solvable-groups-are-elementary-abelian.md)
+- [Maximal subgroups of finite solvable groups have prime-power index](maximal-subgroups-have-prime-power-index.md)
 - [A finite group is solvable exactly when its composition factors are cyclic of prime order](a-finite-group-is-solvable-exactly-when-its-composition-factors-have-prime-order.md)
 - [A simple group is solvable exactly when it is abelian](a-simple-group-is-solvable-exactly-when-it-is-abelian.md)
 - [An abelian group is simple exactly when its order is prime](a-simple-abelian-group-has-prime-order.md)
 - [Feit–Thompson theorem: finite groups of odd order are solvable](feit-thompson-theorem.md)
 - [Solvability of symmetric and alternating groups](solvability-of-symmetric-and-alternating-groups/README.md)
+- [A character congruence for a commuting prime-power factor](character-congruence-at-prime-power.md)
+- [Character vanishing when a centralizer meets a normal subgroup trivially](character-vanishing-via-centralizers.md)
+- [Multiplicity-free character induction from a normal Hall subgroup](hall-kernel-character-induction.md)
 
 ## In Mathlib
 

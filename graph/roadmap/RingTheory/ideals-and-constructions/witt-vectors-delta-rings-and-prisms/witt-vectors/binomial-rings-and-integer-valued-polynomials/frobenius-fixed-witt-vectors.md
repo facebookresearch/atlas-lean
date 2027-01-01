@@ -24,6 +24,7 @@ $$
 
 ## Proof depends on
 
+- [Semiconjugacies preserve fixed points](../../../../../Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets/fixed-points-of-a-self-map/semiconjugacies-preserve-fixed-points.md)
 - [The big Witt ring determined by its ghost polynomials](big-witt-ring-and-ghost-components.md)
 - [Frobenius maps shift the big Witt ghost indices](frobenius-maps-for-big-witt-vectors.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)

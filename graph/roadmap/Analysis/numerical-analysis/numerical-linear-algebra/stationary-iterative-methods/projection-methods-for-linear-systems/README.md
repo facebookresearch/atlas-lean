@@ -10,7 +10,11 @@ A projection method for $Ax = b$ seeks an approximation in an affine search spac
 - [Convergence of steepest descent](steepest-descent-converges.md)
 - [Convergence of the minimal residual iteration](minimal-residual-iteration-converges.md)
 - [Elman field-of-values convergence bound for nonsymmetric GMRES](elman-field-of-values-gmres-bound.md)
-- [Greenbaum–Pták–Strakoš theorem on arbitrary GMRES convergence curves](greenbaum-ptak-strakos-gmres-theorem.md)
+- [GMRES residual norms of a complex linear system](gmres-residual-norms-of-a-complex-linear-system.md)
+- [GMRES residual norms from a nested orthonormal basis of the Krylov residual spaces](gmres-residual-norms-from-a-nested-orthonormal-basis.md)
+- [Characteristic polynomial of a companion matrix](characteristic-polynomial-of-a-companion-matrix.md)
+- [The Krylov matrix of a matrix similar to a companion-form matrix](krylov-matrix-of-a-conjugated-companion-form-matrix.md)
+- [Any nonincreasing GMRES convergence curve is possible with any nonzero spectrum](any-nonincreasing-gmres-convergence-curve-is-possible.md)
 
 ## Related topics
 

@@ -128,9 +128,13 @@ theorem norm_inv_pow_lt_one {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 <
   exact pow_lt_one₀ (by positivity) (inv_lt_one_of_one_lt₀ hμ) (Nat.ne_of_gt hN)
 
 /-- The geometric series bounding the periodic approximant terms is summable. -/
-theorem summable_geom_trunc {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 < N) (y : ℓ²(ℕ, 𝕜)) :
-    Summable (fun m => ‖μ⁻¹ ^ N‖ ^ m * ‖lpTrunc 2 N y‖) :=
-  (summable_geometric_of_lt_one (show (0 : ℝ) ≤ ‖μ⁻¹ ^ N‖ by positivity)
+theorem summable_geom_trunc {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (y : ℓ²(ℕ, 𝕜)) :
+    Summable (fun m => ‖μ⁻¹ ^ N‖ ^ m * ‖lpTrunc 2 N y‖) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have h0 : lpTrunc 2 0 y = 0 := by
+      apply lp.ext; funext i; simp [lpTrunc_apply]
+    simp [h0]
+  exact (summable_geometric_of_lt_one (show (0 : ℝ) ≤ ‖μ⁻¹ ^ N‖ by positivity)
     (norm_inv_pow_lt_one hμ hN)).mul_right _
 
 /-- The norm of a term of the periodic approximant. -/
@@ -140,10 +144,10 @@ theorem norm_periodicApprox_term (μ : 𝕜) (N m : ℕ) (y : ℓ²(ℕ, 𝕜)) 
   rw [norm_smul, norm_pow, ← pow_mul, Rolewicz.norm_forwardShiftCLM_pow_apply]
 
 /-- Summability of the terms of the periodic approximant. -/
-theorem summable_periodicApprox_terms {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 < N)
+theorem summable_periodicApprox_terms {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
     (y : ℓ²(ℕ, 𝕜)) :
     Summable (fun m => (μ⁻¹ ^ N) ^ m • ((shiftCLM ^ N) ^ m) (lpTrunc 2 N y)) := by
-  apply Summable.of_norm_bounded (summable_geom_trunc hμ hN y)
+  apply Summable.of_norm_bounded (summable_geom_trunc hμ (N := N) y)
   intro m
   exact le_of_eq (norm_periodicApprox_term μ N m y)
 
@@ -161,16 +165,13 @@ theorem backwardCLM_pow_trunc (N : ℕ) (y : ℓ²(ℕ, 𝕜)) :
     ite_eq_right (by omega : ¬ i + N < N)]
   simp
 
-/-- How `(μ • B) ^ N` acts on a term of the periodic approximant:
-the `m = 0` term is killed, and every later term shifts down by one. -/
-theorem periodicApprox_step {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
+/-- How `(μ • B) ^ N` acts on a term of the periodic approximant, for any `μ ≠ 0`:
+the `m = 0` term is killed, and every later term shifts down by one. The case
+`‖μ‖ > 1` used for the periodic approximant is a special case. -/
+theorem periodicApprox_step {μ : 𝕜} (hμ0 : μ ≠ 0) {N : ℕ}
     (y : ℓ²(ℕ, 𝕜)) (m : ℕ) : ((μ • backwardCLM) ^ N)
       ((μ⁻¹ ^ N) ^ m • ((shiftCLM ^ N) ^ m) (lpTrunc 2 N y)) =
     if m = 0 then 0 else (μ⁻¹ ^ N) ^ (m - 1) • ((shiftCLM ^ N) ^ (m - 1)) (lpTrunc 2 N y) := by
-  have hμ0 : μ ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hμ
-    norm_num at hμ
   rw [smul_backwardCLM_pow, map_smul, smul_apply, smul_smul]
   rcases Nat.eq_zero_or_pos m with hm | hm
   · subst hm
@@ -198,12 +199,12 @@ theorem periodicApprox_step {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
 
 /-- Summability of the terms of the periodic approximant after applying
 `(μ • B) ^ N`. -/
-theorem summable_periodicApprox_map {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 < N)
+theorem summable_periodicApprox_map {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
     (y : ℓ²(ℕ, 𝕜)) : Summable (fun m => ((μ • backwardCLM) ^ N)
       ((μ⁻¹ ^ N) ^ m • ((shiftCLM ^ N) ^ m) (lpTrunc 2 N y))) := by
   apply Summable.of_norm_bounded (g := fun m => ‖(μ • backwardCLM (𝕜 := 𝕜)) ^ N‖ *
     (‖μ⁻¹ ^ N‖ ^ m * ‖lpTrunc 2 N y‖))
-  · exact (summable_geom_trunc hμ hN y).mul_left _
+  · exact (summable_geom_trunc hμ y).mul_left _
   · intro m
     calc ‖((μ • backwardCLM) ^ N)
             ((μ⁻¹ ^ N) ^ m • ((shiftCLM ^ N) ^ m) (lpTrunc 2 N y))‖
@@ -214,31 +215,37 @@ theorem summable_periodicApprox_map {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (
           rw [norm_periodicApprox_term]
 
 /-- The periodic approximant is periodic of period `N` when `‖μ‖ > 1`. -/
-theorem periodicApprox_isPeriodicPoint {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 < N)
+theorem periodicApprox_isPeriodicPoint {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
     (y : ℓ²(ℕ, 𝕜)) : Function.IsPeriodicPt (⇑(μ • backwardCLM)) N (periodicApprox μ N y) := by
-  have hterm := summable_periodicApprox_terms hμ hN y
-  have hsum := summable_periodicApprox_map hμ hN y
+  have hμ0 : μ ≠ 0 := norm_pos_iff.mp (one_pos.trans hμ)
+  have hterm := summable_periodicApprox_terms hμ (N := N) y
+  have hsum := summable_periodicApprox_map hμ (N := N) y
   apply (isPeriodicPt_iff_pow_apply_eq _ _ _).mpr
   rw [periodicApprox, ((μ • backwardCLM) ^ N).map_tsum hterm]
-  rw [hsum.tsum_eq_zero_add, periodicApprox_step hμ y 0, ite_eq_left rfl, zero_add]
+  rw [hsum.tsum_eq_zero_add, periodicApprox_step hμ0 y 0, ite_eq_left rfl, zero_add]
   change ∑' (m : ℕ), ((μ • backwardCLM) ^ N)
         ((μ⁻¹ ^ N) ^ (m + 1) • ((shiftCLM ^ N) ^ (m + 1)) (lpTrunc 2 N y)) =
       ∑' (m : ℕ), (μ⁻¹ ^ N) ^ m • ((shiftCLM ^ N) ^ m) (lpTrunc 2 N y)
   exact tsum_congr (fun m => by
-    rw [periodicApprox_step hμ y (m + 1), ite_eq_right (by omega : ¬ m + 1 = 0),
+    rw [periodicApprox_step hμ0 y (m + 1), ite_eq_right (by omega : ¬ m + 1 = 0),
       Nat.add_sub_cancel])
 
 /-- The distance from the periodic approximant to the truncation is at
-most the geometric tail `(r / (1 - r)) * ‖y‖`, where `r = ‖μ‖⁻¹ ^ N`. -/
-theorem norm_periodicApprox_sub_trunc {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ} (hN : 0 < N)
+most the geometric tail `(r / (1 - r)) * ‖y‖`, where `r = ‖μ‖⁻¹ ^ N`. For `N = 0`
+both sides are `0` (there `r = 1` and `r / 0 = 0`); `N ≥ 1` is the substantive case. -/
+theorem norm_periodicApprox_sub_trunc {μ : 𝕜} (hμ : 1 < ‖μ‖) {N : ℕ}
     (y : ℓ²(ℕ, 𝕜)) :
     ‖periodicApprox μ N y - lpTrunc 2 N y‖ ≤
       (‖μ‖⁻¹ ^ N / (1 - ‖μ‖⁻¹ ^ N)) * ‖y‖ := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have h0 : lpTrunc 2 0 y = 0 := by
+      apply lp.ext; funext i; simp [lpTrunc_apply]
+    simp [periodicApprox, h0]
   have hr0 : 0 ≤ ‖μ‖⁻¹ ^ N := by positivity
   have hr1 : ‖μ‖⁻¹ ^ N < 1 := by
     have h := norm_inv_pow_lt_one hμ hN
     rwa [norm_pow, norm_inv] at h
-  have hterm := summable_periodicApprox_terms hμ hN y
+  have hterm := summable_periodicApprox_terms hμ (N := N) y
   have hsub : periodicApprox μ N y - lpTrunc 2 N y =
       ∑' m, (μ⁻¹ ^ N) ^ (m + 1) • ((shiftCLM ^ N) ^ (m + 1)) (lpTrunc 2 N y) := by
     rw [periodicApprox, hterm.tsum_eq_zero_add, periodicApprox_term_zero, add_sub_cancel_left]
@@ -301,7 +308,7 @@ theorem dense_periodicPoints_of_one_lt_norm {μ : 𝕜} (hμ : 1 < ‖μ‖) :
     ((Filter.eventually_ge_atTop 1).and (hbound.eventually (Iio_mem_nhds hε))).exists
   have hNpos : 0 < N := lt_of_lt_of_le zero_lt_one hN1
   refine ⟨periodicApprox μ N y,
-    Function.mk_mem_periodicPts hNpos (periodicApprox_isPeriodicPoint hμ hNpos y), ?_⟩
+    Function.mk_mem_periodicPts hNpos (periodicApprox_isPeriodicPoint hμ y), ?_⟩
   rw [dist_eq_norm]
   calc ‖y - periodicApprox μ N y‖
       = ‖(y - lpTrunc 2 N y) + (lpTrunc 2 N y - periodicApprox μ N y)‖ := by
@@ -310,7 +317,7 @@ theorem dense_periodicPoints_of_one_lt_norm {μ : 𝕜} (hμ : 1 < ‖μ‖) :
     _ = ‖lpTrunc 2 N y - y‖ + ‖periodicApprox μ N y - lpTrunc 2 N y‖ := by
         rw [norm_sub_rev y (lpTrunc 2 N y), norm_sub_rev (lpTrunc 2 N y) (periodicApprox μ N y)]
     _ ≤ ‖lpTrunc 2 N y - y‖ + (‖μ‖⁻¹ ^ N / (1 - ‖μ‖⁻¹ ^ N)) * ‖y‖ :=
-        add_le_add le_rfl (norm_periodicApprox_sub_trunc hμ hNpos y)
+        add_le_add le_rfl (norm_periodicApprox_sub_trunc hμ y)
     _ = ‖lpTrunc 2 N y - y‖ + ‖y‖ * (‖μ‖⁻¹ ^ N / (1 - ‖μ‖⁻¹ ^ N)) := by ring
     _ < ε := hNbound
 

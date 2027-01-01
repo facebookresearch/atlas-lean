@@ -19,6 +19,19 @@ Conditional-iid initial types are exchangeable. For any finite coordinate permut
 ## Depends on
 
 - [Finite-level lookdown process: consistency, exchangeability and fixed-time sampling](finite-level-lookdown-process-and-projective-con.md)
+- [Poisson random measure with σ-finite intensity](../../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md), for the arrow times and the marked mutation times.
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md), for the family of drivers and the initial data as a single additional random element.
+
+## Proof depends on
+
+- [Product construction of a Poisson random measure](../../../../Probability/point-processes/poisson-point-processes/product-construction-of-a-poisson-random-measure.md), for one driver, including zero mutation intensity.
+- [Coordinates of a product of probability spaces are independent](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md), for the countable family of drivers.
+- [Finite sums of independent Poisson variables are Poisson](../../../../Probability/distributions/discrete/poisson-laws-and-binomial-thinning/poisson-distribution/has-law-sum-poisson-measure.md), for event counts in a prefix.
+- [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md), for compactness of the state space.
+- [Borel σ-algebra of a countable product of second-countable spaces](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md), for measurability of the assembled state at each time.
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for determining state laws from cylinders.
+- [Measurability and laws of càdlàg paths on the half-line](../../../../Probability/convergence-of-measures/skorokhod-space/measurability-and-laws-of-cadlag-paths-on-the-half-line.md), for the assembled path and its law.
+- [The finite-horizon path σ-algebra](../../../../Probability/convergence-of-measures/skorokhod-space/borel-sigma-algebra-of-d-equals-the-coordinate-s.md), for the terminal-time convention.
 
 ## Scope
 
@@ -27,3 +40,5 @@ The clock construction replaces an abstract Kolmogorov extension of finite path 
 ## Sources
 
 - M. Birkner, *Stochastic population models*, lecture notes, Johannes Gutenberg-Universität Mainz, 2025/26, <https://www.staff.uni-mainz.de/birkner/SPM2526/StochPopModels_25-26.pdf>, Sec. 1.5, Remark 1.5.2 and system (1.29), together with Lemma 1.5.1. The product-metric and common-event arguments above spell out the finite-type construction.
+- M. Birkner, [*Stochastic population models*](https://www.staff.uni-mainz.de/birkner/SPM2526/StochPopModels_25-26.pdf#page=23), Mainz lecture notes of 19 February 2026, §§1.4–1.5, pp. 22–25, (1.25), (1.27) and Remark 1.5.2, (1.29), for the mutation and insertion conventions. The infinite-level result, including measurable assembly and pathwise uniqueness, is derived here.
+- J. M. Swart, [*A Course in Interacting Particle Systems*](https://arxiv.org/pdf/1703.10007v1#page=54), lecture notes, arXiv:1703.10007v1 (2017), §§4.1–4.2, pp. 54 and 56–57, for the weighted product metric and the càdlàg path-space convention.

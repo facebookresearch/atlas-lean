@@ -29,3 +29,4 @@ Under these hypotheses $G_{j,r_j}(S)$ contains no subgraph isomorphic to $H$.
 - [Entropy increments and their telescoping contradiction](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11806-L11842)
 - [Copy potentials and the exclusion argument](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L17446-L17530)
 - [Exclusion at the sampling radius](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L17915-L17937)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

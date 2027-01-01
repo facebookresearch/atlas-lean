@@ -10,6 +10,9 @@ module
 
 public import Domains.Economics.Finance.TangencyPortfolio
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # The CAPM security market line
@@ -70,45 +73,6 @@ private theorem abs_mul_lt_of_abs_le_div (a c t : ℝ) (hc : 0 < c) (ht : |t| �
     _ < c * 1 := mul_lt_mul_of_pos_left hfrac hc
     _ = c := mul_one c
 
-/-- First-order vanishing: if `2 * t * L ≤ t ^ 2 * R` for all `t` near `0`, then `L = 0`. -/
-private theorem quadFirstOrder (L R δ₀ : ℝ) (hδ : 0 < δ₀)
-    (h : ∀ t : ℝ, |t| < δ₀ → 2 * t * L ≤ t ^ 2 * R) : L = 0 := by
-  by_contra hL
-  have hL1 : (0 : ℝ) < |L| + 1 := by
-    have := abs_nonneg L
-    linarith
-  have hR1 : (0 : ℝ) < |R| + 1 := by
-    have := abs_nonneg R
-    linarith
-  set u : ℝ := min (δ₀ / (|L| + 1)) (1 / (|R| + 1)) with hu_def
-  have hu_pos : 0 < u := lt_min (div_pos hδ hL1) (div_pos zero_lt_one hR1)
-  have hu_le_L : u ≤ δ₀ / (|L| + 1) := min_le_left _ _
-  have hu_le_R : u ≤ 1 / (|R| + 1) := min_le_right _ _
-  have hut : |u * L| < δ₀ :=
-    abs_mul_lt_of_abs_le_div L δ₀ u hδ (by rwa [abs_of_pos hu_pos])
-  have h2 := h (u * L) hut
-  have hL2 : (0 : ℝ) < L ^ 2 := sq_pos_of_ne_zero hL
-  have hcan : (2 : ℝ) * u ≤ u ^ 2 * R := by
-    have h' : L ^ 2 * (2 * u) ≤ L ^ 2 * (u ^ 2 * R) := by linear_combination h2
-    exact le_of_mul_le_mul_left h' hL2
-  have hfin : (2 : ℝ) ≤ u * R := by
-    have h'' : u * 2 ≤ u * (u * R) := by linear_combination hcan
-    exact le_of_mul_le_mul_left h'' hu_pos
-  have hfin2 : (2 : ℝ) ≤ |u * R| := le_trans hfin (le_abs_self _)
-  have huR : |u * R| < 1 :=
-    abs_mul_lt_of_abs_le_div R 1 u one_pos (by rwa [abs_of_pos hu_pos])
-  linarith
-
-/-- A fully invested portfolio `w` (`∑ i, w i = 1`) has positive variance `wᵀ S w` when `S` is
-positive definite. -/
-private theorem dotProduct_mulVec_pos_of_sum_eq_one {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ}
-    (hS : S.PosDef) {w : ι → ℝ} (hw : ∑ i, w i = 1) : 0 < w ⬝ᵥ (S *ᵥ w) := by
-  have hne : w ≠ 0 := by
-    rintro rfl
-    simp at hw
-  have h := hS.dotProduct_mulVec_pos hne
-  rwa [star_trivial] at h
-
 /-- **Security market line (CAPM).** Let `S` be a positive definite covariance matrix of asset
 returns, `μ` the expected returns and `r` the risk-free return. Suppose the market portfolio `wM`
 is fully invested, has a positive risk premium `μᵀ wM - r > 0`, and is mean-variance efficient in
@@ -120,7 +84,9 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
     (i : ι) :
     μ i - r = beta S wM i * (μ ⬝ᵥ wM - r) := by
   let _ : DecidableEq ι := fun a b => Classical.propDecidable (a = b)
-  have hσ2 : (0 : ℝ) < wM ⬝ᵥ (S *ᵥ wM) := dotProduct_mulVec_pos_of_sum_eq_one hS hwM
+  have hσ2 : (0 : ℝ) < wM ⬝ᵥ (S *ᵥ wM) := by
+    have hne : wM ≠ 0 := by intro h; simp [h] at hwM
+    simpa using hS.dotProduct_mulVec_pos hne
   have hST : Sᵀ = S :=
     (conjTranspose_eq_transpose_of_trivial S).symm.trans hS.isHermitian
   have hswap : ∀ d : ι → ℝ, d ⬝ᵥ (S *ᵥ wM) = wM ⬝ᵥ (S *ᵥ d) := by
@@ -148,11 +114,12 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
       apply div_pos hprem
       have := abs_nonneg (μ ⬝ᵥ d)
       linarith
+    set L := (μ ⬝ᵥ wM - r) * (μ ⬝ᵥ d) * (wM ⬝ᵥ (S *ᵥ wM))
+      - (μ ⬝ᵥ wM - r) ^ 2 * (wM ⬝ᵥ (S *ᵥ d))
+    set R := (μ ⬝ᵥ wM - r) ^ 2 * (d ⬝ᵥ (S *ᵥ d))
+      - (μ ⬝ᵥ d) ^ 2 * (wM ⬝ᵥ (S *ᵥ wM))
     have hper : ∀ t : ℝ, |t| < (μ ⬝ᵥ wM - r) / (|μ ⬝ᵥ d| + 1) →
-        2 * t * ((μ ⬝ᵥ wM - r) * (μ ⬝ᵥ d) * (wM ⬝ᵥ (S *ᵥ wM))
-          - (μ ⬝ᵥ wM - r) ^ 2 * (wM ⬝ᵥ (S *ᵥ d)))
-        ≤ t ^ 2 * ((μ ⬝ᵥ wM - r) ^ 2 * (d ⬝ᵥ (S *ᵥ d))
-          - (μ ⬝ᵥ d) ^ 2 * (wM ⬝ᵥ (S *ᵥ wM))) := by
+        2 * t * L ≤ t ^ 2 * R := by
       intro t ht
       have hsumw : ∑ k, (wM + t • d) k = 1 := by
         simp only [Pi.add_apply, Finset.sum_add_distrib]
@@ -170,8 +137,12 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
           abs_mul_lt_of_abs_le_div (μ ⬝ᵥ d) (μ ⬝ᵥ wM - r) t hprem ht.le
         have hneg := neg_lt_of_abs_lt habs
         linarith
-      have hQ : (0 : ℝ) < (wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d)) :=
-        dotProduct_mulVec_pos_of_sum_eq_one hS hsumw
+      have hQ : (0 : ℝ) < (wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d)) := by
+        have hne : wM + t • d ≠ 0 := by
+          intro h
+          rw [h] at hsumw
+          simp at hsumw
+        simpa using hS.dotProduct_mulVec_pos hne
       have hsqrtQ : (0 : ℝ) < Real.sqrt ((wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d))) :=
         Real.sqrt_pos.mpr hQ
       have hsqrtS : (0 : ℝ) < Real.sqrt (wM ⬝ᵥ (S *ᵥ wM)) := Real.sqrt_pos.mpr hσ2
@@ -201,7 +172,13 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
         exact hsq
       rw [hexpand_quad t] at hsq0
       linear_combination hsq0
-    have hL0 := quadFirstOrder _ _ _ hδ₀ hper
+    have hmax : IsLocalMax (fun t : ℝ => 2 * t * L - t ^ 2 * R) 0 := by
+      refine Metric.eventually_nhds_iff.mpr ⟨_, hδ₀, fun t ht => ?_⟩
+      simpa using sub_nonpos.mpr (hper t (by simpa [Real.dist_eq] using ht))
+    have hL0 : L = 0 := by
+      simpa using hmax.hasDerivAt_eq_zero
+        ((((hasDerivAt_id' (0 : ℝ)).const_mul 2).mul_const L).sub
+          ((hasDerivAt_pow 2 (0 : ℝ)).mul_const R))
     have hcan : (μ ⬝ᵥ wM - r) * ((μ ⬝ᵥ d) * (wM ⬝ᵥ (S *ᵥ wM)))
         = (μ ⬝ᵥ wM - r) * ((μ ⬝ᵥ wM - r) * (wM ⬝ᵥ (S *ᵥ d))) := by
       linear_combination hL0

@@ -56,43 +56,6 @@ private theorem one_le_renyiMomentReal_of_support {Ω : Type*} [Fintype Ω] {P Q
   have h := one_le_renyiMoment P Q hα hs
   rw [renyiMoment_of_support hs hα, ← EReal.coe_one, EReal.coe_le_coe_iff] at h
   exact h
-/-- One term of the moment, as an equality in `ℝ≥0∞` with `ENNReal.ofReal` on the real
-quotient: `(∂P/∂Q) w ^ α * Q w = ENNReal.ofReal (P w ^ α / Q w ^ (α - 1))`. -/
-private theorem rnDeriv_rpow_mul_eq_ofReal {Ω : Type*} [MeasurableSpace Ω]
-    [MeasurableSingletonClass Ω] {P Q : PMF Ω} {α : ℝ} (hs : Support P Q) (hα : 1 < α)
-    (w : Ω) :
-    P.toMeasure.rnDeriv Q.toMeasure w ^ α * Q w =
-      ENNReal.ofReal ((P w).toReal ^ α / (Q w).toReal ^ (α - 1)) := by
-  have hα0 : (0 : ℝ) ^ α = 0 := Real.zero_rpow (ne_of_gt (lt_trans zero_lt_one hα))
-  by_cases hQ : Q w = 0
-  · have hP : P w = 0 := by
-      by_contra hne
-      exact (hs w hne) hQ
-    rw [hQ, hP, mul_zero]
-    simp [hα0]
-  · have hQr : (Q w).toReal ≠ 0 := by
-      intro h0
-      rw [ENNReal.toReal_eq_zero_iff] at h0
-      rcases h0 with h0 | h0
-      · exact hQ h0
-      · exact (Q.apply_ne_top w) h0
-    have hQpos : 0 < (Q w).toReal :=
-      lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hQr)
-    have hPnn : 0 ≤ (P w).toReal := ENNReal.toReal_nonneg
-    have hP : P w = ENNReal.ofReal (P w).toReal :=
-      (ENNReal.ofReal_toReal (P.apply_ne_top w)).symm
-    have hQ' : Q w = ENNReal.ofReal (Q w).toReal :=
-      (ENNReal.ofReal_toReal (Q.apply_ne_top w)).symm
-    have hdiv : ((P w).toReal / (Q w).toReal) ^ α * (Q w).toReal
-        = (P w).toReal ^ α / (Q w).toReal ^ (α - 1) := by
-      rw [Real.div_rpow hPnn ENNReal.toReal_nonneg α,
-        Real.rpow_sub_one hQpos.ne' α, div_div_eq_mul_div, div_mul_eq_mul_div]
-    conv_lhs => rw [PMF.rnDeriv_toMeasure_apply P Q hQ, hP, hQ']
-    rw [← hdiv, ENNReal.ofReal_mul
-      (Real.rpow_nonneg (div_nonneg hPnn ENNReal.toReal_nonneg) α)]
-    congr 1
-    rw [← ENNReal.ofReal_rpow_of_nonneg (div_nonneg hPnn ENNReal.toReal_nonneg)
-      (le_of_lt (lt_trans zero_lt_one hα)), ENNReal.ofReal_div_of_pos hQpos]
 /-- **Moment bridge.** On a finite type with measurable singletons, on support and above
 order `1`, the measure-level Rényi moment of the PMF measures is the finite real moment
 `∑ w, P w ^ α / Q w ^ (α - 1)` (a shared zero contributes `0`). -/
@@ -110,7 +73,15 @@ theorem renyiMoment_toMeasure_of_support {Ω : Type*} [Fintype Ω] [MeasurableSp
   rw [ENNReal.ofReal_sum_of_nonneg hnn]
   refine Finset.sum_congr rfl fun w _ => ?_
   rw [Q.toMeasure_apply_singleton w (measurableSet_singleton w)]
-  exact rnDeriv_rpow_mul_eq_ofReal hs hα w
+  by_cases hQ : Q w = 0
+  · simp [hQ, Real.zero_rpow (sub_pos.mpr hα).ne']
+  · have hq := ENNReal.toReal_pos hQ (Q.apply_ne_top w)
+    rw [PMF.rnDeriv_toMeasure_apply P Q hQ, Real.rpow_sub_one hq.ne', div_div_eq_mul_div,
+      ← div_mul_eq_mul_div, ← Real.div_rpow ENNReal.toReal_nonneg hq.le,
+      ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by linarith),
+      ENNReal.ofReal_div_of_pos hq, ENNReal.ofReal_toReal (P.apply_ne_top w),
+      ENNReal.ofReal_toReal (Q.apply_ne_top w)]
 /-- **Moment bridge, at every real order.** On a finite type with measurable singletons, the
 measure-level Rényi moment of the PMF measures, as an extended real, is `renyiMoment P Q α`
 for every real `α`; both are `⊤` off support and at orders `α ≤ 1`. -/

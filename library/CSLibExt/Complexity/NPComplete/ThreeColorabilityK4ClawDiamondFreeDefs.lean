@@ -18,9 +18,7 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # 3-COLORABILITY OF (K4, CLAW, DIAMOND)-FREE GRAPHS: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ThreeColorabilityK4ClawDiamondFreeWanted` use, moved here so that
-their proofs can import them.
+The membership and hardness proofs for restricted 3-colorability share the following model.
 
 INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced subgraph isomorphic to
 `K_4`, to the claw `K_{1,3}`, or to the diamond `K_4 - e`.

@@ -10,12 +10,18 @@ $$-\infty<\chi(X)\le\chi^*(X,S)-\tfrac12<+\infty.$$
 
 Voiculescu (2002, Section 3.8) described the "Unification problem" of free entropy theory, which "would mean in particular proving general results of the form" $\chi(X_1,\ldots,X_n)=\chi^*(X_1,\ldots,X_n)$. A tuple with both free entropies finite and $\chi\le\chi^*-1/2$ has been claimed in an OpenAI preprint, "A finite-entropy separation of microstates and nonmicrostates free entropy" (25 September 2026).
 
+## Proof depends on
+
+- [Monotonicity of free Fisher information under semicircular perturbation](free-fisher-monotonicity-under-semicircular-perturbation.md)
+
 ## Expansion
 
-Develop the cutoff/moment/volume theory separately from the conjugate-system/Fisher theory. Identify the extended-real subtraction convention before comparing the upper and lower entropy estimates; prove the asserted finite bounds for the same witness.
+
+On the nonmicrostates side, free Fisher information is nonincreasing along the semicircular perturbation, with the perturbation amplitude $t=\sqrt{s}$. The cutoff, moment, and volume estimates and the extended-real convention for subtracting the two integrals remain to be developed. Establish finiteness of both entropies and the half-unit gap for the same witness.
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.FiniteEntropySeparation.main` in the challenge file [lean/ComparatorChallenges/FiniteEntropySeparation.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FiniteEntropySeparation.lean#L108-L119), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FiniteEntropySeparation.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - D. Voiculescu, *Free entropy*, Bull. London Math. Soc. 34 (2002), 257–278, <https://doi.org/10.1112/S0024609301008992>: Section 3.8 (the unification problem); read in [arXiv:math/0103168](https://arxiv.org/abs/math/0103168).
 - OpenAI, *A finite-entropy separation of microstates and nonmicrostates free entropy* (25 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-finite-entropy-separation-of-microstates-and-nonmicrostates-free-entropy-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

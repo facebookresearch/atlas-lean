@@ -145,7 +145,10 @@ private theorem lastRay_or_rev {A : Finset Plane} {D : ℝ}
 
 /- Hopf–Pannwitz: charge a diameter to an endpoint where it is the last ray. -/
 open Classical in
-private theorem diameter_count {A : Finset Plane} {D : ℝ}
+/-- If the distances in a finite planar set `A` are bounded above by `D`, then the number
+of unordered pairs of distinct points at distance `D` is at most the number of points of `A`
+at distance `D` from some point of `A`. -/
+public theorem diameter_count {A : Finset (EuclideanSpace ℝ (Fin 2))} {D : ℝ}
     (hD : ∀ x ∈ A, ∀ y ∈ A, dist x y ≤ D) :
     distanceMultiplicity A D ≤ (A.filter fun a ↦ ∃ b ∈ A, dist a b = D).card := by
   classical

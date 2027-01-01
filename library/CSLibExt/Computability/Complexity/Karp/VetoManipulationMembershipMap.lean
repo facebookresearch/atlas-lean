@@ -181,14 +181,6 @@ private theorem tlift_frame {Q : Type} (G : Q → Bool → Q × List Bool) (q₀
     rw [tlift_mid]
     simp [scan]
 
-private theorem tlift_flatten {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q)
-    (close : Q → List Bool) (ps : List (List Bool)) :
-    scan (tliftStep G q₀ close) (fun _ => []) none (ps.map delimit).flatten =
-      (ps.map (scan G close q₀)).flatten := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih => simp [tlift_frame, ih]
-
 private theorem delimit_eq' (l : List Bool) :
     delimit l = l.flatMap (fun c => [true, c]) ++ [false] := by
   induction l with
@@ -246,12 +238,12 @@ private theorem router_frame (c : Fin 4) (v r : List Bool) :
 /-! ### Sums of framed lists of numbers -/
 
 /-- **The sum of a framed list of numbers**, through the base PARTITION-to-SUBSET-SUM map. -/
-private def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
+def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
 
-private theorem isPolyTime_sumBits : IsPolyTime sumBits :=
+theorem isPolyTime_sumBits : IsPolyTime sumBits :=
   MembershipMachine.isPolyTime_reduceToSubsetSum.comp (polyField true false)
 
-private theorem sumBits_flatten (ps : List (List Bool)) :
+theorem sumBits_flatten (ps : List (List Bool)) :
     sumBits (ps.map delimit).flatten = encodeNat (ps.map decodeNat).sum := by
   have h : bitDecode (α := List ℕ) (ps.map delimit).flatten = some (ps.map decodeNat) := by
     rw [decode_list_nat, undelimitBlocks_flatten_delimit]
@@ -380,12 +372,14 @@ private theorem frameList_append (A B : List (List Bool)) :
     frameList (A ++ B) = frameList A ++ frameList B := by
   simp [frameList]
 
-private theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
-    bitDecode (α := List α) (frameList L) = L.mapM (bitDecode (α := α)) := by
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
+    bitDecode (α := List α) (L.map delimit).flatten = L.mapM (bitDecode (α := α)) := by
   rw [bitDecode_list_eq, undelimitBlocks_flatten_delimit]
   rfl
 
-private theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (a b : List Bool) :
     bitDecode (α := α × β) (delimit a ++ b) =
       (bitDecode (α := α) a).bind fun u => (bitDecode (α := β) b).map fun v => (u, v) := by

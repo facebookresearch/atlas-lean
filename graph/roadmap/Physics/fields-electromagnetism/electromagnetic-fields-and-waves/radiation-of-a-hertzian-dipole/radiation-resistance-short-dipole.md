@@ -1,6 +1,6 @@
-# Radiation resistance of a Hertzian dipole for positive η, k, I and l
+# Radiation resistance of a Hertzian dipole for positive peak current I
 
-Let `η, k, I, l > 0`, and let `K = η k² I² l² / (32π²)` be the
+Let `I > 0` and let `η, k, l` be real, and let `K = η k² I² l² / (32π²)` be the
 [intensity coefficient](short-dipole-intensity-coeff.md). The
 [radiation resistance](radiation-resistance.md) of the [radiated power](radiated-power.md) of
 `U(θ) = K sin²θ` at peak current `I` is

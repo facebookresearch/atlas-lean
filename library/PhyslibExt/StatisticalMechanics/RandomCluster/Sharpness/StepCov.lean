@@ -288,10 +288,6 @@ lemma abs_step_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionT
   mul_freshAt_eq_sum_prefix T ω t e (fun F G => |cExp μ G f ω - cExp μ F f ω|)
 
 omit [Fintype E] in
-lemma freshPI_Fmeas (T : DecisionTree E) (t : ℕ) (e : E) (F : Finset E) :
-    Fmeas F (fun ω => freshPI T ω t e F) := freshPref_Fmeas T F e t
-
-omit [Fintype E] in
 lemma freshPI_nonneg (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E) (F : Finset E) :
     0 ≤ freshPI T ω t e F := by unfold freshPI; split <;> norm_num
 
@@ -323,7 +319,7 @@ lemma mean_step_freshAt_eq {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ �
       = mean μ (fun ω => freshPI T ω t e F * |cExp μ (insert e F) f ω - cExp μ F f ω|) := by
     unfold mean; exact Finset.sum_congr rfl (fun ω _ => by ring)
   rw [hcomm]
-  exact stepAbs_eq_two_mul hpos hFKG F e hF.2 hf hf0 (freshPI_Fmeas T t e F)
+  exact stepAbs_eq_two_mul hpos hFKG F e hF.2 hf hf0 (freshPref_Fmeas T F e t)
 
 lemma freshAt_eq_sum_prefix (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E) :
     freshAt T ω t e = ∑ F ∈ prefSet e, freshPI T ω t e F := by

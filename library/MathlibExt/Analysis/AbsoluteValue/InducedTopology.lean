@@ -14,24 +14,29 @@ public import Mathlib.Analysis.AbsoluteValue.Equivalence
 # Topology induced by an absolute value
 
 This module ports ATLAS `NumberTheoryI` N176 / Corollary 8.6.
-Given an absolute value `v` on a field `K`, the carrier map
-`WithAbs.toAbs v : K → WithAbs v` pulls the norm topology on `WithAbs v`
-back to `K`. The main theorem characterizes equality of these carrier
-topologies, not equality of absolute values: two absolute values induce
-the same topology on `K` if and only if they are equivalent.
+Given an absolute value `v` on a ring `K` (a field in the main theorem), the
+carrier map `WithAbs.toAbs v : K → WithAbs v` pulls the norm topology on
+`WithAbs v` back to `K`. For a field `K`, the main theorem characterizes
+equality of these carrier topologies, not equality of absolute values: two
+absolute values induce the same topology on `K` if and only if they are
+equivalent.
 -/
 
 @[expose] public section
 
 namespace AbsoluteValue
 
-variable {K : Type*} [Field K]
+variable {K : Type*}
 
-/-- Topology on the carrier field induced by the norm topology on `WithAbs v`. -/
+/-- Topology on the carrier ring induced by the norm topology on `WithAbs v`. The carrier may be
+any ring; the topology on a field used in Corollary 8.6 is the special case where $K$ is a
+field. -/
 @[reducible]
-public noncomputable def inducedTopology (v : AbsoluteValue K ℝ) : TopologicalSpace K :=
+public noncomputable def inducedTopology [Ring K] (v : AbsoluteValue K ℝ) : TopologicalSpace K :=
   letI : NormedRing (WithAbs v) := WithAbs.normedRing v
   TopologicalSpace.induced (WithAbs.toAbs v) inferInstance
+
+variable [Field K]
 
 /-- **Absolute values inducing the same topology are equivalent.** Let $K$ be a field and
 $v$, $w$ real-valued absolute values on $K$. The topologies induced on $K$ by $v$ and by $w$

@@ -6,6 +6,8 @@ Free groups through reduced words: the reduced-word normal form, the universal p
 - [The free group on a set is unique up to a unique isomorphism](uniqueness-of-the-free-group.md)
 - [Reduced-word normal form of an element of a free group](normal-form-for-free-groups.md)
 - [Free groups of finite rank have solvable word problem](word-problem-for-free-groups.md)
+- [Homomorphisms from a group are determined by a generating set](homomorphisms-determined-by-generators.md)
+- [Cardinality of a free group on a nonempty set](cardinality-of-a-free-group.md)
 - [A generating set of a free group is at least as large as a free basis](rank-of-a-free-group.md)
 - [All free generating sets of a free group have the same cardinality](free-bases-have-the-same-cardinality.md)
 - [Rank of a free group](free-group-rank.md)
@@ -17,6 +19,7 @@ Free groups through reduced words: the reduced-word normal form, the universal p
 ## Related topics
 
 - [Free group](../free-group.md): the definition of a free group.
+- [Free subgroups with arbitrarily large finite bases](../free-groups-and-actions-on-trees/free-groups-contain-free-subgroups-of-large-finite-rank.md): the distinction between generating a subgroup and generating the whole group.
 - [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md): presentations by generators and relations.
 - [Presentations of standard groups](../../presentations-and-decision-problems/presentations-of-standard-groups/README.md): presentations of cyclic, quaternion and infinite dihedral groups.
 

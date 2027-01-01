@@ -123,16 +123,10 @@ lemma reactionMatrix_mulVec_apply {J R : Type*} [DecidableEq J] [Fintype R]
   intro s _
   by_cases h : sj s = j <;> simp [h, mul_comm]
 
-/-- Conditional bridge: joint balance is the assembled
-matrix equation, given canonical force collection. -/
-private theorem jointBalance_iff_mulVec_of {J M R : Type*}
-    [DecidableEq J] [Fintype M] [Fintype R]
-    (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
-        (j : J) (k : Fin 2),
-      ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
-        = -(∑ p : M × Bool,
-            if endpointJoint a b p = j
-            then axialEndpointForce r a b N p k else 0))
+/-- Joint balance is exactly the assembled equilibrium
+equation `A *ᵥ Sum.elim N ρ = f`. -/
+theorem jointBalance_iff_mulVec {J M R : Type*}
+    [Fintype J] [DecidableEq J] [Fintype M] [Fintype R]
     (r : J → (Fin 2 → ℝ)) (a b : M → J)
     (sj : R → J) (sd : R → (Fin 2 → ℝ))
     (f : J × Fin 2 → ℝ) (N : M → ℝ) (ρ : R → ℝ) :
@@ -145,44 +139,22 @@ private theorem jointBalance_iff_mulVec_of {J M R : Type*}
     funext q
     obtain ⟨j, k⟩ := q
     have hjk := h j k
-    rw [Pi.add_apply, Pi.neg_apply, hcollect r a b N j k,
+    rw [Pi.add_apply, Pi.neg_apply, axialCompatibilityUnit_transpose_mulVec_apply r a b N j k,
       reactionMatrix_mulVec_apply sj sd ρ j k]
     linarith
   · intro h j k
     have hqk := congrFun h (j, k)
-    rw [Pi.add_apply, Pi.neg_apply, hcollect r a b N j k,
+    rw [Pi.add_apply, Pi.neg_apply, axialCompatibilityUnit_transpose_mulVec_apply r a b N j k,
       reactionMatrix_mulVec_apply sj sd ρ j k] at hqk
     linarith
 
-/-- Joint balance is exactly the assembled equilibrium
-equation `A *ᵥ Sum.elim N ρ = f`. -/
-theorem jointBalance_iff_mulVec {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [Fintype R]
-    (r : J → (Fin 2 → ℝ)) (a b : M → J)
-    (sj : R → J) (sd : R → (Fin 2 → ℝ))
-    (f : J × Fin 2 → ℝ) (N : M → ℝ) (ρ : R → ℝ) :
-    JointBalance r a b sj sd f N ρ
-      ↔ equilibriumMatrix r a b sj sd *ᵥ Sum.elim N ρ = f :=
-  jointBalance_iff_mulVec_of
-    (fun r a b N j k =>
-      axialCompatibilityUnit_transpose_mulVec_apply r a b N j k)
-    r a b sj sd f N ρ
-
 /-! ## C. Determinate solve -/
 
-/-- Conditional explicit solve, given canonical force
-collection and the canonical inverse-solve equivalence. -/
-private theorem jointBalance_iff_eq_inv_of {J M R : Type*}
-    [DecidableEq J] [Fintype M] [DecidableEq M]
+/-- With a unit determinant, `(N, ρ)` balances the joints
+exactly when `Sum.elim N ρ = A⁻¹ *ᵥ (f ∘ e)`. -/
+theorem jointBalance_iff_eq_inv {J M R : Type*}
+    [Fintype J] [DecidableEq J] [Fintype M] [DecidableEq M]
     [Fintype R] [DecidableEq R]
-    (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
-        (j : J) (k : Fin 2),
-      ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
-        = -(∑ p : M × Bool,
-            if endpointJoint a b p = j
-            then axialEndpointForce r a b N p k else 0))
-    (hsolve : ∀ {A : Matrix (M ⊕ R) (M ⊕ R) ℝ}, IsUnit A.det →
-      ∀ {g x : M ⊕ R → ℝ}, A *ᵥ x = g ↔ x = A⁻¹ *ᵥ g)
     (r : J → (Fin 2 → ℝ)) (a b : M → J)
     (sj : R → J) (sd : R → (Fin 2 → ℝ)) (e : M ⊕ R ≃ J × Fin 2)
     (hdet : IsUnit (squareEquilibriumMatrix r a b sj sd e).det)
@@ -194,7 +166,7 @@ private theorem jointBalance_iff_eq_inv_of {J M R : Type*}
       (squareEquilibriumMatrix r a b sj sd e *ᵥ Sum.elim N ρ) u
         = (equilibriumMatrix r a b sj sd *ᵥ Sum.elim N ρ) (e u) :=
     fun u => rfl
-  rw [jointBalance_iff_mulVec_of hcollect, (hsolve hdet).symm]
+  rw [jointBalance_iff_mulVec, (Matrix.mulVec_eq_iff_inv_mulVec hdet).symm]
   constructor
   · intro h
     funext u
@@ -209,59 +181,6 @@ private theorem jointBalance_iff_eq_inv_of {J M R : Type*}
     rw [h2] at h1
     exact h1
 
-/-- With a unit determinant, `(N, ρ)` balances the joints
-exactly when `Sum.elim N ρ = A⁻¹ *ᵥ (f ∘ e)`. -/
-theorem jointBalance_iff_eq_inv {J M R : Type*}
-    [Fintype J] [DecidableEq J] [Fintype M] [DecidableEq M]
-    [Fintype R] [DecidableEq R]
-    (r : J → (Fin 2 → ℝ)) (a b : M → J)
-    (sj : R → J) (sd : R → (Fin 2 → ℝ)) (e : M ⊕ R ≃ J × Fin 2)
-    (hdet : IsUnit (squareEquilibriumMatrix r a b sj sd e).det)
-    (f : J × Fin 2 → ℝ) (N : M → ℝ) (ρ : R → ℝ) :
-    JointBalance r a b sj sd f N ρ
-      ↔ Sum.elim N ρ
-          = (squareEquilibriumMatrix r a b sj sd e)⁻¹ *ᵥ (f ∘ e) :=
-  jointBalance_iff_eq_inv_of
-    (fun r a b N j k =>
-      axialCompatibilityUnit_transpose_mulVec_apply r a b N j k)
-    (fun hA => Matrix.mulVec_eq_iff_inv_mulVec hA)
-    r a b sj sd e hdet f N ρ
-
-/-- Conditional unique balance, given canonical force
-collection and the canonical inverse-solve equivalence. -/
-private theorem jointBalance_existsUnique_of {J M R : Type*}
-    [DecidableEq J] [Fintype M] [DecidableEq M]
-    [Fintype R] [DecidableEq R]
-    (hcollect : ∀ (r : J → (Fin 2 → ℝ)) (a b : M → J) (N : M → ℝ)
-        (j : J) (k : Fin 2),
-      ((axialCompatibilityUnit r a b)ᵀ *ᵥ N) (j, k)
-        = -(∑ p : M × Bool,
-            if endpointJoint a b p = j
-            then axialEndpointForce r a b N p k else 0))
-    (hsolve : ∀ {A : Matrix (M ⊕ R) (M ⊕ R) ℝ}, IsUnit A.det →
-      ∀ {g x : M ⊕ R → ℝ}, A *ᵥ x = g ↔ x = A⁻¹ *ᵥ g)
-    (r : J → (Fin 2 → ℝ)) (a b : M → J)
-    (sj : R → J) (sd : R → (Fin 2 → ℝ)) (e : M ⊕ R ≃ J × Fin 2)
-    (hdet : IsUnit (squareEquilibriumMatrix r a b sj sd e).det)
-    (f : J × Fin 2 → ℝ) :
-    ∃! p : (M → ℝ) × (R → ℝ), JointBalance r a b sj sd f p.1 p.2 := by
-  set x₀ : M ⊕ R → ℝ :=
-    (squareEquilibriumMatrix r a b sj sd e)⁻¹ *ᵥ (f ∘ e) with hx₀
-  refine ⟨(x₀ ∘ Sum.inl, x₀ ∘ Sum.inr), ?_, ?_⟩
-  · change JointBalance r a b sj sd f (x₀ ∘ Sum.inl) (x₀ ∘ Sum.inr)
-    rw [jointBalance_iff_eq_inv_of hcollect hsolve r a b sj sd e hdet f]
-    funext u
-    cases u <;> rfl
-  · rintro ⟨N, ρ⟩ h
-    rw [jointBalance_iff_eq_inv_of hcollect hsolve r a b sj sd e hdet f] at h
-    have hN : N = x₀ ∘ Sum.inl := by
-      funext m
-      simpa using congrFun h (Sum.inl m)
-    have hρ : ρ = x₀ ∘ Sum.inr := by
-      funext s
-      simpa using congrFun h (Sum.inr s)
-    exact Prod.ext hN hρ
-
 /-- Main result: with a unit determinant, exactly one
 member-force and reaction pair balances the joints. -/
 theorem jointBalance_existsUnique {J M R : Type*}
@@ -271,11 +190,22 @@ theorem jointBalance_existsUnique {J M R : Type*}
     (sj : R → J) (sd : R → (Fin 2 → ℝ)) (e : M ⊕ R ≃ J × Fin 2)
     (hdet : IsUnit (squareEquilibriumMatrix r a b sj sd e).det)
     (f : J × Fin 2 → ℝ) :
-    ∃! p : (M → ℝ) × (R → ℝ), JointBalance r a b sj sd f p.1 p.2 :=
-  jointBalance_existsUnique_of
-    (fun r a b N j k =>
-      axialCompatibilityUnit_transpose_mulVec_apply r a b N j k)
-    (fun hA => Matrix.mulVec_eq_iff_inv_mulVec hA)
-    r a b sj sd e hdet f
+    ∃! p : (M → ℝ) × (R → ℝ), JointBalance r a b sj sd f p.1 p.2 := by
+  set x₀ : M ⊕ R → ℝ :=
+    (squareEquilibriumMatrix r a b sj sd e)⁻¹ *ᵥ (f ∘ e) with hx₀
+  refine ⟨(x₀ ∘ Sum.inl, x₀ ∘ Sum.inr), ?_, ?_⟩
+  · change JointBalance r a b sj sd f (x₀ ∘ Sum.inl) (x₀ ∘ Sum.inr)
+    rw [jointBalance_iff_eq_inv r a b sj sd e hdet f]
+    funext u
+    cases u <;> rfl
+  · rintro ⟨N, ρ⟩ h
+    rw [jointBalance_iff_eq_inv r a b sj sd e hdet f] at h
+    have hN : N = x₀ ∘ Sum.inl := by
+      funext m
+      simpa using congrFun h (Sum.inl m)
+    have hρ : ρ = x₀ ∘ Sum.inr := by
+      funext s
+      simpa using congrFun h (Sum.inr s)
+    exact Prod.ext hN hρ
 
 end Mechanics.TrussEquilibrium

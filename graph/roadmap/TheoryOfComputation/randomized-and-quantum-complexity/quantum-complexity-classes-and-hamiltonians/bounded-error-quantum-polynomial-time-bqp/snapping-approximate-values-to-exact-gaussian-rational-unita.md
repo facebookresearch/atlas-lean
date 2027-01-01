@@ -10,16 +10,30 @@ $\delta \le 1/4$, and within $4\delta$ on $S^3$ when $\delta \le 1/8$.
 
 ## Expansion
 
-A sound expansion adds pages for the parts that are not yet stated:
-
 1. **Bit length.** For input coordinates of $O(\log(1/\varepsilon))$ bits, the snapped coordinates have $O(\log(1/\varepsilon))$ bits.
-2. **Running time.** Snapping and the construction below run in time polynomial in the input bit length.
-3. **Unitary encoding.** The map from a rational point of $S^1$ or $S^3$ to an exactly unitary matrix with entries in $\mathbb{Q}(i)$
-   that parametrizes the target gate, and the transfer of the distance bound to an $O(\varepsilon)$ bound in operator norm.
-   Density of rational unitaries alone does not give such a procedure.
+2. **Unitary encoding.** The map from a rational point of $S^1$ or $S^3$ to an exactly unitary matrix with entries in $\mathbb{Q}(i)$
+   that parametrizes the target gate.
+3. **Operator-norm error.** An $O(\varepsilon)$ bound on the operator-norm distance from the encoded unitary to the target gate
+   when the coordinate error is at most $\varepsilon$.
+4. **Running time.** Polynomial time in the input bit length for snapping and for computing the encoded unitary from the snapped point.
+
+## Depends on
+
+- [Stereographic snap at a given coordinate](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/stereo-snap.md)
+- [Rational snapping at the first coordinate of maximal magnitude](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/snap.md)
+- [Encoding a rational number](exact-gaussian-rational-quantum-gates/rat-enc-of-rat.md)
+- [Encoding a Gaussian rational](exact-gaussian-rational-quantum-gates/gauss-rat-enc.md)
+- [Complex matrix represented by Gaussian-rational entries](exact-gaussian-rational-quantum-gates/complex-of-grat-matrix.md)
+- [Polynomial-time computability under given encodings](../../../complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
 
 ## Proof depends on
 
+- [Stereographic snap lands on the unit sphere](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/sum-sq-stereo-snap.md)
+- [Snapping fixes rational points of the unit sphere](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/stereo-snap-eq-self.md)
+- [Snapping error on the circle](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/dist-stereo-snap-le-circle.md)
+- [Snapping error on the three-sphere](../../../../NumberTheory/diophantine-approximation/stereographic-snapping-to-rational-points-of-s-1/dist-stereo-snap-le-three-sphere.md)
+- [Characterization of $\mathrm{SU}(2)$](../../../../GroupTheory/linear-groups/the-special-unitary-group-su-2/mem-special-unitary-group-fin-two-iff.md)
+- [Decoding a Gaussian-rational encoding](exact-gaussian-rational-quantum-gates/to-complex-gauss-rat-enc.md)
 - [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
 
 ## Sources

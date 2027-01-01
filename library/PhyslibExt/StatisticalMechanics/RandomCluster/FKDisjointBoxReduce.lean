@@ -22,12 +22,15 @@ measure.
 ## i. Overview
 
 Masses of box events under the wired finite-volume measure are sums of `bcProb` with the wired
-boundary graph. `fdb_BoxConditionalProductCap` asks, for each pair of multi-open events and far
-translation, for a decomposition `O_T ∩ g⁻¹O_{T'} = A ∩ B` in a large box with `A` increasing, `B`
-depending only on edges outside a set `F`, and bounds on the conditional masses of `A` and the mass
-of `B`. The product bound of `FKDisjointBoxDomainMarkov` then gives
-`ftb_FiniteBoxDisjointProductDom`. `fdb_boxConditionalProductCap_nonvacuous` exhibits the required
-data for the trivial pair `T = T' = ∅`.
+boundary graph. `fdb_BoxConditionalProductCap` asks, for the pairs of multi-open events of a finite
+family of edge sets realized in `Λ_N` and a suitable translation `g`, for a decomposition
+`O_T ∩ g⁻¹O_{T'} = A ∩ B` in all large boxes with `A` increasing, `B` depending only on edges
+outside a set `F`, and bounds on the conditional masses of `A` and the mass of `B` by the masses in
+`Λ_N`. The product bound of `FKDisjointBoxDomainMarkov` then gives
+`ftb_FiniteBoxDisjointProductDom`. The cap is a **hypothesis** here;
+`fdb_boxConditionalProductCap_nonvacuous` exhibits the required data only for the trivial pair
+`T = T' = ∅`. It holds for `d ≥ 1`, with the data that `cbk_factorise_pair_ge1` constructs for a box
+and its translate, and fails for `d = 0`, where the only translation is the identity.
 
 ## ii. Key results
 
@@ -77,16 +80,14 @@ lemma fdb_boxMass_eq_bcProb_sum (m : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
 
 /-! ## B. The conditional product cap -/
 
-/-- For every finite family of finite edge sets and box index `N`, some translation `g` satisfies,
-for
-all large `m`: each `O_T ∩ g⁻¹O_{T'}` is `A ∩ B` on `Λ_m` with `A` increasing and `B` depending
-only
-on edges outside some `F`, the conditional masses of `A` on the fibres of `F` (with a boundary
-graph
-containing the wired one) are at most `μ_N(O_T)`, and the mass of `B` is at most `μ_N(O_{T'})`.
--/
+/-- For every finite family of finite edge sets realized in `Λ_N`, some translation `g` satisfies,
+for all large `m`: each `O_T ∩ g⁻¹O_{T'}` is `A ∩ B` on `Λ_m` with `A` increasing and `B` depending
+only on edges outside some `F`, the conditional masses of `A` on the fibres of `F` (with a boundary
+graph containing the wired one) are at most `μ_N(O_T)`, and the mass of `B` is at most
+`μ_N(O_{T'})`. -/
 def fdb_BoxConditionalProductCap {p : ℝ} (hp : 0 < p) (hp1 : p < 1) : Prop :=
   ∀ (P : Finset (Finset (Sym2 (Site d)))) (N : ℕ),
+    (∀ T ∈ P, ∃ t : Finset (Sym2 (boxVerts d N)), T = t.image (edgeIncl d N)) →
     ∃ g : Multiplicative (Site d), ∀ᶠ m in atTop, ∀ T ∈ P, ∀ T' ∈ P,
       ∃ (F : Finset (Sym2 (boxVerts d m)))
         (S_A S_B : Set (ConfigSpace (Sym2 (boxVerts d m))))
@@ -115,8 +116,8 @@ lemma fdb_finiteBoxDisjointProductDom_of_boxCap {p : ℝ} (hp : 0 < p) (hp1 : p 
     ftb_FiniteBoxDisjointProductDom hp hp1
       (fun m => (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d))))) := by
-  intro P N
-  obtain ⟨g, hg⟩ := hcap P N
+  intro P N hreal
+  obtain ⟨g, hg⟩ := hcap P N hreal
   refine ⟨g, hg.mono fun m hm => ?_⟩
   intro T hT T' hT'
   obtain ⟨F, S_A, S_B, C', hC'dec, hcross, hmeasAB, hmeasB, hSAinc, hSBout, hCC', hαnn,

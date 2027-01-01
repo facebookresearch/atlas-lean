@@ -25,7 +25,7 @@ $$
 ## Proof depends on
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
-- [Williams's description of Itô's Brownian excursion measure](../../brownian-local-time-and-excursions/williams-path-decomposition-of-brownian-excursions.md)
+- [Williams's characterisation of Itô's Brownian excursion measure](../../brownian-local-time-and-excursions/williams-characterisation-of-the-brownian-excursion-law.md)
 - [Brownian transition density killed at a barrier](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Sources

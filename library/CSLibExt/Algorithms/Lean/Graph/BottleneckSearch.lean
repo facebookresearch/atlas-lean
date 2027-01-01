@@ -156,29 +156,6 @@ private theorem source_ne_target_of_counted {α : Type*} [LinearOrder α] {g : S
   rw [ite_eq_left (by simp [hst])] at h
   cases h
 
-/-- **The counted executable returns an optimal simple walk.** Let the source, target and edge
-endpoints be below the vertex count, and let `w` be real weights on the list graph matching the
-keys through a monotone `φ`. If `bottleneckPathCounted` returns a cutoff `x` and a vertex list,
-the list is the support of a path of the list graph from the source to the target with real
-bottleneck `φ x`, at most the bottleneck of every walk between them. -/
-private theorem bottleneckPathCounted_walkBottleneck {α : Type*} [LinearOrder α]
-    (g : SearchState α) (hin : ∀ e ∈ g.edges, e.left < g.vertexCount ∧ e.right < g.vertexCount)
-    (hs : g.source < g.vertexCount) (ht : g.target < g.vertexCount)
-    (w : (listGraph g.vertexCount g.edges).edgeSet → ℝ) {φ : α → ℝ} (hφ : Monotone φ)
-    (hle : ∀ e ∈ g.edges, ∀ u v : Fin g.vertexCount, u ≠ v → incident e u v →
-      edgeWeight w s(u, v) ≤ φ e.key)
-    (hreal : ∀ u v : Fin g.vertexCount, (listGraph g.vertexCount g.edges).Adj u v →
-      ∃ e ∈ g.edges, incident e u v ∧ φ e.key ≤ edgeWeight w s(u, v))
-    {x : α} {path : List Nat} (h : (bottleneckPathCounted g).ret = some (x, path)) :
-    ∃ p : (listGraph g.vertexCount g.edges).Walk ⟨g.source, hs⟩ ⟨g.target, ht⟩,
-      p.IsPath ∧ p.support.map Fin.val = path ∧ walkBottleneck w p = (φ x : WithBot ℝ) ∧
-      ∀ q : (listGraph g.vertexCount g.edges).Walk ⟨g.source, hs⟩ ⟨g.target, ht⟩,
-        walkBottleneck w p ≤ walkBottleneck w q := by
-  have hne := source_ne_target_of_counted h
-  obtain ⟨h1, h2, h3, _, hmin⟩ := bottleneckPathCounted_sound g h
-  exact optimal_walk_of_least_chain hin w hφ hle hreal (fun h ↦ hne (congrArg Fin.val h)) h1 h2
-    (bottleneckPathCounted_path_nodup g h) h3 hmin
-
 /-- Reachability in the list graph is reachability through the list at some key bound. -/
 private theorem listGraph_reachable_iff {α : Type*} [LinearOrder α] {n : Nat}
     {edges : List (IndexedEdge α)} (hrange : ∀ e ∈ edges, e.left < n ∧ e.right < n)

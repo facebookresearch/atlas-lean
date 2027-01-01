@@ -203,11 +203,11 @@ lemma ccb_contourEncodingExists_of_decode (n ℓ : ℕ)
   exact ccb_crossEdges_injOn (ccb_connClusterFamily_props hK.1)
     (ccb_connClusterFamily_props hK'.1) hbd
 
-lemma ccb_peierls_long_range_order_of_encoding (hd : 2 ≤ d)
+lemma ccb_peierls_long_range_order_of_encoding
     (hEnc : ∀ (n ℓ : ℕ), ccb_ContourEncodingExists d n ℓ) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       Ising.plusMeasure d n β 0 ≠ Ising.minusMeasure d n β 0 :=
-  Ising.pcl_peierls_long_range_order_of_count hd
+  Ising.pcl_peierls_long_range_order_of_count
     (fun n => ccb_connectedContourCount_of_encoding (fun ℓ => hEnc n ℓ))
 
 end Lattice

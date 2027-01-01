@@ -16,14 +16,23 @@ where the exponents are ordered by nonincreasing real part, the logarithm and po
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Basis of a vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
+- [Holomorphic functions on open subsets of the complex plane](../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+- [Analyticity at a point](../../calculus-in-normed-spaces/analytic-maps/analytic-maps-on-normed-spaces/a-convergent-local-multilinear-expansion.md)
+- [Principal complex powers](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/a-single-valued-power-for-complex-arguments.md)
 
 ## Proof depends on
 
 - [Fuchs’s fundamental pair at a regular singular point](fuchs-fundamental-pair.md)
+- [Derivative of the principal complex power with respect to its base](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/differentiating-complex-powers-in-both-arguments/the-joint-strict-derivative-of-a-power.md)
+- [Logarithmic derivative of a complex function](../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/complex-logarithmic-derivative.md)
+- [Logarithmic derivative of a product of nonvanishing factors](../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
+- [Identity principle for analytic functions on a connected set](../analytic-function-spaces/analytic-continuation-and-monodromy/identity-principle-for-analytic-functions.md)
 
 ## Expansion
 
 Attach the logarithmic derivative identities for the first solution and the derivative of the solution ratio in the proof of Theorem 4.6, p. 122.
+
+Also needed is the factorization $(y_2/y_1)'(z)=z^{\alpha_2-\alpha_1-1}u(z)$ on a smaller slit disc, with $u$ analytic at $0$ and $u(0)\ne 0$, including when the exponents coincide.
 
 ## Sources
 

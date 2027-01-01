@@ -231,18 +231,15 @@ private lemma reduce_eq_zero_of_mul_eq_zero (a : ZMod (3 ^ (k + 1)))
   rw [pow_succ] at h'
   exact Nat.dvd_of_mul_dvd_mul_left (pow_pos (by decide) k) h'
 
-private lemma pow_pow_succ_of_right_ne_one (x : Factor k) (hx : x.right ≠ 1) (n : ℕ) :
-    x ^ (3 ^ (n + 1)) = 1 := by
-  have h : x ^ (3 ^ (n + 1)) = (x ^ 3) ^ (3 ^ n) := by rw [← pow_mul, ← pow_succ']
-  rw [h, pow_three_of_right_ne_one x hx, one_pow]
-
 private lemma pow_pow_succ_eq_one (x : Factor k) : x ^ (3 ^ (k + 1)) = 1 := by
   by_cases hx : x.right = 1
   · rw [eq_inl_of_right_eq_one x hx, ← map_pow, ← map_one SemidirectProduct.inl]
     congr 1
     apply toAdd.injective
     rw [toAdd_pow, toAdd_one, nsmul_pow_succ_eq_zero]
-  · exact pow_pow_succ_of_right_ne_one x hx k
+  · exact orderOf_dvd_iff_pow_eq_one.mp
+      ((orderOf_dvd_of_pow_eq_one (pow_three_of_right_ne_one x hx)).trans
+        (dvd_pow_self 3 k.succ_ne_zero))
 
 /-- An element of the normal subgroup whose first coordinate is a unit has order `3 ^ (k + 1)`;
 this is the half `x ^ (3 ^ k) ≠ 1`. -/
@@ -258,11 +255,21 @@ private lemma pow_pow_ne_one (x : Factor k) (hx : x.right = 1) (hs : sCoord x �
   exact reduce_eq_zero_of_mul_eq_zero _ h1
 
 private lemma pow_pow_eq_one_of_le (x : Factor k) {n : ℕ} (hn : k + 1 ≤ n) :
-    x ^ (3 ^ n) = 1 := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
-  have h : x ^ (3 ^ (k + 1 + j)) = (x ^ (3 ^ (k + 1))) ^ (3 ^ j) := by
-    rw [← pow_mul, ← pow_add]
-  rw [h, pow_pow_succ_eq_one, one_pow]
+    x ^ (3 ^ n) = 1 :=
+  orderOf_dvd_iff_pow_eq_one.mp
+    ((orderOf_dvd_of_pow_eq_one (pow_pow_succ_eq_one x)).trans (pow_dvd_pow 3 hn))
+
+/-- For nonzero `(s, t)`, the order in the `k`-th factor is `3 ^ (k + 1)` if `t = 0`
+and `3` otherwise. -/
+private lemma orderOf_factor (x : Factor k) (hx : sCoord x ≠ 0 ∨ tCoord x ≠ 0) :
+    orderOf x = if tCoord x = 0 then 3 ^ (k + 1) else 3 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  split_ifs with ht
+  · have hs := hx.resolve_right (not_not.mpr ht)
+    exact orderOf_eq_prime_pow (pow_pow_ne_one x ((right_eq_one_iff x).mpr ht) hs)
+      (pow_pow_succ_eq_one x)
+  · have h : x.right ≠ 1 := mt (right_eq_one_iff x).mp ht
+    exact orderOf_eq_prime (pow_three_of_right_ne_one x h) (by rintro rfl; exact h rfl)
 
 /-! ### The fibre product -/
 
@@ -287,56 +294,9 @@ private lemma isPGroup_fibre : IsPGroup 3 fibre := fun _ =>
   ⟨4, Subtype.ext (Prod.ext (pow_pow_eq_one_of_le _ (by decide))
     (Prod.ext (pow_pow_eq_one_of_le _ (by decide)) (pow_pow_eq_one_of_le _ (by decide))))⟩
 
-private lemma orderOf_eq_three (y : Factor 1 × Factor 2 × Factor 3) (h1 : y.1.right ≠ 1)
-    (h2 : y.2.1.right ≠ 1) (h3 : y.2.2.right ≠ 1) : orderOf y = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime ?_ ?_
-  · exact Prod.ext (pow_three_of_right_ne_one _ h1)
-      (Prod.ext (pow_three_of_right_ne_one _ h2) (pow_three_of_right_ne_one _ h3))
-  · rintro rfl
-    exact h1 rfl
-
-private lemma orderOf_eq_nine (y : Factor 1 × Factor 2 × Factor 3) (h1 : y.1.right = 1)
-    (hs : sCoord y.1 ≠ 0) (h2 : y.2.1.right ≠ 1) (h3 : y.2.2.right ≠ 1) :
-    orderOf y = 3 ^ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime_pow (n := 1) ?_ ?_
-  · intro h
-    exact pow_pow_ne_one y.1 h1 hs (congrArg (fun z => z.1) h)
-  · exact Prod.ext (pow_pow_succ_eq_one _)
-      (Prod.ext (pow_pow_succ_of_right_ne_one _ h2 1) (pow_pow_succ_of_right_ne_one _ h3 1))
-
-private lemma orderOf_eq_twentySeven (y : Factor 1 × Factor 2 × Factor 3) (h1 : y.1.right ≠ 1)
-    (h2 : y.2.1.right = 1) (hs : sCoord y.2.1 ≠ 0) (h3 : y.2.2.right ≠ 1) :
-    orderOf y = 3 ^ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime_pow (n := 2) ?_ ?_
-  · intro h
-    exact pow_pow_ne_one y.2.1 h2 hs (congrArg (fun z => z.2.1) h)
-  · exact Prod.ext (pow_pow_succ_of_right_ne_one _ h1 2)
-      (Prod.ext (pow_pow_succ_eq_one _) (pow_pow_succ_of_right_ne_one _ h3 2))
-
-private lemma orderOf_eq_eightyOne (y : Factor 1 × Factor 2 × Factor 3) (h1 : y.1.right ≠ 1)
-    (h2 : y.2.1.right ≠ 1) (h3 : y.2.2.right = 1) (hs : sCoord y.2.2 ≠ 0) :
-    orderOf y = 3 ^ 4 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime_pow (n := 3) ?_ ?_
-  · intro h
-    exact pow_pow_ne_one y.2.2 h3 hs (congrArg (fun z => z.2.2) h)
-  · exact Prod.ext (pow_pow_succ_of_right_ne_one _ h1 3)
-      (Prod.ext (pow_pow_succ_of_right_ne_one _ h2 3) (pow_pow_succ_eq_one _))
-
 /-- The order of the elements of the fibre product over a nonzero vector `(s, t)` of `(ℤ/3)²`. -/
 private def lineOrder (s t : ZMod 3) : ℕ :=
   if s = 0 then 3 else if t = 0 then 3 ^ 2 else if t = s then 3 ^ 3 else 3 ^ 4
-
-private lemma zmod_three_facts (s : ZMod 3) (hs : s ≠ 0) : 0 - s ≠ 0 ∧ 0 - 2 * s ≠ 0 ∧
-    s - s = 0 ∧ s - 2 * s ≠ 0 ∧ 2 * s - s ≠ 0 ∧ 2 * s - 2 * s = 0 ∧ 2 * s ≠ 0 ∧ 2 * s ≠ s := by
-  revert s
-  decide
-
-private lemma zmod_three_trichotomy : ∀ s t : ZMod 3, s ≠ 0 → t = 0 ∨ t = s ∨ t = 2 * s := by
-  decide
 
 /-- The order of an element of the fibre product depends only on the line of its image
 `(s, t)` in `(ℤ/3)²`. -/
@@ -349,63 +309,17 @@ private lemma orderOf_fibre (x : fibre) (hx : sCoord (x : Factor 1 × Factor 2 �
   obtain ⟨h1, h2, h3, h4⟩ := hy
   obtain ⟨y1, y2, y3⟩ := y
   simp only at h1 h2 h3 h4 hx ⊢
-  generalize hs : sCoord y1 = s at *
-  generalize ht : tCoord y1 = t at *
-  by_cases hs0 : s = 0
-  · subst hs0
-    have ht0 : t ≠ 0 := hx.resolve_left (not_not.2 rfl)
-    rw [lineOrder, ite_eq_left rfl]
-    apply orderOf_eq_three
-    · change y1.right ≠ 1
-      rw [Ne, right_eq_one_iff, ht]
-      exact ht0
-    · change y2.right ≠ 1
-      rw [Ne, right_eq_one_iff, h3, sub_zero]
-      exact ht0
-    · change y3.right ≠ 1
-      rw [Ne, right_eq_one_iff, h4, mul_zero, sub_zero]
-      exact ht0
-  · obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩ := zmod_three_facts s hs0
-    rcases zmod_three_trichotomy s t hs0 with rfl | rfl | rfl
-    · rw [lineOrder, ite_eq_right hs0, ite_eq_left rfl]
-      apply orderOf_eq_nine
-      · change y1.right = 1
-        rw [right_eq_one_iff, ht]
-      · change sCoord y1 ≠ 0
-        rw [hs]
-        exact hs0
-      · change y2.right ≠ 1
-        rw [Ne, right_eq_one_iff, h3]
-        exact f1
-      · change y3.right ≠ 1
-        rw [Ne, right_eq_one_iff, h4]
-        exact f2
-    · rw [lineOrder, ite_eq_right hs0, ite_eq_right hs0, ite_eq_left rfl]
-      apply orderOf_eq_twentySeven
-      · change y1.right ≠ 1
-        rw [Ne, right_eq_one_iff, ht]
-        exact hs0
-      · change y2.right = 1
-        rw [right_eq_one_iff, h3, f3]
-      · change sCoord y2 ≠ 0
-        rw [h1]
-        exact hs0
-      · change y3.right ≠ 1
-        rw [Ne, right_eq_one_iff, h4]
-        exact f4
-    · rw [lineOrder, ite_eq_right hs0, ite_eq_right f7, ite_eq_right f8]
-      apply orderOf_eq_eightyOne
-      · change y1.right ≠ 1
-        rw [Ne, right_eq_one_iff, ht]
-        exact f7
-      · change y2.right ≠ 1
-        rw [Ne, right_eq_one_iff, h3]
-        exact f5
-      · change y3.right = 1
-        rw [right_eq_one_iff, h4, f6]
-      · change sCoord y3 ≠ 0
-        rw [h2]
-        exact hs0
+  have hshift (u : ZMod 3) : sCoord y1 ≠ 0 ∨ tCoord y1 - u * sCoord y1 ≠ 0 := by
+    by_cases hs : sCoord y1 = 0
+    · simpa [hs] using hx
+    · exact Or.inl hs
+  rw [Prod.orderOf_mk, Prod.orderOf_mk, orderOf_factor y1 hx,
+    orderOf_factor y2 (by rw [h1, h3]; simpa using hshift 1),
+    orderOf_factor y3 (by rw [h2, h4]; exact hshift 2), h3, h4]
+  -- Only the least common multiple for the eight nonzero pairs remains.
+  generalize sCoord y1 = s, tCoord y1 = t at hx ⊢
+  revert s t
+  decide
 
 /-! ### The proper subgroups over the lines of `(ℤ/3)²` -/
 

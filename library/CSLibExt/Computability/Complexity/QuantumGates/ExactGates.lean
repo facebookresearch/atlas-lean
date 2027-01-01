@@ -202,95 +202,59 @@ theorem matrixOfEntries_onHigh (U : Matrix (Fin 2) (Fin 2) GRat) :
       Matrix.kronecker 1 (complexOfGRatMatrix U) := by
   rw [matrixOfEntries_entriesOf, complexOfGRatMatrix_onHigh]
 
+private theorem qGateWellFormed_of_decode {e : List GRat}
+    {M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ}
+    {N i j : ℕ} (hij : i < j) (hjN : j < N) (he : matrixOfEntries e = M)
+    (hM : M ∈ Matrix.unitaryGroup _ ℂ) : QGateWellFormed N (i, j, e) := by
+  subst M
+  exact ⟨hij, hjN, hM.1⟩
+
 /-- A low embedding of a unitary is a well-formed Atlas gate. -/
 theorem qGateWellFormed_onLow (U : Matrix (Fin 2) (Fin 2) GRat)
     (hU : star (complexOfGRatMatrix U) * complexOfGRatMatrix U = 1)
     {N i j : ℕ} (hij : i < j) (hjN : j < N) :
     QGateWellFormed N (i, j, entriesOf (onLow U)) := by
-  refine ⟨hij, hjN, ?_⟩
-  show star (matrixOfEntries (entriesOf (onLow U))) *
-    matrixOfEntries (entriesOf (onLow U)) = 1
-  rw [matrixOfEntries_onLow]
-  have hUentry : ∀ a b : Fin 2,
-      (star (complexOfGRatMatrix U) * complexOfGRatMatrix U) a b =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) a b :=
-    fun a b => congrFun (congrFun hU a) b
-  simp [Matrix.mul_apply, Matrix.star_apply, complexOfGRatMatrix,
-    Fin.sum_univ_two] at hUentry
-  ext p q
-  obtain ⟨a, b⟩ := p
-  obtain ⟨c, d⟩ := q
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [Matrix.kronecker, complexOfGRatMatrix, Matrix.mul_apply,
-      Matrix.star_apply, Fintype.sum_prod_type, Fin.sum_univ_two, hUentry]
+  exact qGateWellFormed_of_decode hij hjN (matrixOfEntries_onLow U)
+    (Matrix.kronecker_mem_unitary (Matrix.mem_unitaryGroup_iff'.mpr hU) (Submonoid.one_mem _))
 
 /-- A high embedding of a unitary is a well-formed Atlas gate. -/
 theorem qGateWellFormed_onHigh (U : Matrix (Fin 2) (Fin 2) GRat)
     (hU : star (complexOfGRatMatrix U) * complexOfGRatMatrix U = 1)
     {N i j : ℕ} (hij : i < j) (hjN : j < N) :
     QGateWellFormed N (i, j, entriesOf (onHigh U)) := by
-  refine ⟨hij, hjN, ?_⟩
-  show star (matrixOfEntries (entriesOf (onHigh U))) *
-    matrixOfEntries (entriesOf (onHigh U)) = 1
-  rw [matrixOfEntries_onHigh]
-  have hUentry : ∀ a b : Fin 2,
-      (star (complexOfGRatMatrix U) * complexOfGRatMatrix U) a b =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) a b :=
-    fun a b => congrFun (congrFun hU a) b
-  simp [Matrix.mul_apply, Matrix.star_apply, complexOfGRatMatrix,
-    Fin.sum_univ_two] at hUentry
-  ext p q
-  obtain ⟨a, b⟩ := p
-  obtain ⟨c, d⟩ := q
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [Matrix.kronecker, complexOfGRatMatrix, Matrix.mul_apply,
-      Matrix.star_apply, Fintype.sum_prod_type, Fin.sum_univ_two, hUentry]
+  exact qGateWellFormed_of_decode hij hjN (matrixOfEntries_onHigh U)
+    (Matrix.kronecker_mem_unitary (Submonoid.one_mem _) (Matrix.mem_unitaryGroup_iff'.mpr hU))
+
+private theorem ctrlLow_mem_unitary (U : Matrix (Fin 2) (Fin 2) GRat)
+    (hU : star (complexOfGRatMatrix U) * complexOfGRatMatrix U = 1) :
+    complexOfGRatMatrix (ctrlLow U) ∈ Matrix.unitaryGroup _ ℂ := by
+  apply Matrix.mem_unitaryGroup_iff'.mpr
+  apply Matrix.ext
+  rintro ⟨a, b⟩ ⟨c, d⟩
+  have hUentry := congrFun₂ hU b d
+  simp [Matrix.mul_apply, Matrix.star_apply, complexOfGRatMatrix, Matrix.one_apply] at hUentry
+  rw [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases c <;>
+    simp [complexOfGRatMatrix, ctrlLow, apply_ite toComplex, toComplex_gaussRatEnc_zero,
+      toComplex_gaussRatEnc_one, Matrix.star_apply, Matrix.one_apply, eq_comm, hUentry]
 
 /-- A low-controlled unitary is a well-formed Atlas gate. -/
 theorem qGateWellFormed_ctrlLow (U : Matrix (Fin 2) (Fin 2) GRat)
     (hU : star (complexOfGRatMatrix U) * complexOfGRatMatrix U = 1)
     {N i j : ℕ} (hij : i < j) (hjN : j < N) :
     QGateWellFormed N (i, j, entriesOf (ctrlLow U)) := by
-  refine ⟨hij, hjN, ?_⟩
-  show star (matrixOfEntries (entriesOf (ctrlLow U))) *
-    matrixOfEntries (entriesOf (ctrlLow U)) = 1
-  rw [matrixOfEntries_entriesOf]
-  have hUentry : ∀ a b : Fin 2,
-      (star (complexOfGRatMatrix U) * complexOfGRatMatrix U) a b =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) a b :=
-    fun a b => congrFun (congrFun hU a) b
-  simp [Matrix.mul_apply, Matrix.star_apply, complexOfGRatMatrix,
-    Fin.sum_univ_two] at hUentry
-  ext p q
-  obtain ⟨a, b⟩ := p
-  obtain ⟨c, d⟩ := q
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [complexOfGRatMatrix, ctrlLow, toComplex_gaussRatEnc_zero,
-      toComplex_gaussRatEnc_one, Matrix.mul_apply, Matrix.star_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_two, hUentry]
+  exact qGateWellFormed_of_decode hij hjN (matrixOfEntries_entriesOf (ctrlLow U))
+    (ctrlLow_mem_unitary U hU)
 
 /-- A high-controlled unitary is a well-formed Atlas gate. -/
 theorem qGateWellFormed_ctrlHigh (U : Matrix (Fin 2) (Fin 2) GRat)
     (hU : star (complexOfGRatMatrix U) * complexOfGRatMatrix U = 1)
     {N i j : ℕ} (hij : i < j) (hjN : j < N) :
     QGateWellFormed N (i, j, entriesOf (ctrlHigh U)) := by
-  refine ⟨hij, hjN, ?_⟩
-  show star (matrixOfEntries (entriesOf (ctrlHigh U))) *
-    matrixOfEntries (entriesOf (ctrlHigh U)) = 1
-  rw [matrixOfEntries_entriesOf]
-  have hUentry : ∀ a b : Fin 2,
-      (star (complexOfGRatMatrix U) * complexOfGRatMatrix U) a b =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) a b :=
-    fun a b => congrFun (congrFun hU a) b
-  simp [Matrix.mul_apply, Matrix.star_apply, complexOfGRatMatrix,
-    Fin.sum_univ_two] at hUentry
-  ext p q
-  obtain ⟨a, b⟩ := p
-  obtain ⟨c, d⟩ := q
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [complexOfGRatMatrix, ctrlHigh, toComplex_gaussRatEnc_zero,
-      toComplex_gaussRatEnc_one, Matrix.mul_apply, Matrix.star_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_two, hUentry]
+  apply qGateWellFormed_of_decode hij hjN (matrixOfEntries_entriesOf (ctrlHigh U))
+  change (complexOfGRatMatrix (ctrlLow U)).submatrix (Equiv.prodComm _ _) (Equiv.prodComm _ _) ∈
+    Matrix.unitaryGroup _ ℂ
+  exact Matrix.submatrix_equiv_mem_unitary.mpr (ctrlLow_mem_unitary U hU)
 
 /-- The entry list for SWAP. -/
 def swapEntries : List (RatEnc × RatEnc) := entriesOf swapMatrix
@@ -298,17 +262,15 @@ def swapEntries : List (RatEnc × RatEnc) := entriesOf swapMatrix
 /-- SWAP is a well-formed Atlas gate. -/
 theorem qGateWellFormed_swap {N i j : ℕ} (hij : i < j) (hjN : j < N) :
     QGateWellFormed N (i, j, swapEntries) := by
-  refine ⟨hij, hjN, ?_⟩
-  show star (matrixOfEntries swapEntries) * matrixOfEntries swapEntries = 1
-  unfold swapEntries
-  rw [matrixOfEntries_entriesOf]
-  ext p q
-  obtain ⟨a, b⟩ := p
-  obtain ⟨c, d⟩ := q
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    norm_num [complexOfGRatMatrix, swapMatrix, toComplex_gaussRatEnc,
-      Complex.ext_iff, Matrix.mul_apply, Matrix.star_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_two]
+  have he : matrixOfEntries swapEntries =
+      (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).submatrix
+        (Equiv.refl _) (Equiv.prodComm _ _) := by
+    rw [swapEntries, matrixOfEntries_entriesOf]
+    ext p q
+    simp [complexOfGRatMatrix, swapMatrix, Prod.swap, Matrix.one_apply, apply_ite toComplex,
+      toComplex_gaussRatEnc_zero, toComplex_gaussRatEnc_one]
+  exact qGateWellFormed_of_decode hij hjN he
+    (Matrix.submatrix_equiv_mem_unitary.mpr (Submonoid.one_mem _))
 
 /-- The phase-shifted Hadamard matrix `e^{iπ/4} H` in Gaussian rationals. -/
 def omegaH : Matrix (Fin 2) (Fin 2) GRat :=

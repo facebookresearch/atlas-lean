@@ -33,8 +33,8 @@ first. The module defines size, height, multiset and set of labels,
 the heap predicate, skew `merge`, the alternative `merge2`, a naive
 merge without the skew swap, and `insert`, `delMin`, and `getMin`.
 The raw `delMin` and `getMin` operations remove or inspect the root;
-that root is a minimum only under the heap invariant. `getMin` is
-`Option`-valued, with `none` on `leaf`.
+that root is a minimum under the heap invariant, but not in general.
+`getMin` is `Option`-valued, with `none` on `leaf`.
 
 References: T. Nipkow, "Skew Heap", Archive of Formal Proofs
 (2014, BSD), `thys/Skew_Heap/Skew_Heap.thy`
@@ -404,7 +404,7 @@ def insert (a : α) (t : Tree α) : Tree α := merge (.node .leaf a .leaf) t
 
 /-- Remove the root of a tree: `delMin .leaf = .leaf` and
 `delMin (.node l a r) = merge l r`. The removed root is a minimum
-only when the input satisfies `heap`; without that invariant this is
+when the input satisfies `heap`; without that invariant this is
 only root removal. (T. Nipkow (ed.), *Functional Data Structures and
 Algorithms*, 2025, §14.1.) -/
 def delMin : Tree α → Tree α
@@ -432,8 +432,8 @@ theorem insert_changes : ∃ (a : ℕ) (t : Tree ℕ), insert a t ≠ t := by
   simp [insert, merge]
 
 /-- Inspect the root of a tree: `getMin .leaf = none` and
-`getMin (.node l a r) = some a`. The root is a minimum only when the
-input satisfies `heap`; for example, a tree with root `9` and a left
+`getMin (.node l a r) = some a`. The root is a minimum when the input
+satisfies `heap`, but not in general; for example, a tree with root `9` and a left
 child labelled `1` returns `some 9`. (T. Nipkow (ed.), *Functional
 Data Structures and Algorithms*, 2025, §14.1, with the empty case
 made explicit by `Option`.) -/

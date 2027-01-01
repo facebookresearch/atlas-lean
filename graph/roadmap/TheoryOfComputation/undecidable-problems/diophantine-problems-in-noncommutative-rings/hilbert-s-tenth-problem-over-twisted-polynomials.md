@@ -21,11 +21,12 @@ The same paper shows that for $K = \mathbb{F}_{q^n}$ the recursively enumerable 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Since $K$ contains $\mathbb{F}_q$, give $K$ the structure of an $\mathbb{F}_q[T]$-field by an $\mathbb{F}_q$-algebra map $\psi : \mathbb{F}_q[T] \to K$, which may be chosen with $\psi(T) = 0$. The Carlitz module $\phi : \mathbb{F}_q[T] \to K\{\tau\}$, $\phi(T) = \psi(T) + \tau$, is an injective ring homomorphism whose image is the endomorphism ring $\{u : u \phi_T = \phi_T u\}$, a Diophantine set; addition and multiplication are preserved, so $\phi$ is an effective Diophantine map. Hilbert's tenth problem over $\mathbb{F}_q[T]$ (with a constant for $T$) has a negative answer by Denef's theorem, which transfers to $K\{\tau\}$ along $\phi$. For $K(\tau)$ the Carlitz module extends to the fraction field $\mathbb{F}_q(T)$, whose image is the centralizer of $\phi_T$ in $K(\tau)$ (Lemma 6.2.4 of the source), and the negative answer over $\mathbb{F}_q(T)$ (Pheidas for odd $p$, Videla for $p = 2$) transfers in the same way. A good expansion adds and links pages for the undecidability of Hilbert's tenth problem over $\mathbb{F}_q[T]$ and over $\mathbb{F}_q(T)$ with a constant for $T$, for the description of the endomorphism ring of the Carlitz module, and for its centralizer in $K(\tau)$ (Lemma 6.2.4).
+- [Every recursively enumerable set over a polynomial ring over a finite field is Diophantine](../../../NumberTheory/function-fields/undecidability-in-function-fields/recursively-enumerable-sets-over-fq-t-diophantine.md)
+- [Hilbert's tenth problem is undecidable over function fields of positive characteristic not containing the algebraic closure of a finite field](../../../NumberTheory/function-fields/undecidability-in-function-fields/h10-over-function-fields-without-fp-bar.md)
+- [The halting problem is recognizable by multi-stack machines](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The Carlitz module identifies F_q[T] with the centralizer of τ in a twisted polynomial ring](centralizer-of-tau-in-twisted-polynomials.md)
+- [The Carlitz module identifies F_q(T) with the centralizer of τ in the twisted division ring](centralizer-of-tau-in-twisted-fractions.md)
 
 ## Sources
 

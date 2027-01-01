@@ -26,10 +26,12 @@ depending only on $E(u_0)$, and $u$ scatters to free Schrödinger solutions as $
 - [Low-regularity well-posedness for nonlinear Schrödinger equations](low-regularity-nls-well-posedness.md)
 - [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
 - [Littlewood–Paley square function equivalence in $L^p$](../oscillatory-integrals-and-restriction/littlewood-paley-square-function-equivalence.md)
+- [Long-time perturbation for the 3D energy-critical NLS](energy-critical-nls-long-time-perturbation.md)
 
 ## Expansion
 
-Break Bourgain's induction-on-energy proof into: (1) small-data global well-posedness and long-time stability/perturbation theory in $L^{10}_{t,x}$ for energy-critical NLS, (2) the radial spatially localized Lin–Strauss Morawetz inequality bounding $\int_I \int_{|x| \le R} |x|^{-1} |u|^6\,dx\,dt$, (3) frequency-localized energy concentration for a near-minimal-energy large-spacetime-norm solution, and (4) decoupling of the concentrated bubble from the remaining low-energy component to contradict minimality. A subsequent frontier node removes the radial hypothesis via the interaction Morawetz inequality of Colliander–Keel–Staffilani–Takaoka–Tao (2008).
+
+The [long-time perturbation lemma](energy-critical-nls-long-time-perturbation.md) gives the stability estimate in $L^{10}_{t,x}$. The nonradial extension uses a [minimal-energy blowup setup](energy-critical-nls-minimal-energy-blowup-solution.md) in which [widely separated frequency components force a spacetime bound](energy-critical-nls-frequency-delocalization-bound.md), yielding [frequency localization at each time](energy-critical-nls-frequency-localization.md). These frequency-space steps do not replace Bourgain's spatial bubble argument. The radial proof also requires the small-data base case, the spatially localized Lin–Strauss Morawetz inequality, and the extraction, decoupling, and reinsertion of an isolated spatial bubble.
 
 ## Sources
 

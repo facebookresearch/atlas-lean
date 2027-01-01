@@ -8,14 +8,24 @@ Fairness can be assessed on assignment probabilities before a lottery is drawn, 
 
 ## Statements
 
-- [Random matchings and ex ante stability in school choice](random-matchings-and-ex-ante-stability.md)
+- [Ex ante stability](is-ex-ante-stable.md): the condition tests which entries are positive, so it makes sense for any real matrix, not just a random matching.
+- [School-choice problem](problem.md)
+- [Random matching](is-random-matching.md)
+- [Matching](is-matching.md)
+- [Lottery over matchings](is-lottery.md)
+- [Matrix induced by weights on assignments](induced.md)
+- [Stable matching](is-stable.md)
+- [Ex post stability](is-ex-post-stable.md)
+- [Strong ex ante stability](is-strongly-ex-ante-stable.md)
 - [Lotteries inducing an ex ante stable random matching are over stable matchings](lotteries-inducing-an-ex-ante-stable-random-matching-are-over-stable-matchings.md)
 
 ## Related topics
 
-- [School choice: justified envy and DA](../../school-choice-justified-envy-and-da.md): deterministic assignments with strict priorities.
-- [Random assignment](../../../social-choice/random-assignment/README.md): assignment without school priorities.
+- [The school-choice model and stability](../../school-choice-with-strict-priorities/school-choice-model.md): deterministic assignments with strict priorities.
+- [Random Assignment](../../../social-choice/random-assignment/README.md): assignment without school priorities.
 
 ## Sources
 
-- Onur Kesten and M. Utku Ünver, "A theory of school-choice lotteries", Theoretical Economics 10 (2015), 543–595, Sections 3–4. <https://doi.org/10.3982/TE1558>
+- Onur Kesten and M. Utku Ünver, ["A theory of school-choice lotteries"][kestenUnver2015lotteries], Theoretical Economics 10 (2015), 543–595, Sections 3, 4.1 and 4.2.
+
+[kestenUnver2015lotteries]: https://www.econometricsociety.org/publications/theoretical-economics/2015/05/27/A-theory-of-school-choice-lotteries/file/1558-13036-1-PB.pdf

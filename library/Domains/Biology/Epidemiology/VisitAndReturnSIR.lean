@@ -329,9 +329,10 @@ private theorem home_equations {ι : Type*} [Fintype ι] [DecidableEq ι]
     split_ifs <;> simp
 
 /-- **Visit-and-return SIR linearization and reproduction number.** Regions are finite and
-nonempty, rates are nonnegative, and `κ = γ + μ + δ > 0`. The disease-free state is
-`(S*, 0, 0)`, with every entry of `S*` nonnegative, positive population in every location and
-stationary susceptible equations. Thus `N* = S*`. The infected Jacobian is `F - V`; the location
+nonempty, transmission and travel rates `β`, `l`, `r` are nonnegative, and `κ = γ + μ + δ > 0`
+(for arbitrary real `ν`, `μ`, `δ`, `γ`). The disease-free state is `(S*, 0, 0)`, with every entry
+of `S*` nonnegative and positive population in every location (no susceptible stationarity
+assumption is required). Thus `N* = S*`. The infected Jacobian is `F - V`; the location
 blocks of `F` have identical columns and rank at most one (exactly one when their column vector is
 nonzero). The transition matrix has nonpositive off-diagonal entries and column sums `κ`, is a
 nonsingular M-matrix, and has an entrywise nonnegative inverse. Its next-generation reproduction
@@ -347,6 +348,9 @@ The full infection matrix is entrywise nonnegative. The rank dichotomy and the n
 with the finite region index retained are derived here. The three home-compartment identities are
 algebraic: they hold for arbitrary real compartment values, with division by zero defined as zero.
 
+Isdory, Mureithi and Sumpter assume nonnegative `ν`, `μ`, `δ`, `γ` and susceptible stationarity;
+the statement without those assumptions is derived here.
+
 Source: For the model equations, next-generation construction and M-matrix criterion, see A. Isdory,
 E. W. Mureithi and D. J. T. Sumpter, "The impact of human mobility on HIV transmission in Kenya",
 PLoS ONE 10 (2015), e0142805, Eqs. (1)–(8) and Theorem 1,
@@ -354,11 +358,10 @@ https://doi.org/10.1371/journal.pone.0142805. -/
 public theorem visitAndReturn_reproductionNumber
     (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (ν β : ι → ℝ) (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) (Sstar : ι × ι → ℝ)
-    (hν : ∀ i, 0 ≤ ν i) (hβ : ∀ i, 0 ≤ β i) (hl : ∀ i j, 0 ≤ l i j)
-    (hr : 0 ≤ r) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hγ : 0 ≤ γ)
+    (hβ : ∀ i, 0 ≤ β i) (hl : ∀ i j, 0 ≤ l i j)
+    (hr : 0 ≤ r)
     (hκ : 0 < γ + μ + δ) (hS : ∀ p, 0 ≤ Sstar p)
-    (hN : ∀ i, 0 < ∑ k, Sstar (i, k))
-    (hDFE : susceptibleRHS ν β l r μ Sstar 0 0 = 0) :
+    (hN : ∀ i, 0 < ∑ k, Sstar (i, k)) :
     let F := infectionMatrix β Sstar
     let V := transitionMatrix l r μ δ γ
     HasFDerivAt (fun I => infectedRHS β l r μ δ γ Sstar I 0)
@@ -383,11 +386,6 @@ public theorem visitAndReturn_reproductionNumber
       removedRHS 0 0 μ δ γ (atHome i) (atHome z) =
         atHome (fun a => γ * i a - (μ + δ) * z a))
     := by
-  have _ := hν
-  have _ := hμ
-  have _ := hδ
-  have _ := hγ
-  have _ := hDFE
   let F := infectionMatrix β Sstar
   let V := transitionMatrix l r μ δ γ
   have hcol : ∀ p, ∑ q, V q p = γ + μ + δ := by

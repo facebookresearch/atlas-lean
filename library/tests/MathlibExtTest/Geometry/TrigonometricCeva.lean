@@ -212,37 +212,37 @@ example (i : Fin 3) :
       (∠ (tri.points (i + 1)) (tri.points i) (cev i)) ∈ Set.Ioo 0 Real.pi ∧
       0 < Real.sin (∠ (tri.points (i + 2)) (tri.points i) (cev i)) ∧
       0 < Real.sin (∠ (tri.points (i + 1)) (tri.points i) (cev i)) := by
-  obtain ⟨hRange, -, -, -, -, -⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨hRange, -, -, -, -, -⟩ := trigonometric_ceva tri cev hdTri
   exact hRange i
 
 /-- The medians concur, so the two sine products agree. -/
 example : (∏ i : Fin 3, Real.sin (∠ (tri.points (i + 2)) (tri.points i) (cev i)))
     = ∏ i : Fin 3, Real.sin (∠ (tri.points (i + 1)) (tri.points i) (cev i)) := by
-  obtain ⟨-, hIff, -, -, -, -⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨-, hIff, -, -, -, -⟩ := trigonometric_ceva tri cev hdTri
   exact hIff.mp ⟨PQ, hwTri⟩
 
 /-- The perturbed cevians do not concur, so the two sine products differ. -/
 example : (∏ i : Fin 3, Real.sin (∠ (tri.points (i + 2)) (tri.points i) (cevOff i)))
     ≠ ∏ i : Fin 3, Real.sin (∠ (tri.points (i + 1)) (tri.points i) (cevOff i)) := by
-  obtain ⟨-, hIff, -, -, -, -⟩ := trigonometric_ceva hdimTest tri cevOff hdOff
+  obtain ⟨-, hIff, -, -, -, -⟩ := trigonometric_ceva tri cevOff hdOff
   exact fun hEq => hNoConcur (hIff.mpr hEq)
 
 /-- The sine identity in quotient form. -/
 example : (∏ i : Fin 3, Real.sin (∠ (tri.points (i + 2)) (tri.points i) (cev i))
       / Real.sin (∠ (tri.points (i + 1)) (tri.points i) (cev i))) = 1 := by
-  obtain ⟨-, hIff, hQuot, -, -, -⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨-, hIff, hQuot, -, -, -⟩ := trigonometric_ceva tri cev hdTri
   exact hQuot.mp (hIff.mp ⟨PQ, hwTri⟩)
 
 /-- The common point lies in the closed triangle. -/
 example : ∃ q ∈ tri.closedInterior, ∀ i, Wbtw ℝ (tri.points i) q (cev i) := by
-  obtain ⟨-, -, -, hClosed, -, -⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨-, -, -, hClosed, -, -⟩ := trigonometric_ceva tri cev hdTri
   exact ⟨PQ, hClosed 0 PQ (hwTri 0), hwTri⟩
 
 /-- Any two medians meet within their segments. -/
 example : (∃ q, Wbtw ℝ PA q PD ∧ Wbtw ℝ PB q PE) ∧
     (∃ q, Wbtw ℝ PA q PD ∧ Wbtw ℝ PC q PF) ∧
     (∃ q, Wbtw ℝ PB q PE ∧ Wbtw ℝ PC q PF) := by
-  obtain ⟨-, -, -, -, hPair, -⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨-, -, -, -, hPair, -⟩ := trigonometric_ceva tri cev hdTri
   have h01 : (0 : Fin (2 + 1)) ≠ 1 := by decide
   have h02 : (0 : Fin (2 + 1)) ≠ 2 := by decide
   have h12 : (1 : Fin (2 + 1)) ≠ 2 := by decide
@@ -258,7 +258,7 @@ example : (∃ q, Wbtw ℝ PA q PD ∧ Wbtw ℝ PB q PE) ∧
 example : (¬ (line[ℝ, PA, PD]).Parallel (line[ℝ, PB, PE])) ∧
     (¬ (line[ℝ, PA, PD]).Parallel (line[ℝ, PC, PF])) ∧
     (¬ (line[ℝ, PB, PE]).Parallel (line[ℝ, PC, PF])) := by
-  obtain ⟨-, -, -, -, -, hPar⟩ := trigonometric_ceva hdimTest tri cev hdTri
+  obtain ⟨-, -, -, -, -, hPar⟩ := trigonometric_ceva tri cev hdTri
   have h01 : (0 : Fin (2 + 1)) ≠ 1 := by decide
   have h02 : (0 : Fin (2 + 1)) ≠ 2 := by decide
   have h12 : (1 : Fin (2 + 1)) ≠ 2 := by decide

@@ -187,15 +187,12 @@ private theorem blockColor_zero (Q : ℕ → ℕ → ℕ) (r n w : ℕ) :
   | zero => rfl
   | succ n ih => simpa [blockColor, pow_pos] using ih w
 
-private theorem cast_modulus (r a : ℕ) : ((a % r : ℕ) : ZMod r) = (a : ZMod r) :=
-  ZMod.natCast_mod a r
-
 private theorem blockColor_right (Q : ℕ → ℕ → ℕ) {r : ℕ} (hr : 0 < r)
     (n w z : ℕ) (hz : 2 ^ n ≤ z) :
     (blockColor Q r (n + 1) w z : ZMod r) =
       (blockColor Q r n (w + 2 ^ n) (z - 2 ^ n) : ZMod r) -
       (blockColor Q r n (w + 2 ^ n) (Q n w - 2 ^ n) : ZMod r) + 1 := by
-  rw [blockColor, ite_eq_right (by omega), cast_modulus, Nat.cast_add,
+  rw [blockColor, ite_eq_right (by omega), ZMod.natCast_mod, Nat.cast_add,
     Nat.cast_sub (by have := blockColor_lt Q hr n (w + 2 ^ n) (Q n w - 2 ^ n); omega)]
   simp
 

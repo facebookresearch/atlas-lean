@@ -2,14 +2,6 @@
 
 In the [cumulative offer process](cumulative-offer-process-with-slot-specific-priorities.md) for [slot-specific priorities](matching-with-slot-specific-priorities.md), say that slot $s$ of branch $b$ is *assigned* $c$ at step $\ell$ if the computation of $C_b(A^{\ell+1}_b)$ assigns $c$, possibly null, to $s$. Then for every slot $s$, the contract assigned to $s$ at a later step is weakly above, under the priority of $s$, the contract assigned at an earlier step.
 
-## Depends on
-
-- [Cumulative offer process with slot-specific priorities](cumulative-offer-process-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-- [Adding contracts of a new agent improves every slot](adding-contracts-of-a-new-agent-improves-every-slot.md)
-
 ## Proof sketch
 
 The available set of $b$ changes only when an agent $i$ proposes a contract $x$ to $b$. Then $A^{\ell+1}_b = A^\ell_b \cup \{x\}$, and branch $b$ holds $C_b(A^\ell_b)$ before the step.

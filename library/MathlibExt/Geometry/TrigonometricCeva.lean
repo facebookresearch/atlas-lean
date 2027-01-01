@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
+import Mathlib.Analysis.Normed.Affine.AddTorsor
+import Mathlib.Geometry.Euclidean.Triangle
 import MathlibExt.Geometry.Affine.CevaConverse
 
 /-!
@@ -40,7 +42,7 @@ triangle, any two cevians meet, and no two cevian lines are parallel.
 
 set_option autoImplicit false
 
-open scoped Affine BigOperators EuclideanGeometry RealInnerProductSpace
+open scoped Affine BigOperators EuclideanGeometry
 
 namespace MathlibExt.Geometry.TrigonometricCevaWanted
 
@@ -48,252 +50,18 @@ private theorem idx_add1_ne : ∀ i : Fin 3, i + 1 ≠ i := by decide
 
 private theorem idx_add2_ne : ∀ i : Fin 3, i + 2 ≠ i := by decide
 
-private theorem idx_add12_ne : ∀ i : Fin 3, i + 1 ≠ i + 2 := by decide
-
 private theorem idx_sh1 : ∀ i : Fin 3, (i + 1) + 1 = i + 2 := by decide
 
 private theorem idx_sh2 : ∀ i : Fin 3, (i + 1) + 2 = i := by decide
 
 private theorem idx_sh3 : ∀ i : Fin 3, (i + 2) + 1 = i := by decide
 
-private theorem idx_sh4 : ∀ i : Fin 3, (i + 2) + 2 = i + 1 := by decide
-
 private theorem idx_cases : ∀ i j : Fin 3, j = i ∨ j = i + 1 ∨ j = i + 2 := by decide
-
-private theorem sideParam {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2))) (i : Fin 3) :
-    ∃ r ∈ Set.Ioo (0 : ℝ) 1,
-      d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) r := by
-  obtain ⟨⟨r, hr, h⟩, -⟩ := sbtw_iff_mem_image_Ioo_and_ne.mp (hd i)
-  exact ⟨r, hr, h.symm⟩
 
 private theorem vertNe {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) {i j : Fin 3}
     (hij : i ≠ j) : t.points i ≠ t.points j :=
   t.independent.injective.ne hij
-
-private theorem sideIndep {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (i : Fin 3) :
-    ∀ a b : ℝ, a • (t.points (i + 1) -ᵥ t.points i) + b • (t.points (i + 2) -ᵥ t.points i) = 0 →
-      a = 0 ∧ b = 0 := by
-  have hLI := (affineIndependent_iff_linearIndependent_vsub ℝ t.points i).mp t.independent
-  have h12 : (⟨i + 1, idx_add1_ne i⟩ : { x // x ≠ i }) ≠ ⟨i + 2, idx_add2_ne i⟩ := by
-    intro hcon
-    exact idx_add12_ne i (congrArg Subtype.val hcon)
-  have hPair := (LinearIndepOn.pair_iff _ h12).mp (hLI.linearIndepOn _)
-  intro a b hab
-  exact hPair a b hab
-
-private theorem wExp {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)) (i : Fin 3) :
-    d i -ᵥ t.points i
-      = (1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-        + (r i) • (t.points (i + 2) -ᵥ t.points i) := by
-  rw [hdr i, AffineMap.lineMap_vsub, AffineMap.lineMap_apply_module]
-
-private theorem cevianNeSmul {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) (s : ℝ) :
-    d i -ᵥ t.points i ≠ s • (t.points (i + 1) -ᵥ t.points i) ∧
-      d i -ᵥ t.points i ≠ s • (t.points (i + 2) -ᵥ t.points i) := by
-  have hw := wExp t d r hdr i
-  have ha : (0 : ℝ) < 1 - r i := sub_pos.mpr (hr i).2
-  have hb : (0 : ℝ) < r i := (hr i).1
-  constructor
-  · intro hmul
-    rw [hmul] at hw
-    have h2 : ((1 - r i) - s) • (t.points (i + 1) -ᵥ t.points i)
-        + (r i) • (t.points (i + 2) -ᵥ t.points i) = 0 := by
-      have hsub : ((1 - r i) - s) • (t.points (i + 1) -ᵥ t.points i)
-          + (r i) • (t.points (i + 2) -ᵥ t.points i)
-          = ((1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-            + (r i) • (t.points (i + 2) -ᵥ t.points i))
-            - s • (t.points (i + 1) -ᵥ t.points i) := by
-        module
-      rw [hsub, ← hw, sub_self]
-    exact (ne_of_gt hb) (sideIndep t i _ _ h2).2
-  · intro hmul
-    rw [hmul] at hw
-    have h2 : (1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-        + ((r i) - s) • (t.points (i + 2) -ᵥ t.points i) = 0 := by
-      have hsub : (1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-          + ((r i) - s) • (t.points (i + 2) -ᵥ t.points i)
-          = ((1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-            + (r i) • (t.points (i + 2) -ᵥ t.points i))
-            - s • (t.points (i + 2) -ᵥ t.points i) := by
-        module
-      rw [hsub, ← hw, sub_self]
-    exact (ne_of_gt ha) (sideIndep t i _ _ h2).1
-
-private theorem angleMem {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    ∠ (t.points (i + 2)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
-      ∠ (t.points (i + 1)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
-      0 < Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)) ∧
-      0 < Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) := by
-  have hα0 : ∠ (t.points (i + 2)) (t.points i) (d i) ≠ 0 := by
-    change InnerProductGeometry.angle (_ -ᵥ _) (_ -ᵥ _) ≠ 0
-    intro hcon
-    rw [InnerProductGeometry.angle_eq_zero_iff] at hcon
-    obtain ⟨-, s, -, hmul⟩ := hcon
-    exact (cevianNeSmul t d r hr hdr i s).2 hmul
-  have hαπ : ∠ (t.points (i + 2)) (t.points i) (d i) ≠ Real.pi := by
-    change InnerProductGeometry.angle (_ -ᵥ _) (_ -ᵥ _) ≠ Real.pi
-    intro hcon
-    rw [InnerProductGeometry.angle_eq_pi_iff] at hcon
-    obtain ⟨-, s, -, hmul⟩ := hcon
-    exact (cevianNeSmul t d r hr hdr i s).2 hmul
-  have hβ0 : ∠ (t.points (i + 1)) (t.points i) (d i) ≠ 0 := by
-    change InnerProductGeometry.angle (_ -ᵥ _) (_ -ᵥ _) ≠ 0
-    intro hcon
-    rw [InnerProductGeometry.angle_eq_zero_iff] at hcon
-    obtain ⟨-, s, -, hmul⟩ := hcon
-    exact (cevianNeSmul t d r hr hdr i s).1 hmul
-  have hβπ : ∠ (t.points (i + 1)) (t.points i) (d i) ≠ Real.pi := by
-    change InnerProductGeometry.angle (_ -ᵥ _) (_ -ᵥ _) ≠ Real.pi
-    intro hcon
-    rw [InnerProductGeometry.angle_eq_pi_iff] at hcon
-    obtain ⟨-, s, -, hmul⟩ := hcon
-    exact (cevianNeSmul t d r hr hdr i s).1 hmul
-  have hα : ∠ (t.points (i + 2)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi :=
-    ⟨lt_of_le_of_ne (EuclideanGeometry.angle_nonneg _ _ _) hα0.symm,
-      lt_of_le_of_ne (EuclideanGeometry.angle_le_pi _ _ _) hαπ⟩
-  have hβ : ∠ (t.points (i + 1)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi :=
-    ⟨lt_of_le_of_ne (EuclideanGeometry.angle_nonneg _ _ _) hβ0.symm,
-      lt_of_le_of_ne (EuclideanGeometry.angle_le_pi _ _ _) hβπ⟩
-  exact ⟨hα, hβ, Real.sin_pos_of_pos_of_lt_pi hα.1 hα.2,
-    Real.sin_pos_of_pos_of_lt_pi hβ.1 hβ.2⟩
-
-private theorem sinAnglePosCombo {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (u v : V) (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
-    (hindep : ∀ p q : ℝ, p • u + q • v = 0 → p = 0 ∧ q = 0) :
-    Real.sin (InnerProductGeometry.angle u (a • u + b • v)) * (‖u‖ * ‖a • u + b • v‖)
-      = b * Real.sqrt (⟪u, u⟫ * ⟪v, v⟫ - ⟪u, v⟫ * ⟪u, v⟫) := by
-  have hu : u ≠ 0 := by
-    intro hcon
-    exact one_ne_zero (hindep 1 0 (by simp [hcon])).1
-  have ha' : a ≠ 0 := ne_of_gt ha
-  have hc : 0 < b / a := div_pos hb ha
-  have hsum : u + (b / a) • v ≠ 0 := by
-    intro hcon
-    have h1 : (1 : ℝ) • u + (b / a) • v = 0 := by simpa using hcon
-    exact one_ne_zero (hindep 1 _ h1).1
-  have hac : a * (b / a) = b := by
-    rw [mul_comm a, div_mul_cancel₀ _ ha']
-  have hw' : a • u + b • v = a • (u + (b / a) • v) := by
-    rw [smul_add, smul_smul, hac]
-  have hβ : InnerProductGeometry.angle u (a • u + b • v)
-      = InnerProductGeometry.angle u (u + (b / a) • v) := by
-    rw [hw', InnerProductGeometry.angle_smul_right_of_pos _ _ ha]
-  have hsin := InnerProductGeometry.sin_angle_add hu hsum
-  have hE : ⟪u, u⟫ * ⟪(b / a) • v, (b / a) • v⟫ - ⟪u, (b / a) • v⟫ * ⟪u, (b / a) • v⟫
-      = (b / a) * (b / a) * (⟪u, u⟫ * ⟪v, v⟫ - ⟪u, v⟫ * ⟪u, v⟫) := by
-    simp only [real_inner_smul_left, real_inner_smul_right]
-    ring
-  have hsqrt : Real.sqrt (⟪u, u⟫ * ⟪(b / a) • v, (b / a) • v⟫
-      - ⟪u, (b / a) • v⟫ * ⟪u, (b / a) • v⟫)
-      = (b / a) * Real.sqrt (⟪u, u⟫ * ⟪v, v⟫ - ⟪u, v⟫ * ⟪u, v⟫) := by
-    rw [hE, ← pow_two (b / a), Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (le_of_lt hc)]
-  have hnorm : ‖a • u + b • v‖ = a * ‖u + (b / a) • v‖ := by
-    rw [hw', norm_smul, Real.norm_eq_abs, abs_of_pos ha]
-  have hu' : ‖u‖ ≠ 0 := norm_ne_zero_iff.mpr hu
-  have hsum' : ‖u + (b / a) • v‖ ≠ 0 := norm_ne_zero_iff.mpr hsum
-  have hD : ‖u‖ * ‖u + (b / a) • v‖ ≠ 0 := mul_ne_zero hu' hsum'
-  rw [hβ, hsin, hsqrt, hnorm]
-  field_simp
-
-private theorem sineEq {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    (r i) * (‖t.points (i + 2) -ᵥ t.points i‖
-        * Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)))
-      = (1 - r i) * (‖t.points (i + 1) -ᵥ t.points i‖
-        * Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))) := by
-  have ha : (0 : ℝ) < 1 - r i := sub_pos.mpr (hr i).2
-  have hb : (0 : ℝ) < r i := (hr i).1
-  have hw := wExp t d r hdr i
-  have hindep : ∀ p q : ℝ, p • (t.points (i + 1) -ᵥ t.points i)
-      + q • (t.points (i + 2) -ᵥ t.points i) = 0 → p = 0 ∧ q = 0 :=
-    sideIndep t i
-  have hindep' : ∀ p q : ℝ, p • (t.points (i + 2) -ᵥ t.points i)
-      + q • (t.points (i + 1) -ᵥ t.points i) = 0 → p = 0 ∧ q = 0 := by
-    intro p q h
-    have h' : q • (t.points (i + 1) -ᵥ t.points i)
-        + p • (t.points (i + 2) -ᵥ t.points i) = 0 := by
-      rw [add_comm]
-      exact h
-    obtain ⟨hq, hp⟩ := hindep q p h'
-    exact ⟨hp, hq⟩
-  have S1 := sinAnglePosCombo (t.points (i + 1) -ᵥ t.points i)
-    (t.points (i + 2) -ᵥ t.points i) (1 - r i) (r i) ha hb hindep
-  rw [← hw] at S1
-  have S2 := sinAnglePosCombo (t.points (i + 2) -ᵥ t.points i)
-    (t.points (i + 1) -ᵥ t.points i) (r i) (1 - r i) hb ha hindep'
-  have hadd : (r i) • (t.points (i + 2) -ᵥ t.points i)
-      + (1 - r i) • (t.points (i + 1) -ᵥ t.points i) = d i -ᵥ t.points i := by
-    rw [add_comm]
-    exact hw.symm
-  have hG : ⟪t.points (i + 2) -ᵥ t.points i, t.points (i + 2) -ᵥ t.points i⟫
-      * ⟪t.points (i + 1) -ᵥ t.points i, t.points (i + 1) -ᵥ t.points i⟫
-      - ⟪t.points (i + 2) -ᵥ t.points i, t.points (i + 1) -ᵥ t.points i⟫
-        * ⟪t.points (i + 2) -ᵥ t.points i, t.points (i + 1) -ᵥ t.points i⟫
-      = ⟪t.points (i + 1) -ᵥ t.points i, t.points (i + 1) -ᵥ t.points i⟫
-        * ⟪t.points (i + 2) -ᵥ t.points i, t.points (i + 2) -ᵥ t.points i⟫
-        - ⟪t.points (i + 1) -ᵥ t.points i, t.points (i + 2) -ᵥ t.points i⟫
-          * ⟪t.points (i + 1) -ᵥ t.points i, t.points (i + 2) -ᵥ t.points i⟫ := by
-    rw [real_inner_comm (t.points (i + 1) -ᵥ t.points i)
-      (t.points (i + 2) -ᵥ t.points i)]
-    ring
-  rw [hadd, hG] at S2
-  change (r i) * (‖t.points (i + 2) -ᵥ t.points i‖ * Real.sin
-      (InnerProductGeometry.angle (t.points (i + 2) -ᵥ t.points i) (d i -ᵥ t.points i)))
-    = (1 - r i) * (‖t.points (i + 1) -ᵥ t.points i‖ * Real.sin
-      (InnerProductGeometry.angle (t.points (i + 1) -ᵥ t.points i) (d i -ᵥ t.points i)))
-  have hcomb : ((r i) * (‖t.points (i + 2) -ᵥ t.points i‖ * Real.sin
-      (InnerProductGeometry.angle (t.points (i + 2) -ᵥ t.points i) (d i -ᵥ t.points i)))
-      - (1 - r i) * (‖t.points (i + 1) -ᵥ t.points i‖ * Real.sin
-        (InnerProductGeometry.angle (t.points (i + 1) -ᵥ t.points i) (d i -ᵥ t.points i))))
-      * ‖d i -ᵥ t.points i‖ = 0 := by
-    linear_combination (r i) * S2 - (1 - r i) * S1
-  have hw0 : d i -ᵥ t.points i ≠ 0 := by
-    have hns := (cevianNeSmul t d r hr hdr i 0).1
-    simpa using hns
-  have hwne : ‖d i -ᵥ t.points i‖ ≠ 0 := norm_ne_zero_iff.mpr hw0
-  have hfin := (mul_eq_zero.mp hcomb).resolve_right hwne
-  exact sub_eq_zero.mp hfin
-
-private theorem dSuccVSub {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    d (i + 1) -ᵥ t.points i
-      = (1 - r (i + 1)) • (t.points (i + 2) -ᵥ t.points i) := by
-  have hdi1 := hdr (i + 1)
-  rw [idx_sh1 i, idx_sh2 i] at hdi1
-  rw [hdi1, AffineMap.lineMap_vsub, AffineMap.lineMap_apply_module, vsub_self,
-    smul_zero, add_zero]
-
-private theorem dPredVSub {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    d (i + 2) -ᵥ t.points i = (r (i + 2)) • (t.points (i + 1) -ᵥ t.points i) := by
-  have hdi2 := hdr (i + 2)
-  rw [idx_sh3 i, idx_sh4 i] at hdi2
-  rw [hdi2, AffineMap.lineMap_vsub, AffineMap.lineMap_apply_module, vsub_self,
-    smul_zero, zero_add]
 
 private theorem cevianMeetPair {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
@@ -301,72 +69,29 @@ private theorem cevianMeetPair {V P : Type*} [NormedAddCommGroup V] [InnerProduc
     (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
     (i : Fin 3) :
     ∃ q : P, Wbtw ℝ (t.points i) q (d i) ∧ Wbtw ℝ (t.points (i + 1)) q (d (i + 1)) := by
-  set Dd : ℝ := 1 - r (i + 1) + r i * r (i + 1) with hDd_def
-  set tt : ℝ := (1 - r (i + 1)) / Dd with htt_def
-  set ss : ℝ := (r i) / Dd with hss_def
-  have hDd : 0 < Dd := by
-    rw [hDd_def]
-    exact add_pos (sub_pos.mpr (hr (i + 1)).2) (mul_pos (hr i).1 (hr (i + 1)).1)
-  have hDd' : Dd ≠ 0 := hDd.ne'
-  have htt : tt ∈ Set.Ioo (0 : ℝ) 1 := by
-    rw [htt_def]
-    refine ⟨div_pos (sub_pos.mpr (hr (i + 1)).2) hDd, ?_⟩
-    rw [div_lt_one hDd]
-    linarith [hDd_def, mul_pos (hr i).1 (hr (i + 1)).1]
-  have hss : ss ∈ Set.Ioo (0 : ℝ) 1 := by
-    rw [hss_def]
-    refine ⟨div_pos (hr i).1 hDd, ?_⟩
-    rw [div_lt_one hDd, hDd_def]
-    have hpos : (0 : ℝ) < (1 - r i) * (1 - r (i + 1)) :=
-      mul_pos (sub_pos.mpr (hr i).2) (sub_pos.mpr (hr (i + 1)).2)
-    linarith [hpos]
-  have e1 : tt * (1 - r i) = 1 - ss := by
-    rw [htt_def, hss_def]
-    field_simp
-    rw [hDd_def]
-    ring
-  have e2 : tt * (r i) = ss * (1 - r (i + 1)) := by
-    rw [htt_def, hss_def]
-    field_simp
-  have hw0 := wExp t d r hdr i
-  have hDj := dSuccVSub t d r hdr i
-  refine ⟨AffineMap.lineMap (t.points i) (d i) tt, ?_, ?_⟩
-  · exact wbtw_lineMap_iff.mpr (Or.inr ⟨htt.1.le, htt.2.le⟩)
-  · have hq : AffineMap.lineMap (t.points i) (d i) tt -ᵥ t.points i
-        = tt • ((1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-          + (r i) • (t.points (i + 2) -ᵥ t.points i)) := by
-      rw [AffineMap.lineMap_vsub_left, hw0]
-    have hR : AffineMap.lineMap (t.points (i + 1)) (d (i + 1)) ss -ᵥ t.points i
-        = (1 - ss) • (t.points (i + 1) -ᵥ t.points i)
-          + ss • ((1 - r (i + 1)) • (t.points (i + 2) -ᵥ t.points i)) := by
-      rw [AffineMap.lineMap_vsub, hDj, AffineMap.lineMap_apply_module]
-    have hEq : AffineMap.lineMap (t.points i) (d i) tt -ᵥ t.points i
-        = AffineMap.lineMap (t.points (i + 1)) (d (i + 1)) ss -ᵥ t.points i := by
-      rw [hq, hR, smul_add, smul_smul, smul_smul, e1, e2]
-      module
-    have heq : AffineMap.lineMap (t.points i) (d i) tt
-        = AffineMap.lineMap (t.points (i + 1)) (d (i + 1)) ss :=
-      vsub_left_injective _ hEq
-    rw [heq]
-    exact wbtw_lineMap_iff.mpr (Or.inr ⟨hss.1.le, hss.2.le⟩)
+  have h0 := hr i
+  have h1 := hr (i + 1)
+  have h2 := mul_pos h0.1 h1.1
+  have hd := hdr (i + 1)
+  rw [idx_sh1 i, idx_sh2 i] at hd
+  have hD : 0 < 1 - r (i + 1) + r i * r (i + 1) := add_pos (sub_pos.mpr h1.2) h2
+  refine ⟨_, ⟨(1 - r (i + 1)) / (1 - r (i + 1) + r i * r (i + 1)),
+    ⟨div_nonneg (sub_nonneg.mpr h1.2.le) hD.le, (div_le_one hD).mpr (by linarith)⟩, rfl⟩,
+    ⟨r i / (1 - r (i + 1) + r i * r (i + 1)), ⟨div_nonneg h0.1.le hD.le, (div_le_one hD).mpr
+      (by linarith [mul_pos (sub_pos.mpr h0.2) (sub_pos.mpr h1.2)])⟩, ?_⟩⟩
+  apply vsub_left_injective (t.points i)
+  simp only [hdr i, hd, AffineMap.lineMap_vsub, AffineMap.lineMap_apply_module, vsub_self]
+  match_scalars <;> field_simp
+  ring
 
 private theorem normProdEq {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) :
     ∏ i, ‖t.points (i + 1) -ᵥ t.points i‖
       = ∏ i, ‖t.points (i + 2) -ᵥ t.points i‖ := by
-  have hN : ∀ x y : P, ‖x -ᵥ y‖ = ‖y -ᵥ x‖ := by
-    intro x y
-    rw [← neg_vsub_eq_vsub_rev, norm_neg]
-  rw [Fin.prod_univ_three, Fin.prod_univ_three]
-  have e1 : (0 : Fin 3) + 1 = 1 := by decide
-  have e2 : (1 : Fin 3) + 1 = 2 := by decide
-  have e3 : (2 : Fin 3) + 1 = 0 := by decide
-  have e4 : (0 : Fin 3) + 2 = 2 := by decide
-  have e5 : (1 : Fin 3) + 2 = 0 := by decide
-  have e6 : (2 : Fin 3) + 2 = 1 := by decide
-  rw [e1, e2, e3, e4, e5, e6, hN (t.points 2) (t.points 0),
-    hN (t.points 0) (t.points 1), hN (t.points 1) (t.points 2)]
-  ring
+  simp only [← dist_eq_norm_vsub V]
+  rw [← Equiv.prod_comp (Equiv.addRight 1) fun i => dist (t.points (i + 2)) (t.points i)]
+  exact Finset.prod_congr rfl fun i _ => by
+    rw [Equiv.coe_addRight, idx_sh2 i, dist_comm]
 
 private theorem cevianMeet {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
@@ -375,12 +100,7 @@ private theorem cevianMeet {V P : Type*} [NormedAddCommGroup V] [InnerProductSpa
     Pairwise (fun i j => ∃ q : P,
       Wbtw ℝ (t.points i) q (d i) ∧ Wbtw ℝ (t.points j) q (d j)) := by
   intro i j hij
-  have hcases : j = i + 1 ∨ j = i + 2 := by
-    rcases idx_cases i j with hj | hj | hj
-    · exact absurd hj.symm hij
-    · exact Or.inl hj
-    · exact Or.inr hj
-  rcases hcases with rfl | rfl
+  obtain rfl | rfl := (idx_cases i j).resolve_left hij.symm
   · exact cevianMeetPair t d r hr hdr i
   · obtain ⟨q, h1, h2⟩ := cevianMeetPair t d r hr hdr (i + 2)
     rw [idx_sh3 i] at h2
@@ -402,14 +122,71 @@ private theorem sideLineMeet {V P : Type*} [NormedAddCommGroup V] [InnerProductS
       by simpa only [Set.image_insert_eq, Set.image_singleton] using h₂⟩
   rwa [hs, Set.image_singleton, AffineSubspace.mem_affineSpan_singleton] at hm
 
-private theorem cevianLineNe {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+private theorem cevianFootNotMem {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
+    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
+    {i j : Fin 3} (hij : i ≠ j) : d i ∉ line[ℝ, t.points i, t.points j] := by
+  intro hdi
+  have hside := (hd i).1.mem_affineSpan
+  obtain rfl | rfl := (idx_cases i j).resolve_left hij.symm
+  · exact (hd i).2.1 (sideLineMeet t (idx_add2_ne i).symm hdi hside)
+  · rw [AffineSubspace.affineSpan_pair_comm] at hside
+    exact (hd i).2.2 (sideLineMeet t (idx_add1_ne i).symm hdi hside)
+
+private theorem angleMem {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
+    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
+    (i : Fin 3) :
+    ∠ (t.points (i + 2)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
+      ∠ (t.points (i + 1)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
+      0 < Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)) ∧
+      0 < Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) := by
+  have h (j : Fin 3) (hij : i ≠ j) : ¬Collinear ℝ {t.points j, t.points i, d i} := fun hc =>
+    cevianFootNotMem t d hd hij
+      (hc.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) (vertNe t hij))
+  have h2 := h _ (idx_add2_ne i).symm
+  have h1 := h _ (idx_add1_ne i).symm
+  exact ⟨⟨EuclideanGeometry.angle_pos_of_not_collinear h2,
+      EuclideanGeometry.angle_lt_pi_of_not_collinear h2⟩,
+    ⟨EuclideanGeometry.angle_pos_of_not_collinear h1,
+      EuclideanGeometry.angle_lt_pi_of_not_collinear h1⟩,
+    EuclideanGeometry.sin_pos_of_not_collinear h2, EuclideanGeometry.sin_pos_of_not_collinear h1⟩
+
+private theorem sineEq {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
     (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
     (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
     (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i j : Fin 3) (hij : i ≠ j) :
-    ¬ (line[ℝ, t.points i, d i]).Parallel (line[ℝ, t.points j, d j]) := by
-  intro hpar
+    (i : Fin 3) :
+    (r i) * (‖t.points (i + 2) -ᵥ t.points i‖
+        * Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)))
+      = (1 - r i) * (‖t.points (i + 1) -ᵥ t.points i‖
+        * Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))) := by
+  have h1 := EuclideanGeometry.law_sin (d i) (t.points i) (t.points (i + 1))
+  have h2 := EuclideanGeometry.law_sin (d i) (t.points i) (t.points (i + 2))
+  have hsin : Real.sin (∠ (t.points (i + 2)) (d i) (t.points i))
+      = Real.sin (∠ (t.points (i + 1)) (d i) (t.points i)) := by
+    rw [EuclideanGeometry.angle_comm, EuclideanGeometry.angle_comm (t.points (i + 1)),
+      ← Real.sin_pi_sub, ← EuclideanGeometry.angle_add_angle_eq_pi_of_angle_eq_pi (t.points i)
+        (hd i).angle₁₂₃_eq_pi, add_sub_cancel_right]
+  have hd1 : dist (t.points (i + 1)) (d i)
+      = r i * dist (t.points (i + 1)) (t.points (i + 2)) := by
+    rw [hdr i, dist_left_lineMap, Real.norm_of_nonneg (hr i).1.le]
+  have hd2 : dist (t.points (i + 2)) (d i)
+      = (1 - r i) * dist (t.points (i + 1)) (t.points (i + 2)) := by
+    rw [hdr i, dist_right_lineMap, Real.norm_of_nonneg (sub_nonneg.mpr (hr i).2.le)]
+  rw [EuclideanGeometry.angle_comm, dist_comm, dist_eq_norm_vsub V, hd1] at h1
+  rw [EuclideanGeometry.angle_comm, dist_comm, dist_eq_norm_vsub V, hsin, hd2] at h2
+  linear_combination r i * h2 - (1 - r i) * h1
+
+private theorem cevianLineNePair {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
+    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
+    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
+    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)) :
+    Pairwise (fun i j =>
+      ¬ (line[ℝ, t.points i, d i]).Parallel (line[ℝ, t.points j, d j])) := by
+  intro i j hij hpar
   obtain ⟨q, hqi, hqj⟩ := cevianMeet t d r hr hdr hij
   have hqi' : q ∈ line[ℝ, t.points i, d i] := hqi.mem_affineSpan
   have hqj' : q ∈ line[ℝ, t.points j, d j] := hqj.mem_affineSpan
@@ -421,333 +198,35 @@ private theorem cevianLineNe {V P : Type*} [NormedAddCommGroup V] [InnerProductS
   have he : line[ℝ, t.points i, t.points j] = line[ℝ, t.points i, d i] :=
     affineSpan_pair_eq_of_mem_of_mem_of_ne (left_mem_affineSpan_pair _ _ _) hp
       (vertNe t hij)
-  have hdi : d i ∈ line[ℝ, t.points i, t.points j] := by
-    rw [he]
-    exact right_mem_affineSpan_pair _ _ _
-  have hside : d i ∈ line[ℝ, t.points (i + 1), t.points (i + 2)] :=
-    (hd i).1.mem_affineSpan
-  have hcases : j = i + 1 ∨ j = i + 2 := by
-    rcases idx_cases i j with hj | hj | hj
-    · exact absurd hj.symm hij
-    · exact Or.inl hj
-    · exact Or.inr hj
-  rcases hcases with rfl | rfl
-  · have hcon : d i = t.points (i + 1) :=
-      sideLineMeet t (idx_add2_ne i).symm hdi hside
-    exact (hd i).2.1 hcon
-  · rw [AffineSubspace.affineSpan_pair_comm] at hside
-    have hcon : d i = t.points (i + 2) :=
-      sideLineMeet t (idx_add1_ne i).symm hdi hside
-    exact (hd i).2.2 hcon
-
-private theorem cevianLineNePair {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)) :
-    Pairwise (fun i j =>
-      ¬ (line[ℝ, t.points i, d i]).Parallel (line[ℝ, t.points j, d j])) := by
-  intro i j hij
-  exact cevianLineNe t d hd r hr hdr i j hij
-
-private theorem cevDirIndepSucc {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    ∀ a b : ℝ, a • (d i -ᵥ t.points i) + b • (d (i + 1) -ᵥ t.points (i + 1)) = 0 →
-      a = 0 ∧ b = 0 := by
-  have hw0 := wExp t d r hdr i
-  have hDj := dSuccVSub t d r hdr i
-  have hv2 : d (i + 1) -ᵥ t.points (i + 1)
-      = (1 - r (i + 1)) • (t.points (i + 2) -ᵥ t.points i)
-        - (t.points (i + 1) -ᵥ t.points i) := by
-    have hsub : d (i + 1) -ᵥ t.points (i + 1)
-        = (d (i + 1) -ᵥ t.points i) - (t.points (i + 1) -ᵥ t.points i) :=
-      (vsub_sub_vsub_cancel_right _ _ _).symm
-    rw [hsub, hDj]
-  intro a b hab
-  have hUV : (a * (1 - r i) - b) • (t.points (i + 1) -ᵥ t.points i)
-      + (a * (r i) + b * (1 - r (i + 1))) • (t.points (i + 2) -ᵥ t.points i) = 0 := by
-    have e : (a * (1 - r i) - b) • (t.points (i + 1) -ᵥ t.points i)
-        + (a * (r i) + b * (1 - r (i + 1))) • (t.points (i + 2) -ᵥ t.points i)
-        = a • ((1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-          + (r i) • (t.points (i + 2) -ᵥ t.points i))
-          + b • ((1 - r (i + 1)) • (t.points (i + 2) -ᵥ t.points i)
-            - (t.points (i + 1) -ᵥ t.points i)) := by
-      module
-    rw [e, ← hw0, ← hv2]
-    exact hab
-  obtain ⟨hS, hT⟩ := sideIndep t i _ _ hUV
-  have hpos : (0 : ℝ) < r i + (1 - r i) * (1 - r (i + 1)) :=
-    add_pos (hr i).1 (mul_pos (sub_pos.mpr (hr i).2) (sub_pos.mpr (hr (i + 1)).2))
-  have hC : a * (r i + (1 - r i) * (1 - r (i + 1))) = 0 := by
-    linear_combination hT + (1 - r (i + 1)) * hS
-  have ha0 : a = 0 := (mul_eq_zero.mp hC).resolve_right hpos.ne'
-  have hb0 : b = 0 := by
-    rw [ha0] at hS
-    simpa using hS
-  exact ⟨ha0, hb0⟩
-
-private theorem cevDirIndepPred {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    (i : Fin 3) :
-    ∀ a b : ℝ, a • (d i -ᵥ t.points i) + b • (d (i + 2) -ᵥ t.points (i + 2)) = 0 →
-      a = 0 ∧ b = 0 := by
-  have hw0 := wExp t d r hdr i
-  have hDj := dPredVSub t d r hdr i
-  have hv2 : d (i + 2) -ᵥ t.points (i + 2)
-      = (r (i + 2)) • (t.points (i + 1) -ᵥ t.points i)
-        - (t.points (i + 2) -ᵥ t.points i) := by
-    have hsub : d (i + 2) -ᵥ t.points (i + 2)
-        = (d (i + 2) -ᵥ t.points i) - (t.points (i + 2) -ᵥ t.points i) :=
-      (vsub_sub_vsub_cancel_right _ _ _).symm
-    rw [hsub, hDj]
-  intro a b hab
-  have hUV : (a * (1 - r i) + b * (r (i + 2))) • (t.points (i + 1) -ᵥ t.points i)
-      + (a * (r i) - b) • (t.points (i + 2) -ᵥ t.points i) = 0 := by
-    have e : (a * (1 - r i) + b * (r (i + 2))) • (t.points (i + 1) -ᵥ t.points i)
-        + (a * (r i) - b) • (t.points (i + 2) -ᵥ t.points i)
-        = a • ((1 - r i) • (t.points (i + 1) -ᵥ t.points i)
-          + (r i) • (t.points (i + 2) -ᵥ t.points i))
-          + b • ((r (i + 2)) • (t.points (i + 1) -ᵥ t.points i)
-            - (t.points (i + 2) -ᵥ t.points i)) := by
-      module
-    rw [e, ← hw0, ← hv2]
-    exact hab
-  obtain ⟨hS, hT⟩ := sideIndep t i _ _ hUV
-  have hpos : (0 : ℝ) < (1 - r i) + r i * r (i + 2) :=
-    add_pos (sub_pos.mpr (hr i).2) (mul_pos (hr i).1 (hr (i + 2)).1)
-  have hC : a * ((1 - r i) + r i * r (i + 2)) = 0 := by
-    linear_combination hS + (r (i + 2)) * hT
-  have ha0 : a = 0 := (mul_eq_zero.mp hC).resolve_right hpos.ne'
-  have hb0 : b = 0 := by
-    rw [ha0] at hT
-    simpa using hT
-  exact ⟨ha0, hb0⟩
+  apply cevianFootNotMem t d hd hij
+  rw [he]
+  exact right_mem_affineSpan_pair _ _ _
 
 private theorem lineMeetUnique {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
-    {i j : Fin 3} (hij : i ≠ j) {q q' : P}
-    (hqi : q ∈ line[ℝ, t.points i, d i]) (hqj : q ∈ line[ℝ, t.points j, d j])
-    (hq'i : q' ∈ line[ℝ, t.points i, d i]) (hq'j : q' ∈ line[ℝ, t.points j, d j]) :
-    q = q' := by
-  have hdir1 : q -ᵥ q' ∈ (line[ℝ, t.points i, d i]).direction :=
-    (AffineSubspace.vsub_right_mem_direction_iff_mem hq'i q).mpr hqi
-  have hdir2 : q -ᵥ q' ∈ (line[ℝ, t.points j, d j]).direction :=
-    (AffineSubspace.vsub_right_mem_direction_iff_mem hq'j q).mpr hqj
-  rw [direction_affineSpan] at hdir1 hdir2
-  obtain ⟨a, ha⟩ := mem_vectorSpan_pair_rev.mp hdir1
-  obtain ⟨b, hb⟩ := mem_vectorSpan_pair_rev.mp hdir2
-  have hsum : a • (d i -ᵥ t.points i) + (-b) • (d j -ᵥ t.points j) = 0 := by
-    have e : a • (d i -ᵥ t.points i) + (-b) • (d j -ᵥ t.points j)
-        = (a • (d i -ᵥ t.points i)) - (b • (d j -ᵥ t.points j)) := by
-      module
-    rw [e, ha, hb, sub_self]
-  have hcases : j = i + 1 ∨ j = i + 2 := by
-    rcases idx_cases i j with hj | hj | hj
-    · exact absurd hj.symm hij
-    · exact Or.inl hj
-    · exact Or.inr hj
-  have ha0 : a = 0 := by
-    rcases hcases with rfl | rfl
-    · exact (cevDirIndepSucc t d r hr hdr i a (-b) hsum).1
-    · exact (cevDirIndepPred t d r hr hdr i a (-b) hsum).1
-  have hzero : q -ᵥ q' = 0 := by
-    rw [← ha, ha0, zero_smul]
-  exact vsub_eq_zero_iff_eq.mp hzero
+    [MetricSpace P] [NormedAddTorsor V P] {a b a' b' q q' : P}
+    (h : ¬(line[ℝ, a, b]).Parallel (line[ℝ, a', b']))
+    (hq : q ∈ line[ℝ, a, b]) (hq₂ : q ∈ line[ℝ, a', b'])
+    (hq' : q' ∈ line[ℝ, a, b]) (hq'₂ : q' ∈ line[ℝ, a', b']) : q = q' := by
+  by_contra hne
+  rw [← affineSpan_pair_eq_of_mem_of_mem_of_ne hq hq' hne,
+    ← affineSpan_pair_eq_of_mem_of_mem_of_ne hq₂ hq'₂ hne] at h
+  exact h (.refl _)
 
 private theorem cevianMemClosed {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (r : Fin 3 → ℝ) (hr : ∀ i, r i ∈ Set.Ioo (0 : ℝ) 1)
-    (hdr : ∀ i, d i = AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i))
+    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2)))
     (i : Fin 3) (q : P) (hq : Wbtw ℝ (t.points i) q (d i)) : q ∈ t.closedInterior := by
-  obtain ⟨tt, htt, hqeq⟩ := hq
-  have hAi : Finset.univ.affineCombination ℝ t.points (Pi.single i (1 : ℝ)) = t.points i := by
-    simp
-  have hDi : Finset.univ.affineCombination ℝ t.points
-      (Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i)) = d i := by
-    rw [hdr i]
-    simp
-  have hqC : q = Finset.univ.affineCombination ℝ t.points (AffineMap.lineMap (Pi.single i (1 : ℝ))
-      (Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i)) tt) := by
-    rw [← hqeq, ← hAi, ← hDi, Finset.lineMap_affineCombination]
-  have hsumAi : ∑ j, Pi.single i (1 : ℝ) j = 1 := Fintype.sum_pi_single' i (1 : ℝ)
-  have hsumDi : ∑ j, Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i) j = 1 := by
-    simp
-  have hsum : ∑ j, AffineMap.lineMap (Pi.single i (1 : ℝ))
-      (Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i)) tt j = 1 := by
-    simp only [AffineMap.lineMap_apply_module, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hsumAi, hsumDi]
-    ring
-  have hmem : ∀ j, AffineMap.lineMap (Pi.single i (1 : ℝ))
-      (Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i)) tt j
-      ∈ Set.Icc (0 : ℝ) 1 := by
-    intro j
-    have hwAi : (Pi.single i (1 : ℝ) : Fin 3 → ℝ) j ∈ Set.Icc (0 : ℝ) 1 := by
-      by_cases hij : j = i
-      · rw [hij, Pi.single_eq_same]
-        exact ⟨zero_le_one, le_refl 1⟩
-      · rw [Pi.single_eq_of_ne hij]
-        exact ⟨le_refl 0, zero_le_one⟩
-    have hwDi : Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i) j
-        ∈ Set.Icc (0 : ℝ) 1 := by
-      by_cases hj1 : j = i + 1
-      · rw [hj1, Finset.affineCombinationLineMapWeights_apply_left (idx_add12_ne i) _]
-        exact ⟨sub_nonneg.mpr (hr i).2.le, sub_le_self _ (hr i).1.le⟩
-      · by_cases hj2 : j = i + 2
-        · rw [hj2, Finset.affineCombinationLineMapWeights_apply_right (idx_add12_ne i) _]
-          exact ⟨(hr i).1.le, (hr i).2.le⟩
-        · rw [Finset.affineCombinationLineMapWeights_apply_of_ne hj1 hj2 _]
-          exact ⟨le_refl 0, zero_le_one⟩
-    rw [AffineMap.lineMap_apply_module, Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
-      smul_eq_mul, smul_eq_mul]
-    obtain ⟨ha0, ha1⟩ := hwAi
-    obtain ⟨hb0, hb1⟩ := hwDi
-    obtain ⟨ht0, ht1⟩ := htt
-    refine ⟨add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) ha0) (mul_nonneg ht0 hb0), ?_⟩
-    have hle : (1 - tt) * (Pi.single i (1 : ℝ) : Fin 3 → ℝ) j
-          + tt * Finset.affineCombinationLineMapWeights (i + 1) (i + 2) (r i) j
-        ≤ (1 - tt) * 1 + tt * 1 :=
-      add_le_add (mul_le_mul_of_nonneg_left ha1 (sub_nonneg.mpr ht1))
-        (mul_le_mul_of_nonneg_left hb1 ht0)
-    have h1 : (1 - tt) * (1 : ℝ) + tt * 1 = 1 := by ring
-    rw [h1] at hle
-    exact hle
-  rw [hqC]
-  exact (Affine.Simplex.affineCombination_mem_closedInterior_iff hsum).mpr hmem
-
-/-- **Trigonometric form of Ceva's theorem, with no dimension hypothesis.** In a real
-Euclidean affine space, let `t` be a nondegenerate triangle and let each `d i` lie strictly
-between `t.points (i + 1)` and `t.points (i + 2)`. The three cevian segments have a common
-point if and only if the products of the sines of the two cyclic triples of angles are
-equal, with the same angle ranges, sine positivity, quotient form, closed-triangle
-membership, pairwise meeting and nonparallelism conclusions as
-`MathlibExt.Geometry.TrigonometricCevaWanted.trigonometric_ceva`. No hypothesis on
-`Module.finrank ℝ V` is needed. -/
-private theorem trigonometric_ceva_of_sbtw
-    {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [MetricSpace P] [NormedAddTorsor V P]
-    (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
-    (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2))) :
-    let α (i : Fin 3) := ∠ (t.points (i + 2)) (t.points i) (d i)
-    let β (i : Fin 3) := ∠ (t.points (i + 1)) (t.points i) (d i)
-    (∀ i, α i ∈ Set.Ioo 0 Real.pi ∧ β i ∈ Set.Ioo 0 Real.pi ∧
-      0 < Real.sin (α i) ∧ 0 < Real.sin (β i)) ∧
-    ((∃ q : P, ∀ i, Wbtw ℝ (t.points i) q (d i)) ↔
-      ∏ i, Real.sin (α i) = ∏ i, Real.sin (β i)) ∧
-    ((∏ i, Real.sin (α i) = ∏ i, Real.sin (β i)) ↔
-      ∏ i, Real.sin (α i) / Real.sin (β i) = 1) ∧
-    (∀ (i : Fin 3) (q : P), Wbtw ℝ (t.points i) q (d i) →
-      q ∈ t.closedInterior) ∧
-    Pairwise (fun i j => ∃ q : P,
-      Wbtw ℝ (t.points i) q (d i) ∧ Wbtw ℝ (t.points j) q (d j)) ∧
-    Pairwise (fun i j =>
-      ¬ (line[ℝ, t.points i, d i]).Parallel (line[ℝ, t.points j, d j]))
-    := by
-  choose r hr hdr using fun i => sideParam t d hd i
-  have hAng : ∀ i, ∠ (t.points (i + 2)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
-      ∠ (t.points (i + 1)) (t.points i) (d i) ∈ Set.Ioo 0 Real.pi ∧
-      0 < Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)) ∧
-      0 < Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) :=
-    fun i => angleMem t d r hr hdr i
-  have hMeet := cevianMeet t d r hr hdr
-  have hNe := cevianLineNePair t d hd r hr hdr
-  have hNorm := normProdEq t
-  have hProdEq : (∏ i, r i) * ((∏ i, ‖t.points (i + 2) -ᵥ t.points i‖)
-      * ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)))
-      = (∏ i, (1 - r i)) * ((∏ i, ‖t.points (i + 1) -ᵥ t.points i‖)
-        * ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))) := by
-    have h : (∏ i, (r i) * (‖t.points (i + 2) -ᵥ t.points i‖
-        * Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))))
-        = ∏ i, ((1 - r i) * (‖t.points (i + 1) -ᵥ t.points i‖
-          * Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)))) :=
-      Finset.prod_congr rfl (fun i _ => sineEq t d r hr hdr i)
-    simpa [Finset.prod_mul_distrib, mul_assoc] using h
-  have hFwd : (∃ q : P, ∀ i, Wbtw ℝ (t.points i) q (d i)) →
-      ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))
-        = ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) := by
-    rintro ⟨q, hq⟩
-    have hmem : ∀ i, q ∈ line[ℝ, t.points i,
-        AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (r i)] := by
-      intro i
-      rw [← hdr i]
-      exact (hq i).mem_affineSpan
-    have hCeva := Affine.Triangle.prod_eq_prod_one_sub_of_mem_line_point_lineMap hmem
-    have hXne : ∏ i, (1 - r i) ≠ 0 := Finset.prod_ne_zero_iff.mpr
-      (fun i _ => sub_ne_zero.mpr (hr i).2.ne')
-    have hYne : ∏ i, ‖t.points (i + 1) -ᵥ t.points i‖ ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr (fun i _ => norm_ne_zero_iff.mpr
-        (vsub_ne_zero.mpr (vertNe t (idx_add1_ne i))))
-    rw [hCeva, ← hNorm] at hProdEq
-    have hCan : ((∏ i, (1 - r i)) * ∏ i, ‖t.points (i + 1) -ᵥ t.points i‖)
-        * ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))
-        = ((∏ i, (1 - r i)) * ∏ i, ‖t.points (i + 1) -ᵥ t.points i‖)
-        * ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) := by
-      rw [mul_assoc, mul_assoc]
-      exact hProdEq
-    exact mul_left_cancel₀ (mul_ne_zero hXne hYne) hCan
-  have hBwd : (∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))
-        = ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))) →
-      ∃ q : P, ∀ i, Wbtw ℝ (t.points i) q (d i) := by
-    intro hSeq
-    have hVne : ∏ i, ‖t.points (i + 2) -ᵥ t.points i‖ ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr (fun i _ => norm_ne_zero_iff.mpr
-        (vsub_ne_zero.mpr (vertNe t (idx_add2_ne i))))
-    have hAne : ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr (fun i _ => ((hAng i).2.2.1).ne')
-    have hK : (∏ i, ‖t.points (i + 1) -ᵥ t.points i‖)
-          * ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))
-        = (∏ i, ‖t.points (i + 2) -ᵥ t.points i‖)
-          * ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i)) := by
-      rw [hNorm, hSeq]
-    rw [hK] at hProdEq
-    have hProd : ∏ i, r i = ∏ i, (1 - r i) :=
-      mul_right_cancel₀ (mul_ne_zero hVne hAne) hProdEq
-    have hr0 : ∀ i, r i ≠ 0 := fun i => (hr i).1.ne'
-    have hr1 : ∀ i, r i ≠ 1 := fun i => (hr i).2.ne
-    obtain ⟨q, hq⟩ | hPar := Affine.Triangle.ceva_converse_of_prod_eq t r hr0 hr1 hProd
-    · have hqi : ∀ i, q ∈ line[ℝ, t.points i, d i] := by
-        intro i
-        rw [hdr i]
-        exact hq i
-      obtain ⟨q01, h01a, h01b⟩ := hMeet (by decide : (0 : Fin 3) ≠ 1)
-      obtain ⟨q12, h12a, h12b⟩ := hMeet (by decide : (1 : Fin 3) ≠ 2)
-      have hq01eq : q = q01 := lineMeetUnique t d r hr hdr (by decide : (0 : Fin 3) ≠ 1)
-        (hqi 0) (hqi 1) (h01a.mem_affineSpan) (h01b.mem_affineSpan)
-      have hq12eq : q = q12 := lineMeetUnique t d r hr hdr (by decide : (1 : Fin 3) ≠ 2)
-        (hqi 1) (hqi 2) (h12a.mem_affineSpan) (h12b.mem_affineSpan)
-      refine ⟨q, fun i => ?_⟩
-      fin_cases i
-      · rw [hq01eq]
-        exact h01a
-      · rw [hq01eq]
-        exact h01b
-      · rw [hq12eq]
-        exact h12b
-    · have hPar0 : (line[ℝ, t.points 0, d 0]).Parallel
-          (line[ℝ, t.points 1, d 1]) := by
-        rw [hdr 0, hdr 1]
-        exact hPar (by decide : (0 : Fin 3) ≠ 1)
-      exact absurd hPar0 (hNe (by decide : (0 : Fin 3) ≠ 1))
-  have hC : (∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))
-        = ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i))) ↔
-      ∏ i, Real.sin (∠ (t.points (i + 2)) (t.points i) (d i))
-        / Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) = 1 := by
-    have hBne : ∏ i, Real.sin (∠ (t.points (i + 1)) (t.points i) (d i)) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr (fun i _ => ((hAng i).2.2.2).ne')
-    rw [Finset.prod_div_distrib, div_eq_one_iff_eq hBne]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact fun i => hAng i
-  · exact ⟨hFwd, hBwd⟩
-  · exact hC
-  · exact fun i q hq => cevianMemClosed t d r hr hdr i q hq
-  · exact hMeet
-  · exact hNe
+  let e := (AffineEquiv.vaddConst ℝ (t.points i)).symm
+  have he : Function.Injective e.toAffineMap := e.injective
+  have hc : Convex ℝ (e.toAffineMap '' t.closedInterior) := by
+    rw [← t.closedInterior_map he, ← Affine.Simplex.convexHull_eq_closedInterior]
+    exact convex_convexHull ℝ _
+  have hmem {x y z : P} (hx : x ∈ t.closedInterior) (hz : z ∈ t.closedInterior)
+      (h : Wbtw ℝ x y z) : y ∈ t.closedInterior :=
+    he.mem_set_image.mp (hc.segment_subset (Set.mem_image_of_mem _ hx) (Set.mem_image_of_mem _ hz)
+      (h.map e.toAffineMap).mem_segment)
+  have hv := t.point_mem_closedInterior
+  exact hmem (hv i) (hmem (hv _) (hv _) (hd i).1) hq
 
 /-- **Trigonometric form of Ceva's theorem.** In a two-dimensional real Euclidean affine
 space, let `t` be a nondegenerate triangle and let each `d i` lie strictly between
@@ -771,7 +250,6 @@ Roger A. Johnson, *Modern Geometry* (1929), §216, p. 147,
 public theorem trigonometric_ceva
     {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P]
-    (hdim : Module.finrank ℝ V = 2)
     (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
     (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2))) :
     let α (i : Fin 3) := ∠ (t.points (i + 2)) (t.points i) (d i)
@@ -789,6 +267,40 @@ public theorem trigonometric_ceva
     Pairwise (fun i j =>
       ¬ (line[ℝ, t.points i, d i]).Parallel (line[ℝ, t.points j, d j]))
     := by
-  exact trigonometric_ceva_of_sbtw t d hd
+  intro α β
+  choose r hr hdr using fun i => (sbtw_iff_mem_image_Ioo_and_ne.mp (hd i)).1
+  replace hdr := fun i => (hdr i).symm
+  have hAng := angleMem t d hd
+  have hMeet := cevianMeet t d r hr hdr
+  have hNe := cevianLineNePair t d hd r hr hdr
+  have hNorm := normProdEq t
+  have hBne : ∏ i, Real.sin (β i) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => (hAng i).2.2.2.ne'
+  have hYne : ∏ i, ‖t.points (i + 1) -ᵥ t.points i‖ ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => norm_ne_zero_iff.mpr
+      (vsub_ne_zero.mpr (vertNe t (idx_add1_ne i)))
+  have hProdEq : (∏ i, r i) * ((∏ i, ‖t.points (i + 1) -ᵥ t.points i‖) * ∏ i, Real.sin (α i))
+      = (∏ i, (1 - r i)) * ((∏ i, ‖t.points (i + 1) -ᵥ t.points i‖) * ∏ i, Real.sin (β i)) := by
+    have h := Finset.prod_congr rfl fun i (_ : i ∈ Finset.univ) => sineEq t d hd r hr hdr i
+    simpa only [Finset.prod_mul_distrib, ← hNorm] using h
+  refine ⟨hAng, ⟨?_, fun hSeq => ?_⟩, ?_, cevianMemClosed t d hd, hMeet, hNe⟩
+  · rintro ⟨q, hq⟩
+    have hCeva := Affine.Triangle.prod_eq_prod_one_sub_of_mem_line_point_lineMap
+      fun i => hdr i ▸ (hq i).mem_affineSpan
+    have hXne : ∏ i, (1 - r i) ≠ 0 := Finset.prod_ne_zero_iff.mpr
+      (fun i _ => sub_ne_zero.mpr (hr i).2.ne')
+    rw [hCeva] at hProdEq
+    exact mul_left_cancel₀ hYne (mul_left_cancel₀ hXne hProdEq)
+  · rw [hSeq] at hProdEq
+    obtain ⟨q, hq⟩ | hPar := Affine.Triangle.ceva_converse_of_prod_eq t r (fun i => (hr i).1.ne')
+      (fun i => (hr i).2.ne) (mul_right_cancel₀ (mul_ne_zero hYne hBne) hProdEq)
+    · simp only [← hdr] at hq
+      refine ⟨q, fun i => ?_⟩
+      have hi := (idx_add1_ne i).symm
+      obtain ⟨q', h, h'⟩ := hMeet hi
+      rwa [lineMeetUnique (hNe hi) (hq i) (hq _) h.mem_affineSpan h'.mem_affineSpan]
+    · simp only [← hdr] at hPar
+      exact absurd (hPar (idx_add1_ne 0)) (hNe (idx_add1_ne 0))
+  · rw [Finset.prod_div_distrib, div_eq_one_iff_eq hBne]
 
 end MathlibExt.Geometry.TrigonometricCevaWanted

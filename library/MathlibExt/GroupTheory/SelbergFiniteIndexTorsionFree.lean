@@ -10,12 +10,8 @@ module
 
 public import Mathlib.GroupTheory.ResiduallyFinite
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Algebra.Algebra.ZMod
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.Ideal.NatInt
+import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.RingTheory.Jacobson.CharZeroFiniteType
@@ -31,53 +27,15 @@ Records Selberg's lemma for finitely generated linear groups.
 
 namespace MathlibExt.GroupTheory.LinearGroupFinitenessWanted
 
-private theorem selberg_finite_of_finiteType_int (F : Type*) [Field F] [Algebra ℤ F]
+private theorem selberg_finite_of_finiteType_int (F : Type*) [Field F] [hF : Algebra ℤ F]
     [Algebra.FiniteType ℤ F] : Finite F := by
-  have hmodA := finite_of_finite_type_of_isJacobsonRing ℤ F
-  have hint : Algebra.IsIntegral ℤ F := Algebra.IsIntegral.of_finite ℤ F
-  have hmax : (RingHom.ker (algebraMap ℤ F)).IsMaximal :=
-    Algebra.ker_algebraMap_isMaximal_of_isIntegral ℤ F
-  have hne : (RingHom.ker (algebraMap ℤ F)) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField hmax Int.not_isField
-  have hprime : (RingHom.ker (algebraMap ℤ F)).IsPrime := hmax.isPrime
-  rw [Ideal.isPrime_int_iff] at hprime
-  rcases hprime with hbot | ⟨p, hp, hpk⟩
-  · exact absurd hbot hne
-  · have hmem : ((p : ℤ)) ∈ RingHom.ker (algebraMap ℤ F) := by
-      rw [hpk]
-      exact Ideal.mem_span_singleton_self _
-    have hp0 : algebraMap ℤ F (p : ℤ) = 0 := RingHom.mem_ker.mp hmem
-    have hp0' : (p : F) = 0 := by simpa using hp0
-    have hchar : CharP F p := (CharP.charP_iff_prime_eq_zero hp).mpr hp0'
-    have := hchar
-    have : NeZero p := ⟨hp.ne_zero⟩
-    let _ := ZMod.algebra F p
-    have hFT : Algebra.FiniteType ℤ F := inferInstance
-    have hFT' : (algebraMap ℤ F).FiniteType := RingHom.finiteType_algebraMap.mpr hFT
-    have hcomp : (algebraMap (ZMod p) F).comp (algebraMap ℤ (ZMod p)) =
-        algebraMap ℤ F :=
-      Subsingleton.elim _ _
-    have h2 : ((algebraMap (ZMod p) F).comp (algebraMap ℤ (ZMod p))).FiniteType := by
-      rw [hcomp]
-      exact hFT'
-    have hFTZ : Algebra.FiniteType (ZMod p) F :=
-      RingHom.finiteType_algebraMap.mp (RingHom.FiniteType.of_comp_finiteType h2)
-    have hInt2 : Algebra.IsIntegral (ZMod p) F := by
-      rw [Algebra.isIntegral_def]
-      intro x
-      obtain ⟨P, hPm, hP0⟩ := (Algebra.isIntegral_def.mp hint) x
-      refine ⟨P.map (Int.castRingHom (ZMod p)), hPm.map _, ?_⟩
-      rw [Polynomial.eval₂_map]
-      have hc : ((algebraMap (ZMod p) F).comp (Int.castRingHom (ZMod p))) =
-          algebraMap ℤ F :=
-        Subsingleton.elim _ _
-      rw [hc, ← Polynomial.aeval_def]
-      exact hP0
-    have hfin2 : Module.Finite (ZMod p) F :=
-      Algebra.finite_iff_isIntegral_and_finiteType.mpr ⟨hInt2, hFTZ⟩
-    have : Finite (ZMod p) := inferInstance
-    have : Module.Finite (ZMod p) F := hfin2
-    exact Module.finite_of_finite (ZMod p)
+  obtain rfl : hF = Ring.toIntAlgebra F := Subsingleton.elim _ _
+  have := finite_of_finite_type_of_isJacobsonRing ℤ F
+  obtain ⟨n, hn, hn0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (Ring.ne_bot_of_isMaximal_of_not_isField
+      (Algebra.ker_algebraMap_isMaximal_of_isIntegral ℤ F) Int.not_isField)
+  refine Module.finite_of_fg_torsion F fun {x} => ⟨⟨n, mem_nonZeroDivisors_of_ne_zero hn0⟩, ?_⟩
+  rw [Submonoid.smul_def, Algebra.smul_def, RingHom.mem_ker.mp hn, zero_mul]
 
 private theorem selberg_residue_finite_and_char {R : Type*} [CommRing R] [Algebra ℤ R]
     [Algebra.FiniteType ℤ R] {m : Ideal R} (hm : m.IsMaximal) :

@@ -10,11 +10,14 @@ Consider a cut-free LCK derivation of $\Rightarrow A$ in which **every** formula
 
 ## Proof depends on
 
-- [Natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md)
+- [Derivability from hypotheses in the box-only system](ck-box-derivability-from-hypotheses.md), which interprets a sequent $\Gamma\Rightarrow A$ as $\Gamma\vdash_\Box A$, with $\Gamma$ taken as a set
+- [The box-only system is closed under the intuitionistic sequent rules](ck-box-sequent-rules.md), for the initial sequents and for the propositional and structural rules
+- [Boxing the hypotheses and the conclusion in the box-only system](ck-box-boxed-hypotheses.md), for the rule that introduces $\Box$ under local hypotheses
+- [Deduction theorem for the box-only system](ck-box-deduction-theorem.md), which gives the Hilbert theorem at the empty antecedent
 
 ## Expansion
 
-Give the box-only interpretation of an intermediate sequent, including the case of a nonempty antecedent. Check the initial sequents and each rule instance that can occur without $\Diamond$. In the modal case distinguish necessitating a theorem from necessitating a conclusion under local hypotheses. Recover the Hilbert theorem at the empty antecedent. No appeal to conservativity belongs in this simulation.
+What is left depends on the list of rules on the page on [LCK derivations](lck-derivations.md). Once that page states the rules, check that each instance without $\Diamond$ is one of those under Proof depends on, up to weakening, and that every rule for $\Diamond$ has a formula with $\Diamond$ in its premise or conclusion, so that it cannot occur here. The proof is then an induction over the derivation. No appeal to conservativity belongs in it.
 
 ## Sources
 

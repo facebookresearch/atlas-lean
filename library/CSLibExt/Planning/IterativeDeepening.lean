@@ -288,22 +288,28 @@ private theorem run_generated_le (actions : ∀ s, FinEnum (P.Action s))
       simp only [search.run, ho, Nat.add_zero]
       omega
 
+-- The weighted sum `∑ i ≤ d + 1, (d + 2 - i) * b ^ i` is `∑ i ≤ d, (d + 1 - i) * b ^ i` plus the
+-- geometric sum `∑ i ≤ d + 1, b ^ i`.
+theorem sum_weighted_pow_succ (b d : Nat) :
+    (∑ i ∈ range (d + 1 + 1), (d + 1 + 1 - i) * b ^ i) =
+      (∑ i ∈ range (d + 1), (d + 1 - i) * b ^ i) + ∑ i ∈ range (d + 1 + 1), b ^ i := by
+  rw [sum_range_succ (fun i => b ^ i) (d + 1),
+    sum_range_succ (fun i => (d + 1 + 1 - i) * b ^ i) (d + 1)]
+  have h : (∑ i ∈ range (d + 1), (d + 1 + 1 - i) * b ^ i) =
+      (∑ i ∈ range (d + 1), (d + 1 - i) * b ^ i) + ∑ i ∈ range (d + 1), b ^ i := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i hi
+    have hle := Nat.le_of_lt (mem_range.mp hi)
+    rw [show d + 1 + 1 - i = (d + 1 - i) + 1 by omega, Nat.add_mul, Nat.one_mul]
+  rw [h, Nat.add_sub_cancel_left, Nat.one_mul, Nat.add_assoc]
+
 private theorem sum_treeBudget (b d : Nat) :
     (∑ k ∈ range (d + 1), treeBudget b k) = ∑ i ∈ range (d + 1), (d + 1 - i) * b ^ i := by
   induction d with
   | zero => simp [treeBudget]
   | succ d ih =>
-    rw [sum_range_succ (fun k => treeBudget b k) (d + 1), ih, treeBudget,
-      sum_range_succ (fun i => b ^ i) (d + 1),
-      sum_range_succ (fun i => (d + 1 + 1 - i) * b ^ i) (d + 1)]
-    have h : (∑ i ∈ range (d + 1), (d + 1 + 1 - i) * b ^ i) =
-        (∑ i ∈ range (d + 1), (d + 1 - i) * b ^ i) + ∑ i ∈ range (d + 1), b ^ i := by
-      rw [← sum_add_distrib]
-      apply sum_congr rfl
-      intro i hi
-      have hle := Nat.le_of_lt (mem_range.mp hi)
-      rw [show d + 1 + 1 - i = (d + 1 - i) + 1 by omega, Nat.add_mul, Nat.one_mul]
-    rw [h, Nat.add_sub_cancel_left, Nat.one_mul, Nat.add_assoc]
+    rw [sum_range_succ (fun k => treeBudget b k) (d + 1), ih, treeBudget, sum_weighted_pow_succ]
 
 /-- If the minimum solution depth is `d` and each state has at most `b` actions, iterative
  deepening with any cap at least `d` finds a solution of length `d` and generates at most

@@ -27,6 +27,7 @@ for c.Rel i j, give the adjacent exact homology segments.
 If the canonical monomorphism coim(f) → L is a quasi-isomorphism, its homology isomorphism
 transports the coimage terms and connecting maps to L. This yields the corresponding exact
 sequence through H(K), H(L) and H(ker f), with that quasi-isomorphism hypothesis explicit.
+Exactness at H_i(K) needs only a quasi-isomorphism in degree i.
 -/
 
 @[expose] public section
@@ -244,13 +245,19 @@ theorem homologyMap_comp_coimageTargetBoundary (f : K ⟶ L)
 
 /-- Exactness at source homology after target transport.
 
-If coim(f) → L is a quasi-isomorphism, H_i(ker f) → H_i(K) → H_i(L) is exact. -/
-theorem coimageTarget_homology_exact_source (f : K ⟶ L)
-    (h : QuasiIso (Abelian.factorThruCoimage f)) (i : ι) :
+If coim(f) → L is a quasi-isomorphism in degree i, H_i(ker f) → H_i(K) → H_i(L) is exact.
+Only degree i is needed; the case where coim(f) → L is a quasi-isomorphism is a special case. -/
+theorem coimageTarget_homology_exact_source (f : K ⟶ L) (i : ι)
+    (h : QuasiIsoAt (Abelian.factorThruCoimage f) i) :
     (ShortComplex.mk (homologyMap (kernel.ι f) i) (homologyMap f i)
       (by
         rw [← homologyMap_comp, kernel.condition, homologyMap_zero])).Exact := by
-  let _ : QuasiIso (Abelian.factorThruCoimage f) := h
+  let _ : QuasiIsoAt (Abelian.factorThruCoimage f) i := h
+  have hfac : homologyMap (Abelian.coimage.π f) i ≫
+      (isoOfQuasiIsoAt (Abelian.factorThruCoimage f) i).hom = homologyMap f i := by
+    change homologyMap (Abelian.coimage.π f) i ≫
+      homologyMap (Abelian.factorThruCoimage f) i = homologyMap f i
+    rw [← homologyMap_comp, Abelian.coimage.fac]
   let S₁ := ShortComplex.mk (homologyMap (kernel.ι f) i)
     (homologyMap (Abelian.coimage.π f) i)
     (by
@@ -259,11 +266,11 @@ theorem coimageTarget_homology_exact_source (f : K ⟶ L)
   refine ShortComplex.exact_of_iso (S₁ := S₁) ?_
     (coimageSequence_homology_exact_source f i)
   exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
-    (coimageHomologyIsoTarget f h i) (by
+    (isoOfQuasiIsoAt (Abelian.factorThruCoimage f) i) (by
       dsimp [S₁]
       simp only [Category.id_comp, Category.comp_id]) (by
       dsimp [S₁]
-      rw [Category.id_comp, homologyMap_coimage_π_comp_coimageHomologyIsoTarget_hom])
+      rw [Category.id_comp, hfac])
 
 /-- Exactness at kernel homology after target transport.
 

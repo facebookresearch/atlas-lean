@@ -17,18 +17,19 @@ uniquely characterized by the following axioms (Steenrod–Epstein, Chapter I):
 
 Moreover, these axioms force $\operatorname{Sq}^1$ to coincide with the mod-$2$ Bockstein homomorphism $\beta$ associated to $0 \to \mathbb{Z}/2 \to \mathbb{Z}/4 \to \mathbb{Z}/2 \to 0$.
 
-## Expansion
-
-Construct $\operatorname{Sq}^i$ via the equivariant diagonal approximation $W \otimes_{\mathbb{Z}[C_2]} C_*(X) \to C_*(X) \otimes C_*(X)$ on a free $\mathbb{Z}[C_2]$-resolution $W$ of $\mathbb{Z}$ (Steenrod cup-$i$ products), verify all four axioms including naturality, stability, and the Cartan formula, deduce the Bockstein identification $\operatorname{Sq}^1 = \beta$, and establish uniqueness on the universal examples $H^*((\mathbb{RP}^\infty)^m; \mathbb{F}_2)$ via the splitting principle and the cohomology of $K(\mathbb{F}_2, n)$.
-
 ## Depends on
 
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
+- [Relative singular cohomology](../../homology-cohomology/relative-cohomology.md)
+- [Short exactness of coefficient cochains for projective chains](../../../../CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-complex-coefficient-functor-2.md): the cochain sequence for the Bockstein.
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
 - [The cup product](../../homology-cohomology/cup-product.md)
 - [The cohomology long exact sequence of a pair](../../homology-cohomology/cohomology-long-exact-sequence-pair.md)
 
 ## Proof depends on
 
+- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md): a family with the stated suspension and Bockstein identities.
+- [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md): equality of any two such families.
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
 - [Classification of unstable cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operations-classification.md)
 - [The cup product](../../homology-cohomology/cup-product.md)

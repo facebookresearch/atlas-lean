@@ -39,21 +39,24 @@ theorem constantCoefficient_latticeEmbedding_apply {V : ModuleCat.{0} ℚ}
     LaurentSeries.coeff_coe_powerSeries (q i) 0
 
 /-- **Constant sections in the Hodge lattice.** If a fixed vector is in the extended
-Hodge step `-p` throughout a ball of positive radius about zero contained in the unit disk,
-its coordinatewise constant power series represents an element of the completed lattice
-at degree `p`. -/
+Hodge step `-p` throughout a ball of positive radius about zero, its coordinatewise constant
+power series represents an element of the completed lattice at degree `p`. The ball need not
+lie in the unit disk; a ball contained in the unit disk is a special case. -/
 theorem latticeEmbedding_const_mem_hodgeLattice {V : ModuleCat.{0} ℚ}
     (C : RationalComplexification V) {r : ℕ}
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) {w : ℤ}
     {H : PolarizedPeriodVariation C e w} {b : ℕ} (E : PeriodExtension C e H b) (p : ℤ)
     (v : C.complexSpace) {ε : ℝ} (hε : 0 < ε)
-    (hεU : Metric.ball (0 : ℂ) ε ⊆ {t : ℂ | ‖t‖ < 1})
     (hv : ∀ t ∈ Metric.ball (0 : ℂ) ε, v ∈ E.F t (-p)) :
     latticeEmbedding r (fun i ↦ PowerSeries.C (e v i)) ∈ hodgeLattice C e H b E p := by
   apply Submodule.subset_span
-  refine ⟨ε, hε, hεU, fun _ ↦ e v, differentiableOn_const (e v), ?_, ?_⟩
+  -- Shrink the radius to `min ε 1`, so that the ball lies in the unit disk.
+  refine ⟨min ε 1, lt_min hε one_pos, fun t ht ↦ ?_, fun _ ↦ e v, differentiableOn_const (e v),
+    ?_, ?_⟩
+  · have : ‖t‖ < min ε 1 := by simpa using ht
+    exact lt_of_lt_of_le this (min_le_right _ _)
   · intro t ht
-    simpa only [e.symm_apply_apply] using hv t ht
+    simpa only [e.symm_apply_apply] using hv t (Metric.ball_subset_ball (min_le_left _ _) ht)
   · congr 1
     funext i
     ext n

@@ -37,14 +37,11 @@ where in the input $\tilde x\subseteq\mathrm{n}(N)$ is duplicate-free and binds 
 - [Valid psi-calculus parameters](valid-psi-calculus-parameters.md)
 - [Psi-calculus frames and their entailment](psi-calculus-frame.md)
 - [Syntax of psi-calculus agents](psi-calculus-agent-syntax.md)
+- [Frame of a psi-calculus agent](psi-calculus-agent-frame.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-The remaining statement prerequisite is the recursive frame-of-agent map $\mathcal F$ from Definition 2.7: an assertion agent gives its assertion with no binders, parallel composition composes the two frames, restriction adds a frame binder, and nil, input, output, case, and replication give the unit frame.
 
 ## Sources
 

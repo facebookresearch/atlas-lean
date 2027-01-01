@@ -29,7 +29,7 @@ example : ((2 : ℝ) ^ (0 - 1))⁻¹ = 1 := by norm_num
 
 /-- The minimax bound applied to `X^2`: its sup norm `1` on `[-1, 1]` is at least `1/2`. -/
 example : ((2 : ℝ) ^ (2 - 1))⁻¹ ≤ 1 :=
-  inv_two_pow_le_of_forall_abs_eval_le (p := X ^ 2) (monic_X_pow 2) (natDegree_X_pow 2)
+  inv_two_pow_le_of_forall_abs_eval_le (p := X ^ 2) (monic_X_pow 2) (natDegree_X_pow 2).le
     (fun x hx => by
       have : |x| ≤ 1 := abs_le.2 hx
       simp only [eval_pow, eval_X, abs_pow]
@@ -38,7 +38,7 @@ example : ((2 : ℝ) ^ (2 - 1))⁻¹ ≤ 1 :=
 /-- A monic linear polynomial `X + c` has maximum modulus at least `1` on `[-1, 1]`. -/
 example (c M : ℝ) (hM : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |(X + Polynomial.C c).eval x| ≤ M) :
     1 ≤ M := by
-  have := inv_two_pow_le_of_forall_abs_eval_le (monic_X_add_C c) (natDegree_X_add_C c) hM
+  have := inv_two_pow_le_of_forall_abs_eval_le (monic_X_add_C c) (natDegree_X_add_C c).le hM
   simpa using this
 
 /-- Equality case: a monic quadratic bounded by `1/2` on `[-1, 1]` is `X^2 - 1/2`. -/

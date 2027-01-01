@@ -261,26 +261,6 @@ lemma PeriodicGraph.orbitBox_card_le_quadratic
     _ = (2 * n + 1) ^ 2 * P.fundamentalDomain.card := by
       rw [Finset.card_product, ← boxSV_boxF_eq_toFinset, boxSV_card_boxF]
 
-lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
-    {E : Type*}
-    (mu nu : ProbabilityMeasure (ConfigSpace E))
-    (h : ∀ (s : Finset E) (S : Set (∀ _i : s, Bool)),
-      (mu : Measure (ConfigSpace E)).real (cylinder s S) =
-        (nu : Measure (ConfigSpace E)).real (cylinder s S)) :
-    mu = nu := by
-  apply ProbabilityMeasure.toMeasure_injective
-  apply ext_of_generate_finite (measurableCylinders (fun _ : E => Bool))
-    generateFrom_measurableCylinders.symm isPiSystem_measurableCylinders
-  · intro C hC
-    rw [mem_measurableCylinders] at hC
-    obtain ⟨s, S, _hS, rfl⟩ := hC
-    have hreal := h s S
-    unfold Measure.real at hreal
-    exact (ENNReal.toReal_eq_toReal_iff'
-      (measure_ne_top (mu : Measure (ConfigSpace E)) (cylinder s S))
-      (measure_ne_top (nu : Measure (ConfigSpace E)) (cylinder s S))).mp hreal
-  · rw [measure_univ, measure_univ]
-
 /-! ## D. Dual percolation -/
 
 lemma percolationEvent_measurableSet (P : PeriodicGraph V) :

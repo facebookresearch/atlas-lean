@@ -1,10 +1,12 @@
 # Probabilistic serial mechanism with quotas
 
-In the [random assignment model with quotas](random-assignment-with-quotas-and-ordinal-axioms.md), the *probabilistic serial mechanism* $\mathrm{PS}$ maps each profile $\succ$ to the outcome of the *simultaneous eating algorithm*: treat each object type $a$ as an infinitely divisible good with supply $q_a$; during the time interval $[0, 1]$ every agent eats, at unit speed, from his most preferred object type that is not yet exhausted, switching whenever that type runs out. The source states that the procedure ends after at most $|N|$ steps, when every agent has eaten exactly one unit, at time $1$; $\mathrm{PS}_{i,a}(\succ)$ is the amount of $a$ that agent $i$ has eaten.
+In the random assignment model with quotas ([Supplies of object types](supply.md), [Random assignment](is-random-assignment.md), [Mechanism](is-mechanism.md)), the *probabilistic serial mechanism* $\mathrm{PS}$ maps each profile $\succ$ to the outcome of the *simultaneous eating algorithm*: treat each object type $a$ as an infinitely divisible good with supply $q_a$; during the time interval $[0, 1]$ every agent eats, at unit speed, from his most preferred object type that is not yet exhausted, switching whenever that type runs out. The source states that the procedure ends after at most $|N|$ steps, when every agent has eaten exactly one unit, at time $1$; $\mathrm{PS}_{i,a}(\succ)$ is the amount of $a$ that agent $i$ has eaten.
 
 ## Depends on
 
-- [Random assignment with quotas and ordinal axioms](random-assignment-with-quotas-and-ordinal-axioms.md)
+- [Supplies of object types](supply.md)
+- [Random assignment](is-random-assignment.md)
+- [Mechanism](is-mechanism.md)
 
 ## Proof depends on
 

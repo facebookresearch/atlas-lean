@@ -44,9 +44,9 @@ example (N : ℕ) (hN : 0 < N) (x y : ℝ) :
       bregman (fun p : ℝ × ℝ => (p.1 ^ 2 + p.2 ^ 2) / 2) (fun p => lf p.1 p.2)
         ((3 / 4) ^ 0, (3 / 4) ^ 0) (x, y) / ((1 / 4) * N) := by
   refine mirror_prox_saddle_le (fun p : ℝ × ℝ => (p.1 ^ 2 + p.2 ^ 2) / 2) (fun p => lf p.1 p.2)
-    (γ := 1 / 4) (L := 4) (f := fun p : ℝ × ℝ => p.1 ^ 2 - p.2 ^ 2) (x := x) (y := y) one_pos
+    (α := 1) (γ := 1 / 4) (L := 4) (f := fun p : ℝ × ℝ => p.1 ^ 2 - p.2 ^ 2) (x := x) (y := y)
     (by norm_num) (by norm_num) (X := Set.univ) (Y := Set.univ)
-    (fun p _ q _ => ?_) (fun yy _ => ?_) (fun xx _ => ?_) (fun p => lf (2 * p.1) (2 * p.2))
+    (fun p _ q _ => ?_) convex_univ convex_univ (fun p => lf (2 * p.1) (2 * p.2))
     (fun p => (2 * p.1) • ContinuousLinearMap.id ℝ ℝ)
     (fun p => (-2 * p.2) • ContinuousLinearMap.id ℝ ℝ) (fun p q => ?_) (fun p _ x' _ => ?_)
     (fun p _ y' _ => ?_) (fun a _ b _ => ?_) (z := fun t => ((3 / 4) ^ t, (3 / 4) ^ t))
@@ -60,14 +60,6 @@ example (N : ℕ) (hN : 0 < N) (x y : ℝ) :
       · rw [max_eq_right h, sq_abs]; simp only [Prod.snd_sub]; nlinarith [sq_nonneg (q.1 - p.1)]
       · rw [max_eq_left h, sq_abs]; simp only [Prod.fst_sub]; nlinarith [sq_nonneg (q.2 - p.2)]
     nlinarith
-  · have e : (fun x : ℝ => (x, yy).1 ^ 2 - (x, yy).2 ^ 2) = fun x => x ^ 2 + -(yy ^ 2) := by
-      funext x; simp only; ring
-    rw [e]
-    exact (Even.convexOn_pow even_two).add_const _
-  · have e : (fun y : ℝ => (xx, y).1 ^ 2 - (xx, y).2 ^ 2) = fun y => -(y ^ 2) + xx ^ 2 := by
-      funext y; simp only; ring
-    rw [e]
-    exact (Even.convexOn_pow even_two).neg.add_const _
   · simp [lf_apply]
   · simp; nlinarith [sq_nonneg (x' - p.1)]
   · simp; nlinarith [sq_nonneg (y' - p.2)]

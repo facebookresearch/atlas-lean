@@ -32,14 +32,15 @@ $$T\ \stackrel{d}=\ \tau+\operatorname{Exp}(1/c_A),
 \qquad\mathbb E D=\theta(\tau+c_A),$$
 
 where the last identity requires the stated
-[Poisson mutation-marking assumptions](expected-pairwise-differences-equal-theta-times.md).
+[Poisson mutation-marking assumptions](pairwise-mutation-counts/branch-law.md).
 For two genes initially in the same isolated population $i$, instead
 $\mathbb E T=c_i(1-e^{-\tau/c_i})+c_Ae^{-\tau/c_i}$.
 At $\tau=0$ all initial pair states have the ancestral exponential law.
 
 ## Depends on
 
-- [Pairwise mutation-count identity](expected-pairwise-differences-equal-theta-times.md)
+- [Two-branch Poisson marking and the conditional pair-count law](pairwise-mutation-counts/branch-law.md)
+- [Pairwise mutation-count identity](pairwise-mutation-counts/mean-differences.md)
 
 ## Proof depends on
 

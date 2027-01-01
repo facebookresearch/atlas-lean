@@ -10,6 +10,8 @@
 
 - [Henkin semantics for second-order logic](henkin-semantics-for-second-order-logic.md)
 - [Henkin completeness of Church's simple type theory](henkin-completeness-of-church-s-simple-type-theory.md)
+- [Church's simple type theory](church-s-simple-type-theory/README.md)
+- [Proof of Henkin completeness of Church's simple type theory](proof-of-henkin-completeness-of-church-s-simple/README.md)
 
 - [Higher-order unification](higher-order-unification/README.md)
 - [Kan filling in cubical type theories](kan-filling-in-cubical-type-theories/README.md)
@@ -26,3 +28,6 @@
 - [Quotients of polynomial functors](quotients-of-polynomial-functors/README.md)
 - [Well-founded trees with specified branching](well-founded-trees-with-specified-branching/README.md)
 - [Coinductive trees from compatible approximations](coinductive-trees-from-compatible-approximations/README.md)
+- [Restricted two-sorted binding signature](restricted-two-sorted-binding-signature.md)
+- [Raw sequents of dependent type theory](raw-sequents-of-dependent-type-theory.md)
+- [Context identification by type equality](context-identification-by-type-equality.md)

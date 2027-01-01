@@ -209,278 +209,366 @@ private theorem outer_eq_of_kraus_eq {r s : Type*} [Fintype r] [Fintype s]
     _ = choiMatrix (kraus L) := by rw [hEq]
     _ = vecColMat L * (vecColMat L)ᴴ := choi_eq_vecColMat_mul L
 
--- Generic outer-factor lemma: independent columns of A and A*Aᴴ = B*Bᴴ gives isometry
+-- Generic outer-factor lemma: independent columns of A and A*Aᴴ = B*Bᴴ gives isometry.
+-- The row index `h` is arbitrary; finiteness of `h` is not needed.
 
-private theorem exists_isometry_of_outer_eq {h r s : Type*} [Finite h] [Fintype r] [Fintype s]
+private theorem exists_isometry_of_outer_eq {h r s : Type*} [Fintype r] [Fintype s]
     [DecidableEq r]
     (A : Matrix h r ℂ) (B : Matrix h s ℂ)
     (hLI : LinearIndependent ℂ A.col)
     (hOuter : A * Aᴴ = B * Bᴴ) :
     ∃ C : Matrix s r ℂ, Matrix.IsIsometry C ∧ B = A * Cᵀ := by
   classical
-  let : Fintype h := Fintype.ofFinite h
-  by_cases hr : Fintype.card r = 0
-  · have hEmpty : IsEmpty r := Fintype.card_eq_zero_iff.mp hr
-    have hUniv : (Finset.univ : Finset r) = ∅ := Finset.univ_eq_empty_iff.mpr hEmpty
-    have hAZero : A * Aᴴ = 0 := by
-      ext x y
-      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
-      rw [hUniv]
-      simp
-    have hBZero : B * Bᴴ = 0 := by
-      rw [← hOuter, hAZero]
-    have hB_eq_zero : B = 0 := by
-      let bLin : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ h := Matrix.toEuclideanLin B
-      have hb_mul : Matrix.toEuclideanLin (B * Bᴴ) = bLin ∘ₗ bLin.adjoint := by
+  -- Finite row sets: the isometry is read off from the ranges of `A` and `B`.
+  have hFin : ∀ (T : Finset h) (A : Matrix T r ℂ) (B : Matrix T s ℂ),
+      LinearIndependent ℂ A.col → A * Aᴴ = B * Bᴴ →
+        ∃ C : Matrix s r ℂ, Matrix.IsIsometry C ∧ B = A * Cᵀ := by
+    intro T A B hLI hOuter
+    by_cases hr : Fintype.card r = 0
+    · have hEmpty : IsEmpty r := Fintype.card_eq_zero_iff.mp hr
+      have hUniv : (Finset.univ : Finset r) = ∅ := Finset.univ_eq_empty_iff.mpr hEmpty
+      have hAZero : A * Aᴴ = 0 := by
+        ext x y
+        simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
+        rw [hUniv]
+        simp
+      have hBZero : B * Bᴴ = 0 := by
+        rw [← hOuter, hAZero]
+      have hB_eq_zero : B = 0 := by
+        let bLin : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ T := Matrix.toEuclideanLin B
+        have hb_mul : Matrix.toEuclideanLin (B * Bᴴ) = bLin ∘ₗ bLin.adjoint := by
+          calc
+            Matrix.toEuclideanLin (B * Bᴴ)
+                = Matrix.toLpLin 2 2 (B * Bᴴ) := rfl
+            _ = Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := by
+                rw [Matrix.toLpLin_mul_same]
+            _ = bLin ∘ₗ Matrix.toEuclideanLin (Bᴴ) := rfl
+            _ = bLin ∘ₗ bLin.adjoint := by
+                rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+        have hZeroComp : bLin ∘ₗ bLin.adjoint = 0 := by
+          have hMapZero : Matrix.toEuclideanLin (B * Bᴴ) =
+              (0 : EuclideanSpace ℂ T →ₗ[ℂ] EuclideanSpace ℂ T) := by
+            rw [hBZero]
+            simp
+          rw [hb_mul] at hMapZero
+          exact hMapZero
+        have hRangeZero : bLin.range = ⊥ := by
+          have hRangeEq : (bLin ∘ₗ bLin.adjoint).range = bLin.range :=
+            LinearMap.range_self_comp_adjoint bLin
+          rw [hZeroComp, LinearMap.range_zero] at hRangeEq
+          exact hRangeEq.symm
+        have hBLinZero : bLin = 0 := by
+          rw [← LinearMap.range_eq_bot]
+          exact hRangeZero
+        have hMapEq : Matrix.toEuclideanLin B =
+            (0 : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ T) := hBLinZero
+        have hZeroMat : Matrix.toEuclideanLin (0 : Matrix T s ℂ) =
+            (0 : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ T) := by
+          simp
+        have hEq : Matrix.toEuclideanLin B = Matrix.toEuclideanLin (0 : Matrix T s ℂ) := by
+          rw [hMapEq, hZeroMat]
+        exact (Matrix.toEuclideanLin (m := T) (n := s)).injective hEq
+      let C : Matrix s r ℂ := 0
+      have hC_iso : Matrix.IsIsometry C := by
+        ext i j
+        exact (hEmpty.false i).elim
+      have hB_eq : B = A * Cᵀ := by
+        rw [hB_eq_zero]
+        ext x y
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.zero_apply, C]
+        rw [hUniv]
+        simp
+      exact ⟨C, hC_iso, hB_eq⟩
+    · have hCardPos : 0 < Fintype.card r := Nat.pos_of_ne_zero hr
+      have hNonempty : Nonempty r := Fintype.card_pos_iff.mp hCardPos
+      have hMulInj : Function.Injective A.mulVec := by
+        rwa [Matrix.mulVec_injective_iff]
+      let a : EuclideanSpace ℂ r →ₗ[ℂ] EuclideanSpace ℂ T := Matrix.toEuclideanLin A
+      let b : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ T := Matrix.toEuclideanLin B
+      have ha_inj : Function.Injective a := by
+        intro x y hxy
+        have hMul : A.mulVec (WithLp.ofLp x) = A.mulVec (WithLp.ofLp y) := by
+          have h1 : Matrix.toEuclideanLin A x = Matrix.toEuclideanLin A y := hxy
+          have h2 : Matrix.toLpLin 2 2 A x = Matrix.toLpLin 2 2 A y := h1
+          rw [Matrix.toLpLin_apply, Matrix.toLpLin_apply] at h2
+          exact WithLp.toLp_injective 2 h2
+        have hOfLpEq : WithLp.ofLp x = WithLp.ofLp y := hMulInj hMul
+        exact WithLp.ofLp_injective 2 hOfLpEq
+      have ha_ker : LinearMap.ker a = ⊥ := LinearMap.ker_eq_bot.mpr ha_inj
+      have hMulTransA : Matrix.toLpLin 2 2 (A * Aᴴ) =
+          Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 (Aᴴ) := by
+        rw [Matrix.toLpLin_mul_same]
+      have hMulTransB : Matrix.toLpLin 2 2 (B * Bᴴ) =
+          Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := by
+        rw [Matrix.toLpLin_mul_same]
+      have ha_adj : Matrix.toEuclideanLin (Aᴴ) = a.adjoint := by
+        simp only [a]
+        rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+      have hb_adj : Matrix.toEuclideanLin (Bᴴ) = b.adjoint := by
+        simp only [b]
+        rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+      have hA_map : Matrix.toEuclideanLin (A * Aᴴ) = a ∘ₗ a.adjoint := by
+        calc
+          Matrix.toEuclideanLin (A * Aᴴ)
+              = Matrix.toLpLin 2 2 (A * Aᴴ) := rfl
+          _ = Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 (Aᴴ) := hMulTransA
+          _ = a ∘ₗ Matrix.toEuclideanLin (Aᴴ) := rfl
+          _ = a ∘ₗ a.adjoint := by rw [ha_adj]
+      have hB_map : Matrix.toEuclideanLin (B * Bᴴ) = b ∘ₗ b.adjoint := by
         calc
           Matrix.toEuclideanLin (B * Bᴴ)
               = Matrix.toLpLin 2 2 (B * Bᴴ) := rfl
-          _ = Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := by
-              rw [Matrix.toLpLin_mul_same]
-          _ = bLin ∘ₗ Matrix.toEuclideanLin (Bᴴ) := rfl
-          _ = bLin ∘ₗ bLin.adjoint := by
-              rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-      have hZeroComp : bLin ∘ₗ bLin.adjoint = 0 := by
-        have hMapZero : Matrix.toEuclideanLin (B * Bᴴ) =
-            (0 : EuclideanSpace ℂ h →ₗ[ℂ] EuclideanSpace ℂ h) := by
-          rw [hBZero]
-          simp
-        rw [hb_mul] at hMapZero
-        exact hMapZero
-      have hRangeZero : bLin.range = ⊥ := by
-        have hRangeEq : (bLin ∘ₗ bLin.adjoint).range = bLin.range :=
-          LinearMap.range_self_comp_adjoint bLin
-        rw [hZeroComp, LinearMap.range_zero] at hRangeEq
-        exact hRangeEq.symm
-      have hBLinZero : bLin = 0 := by
-        rw [← LinearMap.range_eq_bot]
-        exact hRangeZero
-      have hMapEq : Matrix.toEuclideanLin B =
-          (0 : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ h) := hBLinZero
-      have hZeroMat : Matrix.toEuclideanLin (0 : Matrix h s ℂ) =
-          (0 : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ h) := by
-        simp
-      have hEq : Matrix.toEuclideanLin B = Matrix.toEuclideanLin (0 : Matrix h s ℂ) := by
-        rw [hMapEq, hZeroMat]
-      exact (Matrix.toEuclideanLin (m := h) (n := s)).injective hEq
-    let C : Matrix s r ℂ := 0
-    have hC_iso : Matrix.IsIsometry C := by
-      ext i j
-      exact (hEmpty.false i).elim
-    have hB_eq : B = A * Cᵀ := by
-      rw [hB_eq_zero]
-      ext x y
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.zero_apply, C]
-      rw [hUniv]
-      simp
-    exact ⟨C, hC_iso, hB_eq⟩
-  · have hCardPos : 0 < Fintype.card r := Nat.pos_of_ne_zero hr
-    have hNonempty : Nonempty r := Fintype.card_pos_iff.mp hCardPos
-    have hMulInj : Function.Injective A.mulVec := by
-      rwa [Matrix.mulVec_injective_iff]
-    let a : EuclideanSpace ℂ r →ₗ[ℂ] EuclideanSpace ℂ h := Matrix.toEuclideanLin A
-    let b : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ h := Matrix.toEuclideanLin B
-    have ha_inj : Function.Injective a := by
-      intro x y hxy
-      have hMul : A.mulVec (WithLp.ofLp x) = A.mulVec (WithLp.ofLp y) := by
-        have h1 : Matrix.toEuclideanLin A x = Matrix.toEuclideanLin A y := hxy
-        have h2 : Matrix.toLpLin 2 2 A x = Matrix.toLpLin 2 2 A y := h1
-        rw [Matrix.toLpLin_apply, Matrix.toLpLin_apply] at h2
-        exact WithLp.toLp_injective 2 h2
-      have hOfLpEq : WithLp.ofLp x = WithLp.ofLp y := hMulInj hMul
-      exact WithLp.ofLp_injective 2 hOfLpEq
-    have ha_ker : LinearMap.ker a = ⊥ := LinearMap.ker_eq_bot.mpr ha_inj
-    have hMulTransA : Matrix.toLpLin 2 2 (A * Aᴴ) =
-        Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 (Aᴴ) := by
-      rw [Matrix.toLpLin_mul_same]
-    have hMulTransB : Matrix.toLpLin 2 2 (B * Bᴴ) =
-        Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := by
-      rw [Matrix.toLpLin_mul_same]
-    have ha_adj : Matrix.toEuclideanLin (Aᴴ) = a.adjoint := by
-      simp only [a]
-      rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    have hb_adj : Matrix.toEuclideanLin (Bᴴ) = b.adjoint := by
-      simp only [b]
-      rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    have hA_map : Matrix.toEuclideanLin (A * Aᴴ) = a ∘ₗ a.adjoint := by
-      calc
-        Matrix.toEuclideanLin (A * Aᴴ)
-            = Matrix.toLpLin 2 2 (A * Aᴴ) := rfl
-        _ = Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 (Aᴴ) := hMulTransA
-        _ = a ∘ₗ Matrix.toEuclideanLin (Aᴴ) := rfl
-        _ = a ∘ₗ a.adjoint := by rw [ha_adj]
-    have hB_map : Matrix.toEuclideanLin (B * Bᴴ) = b ∘ₗ b.adjoint := by
-      calc
-        Matrix.toEuclideanLin (B * Bᴴ)
-            = Matrix.toLpLin 2 2 (B * Bᴴ) := rfl
-        _ = Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := hMulTransB
-        _ = b ∘ₗ Matrix.toEuclideanLin (Bᴴ) := rfl
-        _ = b ∘ₗ b.adjoint := by rw [hb_adj]
-    have hMapEq : a ∘ₗ a.adjoint = b ∘ₗ b.adjoint := by
-      have h1 : Matrix.toEuclideanLin (A * Aᴴ) = Matrix.toEuclideanLin (B * Bᴴ) := by
-        rw [hOuter]
-      rw [hA_map, hB_map] at h1
-      exact h1
-    have hRangeA : (a ∘ₗ a.adjoint).range = a.range :=
-      LinearMap.range_self_comp_adjoint a
-    have hRangeB : (b ∘ₗ b.adjoint).range = b.range :=
-      LinearMap.range_self_comp_adjoint b
-    have hRangeEq : a.range = b.range := by
-      rw [← hRangeA, ← hRangeB, hMapEq]
-    let bToRange : EuclideanSpace ℂ s →ₗ[ℂ] ↥(a.range) :=
-      b.codRestrict a.range (fun x => by
-        have hbmem : b x ∈ b.range := ⟨x, rfl⟩
-        have : b x ∈ a.range := hRangeEq ▸ hbmem
-        exact this)
-    let aRangeRestrict : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range) := a.rangeRestrict
-    have ha_eq : a = a.range.subtype ∘ₗ aRangeRestrict := by
-      apply LinearMap.ext
-      intro x
-      rfl
-    have hb_eq : b = a.range.subtype ∘ₗ bToRange := by
-      apply LinearMap.ext
-      intro x
-      simp only [LinearMap.comp_apply, bToRange, LinearMap.codRestrict_apply,
-        Submodule.subtype_apply]
-    have haRR_inj : Function.Injective aRangeRestrict := by
-      intro x y hxy
-      have hxy' : a x = a y := by
-        have h1 : (aRangeRestrict x : EuclideanSpace ℂ h) = a x := rfl
-        have h2 : (aRangeRestrict y : EuclideanSpace ℂ h) = a y := rfl
-        have h3 : (aRangeRestrict x : EuclideanSpace ℂ h) =
-            (aRangeRestrict y : EuclideanSpace ℂ h) := by
-          have : (aRangeRestrict x : ↥(a.range)) = aRangeRestrict y := hxy
-          exact congrArg Subtype.val this
-        rw [h1, h2] at h3
-        exact h3
-      exact ha_inj hxy'
-    have haRR_range_top : aRangeRestrict.range = ⊤ := by
-      rw [Submodule.eq_top_iff']
-      intro ⟨y, hy⟩
-      rw [LinearMap.mem_range]
-      obtain ⟨x, hx⟩ := LinearMap.mem_range.mp hy
-      use x
-      apply Subtype.ext
-      exact hx
-    have haRR_surj : Function.Surjective aRangeRestrict := by
-      rw [← LinearMap.range_eq_top]
-      exact haRR_range_top
-    have haRR_bij : Function.Bijective aRangeRestrict :=
-      ⟨haRR_inj, haRR_surj⟩
-    let aEquiv : EuclideanSpace ℂ r ≃ₗ[ℂ] ↥(a.range) :=
-      LinearEquiv.ofBijective aRangeRestrict haRR_bij
-    have haEquiv_coe : (aEquiv : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range)) = aRangeRestrict := rfl
-    let D : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ r :=
-      (aEquiv.symm : ↥(a.range) →ₗ[ℂ] EuclideanSpace ℂ r) ∘ₗ bToRange
-    have hIdComp : aRangeRestrict ∘ₗ
-        (aEquiv.symm : ↥(a.range) →ₗ[ℂ] EuclideanSpace ℂ r) = LinearMap.id := by
-      apply LinearMap.ext
-      intro y
-      calc
-        (aRangeRestrict ∘ₗ (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) y
-            = aRangeRestrict (aEquiv.symm y) := rfl
-        _ = (aEquiv : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range)) (aEquiv.symm y) := by
-            rw [haEquiv_coe]
-        _ = y := aEquiv.apply_symm_apply y
-    -- Show a ∘ D = b via pointwise reasoning to avoid dependent rewrite issues
-    have h_a_comp_D : a ∘ₗ D = b := by
-      apply LinearMap.ext
-      intro x
-      calc
-        (a ∘ₗ D) x = a (D x) := rfl
-        _ = a.range.subtype (aRangeRestrict (D x)) := rfl
-        _ = a.range.subtype
-              ((aRangeRestrict ∘ₗ (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) (bToRange x)) := by
-            simp only [D, LinearMap.comp_apply]
-        _ = a.range.subtype (bToRange x) := by
-            have hIdApply : (aRangeRestrict ∘ₗ
-                (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) (bToRange x) = bToRange x := by
-              have h := DFunLike.congr_fun hIdComp (bToRange x)
-              simpa [LinearMap.comp_apply] using h
-            rw [hIdApply]
-        _ = b x := by
-            simp only [bToRange, LinearMap.codRestrict_apply,
-              Submodule.subtype_apply]
-    have h1 : a ∘ₗ a.adjoint = a ∘ₗ D ∘ₗ D.adjoint ∘ₗ a.adjoint := by
-      calc
-        a ∘ₗ a.adjoint = b ∘ₗ b.adjoint := hMapEq
-        _ = (a ∘ₗ D) ∘ₗ (a ∘ₗ D).adjoint := by rw [h_a_comp_D]
-        _ = (a ∘ₗ D) ∘ₗ (D.adjoint ∘ₗ a.adjoint) := by rw [LinearMap.adjoint_comp]
-        _ = a ∘ₗ D ∘ₗ D.adjoint ∘ₗ a.adjoint := by simp only [LinearMap.comp_assoc]
-    have h2 : a.adjoint = D ∘ₗ D.adjoint ∘ₗ a.adjoint := by
-      apply LinearMap.ext
-      intro y
-      apply ha_inj
-      have hEq : a (a.adjoint y) = a ((D ∘ₗ D.adjoint ∘ₗ a.adjoint) y) := by
-        have hh := DFunLike.congr_fun h1 y
-        simpa [LinearMap.comp_apply] using hh
-      exact hEq
-    have hAdj_surj : Function.Surjective a.adjoint := by
-      have hBot : a.ker = ⊥ := ha_ker
-      have hOrth : a.kerᗮ = a.adjoint.range := LinearMap.orthogonal_ker a
-      have hTop : (⊥ : Submodule ℂ (EuclideanSpace ℂ r))ᗮ = ⊤ := by
-        rw [Submodule.bot_orthogonal_eq_top]
-      have hRangeTop : a.adjoint.range = ⊤ := by
-        rw [← hOrth, hBot, hTop]
-      rw [LinearMap.range_eq_top] at hRangeTop
-      exact hRangeTop
-    have hDDt_id : D ∘ₗ D.adjoint = LinearMap.id := by
-      apply LinearMap.ext
-      intro z
-      obtain ⟨y, hy⟩ := hAdj_surj z
-      calc
-        (D ∘ₗ D.adjoint) z = (D ∘ₗ D.adjoint) (a.adjoint y) := by rw [hy]
-        _ = a.adjoint y := by
-          have hh := DFunLike.congr_fun h2 y
-          have hh' : (D ∘ₗ D.adjoint) (a.adjoint y) = a.adjoint y := by
-            simpa [LinearMap.comp_apply] using hh.symm
-          exact hh'
-        _ = z := by rw [hy]
-    let Dm : Matrix r s ℂ := (Matrix.toEuclideanLin (m := r) (n := s)).symm D
-    have hDm_eq : Matrix.toEuclideanLin Dm = D := by simp [Dm]
-    have hDm_conj : Dm * Dmᴴ = 1 := by
-      have hMap : Matrix.toEuclideanLin (Dm * Dmᴴ) = D ∘ₗ D.adjoint := by
+          _ = Matrix.toLpLin 2 2 B ∘ₗ Matrix.toLpLin 2 2 (Bᴴ) := hMulTransB
+          _ = b ∘ₗ Matrix.toEuclideanLin (Bᴴ) := rfl
+          _ = b ∘ₗ b.adjoint := by rw [hb_adj]
+      have hMapEq : a ∘ₗ a.adjoint = b ∘ₗ b.adjoint := by
+        have h1 : Matrix.toEuclideanLin (A * Aᴴ) = Matrix.toEuclideanLin (B * Bᴴ) := by
+          rw [hOuter]
+        rw [hA_map, hB_map] at h1
+        exact h1
+      have hRangeA : (a ∘ₗ a.adjoint).range = a.range :=
+        LinearMap.range_self_comp_adjoint a
+      have hRangeB : (b ∘ₗ b.adjoint).range = b.range :=
+        LinearMap.range_self_comp_adjoint b
+      have hRangeEq : a.range = b.range := by
+        rw [← hRangeA, ← hRangeB, hMapEq]
+      let bToRange : EuclideanSpace ℂ s →ₗ[ℂ] ↥(a.range) :=
+        b.codRestrict a.range (fun x => by
+          have hbmem : b x ∈ b.range := ⟨x, rfl⟩
+          have : b x ∈ a.range := hRangeEq ▸ hbmem
+          exact this)
+      let aRangeRestrict : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range) := a.rangeRestrict
+      have ha_eq : a = a.range.subtype ∘ₗ aRangeRestrict := by
+        apply LinearMap.ext
+        intro x
+        rfl
+      have hb_eq : b = a.range.subtype ∘ₗ bToRange := by
+        apply LinearMap.ext
+        intro x
+        simp only [LinearMap.comp_apply, bToRange, LinearMap.codRestrict_apply,
+          Submodule.subtype_apply]
+      have haRR_inj : Function.Injective aRangeRestrict := by
+        intro x y hxy
+        have hxy' : a x = a y := by
+          have h1 : (aRangeRestrict x : EuclideanSpace ℂ T) = a x := rfl
+          have h2 : (aRangeRestrict y : EuclideanSpace ℂ T) = a y := rfl
+          have h3 : (aRangeRestrict x : EuclideanSpace ℂ T) =
+              (aRangeRestrict y : EuclideanSpace ℂ T) := by
+            have : (aRangeRestrict x : ↥(a.range)) = aRangeRestrict y := hxy
+            exact congrArg Subtype.val this
+          rw [h1, h2] at h3
+          exact h3
+        exact ha_inj hxy'
+      have haRR_range_top : aRangeRestrict.range = ⊤ := by
+        rw [Submodule.eq_top_iff']
+        intro ⟨y, hy⟩
+        rw [LinearMap.mem_range]
+        obtain ⟨x, hx⟩ := LinearMap.mem_range.mp hy
+        use x
+        apply Subtype.ext
+        exact hx
+      have haRR_surj : Function.Surjective aRangeRestrict := by
+        rw [← LinearMap.range_eq_top]
+        exact haRR_range_top
+      have haRR_bij : Function.Bijective aRangeRestrict :=
+        ⟨haRR_inj, haRR_surj⟩
+      let aEquiv : EuclideanSpace ℂ r ≃ₗ[ℂ] ↥(a.range) :=
+        LinearEquiv.ofBijective aRangeRestrict haRR_bij
+      have haEquiv_coe : (aEquiv : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range)) = aRangeRestrict := rfl
+      let D : EuclideanSpace ℂ s →ₗ[ℂ] EuclideanSpace ℂ r :=
+        (aEquiv.symm : ↥(a.range) →ₗ[ℂ] EuclideanSpace ℂ r) ∘ₗ bToRange
+      have hIdComp : aRangeRestrict ∘ₗ
+          (aEquiv.symm : ↥(a.range) →ₗ[ℂ] EuclideanSpace ℂ r) = LinearMap.id := by
+        apply LinearMap.ext
+        intro y
         calc
-          Matrix.toEuclideanLin (Dm * Dmᴴ)
-              = Matrix.toLpLin 2 2 (Dm * Dmᴴ) := rfl
-          _ = Matrix.toLpLin 2 2 Dm ∘ₗ Matrix.toLpLin 2 2 (Dmᴴ) := by
-              rw [Matrix.toLpLin_mul_same]
-          _ = D ∘ₗ Matrix.toEuclideanLin (Dmᴴ) := by rw [hDm_eq]
-          _ = D ∘ₗ D.adjoint := by
-            rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hDm_eq]
-      have hId : Matrix.toEuclideanLin (1 : Matrix r r ℂ) = LinearMap.id := by simp
-      have hEq : Matrix.toEuclideanLin (Dm * Dmᴴ) =
-          Matrix.toEuclideanLin (1 : Matrix r r ℂ) := by rw [hMap, hDDt_id, hId]
-      exact (Matrix.toEuclideanLin (m := r) (n := r)).injective hEq
-    let C : Matrix s r ℂ := Dmᵀ
-    have hC_iso : Matrix.IsIsometry C := by
-      have : Cᴴ * C = (1 : Matrix r r ℂ) := by
+          (aRangeRestrict ∘ₗ (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) y
+              = aRangeRestrict (aEquiv.symm y) := rfl
+          _ = (aEquiv : EuclideanSpace ℂ r →ₗ[ℂ] ↥(a.range)) (aEquiv.symm y) := by
+              rw [haEquiv_coe]
+          _ = y := aEquiv.apply_symm_apply y
+      -- Show a ∘ D = b via pointwise reasoning to avoid dependent rewrite issues
+      have h_a_comp_D : a ∘ₗ D = b := by
+        apply LinearMap.ext
+        intro x
         calc
-          Cᴴ * C = (Dmᵀ)ᴴ * Dmᵀ := rfl
-          _ = (Dmᴴ)ᵀ * Dmᵀ := by rw [Matrix.conjTranspose_transpose_eq_transpose_conjTranspose]
-          _ = (Dm * Dmᴴ)ᵀ := by rw [← Matrix.transpose_mul]
-          _ = (1 : Matrix r r ℂ)ᵀ := by rw [hDm_conj]
-          _ = 1 := by rw [Matrix.transpose_one]
-      exact this
-    have hB_eq : B = A * Cᵀ := by
-      have hCTrans : Cᵀ = Dm := by simp [C]
-      have hAB : A * Dm = B := by
-        have hMapA : Matrix.toEuclideanLin (A * Dm) = a ∘ₗ D := by
+          (a ∘ₗ D) x = a (D x) := rfl
+          _ = a.range.subtype (aRangeRestrict (D x)) := rfl
+          _ = a.range.subtype
+                ((aRangeRestrict ∘ₗ (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) (bToRange x)) := by
+              simp only [D, LinearMap.comp_apply]
+          _ = a.range.subtype (bToRange x) := by
+              have hIdApply : (aRangeRestrict ∘ₗ
+                  (aEquiv.symm : ↥(a.range) →ₗ[ℂ] _)) (bToRange x) = bToRange x := by
+                have h := DFunLike.congr_fun hIdComp (bToRange x)
+                simpa [LinearMap.comp_apply] using h
+              rw [hIdApply]
+          _ = b x := by
+              simp only [bToRange, LinearMap.codRestrict_apply,
+                Submodule.subtype_apply]
+      have h1 : a ∘ₗ a.adjoint = a ∘ₗ D ∘ₗ D.adjoint ∘ₗ a.adjoint := by
+        calc
+          a ∘ₗ a.adjoint = b ∘ₗ b.adjoint := hMapEq
+          _ = (a ∘ₗ D) ∘ₗ (a ∘ₗ D).adjoint := by rw [h_a_comp_D]
+          _ = (a ∘ₗ D) ∘ₗ (D.adjoint ∘ₗ a.adjoint) := by rw [LinearMap.adjoint_comp]
+          _ = a ∘ₗ D ∘ₗ D.adjoint ∘ₗ a.adjoint := by simp only [LinearMap.comp_assoc]
+      have h2 : a.adjoint = D ∘ₗ D.adjoint ∘ₗ a.adjoint := by
+        apply LinearMap.ext
+        intro y
+        apply ha_inj
+        have hEq : a (a.adjoint y) = a ((D ∘ₗ D.adjoint ∘ₗ a.adjoint) y) := by
+          have hh := DFunLike.congr_fun h1 y
+          simpa [LinearMap.comp_apply] using hh
+        exact hEq
+      have hAdj_surj : Function.Surjective a.adjoint := by
+        have hBot : a.ker = ⊥ := ha_ker
+        have hOrth : a.kerᗮ = a.adjoint.range := LinearMap.orthogonal_ker a
+        have hTop : (⊥ : Submodule ℂ (EuclideanSpace ℂ r))ᗮ = ⊤ := by
+          rw [Submodule.bot_orthogonal_eq_top]
+        have hRangeTop : a.adjoint.range = ⊤ := by
+          rw [← hOrth, hBot, hTop]
+        rw [LinearMap.range_eq_top] at hRangeTop
+        exact hRangeTop
+      have hDDt_id : D ∘ₗ D.adjoint = LinearMap.id := by
+        apply LinearMap.ext
+        intro z
+        obtain ⟨y, hy⟩ := hAdj_surj z
+        calc
+          (D ∘ₗ D.adjoint) z = (D ∘ₗ D.adjoint) (a.adjoint y) := by rw [hy]
+          _ = a.adjoint y := by
+            have hh := DFunLike.congr_fun h2 y
+            have hh' : (D ∘ₗ D.adjoint) (a.adjoint y) = a.adjoint y := by
+              simpa [LinearMap.comp_apply] using hh.symm
+            exact hh'
+          _ = z := by rw [hy]
+      let Dm : Matrix r s ℂ := (Matrix.toEuclideanLin (m := r) (n := s)).symm D
+      have hDm_eq : Matrix.toEuclideanLin Dm = D := by simp [Dm]
+      have hDm_conj : Dm * Dmᴴ = 1 := by
+        have hMap : Matrix.toEuclideanLin (Dm * Dmᴴ) = D ∘ₗ D.adjoint := by
           calc
-            Matrix.toEuclideanLin (A * Dm)
-                = Matrix.toLpLin 2 2 (A * Dm) := rfl
-            _ = Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 Dm := by
-              rw [Matrix.toLpLin_mul_same]
-            _ = a ∘ₗ D := by rw [hDm_eq]
-        have hMapB : Matrix.toEuclideanLin B = b := rfl
-        have hEqMap : Matrix.toEuclideanLin (A * Dm) = Matrix.toEuclideanLin B := by
-          rw [hMapA, h_a_comp_D, hMapB]
-        exact (Matrix.toEuclideanLin (m := h) (n := s)).injective hEqMap
-      calc
-        B = A * Dm := hAB.symm
-        _ = A * Cᵀ := by rw [← hCTrans]
-    exact ⟨C, hC_iso, hB_eq⟩
-
+            Matrix.toEuclideanLin (Dm * Dmᴴ)
+                = Matrix.toLpLin 2 2 (Dm * Dmᴴ) := rfl
+            _ = Matrix.toLpLin 2 2 Dm ∘ₗ Matrix.toLpLin 2 2 (Dmᴴ) := by
+                rw [Matrix.toLpLin_mul_same]
+            _ = D ∘ₗ Matrix.toEuclideanLin (Dmᴴ) := by rw [hDm_eq]
+            _ = D ∘ₗ D.adjoint := by
+              rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hDm_eq]
+        have hId : Matrix.toEuclideanLin (1 : Matrix r r ℂ) = LinearMap.id := by simp
+        have hEq : Matrix.toEuclideanLin (Dm * Dmᴴ) =
+            Matrix.toEuclideanLin (1 : Matrix r r ℂ) := by rw [hMap, hDDt_id, hId]
+        exact (Matrix.toEuclideanLin (m := r) (n := r)).injective hEq
+      let C : Matrix s r ℂ := Dmᵀ
+      have hC_iso : Matrix.IsIsometry C := by
+        have : Cᴴ * C = (1 : Matrix r r ℂ) := by
+          calc
+            Cᴴ * C = (Dmᵀ)ᴴ * Dmᵀ := rfl
+            _ = (Dmᴴ)ᵀ * Dmᵀ := by rw [Matrix.conjTranspose_transpose_eq_transpose_conjTranspose]
+            _ = (Dm * Dmᴴ)ᵀ := by rw [← Matrix.transpose_mul]
+            _ = (1 : Matrix r r ℂ)ᵀ := by rw [hDm_conj]
+            _ = 1 := by rw [Matrix.transpose_one]
+        exact this
+      have hB_eq : B = A * Cᵀ := by
+        have hCTrans : Cᵀ = Dm := by simp [C]
+        have hAB : A * Dm = B := by
+          have hMapA : Matrix.toEuclideanLin (A * Dm) = a ∘ₗ D := by
+            calc
+              Matrix.toEuclideanLin (A * Dm)
+                  = Matrix.toLpLin 2 2 (A * Dm) := rfl
+              _ = Matrix.toLpLin 2 2 A ∘ₗ Matrix.toLpLin 2 2 Dm := by
+                rw [Matrix.toLpLin_mul_same]
+              _ = a ∘ₗ D := by rw [hDm_eq]
+          have hMapB : Matrix.toEuclideanLin B = b := rfl
+          have hEqMap : Matrix.toEuclideanLin (A * Dm) = Matrix.toEuclideanLin B := by
+            rw [hMapA, h_a_comp_D, hMapB]
+          exact (Matrix.toEuclideanLin (m := T) (n := s)).injective hEqMap
+        calc
+          B = A * Dm := hAB.symm
+          _ = A * Cᵀ := by rw [← hCTrans]
+      exact ⟨C, hC_iso, hB_eq⟩
+  -- Arbitrary rows: finitely many rows already separate vectors in `r → ℂ`.
+  -- columns independent: `A *ᵥ u = 0 → u = 0`
+  have hInj : ∀ u : r → ℂ, A *ᵥ u = 0 → u = 0 := by
+    intro u hu
+    have h0 := Fintype.linearIndependent_iff.mp hLI u (by
+      funext x
+      have := congrFun hu x
+      simpa [Matrix.mulVec, dotProduct, Finset.sum_apply, Matrix.col_apply, mul_comm] using this)
+    funext j
+    exact h0 j
+  -- the rows span everything
+  have hSpan : ∀ j : r,
+      (Pi.single j 1 : r → ℂ) ∈ Submodule.span ℂ (Set.range fun x : h => A x) := by
+    by_contra hne
+    push Not at hne
+    obtain ⟨j, hj⟩ := hne
+    have hlt : Submodule.span ℂ (Set.range fun x : h => A x) < ⊤ :=
+      lt_top_iff_ne_top.mpr (fun hW => hj (hW ▸ Submodule.mem_top))
+    obtain ⟨f, hf0, hfW⟩ := Submodule.exists_le_ker_of_lt_top _ hlt
+    let u : r → ℂ := fun i => f (Pi.single i 1)
+    have hf : ∀ w : r → ℂ, f w = w ⬝ᵥ u := by
+      intro w
+      conv_lhs => rw [pi_eq_sum_univ w]
+      simp only [map_sum, map_smul, smul_eq_mul, dotProduct, u]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      congr 2
+      funext k
+      simp [Pi.single_apply, eq_comm]
+    have hu : A *ᵥ u = 0 := by
+      funext x
+      have hx : A x ∈ LinearMap.ker f := hfW (Submodule.subset_span ⟨x, rfl⟩)
+      rw [LinearMap.mem_ker, hf] at hx
+      simpa [Matrix.mulVec] using hx
+    apply hf0
+    ext w
+    simp [hf, hInj u hu]
+  choose c hc using fun j => (Finsupp.mem_span_range_iff_exists_finsupp.mp (hSpan j))
+  let S : Finset h := Finset.univ.biUnion fun j => (c j).support
+  -- rows in `S` separate vectors
+  have hS : ∀ v : r → ℂ, (∀ x ∈ S, A x ⬝ᵥ v = 0) → v = 0 := by
+    intro v hv
+    funext j
+    have h1 : (Pi.single j 1 : r → ℂ) ⬝ᵥ v = v j := by simp [dotProduct, Pi.single_apply]
+    rw [← h1, ← hc j, Finsupp.sum, sum_dotProduct]
+    apply Finset.sum_eq_zero
+    intro x hx
+    rw [smul_dotProduct, hv x (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, hx⟩), smul_zero]
+  -- restriction to any finite row set containing `S`
+  have hRestrict : ∀ T : Finset h, S ⊆ T →
+      ∃ C : Matrix s r ℂ, Matrix.IsIsometry C ∧
+        B.submatrix (fun x : T => x.1) _root_.id =
+          A.submatrix (fun x : T => x.1) _root_.id * Cᵀ := by
+    intro T hT
+    apply hFin T
+    · rw [Fintype.linearIndependent_iff]
+      intro g hg
+      have hv := hS g (fun x hx => by
+        have := congrFun hg ⟨x, hT hx⟩
+        simpa [dotProduct, Finset.sum_apply, Matrix.col_apply, Matrix.submatrix_apply, mul_comm]
+          using this)
+      intro j
+      exact congrFun hv j
+    · ext a b
+      have := congrFun (congrFun hOuter a.1) b.1
+      simpa [Matrix.mul_apply, Matrix.submatrix_apply, Matrix.conjTranspose_apply] using this
+  obtain ⟨C, hC, hCS⟩ := hRestrict S subset_rfl
+  refine ⟨C, hC, ?_⟩
+  ext x j
+  obtain ⟨Cx, -, hCx⟩ := hRestrict (insert x S) (Finset.subset_insert _ _)
+  have hRow : (fun i => Cx j i) = fun i => C j i := by
+    have hz := hS (fun i => Cx j i - C j i) (fun y hy => by
+      have e1 := congrFun (congrFun hCx ⟨y, Finset.mem_insert_of_mem hy⟩) j
+      have e2 := congrFun (congrFun hCS ⟨y, hy⟩) j
+      simp only [Matrix.submatrix_apply, _root_.id, Matrix.mul_apply,
+        Matrix.transpose_apply] at e1 e2
+      simp only [dotProduct, mul_sub, Finset.sum_sub_distrib]
+      rw [← e1, ← e2, sub_self])
+    funext i
+    exact sub_eq_zero.mp (congrFun hz i)
+  have e := congrFun (congrFun hCx ⟨x, Finset.mem_insert_self _ _⟩) j
+  simp only [Matrix.submatrix_apply, _root_.id, Matrix.mul_apply, Matrix.transpose_apply] at e
+  rw [e, Matrix.mul_apply]
+  simp only [Matrix.transpose_apply]
+  exact Finset.sum_congr rfl fun i _ => by rw [show Cx j i = C j i from congrFun hRow i]
 -- Minimal-to-arbitrary Kraus equivalence
 
 omit [DecidableEq s] in

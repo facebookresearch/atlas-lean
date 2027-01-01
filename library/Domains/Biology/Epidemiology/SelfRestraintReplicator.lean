@@ -218,13 +218,51 @@ structure Params where
   /-- amplification `ρ` of stigma under a state of emergency -/
   ρ : ℝ
 
--- The gain `Δ = u_out - u_home` from going out.
+/-- **The utility difference $\Delta$.** In the self-restraint game,
+$\Delta = u_{\mathrm{out}} - u_{\mathrm{home}}$: the utility $u_{\mathrm{out}}$ of going out minus
+the utility $u_{\mathrm{home}}$ of staying home.
+
+Source: as defined on the repository page
+`replicator-dynamics-of-self-restraint-under-infection-risk-and-stigma.md` in the folder
+`behavioral-replicator-dynamics-of-self-restraint/` of
+`graph/roadmap/Biology/epidemiology/epidemic-games/`, which credits [K. Kurita, S. Managi,
+*COVID-19 and stigma: evolution of self-restraint behavior*][kurita2022covid] (Eqs. 1-14,
+Lemmas 1-2 and Propositions 1-4) (not read; unverified). -/
 def gain (P : Params) : ℝ := P.uOut - P.uHome
 
--- The stigma weight `σ_ι = (1 + ρ ι) σ`, for `ι = 0` (no declaration) or `ι = 1`.
+/-- **The weight $\sigma_\iota$ of the stigma cost.** In the self-restraint game, with relative
+stigma weight $\sigma$, amplification $\rho$ and the indicator $\iota \in \{0, 1\}$ of a
+non-binding state of emergency, $\sigma_\iota = (1 + \rho\iota)\sigma$.
+
+Allowing real $\sigma$ and $\rho$ of any sign is introduced here; the page's $\sigma > 0$ and
+$\rho > 0$ are the intended ones.
+
+Source: as defined on the repository page
+`replicator-dynamics-of-self-restraint-under-infection-risk-and-stigma.md` in the folder
+`behavioral-replicator-dynamics-of-self-restraint/` of
+`graph/roadmap/Biology/epidemiology/epidemic-games/`, which credits [K. Kurita, S. Managi,
+*COVID-19 and stigma: evolution of self-restraint behavior*][kurita2022covid] (Eqs. 1-14,
+Lemmas 1-2 and Propositions 1-4) (not read; unverified). -/
 def stigmaWeight (P : Params) (ι : Fin 2) : ℝ := (1 + P.ρ * ((ι : ℕ) : ℝ)) * P.σ
 
--- The payoff `π_G(x) = u_out - η x c - σ_ι (ζ₀ - ζ₁ x)` of going out at the share `x` going out.
+/-- **The payoff $\pi_G$ of going out.** In the self-restraint game, with the indicator
+$\iota \in \{0, 1\}$ of a non-binding state of emergency, the payoff of going out when the share
+going out is $x$:
+$\pi_G(x) = u_{\mathrm{out}} - \gamma(x)\, c - \sigma_\iota\, s(x)
+= u_{\mathrm{out}} - \eta x c - \sigma_\iota(\zeta_0 - \zeta_1 x)$, with $\gamma(x) = \eta x$,
+infection cost $c$, stigma cost $s(x) = \zeta_0 - \zeta_1 x$ and
+$\sigma_\iota = (1 + \rho\iota)\sigma$.
+
+Allowing real parameters of any sign and any real $x$ is introduced here; the page's $\eta > 0$,
+$c > 0$, $\sigma > 0$, $\zeta_0 > \zeta_1 > 0$, $\rho > 0$ and shares $x \in [0, 1]$ are the
+intended ones.
+
+Source: as defined on the repository page
+`replicator-dynamics-of-self-restraint-under-infection-risk-and-stigma.md` in the folder
+`behavioral-replicator-dynamics-of-self-restraint/` of
+`graph/roadmap/Biology/epidemiology/epidemic-games/`, which credits [K. Kurita, S. Managi,
+*COVID-19 and stigma: evolution of self-restraint behavior*][kurita2022covid] (Eqs. 1-14,
+Lemmas 1-2 and Propositions 1-4) (not read; unverified). -/
 def payoffOut (P : Params) (ι : Fin 2) (x : ℝ) : ℝ :=
   P.uOut - P.η * x * P.c - stigmaWeight P ι * (P.ζ₀ - P.ζ₁ * x)
 

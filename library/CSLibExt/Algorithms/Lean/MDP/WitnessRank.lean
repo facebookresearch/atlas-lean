@@ -414,12 +414,6 @@ theorem integral_stepLaw_add [Countable X] (x : X) (a : A)
     integral_fun_fst (fun r : ℝ => r), integral_fun_snd V]
   simp [meanReward]
 
-omit [MeasurableSingletonClass X] in
--- Under each step law the reward lies in `[0, 1]` almost surely.
-theorem ae_stepLaw_fst_mem_Icc (x : X) (a : A) :
-    ∀ᵐ z ∂M.stepLaw x a, z.1 ∈ Set.Icc (0 : ℝ) 1 :=
-  Measure.quasiMeasurePreserving_fst.ae (M.ae_reward_mem_Icc x a)
-
 end Lemmas
 
 end ContextualDecisionProcess
@@ -924,7 +918,9 @@ theorem avgBellmanError_eq_integral_misfitAt [Countable X]
   have hfz : ∀ M : ContextualDecisionProcess X A level,
       ∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x) =
         ∫ z, (z.1 + M'.optValue z.2) ∂M.stepLaw x (π' x) := fun M =>
-    integral_congr_ae ((M.ae_stepLaw_fst_mem_Icc x (π' x)).mono fun z hz => hf _ _ _ _ hz)
+    integral_congr_ae
+      ((Measure.quasiMeasurePreserving_fst.ae (M.ae_reward_mem_Icc x (π' x))).mono
+        fun z hz => hf _ _ _ _ hz)
   simp only [misfitAt, hfz, hπ'.optActionValue_eq_optValue]
   rw [M'.integral_stepLaw_add x (π' x) hV, ← M'.optActionValue_eq (by omega) (π' x),
     hπ'.optActionValue_eq_optValue]

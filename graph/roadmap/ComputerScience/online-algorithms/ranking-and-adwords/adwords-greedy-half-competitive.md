@@ -6,19 +6,6 @@ In the truncated-spend model with capped bids $0 \le b_{tj} \le B_j$, the **Gree
 
 Fix an offline assignment and charge its loss bidder by bidder. If the offline assignment earns more than Greedy on a query $t \in A_j$, then when $t$ arrived bidder $j$ had at most Greedy's payment on $t$ left, so $j$'s final spend $S_j$ under Greedy is at least $B_j$ minus that payment. Summing, the loss on the queries in $A_j$ is at most $S_j$, so the offline revenue is at most twice Greedy's. The same accounting bounds Greedy against the fractional relaxation: with $g_t$ Greedy's payment on $t$, every pair satisfies $b_{tj} \le g_t + b_{tj} S_j / B_j$ (the bids are capped), and multiplying by a feasible $x_{tj}$ and summing gives $\sum_{t,j} b_{tj} x_{tj} \le 2 \cdot$ revenue.
 
-## Depends on
-
-- [AdWords instance data](adwords-problem-and-lp.md)
-- [AdWords spending conventions](spend-mode.md)
-- [State of a finite AdWords run](ledger.md)
-- [Settle one query](step.md)
-- [Run a deterministic AdWords policy](run.md)
-
-## Proof depends on
-
-- [Feasible fractions in the AdWords primal LP](lp-relaxation/primal-feasible.md)
-- [Primal AdWords objective](lp-relaxation/primal-objective.md)
-
 ## Sources
 
 - A. Mehta, A. Saberi, U. Vazirani and V. Vazirani, "AdWords and Generalized Online Matching", Journal of the ACM 54(5), 2007.

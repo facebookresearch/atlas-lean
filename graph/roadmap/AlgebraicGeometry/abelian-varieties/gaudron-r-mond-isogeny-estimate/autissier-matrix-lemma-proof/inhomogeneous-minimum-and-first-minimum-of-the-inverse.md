@@ -20,7 +20,7 @@ $$1 \le \lvert 1 - 2\, {}^t \gamma n \rvert = 2 \lvert {}^t \gamma (x - n) \rver
 
 by the Cauchy–Schwarz inequality ${}^t a b \le \lVert a \rVert_{Y^{-1}} \lVert b \rVert_Y$. Hence
 $2 \psi_Y(x) \lambda_1(Y^{-1}) \ge 1$, and $\mu(Y) \ge \psi_Y(x)$, with $\psi_Y$ the
-[distance to the integer lattice](distance-to-the-integer-lattice.md).
+[distance to the integer lattice](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/int-lattice-dist.md).
 
 ## Sources
 

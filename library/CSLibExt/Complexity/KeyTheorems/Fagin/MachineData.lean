@@ -214,8 +214,8 @@ theorem tabOK_iff (p : Polynomial ℕ) (k1 k2 : ℕ) (n : ℕ) (t : List Bool) (
         acc_lab := hA.1
         acc_cell := hA.2
         lab_lt := fun t' _ => Tableau.code_lt (vE V) _
-        cell_lt := fun t' _ k hk j _ =>
-          lt_of_le_of_lt (Tableau.cell_run_le (vE V) _ t' k j hk) ((vE V).sz_lt_g _) }
+        cell_lt := fun t' _ k _ j _ =>
+          lt_of_le_of_lt (Tableau.cell_run_le (vE V) _ t' k j) ((vE V).sz_lt_g _) }
   · rintro ⟨y, lab, cell, hy, hok⟩
     refine ⟨y, hy, (hacc y hy).1 ?_⟩
     obtain ⟨h1, h2⟩ := Tableau.tableau_sound (vE V) _ (hH' y hy) lab cell

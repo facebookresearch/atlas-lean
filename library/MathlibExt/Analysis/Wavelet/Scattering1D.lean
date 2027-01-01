@@ -34,9 +34,10 @@ rotation (`G⁺ = {1}`); a frequency index `λ = 2^j` is then determined by `j �
 Convolution is Mathlib's `convolution f g (lsmul ℂ ℂ) volume`,
 `(f ⋆ g)(x) = ∫ f(u) g(x - u) du`, as in the paper's equation (6). The standing assumptions
 on the wavelet (`IsScatteringWavelet`) and the admissibility condition (29)–(30)
-(`IsAdmissible`) are also defined here. The theorems of the paper about these objects (energy
-conservation, Theorem 2.6, and Lipschitz continuity to deformations, Theorem 2.12) are recorded
-in `WantedExt.Analysis.Wavelet.ScatteringWanted`.
+(`IsAdmissible`) are also defined here. The theorems of the paper about these objects are proved
+in `MathlibExt.Analysis.Wavelet.ScatteringEnergy` (energy conservation, Theorem 2.6) and
+`MathlibExt.Analysis.Wavelet.ScatteringDeformationStability` (Lipschitz continuity to
+deformations, Theorem 2.12).
 -/
 
 @[expose] public section

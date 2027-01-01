@@ -475,9 +475,6 @@ def outcome {n : ℕ} (y : Perm (Fin n)) (m : List Bool) (a : SearchNode n) : De
     | 0 => .skip
     | r + 1 => .children ((rawChildren (permWord a.2) m r).map (innerContext y m ++ ·))
 
-private lemma child_frames (row : List ℕ) (m : List Bool) (r : ℕ) :
-    ClosestShortChildren.framed row 0 m r = DepthFirst.frames (rawChildren row m r) := rfl
-
 /- The local classifier packaged for the reusable depth-first host. -/
 noncomputable def component : DepthFirst.Component K Lab where
   prog := prog

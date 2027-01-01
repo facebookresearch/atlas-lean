@@ -7,6 +7,7 @@ The shifted Legendre polynomials are normalized to have constant term one. The i
 - [Shifted Legendre polynomials](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md) — the existing integer-polynomial definition.
 - [Rodrigues’ formula without factorial denominators](integral-rodrigues-formula.md)
 - [Exact degree of a shifted Legendre polynomial over the integers](degree-over-the-integers.md)
+- [Least squared $L^2(-1,1)$ norm of a monic polynomial](least-squared-l2-norm-of-a-monic-polynomial.md)
 
 ## Related result
 

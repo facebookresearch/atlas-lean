@@ -23,6 +23,6 @@ namespace MathlibExtTest.NumberTheory.ArithmeticFunction.NonagonalAdditiveUnique
 
 example : (ArithmeticFunction.id : ArithmeticFunction ℂ) (3 ^ 2) = ((3 ^ 2 : ℕ) : ℂ) :=
   multiplicative_nonagonal_additive_three_pow _ isMultiplicative_id.natCast
-    (fun a b _ _ _ _ ↦ Nat.cast_add a b) 2 (fun _ _ ↦ rfl)
+    (fun a b _ _ _ _ ↦ Nat.cast_add a b) 2
 
 end MathlibExtTest.NumberTheory.ArithmeticFunction.NonagonalAdditiveUniquenessMultiplicativeNonagonalAdditiveThreePow

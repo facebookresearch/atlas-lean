@@ -164,11 +164,4 @@ every Mahler measure is at least $1$. -/
 theorem asymptoticDobrowolskiConstant_nonneg : 0 ≤ asymptoticDobrowolskiConstant :=
   coe_le_asymptoticDobrowolskiConstant zero_isAsymptoticDobrowolskiCoefficient
 
-/-- **Trivial upper bound for the asymptotic Dobrowolski constant.** The asymptotic Dobrowolski
-constant is at most $+\infty$.
-
-This is only the trivial bound in the extended reals, not a finite estimate. -/
-theorem asymptoticDobrowolskiConstant_le_top : asymptoticDobrowolskiConstant ≤ ⊤ :=
-  le_top
-
 end MathlibExt.NumberTheory.AsymptoticDobrowolski

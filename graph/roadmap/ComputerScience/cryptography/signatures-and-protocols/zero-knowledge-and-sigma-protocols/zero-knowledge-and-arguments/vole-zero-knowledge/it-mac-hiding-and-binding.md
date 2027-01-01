@@ -8,7 +8,8 @@ A forgery passes when $(x' - x)\Delta = m - m'$. Over $\mathbb{Z}_{N^\zeta}$ the
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [VOLE correlations](vole-correlations.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 
 ## Sources
 

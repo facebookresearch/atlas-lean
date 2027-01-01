@@ -60,19 +60,25 @@ private theorem exists_lipschitz_primitive_on_unit_disc
   have hev : G =ᶠ[𝓝 z] F := Filter.eventuallyEq_of_mem hmem (fun w hw => (hGeq hw).symm)
   exact (hF z hz).congr_of_eventuallyEq hev
 
-/-- N2: boundary trace of Lipschitz map is a.e. differentiable (1-D Rademacher). -/
-private theorem ae_differentiableAt_circle_comp {K : NNReal} {G : ℂ → ℂ} (hG : LipschitzWith K G) :
+/-- N2: boundary trace of a map Lipschitz on the unit circle is a.e. differentiable
+(1-D Rademacher). -/
+private theorem ae_differentiableAt_circle_comp {K : NNReal} {G : ℂ → ℂ}
+    (hG : LipschitzOnWith K G (Metric.sphere (0 : ℂ) 1)) :
     ∀ᵐ θ : ℝ, DifferentiableAt ℝ (fun t : ℝ => G (Complex.exp ((t : ℂ) * Complex.I))) θ := by
   have he : (fun t : ℝ => G (Complex.exp ((t : ℂ) * Complex.I))) = G ∘ (circleMap 0 1) := by
     funext t
     simp [circleMap_zero]
   rw [he]
-  exact (hG.comp (lipschitzWith_circleMap 0 1)).ae_differentiableAt_real
+  have hc : LipschitzOnWith (K * Real.nnabs 1) (G ∘ circleMap 0 1) univ :=
+    hG.comp (lipschitzWith_circleMap 0 1).lipschitzOnWith
+      (fun t _ => circleMap_mem_sphere 0 zero_le_one t)
+  exact (lipschitzOnWith_univ.mp hc).ae_differentiableAt_real
 
 /-- N8: Lorentzian mass bound on [-π, π]. -/
-private theorem integral_lorentzian_le_pi {a : ℝ} (ha : 0 < a) :
+private theorem integral_lorentzian_le_pi {a : ℝ} :
     ∫ t in (-Real.pi)..Real.pi, a / (a ^ 2 + t ^ 2) ≤ Real.pi := by
-  have ha' : a ≠ 0 := ne_of_gt ha
+  rcases eq_or_ne a 0 with rfl | ha'
+  · simp [Real.pi_pos.le]
   have hderiv : ∀ x : ℝ, HasDerivAt (fun t => Real.arctan (t / a)) (a / (a ^ 2 + x ^ 2)) x := by
     intro x
     have h1 : HasDerivAt (fun t : ℝ => t / a) (1 / a) x :=
@@ -83,8 +89,10 @@ private theorem integral_lorentzian_le_pi {a : ℝ} (ha : 0 < a) :
     rwa [heq] at h2
   have hcont : Continuous (fun t : ℝ => a / (a ^ 2 + t ^ 2)) := by
     apply Continuous.div continuous_const
-    · fun_prop
-    · intro t; positivity
+    · exact continuous_const.add (continuous_id.pow 2)
+    · intro t
+      exact (add_pos_of_pos_of_nonneg (pow_pos (abs_pos.mpr ha') 2) (sq_nonneg t)).ne' |>
+        fun h => by rwa [sq_abs] at h
   have hint : IntervalIntegrable (fun t : ℝ => a / (a ^ 2 + t ^ 2)) volume (-Real.pi) Real.pi :=
     hcont.intervalIntegrable _ _
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -95,7 +103,7 @@ private theorem integral_lorentzian_le_pi {a : ℝ} (ha : 0 < a) :
   linarith [Real.pi_pos]
 
 /-- N7a: quadratic lower bound for Poisson denominator. -/
-private theorem fatou_kernel_denom_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r) (hr2 : r < 1)
+private theorem fatou_kernel_denom_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r)
     (ht : |t| ≤ Real.pi) :
     1 - 2 * r * Real.cos t + r ^ 2 ≥ (2 / Real.pi ^ 2) * ((1 - r) ^ 2 + t ^ 2) := by
   have hcos : Real.cos t ≤ 1 - 2 / Real.pi ^ 2 * t ^ 2 :=
@@ -124,14 +132,18 @@ private theorem fatou_kernel_denom_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r) (hr2 : 
     nlinarith [sq_nonneg ((1 - r)), sq_nonneg t, hfrac]
   linarith
 
-private theorem poly_ident {u r : ℂ} (hu : u ≠ 0) :
+private theorem poly_ident {u r : ℂ} :
     u * (u⁻¹ - r) ^ 2 - u⁻¹ * (u - r) ^ 2 = (r ^ 2 - 1) * (u - u⁻¹) := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp
   field_simp
   ring
 
-private theorem rat_ident {u r : ℂ} (hr : r ≠ 0) (h1 : u - r ≠ 0) (h2 : u - r⁻¹ ≠ 0) (hu : u ≠ 0) :
+private theorem rat_ident {u r : ℂ} (hr : r ≠ 0) (h1 : u - r ≠ 0) (h2 : u - r⁻¹ ≠ 0) :
     u * (((u - r) ^ 2)⁻¹ - (r ^ 2)⁻¹ * ((u - r⁻¹) ^ 2)⁻¹)
       = (r ^ 2 - 1) * (u - u⁻¹) / ((u - r) * (u⁻¹ - r)) ^ 2 := by
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp
   have h3 : u⁻¹ - r ≠ 0 := by
     intro h
     apply h2
@@ -179,7 +191,7 @@ private theorem rat_ident {u r : ℂ} (hr : r ≠ 0) (h1 : u - r ≠ 0) (h2 : u 
         inv_mul_cancel₀ hB2, one_mul]
     linear_combination eA - eB
   rw [expand]
-  exact poly_ident hu
+  exact poly_ident
 
 private theorem exp_sub_inv {t : ℝ} :
     Complex.exp ((t : ℂ) * Complex.I) - (Complex.exp ((t : ℂ) * Complex.I))⁻¹
@@ -226,30 +238,37 @@ private theorem sub_ofReal_inv_ne_zero {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {z 
   have hrinv : (1 : ℝ) < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
   linarith
 
-private theorem fatou_kernel_identity {r t : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+private theorem fatou_kernel_identity {r t : ℝ} (hr : r ≠ 0) :
     (Complex.exp ((t : ℂ) * Complex.I)) *
       ((Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)) ^ (-2 : ℤ)
         - ((r : ℂ) ^ 2)⁻¹ * (Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)⁻¹) ^ (-2 : ℤ))
       = -2 * Complex.I * (((1 - r ^ 2) * Real.sin t / (1 - 2 * r * Real.cos t + r ^ 2) ^ 2 : ℝ) :
           ℂ) := by
-  have hr0' : (r : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hr0
-  have hu : Complex.exp ((t : ℂ) * Complex.I) ≠ 0 := Complex.exp_ne_zero _
+  have hr0' : (r : ℂ) ≠ 0 := by exact_mod_cast hr
   have hnorm : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = 1 := Complex.norm_exp_ofReal_mul_I t
+  by_cases habs : |r| = 1
+  · have hr2 : r ^ 2 = 1 := by rw [← sq_abs, habs, one_pow]
+    have hr2c : (r : ℂ) ^ 2 = 1 := by exact_mod_cast hr2
+    have hrinv : (r : ℂ)⁻¹ = r := inv_eq_of_mul_eq_one_right (by rw [← sq, hr2c])
+    rw [hrinv, hr2c, inv_one, one_mul, sub_self, mul_zero]
+    simp [hr2]
   have hur : Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ) ≠ 0 := by
     intro h
-    have heq : Complex.exp ((t : ℂ) * Complex.I) = (r : ℂ) := sub_eq_zero.mp h
-    have h1 : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = ‖(r : ℂ)‖ := by rw [heq]
-    rw [hnorm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] at h1
-    linarith
-  have hurinv : Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)⁻¹ ≠ 0 :=
-    sub_ofReal_inv_ne_zero hr0 hr1 hnorm.le
+    have h1 : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = ‖(r : ℂ)‖ := by rw [sub_eq_zero.mp h]
+    rw [hnorm, Complex.norm_real, Real.norm_eq_abs] at h1
+    exact habs h1.symm
+  have hurinv : Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)⁻¹ ≠ 0 := by
+    intro h
+    have h1 : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = ‖(r : ℂ)⁻¹‖ := by rw [sub_eq_zero.mp h]
+    rw [hnorm, norm_inv, Complex.norm_real, Real.norm_eq_abs] at h1
+    exact habs (by rw [← inv_inv |r|, ← h1, inv_one])
   rw [zpow_neg, zpow_ofNat, zpow_neg, zpow_ofNat]
-  have hrat := rat_ident hr0' hur hurinv hu
+  have hrat := rat_ident hr0' hur hurinv
   rw [hrat, exp_sub_inv, exp_prod_eq, ← Complex.ofReal_sin]
   push_cast
   ring
 private theorem circleIntegral_sub_sq_eq_deriv_unit_disc
-    {G g : ℂ → ℂ} (hGcont : Continuous G)
+    {G g : ℂ → ℂ} (hGcont : ContinuousOn G (Metric.closedBall (0 : ℂ) 1))
     (hG : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasDerivAt G (g z) z)
     {w : ℂ} (hw : w ∈ Metric.ball (0 : ℂ) 1) :
     (∮ z in C((0 : ℂ), 1), (z - w) ^ (-2 : ℤ) • G z)
@@ -258,7 +277,7 @@ private theorem circleIntegral_sub_sq_eq_deriv_unit_disc
     fun z hz => ((hG z hz).hasDerivWithinAt).differentiableWithinAt
   have hcont : ContinuousOn G (closure (Metric.ball (0 : ℂ) 1)) := by
     rw [closure_ball _ (by norm_num : (1 : ℝ) ≠ 0)]
-    exact hGcont.continuousOn
+    exact hGcont
   have hDiff : DiffContOnCl ℂ G (Metric.ball (0 : ℂ) 1) := DiffContOnCl.mk hdiff hcont
   -- Cauchy formula: Φ = (2πi) • G on D
   have hCauchy : ∀ w' ∈ Metric.ball (0 : ℂ) 1,
@@ -275,7 +294,7 @@ private theorem circleIntegral_sub_sq_eq_deriv_unit_disc
       ((2 * (Real.pi : ℂ) * Complex.I) • g w) w :=
     hderiv1.congr_of_eventuallyEq hPhi
   have hCirc : CircleIntegrable G (0 : ℂ) 1 :=
-    hGcont.continuousOn.circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
+    (hGcont.mono sphere_subset_closedBall).circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
   have hwsph : w ∉ sphere (0 : ℂ) |1| := by
     rw [abs_one]
     intro hcon
@@ -290,7 +309,7 @@ private theorem circleIntegral_sub_sq_eq_deriv_unit_disc
   rw [smul_eq_mul] at heq
   exact heq.symm
 private theorem circleIntegral_reflected_pole_eq_zero
-    {G : ℂ → ℂ} (hGcont : Continuous G)
+    {G : ℂ → ℂ} (hGcont : ContinuousOn G (Metric.closedBall (0 : ℂ) 1))
     (hGdiff : ∀ z ∈ Metric.ball (0 : ℂ) 1, DifferentiableAt ℂ G z)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     (∮ z in C((0 : ℂ), 1), (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z) = 0 := by
@@ -301,7 +320,7 @@ private theorem circleIntegral_reflected_pole_eq_zero
     (by norm_num : (0 : ℝ) ≤ 1) (s := ∅) countable_empty ?_ ?_
   · exact ((continuousOn_id.sub continuousOn_const).zpow₀ (-2) fun z hz =>
       Or.inl (sub_ofReal_inv_ne_zero hr0 hr1 (mem_closedBall_zero_iff.mp hz))).smul
-        hGcont.continuousOn
+        hGcont
   · intro z hz
     have hzmem : z ∈ Metric.ball (0 : ℂ) 1 := by
       simpa using hz.1
@@ -320,7 +339,7 @@ private theorem kernel_cast_eq {r θ : ℝ} :
   rfl
 
 private theorem deriv_eq_poisson_core
-    {G g : ℂ → ℂ} (hGcont : Continuous G)
+    {G g : ℂ → ℂ} (hGcont : ContinuousOn G (Metric.closedBall (0 : ℂ) 1))
     (hG : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasDerivAt G (g z) z)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     2 * (Real.pi : ℂ) * Complex.I * g ((r : ℂ))
@@ -335,7 +354,7 @@ private theorem deriv_eq_poisson_core
   have hN4 := circleIntegral_sub_sq_eq_deriv_unit_disc hGcont hG hc
   have hN5 := circleIntegral_reflected_pole_eq_zero hGcont hGdiff hr0 hr1
   have hGi : CircleIntegrable G 0 1 :=
-    hGcont.continuousOn.circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
+    (hGcont.mono sphere_subset_closedBall).circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
   have hF1i : CircleIntegrable (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) • G z) 0 1 := by
     refine hGi.sub_zpow_smul (-2) ?_
     rw [abs_one]
@@ -371,7 +390,7 @@ private theorem deriv_eq_poisson_core
           - ((r : ℂ) ^ 2)⁻¹ * (Complex.exp ((θ : ℂ) * Complex.I) - (r : ℂ)⁻¹) ^ (-2 : ℤ))
         = -2 * Complex.I * (fatouKernel r θ : ℂ) := by
       rw [← kernel_cast_eq]
-      exact fatou_kernel_identity hr0 hr1
+      exact fatou_kernel_identity hr0.ne'
     have hI2 : (Complex.I : ℂ) * Complex.I = -1 := Complex.I_mul_I
     simp only [smul_eq_mul] at hN3 ⊢
     linear_combination (G (Complex.exp (↑θ * Complex.I)) * Complex.I) * hN3
@@ -428,7 +447,7 @@ private theorem poisson_div_algebra {g J : ℂ}
   rw [h2J, key]
 
 private theorem deriv_eq_poisson_deriv_integral
-    {G g : ℂ → ℂ} (hGcont : Continuous G)
+    {G g : ℂ → ℂ} (hGcont : ContinuousOn G (Metric.closedBall (0 : ℂ) 1))
     (hG : ∀ z ∈ Metric.ball (0 : ℂ) 1, HasDerivAt G (g z) z)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     g ((r : ℂ)) = -(Complex.I / (Real.pi : ℂ)) * ∫ t in (-Real.pi)..Real.pi,
@@ -436,17 +455,20 @@ private theorem deriv_eq_poisson_deriv_integral
   have hcore := deriv_eq_poisson_core hGcont hG hr0 hr1
   rw [kernel_shift] at hcore
   exact poisson_div_algebra hcore
-private theorem fatou_kernel_weighted_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r) (hr2 : r < 1)
+private theorem fatou_kernel_weighted_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r) (hr2 : r ≤ 1)
     (ht : |t| ≤ Real.pi) :
     |t| * |fatouKernel r t|
       ≤ (Real.pi ^ 4 / 2) * ((1 - r) / ((1 - r) ^ 2 + t ^ 2)) := by
+  rcases hr2.lt_or_eq with hr2 | rfl
+  swap
+  · simp [fatouKernel]
   have h1r : (0 : ℝ) < 1 - r := by linarith
   have hr_nn : (0 : ℝ) ≤ r := by linarith
   have hSnn : (0 : ℝ) ≤ (1 - r) ^ 2 + t ^ 2 := by positivity
   have hSpos : (0 : ℝ) < (1 - r) ^ 2 + t ^ 2 := by
     have hsq : (0 : ℝ) < (1 - r) ^ 2 := by positivity
     linarith [sq_nonneg t]
-  have hDlo := fatou_kernel_denom_bound hr1 hr2 ht
+  have hDlo := fatou_kernel_denom_bound hr1 ht
   have hpi2pos : (0 : ℝ) < Real.pi ^ 2 := by positivity
   have hcpos : (0 : ℝ) < 2 / Real.pi ^ 2 := by positivity
   have hDnn : (0 : ℝ) ≤ 1 - 2 * r * Real.cos t + r ^ 2 := by
@@ -530,7 +552,7 @@ private theorem fatou_kernel_weighted_bound {r t : ℝ} (hr1 : 1 / 2 ≤ r) (hr2
     linarith [h1, h2]
   exact le_trans hA hB
 private theorem poisson_deriv_integral_tendsto_zero
-    {ψ : ℝ → ℂ} (_hψcont : Continuous ψ)
+    {ψ : ℝ → ℂ}
     {K : ℝ} (hK : ∀ t : ℝ, |t| ≤ Real.pi → ‖ψ t‖ ≤ K * |t|)
     (hlittle : ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ t : ℝ, |t| < δ → ‖ψ t‖ ≤ ε * |t|) :
     Filter.Tendsto (fun r : ℝ => ∫ t in (-Real.pi)..Real.pi,
@@ -607,7 +629,7 @@ private theorem poisson_deriv_integral_tendsto_zero
     have habs : |t| ≤ Real.pi := by
       rw [abs_le]
       constructor <;> linarith [htmem.1, htmem.2]
-    have hKb := fatou_kernel_weighted_bound hx12 hxr1 habs
+    have hKb := fatou_kernel_weighted_bound hx12 hxr1.le habs
     have hKb' : |t| * |fatouKernel x t| ≤ C * (a / (a ^ 2 + t ^ 2)) := hKb
     have hknorm : ‖((fatouKernel x t : ℂ) * ψ t)‖ = |fatouKernel x t| * ‖ψ t‖ := by
       rw [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -691,7 +713,7 @@ private theorem poisson_deriv_integral_tendsto_zero
     (f := fun t : ℝ => ((fatouKernel x t : ℂ) * ψ t))
     (g := fun t : ℝ => ε₁ * C * (a / (a ^ 2 + t ^ 2)) + |K| * C * a / δ₁ ^ 2)
     (by linarith [Real.pi_pos] : -Real.pi ≤ Real.pi) hae hBint
-  have hlor := integral_lorentzian_le_pi hapos
+  have hlor := integral_lorentzian_le_pi (a := a)
   have hint1 : IntervalIntegrable (fun t : ℝ => a / (a ^ 2 + t ^ 2)) volume
       (-Real.pi) Real.pi := by
     apply Continuous.intervalIntegrable
@@ -874,25 +896,12 @@ private theorem radial_limit_at_one_of_hasDerivAt_boundary
         _ ≤ ((K : ℝ) + ‖c / Complex.I‖) * |t| :=
             mul_le_mul_of_nonneg_left he1 hnn
   obtain ⟨K', hKb⟩ := hKex
-  have hψcont : Continuous (fun t : ℝ => G (Complex.exp ((t : ℂ) * Complex.I)) - G 1
-      - (c / Complex.I) * (Complex.exp ((t : ℂ) * Complex.I) - 1)) := by
-    apply Continuous.sub
-    · apply Continuous.sub
-      · apply hGcont.comp
-        apply Complex.continuous_exp.comp
-        exact Complex.continuous_ofReal.mul continuous_const
-      · exact continuous_const
-    · apply Continuous.const_mul
-      apply Continuous.sub
-      · apply Complex.continuous_exp.comp
-        exact Complex.continuous_ofReal.mul continuous_const
-      · exact continuous_const
   have hlim0 : Filter.Tendsto (fun r : ℝ => ∫ t in (-Real.pi)..Real.pi,
       ((fatouKernel r t : ℂ)
         * (G (Complex.exp ((t : ℂ) * Complex.I)) - G 1
           - (c / Complex.I) * (Complex.exp ((t : ℂ) * Complex.I) - 1))))
       (𝓝[<] (1 : ℝ)) (𝓝 0) :=
-    poisson_deriv_integral_tendsto_zero hψcont hKb hlittle
+    poisson_deriv_integral_tendsto_zero hKb hlittle
   have hlim : Filter.Tendsto (fun r : ℝ => g ((r : ℂ)) - c / Complex.I)
       (𝓝[<] (1 : ℝ)) (𝓝 0) := by
     have hev : (fun r : ℝ => g ((r : ℂ)) - c / Complex.I) =ᶠ[𝓝[<] (1 : ℝ)]
@@ -901,7 +910,7 @@ private theorem radial_limit_at_one_of_hasDerivAt_boundary
             * (G (Complex.exp ((t : ℂ) * Complex.I)) - G 1
               - (c / Complex.I) * (Complex.exp ((t : ℂ) * Complex.I) - 1)))) := by
       filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with r hr
-      exact deriv_eq_poisson_deriv_integral hAcont hA hr.1 hr.2
+      exact deriv_eq_poisson_deriv_integral hAcont.continuousOn hA hr.1 hr.2
     have h0 : Filter.Tendsto (fun r : ℝ => -(Complex.I / (Real.pi : ℂ))
         * ∫ t in (-Real.pi)..Real.pi, ((fatouKernel r t : ℂ)
           * (G (Complex.exp ((t : ℂ) * Complex.I)) - G 1
@@ -1001,7 +1010,7 @@ theorem fatou_radial_limit
           f ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) (𝓝[<] (1 : ℝ)) (𝓝 L) := by
   obtain ⟨M, hM⟩ := hf_bdd
   obtain ⟨G, K, hGlip, hG⟩ := exists_lipschitz_primitive_on_unit_disc f hf_diff hM
-  have hae := ae_differentiableAt_circle_comp hGlip
+  have hae := ae_differentiableAt_circle_comp hGlip.lipschitzOnWith
   have hrest : ∀ᵐ θ : ℝ ∂(volume.restrict (Icc (0 : ℝ) (2 * Real.pi))),
       DifferentiableAt ℝ (fun t : ℝ => G (Complex.exp ((t : ℂ) * Complex.I))) θ :=
     ae_restrict_of_ae hae

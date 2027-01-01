@@ -51,15 +51,45 @@ open ExpandedTargetChainGeometry RelativeProjectiveLineModels StandardRelativeEx
 open ExpandedTargetGluingModels ExpansionParameterModels DegenerationParameterModels
 open scoped BigOperators
 
+section CommRingBase
+
+variable {k : Type} [CommRing k]
+
+def coefficientStructure (B : Type) [CommRing B] [Algebra k B] : Spec (.of B) ⟶ Spec (.of k) :=
+  Spec.map (CommRingCat.ofHom (algebraMap k B))
+
+def parameterObject (n : ℕ) : Over (Spec (.of k)) :=
+  Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k (ParameterRing k n))))
+
+def parameterOriginHom (n : ℕ) : ParameterRing k n →ₐ[k] k := MvPolynomial.aeval (fun _ => 0)
+
+def parameterOrigin (n : ℕ) : 𝟙_ (Over (Spec (.of k))) ⟶ parameterObject (k := k) n :=
+  Over.homMk (Spec.map (CommRingCat.ofHom (parameterOriginHom n).toRingHom)) (by
+    change Spec.map _ ≫ Spec.map (CommRingCat.ofHom (algebraMap k (ParameterRing k n))) = 𝟙 _
+    rw [← Spec.map_comp]
+    rw [show CommRingCat.ofHom (algebraMap k (ParameterRing k n)) ≫
+      CommRingCat.ofHom (parameterOriginHom n).toRingHom = 𝟙 (CommRingCat.of k) by
+        ext a; simp [parameterOriginHom]]
+    exact Spec.map_id _)
+
+def parameterSection (n : ℕ) (i : Fin (n + 1)) : Γ((parameterObject (k := k) n).left, ⊤) :=
+  (Scheme.ΓSpecIso (.of (ParameterRing k n))).inv.hom (MvPolynomial.X i)
+
+def otherParameters (n : ℕ) : Γ((parameterObject (k := k) n).left, ⊤) :=
+  ∏ i : Fin (n + 1), if i.val = 0 then 1 else parameterSection n i
+
+def parameterCoefficient (B : Type) [CommRing B] [Algebra k B] (n : ℕ) :
+    parameterScheme (B := B) n ⟶ parameterScheme (B := k) n :=
+  Spec.map (CommRingCat.ofHom (MvPolynomial.map (algebraMap k B)))
+
+end CommRingBase
+
 variable {k : Type} [Field k]
 
 /-- A genuine relative closed projective embedding over the given curve. -/
 def IsProjectiveOver {X C : Over (Spec (.of k))} (p : X ⟶ C) : Prop :=
   ∃ n : ℕ, ∃ i : X ⟶ prod (ProjectiveSpace.projectiveSpace k n) C,
     IsClosedImmersion i.left ∧ i ≫ prod.snd = p
-
-def coefficientStructure (B : Type) [CommRing B] [Algebra k B] : Spec (.of B) ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k B))
 
 def coefficientLine (B : Type) [CommRing B] [Algebra k B] :
     smoothingBase (B := B) ⟶ (affineLine k).left :=
@@ -122,9 +152,6 @@ structure OneParameter where
 
 variable {P Q W0}
 
-def parameterObject (n : ℕ) : Over (Spec (.of k)) :=
-  Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k (ParameterRing k n))))
-
 def parameterProductMap (n : ℕ) : parameterObject (k := k) n ⟶ affineLine k :=
   Over.homMk (parameterProduct (B := k) (n := n)) (by
     change Spec.map (CommRingCat.ofHom (productHom (B := k) (n := n)).toRingHom) ≫
@@ -142,17 +169,6 @@ def baseToCurve (W : OneParameter P Q W0) (n : ℕ) : base W n ⟶ W.curve := pu
 def baseToParameters (W : OneParameter P Q W0) (n : ℕ) : base W n ⟶ parameterObject n :=
   pullback.snd _ _
 
-def parameterOriginHom (n : ℕ) : ParameterRing k n →ₐ[k] k := MvPolynomial.aeval (fun _ => 0)
-
-def parameterOrigin (n : ℕ) : 𝟙_ (Over (Spec (.of k))) ⟶ parameterObject (k := k) n :=
-  Over.homMk (Spec.map (CommRingCat.ofHom (parameterOriginHom n).toRingHom)) (by
-    change Spec.map _ ≫ Spec.map (CommRingCat.ofHom (algebraMap k (ParameterRing k n))) = 𝟙 _
-    rw [← Spec.map_comp]
-    rw [show CommRingCat.ofHom (algebraMap k (ParameterRing k n)) ≫
-      CommRingCat.ofHom (parameterOriginHom n).toRingHom = 𝟙 (CommRingCat.of k) by
-        ext a; simp [parameterOriginHom]]
-    exact Spec.map_id _)
-
 theorem parameterOrigin_product (n : ℕ) :
     parameterOrigin (k := k) n ≫ parameterProductMap n = zeroPoint k := by
   ext1
@@ -166,14 +182,8 @@ theorem parameterOrigin_product (n : ℕ) :
 def baseOrigin (W : OneParameter P Q W0) (n : ℕ) : 𝟙_ (Over (Spec (.of k))) ⟶ base W n :=
   pullback.lift W.zero (parameterOrigin n) (by rw [W.zeroCoordinate, parameterOrigin_product])
 
-def parameterSection (n : ℕ) (i : Fin (n + 1)) : Γ((parameterObject (k := k) n).left, ⊤) :=
-  (Scheme.ΓSpecIso (.of (ParameterRing k n))).inv.hom (MvPolynomial.X i)
-
 def originalLeft (W : OneParameter P Q W0) : P.target ⟶ W.total :=
   W0.left ≫ W.central.hom ≫ pullback.fst W.projection W.zero
-
-def otherParameters (n : ℕ) : Γ((parameterObject (k := k) n).left, ⊤) :=
-  ∏ i : Fin (n + 1), if i.val = 0 then 1 else parameterSection n i
 
 /-- The open inverse image of Y1 away from all the other parameter hyperplanes. -/
 def genericLeftMap (W : OneParameter P Q W0) (n : ℕ) {X : Over (Spec (.of k))}
@@ -242,10 +252,6 @@ structure StandardStep {W : OneParameter P Q W0} {n : ℕ}
   transformSquare : V.extremeMap ≫ identifies.hom ≫ blowup.map ≫ pullback.fst U.projection split =
     transform ≫ U.extremeMap
 
-def parameterCoefficient (B : Type) [CommRing B] [Algebra k B] (n : ℕ) :
-    parameterScheme (B := B) n ⟶ parameterScheme (B := k) n :=
-  Spec.map (CommRingCat.ofHom (MvPolynomial.map (algebraMap k B)))
-
 def coordinateSection (B : Type) [CommRing B] {n : ℕ} (i : Fin (n + 1))
     (f : ChartRing B i) : Γ(chartScheme (B := B) i, ⊤) :=
   (Scheme.ΓSpecIso (.of (ChartRing B i))).inv.hom f
@@ -269,9 +275,13 @@ structure LocalStandardChart {W : OneParameter P Q W0} {n : ℕ} (U : StandardCh
   parameters : coordinates ≫ chartParameter index ≫ parameterCoefficient original.coefficient n =
     map ≫ U.projection.left ≫ (baseToParameters W n).left
 
-/-- The corrected adjacent transition is an equality of actual regular sections. -/
+/-- The corrected adjacent transition is an equality of actual regular sections.
+No field uses the adjacency hypothesis `_next : j.val = i.val + 1`: the structure makes sense for
+any two chart indices. It is retained only to keep the call shape `AdjacentTransition B i j h` of
+its callers (`StandardSystem.overlap` and the wanted `nativeAdjacentDegenerationTransition`), where
+the adjacency of the two charts is supplied. -/
 structure AdjacentTransition (B : Type) [CommRing B] {n : ℕ}
-    (i j : Fin (n + 1)) (next : j.val = i.val + 1) where
+    (i j : Fin (n + 1)) (_next : j.val = i.val + 1) where
   overlap : Scheme.{0}
   left : overlap ⟶ chartScheme (B := B) i
   right : overlap ⟶ chartScheme (B := B) j
@@ -297,21 +307,22 @@ structure AdjacentTransition (B : Type) [CommRing B] {n : ℕ}
   over : left ≫ chartParameter i = right ≫ chartParameter j
   contraction : left ≫ chartContraction i = right ≫ chartContraction j
 
-/-- Coordinate formula on every ring, with the genuine inverse of the unit. -/
-def transition {A : Type*} [CommRing A] (a : A) (z : Aˣ) (b : A) : A × Aˣ × A :=
+/-- Coordinate formula on every monoid, with the genuine inverse of the unit; the case of a
+commutative ring is the one used in the charts. -/
+def transition {A : Type*} [Monoid A] (a : A) (z : Aˣ) (b : A) : A × Aˣ × A :=
   (a * z, z⁻¹, z * b)
 
-@[simp] theorem transition_twice {A : Type*} [CommRing A] (a : A) (z : Aˣ) (b : A) :
+@[simp] theorem transition_twice {A : Type*} [Monoid A] (a : A) (z : Aˣ) (b : A) :
     transition (transition a z b).1 (transition a z b).2.1 (transition a z b).2.2 = (a, z, b) := by
   simp [transition]
 
-def edgeUnit {A : Type*} [CommRing A] {n : ℕ} (u : Fin n → Aˣ) (j : ℕ) : Aˣ :=
+def edgeUnit {A : Type*} [Monoid A] {n : ℕ} (u : Fin n → Aˣ) (j : ℕ) : Aˣ :=
   if h : 0 < j ∧ j ≤ n then u ⟨j - 1, by omega⟩ else 1
 
-def parameterWeight {A : Type*} [CommRing A] {n : ℕ}
+def parameterWeight {A : Type*} [Monoid A] {n : ℕ}
     (u : Fin n → Aˣ) (i : Fin (n + 1)) : Aˣ := edgeUnit u (i.val + 1) / edgeUnit u i.val
 
-theorem parameterWeight_product {A : Type*} [CommRing A] {n : ℕ} (u : Fin n → Aˣ) :
+theorem parameterWeight_product {A : Type*} [CommMonoid A] {n : ℕ} (u : Fin n → Aˣ) :
     ∏ i : Fin (n + 1), parameterWeight u i = 1 := by
   change (∏ i : Fin (n + 1), edgeUnit u ((i : ℕ) + 1) / edgeUnit u (i : ℕ)) = 1
   rw [Fin.prod_univ_eq_prod_range (fun j : ℕ => edgeUnit u (j + 1) / edgeUnit u j) (n + 1)]

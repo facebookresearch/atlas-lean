@@ -107,16 +107,6 @@ section TreeDistance
 
 variable {V : Type} {G : SimpleGraph V}
 
-/-- A vertex on a walk splits its length into two parts, each at least a distance. -/
-private theorem dist_add_dist_le_length {x y c : V} (q : G.Walk x y) (hc : c ∈ q.support) :
-    G.dist x c + G.dist c y ≤ q.length := by
-  classical
-  have h := congrArg SimpleGraph.Walk.length (q.take_spec hc)
-  rw [SimpleGraph.Walk.length_append] at h
-  have h1 := SimpleGraph.dist_le (q.takeUntil c hc)
-  have h2 := SimpleGraph.dist_le (q.dropUntil c hc)
-  omega
-
 /-- If `z` is closer to `a` than to its neighbor `b`, a shortest walk from `z` to `a` avoids
 the edge `{a, b}`. -/
 private theorem reachable_of_dist_lt (hG : G.Connected) {a b z : V} (hab : G.Adj a b)

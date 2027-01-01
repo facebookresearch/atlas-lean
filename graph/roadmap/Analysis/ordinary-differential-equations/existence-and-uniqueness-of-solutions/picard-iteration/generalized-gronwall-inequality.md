@@ -1,6 +1,6 @@
 # Generalized Gronwall inequality
 
-Let $T \ge 0$ and $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$, with $\beta \ge 0$ on $[0, T]$. Integrals are Lebesgue integrals over intervals. Assume that $\beta$ and $\beta\psi$ are integrable on $[0, T]$, that for every $t \in [0, T]$ the function $s \mapsto \alpha(s) \beta(s) \exp\big( \int_s^t \beta(r) \, dr \big)$ is integrable on $[0, t]$, and that
+Let $T \in \mathbb{R}$ and $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$, with $\beta \ge 0$ on $[0, T]$. Integrals are Lebesgue integrals over intervals. Assume that $\beta$ and $\beta\psi$ are integrable on $[0, T]$, that for every $t \in [0, T]$ the function $s \mapsto \alpha(s) \beta(s) \exp\big( \int_s^t \beta(r) \, dr \big)$ is integrable on $[0, t]$, and that
 
 $$\psi(t) \le \alpha(t) + \int_0^t \beta(s) \psi(s) \, ds \qquad \text{for all } t \in [0, T].$$
 
@@ -11,6 +11,8 @@ $$\psi(t) \le \alpha(t) + \int_0^t \alpha(s) \beta(s) \exp\Big( \int_s^t \beta(r
 If moreover $\alpha$ is nondecreasing on $[0, T]$, then
 
 $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for all } t \in [0, T].$$
+
+No sign condition on $T$ is needed: for $T < 0$ the interval $[0, T]$ is empty and the statement is vacuous. Teschl's Lemma 2.7 below assumes $T \ge 0$ and is the special case $0 \le T$ of this statement.
 
 ## Related topics
 

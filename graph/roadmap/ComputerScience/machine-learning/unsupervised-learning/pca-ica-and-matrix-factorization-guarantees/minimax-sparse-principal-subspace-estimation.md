@@ -2,7 +2,9 @@
 
 For row-sparse principal subspaces, Vu and Lei prove a minimax lower bound and a matching high-probability upper bound for an $\ell_q$-constrained estimator, of order $R_q[\sigma^2(d+\log p)/n]^{1-q/2}$ in the sparse high-dimensional regime.
 
-**Theorem (Vu–Lei).** Let $X_i=\mu+\Sigma^{1/2}Z_i$, $i\le n$, with $Z_i$ i.i.d., $\mathbb EZ_i=0$, $\operatorname{Var}Z_i=I_p$ and $\|Z_i\|_{\psi_2}\le1$; let $\Sigma$ have eigenvalues $\lambda_1\ge\cdots\ge\lambda_p$ with $\lambda_d>\lambda_{d+1}$, $S$ the span of the top $d$ eigenvectors and $\sigma_d^2=\lambda_1\lambda_{d+1}/(\lambda_d-\lambda_{d+1})^2$. For $0\le q\le1$ and $V$ an orthonormal basis of $S$, the row-sparse class $\mathcal P_q(\sigma^2,R_q)$ requires $\sigma_d^2\le\sigma^2$ and $\sum_{j=1}^p\|v_{j*}\|_2^q\le R_q$ (row count $\le R_0$ if $q=0$), with $d\le R_q\le d^{q/2}p^{1-q/2}$. Loss: $\|\sin\Theta(\hat S,S)\|_F^2=\frac12\|\Pi_{\hat S}-\Pi_S\|_F^2$.
+**Theorem (Vu–Lei).** Let $X_i=\mu+\Sigma^{1/2}Z_i$, $i\le n$, with $Z_i$ i.i.d., $\mathbb EZ_i=0$, $\operatorname{Var}Z_i=I_p$ and $\|Z_i\|_{\psi_2}\le L$ for a constant $L\ge\sqrt{8/3}$; let $\Sigma$ have eigenvalues $\lambda_1\ge\cdots\ge\lambda_p$ with $\lambda_d>\lambda_{d+1}$, $S$ the span of the top $d$ eigenvectors and $\sigma_d^2=\lambda_1\lambda_{d+1}/(\lambda_d-\lambda_{d+1})^2$. For $0\le q\le1$ and $V$ an orthonormal basis of $S$, the row-sparse class $\mathcal P_q(\sigma^2,R_q)$ requires $\sigma_d^2\le\sigma^2$ and $\sum_{j=1}^p\|v_{j*}\|_2^q\le R_q$ (row count $\le R_0$ if $q=0$), with $d\le R_q\le d^{q/2}p^{1-q/2}$. Loss: $\|\sin\Theta(\hat S,S)\|_F^2=\frac12\|\Pi_{\hat S}-\Pi_S\|_F^2$.
+
+Here $\|Z\|_{\psi_2}$ is the supremum over unit vectors $b$ of $\inf\{C>0:\mathbb E\exp(\langle Z,b\rangle^2/C^2)\le2\}$. A standard Gaussian vector has $\|Z\|_{\psi_2}=\sqrt{8/3}$, so the class contains the Gaussian models that the lower bound uses. The source takes $L=1$, but then the class is empty: by Jensen's inequality, unit variance forces $\|Z\|_{\psi_2}\ge1/\sqrt{\ln2}>1$. The constants $c$, $c_1$ and $c_3$ below may depend on $L$.
 
 1. (lower bound; Theorems 3.1–3.2) Assume Condition 1: $(R_q-d)\big[\frac{\sigma^2}{n}\big(d+\log\frac{(p-d)^{1-q/2}}{R_q-d}\big)\big]^{1-q/2}\le M$ for a constant $M$; Condition 2: $4\le p-d$ and $2d\le R_q-d\le(p-d)^{1-q/2}$; and, for $q>0$, Condition 3: $T^a\le\gamma^{q/2}$ for a constant $a<1$, where $T=(R_q-d)/(p-d)^{1-q/2}$ and $\gamma=(p-d)\sigma^2/n$. Then
 
@@ -31,15 +33,20 @@ $$
 
 ## Expansion
 
-Lower bound: construct a packing of row-sparse subspaces on the Grassmannian, separating variable selection (the logarithmic term) from estimation within the selected coordinates (the $d$ term), and apply Fano's method with Kullback–Leibler bounds for Gaussian models in the class; Conditions 1–3 keep the construction inside the sparse high-dimensional regime. Upper bound: combine the curvature inequality $\|\sin\Theta(\hat S,S)\|_F^2\lesssim\langle\Sigma,\Pi_S-\Pi_{\hat S}\rangle/(\lambda_d-\lambda_{d+1})$ with a bound on $\langle\hat\Sigma-\Sigma,\Pi_{\hat S}-\Pi_S\rangle$ over the sparse class using sub-Gaussian chaining over a set of random diameter, which is why the result is stated in probability.
+
+The [row-sparse empirical estimator](row-sparse-empirical-pca-estimator.md) specifies the optimization problem used in the upper bound. Here $\|Z\|_{\psi_2}$ is the supremum over unit vectors $u$ of the infimum of all $C>0$ for which $\mathbb E\exp(\langle u,Z\rangle^2/C^2)\le 2$. The Gaussian models in the lower bound satisfy this convention: for a standard normal $G$, $\mathbb E\exp(G^2/4)=\sqrt{2}$. For the lower bound, the [local Stiefel Fano bound](local-stiefel-embedding-fano-bound.md) converts a separated family of frames into a risk bound; the remaining steps are the variable-selection and fixed-support packings and the embedding-radius choices that enforce the sparsity budget. For the upper bound, [trace curvature](top-eigenspace-trace-curvature.md) and the [variational sin θ inequality](variational-sin-theta-inequality.md) reduce the loss to a sample covariance fluctuation evaluated at the constrained solution. The localized empirical-process bounds and the peeling argument over projection distances remain to be supplied.
 
 ## Depends on
 
 - [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Row-sparse empirical principal subspace estimator](row-sparse-empirical-pca-estimator.md)
 
 ## Proof depends on
 
 - [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Fano bound for the local Stiefel embedding](local-stiefel-embedding-fano-bound.md)
+- [Trace curvature at the leading eigenspace](top-eigenspace-trace-curvature.md)
+- [Variational sin θ inequality for a competing subspace](variational-sin-theta-inequality.md)
 
 ## Sources
 

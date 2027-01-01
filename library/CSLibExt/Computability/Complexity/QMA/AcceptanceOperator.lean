@@ -103,7 +103,13 @@ theorem witnessEmbedding_mulVec (x : List Bool) (m a : ℕ) (ψ : Fin (2 ^ m) �
   simp
   ring
 
-private theorem tensorProd_star_dotProduct {v m : ℕ}
+/-- **Inner products of tensor products.** For states $\varphi, \varphi'$ on $v$ qubits and
+$\chi, \chi'$ on $m$ qubits,
+$\langle \varphi \otimes \chi, \varphi' \otimes \chi' \rangle = \langle \varphi, \varphi' \rangle
+\langle \chi, \chi' \rangle$.
+
+Source: derived here. -/
+theorem tensorProd_star_dotProduct {v m : ℕ}
     (φ φ' : Fin (2 ^ v) → ℂ) (χ χ' : Fin (2 ^ m) → ℂ) :
     star (tensorProd φ χ) ⬝ᵥ tensorProd φ' χ' =
       (star φ ⬝ᵥ φ') * (star χ ⬝ᵥ χ') := by
@@ -118,7 +124,11 @@ private theorem tensorProd_star_dotProduct {v m : ℕ}
   rw [tensorProd_qubitSplit, tensorProd_qubitSplit, star_mul']
   ring
 
-private theorem star_dotProduct_self_eq_sqNorm {m : ℕ}
+/-- **The inner product of a state with itself is its squared norm.** For every state $\psi$ on
+$m$ qubits, $\langle \psi, \psi \rangle = \|\psi\|^2$.
+
+Source: derived here. -/
+theorem star_dotProduct_self_eq_sqNorm {m : ℕ}
     (ψ : Fin (2 ^ m) → ℂ) : star ψ ⬝ᵥ ψ = (sqNorm ψ : ℂ) := by
   simp only [dotProduct, Pi.star_apply, sqNorm, Complex.ofReal_sum]
   apply Finset.sum_congr rfl

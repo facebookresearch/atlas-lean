@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/automorphisms-of-free-groups/basis-of-the-commutator-subgroup-permuted-by-an-automorphism.md"}], "id": "af_4786e6f57fa677922eca1b4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.exists_basis_commutator_permuted_by_sq"}}]}

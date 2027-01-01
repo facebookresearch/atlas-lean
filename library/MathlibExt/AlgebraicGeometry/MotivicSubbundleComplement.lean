@@ -143,10 +143,10 @@ open Scheme.Modules
 
 variable {X T Z : Scheme.{0}} {M : X.Modules} (V : TotalSpace X M)
 
-private abbrev taut := topSectionHom V.total _ V.universalSection
+public abbrev taut := topSectionHom V.total _ V.universalSection
 
 -- Vanishing is independent of the isomorphisms comparing two successive pullbacks.
-private lemma zero_on_comp (f : T ⟶ Z) (g : Z ⟶ X) {N : X.Modules} (u : M ⟶ N) :
+public lemma zero_on_comp (f : T ⟶ Z) (g : Z ⟶ X) {N : X.Modules} (u : M ⟶ N) :
     (Scheme.Modules.pullback (f ≫ g)).map u = 0 ↔
       (Scheme.Modules.pullback f).map ((Scheme.Modules.pullback g).map u) = 0 := by
   let e := pullbackComp f g
@@ -154,7 +154,7 @@ private lemma zero_on_comp (f : T ⟶ Z) (g : Z ⟶ X) {N : X.Modules} (u : M �
     comp_eq_zero_iff_of_mono]
   rfl
 
-private lemma taut_lift (f : Z ⟶ X) (s : Γ((Scheme.Modules.pullback f).obj M, ⊤))
+public lemma taut_lift (f : Z ⟶ X) (s : Γ((Scheme.Modules.pullback f).obj M, ⊤))
     (F : Z.Modules ⥤ T.Modules) :
     F.map (topSectionHom Z _ s) = 0 ↔
       F.map ((Scheme.Modules.pullback (V.lift f s)).map (taut V)) = 0 := by
@@ -167,14 +167,14 @@ private lemma taut_lift (f : Z ⟶ X) (s : Γ((Scheme.Modules.pullback f).obj M,
   rw [h, LineBundleTaskContracts.pullbackSection, Functor.map_comp, comp_eq_zero_iff_of_mono,
     Functor.map_comp, comp_eq_zero_iff_of_epi]
 
-private lemma taut_zero (b : T ⟶ X) :
+public lemma taut_zero (b : T ⟶ X) :
     (Scheme.Modules.pullback (b ≫ V.zero)).map (taut V) = 0 := by
   rw [zero_on_comp]
   apply (taut_lift V (𝟙 X) 0 (Scheme.Modules.pullback b)).mp
   rw [show topSectionHom X ((Scheme.Modules.pullback (𝟙 X)).obj M) 0 = 0 from
     sectionHom_homSection (Over.mk X.toSpecΓ) _ 0, Functor.map_zero]
 
-private lemma factor_zero (g : T ⟶ V.total)
+public lemma factor_zero (g : T ⟶ V.total)
     (hg : (Scheme.Modules.pullback g).map (taut V) = 0) :
     g = (g ≫ V.projection) ≫ V.zero := by
   let p := g ≫ V.projection

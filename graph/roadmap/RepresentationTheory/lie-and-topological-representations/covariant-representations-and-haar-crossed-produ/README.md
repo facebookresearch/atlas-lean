@@ -1,8 +1,8 @@
 # Covariant representations and Haar crossed products
 
 - [Multiplicativity of the integrated representation](haar-integrated-operator-mul.md)
-- [Involution becomes the Hilbert adjoint for regular Haar integration](haar-integrated-operator-star.md)
-- [Integrated star-algebra homomorphism for a regular left Haar measure](haar-integrated-hom.md)
+- [Involution becomes the Hilbert adjoint for Haar integration](haar-integrated-operator-star.md)
+- [Integrated star-algebra homomorphism for a left Haar measure](haar-integrated-hom.md)
 - [Operator value of the integrated homomorphism](haar-integrated-hom-apply.md)
 - [Vector action of the integrated representation](haar-integrated-hom-apply-vector.md)
 - [L¹ bound for the integrated representation](norm-haar-integrated-hom-le.md)

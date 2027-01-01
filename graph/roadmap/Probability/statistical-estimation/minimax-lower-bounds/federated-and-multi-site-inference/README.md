@@ -10,8 +10,11 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Relaxed triangle inequality for the squared Euclidean norm](relaxed-triangle-inequality-squared-euclidean-norm.md)
 - [Second-moment recurrence for a FedAvg client](fedavg-client-drift-recurrence.md)
 - [Bounded local-update drift of FedAvg](fedavg-local-drift-bound.md)
-- [Detailed strongly convex convergence of FedAvg under partial participation](fedavg-strongly-convex-detailed-convergence.md)
+- [Fixed-step bound for a geometrically weighted recursion](fixed-step-geometric-recursion-bound.md)
+- [Detailed strongly convex convergence of FedAvg under partial participation](strongly-convex-fedavg-rate-and-step-selection.md)
 - [Detailed convex convergence of FedAvg under partial participation](fedavg-convex-detailed-convergence.md)
+- [A uniform local-step drift bound for nonconvex FedAvg](a-uniform-local-step-drift-bound-for-nonconvex-fedavg.md)
+- [Descent with separate cohort and local stochastic errors](descent-with-separate-cohort-and-local-stochastic-errors.md)
 - [Detailed non-convex convergence of FedAvg under partial participation](fedavg-nonconvex-detailed-convergence.md)
 - [Convergence rate of FedAvg under partial participation and heterogeneity](fedavg-convergence-under-partial-participation.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
@@ -25,3 +28,7 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Conditional moments of a Gaussian-perturbed minibatch gradient](noisy-local-gradient-moments.md)
 - [Control lag in warm-started SCAFFOLD](warm-scaffold-control-lag.md)
 - [Bounded gradient dissimilarity across clients](bounded-federated-gradient-dissimilarity.md)
+- [FedAvg convex distance recurrence after absorbing drift](fedavg-convex-distance-recurrence.md) — bounds the one-round objective gap by a squared-distance difference and two step-size penalties.
+- [Capped step-size balance for a three-term bound](capped-step-size-balance.md) — selects a positive capped step when the linear or quadratic penalty may vanish.
+- [Conditional mean of FedAvg virtual local displacements](fedavg-virtual-local-displacement-mean.md)
+- [Local drift controls FedAvg gradient perturbations](fedavg-gradient-perturbation-from-local-drift.md)

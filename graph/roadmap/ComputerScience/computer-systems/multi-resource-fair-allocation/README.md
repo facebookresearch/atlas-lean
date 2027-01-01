@@ -10,11 +10,13 @@
 - [Envy-freeness of DRF](drf-envy-freeness.md)
 - [Group strategyproofness of DRF](drf-group-strategyproofness.md)
 - [Population monotonicity of DRF for positive demands](drf-population-monotonicity.md)
-- [Sharing incentive and Pareto efficiency preclude resource monotonicity](sharing-incentive-and-pareto-efficiency-preclude-resource-monotonicity.md)
+- [A strict gain over the equal split at equal capacities](strict-gain-at-equal-capacities.md)
+- [The sharing incentive forces an equal split of the unchanged resource](equal-split-of-the-unchanged-resource.md)
+- [Impossibility of resource monotonicity under the sharing incentive and Pareto efficiency](resource-monotonicity-impossibility.md)
 
 ## Scope of the guarantees
 
-For divisible tasks and resources, unweighted dominant resource fairness (DRF) combines Pareto optimality, the sharing incentive, envy-freeness and group strategyproofness even when some demands vanish. Pareto optimality concerns the users' Leontief utilities, not the total amount allocated. The [common dominant share](dominant-resource-fairness-with-positive-demands.md) and the population monotonicity guarantee assume strictly positive demands. Increasing the supply of a resource, unlike removing a user under that assumption, can lower an existing user's allocation: see [Sharing incentive and Pareto efficiency preclude resource monotonicity](sharing-incentive-and-pareto-efficiency-preclude-resource-monotonicity.md).
+For divisible tasks and resources, unweighted dominant resource fairness (DRF) combines Pareto optimality, the sharing incentive, envy-freeness and group strategyproofness even when some demands vanish. Pareto optimality concerns the users' Leontief utilities, not the total amount allocated. The [common dominant share](dominant-resource-fairness-with-positive-demands.md) and the population monotonicity guarantee assume strictly positive demands. Increasing the supply of a resource, unlike removing a user under that assumption, can lower an existing user's allocation: see [Impossibility of resource monotonicity under the sharing incentive and Pareto efficiency](resource-monotonicity-impossibility.md).
 
 If only whole tasks count, even with divisible resources, no allocation rule can guarantee Pareto optimality, the sharing incentive and individual strategyproofness together.
 

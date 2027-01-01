@@ -12,15 +12,10 @@ For this page the input is a natural number with binary expansion consisting of 
 
 ## Proof depends on
 
+- [Searching a computable list with a computable test is computable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md)
+- [A finite acyclic digraph has finitely many directed walks](../../../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/finite-is-chain.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Livelock freedom for symmetric unidirectional rings is undecidable](livelock-freedom-undecidable.md)
-
-## Expansion
-
-Klinkhamer takes the states with no enabled process as the target. Keep the action table $A$ on the value set $D$ and append the table of pairs $(a,b)\in D^2$ for which no $c\in D$ satisfies $(a,b,c)\in A$. This defines $q$ so that $Q_N$ holds exactly at deadlocks.
-
-For each $N>1$, a directed cycle in the finite transition graph can be repeated forever without visiting a deadlock. Conversely, without a cycle no run can repeat a state, so every maximal run ends at a deadlock. Thus convergence to this target for all sizes is equivalent to livelock freedom for all sizes. No closure test is needed.
-
-An expansion should separate the computation of the target table from the finite graph criterion.
 
 ## Sources
 

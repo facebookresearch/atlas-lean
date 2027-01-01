@@ -26,10 +26,16 @@ More precisely, $m$ and $C$ are the mean and covariance of the probability measu
 
 ## Proof depends on
 
-- [Multivariate Tweedie score and denoiser identity](../../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md)
+- [The heat evolution of a finite measure is positive and twice differentiable](heat-evolution-of-a-finite-measure-is-positive-and-twice-differentiable.md): $u(\cdot,t)$ is positive and twice continuously differentiable.
+- [Log-derivatives of a heat evolution as tilted moments](log-derivatives-of-a-heat-evolution-as-tilted-moments.md): $m$ and $C$ are the mean and covariance of the tilted measure.
+- [Kernel and range of a covariance matrix](../../../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/kernel-and-range-of-a-covariance-matrix.md): positive semidefiniteness, the kernel as almost sure orthogonality, and $\operatorname{ran}C=(\ker C)^\perp$.
+- [A finite reference measure is dominated by its integrable density exactly at positivity](../../../../MeasureTheory/absolute-continuity-densities/weighted-measure-support/with-density-reverse-ac-iff-positive.md): a measure with an integrable density is absolutely continuous with respect to the finite reference measure, and conversely exactly when the density is positive almost everywhere.
 - [The heat kernel is positive](../heat-equation/heat-kernel-pos.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Absolutely continuous measures have smaller support](../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/absolutely-continuous-measures-have-smaller-support.md): absolute continuity gives inclusion of supports.
+- [The affine span of the support of a measure](../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/affine-span-of-the-support-of-a-measure.md): the smallest affine subspace with null complement.
+- [The integral of a function with values in a closed convex set lies in the set](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/integrals-stay-in-closed-convex-sets.md): the mean of a probability measure carried by a closed convex set lies in it.
+- An affine subspace of a finite-dimensional normed space is closed (Mathlib, `AffineSubspace.isClosed_of_finiteDimensional`) and convex (Mathlib, `AffineSubspace.convex`).
+- A subspace of a finite-dimensional inner product space equals the orthogonal complement of its orthogonal complement (Mathlib, `Submodule.orthogonal_orthogonal`).
 
 ## Related topics
 
@@ -37,16 +43,7 @@ More precisely, $m$ and $C$ are the mean and covariance of the probability measu
 
 ## Expansion
 
-A good expansion links:
-
-- A page defining the support of a Borel measure on $\mathbb R^n$.
-- A page defining the affine hull of a subset of $\mathbb R^n$.
-- Regularity of the heat evolution of a finite measure: $u(\cdot,t)$ is positive and twice continuously differentiable, with first and second derivatives taken under the integral.
-- Log-derivatives as tilted moments: $m$ and $C$ are the mean and covariance of $K_t(x-y)\,d\mu(y)/u(x,t)$.
-- Kernel and range of a covariance matrix: $Cv=0$ exactly when $v\cdot(Y-m)=0$ almost surely, and $\operatorname{ran}C=(\ker C)^\perp$.
-- Mutually absolutely continuous measures have the same support.
-- The affine hull of the support of a measure on $\mathbb R^n$ is the smallest affine subspace whose complement is null.
-- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- Formalize the affine hull of the initial heat measure from one logarithmic heat jet.
 
 ## Sources
 

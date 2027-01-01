@@ -684,33 +684,6 @@ private theorem sub_two_iff_aux {r n k j : ℕ} (hmn : r + 3 ≤ n + 1) (f : Fin
 
 /-! ### Counting helpers for `meteredParkingCount_sub_two` -/
 
-private theorem list_eq_of_pairwise_lt {α : Type*} [LinearOrder α] :
-    ∀ {l₁ l₂ : List α}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-      (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => False.elim (List.not_mem_nil ((h b).mpr (by simp)))
-  | a :: _, [], _, _, h => False.elim (List.not_mem_nil ((h a).mp (by simp)))
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    have hab : a = b := by
-      rcases lt_trichotomy a b with hlt | heq | hgt
-      · have ha : a ∈ b :: l₂ := (h a).mp (by simp)
-        rcases List.mem_cons.mp ha with rfl | ha'
-        · exact (lt_irrefl a hlt).elim
-        · exact absurd (List.rel_of_pairwise_cons h₂ ha') (not_lt_of_gt hlt)
-      · exact heq
-      · have hb : b ∈ a :: l₁ := (h b).mpr (by simp)
-        rcases List.mem_cons.mp hb with rfl | hb'
-        · exact (lt_irrefl b hgt).elim
-        · exact absurd (List.rel_of_pairwise_cons h₁ hb') (not_lt_of_gt hgt)
-    subst hab
-    congr 1
-    refine list_eq_of_pairwise_lt h₁.of_cons h₂.of_cons fun x => ?_
-    constructor <;> intro hx
-    · have hne : x ≠ a := (List.rel_of_pairwise_cons h₁ hx).ne'
-      exact (List.mem_cons.mp ((h x).mp (List.mem_cons_of_mem a hx))).resolve_left hne
-    · have hne : x ≠ a := (List.rel_of_pairwise_cons h₂ hx).ne'
-      exact (List.mem_cons.mp ((h x).mpr (List.mem_cons_of_mem a hx))).resolve_left hne
-
 private theorem map_filter_eq_filter_map {α β : Type*} (l : List α) (g : α → β)
     (q : α → Bool) (p : β → Bool) (hpq : ∀ x ∈ l, q x = p (g x)) :
     (l.filter q).map g = (l.map g).filter p := by
@@ -751,7 +724,7 @@ private theorem ofFn_orderIsoOfFin_filter {m' n k : ℕ} (w : Fin m' → Fin n)
     · intro hx
       obtain ⟨j, hj⟩ := e.surjective ⟨x, hx⟩
       exact ⟨j, congrArg Subtype.val hj⟩
-  have heq : l₁ = l₂ := list_eq_of_pairwise_lt hl₁ hl₂ hmem
+  have heq : l₁ = l₂ := hl₁.eq_of_mem_iff hl₂ hmem
   have hmap := congrArg (List.map fun i : Fin m' => (w i : ℕ)) heq
   rw [List.map_ofFn] at hmap
   dsimp only [Function.comp_def] at hmap
@@ -762,224 +735,48 @@ private theorem ofFn_orderIsoOfFin_filter {m' n k : ℕ} (w : Fin m' → Fin n)
   congr 1
   exact propext (hw i)
 
-private theorem admissible_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
-    (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a π)) :
-    ∃ k ∈ Finset.Icc (a.val + 1) n,
-      (Finset.univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)) =
-        Finset.univ.filter (fun b : Fin n => b.val < k) := by
-  let s := Finset.univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)
-  have ham : a ∈ s := (Finset.mem_filter_univ _).mpr ha
-  let b := s.max' ⟨a, ham⟩
-  have hbm : b ∈ s := Finset.max'_mem _ _
-  have hb : IsPartialParkingFunction (r + 1) n (Fin.cons b π) := (Finset.mem_filter.mp hbm).2
-  have hab : a ≤ b := Finset.le_max' s a ham
-  refine ⟨b.val + 1, Finset.mem_Icc.mpr ⟨Nat.succ_le_succ hab, b.isLt⟩, ?_⟩
-  change s = _
-  ext c
-  simp only [Finset.mem_filter_univ]
-  constructor
-  · intro hc
-    exact Nat.lt_succ_of_le (Finset.le_max' s c hc)
-  · intro hc
-    have hcb : c ≤ b := Nat.le_of_lt_succ hc
-    apply (Finset.mem_filter_univ _).mpr
-    rw [isPartialParkingFunction_cons_iff]
-    intro t
-    have ht := (isPartialParkingFunction_cons_iff b π).mp hb t
-    refine le_trans (Nat.add_le_add_right ?_ _) ht
-    by_cases htc : t ≤ c
-    · simp [htc, le_trans htc hcb]
-    · simp [htc]
-
 private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
     (w : Fin r → Fin n) (a : Fin n)
     (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a w)) :
     ∃! k, k ∈ Finset.Icc 1 n ∧ IsParkingShuffle r n k w := by
-  obtain ⟨k, hk, heq⟩ := admissible_heads_interval w a ha
+  obtain ⟨k, hk, heq⟩ := isPartialParkingFunction_heads_interval w a ha
   have hk' : k ∈ Finset.Icc 1 n :=
     Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hk).1; omega, (Finset.mem_Icc.mp hk).2⟩
   refine ⟨k, ⟨hk', (firstEntrySet_eq_iff_isParkingShuffle hrn hk' w).mp heq⟩, ?_⟩
   rintro l ⟨hl, hsh_l⟩
   have heq_l := (firstEntrySet_eq_iff_isParkingShuffle hrn hl w).mpr hsh_l
-  have hset := heq.symm.trans heq_l
-  by_contra hne
-  rcases lt_or_gt_of_ne (Ne.symm hne) with hlt | hgt
-  · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
-        Finset.univ.filter (fun b : Fin n => b.val < l) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-    rw [← hset] at hmem
-    exact (lt_irrefl k) (Finset.mem_filter.mp hmem).2
-  · have hmem : (⟨l, lt_of_lt_of_le hgt (Finset.mem_Icc.mp hk').2⟩ : Fin n) ∈
-        Finset.univ.filter (fun b : Fin n => b.val < k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-    rw [hset] at hmem
-    exact (lt_irrefl l) (Finset.mem_filter.mp hmem).2
-
-private theorem card_partial {s t : ℕ} (hst : s ≤ t) :
-    Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
-      if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
-  by_cases hs : s = 0
-  · subst s
-    have h : IsPartialParkingFunction 0 t Fin.elim0 := by intro j; simp
-    let : Unique {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f} :=
-      ⟨⟨⟨Fin.elim0, h⟩⟩, fun f => Subtype.ext (funext fun i => i.elim0)⟩
-    exact (Fintype.card_unique
-      (α := {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f})).trans
-        (ite_eq_left (rfl : (0 : ℕ) = 0)).symm
-  · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
-    exact PollakPartialParking.pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
-
-private def shuffleJoin {m' n k : ℕ} (hkn : k ≤ n)
-    (s : {s : Finset (Fin m') // s.card = n - k})
-    (a : Fin (m' - (n - k)) → Fin (k - 1))
-    (b : Fin (n - k) → Fin (n - k)) (i : Fin m') : Fin n :=
-  let el : Fin (m' - (n - k)) ≃ ↥(s.valᶜ : Finset (Fin m')) :=
-    have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
-      rw [Finset.card_compl, Fintype.card_fin, s.property]
-    ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
-  let eh : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
-  if hi : i ∈ s.val then
-    ⟨k + (b (eh.symm ⟨i, hi⟩)).val, by
-      have := (b (eh.symm ⟨i, hi⟩)).isLt
-      omega⟩
-  else
-    ⟨(a (el.symm ⟨i, Finset.mem_compl.mpr hi⟩)).val, by
-      have := (a (el.symm ⟨i, Finset.mem_compl.mpr hi⟩)).isLt
-      omega⟩
-
-private noncomputable def shufflePartsEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
-    {s : Finset (Fin m') // s.card = n - k} ×
-      ({a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} ×
-        {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) ≃
-      {π : Fin m' → Fin n // IsParkingShuffle m' n k π} := by
-  let S := {s : Finset (Fin m') // s.card = n - k}
-  let A := {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a}
-  let B := {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}
-  let el (s : S) : Fin (m' - (n - k)) ≃ ↥(s.valᶜ : Finset (Fin m')) :=
-    have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
-      rw [Finset.card_compl, Fintype.card_fin, s.property]
-    ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
-  let eh (s : S) : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
-  have join_low (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
-      (b : Fin (n - k) → Fin (n - k)) (i : Fin (m' - (n - k))) :
-      (shuffleJoin hkn s a b (el s i)).val = (a i).val := by
-    have hi := Finset.mem_compl.mp (el s i).property
-    simp only [shuffleJoin, dite_eq_right hi]
-    change (a ((el s).symm (el s i))).val = _
-    rw [Equiv.symm_apply_apply]
-  have join_high (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
-      (b : Fin (n - k) → Fin (n - k)) (i : Fin (n - k)) :
-      (shuffleJoin hkn s a b (eh s i)).val = k + (b i).val := by
-    simp only [shuffleJoin, dite_eq_left (eh s i).property]
-    change k + (b ((eh s).symm (eh s i))).val = _
-    rw [Equiv.symm_apply_apply]
-  let assemble (v : S × (A × B)) : {π : Fin m' → Fin n // IsParkingShuffle m' n k π} :=
-    ⟨shuffleJoin hkn v.1 v.2.1 v.2.2,
-      (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
-        (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
-  have high_indices (v : S × (A × B)) :
-      Finset.univ.filter (fun i => k ≤ ((assemble v).val i).val) = v.1.val := by
-    ext i
-    change (i ∈ Finset.univ.filter fun j =>
-      k ≤ (shuffleJoin hkn v.1 v.2.1 v.2.2 j).val) ↔ _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, shuffleJoin]
-    split <;> rename_i hi
-    · simp [hi]
-    · have := (v.2.1.val ((el v.1).symm ⟨i, Finset.mem_compl.mpr hi⟩)).isLt
-      exact iff_of_false (by dsimp; omega) hi
-  refine Equiv.ofBijective assemble ⟨?_, ?_⟩
-  · rintro ⟨s, a, b⟩ ⟨s', a', b'⟩ h
-    have heq : s = s' := Subtype.ext ((high_indices ⟨s, a, b⟩).symm.trans
-      ((congrArg (fun v => Finset.univ.filter fun i => k ≤ (v.val i).val) h).trans
-        (high_indices ⟨s', a', b'⟩)))
-    subst s'
-    have hal : a = a' := by
-      apply Subtype.ext
-      funext i
-      apply Fin.ext
-      exact (join_low s a b i).symm.trans ((congrArg (fun v => (v.val (el s i)).val) h).trans
-        (join_low s a' b' i))
-    have hbh : b = b' := by
-      apply Subtype.ext
-      funext i
-      apply Fin.ext
-      exact Nat.add_left_cancel ((join_high s a b i).symm.trans
-        ((congrArg (fun v => (v.val (eh s i)).val) h).trans (join_high s a' b' i)))
-    rw [hal, hbh]
-  · rintro ⟨π, hπ⟩
-    have hshape := hπ
-    unfold IsParkingShuffle at hshape
-    obtain ⟨hgap, _, hcard, _, _⟩ := hshape
-    let s : S := ⟨Finset.univ.filter fun i => k ≤ (π i).val, by
-      have hs_eq : Finset.univ.filter (fun i => k ≤ (π i).val) =
-          Finset.univ.filter (fun i => k < (π i).val + 1) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        omega
-      rw [hs_eq]
-      exact hcard⟩
-    have mem_high (i : Fin (n - k)) : k ≤ (π (eh s i)).val :=
-      (Finset.mem_filter.mp (eh s i).property).2
-    have mem_low (i : Fin (m' - (n - k))) : (π (el s i)).val < k - 1 := by
-      have hl := Finset.mem_compl.mp (el s i).property
-      change ¬ (el s i).val ∈ Finset.univ.filter (fun i => k ≤ (π i).val) at hl
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl
-      have := hgap (el s i)
-      omega
-    let a (i : Fin (m' - (n - k))) : Fin (k - 1) := ⟨(π (el s i)).val, mem_low i⟩
-    let b (i : Fin (n - k)) : Fin (n - k) := ⟨(π (eh s i)).val - k, by
-      have hlt := (π (eh s i)).isLt
-      have := mem_high i
-      omega⟩
-    have hb (i : Fin (n - k)) : (π (eh s i)).val = k + (b i).val := by
-      dsimp [b]
-      have := mem_high i
-      omega
-    have hparts :=
-      (isParkingShuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
-    refine ⟨⟨s, ⟨a, hparts.1⟩, ⟨b, hparts.2⟩⟩, Subtype.ext ?_⟩
-    funext i
-    by_cases hi : i ∈ s.val
-    · obtain ⟨j, hj⟩ := (eh s).surjective ⟨i, hi⟩
-      have hji := congrArg Subtype.val hj
-      change ((eh s j).val : Fin m') = i at hji
-      rw [← hji]
-      apply Fin.ext
-      exact (join_high s a b j).trans (hb j).symm
-    · obtain ⟨j, hj⟩ := (el s).surjective ⟨i, Finset.mem_compl.mpr hi⟩
-      have hji := congrArg Subtype.val hj
-      change ((el s j).val : Fin m') = i at hji
-      rw [← hji]
-      exact Fin.ext (join_low s a b j)
+  simpa only [Fin.card_filter_val_lt, min_eq_right (mem_Icc.mp hl).2,
+    min_eq_right (mem_Icc.mp hk).2] using congrArg Finset.card (heq_l.symm.trans heq)
 
 private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
     (s : {s : Finset (Fin m') // s.card = n - k})
     (a : {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a})
     (b : {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) :
     List.ofFn (fun i => (a.val i : ℕ)) =
-      (List.ofFn fun i => ((shufflePartsEquiv hk hkn ⟨s, a, b⟩).val i : ℕ)).filter
+      (List.ofFn fun i => (((parkingShuffleEquiv hk hkn).symm ⟨s, a, b⟩).val i : ℕ)).filter
         (fun x => x + 1 < k) := by
-  let w := (shufflePartsEquiv hk hkn ⟨s, a, b⟩).val
-  have hw_eq : w = shuffleJoin hkn s a.val b.val := rfl
+  let w := ((parkingShuffleEquiv hk hkn).symm ⟨s, a, b⟩).val
+  have hw_eq : w = parkingShuffleJoin hkn s a.val b.val :=
+    parkingShuffleEquiv_symm_apply_coe hk hkn s a b
   have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
     rw [Finset.card_compl, Fintype.card_fin, s.property]
   let e := (s.valᶜ : Finset (Fin m')).orderIsoOfFin hc
   have ha_eq (j : Fin (m' - (n - k))) : (w (e j : Fin m') : ℕ) = (a.val j : ℕ) := by
     rw [hw_eq]
     have hnc : (e j : Fin m') ∉ s.val := Finset.mem_compl.mp (e j).property
-    simp only [shuffleJoin, dite_eq_right hnc]
+    simp only [parkingShuffleJoin, dite_eq_right hnc]
     change (a.val (e.toEquiv.symm (e.toEquiv j))).val = _
     rw [Equiv.symm_apply_apply]
   have hw_mem (i : Fin m') : i ∈ (s.valᶜ : Finset (Fin m')) ↔ (w i : ℕ) + 1 < k := by
     by_cases hi : i ∈ s.val
     · have hw_ge : k ≤ (w i : ℕ) := by
         rw [hw_eq]
-        simp only [shuffleJoin, dite_eq_left hi]
+        simp only [parkingShuffleJoin, dite_eq_left hi]
         exact Nat.le_add_right k _
       simp [Finset.mem_compl, hi, show ¬ (w i : ℕ) + 1 < k by omega]
     · have hw_lt : (w i : ℕ) < k - 1 := by
         rw [hw_eq]
-        simp only [shuffleJoin, dite_eq_right hi]
+        simp only [parkingShuffleJoin, dite_eq_right hi]
         exact (a.val _).isLt
       simp [Finset.mem_compl, hi, show (w i : ℕ) + 1 < k by omega]
   have hfn : (fun j : Fin (m' - (n - k)) => (a.val j : ℕ)) =
@@ -1037,104 +834,27 @@ private theorem card_pair_cond {n k j : ℕ} (hjk : j ≤ k) (hkn : k ≤ n) :
       ((p.1 : ℕ) + 1 ≤ j ∧ (p.2 : ℕ) + 1 ≤ k) ∨
         (j < (p.1 : ℕ) + 1 ∧ (p.1 : ℕ) + 1 ≤ k ∧ (p.2 : ℕ) ≤ (p.1 : ℕ))).card =
       (k + 1).choose 2 + (j * k - (j + 1).choose 2) := by
-  have card_lt (t : ℕ) (htn : t ≤ n) :
-      (Finset.univ.filter fun b : Fin n => (b : ℕ) < t).card = t := by
-    conv_rhs => rw [← Finset.card_range t]
-    refine Finset.card_bij (fun b _ => (b : ℕ)) ?_ ?_ ?_
-    · intro b hb
-      exact Finset.mem_range.mpr (Finset.mem_filter.mp hb).2
-    · intro b₁ _ b₂ _ h
-      exact Fin.ext h
-    · intro x hx
-      have hxt : x < t := Finset.mem_range.mp hx
-      exact ⟨⟨x, lt_of_lt_of_le hxt htn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxt⟩, rfl⟩
+  -- Count the triangle of width k, filling out its first j rows to length k.
+  let row (a : ℕ) := (if a < k then a + 1 else 0) + (if a < j then k - (a + 1) else 0)
   rw [Finset.card_filter, Fintype.sum_prod_type]
-  have hrow (a : Fin n) :
-      (∑ b : Fin n, if ((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-          (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ)) then 1 else 0) =
-        if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0 := by
-    by_cases haj : (a : ℕ) + 1 ≤ j
-    · rw [ite_eq_left haj]
-      have hsimp : ∀ b : Fin n, (((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-          (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ))) ↔ (b : ℕ) < k := by
-        intro b; omega
-      simp_rw [hsimp, ← Finset.card_filter]
-      exact card_lt k hkn
-    · rw [ite_eq_right haj]
-      by_cases hak : (a : ℕ) + 1 ≤ k
-      · rw [ite_eq_left hak]
-        have hsimp : ∀ b : Fin n, (((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-            (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ))) ↔
-              (b : ℕ) < (a : ℕ) + 1 := by
-          intro b; omega
-        simp_rw [hsimp, ← Finset.card_filter]
-        exact card_lt ((a : ℕ) + 1) (hak.trans hkn)
-      · rw [ite_eq_right hak]
-        exact Finset.sum_eq_zero fun b _ => ite_eq_right (by omega)
-  simp_rw [hrow]
-  let S := Finset.univ.filter fun a : Fin n => (a : ℕ) < k
-  have hsum_filt :
-      (∑ a : Fin n, if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0) =
-        ∑ a ∈ S, if (a : ℕ) + 1 ≤ j then k else (a : ℕ) + 1 := by
-    rw [← Finset.sum_filter_add_sum_filter_not (s := Finset.univ)
-      (fun a : Fin n => (a : ℕ) < k)]
-    have hzero : (∑ a ∈ Finset.univ.filter (fun a : Fin n => ¬(a : ℕ) < k),
-        if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0) = 0 := by
-      refine Finset.sum_eq_zero fun a ha => ?_
-      have hna : ¬(a : ℕ) < k := (Finset.mem_filter.mp ha).2
-      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-    rw [hzero, add_zero]
-    refine Finset.sum_congr rfl fun a ha => ?_
-    have hak : (a : ℕ) < k := (Finset.mem_filter.mp ha).2
-    by_cases haj : (a : ℕ) + 1 ≤ j
-    · rw [ite_eq_left haj, ite_eq_left haj]
-    · rw [ite_eq_right haj, ite_eq_right haj, ite_eq_left (by omega)]
-  have hsum_range :
-      (∑ a ∈ S, if (a : ℕ) + 1 ≤ j then k else (a : ℕ) + 1) =
-        ∑ a ∈ Finset.range k, if a + 1 ≤ j then k else a + 1 := by
-    refine Finset.sum_bij (fun a _ => (a : ℕ)) ?_ ?_ ?_ ?_
-    · intro a ha
-      exact Finset.mem_range.mpr (Finset.mem_filter.mp ha).2
-    · intro a₁ _ a₂ _ h
-      exact Fin.ext h
-    · intro x hx
-      have hxk : x < k := Finset.mem_range.mp hx
-      exact ⟨⟨x, lt_of_lt_of_le hxk hkn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxk⟩, rfl⟩
-    · intro _ _
-      rfl
-  rw [hsum_filt, hsum_range]
-  have hsplit : Finset.range k = Finset.range j ∪ Finset.Ico j k := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
-    omega
-  have hdisj : Disjoint (Finset.range j) (Finset.Ico j k) :=
-    Finset.disjoint_left.mpr fun x hx hy => by
-      simp only [Finset.mem_range, Finset.mem_Ico] at hx hy
-      omega
-  rw [hsplit, Finset.sum_union hdisj]
-  have hs1 : (∑ a ∈ Finset.range j, if a + 1 ≤ j then k else a + 1) = j * k := by
-    calc
-      _ = ∑ _ ∈ Finset.range j, k :=
-        Finset.sum_congr rfl fun a ha => by
-          rw [Finset.mem_range] at ha; rw [ite_eq_left (by omega)]
-      _ = j * k := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hs2 : (∑ a ∈ Finset.Ico j k, if a + 1 ≤ j then k else a + 1) =
-      (k + 1).choose 2 - (j + 1).choose 2 := by
-    have hcongr : (∑ a ∈ Finset.Ico j k, if a + 1 ≤ j then k else a + 1) =
-        ∑ a ∈ Finset.Ico j k, (a + 1) :=
-      Finset.sum_congr rfl fun a ha => by
-        rw [Finset.mem_Ico] at ha
-        rw [ite_eq_right (by omega)]
-    rw [hcongr]
-    have hsum_all := Finset.sum_union hdisj (f := fun a => a + 1)
-    rw [← hsplit, sum_range_succ_eq_choose_two, sum_range_succ_eq_choose_two] at hsum_all
-    omega
-  rw [hs1, hs2]
-  have hle := choose_two_le_mul hjk
-  have hsub_le : (j + 1).choose 2 ≤ (k + 1).choose 2 := by
-    rw [← sum_range_succ_eq_choose_two, ← sum_range_succ_eq_choose_two]
-    exact Finset.sum_le_sum_of_subset (Finset.range_mono hjk)
-  omega
+  calc
+    _ = ∑ a : Fin n, row a := by
+      refine Finset.sum_congr rfl fun a _ => ?_
+      have hrow : row a ≤ n := by unfold row; split_ifs <;> omega
+      rw [← Finset.card_filter, ← min_eq_right hrow, ← Fin.card_filter_val_lt]
+      congr 1
+      ext b
+      simp only [mem_filter_univ, row]
+      split_ifs <;> omega
+    _ = (∑ a ∈ range k, (a + 1)) + ∑ a ∈ range j, (k - (a + 1)) := by
+      rw [Fin.sum_univ_eq_sum_range row, range_eq_Ico n]
+      unfold row
+      rw [sum_add_distrib, ← sum_filter, ← sum_filter, Ico_filter_lt_of_le_right hkn,
+        Ico_filter_lt_of_le_right (hjk.trans hkn), Nat.Ico_zero_eq_range, Nat.Ico_zero_eq_range]
+    _ = _ := by
+      rw [sum_tsub_distrib, sum_const, card_range, smul_eq_mul,
+        sum_range_succ_eq_choose_two, sum_range_succ_eq_choose_two]
+      exact fun a ha => Nat.le_trans (mem_range.mp ha) hjk
 
 private theorem count_split_shuffles {r n : ℕ} (hmn : r + 3 ≤ n + 1) :
     meteredParkingCount (r + 1) (r + 3) n =
@@ -1179,47 +899,24 @@ private theorem count_split_shuffles {r n : ℕ} (hmn : r + 3 ≤ n + 1) :
     refine Finset.sum_congr rfl fun w _ => ?_
     dsimp only [pairCount]
     rw [Finset.card_filter]
-  have hcover : ∀ w : Fin (r + 1) → Fin n, pairCount w ≠ 0 →
-      ∃! k, k ∈ Finset.Icc 1 n ∧ w ∈ Sh k := by
-    intro w hw0
-    obtain ⟨p, hp⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hw0)
-    have hm_ok := (Finset.mem_filter.mp hp).2
-    have hg_ok : IsMeteredParkingFunction (r + 1) (Fin.cons p.1 w) := by
-      rw [isMeteredParkingFunction_iff_none_notMem_meteredOutcome] at hm_ok ⊢
-      rw [ofFn_snoc_nat (Fin.cons p.1 w) p.2, meteredOutcome_append_singleton] at hm_ok
-      exact fun h => hm_ok (List.mem_append_left _ h)
-    have hpf : IsPartialParkingFunction (r + 2) n (Fin.cons p.1 w) :=
-      (isMeteredParkingFunction_iff_of_le (t := r + 1) (m := r + 2) (n := n)
-        (by omega) (by omega) _).mp hg_ok
-    simpa only [Sh, Finset.mem_filter, Finset.mem_univ, true_and] using
-      exists_unique_shuffle_of_head (by omega) w p.1 hpf
-  have hdisj : (↑(Finset.Icc 1 n) : Set ℕ).PairwiseDisjoint Sh := by
-    intro k hk l hl hne
-    change Disjoint (Sh k) (Sh l)
-    rw [Finset.disjoint_left]
-    intro w hwk hwl
-    have heq1 := (firstEntrySet_eq_iff_isParkingShuffle (by omega) hk w).mpr
-      (Finset.mem_filter.mp hwk).2
-    have heq2 := (firstEntrySet_eq_iff_isParkingShuffle (by omega) hl w).mpr
-      (Finset.mem_filter.mp hwl).2
-    have heq := heq1.symm.trans heq2
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
-          Finset.univ.filter (fun b : Fin n => b.val < l) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-      rw [← heq] at hmem
-      exact (lt_irrefl k) (Finset.mem_filter.mp hmem).2
-    · have hmem : (⟨l, lt_of_lt_of_le hgt (Finset.mem_Icc.mp hk).2⟩ : Fin n) ∈
-          Finset.univ.filter (fun b : Fin n => b.val < k) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-      rw [heq] at hmem
-      exact (lt_irrefl l) (Finset.mem_filter.mp hmem).2
-  rw [hsplit, ← Finset.sum_biUnion hdisj]
-  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
-  intro w _ hwn
-  by_contra hw0
-  obtain ⟨k, ⟨hk, hwk⟩, _⟩ := hcover w hw0
-  exact hwn (Finset.mem_biUnion.mpr ⟨k, hk, hwk⟩)
+  rw [hsplit]
+  simp only [Sh, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  by_cases hw0 : pairCount w = 0
+  · simp [hw0]
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hw0)
+  have hm_ok := (Finset.mem_filter.mp hp).2
+  have hg_ok : IsMeteredParkingFunction (r + 1) (Fin.cons p.1 w) := by
+    rw [isMeteredParkingFunction_iff_none_notMem_meteredOutcome] at hm_ok ⊢
+    rw [ofFn_snoc_nat (Fin.cons p.1 w) p.2, meteredOutcome_append_singleton] at hm_ok
+    exact fun h => hm_ok (List.mem_append_left _ h)
+  have hpf : IsPartialParkingFunction (r + 2) n (Fin.cons p.1 w) :=
+    (isMeteredParkingFunction_iff_of_le (t := r + 1) (m := r + 2) (n := n)
+      (by omega) (by omega) _).mp hg_ok
+  obtain ⟨k, ⟨hk, hwk⟩, huniq⟩ := exists_unique_shuffle_of_head (by omega) w p.1 hpf
+  rw [Finset.sum_eq_single_of_mem k hk, ite_eq_left hwk]
+  exact fun l hl hne => ite_eq_right fun h => hne (huniq l ⟨hl, h⟩)
 
 private theorem pairCount_eq_of_sub_two_iff {r n k j : ℕ} (hmn : r + 3 ≤ n + 1)
     (hk : k ∈ Finset.Icc 1 n) {w : Fin (r + 1) → Fin n} (hw : IsParkingShuffle (r + 1) n k w)
@@ -1495,7 +1192,7 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
       ({a : Fin (r + 1 - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} ×
         {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) ≃
       {w : Fin (r + 1) → Fin n // IsParkingShuffle (r + 1) n k w} :=
-    shufflePartsEquiv hk_pos hk_le
+    (parkingShuffleEquiv hk_pos hk_le).symm
   have hsum_Sh :
       ∑ w ∈ Sh k, pairCount w =
         Sset.card * Bset.card *
@@ -1614,7 +1311,8 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
     rw [← Finset.sum_mul, ← Finset.card_biUnion hSh_low_disj, ← hA_eq_biUnion]
     have hA_card : Aset.card = (n + 2 - (r + 3)) * k ^ (r + 3 + k - n - 3) := by
       dsimp [Aset]
-      rw [← Fintype.card_subtype, card_partial (by omega), ite_eq_right (by omega)]
+      rw [← Fintype.card_subtype, card_isPartialParkingFunction _ _ (by omega),
+        ite_eq_right (by omega)]
       rw [show k - 1 + 1 = k by omega, show k - (r + 1 - (n - k)) = n + 2 - (r + 3) by omega,
         show r + 1 - (n - k) - 1 = r + 3 + k - n - 3 by omega]
     rw [hA_card, mul_comm, ← mul_assoc]

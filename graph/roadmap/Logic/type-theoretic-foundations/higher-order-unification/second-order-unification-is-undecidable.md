@@ -15,12 +15,10 @@ The theorem sharpens the undecidability of third-order unification (Huet; Lucche
 
 ## Proof depends on
 
-- [The DPRM theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-
-## Expansion
-
-Goldfarb reduces Hilbert's tenth problem, the solvability of Diophantine equations, to second-order unification. Spies and Forster adapt his proof to their calculus and simplify it (Section 5): with $S := g\, a$ for the constants $g$ and $a$, a number $n$ is encoded by the Goldfarb numeral $\lambda x.\, S^n x$, and each equation of a system of elementary Diophantine equations ($x = 1$, $x + y = z$, $x \cdot y = z$) becomes a unification constraint on second-order variables, with an additional equation for each variable forcing its solutions to encode numbers. They encode multiplication by one equation, where Goldfarb's reduction uses two. This gives a reduction to systems of second-order equations (their Theorem 5.23) and then to single equations (Corollary 5.25).
+- [The simpler Hilbert's tenth problem SHTP is undecidable](../../first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
+- [The simpler Hilbert's tenth problem reduces to second-order unification](shtp-reduces-to-second-order-unification.md)
+- [Adding and removing constants in n-th-order unification](changing-the-constants-of-unification.md): the constant $a$, of order one, is removed, and the other constants of the signature are added.
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

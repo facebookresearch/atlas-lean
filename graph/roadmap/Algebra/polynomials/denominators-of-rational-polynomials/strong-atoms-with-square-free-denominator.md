@@ -33,16 +33,9 @@ Then $f$ is a **strong atom** in $\operatorname{Int}(\mathbb Z)$ if and only if 
 
 ## Proof depends on
 
-- [A primitive polynomial that divides over the field of fractions divides over the ring](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
-- [Irreducible elements of the polynomial ring over a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/irreducible-elements-of-the-polynomial-ring.md)
-- [The polynomial ring over a unique factorization domain is a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md)
-- Gauss's lemma carries the primitive irreducible factors to $\mathbb Q[x]$, where unique factorization is used to compare their exponents in divisors of powers of $f$ (Lemma 2.5, v3, pp. 4–5).
-- Lemma 2.5(ii) and Theorem 2 (v3, pp. 4–6) give equal numerator exponents along every edge and propagate that equality along paths in the graph.
-- Remark 3.1 and the proof of Theorem 3 (v3, pp. 6–7) use the square-free denominator, a partition with no crossing edge and atomicity of $\operatorname{Int}(\mathbb Z)$ to rule out a strong atom when the graph is disconnected.
-
-## Expansion
-
-Formalize the connectedness criterion in Theorem 3 for the ring of integer-valued polynomials on $\mathbb Z$.
+- [A connected quintessential graph makes every divisor of a power a power](connected-quintessential-graph-gives-a-strong-atom.md), for the strong atom when the graph is connected
+- [A disconnected quintessential graph splits the cube](disconnected-quintessential-graph-gives-a-cube-factorization.md), for two elements $h,h'$ with $hh'=f^3$ that are not $\pm$ powers of $f$, when the graph is not connected
+- [Integer-valued polynomials on the integers form an atomic domain](integer-valued-polynomials-on-the-integers-are-atomic.md), to refine $h$ and $h'$ into irreducibles, which gives a factorization of $f^3$ into irreducibles with a factor not associated to $f$
 
 ## Sources
 

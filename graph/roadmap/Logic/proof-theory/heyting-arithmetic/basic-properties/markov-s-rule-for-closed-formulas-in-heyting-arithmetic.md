@@ -19,6 +19,9 @@ The source states this part, which it names Markov's Principle, with the same tw
 - [Disjunction property of Heyting arithmetic](disjunction-property-of-heyting-arithmetic.md)
 - [Soundness for theories](../../../first-order-logic/first-order-natural-deduction/models.md)
 - [The natural numbers are a model of Peano arithmetic](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/nat-models-pa.md)
+- [Truth of an existential formula](../../../first-order-logic/truth-of-an-existential-formula.md)
+- [Truth of an instance](../../../first-order-logic/first-order-syntax/realize-instantiate-formula.md)
+- [Value of a numeral](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/realize-numeral.md)
 
 ## Expansion
 

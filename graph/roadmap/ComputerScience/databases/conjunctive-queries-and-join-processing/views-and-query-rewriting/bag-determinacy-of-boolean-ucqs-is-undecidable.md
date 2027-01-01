@@ -17,8 +17,9 @@ In contrast, the same paper proves that bag determinacy is decidable when $V$ an
 ## Depends on
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](../conjunctive-queries/bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](../conjunctive-queries/homomorphism-count-on-zero-one-inputs.md), for Boolean queries
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
+- [Finite determinacy of a query by views](../finite-determinacy-of-queries-by-views/finitely-determines.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

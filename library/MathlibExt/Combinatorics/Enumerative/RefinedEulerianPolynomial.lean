@@ -273,97 +273,36 @@ private theorem rot_card (m : ℕ) (p q : ℕ) (hp : p < 2) (hpq : q = 1 - p)
     · rw [dite_eq_right hbb] at hbmem
       exact False.elim hbmem
 
-private theorem odd_total (n : ℕ) :
-    (Finset.univ.filter (fun i : Fin n => (i.val + 1) % 2 = 1 ∧ i.val + 1 < n)).card = n / 2 := by
-  have h := fin_count n 1 (by norm_num)
-  have h2 : (n + 1 - 1) / 2 = n / 2 := by omega
-  omega
+private theorem oddC_compl (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+    oddC n σ + oddC n (Fin.revPerm * σ) = n / 2 :=
+  desc_compl n 1 (by norm_num) σ
 
-private theorem even_total (n : ℕ) :
-    (Finset.univ.filter
-        (fun i : Fin n => (i.val + 1) % 2 = 0 ∧ i.val + 1 < n)).card =
-      (n - 1) / 2 := by
-  have h := fin_count n 0 (by norm_num)
-  have h2 : (n + 0 - 1) / 2 = (n - 1) / 2 := by omega
-  omega
+private theorem evenC_compl (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+    evenC n σ + evenC n (Fin.revPerm * σ) = (n - 1) / 2 :=
+  desc_compl n 0 (by norm_num) σ
 
 private theorem odd_compl (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     oddC n (Fin.revPerm * σ) = n / 2 - oddC n σ := by
-  have h := desc_compl n 1 (by norm_num) σ
-  have e1 : oddC n σ = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 1 ∧ σ i > σ ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have e2 : oddC n (Fin.revPerm * σ) = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 1 ∧
-      ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) i >
-        ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have h2 : (n + 1 - 1) / 2 = n / 2 := by omega
+  have h := oddC_compl n σ
   omega
 
 private theorem even_compl (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     evenC n (Fin.revPerm * σ) = (n - 1) / 2 - evenC n σ := by
-  have h := desc_compl n 0 (by norm_num) σ
-  have e1 : evenC n σ = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 0 ∧ σ i > σ ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have e2 : evenC n (Fin.revPerm * σ) = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 0 ∧
-      ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) i >
-        ((Fin.revPerm : Equiv.Perm (Fin n)) * σ) ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have h2 : (n + 0 - 1) / 2 = (n - 1) / 2 := by omega
+  have h := evenC_compl n σ
   omega
 
 private theorem swap_of_rot_odd (m : ℕ) (σ : Equiv.Perm (Fin (2 * m + 1))) :
     oddC (2 * m + 1) (Fin.revPerm * σ * Fin.revPerm) = evenC (2 * m + 1) σ ∧
-    evenC (2 * m + 1) (Fin.revPerm * σ * Fin.revPerm) = oddC (2 * m + 1) σ := by
-  have h1 := rot_card m 1 0 (by norm_num) (by norm_num) σ
-  have h2 := rot_card m 0 1 (by norm_num) (by norm_num) σ
-  have e1 : oddC (2 * m + 1) (Fin.revPerm * σ * Fin.revPerm) =
-      (Finset.univ.filter fun i : Fin (2 * m + 1) =>
-        if h : i.val + 1 < 2 * m + 1 then ((i.val + 1) % 2 = 1 ∧
-          ((Fin.revPerm : Equiv.Perm (Fin (2 * m + 1))) * σ *
-            (Fin.revPerm : Equiv.Perm (Fin (2 * m + 1)))) i >
-            ((Fin.revPerm : Equiv.Perm (Fin (2 * m + 1))) * σ *
-              (Fin.revPerm : Equiv.Perm (Fin (2 * m + 1)))) ⟨i.val + 1, h⟩)
-        else False).card := rfl
-  have e2 : evenC (2 * m + 1) σ =
-      (Finset.univ.filter fun i : Fin (2 * m + 1) =>
-        if h : i.val + 1 < 2 * m + 1 then
-          ((i.val + 1) % 2 = 0 ∧ σ i > σ ⟨i.val + 1, h⟩)
-        else False).card := rfl
-  have e3 : evenC (2 * m + 1) (Fin.revPerm * σ * Fin.revPerm) =
-      (Finset.univ.filter fun i : Fin (2 * m + 1) =>
-        if h : i.val + 1 < 2 * m + 1 then ((i.val + 1) % 2 = 0 ∧
-          ((Fin.revPerm : Equiv.Perm (Fin (2 * m + 1))) * σ *
-            (Fin.revPerm : Equiv.Perm (Fin (2 * m + 1)))) i >
-            ((Fin.revPerm : Equiv.Perm (Fin (2 * m + 1))) * σ *
-              (Fin.revPerm : Equiv.Perm (Fin (2 * m + 1)))) ⟨i.val + 1, h⟩)
-        else False).card := rfl
-  have e4 : oddC (2 * m + 1) σ =
-      (Finset.univ.filter fun i : Fin (2 * m + 1) =>
-        if h : i.val + 1 < 2 * m + 1 then
-          ((i.val + 1) % 2 = 1 ∧ σ i > σ ⟨i.val + 1, h⟩)
-        else False).card := rfl
-  constructor
-  · omega
-  · omega
+    evenC (2 * m + 1) (Fin.revPerm * σ * Fin.revPerm) = oddC (2 * m + 1) σ :=
+  ⟨rot_card m 1 0 (by norm_num) (by norm_num) σ,
+    rot_card m 0 1 (by norm_num) (by norm_num) σ⟩
 
 private theorem oddC_le (n : ℕ) (σ : Equiv.Perm (Fin n)) : oddC n σ ≤ n / 2 := by
-  have h := desc_compl n 1 (by norm_num) σ
-  have e1 : oddC n σ = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 1 ∧ σ i > σ ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have h2 : (n + 1 - 1) / 2 = n / 2 := by omega
+  have h := oddC_compl n σ
   omega
 
 private theorem evenC_le (n : ℕ) (σ : Equiv.Perm (Fin n)) : evenC n σ ≤ (n - 1) / 2 := by
-  have h := desc_compl n 0 (by norm_num) σ
-  have e1 : evenC n σ = (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then ((i.val + 1) % 2 = 0 ∧ σ i > σ ⟨i.val + 1, h⟩)
-    else False).card := rfl
-  have h2 : (n + 0 - 1) / 2 = (n - 1) / 2 := by omega
+  have h := evenC_compl n σ
   omega
 
 private def swp (k : ℕ) (p q : ℝ) : ℝ := if k % 2 = 0 then p else q
@@ -374,9 +313,8 @@ private theorem swp_zero (p q : ℝ) : swp 0 p q = p := by
   unfold swp
   exact ite_eq_left (by decide)
 
-private theorem swq_zero (p q : ℝ) : swq 0 p q = q := by
-  unfold swq
-  exact ite_eq_left (by decide)
+private theorem swq_zero (p q : ℝ) : swq 0 p q = q :=
+  swp_zero q p
 
 private theorem swp_succ (k : ℕ) (p q : ℝ) :
     swp (k + 1) p q = swp k q p := by
@@ -386,11 +324,8 @@ private theorem swp_succ (k : ℕ) (p q : ℝ) :
   · rw [ite_eq_left (by omega : (k + 1) % 2 = 0), ite_eq_right h]
 
 private theorem swq_succ (k : ℕ) (p q : ℝ) :
-    swq (k + 1) p q = swq k q p := by
-  unfold swq
-  by_cases h : k % 2 = 0
-  · rw [ite_eq_right (by omega : ¬ (k + 1) % 2 = 0), ite_eq_left h]
-  · rw [ite_eq_left (by omega : (k + 1) % 2 = 0), ite_eq_right h]
+    swq (k + 1) p q = swq k q p :=
+  swp_succ k q p
 
 private theorem swp_even (i : ℕ) (p q : ℝ) : swp (2 * i) p q = p := by
   unfold swp
@@ -400,13 +335,11 @@ private theorem swp_odd (i : ℕ) (p q : ℝ) : swp (2 * i + 1) p q = q := by
   unfold swp
   rw [ite_eq_right (by omega : ¬ (2 * i + 1) % 2 = 0)]
 
-private theorem swq_even (i : ℕ) (p q : ℝ) : swq (2 * i) p q = q := by
-  unfold swq
-  rw [ite_eq_left (by omega : 2 * i % 2 = 0)]
+private theorem swq_even (i : ℕ) (p q : ℝ) : swq (2 * i) p q = q :=
+  swp_even i q p
 
-private theorem swq_odd (i : ℕ) (p q : ℝ) : swq (2 * i + 1) p q = p := by
-  unfold swq
-  rw [ite_eq_right (by omega : ¬ (2 * i + 1) % 2 = 0)]
+private theorem swq_odd (i : ℕ) (p q : ℝ) : swq (2 * i + 1) p q = p :=
+  swp_odd i q p
 
 private def wt {α : Type*} [LinearOrder α] : List α → ℝ → ℝ → ℝ
   | [], _, _ => 1
@@ -427,18 +360,6 @@ private theorem wt_cons_cons {α : Type*} [LinearOrder α] (a b : α)
 private def Fp (n : ℕ) (p q : ℝ) : ℝ :=
   ∑ σ : Equiv.Perm (Fin n), p ^ oddC n σ * q ^ evenC n σ
 
-private def G (j : ℕ) (a b : ℝ) : ℝ :=
-  if j = 0 then 1 else a * Fp j b a
-
-private theorem G_zero (a b : ℝ) : G 0 a b = 1 := by
-  unfold G
-  exact ite_eq_left rfl
-
-private theorem G_ne {j : ℕ} (hj : j ≠ 0) (a b : ℝ) :
-    G j a b = a * Fp j b a := by
-  unfold G
-  exact ite_eq_right hj
-
 private theorem wt_map {α β : Type*} [LinearOrder α] [LinearOrder β]
     (g : α → β) (h : ∀ a b : α, g a < g b ↔ a < b) (l : List α)
     (p q : ℝ) : wt (List.map g l) p q = wt l p q := by
@@ -457,231 +378,37 @@ private theorem wt_map {α β : Type*} [LinearOrder α] [LinearOrder β]
       · rw [ite_eq_left ((h b a).mpr hb), ite_eq_left hb, ih']
       · rw [ite_eq_right (mt (h b a).mp hb), ite_eq_right hb, ih']
 
-private def cntO (n : ℕ) (f : Fin n → ℕ) : ℕ :=
+private def cnt (r n : ℕ) (f : Fin n → ℕ) : ℕ :=
   (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then (i.val + 1) % 2 = 1 ∧ f ⟨i.val + 1, h⟩ < f i
+    if h : i.val + 1 < n then (i.val + 1) % 2 = r ∧ f ⟨i.val + 1, h⟩ < f i
     else False).card
 
-private def cntE (n : ℕ) (f : Fin n → ℕ) : ℕ :=
-  (Finset.univ.filter fun i : Fin n =>
-    if h : i.val + 1 < n then (i.val + 1) % 2 = 0 ∧ f ⟨i.val + 1, h⟩ < f i
-    else False).card
-
-private theorem cntO_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    cntO n (fun i => (σ i).val) = oddC n σ := rfl
-
-private theorem cntE_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    cntE n (fun i => (σ i).val) = evenC n σ := rfl
-
-private theorem cntO_of_le_one {n : ℕ} (f : Fin n → ℕ) (hn : n ≤ 1) :
-    cntO n f = 0 := by
-  have h : ∀ i ∈ (Finset.univ : Finset (Fin n)),
-      ¬(if h' : i.val + 1 < n then
-          (i.val + 1) % 2 = 1 ∧ f ⟨i.val + 1, h'⟩ < f i
-        else False) := by
-    intro i _ hcon
-    have hi := i.isLt
-    by_cases h' : i.val + 1 < n
-    · omega
-    · simp only [dite_eq_right h'] at hcon
-  unfold cntO
-  rw [Finset.filter_false_of_mem h, Finset.card_empty]
-
-private theorem cntE_of_le_one {n : ℕ} (f : Fin n → ℕ) (hn : n ≤ 1) :
-    cntE n f = 0 := by
-  have h : ∀ i ∈ (Finset.univ : Finset (Fin n)),
-      ¬(if h' : i.val + 1 < n then
-          (i.val + 1) % 2 = 0 ∧ f ⟨i.val + 1, h'⟩ < f i
-        else False) := by
-    intro i _ hcon
-    have hi := i.isLt
-    by_cases h' : i.val + 1 < n
-    · omega
-    · simp only [dite_eq_right h'] at hcon
-  unfold cntE
-  rw [Finset.filter_false_of_mem h, Finset.card_empty]
-
-private theorem cnt_step_parity (x r s : ℕ) (hrs : r = 1 - s)
-    (hs : s < 2) : (x + 1 + 1) % 2 = r ↔ (x + 1) % 2 = s := by
-  by_cases hs0 : s = 0
-  · subst hs0
-    constructor <;> intro h <;> omega
-  · have hs1 : s = 1 := by omega
-    subst hs1
-    constructor <;> intro h <;> omega
-
-private theorem cnt_step_pred (n' : ℕ) (f : Fin ((n' + 1) + 1) → ℕ)
-    (r s : ℕ) (hrs : r = 1 - s) (hs : s < 2) (j : Fin (n' + 1)) :
-    (if h' : j.succ.val + 1 < (n' + 1) + 1 then
-      (j.succ.val + 1) % 2 = r ∧ f ⟨j.succ.val + 1, h'⟩ < f j.succ
-    else False)
-    = (if h' : j.val + 1 < n' + 1 then
-      (j.val + 1) % 2 = s ∧
-      (fun i : Fin (n' + 1) => f i.succ) ⟨j.val + 1, h'⟩
-        < (fun i : Fin (n' + 1) => f i.succ) j
-    else False) := by
-  have hvs := Fin.val_succ j
-  by_cases hj : j.val + 1 < n' + 1
-  · have hj' : j.succ.val + 1 < (n' + 1) + 1 := by omega
-    have eP : (j.succ.val + 1) % 2 = r ↔ (j.val + 1) % 2 = s := by
-      rw [hvs]
-      exact cnt_step_parity (j.val) r s hrs hs
-    have eX : (⟨j.succ.val + 1, hj'⟩ : Fin ((n' + 1) + 1))
-        = (⟨j.val + 1, hj⟩ : Fin (n' + 1)).succ := by
-      apply Fin.ext
-      simp only [Fin.val_succ]
-    apply propext
-    simp only [dite_eq_left hj', dite_eq_left hj]
-    constructor
-    · intro hcon
-      obtain ⟨hP, hQ⟩ := hcon
-      refine ⟨eP.mp hP, ?_⟩
-      rw [← eX]
-      exact hQ
-    · intro hcon
-      obtain ⟨hP, hQ⟩ := hcon
-      refine ⟨eP.mpr hP, ?_⟩
-      rw [eX]
-      exact hQ
-  · have hj' : ¬ j.succ.val + 1 < (n' + 1) + 1 := by omega
-    simp only [dite_eq_right hj', dite_eq_right hj]
+private theorem cnt_succ (n r s : ℕ) (hrs : r = 1 - s) (hs : s < 2)
+    (f : Fin (n + 2) → ℕ) :
+    cnt r (n + 2) f = (if r = 1 ∧ f 1 < f 0 then 1 else 0)
+      + cnt s (n + 1) (fun i => f i.succ) := by
+  have hpar (x : ℕ) : (x + 1 + 1) % 2 = r ↔ (x + 1) % 2 = s := by omega
+  unfold cnt
+  rw [Finset.card_filter, Fin.sum_univ_succ, Finset.card_filter]
+  simp [hpar, eq_comm]
 
 private theorem cnt_bridge (n : ℕ) :
     ∀ (f : Fin n → ℕ) (p q : ℝ),
-      p ^ cntO n f * q ^ cntE n f = wt (List.ofFn f) p q := by
+      p ^ cnt 1 n f * q ^ cnt 0 n f = wt (List.ofFn f) p q := by
   induction n with
-  | zero =>
-    intro f p q
-    rw [List.ofFn_zero, wt_nil]
-    have hO := cntO_of_le_one f (by omega : 0 ≤ 1)
-    have hE := cntE_of_le_one f (by omega : 0 ≤ 1)
-    rw [hO, hE, pow_zero, pow_zero, mul_one]
+  | zero => simp [cnt, wt_nil]
   | succ n ih =>
-    by_cases hn0 : n = 0
-    · subst hn0
-      clear ih
-      intro f p q
-      rw [List.ofFn_succ]
-      have htail : List.ofFn (fun i => f i.succ) = [] := by
-        apply List.eq_nil_of_length_eq_zero
-        exact List.length_ofFn
-      rw [htail, wt_singleton]
-      have hO := cntO_of_le_one f (by omega : 0 + 1 ≤ 1)
-      have hE := cntE_of_le_one f (by omega : 0 + 1 ≤ 1)
-      rw [hO, hE, pow_zero, pow_zero, mul_one]
-    · obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      intro f p q
-      have hv0 : (0 : Fin ((n' + 1) + 1)).val = 0 := Fin.val_zero _
-      have h0' : (0 : Fin ((n' + 1) + 1)).val + 1 < (n' + 1) + 1 := by
-        omega
-      have hpar0 : ((0 : Fin ((n' + 1) + 1)).val + 1) % 2 = 1 := by
-        omega
-      have hpar0f : (((0 : Fin ((n' + 1) + 1)).val + 1) % 2 = 0)
-          = False := by
-        apply propext
-        constructor
-        · intro hcon
-          omega
-        · intro hcon
-          exact False.elim hcon
-      have hmk0 : (⟨(0 : Fin ((n' + 1) + 1)).val + 1, h0'⟩ :
-          Fin ((n' + 1) + 1)) = 1 := by
-        apply Fin.ext
-        have e1 : (⟨(0 : Fin ((n' + 1) + 1)).val + 1, h0'⟩ :
-            Fin ((n' + 1) + 1)).val
-            = (0 : Fin ((n' + 1) + 1)).val + 1 := rfl
-        have e2 : (1 : Fin ((n' + 1) + 1)).val = 1 := Fin.val_one _
-        omega
-      have ht0 : f (Fin.succ (0 : Fin (n' + 1))) = f 1 :=
-        congrArg f Fin.succ_zero_eq_one
-      have e0 : (if h' : (0 : Fin ((n' + 1) + 1)).val + 1 < (n' + 1) + 1
-          then ((0 : Fin ((n' + 1) + 1)).val + 1) % 2 = 1 ∧
-            f ⟨(0 : Fin ((n' + 1) + 1)).val + 1, h'⟩ < f 0
-          else False) = (f 1 < f 0) := by
-        apply propext
-        simp only [dite_eq_left h0']
-        constructor
-        · intro hcon
-          rw [hmk0] at hcon
-          exact hcon.2
-        · intro hQ
-          refine ⟨hpar0, ?_⟩
-          rw [hmk0]
-          exact hQ
-      have ht0E : (if (if h' : (0 : Fin ((n' + 1) + 1)).val + 1
-          < (n' + 1) + 1
-          then ((0 : Fin ((n' + 1) + 1)).val + 1) % 2 = 0 ∧
-            f ⟨(0 : Fin ((n' + 1) + 1)).val + 1, h'⟩ < f 0
-          else False) then (1:ℕ) else 0) = 0 := by
-        apply ite_eq_right
-        intro hcon
-        simp only [dite_eq_left h0'] at hcon
-        exact absurd hcon.1 (by rw [hpar0f]; exact not_false)
-      have eO : cntO ((n' + 1) + 1) f = (if f 1 < f 0 then 1 else 0)
-          + cntE (n' + 1) (fun i : Fin (n' + 1) => f i.succ) := by
-        have htsum : (∑ j : Fin (n' + 1),
-            if (if h' : j.succ.val + 1 < (n' + 1) + 1 then
-              (j.succ.val + 1) % 2 = 1 ∧ f ⟨j.succ.val + 1, h'⟩ < f j.succ
-            else False) then (1:ℕ) else 0)
-            = ∑ j : Fin (n' + 1),
-            if (if h' : j.val + 1 < n' + 1 then
-              (j.val + 1) % 2 = 0 ∧
-              (fun i : Fin (n' + 1) => f i.succ) ⟨j.val + 1, h'⟩
-                < (fun i : Fin (n' + 1) => f i.succ) j
-            else False) then (1:ℕ) else 0 := by
-          apply Finset.sum_congr rfl
-          intro j _
-          simp only [cnt_step_pred n' f 1 0 (by omega) (by omega) j]
-        have hcard : (∑ j : Fin (n' + 1),
-            if (if h' : j.val + 1 < n' + 1 then
-              (j.val + 1) % 2 = 0 ∧
-              (fun i : Fin (n' + 1) => f i.succ) ⟨j.val + 1, h'⟩
-                < (fun i : Fin (n' + 1) => f i.succ) j
-            else False) then (1:ℕ) else 0)
-            = cntE (n' + 1) (fun i : Fin (n' + 1) => f i.succ) :=
-          (Finset.card_filter _ _).symm
-        unfold cntO
-        rw [Finset.card_filter, Fin.sum_univ_succ]
-        simp only [e0]
-        rw [htsum, hcard]
-      have eE : cntE ((n' + 1) + 1) f
-          = cntO (n' + 1) (fun i : Fin (n' + 1) => f i.succ) := by
-        have htsum : (∑ j : Fin (n' + 1),
-            if (if h' : j.succ.val + 1 < (n' + 1) + 1 then
-              (j.succ.val + 1) % 2 = 0 ∧ f ⟨j.succ.val + 1, h'⟩ < f j.succ
-            else False) then (1:ℕ) else 0)
-            = ∑ j : Fin (n' + 1),
-            if (if h' : j.val + 1 < n' + 1 then
-              (j.val + 1) % 2 = 1 ∧
-              (fun i : Fin (n' + 1) => f i.succ) ⟨j.val + 1, h'⟩
-                < (fun i : Fin (n' + 1) => f i.succ) j
-            else False) then (1:ℕ) else 0 := by
-          apply Finset.sum_congr rfl
-          intro j _
-          simp only [cnt_step_pred n' f 0 1 (by omega) (by omega) j]
-        have hcard : (∑ j : Fin (n' + 1),
-            if (if h' : j.val + 1 < n' + 1 then
-              (j.val + 1) % 2 = 1 ∧
-              (fun i : Fin (n' + 1) => f i.succ) ⟨j.val + 1, h'⟩
-                < (fun i : Fin (n' + 1) => f i.succ) j
-            else False) then (1:ℕ) else 0)
-            = cntO (n' + 1) (fun i : Fin (n' + 1) => f i.succ) :=
-          (Finset.card_filter _ _).symm
-        unfold cntE
-        rw [Finset.card_filter, Fin.sum_univ_succ]
-        rw [ht0E, htsum, hcard, zero_add]
-      have hdesc : p ^ (if f 1 < f 0 then 1 else 0)
-          = (if f 1 < f 0 then p else 1) := by
-        by_cases h : f 1 < f 0
-        · rw [ite_eq_left h, ite_eq_left h, pow_one]
-        · rw [ite_eq_right h, ite_eq_right h, pow_zero]
-      have hwt : wt (f 0 :: List.ofFn (fun i : Fin (n' + 1) => f i.succ)) p q
-          = (if f 1 < f 0 then p else 1)
-            * wt (List.ofFn (fun i : Fin (n' + 1) => f i.succ)) q p := by
-        rw [List.ofFn_succ, wt_cons_cons, ht0]
-      have hiht := ih (fun i : Fin (n' + 1) => f i.succ) q p
-      rw [eO, eE, pow_add, hdesc, List.ofFn_succ, hwt, ← hiht]
-      ring
+    intro f p q
+    cases n with
+    | zero => simp [cnt, wt_singleton]
+    | succ n =>
+      have hwt : wt (List.ofFn f) p q
+          = (if f 1 < f 0 then p else 1) * wt (List.ofFn fun i => f i.succ) q p := by
+        rw [List.ofFn_succ, List.ofFn_succ, wt_cons_cons, Fin.succ_zero_eq_one]
+      rw [cnt_succ n 1 0 (by omega) (by omega), cnt_succ n 0 1 (by omega) (by omega),
+        hwt, ← ih]
+      by_cases h : f 1 < f 0 <;> simp only [h, and_true, and_false, zero_ne_one,
+        ite_true, ite_false, pow_add, pow_zero, pow_one] <;> ring
 
 private noncomputable def Arr {α : Type*} [DecidableEq α] (S : Finset α) :
     Finset (List α) :=
@@ -692,11 +419,6 @@ private theorem arr_mem_iff {α : Type*} [DecidableEq α] (S : Finset α)
   unfold Arr
   rw [List.mem_toFinset, List.mem_permutations]
 
-private theorem mem_of_arr_mem {α : Type*} [DecidableEq α] {S : Finset α}
-    {l : List α} {x : α} (hl : l ∈ Arr S) (hx : x ∈ l) : x ∈ S := by
-  have hperm := (arr_mem_iff S l).mp hl
-  exact Finset.mem_toList.mp ((List.Perm.mem_iff hperm).mp hx)
-
 private theorem arr_card {α : Type*} [DecidableEq α] (S : Finset α) :
     (Arr S).card = Nat.factorial S.card := by
   have hnodup : S.toList.permutations.Nodup :=
@@ -705,12 +427,6 @@ private theorem arr_card {α : Type*} [DecidableEq α] (S : Finset α) :
   rw [List.toFinset_card_of_nodup hnodup, List.length_permutations,
     Finset.length_toList]
 
-private theorem arr_empty {α : Type*} [DecidableEq α] :
-    Arr (∅ : Finset α) = {[]} := by
-  ext l
-  simp only [arr_mem_iff, Finset.mem_singleton, Finset.toList_empty,
-    List.perm_nil]
-
 private theorem wt_ofFn_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) (p q : ℝ) :
     wt (List.ofFn ⇑σ) p q = p ^ oddC n σ * q ^ evenC n σ := by
   have h1 := wt_map Fin.val (fun a b => Iff.rfl) (List.ofFn ⇑σ) p q
@@ -718,11 +434,9 @@ private theorem wt_ofFn_perm (n : ℕ) (σ : Equiv.Perm (Fin n)) (p q : ℝ) :
       = List.ofFn (Fin.val ∘ ⇑σ) :=
     List.map_ofFn
   rw [hmap] at h1
-  have h3 := cnt_bridge n (Fin.val ∘ ⇑σ) p q
-  have eO : cntO n (Fin.val ∘ ⇑σ) = oddC n σ := cntO_perm n σ
-  have eE : cntE n (Fin.val ∘ ⇑σ) = evenC n σ := cntE_perm n σ
-  rw [eO, eE, h1] at h3
-  exact h3.symm
+  have h3 : p ^ oddC n σ * q ^ evenC n σ = wt (List.ofFn (Fin.val ∘ ⇑σ)) p q :=
+    cnt_bridge n (Fin.val ∘ ⇑σ) p q
+  rw [h3, h1]
 
 private theorem perm_arr_sum (n : ℕ) (p q : ℝ) :
     (∑ σ : Equiv.Perm (Fin n), wt (List.ofFn ⇑σ) p q)
@@ -919,48 +633,7 @@ private theorem wt_append_zero (L R : List ℕ) (p q : ℝ)
       ring
 
 private theorem Fp_zero (p q : ℝ) : Fp 0 p q = 1 := by
-  unfold Fp
-  have hterm : ∀ σ : Equiv.Perm (Fin 0),
-      p ^ oddC 0 σ * q ^ evenC 0 σ = 1 := by
-    intro σ
-    have hO : oddC 0 σ = 0 := by
-      unfold oddC
-      simp
-    have hE : evenC 0 σ = 0 := by
-      unfold evenC
-      simp
-    rw [hO, hE, pow_zero, pow_zero, mul_one]
-  have hcard : Fintype.card (Equiv.Perm (Fin 0)) = 1 := by
-    simp
-  calc (∑ σ : Equiv.Perm (Fin 0), p ^ oddC 0 σ * q ^ evenC 0 σ)
-        = ∑ _x : Equiv.Perm (Fin 0), (1 : ℝ) :=
-          Finset.sum_congr rfl (fun σ _ => hterm σ)
-      _ = 1 := by
-          rw [Finset.sum_const, Finset.card_univ, hcard]
-          simp
-
-private theorem Fp_one (p q : ℝ) : Fp 1 p q = 1 := by
-  unfold Fp
-  have hterm : ∀ σ : Equiv.Perm (Fin 1),
-      p ^ oddC 1 σ * q ^ evenC 1 σ = 1 := by
-    intro σ
-    have hO : oddC 1 σ = 0 := by
-      have h := oddC_le 1 σ
-      have h2 : (1 : ℕ) / 2 = 0 := by omega
-      omega
-    have hE : evenC 1 σ = 0 := by
-      have h := evenC_le 1 σ
-      have h2 : (1 - 1) / 2 = 0 := by omega
-      omega
-    rw [hO, hE, pow_zero, pow_zero, mul_one]
-  have hcard : Fintype.card (Equiv.Perm (Fin 1)) = 1 := by
-    simp
-  calc (∑ σ : Equiv.Perm (Fin 1), p ^ oddC 1 σ * q ^ evenC 1 σ)
-        = ∑ _x : Equiv.Perm (Fin 1), (1 : ℝ) :=
-          Finset.sum_congr rfl (fun σ _ => hterm σ)
-      _ = 1 := by
-          rw [Finset.sum_const, Finset.card_univ, hcard]
-          simp
+  simp [Fp, oddC, evenC]
 
 private theorem Fp_odd_symm (m : ℕ) (p q : ℝ) :
     Fp (2 * m + 1) p q = Fp (2 * m + 1) q p := by
@@ -1069,6 +742,11 @@ private theorem nodup_concat_mk {L R : List ℕ}
     exact h0L (hcon ▸ ha)
   · exact hd a ha b hbR
 
+private theorem idxOf_zero_lt {T : Finset ℕ} {l : List ℕ}
+    (hl : l ∈ Arr (insert 0 T)) : l.idxOf 0 < l.length := by
+  rw [List.idxOf_lt_length_iff, ← List.mem_toFinset, arr_toFinset hl]
+  exact Finset.mem_insert_self 0 T
+
 private theorem fwd_mem (T : Finset ℕ) (h0 : 0 ∉ T) (l : List ℕ)
     (hl : l ∈ Arr (insert 0 T)) :
     (l.take (l.idxOf 0)).toFinset ∈ T.powerset ∧
@@ -1079,11 +757,7 @@ private theorem fwd_mem (T : Finset ℕ) (h0 : 0 ∉ T) (l : List ℕ)
   set R := l.drop (k + 1) with hR_def
   have hlNodup : l.Nodup := arr_nodup hl
   have hlFin : l.toFinset = insert 0 T := arr_toFinset hl
-  have h0l : 0 ∈ l := by
-    have hmem : (0 : ℕ) ∈ l.toFinset := by rw [hlFin]; exact Finset.mem_insert_self 0 T
-    exact List.mem_toFinset.mp hmem
-  have hk : k < l.length := List.idxOf_lt_length_iff.mpr h0l
-  have hsplit : L ++ 0 :: R = l := take_drop_zero_eq l hk
+  have hsplit : L ++ 0 :: R = l := take_drop_zero_eq l (idxOf_zero_lt hl)
   have hNR : (L ++ 0 :: R).Nodup := by rw [hsplit]; exact hlNodup
   obtain ⟨hLN, h0L, h0R, hRN, hdisj⟩ := nodup_concat_parts hNR
   have hLmem : L ∈ Arr (L.toFinset) :=
@@ -1212,14 +886,8 @@ private theorem arr_insert_zero_sum (T : Finset ℕ) (h0 : 0 ∉ T)
     obtain ⟨hL, hR⟩ := Finset.mem_product.mp hpair
     exact bwd_mem T h0 x.1 hU x.2.1 x.2.2 hL hR
   · intro l hl
-    have hlFin : l.toFinset = insert 0 T := arr_toFinset hl
-    have h0l : 0 ∈ l := by
-      have hmem : (0 : ℕ) ∈ l.toFinset := by
-        rw [hlFin]; exact Finset.mem_insert_self 0 T
-      exact List.mem_toFinset.mp hmem
-    have hk : l.idxOf 0 < l.length := List.idxOf_lt_length_iff.mpr h0l
     change l.take (l.idxOf 0) ++ 0 :: l.drop (l.idxOf 0 + 1) = l
-    exact take_drop_zero_eq l hk
+    exact take_drop_zero_eq l (idxOf_zero_lt hl)
   · intro x hx
     obtain ⟨U, L, R⟩ := x
     obtain ⟨hU, hpair⟩ := Finset.mem_sigma.mp hx
@@ -1243,14 +911,8 @@ private theorem arr_insert_zero_sum (T : Finset ℕ) (h0 : 0 ∉ T)
         Sigma (fun _ => List ℕ × List ℕ)) = ⟨U, (L, R)⟩
     rw [hfin, htake, hdrop]
   · intro l hl
-    have hlFin : l.toFinset = insert 0 T := arr_toFinset hl
-    have h0l : 0 ∈ l := by
-      have hmem : (0 : ℕ) ∈ l.toFinset := by
-        rw [hlFin]; exact Finset.mem_insert_self 0 T
-      exact List.mem_toFinset.mp hmem
-    have hk : l.idxOf 0 < l.length := List.idxOf_lt_length_iff.mpr h0l
     change f l = f (l.take (l.idxOf 0) ++ 0 :: l.drop (l.idxOf 0 + 1))
-    rw [take_drop_zero_eq l hk]
+    rw [take_drop_zero_eq l (idxOf_zero_lt hl)]
 
 private def recTerm (n k : ℕ) (p q : ℝ) : ℝ :=
   (n.choose k : ℝ) * Fp k p q * (if k = 0 then 1 else swq k p q) *
@@ -1430,30 +1092,18 @@ private theorem recTerm_endpoints (m : ℕ) (p q : ℝ) :
     (1 + q) * (recTerm (2 * m + 1) 0 p q + recTerm (2 * m + 1) (2 * m + 1) p q)
       = (1 + p) * (recTerm (2 * m + 1) 0 q p
         + recTerm (2 * m + 1) (2 * m + 1) q p) := by
-  have h0 : recTerm (2 * m + 1) 0 p q = Fp (2 * m + 1) q p := by
+  have h0 (p q : ℝ) : recTerm (2 * m + 1) 0 p q = Fp (2 * m + 1) q p := by
     unfold recTerm
     rw [Nat.choose_zero_right, Fp_zero, Nat.sub_zero,
       ite_eq_left rfl, swp_succ, swp_zero, swq_succ, swq_zero]
     simp
-  have h1 : recTerm (2 * m + 1) (2 * m + 1) p q
+  have h1 (p q : ℝ) : recTerm (2 * m + 1) (2 * m + 1) p q
       = Fp (2 * m + 1) p q * p := by
     unfold recTerm
     rw [Nat.choose_self, Nat.sub_self, Fp_zero,
       ite_eq_right (by omega : 2 * m + 1 ≠ 0), swq_odd m p q]
     ring
-  have h0' : recTerm (2 * m + 1) 0 q p = Fp (2 * m + 1) p q := by
-    unfold recTerm
-    rw [Nat.choose_zero_right, Fp_zero, Nat.sub_zero,
-      ite_eq_left rfl, swp_succ, swp_zero, swq_succ, swq_zero]
-    simp
-  have h1' : recTerm (2 * m + 1) (2 * m + 1) q p
-      = Fp (2 * m + 1) q p * q := by
-    unfold recTerm
-    rw [Nat.choose_self, Nat.sub_self, Fp_zero,
-      ite_eq_right (by omega : 2 * m + 1 ≠ 0), swq_odd m q p]
-    ring
-  have hsym := Fp_odd_symm m p q
-  rw [h0, h1, h0', h1', hsym]
+  rw [h0, h1, h0, h1, Fp_odd_symm m p q]
   ring
 
 private theorem Fp_even_symm : ∀ (m : ℕ) (p q : ℝ),

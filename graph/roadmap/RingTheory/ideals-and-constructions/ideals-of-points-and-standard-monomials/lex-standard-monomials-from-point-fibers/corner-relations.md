@@ -2,24 +2,23 @@
 
 Let $A\subset k^n$ be a nonempty finite set of distinct $k$-rational points over a field $k$, with $n\ge2$. Use lexicographic order with $X_1<X_2<\cdots<X_n$. For an exterior corner $\beta=(b,\gamma)\in E(D(A))$, form the set $S(\beta)$ of first coordinates $c$ for which $\gamma\in D(A_c)$. Then $b=|S(\beta)|$. There is a polynomial vanishing at all points of $A$ with leading term $X^\beta$.
 
-The construction separates two sorts of fibers: the factor $\prod_{c\in S(\beta)}(X_1-c)$ vanishes on the first sort, and interpolation of coefficients in $X_1$ imposes vanishing on the other fibers. This supplies a relation at a corner; it does not by itself assert that this collection of interpolated polynomials is a reduced basis.
+No assertion is made that the corner polynomials form a reduced basis.
 
 ## Depends on
 
 - [The staircase assigned to a finite set of rational points](fiber-recursion.md)
-- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
+- [Outside corners of a finite staircase](outside-corners.md)
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
 
 ## Proof depends on
 
 - [Column heights of a finite staircase](columns.md)
 - [The staircase assigned to a finite set of rational points](fiber-recursion.md)
-
-The interpolation step needs the lower-dimensional vanishing relations and the characteristic polynomials that are one at one first coordinate and zero at the other selected first coordinates; their denominators are nonzero in the given field.
+- [Finite exponent staircases and their outside corners](staircases-and-corners.md), for the description of the complement in lower dimensions.
 
 ## Expansion
 
-Construct the corner polynomial using the one-variable characteristic polynomials on the complementary fibers in Lederer, §5, pp. 9–10.
+Lower-dimensional vanishing relations and univariate interpolation polynomials taking value one at one selected first coordinate and zero at the others, with nonzero denominators in $k$.
 
 ## Related results
 

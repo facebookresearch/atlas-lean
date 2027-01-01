@@ -24,7 +24,7 @@ example {ω : ℝ} (hω : 0 < ω) :
         (0 : ℂ) = Complex.I * (ω : ℂ) * (3 : ℂ) * 0) ∧
       ((∀ t, rmsWaveform 0 ω t = 5 * deriv (rmsWaveform 0 ω) t) ↔
         (0 : ℂ) = Complex.I * (ω : ℂ) * (5 : ℂ) * 0) :=
-  phasor_element_laws 2 3 5 (by norm_num) (by norm_num) (by norm_num) hω 0 0
+  phasor_element_laws 2 3 5 hω 0 0
     (rmsWaveform 0 ω) (rmsWaveform 0 ω) (fun _ => rfl) (fun _ => rfl)
 
 /-- Nonzero inductor case: `V = 6i`, `I = 1`, `L = 2`, `omega = 3`
@@ -36,7 +36,7 @@ example : (Complex.I * (3 : ℂ) * (2 : ℂ) * 1) = 6 * Complex.I := by ring
 example :
     ((∀ t, rmsWaveform (6 * Complex.I) 3 t = 2 * deriv (rmsWaveform 1 3) t) ↔
       (6 * Complex.I : ℂ) = Complex.I * (3 : ℂ) * (2 : ℂ) * 1) :=
-  inductor_law_iff_phasor 2 (by norm_num) (by norm_num) (6 * Complex.I) 1
+  inductor_law_iff_phasor 2 (by norm_num) (6 * Complex.I) 1
     (rmsWaveform (6 * Complex.I) 3) (rmsWaveform 1 3) (fun _ => rfl) (fun _ => rfl)
 
 /-- Quarter-period lead at nonzero values: the voltage waveform
@@ -45,7 +45,7 @@ period. -/
 example (t : ℝ) :
     rmsWaveform (6 * Complex.I) 3 t =
       3 * 2 * rmsWaveform 1 3 (t + Real.pi / (2 * 3)) :=
-  inductor_voltage_leads_current 2 (by norm_num) (by norm_num) (6 * Complex.I) 1 (by push_cast; ring) t
+  inductor_voltage_leads_current 2 (by norm_num) (6 * Complex.I) 1 (by push_cast; ring) t
 
 /-- A nonzero admittance case: `R = 2`, `V = 2`, `I = 1`
 satisfies the admittance form `I = V / R`. -/

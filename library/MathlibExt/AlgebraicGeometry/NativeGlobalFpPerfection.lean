@@ -126,30 +126,30 @@ private def threadCone {X W : Scheme.{0}} {e : X ⟶ X} (a : Threads e W) : Cone
     change 𝟙 W ≫ a.1 n = a.1 (n + 1) ≫ _
     rw [Category.id_comp, Functor.ofOpSequence_map_homOfLE_succ, a.2]
 
+/-- For a scheme $X$ and an endomorphism $e$ of $X$, the legs of any cone over the tower
+of copies of $e$ form a compatible sequence from its vertex to $X$. -/
+private def coneThread {X : Scheme.{0}} {e : X ⟶ X} (c : Cone (seqDiagram e)) : Threads e c.pt :=
+  ⟨fun n ↦ c.π.app (op n), fun n ↦ by
+    have w := c.w (homOfLE (Nat.le_succ n)).op
+    rw [Functor.ofOpSequence_map_homOfLE_succ] at w
+    exact w⟩
+
 private def limitRep {X : Scheme.{0}} {e : X ⟶ X} (c : Cone (seqDiagram e)) (hc : IsLimit c) :
     (threads e).RepresentableBy c.pt where
   homEquiv :=
-    { toFun := fun f ↦ ⟨fun n ↦ f ≫ c.π.app (op n), fun n ↦ by
-        have w := c.w (homOfLE (Nat.le_succ n)).op
-        change c.π.app (op (n + 1)) ≫ _ = c.π.app (op n) at w
-        rw [Functor.ofOpSequence_map_homOfLE_succ] at w
-        exact (Category.assoc f (c.π.app (op (n + 1))) e).trans (congrArg (f ≫ ·) w)⟩
+    { toFun := fun f ↦ coneThread (c.extend f)
       invFun := fun a ↦ hc.lift (threadCone a)
-      left_inv := fun f ↦ hc.hom_ext fun ⟨n⟩ ↦ hc.fac _ _
-      right_inv := fun a ↦ Subtype.ext (funext fun n ↦ hc.fac _ (op n)) }
+      left_inv := fun _ ↦ hc.hom_ext fun ⟨n⟩ ↦ hc.fac _ (op n)
+      right_inv := fun a ↦ Subtype.ext (funext fun n ↦ hc.fac (threadCone a) (op n)) }
   homEquiv_comp := fun _ _ ↦ Subtype.ext (funext fun _ ↦ Category.assoc ..)
 
 private theorem affine_rep {X : Scheme.{0}} [IsAffine X] (e : X ⟶ X) :
     (threads e).IsRepresentable := by
-  let D := seqDiagram e
-  let α : D ⟶ (D ⋙ Scheme.Γ.rightOp) ⋙ Scheme.Spec :=
-    Functor.whiskerLeft D ΓSpec.adjunction.unit
-  have (n : ℕᵒᵖ) : IsAffine (D.obj n) := ‹IsAffine X›
-  have (n : ℕᵒᵖ) : IsIso (α.app n) := IsAffine.affine
-  let : IsIso α := NatIso.isIso_of_isIso_app α
-  let h := (IsLimit.postcomposeInvEquiv (asIso α) _).symm
-    (isLimitOfPreserves Scheme.Spec (limit.isLimit (D ⋙ Scheme.Γ.rightOp)))
-  exact ⟨_, ⟨limitRep _ h⟩⟩
+  -- Use the essential image of Spec as in JetArcScheme/AffineLimit.
+  have h (i : ℕᵒᵖ) : Scheme.Spec.essImage ((seqDiagram e).obj i) := essImage_Spec.mpr ‹IsAffine X›
+  have : HasLimit (seqDiagram e) :=
+    hasLimit_of_iso (Functor.essImage.liftFunctorCompIso _ Scheme.Spec h)
+  exact (limitRep _ (limit.isLimit (seqDiagram e))).isRepresentable
 
 -- Pull the affine cover back along evaluation at zero. The cartesian chart squares
 -- identify those pullbacks with representable open subfunctors of the sheaf of threads.
@@ -192,10 +192,7 @@ private def representedCone {X Y : Scheme.{0}} {e : X ⟶ X}
 
 private def representedLimit {X Y : Scheme.{0}} {e : X ⟶ X}
     (r : (threads e).RepresentableBy Y) : IsLimit (representedCone r) where
-  lift s := r.homEquiv.symm ⟨fun n ↦ s.π.app (op n), fun n ↦ by
-    have w := s.w (homOfLE (Nat.le_succ n)).op
-    rw [Functor.ofOpSequence_map_homOfLE_succ] at w
-    exact w⟩
+  lift s := r.homEquiv.symm (coneThread s)
   fac s i := by
     obtain ⟨n⟩ := i
     apply congrArg (fun t : Threads e s.pt ↦ t.1 n)
@@ -255,23 +252,17 @@ private abbrev proj (X : FpSchemes p) (n : ℕ) : point X ⟶ X.left.scheme :=
 private theorem proj_step (X : FpSchemes p) (n : ℕ) : proj X (n + 1) ≫ Fr X = proj X n :=
   ((rep X).homEquiv (𝟙 _)).2 n
 
-private theorem coord {X : FpSchemes p} {V : Scheme.{0}} (f : V ⟶ point X) (n : ℕ) :
-    ((rep X).homEquiv f).1 n = f ≫ proj X n :=
-  congrArg (fun t : Threads (Fr X) V ↦ t.1 n) ((rep X).homEquiv_eq f)
-
 private theorem lift_proj {X : FpSchemes p} {V : Scheme.{0}} (a : Threads (Fr X) V) (n : ℕ) :
-    (rep X).homEquiv.symm a ≫ proj X n = a.1 n := by
-  rw [← coord]
-  exact congrArg (fun t : Threads (Fr X) V ↦ t.1 n) ((rep X).homEquiv.apply_symm_apply a)
+    (rep X).homEquiv.symm a ≫ proj X n = a.1 n :=
+  (representedLimit (rep X)).fac (threadCone a) (op n)
 
 private theorem point_ext {X : FpSchemes p} {V : Scheme.{0}} {f g : V ⟶ point X}
     (h : ∀ n, f ≫ proj X n = g ≫ proj X n) : f = g :=
-  (rep X).homEquiv.injective (Subtype.ext (funext fun n ↦ (coord f n).trans ((h n).trans
-    (coord g n).symm)))
+  (representedLimit (rep X)).hom_ext fun ⟨n⟩ ↦ h n
 
 private def pointMap {X Y : FpSchemes p} (f : X ⟶ Y) : point X ⟶ point Y :=
-  (rep Y).homEquiv.symm ⟨fun n ↦ proj X n ≫ f.left, fun n ↦ by
-    rw [Category.assoc, ← fr_nat (X := X) (Y := Y), ← Category.assoc, proj_step]⟩
+  (rep Y).homEquiv.symm ((mapThreads f.left (fr_nat (X := X) (Y := Y) f.left)).app _
+    ((rep X).homEquiv (𝟙 _)))
 
 private theorem map_proj {X Y : FpSchemes p} (f : X ⟶ Y) (n : ℕ) :
     pointMap f ≫ proj Y n = proj X n ≫ f.left := lift_proj _ _
@@ -314,10 +305,9 @@ private theorem perf_frob_iso (X : FpSchemes p) : IsIso (Fr (perfObj X)) := by
   let a : Threads (Fr X) (point X) := ⟨fun n ↦ proj X (n + 1), fun n ↦ proj_step X (n + 1)⟩
   let s := (rep X).homEquiv.symm a
   have hs (n : ℕ) : s ≫ proj X n = proj X (n + 1) := lift_proj a n
-  refine ⟨s, point_ext (X := X) fun n ↦ ?_, point_ext (X := X) fun n ↦ ?_⟩
-  · rw [Category.assoc, hs, fr_nat (X := perfObj X) (Y := X), proj_step, Category.id_comp]
-  · rw [Category.assoc, fr_nat (X := perfObj X) (Y := X), ← Category.assoc, hs, proj_step,
-      Category.id_comp]
+  have h : Fr (perfObj X) ≫ s = 𝟙 _ := point_ext (X := X) fun n ↦ by
+    rw [Category.assoc, hs, fr_nat (X := perfObj X) (Y := X), proj_step, Category.id_comp]
+  exact ⟨s, h, (fr_nat (X := perfObj X) (Y := perfObj X) s).symm.trans h⟩
 
 private theorem frob_affine (F : FrobeniusSource p) (A : FpAlgebras p) :
     Fr (affineFp A) = Spec.map ((ringFrobenius F).app A) := by
@@ -341,10 +331,7 @@ private theorem perfect_of_iso (F : FrobeniusSource p) (X : FpSchemes p) (h : Is
   have hi := (fr_open j).isIso_fst_of_isIso h
   rw [frob_affine F A] at hi
   change IsIso (Scheme.Spec.map (((ringFrobenius F).app A).op)) at hi
-  have hr : IsIso (((ringFrobenius F).app A).op) :=
-    isIso_of_reflects_iso _ Scheme.Spec
-  have : IsIso ((ringFrobenius F).app A) := isIso_of_op _
-  exact ConcreteCategory.bijective_of_isIso ((ringFrobenius F).app A)
+  rwa [isIso_iff_of_reflects_iso, isIso_op_iff, ConcreteCategory.isIso_iff_bijective] at hi
 
 private theorem iso_of_perfect (F : FrobeniusSource p) (X : FpSchemes p)
     (hX : IsPerfectFpScheme F X) : IsIso (Fr X) := by
@@ -399,44 +386,24 @@ private theorem universal_perf (F : FrobeniusSource p) (X W : FpSchemes p)
 
 private theorem cartesian_perf {Y X : FpSchemes p} (j : Y ⟶ X) (hj : IsOpenImmersion j.left) :
     IsPullback (perfFunctor.map j) (perfProj.app Y) (perfProj.app X) j := by
-  have hs : IsPullback (pointMap j) (proj Y 0) (proj X 0) j.left := by
-    apply IsPullback.of_map_of_faithful yoneda
-    apply (open_thread_square j.left (fr_nat (X := Y) (Y := X) j.left) (fun _ ↦ rfl)).of_iso'
-      (rep Y).toIso (rep X).toIso (.refl _) (.refl _)
-    · apply NatTrans.ext
-      funext V
-      apply ConcreteCategory.hom_ext
-      intro f
-      apply Subtype.ext
-      funext n
-      change ((rep Y).homEquiv f).1 n ≫ j.left = ((rep X).homEquiv (f ≫ pointMap j)).1 n
-      rw [coord (X := Y) f n, coord (X := X) (f ≫ pointMap j) n,
-        Category.assoc f (proj Y n) j.left, Category.assoc f (pointMap j) (proj X n), map_proj j n]
-    · apply NatTrans.ext
-      funext V
-      apply ConcreteCategory.hom_ext
-      intro f
-      exact coord (X := Y) f 0
-    · apply NatTrans.ext
-      funext V
-      apply ConcreteCategory.hom_ext
-      intro f
-      exact coord (X := X) f 0
-    · simp
-  refine ⟨⟨perfProj.naturality j⟩, ⟨PullbackCone.IsLimit.mk _ ?_ ?_ ?_ ?_⟩⟩
-  · intro s
-    have w := congrArg (fun k : s.pt ⟶ X ↦ k.left) s.condition
-    refine Over.homMk (U := s.pt) (V := perfObj Y) (hs.lift s.fst.left s.snd.left w) ?_
-    change hs.lift _ _ _ ≫ proj Y 0 ≫ Y.hom = s.pt.hom
-    rw [hs.lift_snd_assoc]
-    exact Over.w s.snd
-  · intro s; exact Over.OverMorphism.ext (hs.lift_fst ..)
-  · intro s; exact Over.OverMorphism.ext (hs.lift_snd ..)
-  · intro s m h₁ h₂
-    apply Over.OverMorphism.ext
-    apply hs.hom_ext
-    · exact (congrArg (fun k : s.pt ⟶ perfObj X ↦ k.left) h₁).trans (hs.lift_fst ..).symm
-    · exact (congrArg (fun k : s.pt ⟶ Y ↦ k.left) h₂).trans (hs.lift_snd ..).symm
+  -- As in QcqsMatchingLimits, the inclusion of qcqs schemes reflects pullbacks.
+  let ff : forgetScheme.FullyFaithful := { preimage := fun f ↦ f }
+  let := ff.full
+  let := ff.faithful
+  apply IsPullback.of_map_of_faithful (Over.forget _)
+  apply IsPullback.of_map_of_faithful forgetScheme
+  change IsPullback (pointMap j) (proj Y 0) (proj X 0) j.left
+  apply IsPullback.of_map_of_faithful yoneda
+  apply (open_thread_square j.left (fr_nat (X := Y) (Y := X) j.left) (fun _ ↦ rfl)).of_iso'
+    (rep Y).toIso (rep X).toIso (.refl _) (.refl _)
+  · apply yonedaEquiv.injective
+    rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
+    exact ((rep X).homEquiv.apply_symm_apply _).symm
+  case commg => simp
+  all_goals
+    apply yonedaEquiv.injective
+    rw [Iso.refl_hom, Category.comp_id, yonedaEquiv_yoneda_map]
+    rfl
 
 -- Evaluate the given ring colimit at A, then take spectra. Its cone maps are the
 -- spectra of the actual stage maps, not merely some maps with isomorphic targets.

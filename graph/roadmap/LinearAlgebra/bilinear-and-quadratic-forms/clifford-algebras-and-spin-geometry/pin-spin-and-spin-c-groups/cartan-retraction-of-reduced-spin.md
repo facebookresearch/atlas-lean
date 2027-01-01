@@ -23,10 +23,15 @@ for all $g\in G$, $k\in K$ and $t\in[0,1]$.
 - [A maximal compact subgroup of the reduced spin group](maximal-compact-of-reduced-spin.md)
 - [Lie algebra of the spin group](spin-lie-algebra-bivector-identification.md)
 - [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
-
-## Expansion
-
-For $p+q\ge3$ verify linearity, semisimplicity and finiteness of the centre, so there is no nontrivial split central factor. Contract the vector coordinate of the global Cartan product. For $p=q=1$ work separately in $\mathbb R^\times$ with its sign and logarithmic modulus coordinates.
+- [The algebra presented by a quadratic form](../../../multilinear-algebra/clifford-algebras/the-algebra-presented-by-a-quadratic-form.md)
+- [Lipschitz group and twisted adjoint action](../clifford-structure-and-classification/lipschitz-group-and-twisted-adjoint.md)
+- [Injectivity of the regular coordinate matrix representation](../../../bases-and-dimension/division-ring-scalar-change/regular-representation-with-basis-inject.md)
+- [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../../../RepresentationTheory/lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md)
+- [Cartan's criterion for a zero solvable radical in characteristic zero](../../../../Algebra/nonassociative-algebras/semisimplicity-criterion-killing.md)
+- [Diagonalizability from a split characteristic polynomial and a squarefree minimal polynomial](../../../eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/diagonalization/exists-diagonal-similar-of-splits-of-squ.md)
+- [Invariant Cartan complement and its involution](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/invariant-cartan-complement.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Regularity of the real exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/cont-diff-exp.md)
 
 ## Sources
 

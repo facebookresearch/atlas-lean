@@ -8,7 +8,8 @@ The adjoints here are of bounded compositions on the whole Hilbert space. There 
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [The adjoint of a partial linear map](../../../spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [Closedness of a partial linear map](../../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
 - [Polar decomposition of a closed densely defined operator](../../../spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
@@ -18,11 +19,8 @@ The adjoints here are of bounded compositions on the whole Hilbert space. There 
 
 ## Proof depends on
 
-- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): shift each semibounded form by a sufficiently large real multiple of the inner product to use the nonnegative representation. Test the difference against arbitrary vectors using $R_S(\bar z)$ in the first slot and $R_A(z)$ in the second. Subtracting the two shifted form pairings leaves $-q_B$; interchanging the slots via adjoints at the conjugate parameter gives the other ordering.
-
-## Expansion
-
-Attach the closed graph theorem (Theorem 2.9, p. 75) for the everywhere-defined compositions of the closed operator $D$ with each bounded resolvent, and the operator–form pairing for the shifted closed forms in the proof of (6.48), p. 178.
+- [Operator representing a closed semibounded form](../../../spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/operator-representing-a-closed-semibounded-form.md): the pairing of a self-adjoint operator with its form.
+- [Closed graph theorem](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/closed-graph-theorem.md)
 
 ## Sources
 

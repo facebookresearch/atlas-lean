@@ -347,47 +347,28 @@ theorem card_eq : Nat.card G5 = 256 := by
   rw [Nat.card_congr coordEquiv]
   simp [Nat.card_eq_fintype_card]
 
+/-- For $i \in \{0,\ldots,7\}$ and $a \in \mathbb{F}_2$, the matrix in the unitriangular
+subgroup above with free coordinate $i$ equal to $a$ and all other free coordinates zero. -/
+private def coordFactor (i : Fin 8) (a : ZMod 2) : G5 :=
+  coordEquiv.symm (Pi.single i a)
+
 /-- The coordinate matrix with a single `1` at `(0, 2)`. -/
-private def e13 : G5 := ⟨!![1, 0, 1, 0, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e13 : G5 := coordFactor 1 1
 
 /-- The coordinate matrix with a single `1` at `(0, 3)`. -/
-private def e14 : G5 := ⟨!![1, 0, 0, 1, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e14 : G5 := coordFactor 2 1
 
 /-- The coordinate matrix with a single `1` at `(0, 4)`. -/
-private def e15 : G5 := ⟨!![1, 0, 0, 0, 1;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e15 : G5 := coordFactor 3 1
 
 /-- The coordinate matrix with a single `1` at `(1, 3)`. -/
-private def e24 : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, 1, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e24 : G5 := coordFactor 4 1
 
 /-- The coordinate matrix with a single `1` at `(1, 4)`. -/
-private def e25 : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, 0, 1;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e25 : G5 := coordFactor 5 1
 
 /-- The coordinate matrix with a single `1` at `(2, 4)`. -/
-private def e35 : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 1;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by decide⟩
+private def e35 : G5 := coordFactor 7 1
 
 private theorem word_e13 : e13 = x * x := by decide
 
@@ -403,376 +384,19 @@ private theorem word_e24 : e24 = ((y * x) * (y * x)) * (x * x) * (y * y) := by
 private theorem word_e25 : e25 = ((y * x * x) * (y * x * x)) * ((x * y * x) * (x * y * x)) := by
   decide
 
-
-/-- The factor matrix with `(2, 4)` entry `φ.1 2 4` and no other nonzero
-upper-triangular entries. -/
-private def f35 (φ : G5) : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, φ.1 2 4;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
-/-- The factor matrix with `(0, 2)` entry `φ.1 0 2` and no other nonzero
-upper-triangular entries. -/
-private def f13 (φ : G5) : G5 := ⟨!![1, 0, φ.1 0 2, 0, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
-/-- The factor matrix with `(0, 3)` entry `φ.1 0 3` and no other nonzero
-upper-triangular entries. -/
-private def f14 (φ : G5) : G5 := ⟨!![1, 0, 0, φ.1 0 3, 0;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
-/-- The factor matrix with `(1, 3)` entry `φ.1 1 3` and no other nonzero
-upper-triangular entries. -/
-private def f24 (φ : G5) : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, φ.1 1 3, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
-/-- The factor matrix with `(1, 4)` entry `φ.1 1 4` and no other nonzero
-upper-triangular entries. -/
-private def f25 (φ : G5) : G5 := ⟨!![1, 0, 0, 0, 0;
-    0, 1, 0, 0, φ.1 1 4;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
-/-- The factor matrix with `(0, 4)` entry `φ.1 0 4` and no other nonzero
-upper-triangular entries. -/
-private def f15 (φ : G5) : G5 := ⟨!![1, 0, 0, 0, φ.1 0 4;
-    0, 1, 0, 0, 0;
-    0, 0, 1, 0, 0;
-    0, 0, 0, 1, 0;
-    0, 0, 0, 0, 1], by
-  refine ⟨fun i => by fin_cases i <;> simp, fun i j => ?_, ?_, ?_⟩
-  · fin_cases i <;> fin_cases j <;>
-      first | exact Or.inr (by decide) | exact Or.inl (by simp)
-  · simp
-  · simp⟩
-
 /-- Every superdiagonal-zero matrix is the product of its six factor matrices,
 with the `(2, 4)` factor first so that no cross term appears in the `(0, 4)`
 entry. -/
 private theorem phi_decomp (φ : G5) (hφ : φ ∈ phiSub) :
-    φ = f35 φ * f13 φ * f14 φ * f24 φ * f25 φ * f15 φ := by
-  have hda : ∀ i, φ.1 i i = 1 := φ.2.1
-  have hla : ∀ i j, j < i → φ.1 i j = 0 := fun i j h => UT5Pred.lower φ.2 h
+    let f := fun i => coordFactor i (coordEquiv φ i)
+    φ = f 7 * f 1 * f 2 * f 4 * f 5 * f 3 := by
   have h01 : φ.1 0 1 = 0 := hφ.1
   have h23 : φ.1 2 3 = 0 := hφ.2
-  have h12 : φ.1 1 2 = 0 := by rw [← φ.2.2.2.1]; exact h01
-  have h34 : φ.1 3 4 = 0 := by rw [← φ.2.2.2.2]; exact h23
   have hmul : ∀ a b : G5, (a * b).1 = a.1 * b.1 := fun a b => rfl
-  have hf35 : (f35 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, φ.1 2 4;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have hf13 : (f13 φ).1 = !![1, 0, φ.1 0 2, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have hf14 : (f14 φ).1 = !![1, 0, 0, φ.1 0 3, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have hf24 : (f24 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, φ.1 1 3, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have hf25 : (f25 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, φ.1 1 4;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have hf15 : (f15 φ).1 = !![1, 0, 0, 0, φ.1 0 4;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hmul, hf35, hf13, hf14, hf24, hf25, hf15, hda, hla, h01, h23, h12, h34,
-      Matrix.mul_apply, Fin.sum_univ_five]
-
-
-private theorem hx_mem : x ∈ Subgroup.closure ({x, y} : Set G5) :=
-  Subgroup.subset_closure (Set.mem_insert x {y})
-
-private theorem hy_mem : y ∈ Subgroup.closure ({x, y} : Set G5) :=
-  Subgroup.subset_closure (Set.mem_insert_iff.mpr (Or.inr rfl))
-
-private theorem e13_mem : e13 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e13]; exact mul_mem hx_mem hx_mem
-
-private theorem e35_mem : e35 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e35]; exact mul_mem hy_mem hy_mem
-
-private theorem e14_mem : e14 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e14]
-  exact mul_mem (mul_mem hy_mem hy_mem)
-    (mul_mem (mul_mem (mul_mem hy_mem hx_mem) hx_mem)
-      (mul_mem (mul_mem hy_mem hx_mem) hx_mem))
-
-private theorem e15_mem : e15 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e15]
-  exact mul_mem
-    (mul_mem (mul_mem hy_mem hx_mem) (mul_mem hy_mem hx_mem))
-    (mul_mem (mul_mem hy_mem hx_mem) (mul_mem hy_mem hx_mem))
-
-private theorem e24_mem : e24 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e24]
-  exact mul_mem
-    (mul_mem
-      (mul_mem (mul_mem hy_mem hx_mem) (mul_mem hy_mem hx_mem))
-      (mul_mem hx_mem hx_mem))
-    (mul_mem hy_mem hy_mem)
-
-private theorem e25_mem : e25 ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rw [word_e25]
-  exact mul_mem
-    (mul_mem (mul_mem (mul_mem hy_mem hx_mem) hx_mem)
-      (mul_mem (mul_mem hy_mem hx_mem) hx_mem))
-    (mul_mem (mul_mem (mul_mem hx_mem hy_mem) hx_mem)
-      (mul_mem (mul_mem hx_mem hy_mem) hx_mem))
-
-private theorem f35_mem (φ : G5) : f35 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 2 4) with h | h
-  · have heq : f35 φ = 1 := by
-      have hf : (f35 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, φ.1 2 4;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f35 φ = e35 := by
-      have hf : (f35 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, φ.1 2 4;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e35 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 1;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e35_mem
-
-private theorem f13_mem (φ : G5) : f13 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 0 2) with h | h
-  · have heq : f13 φ = 1 := by
-      have hf : (f13 φ).1 = !![1, 0, φ.1 0 2, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f13 φ = e13 := by
-      have hf : (f13 φ).1 = !![1, 0, φ.1 0 2, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e13 : G5).1 = !![1, 0, 1, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e13_mem
-
-private theorem f14_mem (φ : G5) : f14 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 0 3) with h | h
-  · have heq : f14 φ = 1 := by
-      have hf : (f14 φ).1 = !![1, 0, 0, φ.1 0 3, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f14 φ = e14 := by
-      have hf : (f14 φ).1 = !![1, 0, 0, φ.1 0 3, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e14 : G5).1 = !![1, 0, 0, 1, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e14_mem
-
-private theorem f24_mem (φ : G5) : f24 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 1 3) with h | h
-  · have heq : f24 φ = 1 := by
-      have hf : (f24 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, φ.1 1 3, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f24 φ = e24 := by
-      have hf : (f24 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, φ.1 1 3, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e24 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 1, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e24_mem
-
-private theorem f25_mem (φ : G5) : f25 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 1 4) with h | h
-  · have heq : f25 φ = 1 := by
-      have hf : (f25 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, φ.1 1 4;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f25 φ = e25 := by
-      have hf : (f25 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, φ.1 1 4;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e25 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 1;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e25_mem
-
-private theorem f15_mem (φ : G5) : f15 φ ∈ Subgroup.closure ({x, y} : Set G5) := by
-  rcases zmod2_cases (φ.1 0 4) with h | h
-  · have heq : f15 φ = 1 := by
-      have hf : (f15 φ).1 = !![1, 0, 0, 0, φ.1 0 4;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-    rw [heq]; exact Subgroup.one_mem _
-  · have heq : f15 φ = e15 := by
-      have hf : (f15 φ).1 = !![1, 0, 0, 0, φ.1 0 4;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      have he : (e15 : G5).1 = !![1, 0, 0, 0, 1;
-      0, 1,  0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-      apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-    rw [heq]; exact e15_mem
-
-private theorem phiSub_le_closure : phiSub ≤ Subgroup.closure ({x, y} : Set G5) := by
-  intro φ hφ
-  rw [phi_decomp φ hφ]
-  exact mul_mem
-    (mul_mem
-      (mul_mem
-        (mul_mem (mul_mem (f35_mem φ) (f13_mem φ)) (f14_mem φ))
-        (f24_mem φ))
-      (f25_mem φ))
-    (f15_mem φ)
-
-private theorem mem_closure_of_superdiag {g : G5} (w : G5)
-    (hw : w ∈ Subgroup.closure ({x, y} : Set G5))
-    (hw01 : w.1 0 1 = g.1 0 1) (hw23 : w.1 2 3 = g.1 2 3) :
-    g ∈ Subgroup.closure ({x, y} : Set G5) := by
-  have hwg : w⁻¹ * g ∈ phiSub := by
-    rw [mem_phiSub]
-    refine ⟨?_, ?_⟩
-    · change ((w⁻¹).1 * g.1) 0 1 = 0
-      rw [mul_sup01, inv_sup01, hw01]
-      exact CharTwo.add_self_eq_zero _
-    · change ((w⁻¹).1 * g.1) 2 3 = 0
-      rw [mul_sup23, inv_sup23, hw23]
-      exact CharTwo.add_self_eq_zero _
-  have hg : g = w * (w⁻¹ * g) := by group
-  rw [hg]
-  exact mul_mem hw (phiSub_le_closure hwg)
-
-private theorem closure_eq_top : Subgroup.closure ({x, y} : Set G5) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have hx01 : x.1 0 1 = 1 := rfl
-  have hx23 : x.1 2 3 = 0 := rfl
-  have hy01 : y.1 0 1 = 0 := rfl
-  have hy23 : y.1 2 3 = 1 := rfl
-  have hxy01 : (x * y).1 0 1 = 1 := by
-    change (x.1 * y.1) 0 1 = 1
-    rw [mul_sup01, hx01, hy01]; simp
-  have hxy23 : (x * y).1 2 3 = 1 := by
-    change (x.1 * y.1) 2 3 = 1
-    rw [mul_sup23, hx23, hy23]; simp
-  rcases zmod2_cases (g.1 0 1) with ha | ha <;> rcases zmod2_cases (g.1 2 3) with hb | hb
-  · exact mem_closure_of_superdiag (g := g) 1 (Subgroup.one_mem _)
-      (by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 = g.1 0 1; simp [ha])
-      (by change (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) 2 3 = g.1 2 3; simp [hb])
-  · exact mem_closure_of_superdiag (g := g) y hy_mem
-      (by rw [hy01]; exact ha.symm) (by rw [hy23]; exact hb.symm)
-  · exact mem_closure_of_superdiag (g := g) x hx_mem
-      (by rw [hx01]; exact ha.symm) (by rw [hx23]; exact hb.symm)
-  · exact mem_closure_of_superdiag (g := g) (x * y) (mul_mem hx_mem hy_mem)
-      (by rw [hxy01]; exact ha.symm) (by rw [hxy23]; exact hb.symm)
-
+  apply coordEquiv.injective
+  funext i
+  fin_cases i <;>
+    simp [coordFactor, coordEquiv, hmul, Matrix.mul_apply, Fin.sum_univ_five, h01, h23]
 
 private def hom1 : G5 →* Multiplicative (ZMod 2) where
   toFun g := Multiplicative.ofAdd (g.1 0 1)
@@ -891,28 +515,6 @@ private theorem sq_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g : G5) :
   have hker : g ^ 2 ∈ (QuotientGroup.mk' M).ker := MonoidHom.mem_ker.mpr hmem
   rwa [QuotientGroup.ker_mk'] at hker
 
-private theorem comm_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g h : G5) :
-    g * h * g⁻¹ * h⁻¹ ∈ M := by
-  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  haveI : Group.IsNilpotent G5 := isPGroup.isNilpotent
-  have hidx : M.index = 2 := (IsPGroup.isCoatom_iff_index_eq_prime isPGroup).mp hM
-  have hnorm : M.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hcard : Nat.card (G5 ⧸ M) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have hsq : ∀ a : G5 ⧸ M, a ^ 2 = 1 := fun a => by
-    have h := (pow_card_eq_one' : a ^ Nat.card (G5 ⧸ M) = 1)
-    rwa [hcard] at h
-  have hinv : ∀ a : G5 ⧸ M, a⁻¹ = a := fun a => by
-    have h2 : a * a = 1 := by rw [← pow_two]; exact hsq a
-    exact (eq_inv_of_mul_eq_one_left h2).symm
-  have hmem : QuotientGroup.mk' M (g * h * g⁻¹ * h⁻¹) = 1 := by
-    simp only [map_mul, map_inv]
-    rw [hinv, hinv, mul_assoc, ← pow_two]
-    exact hsq _
-  have hker : g * h * g⁻¹ * h⁻¹ ∈ (QuotientGroup.mk' M).ker := MonoidHom.mem_ker.mpr hmem
-  rwa [QuotientGroup.ker_mk'] at hker
-
 private theorem sq_mem_phiSub (g : G5) : g ^ 2 ∈ phiSub := by
   rw [mem_phiSub, pow_two]
   refine ⟨?_, ?_⟩
@@ -934,115 +536,6 @@ private theorem comm_mem_phiSub (g h : G5) : g * h * g⁻¹ * h⁻¹ ∈ phiSub 
   refine ⟨?_, ?_⟩ <;>
     simp [hmul, hinv, invMat, Matrix.mul_apply, Fin.sum_univ_five, hda, hdb, hla, hlb] <;>
     ring_nf <;> simp [mul_two_zmod2, two_mul_zmod2]
-
-/-- Each factor matrix is `1` or the corresponding coordinate matrix. -/
-private theorem f35_eq (φ : G5) : f35 φ = 1 ∨ f35 φ = e35 := by
-  have hf : (f35 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, φ.1 2 4;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e35 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 1;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 2 4) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-
-private theorem f13_eq (φ : G5) : f13 φ = 1 ∨ f13 φ = e13 := by
-  have hf : (f13 φ).1 = !![1, 0, φ.1 0 2, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e13 : G5).1 = !![1, 0, 1, 0, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 0 2) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-
-private theorem f14_eq (φ : G5) : f14 φ = 1 ∨ f14 φ = e14 := by
-  have hf : (f14 φ).1 = !![1, 0, 0, φ.1 0 3, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e14 : G5).1 = !![1, 0, 0, 1, 0;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 0 3) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-
-private theorem f24_eq (φ : G5) : f24 φ = 1 ∨ f24 φ = e24 := by
-  have hf : (f24 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, φ.1 1 3, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e24 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 1, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 1 3) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-
-private theorem f25_eq (φ : G5) : f25 φ = 1 ∨ f25 φ = e25 := by
-  have hf : (f25 φ).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, φ.1 1 4;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e25 : G5).1 = !![1, 0, 0, 0, 0;
-      0, 1, 0, 0, 1;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 1 4) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
-
-private theorem f15_eq (φ : G5) : f15 φ = 1 ∨ f15 φ = e15 := by
-  have hf : (f15 φ).1 = !![1, 0, 0, 0, φ.1 0 4;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  have h1 : (1 : G5).1 = (1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) := rfl
-  have he : (e15 : G5).1 = !![1, 0, 0, 0, 1;
-      0, 1, 0, 0, 0;
-      0, 0, 1, 0, 0;
-      0, 0, 0, 1, 0;
-      0, 0, 0, 0, 1] := rfl
-  rcases zmod2_cases (φ.1 0 4) with h | h
-  · left
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, h1, h]
-  · right
-    apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [hf, he, h]
 
 private theorem mul_self_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g : G5) :
     g * g ∈ M := by
@@ -1079,30 +572,20 @@ private theorem e25_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) :
 
 private theorem phiSub_le_coatom {M : Subgroup G5} (hM : IsCoatom M) : phiSub ≤ M := by
   intro φ hφ
+  have mem (i : Fin 8) (h : coordFactor i 1 ∈ M) : coordFactor i (coordEquiv φ i) ∈ M := by
+    rcases zmod2_cases (coordEquiv φ i) with hi | hi
+    · have h0 : coordEquiv.symm 0 = 1 := by decide
+      rw [hi, coordFactor, Pi.single_zero, h0]
+      exact M.one_mem
+    · rwa [hi]
   rw [phi_decomp φ hφ]
-  apply mul_mem
-  · apply mul_mem
-    · apply mul_mem
-      · apply mul_mem
-        · apply mul_mem
-          · rcases f35_eq φ with h | h
-            · rw [h]; exact Subgroup.one_mem _
-            · rw [h]; exact e35_mem_of_coatom hM
-          · rcases f13_eq φ with h | h
-            · rw [h]; exact Subgroup.one_mem _
-            · rw [h]; exact e13_mem_of_coatom hM
-        · rcases f14_eq φ with h | h
-          · rw [h]; exact Subgroup.one_mem _
-          · rw [h]; exact e14_mem_of_coatom hM
-      · rcases f24_eq φ with h | h
-        · rw [h]; exact Subgroup.one_mem _
-        · rw [h]; exact e24_mem_of_coatom hM
-    · rcases f25_eq φ with h | h
-      · rw [h]; exact Subgroup.one_mem _
-      · rw [h]; exact e25_mem_of_coatom hM
-  · rcases f15_eq φ with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact e15_mem_of_coatom hM
+  iterate 5 apply M.mul_mem
+  · exact mem 7 (e35_mem_of_coatom hM)
+  · exact mem 1 (e13_mem_of_coatom hM)
+  · exact mem 2 (e14_mem_of_coatom hM)
+  · exact mem 4 (e24_mem_of_coatom hM)
+  · exact mem 5 (e25_mem_of_coatom hM)
+  · exact mem 3 (e15_mem_of_coatom hM)
 
 /-- The Frattini subgroup of `G5` is the superdiagonal-zero subgroup. -/
 private theorem frattini_eq : frattini G5 = phiSub := by

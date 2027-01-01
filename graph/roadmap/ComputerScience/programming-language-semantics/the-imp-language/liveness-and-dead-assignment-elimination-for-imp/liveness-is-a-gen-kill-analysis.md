@@ -4,14 +4,9 @@ For every IMP command $c$ and set $X$ of variables, the [live variables](live-va
 
 $$L(c, X) = \mathit{gen}(c) \cup (X \setminus \mathit{kill}(c)),$$
 
-with the [gen and kill sets](gen-and-kill-sets-of-an-imp-command.md) of $c$.
+with the [gen](gen-and-kill-analysis/gen.md) and [kill sets](gen-and-kill-analysis/kill.md) of $c$.
 
 **Proof.** Induction on $c$.
-
-## Depends on
-
-- [Live variables of an IMP command](live-variables-of-an-imp-command.md)
-- [Gen and kill sets of an IMP command](gen-and-kill-sets-of-an-imp-command.md)
 
 ## Sources
 

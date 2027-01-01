@@ -190,7 +190,7 @@ registers. The guard `φ` is a quantifier-free formula over the old registers (r
 structure GuessingRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   /-- Source control state. -/
   src : Q
-  /-- Finite input label. -/
+  /-- Input label. -/
   label : S
   /-- Quantifier-free guard over the old registers, the guessed atom, and the input atom. -/
   guard : QFFormula Sig (r + 1)

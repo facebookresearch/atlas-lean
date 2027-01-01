@@ -1,13 +1,11 @@
-"""Links from a page: to each node, to the files of `sources/` the site reaches in the repository, and the
-relative links an author writes, rewritten for where the page is published."""
+"""Links from a page: to each node, as the book published it, and the relative links an author writes, rewritten
+for where the book put the page."""
 
 from __future__ import annotations
 
-import os
 import re
-import unicodedata
-from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Iterator, Mapping
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
@@ -15,7 +13,6 @@ from .._fs import is_within as _is_within
 from .._fs import relative as _relative
 from .._fs import resolve as _resolve
 from ..graph import SOURCES_DIR
-from ..lean import SourceLinker
 from ..markdown import (
     _BRACKET_ESCAPE,
     _CODE_SPAN,
@@ -29,14 +26,13 @@ from ..markdown import (
     reference_images,
     reference_links,
     relative_link,
+    site_converter,
 )
 from ..markdown import _LINK_DEFINITION as _SITE_LINK_DEFINITION
 from ..markdown import content_lines as _content_lines
 from ..markdown import outside_fences as _outside_fences
 from ..markdown import text_blocks as _text_blocks
 from .capture import _is_hidden
-from .markdown_html import _as_published, _body_converter
-from .site_files import _PUBLISHED_SOURCE_SUFFIXES
 
 
 # Links are matched in a line masked by _link_mask, where brackets in code such
@@ -76,93 +72,20 @@ _DEFINITION_CONTAINER = re.compile(r"^(?: {0,3}(?:> ?|(?:[*+-]|\d+\.) +))+")
 _KEPT_TEXT_MARKER = re.compile(r"^ {0,3}\d*(?P<char>(?<=\d)\.|(?<!\d)[#>*+-])")
 
 
-def _sources_base(
-    blueprint: Path, repo_root: Path, linker: SourceLinker, tracked: Sequence[str] | None = None
-) -> "_SourceBase | None":
-    """Where `blueprint/sources/` lives in the repository, if it can be linked.
-
-    Source notes are pages of the site, with the images they show. The rest of
-    the folder, scans, extracts and data, is reached in the repository, as are
-    a hidden note and the folder itself, so the site does not mirror it.
-    *tracked*, every file the commit holds below the blueprint, says which
-    files there a link can reach.
-
-    Returns ``None`` when there are no repository coordinates to build a link
-    from, or the blueprint's files are not in the linked commit. The folder is
-    then published as any other, because a site with no way to reach its scans
-    is worse than one that copies them.
-    """
-    if not linker.repository_url or not linker.ref or not linker.links_blueprint:
-        return None
-    try:
-        relative = (blueprint / SOURCES_DIR).resolve().relative_to(repo_root).as_posix()
-    except ValueError:
-        # The vault is outside the repository being linked, so no blob URL
-        # describes it. Better no link than one that 404s.
-        return None
-    spellings: dict[str, str] = {}
-    for path, committed in linker.spellings.items():
-        # A link may name a folder as well as a note, so each leading path maps too.
-        parts, committed_parts = path.split("/"), committed.split("/")
-        for depth in range(1, len(parts) + 1):
-            prefix = unicodedata.normalize("NFC", "/".join(parts[:depth]))
-            spellings.setdefault(prefix, "/".join(committed_parts[:depth]))
-    held = None
-    if tracked is not None:
-        # A link may name a folder as well as a file, so each leading path counts too.
-        held = frozenset(
-            "/".join(parts[:depth])
-            for parts in (unicodedata.normalize("NFC", name).split("/") for name in tracked)
-            if parts[0] == SOURCES_DIR
-            for depth in range(1, len(parts) + 1)
-        )
-    return _SourceBase(linker.repository_url, linker.ref, relative, spellings, held)
+def _as_published(href: str) -> str:
+    """The book served ``README.md`` as ``index.html``, and a README spelled otherwise, such as ``readme.md``, under
+    its own name."""
+    # As a string, so a leading ./ that keeps a colon from reading as a scheme stays.
+    head, _slash, name = href.rpartition("/")
+    if name == "README.html":
+        return f"{head}/index.html" if head else "index.html"
+    return href
 
 
-@dataclass(frozen=True, slots=True)
-class _SourceBase:
-    """Where `blueprint/sources` lives in the repository, as parts.
-
-    Kept as parts rather than a formatted URL because a file link and a
-    directory link differ by one path segment -- GitHub serves directories
-    under `/tree/`, files under `/blob/`. Deriving one from the other by
-    replacing the first `/blob/` in the finished string rewrote the wrong
-    segment whenever the repository's own URL contained one.
-    """
-
-    repository_url: str
-    ref: str
-    relative: str
-    spellings: Mapping[str, str] = field(default_factory=dict)
-    """Committed captured paths and their leading folders, keyed by NFC form, since a link spells a path as typed."""
-    held: frozenset[str] | None = None
-    """What the commit holds under `sources/`, files and their leading folders, below the blueprint in NFC form;
-    ``None`` when Git did not list it."""
-
-    def holds(self, relative: Path, path: Path) -> bool:
-        """Whether the commit holds *relative*, a path below the blueprint that the copy would hold at *path*."""
-        if self.held is None:
-            # The copy has no hidden path, so a hidden one is taken as held, as check warns it must be.
-            return _is_hidden(relative) or os.path.exists(path)
-        return unicodedata.normalize("NFC", relative.as_posix()) in self.held
-
-    def href(self, tail: tuple[str, ...]) -> str:
-        verb = "blob" if tail else "tree"
-        parts = "/".join((self.relative, *tail)).split("/")
-        # A folder with no captured file below it, such as one holding only a `.gitkeep`, has no entry of its own,
-        # so only the leading folders it shares with a captured file take their committed spelling.
-        for depth in range(len(parts), 0, -1):
-            committed = self.spellings.get(unicodedata.normalize("NFC", "/".join(parts[:depth])))
-            if committed is not None:
-                parts[:depth] = committed.split("/")
-                break
-        path = "/".join(parts)
-        return f"{self.repository_url}/{verb}/{quote(self.ref, safe='')}/{quote(path, safe='/')}"
-
-
-def _source_href(sources_base: _SourceBase, tail: tuple[str, ...]) -> str:
-    """A repository URL for a file under ``sources/`` the site does not publish, or for the folder itself."""
-    return sources_base.href(tail)
+@lru_cache(maxsize=1)
+def _escaped_characters() -> frozenset[str]:
+    """The characters the site's Markdown reads as escaped after a backslash."""
+    return frozenset(site_converter().ESCAPED_CHARS)
 
 
 def _anchored_links(
@@ -268,25 +191,10 @@ def _inline_destination(line: str, match: re.Match[str]) -> str:
     on the site, so it is read as written.
     """
     start, end = match.span("target")
-    escaped = _body_converter().ESCAPED_CHARS
+    escaped = _escaped_characters()
     masked = _code_and_math_mask(line)[start:end]
     dropped = {escape.start() for escape in re.finditer(r"\\(.)", masked) if escape.group(1) in escaped}
     return "".join(char for index, char in enumerate(line[start:end]) if index not in dropped)
-
-
-class _RepositoryImage(str):
-    """An image's destination, among the targets :func:`_rewrite_links` drops,
-    that the site links in the repository rather than copying, such as a scan
-    under ``sources/`` once render verified the commit."""
-
-
-class _MissingSource(str):
-    """A destination under ``sources/``, among the targets :func:`_rewrite_links`
-    drops, that the verified commit does not hold, such as a scan kept out of git."""
-
-
-class _MissingSourceImage(_MissingSource):
-    """The same, as an image's destination."""
 
 
 def _rewrite_links(
@@ -298,24 +206,20 @@ def _rewrite_links(
     destination: Path,
     node_sources: dict[Path, str],
     targets: dict[str, tuple[Path, str]],
-    sources_base: "_SourceBase | None" = None,
     left_out: frozenset[Path] = frozenset(),
     unpublished: tuple[Path, ...] = (),
     dropped: list[str] | None = None,
     links: Mapping[str, str] | None = None,
     resolved: dict[str, Path] | None = None,
 ) -> str:
-    """Resolve a page's relative links against where it is being published.
+    """Resolve a page's relative links against where the book put it.
 
-    Three things move. Node files stop being pages once their chapter absorbs
+    Two things move. Node files stop being pages once their chapter absorbs
     them, so a link naming one becomes an anchor. A node's body is hoisted out
     of its own directory onto the chapter page, so its remaining relative links
-    have to be recomputed from there. And what the site does not publish from
-    ``sources/`` (a hidden note, the folder itself, scans and data) is reached
-    in the repository when *sources_base* says where; an image of one keeps
-    only its text, since a page cannot show a file from there.
+    have to be recomputed from there.
 
-    The site holds only the blueprint, so a link or image to a file outside it,
+    The book holds only the blueprint, so a link or image to a file outside it,
     such as a source note's evidence link to a Lean file, keeps its text and
     loses its target instead of dangling.
 
@@ -332,7 +236,7 @@ def _rewrite_links(
     # A reference image takes its destination from a definition anywhere on the page.
     references = _page_definitions(text)
 
-    def moved_target(raw: str, *, image: bool = False) -> str | None:
+    def moved_target(raw: str) -> str | None:
         """Where *raw* should point once published, None to leave it alone, or ""
         to keep only the text of each link and image naming it, and drop its definition."""
         bare = raw[1:-1] if raw.startswith("<") and raw.endswith(">") else raw
@@ -355,7 +259,7 @@ def _rewrite_links(
             # point at, so the link is published as written, like a URL.
             return None
         # Capture leaves out hidden paths and unpublished folders, so the site has
-        # no page there. A hidden source note is reached through the repository instead.
+        # no page there. A hidden source note keeps its link.
         try:
             relative = _relative(candidate, blueprint)
         except ValueError:
@@ -378,37 +282,6 @@ def _rewrite_links(
             # Nothing outside the blueprint is published: "" keeps only the text,
             # and its image or definition goes too.
             return ""
-        # A file the verified commit lacks under sources/, such as a scan kept
-        # out of git, has no repository link and no copy on the site, so its link
-        # keeps only its text, with a warning, rather than failing a strict build.
-        if (
-            sources_base is not None
-            and relative.parts[:1] == (SOURCES_DIR,)
-            and not sources_base.holds(relative, candidate)
-        ):
-            if dropped is not None:
-                dropped.append(_MissingSourceImage(raw) if image else _MissingSource(raw))
-            return ""
-        # A note and its images are pages and files of the site; the repository
-        # reaches the rest of sources/, a file of a type the site leaves out, and
-        # one the commit holds that the checkout lacks.
-        if (
-            sources_base is not None
-            and relative.parts[:1] == (SOURCES_DIR,)
-            and (
-                _is_hidden(relative)
-                or not os.path.exists(candidate)
-                or os.path.isdir(candidate)
-                or candidate in left_out
-                or candidate.suffix.lower() not in _PUBLISHED_SOURCE_SUFFIXES
-            )
-        ):
-            if image:
-                # A page cannot show a file from the repository, so its image keeps its text.
-                if dropped is not None:
-                    dropped.append(_RepositoryImage(raw))
-                return ""
-            return f"{_source_href(sources_base, relative.parts[1:])}{asked}{query}{separator}{fragment}"
         if candidate in left_out:
             # Nor is a file the site leaves out; its image or definition goes too.
             return ""
@@ -496,7 +369,7 @@ def _rewrite_links(
         end = 0
         for match in _MARKDOWN_IMAGE.finditer(_link_mask(line, quoted=True)):
             raw = _inline_destination(line, match)
-            if moved_target(raw, image=True) == "":
+            if moved_target(raw) == "":
                 pieces += [line[end : match.start()], _kept_text(line[match.start("label") : match.end("label")])]
                 end = match.end()
         line = "".join(pieces) + line[end:]
@@ -504,7 +377,7 @@ def _rewrite_links(
         # definition goes. A definition the site links in the repository stays,
         # for a link that uses it.
         for start, text_start, text_end, stop, raw in reversed(reference_images(line, references) if references else []):
-            if moved_target(raw, image=True) == "":
+            if moved_target(raw) == "":
                 line = line[:start] + _kept_text(line[text_start:text_end]) + line[stop:]
         # A reference link whose definition goes keeps only its text, as an
         # inline link does, escaped as an image's text is.

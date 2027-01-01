@@ -14,13 +14,14 @@ Relations between formal theories and their structures: first-order languages of
 - [Vaught's conjecture](categoricity-and-stability/vaught-s-conjecture.md)
 - [The Bodirsky–Pinsker infinite-domain CSP dichotomy conjecture](bodirsky-pinsker-infinite-domain-csp-conjecture.md)
 
-- [Omitting types theorem](omitting-types-theorem.md)
-
 - [Beth's definability theorem](beth-definability-theorem.md)
 - [Downward Löwenheim–Skolem theorem](downward-lowenheim-skolem-theorem.md)
 - [Compactness theorem for first-order logic](compactness-theorem-for-first-order-logic.md)
 - [Upward Löwenheim–Skolem theorem](upward-lowenheim-skolem-theorem.md)
 - [A CH obstruction at the countable Hanf threshold](categoricity-and-stability/ch-hanf-categoricity-threshold-obstruction.md)
+- [Finitely bounded relational structures](finitely-bounded-relational-structure.md)
+- [The polymorphism clone of a relational structure](polymorphism-clone.md)
+- [Model-complete cores of ω-categorical structures](omega-categorical-model-complete-core.md)
 
 ## [Koenigsmann's question on fields elementarily equivalent to the rationals to Elementary equivalence of wreath products](part-01/README.md)
 
@@ -51,3 +52,5 @@ Relations between formal theories and their structures: first-order languages of
 - [Computable structure theory](computable-structure-theory/README.md)
 - [Categoricity, stability and Morley's theorem](categoricity-and-stability/README.md)
 - [First-order structures and their theories](first-order-structures-and-their-theories/README.md)
+- [Artin–Schreier criterion for Laurent series exponents](artin-schreier-criterion-for-laurent-series-exponents.md)
+- [Existential undecidability for Laurent series fields with a named generator and subgroup](existential-undecidability-of-cyclic-laurent-series-expansions.md)

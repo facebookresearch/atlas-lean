@@ -17,19 +17,22 @@ the core computational problem of model checking CSL.
 
 ## Expansion
 
-A sound expansion fixes finite CTMCs with rational rates and their path probability measure, the syntax
-of CSL with a stated set of until operators and interval endpoints, and its semantics, and then has
-separate pages for: time-bounded reachability probabilities as solutions of a linear differential
-system; the correctness of a model-checking procedure for the binary-until fragment with an explicit
-treatment of the numerical approximation or of exact comparison with thresholds; and decidability for
-multiphase until formulas, with its source. Markov decision processes in continuous time are a
-separate node.
+The syntax and satisfaction pages cover disjoint left-open, right-closed time windows, with an optional unbounded final window and switch times measured from the start. Specify finite labelled CTMCs with rational rates and their induced path probability measures, and establish measurability of the satisfaction events. State the exact classical CSL fragment used by each model-checking result, including endpoint conventions and semantics for operators outside the linked fragment. Establish the effective equality and addition routines for the specified algebraic-number encodings and the arbitrary-precision rational enclosures for encoded numbers and their exponentials required by the threshold-comparison theorem. Give separate pages for (1) time-bounded reachability probabilities as solutions of a linear differential system, (2) correctness of a binary-until model checker with explicit numerical error control or a proof that its probabilities admit the representation required by the exact threshold-comparison theorem, and (3) classical multiphase-until decidability with a source whose algorithm agrees with the stated semantics and accounts for Jansen’s correction. Continuous-time Markov decision processes belong to a separate node.
 
 ## Status
 
 A 2011 note by Jansen corrects a discrepancy between the semantics and the algorithm for the multiple
 until operator in the article of Aziz et al.; the expansion must use a statement whose algorithm and
 semantics agree.
+
+## Depends on
+
+- [Syntax of CSL with disjoint time windows](csl-absolute-time-syntax.md)
+- [Absolute-time satisfaction for CSL](csl-absolute-time-satisfaction.md)
+
+## Proof depends on
+
+- [Exact threshold comparison for algebraic exponential sums](csl-exponential-threshold-comparison.md)
 
 ## Sources
 

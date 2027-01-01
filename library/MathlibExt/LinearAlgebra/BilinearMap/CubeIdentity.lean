@@ -117,8 +117,7 @@ $$\sum_{I \subseteq \{1, 2, 3\}} (-1)^{\# I} \, B(x_I, y_I) = 0.$$
 This declaration states only the identity over all subsets. The version over the nonempty $I$ is
 a separate corollary, obtained by dropping the term of $I = \emptyset$, which is $0$.
 
-When $M$ and $N$ are abelian groups, in the notation of
-`MathlibExt/Algebra/Group/CrossEffect.lean` the identity reads
+In the notation of `MathlibExt/Algebra/Group/CrossEffect.lean` the identity reads
 `crossEffect 3 (fun z : M × N => B z.1 z.2) (fun i => (x i, y i)) = 0`: there
 $\mathcal{D}_3(f)(z) = \sum_{\emptyset \ne I} (-1)^{3 + \# I} f(z_I)$, which for
 $f(z) = B(z_1, z_2)$ is minus the sum above, as $B(0, 0) = 0$. Its diagonal case, $M = N$ and

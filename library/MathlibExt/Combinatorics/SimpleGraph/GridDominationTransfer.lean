@@ -358,4 +358,105 @@ theorem dominationPolynomial_cylinder_eq_sum_almostDominatingPolynomial
 
 end
 
+namespace GridDominationTransfer
+
+open DominationState
+
+variable {V : Type*} {n : ℕ} {R : SimpleGraph V}
+
+@[expose] public def coveredByPreviousOrNeighbor (R : SimpleGraph V) (step : Fin n → Fin n → Prop)
+    (S : Finset (V × Fin n)) (i : V) (j : Fin n) : Prop :=
+  (∃ k, step k j ∧ (i, k) ∈ S) ∨ ∃ x, R.Adj i x ∧ (x, j) ∈ S
+
+open scoped Classical in
+@[expose] public noncomputable def rowSignature (R : SimpleGraph V) (step : Fin n → Fin n → Prop)
+    (S : Finset (V × Fin n)) (j : Fin n) : DominationSignature R :=
+  ⟨fun i => if (i, j) ∈ S then occupied else
+      if coveredByPreviousOrNeighbor R step S i j then covered else uncovered, by
+    rintro i x hix ⟨hi, hx⟩
+    have hx' : (x, j) ∈ S := by
+      by_contra h
+      simp [h, apply_ite (· = occupied)] at hx
+    have hc : coveredByPreviousOrNeighbor R step S i j := Or.inr ⟨x, hix, hx'⟩
+    simp [hc, apply_ite (· = uncovered)] at hi⟩
+
+variable {step : Fin n → Fin n → Prop}
+
+public theorem rowSignature_occupied_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
+    (rowSignature R step S j).1 i = occupied ↔ (i, j) ∈ S := by
+  simp [rowSignature, apply_ite (· = occupied)]
+
+public theorem rowSignature_covered_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
+    (rowSignature R step S j).1 i = covered ↔
+      (i, j) ∉ S ∧ coveredByPreviousOrNeighbor R step S i j := by
+  simp [rowSignature, apply_ite (· = covered)]
+
+public theorem rowSignature_uncovered_iff (S : Finset (V × Fin n)) (i : V) (j : Fin n) :
+    (rowSignature R step S j).1 i = uncovered ↔
+      (i, j) ∉ S ∧ ¬ coveredByPreviousOrNeighbor R step S i j := by
+  simp [rowSignature, apply_ite (· = uncovered)]
+
+variable [Fintype V]
+
+@[expose] public noncomputable def occupiedVertices (σ : Fin n → DominationSignature R) :
+    Finset (V × Fin n) :=
+  Finset.univ.filter fun v => (σ v.2).1 v.1 = occupied
+
+private theorem occupiedVertices_rowSignature (S : Finset (V × Fin n)) :
+    occupiedVertices (rowSignature R step S) = S := by
+  ext ⟨i, j⟩
+  simp [occupiedVertices, rowSignature_occupied_iff]
+
+public theorem rowSignature_occupiedVertices (σ τ : Fin n → DominationSignature R)
+    (h : ∀ j, DominationCompatible R (σ j).1 (τ j).1)
+    (hprev : ∀ i j, (τ j).1 i = occupied ↔ ∃ k, step k j ∧ (σ k).1 i = occupied) :
+    rowSignature R step (occupiedVertices σ) = σ := by
+  funext j
+  apply Subtype.ext
+  funext i
+  have hstep := h j i
+  have hcov : coveredByPreviousOrNeighbor R step (occupiedVertices σ) i j ↔
+      (τ j).1 i = occupied ∨ ∃ x, R.Adj i x ∧ (σ j).1 x = occupied := by
+    simp [coveredByPreviousOrNeighbor, occupiedVertices, hprev]
+  cases hs : (σ j).1 i with
+  | occupied => exact (rowSignature_occupied_iff ..).mpr (by simp [occupiedVertices, hs])
+  | covered =>
+    exact (rowSignature_covered_iff ..).mpr
+      ⟨by simp [occupiedVertices, hs], hcov.mpr (hstep.2.2 hs)⟩
+  | uncovered =>
+    refine (rowSignature_uncovered_iff ..).mpr ⟨by simp [occupiedVertices, hs], ?_⟩
+    intro hc
+    rcases hcov.mp hc with hp | ⟨x, hx, hxo⟩
+    · exact hstep.2.1 hp hs
+    · exact (σ j).2 i x hx ⟨hs, hxo⟩
+
+private theorem card_occupiedVertices (σ : Fin n → DominationSignature R) :
+    (occupiedVertices σ).card = ∑ j, occupiedCount (σ j).1 := by
+  simp only [occupiedVertices, occupiedCount, Finset.card_filter, Fintype.sum_prod_type_right]
+
+public theorem dominationPolynomial_eq_sum_signatures [DecidableEq V]
+    {G : SimpleGraph (V × Fin n)} {accepts : (Fin n → DominationSignature R) → Prop}
+    [DecidablePred accepts]
+    (h : ∀ S : Finset (V × Fin n), accepts (rowSignature R step S) ↔ G.IsDominating (S : Set _))
+    (hinv : ∀ σ, accepts σ → rowSignature R step (occupiedVertices σ) = σ) :
+    dominationPolynomial G =
+      ∑ σ ∈ Finset.univ.filter accepts, X ^ (∑ j, occupiedCount (σ j).1) := by
+  classical
+  unfold dominationPolynomial
+  refine Finset.sum_nbij' (rowSignature R step) occupiedVertices ?_ ?_ ?_ ?_ ?_
+  · intro S hS
+    simpa using (h S).mpr ((Finset.mem_filter.mp hS).2)
+  · intro σ hσ
+    have hc := (Finset.mem_filter.mp hσ).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, (h _).mp ?_⟩
+    rwa [hinv σ hc]
+  · intro S _
+    exact occupiedVertices_rowSignature S
+  · intro σ hσ
+    exact hinv σ (Finset.mem_filter.mp hσ).2
+  · intro S _
+    rw [← card_occupiedVertices, occupiedVertices_rowSignature]
+
+end GridDominationTransfer
+
 end MetaMathlibExt

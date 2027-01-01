@@ -646,19 +646,6 @@ private theorem walk_from_input_jobfree_nil {J : Type*} {G : Digraph J} {j : J}
           simp [splitTail] at htail
       | sourceSink =>
           simp [splitTail] at htail
-private theorem walk_from_sink_nil_ga2 {J : Type*} {G : Digraph J}
-    {d : SplitEvent J} {l : List (SplitArc G)}
-    (hl : IsArcWalk (splitTail G) (splitHead G) .sink d l) : l = [] := by
-  cases l with
-  | nil => rfl
-  | cons a rest =>
-      obtain ⟨htail, _⟩ := walk_cons_pair hl
-      cases a with
-      | job j' => simp [splitTail] at htail
-      | precedence i j' h => simp [splitTail] at htail
-      | fromSource j' h => simp [splitTail] at htail
-      | toSink j' h => simp [splitTail] at htail
-      | sourceSink => simp [splitTail] at htail
 private theorem adj_of_walk_output_input {J : Type*} {G : Digraph J} {i j : J}
     {l : List (SplitArc G)}
     (hl : IsArcWalk (splitTail G) (splitHead G) (.output i) (.input j) l)
@@ -688,7 +675,7 @@ private theorem adj_of_walk_output_input {J : Type*} {G : Digraph J} {i j : J}
           simp [splitTail] at htail
       | toSink j' h =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink (.input j) rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hs : splitHead G (SplitArc.toSink (G := G) j' h) = .input j :=
@@ -729,7 +716,7 @@ private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J
           cases hcontra
       | toSink j' h =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hhead : splitHead G (SplitArc.toSink (G := G) j' h) = v :=
@@ -739,7 +726,7 @@ private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J
           cases hcontra
       | sourceSink =>
           have hrest' : IsArcWalk (splitTail G) (splitHead G) .sink v rest := hrest
-          have hnil : rest = [] := walk_from_sink_nil_ga2 hrest'
+          have hnil : rest = [] := walk_from_sink_nil hrest'
           subst hnil
           obtain ⟨_, _, _, h4⟩ := hl
           have hhead : splitHead G (SplitArc.sourceSink (G := G)) = v :=
@@ -747,97 +734,27 @@ private theorem closed_jobfree_nil {J : Type*} {G : Digraph J} {v : SplitEvent J
           have hcontra : SplitEvent.source = SplitEvent.sink :=
             htail.trans hhead.symm
           cases hcontra
-private theorem split_first_job_cons {J : Type*} {G : Digraph J} {a : SplitArc G}
-    {rest : List (SplitArc G)} (hfree_a : a.job? = none)
-    (ih : (∃ j, SplitArc.job (G := G) j ∈ rest) →
-      ∃ pre j post, rest = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-        ∀ x ∈ pre, x.job? = none)
-    (hex : ∃ j, SplitArc.job (G := G) j ∈ a :: rest) :
-    ∃ pre j post, (a :: rest) = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-      ∀ x ∈ pre, x.job? = none := by
-  obtain ⟨j', hj'⟩ := hex
-  have hmem : SplitArc.job (G := G) j' ∈ rest := by
-    cases List.mem_cons.mp hj' with
-    | inl heq =>
-        cases heq
-        simp [SplitArc.job?] at hfree_a
-    | inr hmem => exact hmem
-  obtain ⟨pre, j'', post, hsplit, hfree⟩ := ih ⟨j', hmem⟩
-  refine ⟨a :: pre, j'', post, by simp [hsplit], ?_⟩
-  intro x hx
-  cases List.mem_cons.mp hx with
-  | inl heq =>
-      cases heq
-      exact hfree_a
-  | inr hmem => exact hfree x hmem
 private theorem split_first_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
     (hex : ∃ j, SplitArc.job (G := G) j ∈ l) :
     ∃ pre j post, l = pre ++ [SplitArc.job (G := G) j] ++ post ∧
       ∀ x ∈ pre, x.job? = none := by
-  revert hex
-  induction l with
-  | nil =>
-      intro hex
-      obtain ⟨j, hj⟩ := hex
-      simp at hj
-  | cons a rest ih =>
-      intro hex
-      cases a with
-      | job j => exact ⟨[], j, rest, by simp, by simp⟩
-      | precedence i j h => exact split_first_job_cons rfl ih hex
-      | fromSource j h => exact split_first_job_cons rfl ih hex
-      | toSink j h => exact split_first_job_cons rfl ih hex
-      | sourceSink => exact split_first_job_cons rfl ih hex
-private theorem split_last_job_cons {J : Type*} {G : Digraph J} {a : SplitArc G}
-    {rest : List (SplitArc G)}
-    (ih : (∃ j, SplitArc.job (G := G) j ∈ rest) →
-      ∃ pre j post, rest = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-        ∀ x ∈ post, x.job? = none)
-    (hex : ∃ j, SplitArc.job (G := G) j ∈ a :: rest)
-    (ha : ∀ j, a ≠ SplitArc.job (G := G) j) :
-    ∃ pre j post, (a :: rest) = pre ++ [SplitArc.job (G := G) j] ++ post ∧
-      ∀ x ∈ post, x.job? = none := by
-  obtain ⟨j', hj'⟩ := hex
-  have hmem : SplitArc.job (G := G) j' ∈ rest := by
-    cases List.mem_cons.mp hj' with
-    | inl heq => exact absurd heq.symm (ha j')
-    | inr hmem => exact hmem
-  obtain ⟨pre, j'', post, hsplit, hfree⟩ := ih ⟨j', hmem⟩
-  exact ⟨a :: pre, j'', post, by simp [hsplit], hfree⟩
+  obtain ⟨i, hi⟩ := hex
+  have hfind : (l.findSome? SplitArc.job?).isSome :=
+    List.findSome?_isSome_iff.mpr ⟨.job i, hi, rfl⟩
+  obtain ⟨j, hj⟩ := Option.isSome_iff_exists.mp hfind
+  obtain ⟨pre, a, post, hsplit, ha, hfree⟩ := List.findSome?_eq_some_iff.mp hj
+  refine ⟨pre, j, post, ?_, hfree⟩
+  rw [hsplit, job?_some ha, List.append_assoc, List.singleton_append]
 private theorem split_last_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
     (hex : ∃ j, SplitArc.job (G := G) j ∈ l) :
     ∃ pre j post, l = pre ++ [SplitArc.job (G := G) j] ++ post ∧
       ∀ x ∈ post, x.job? = none := by
-  revert hex
-  induction l with
-  | nil =>
-      intro hex
-      obtain ⟨j, hj⟩ := hex
-      simp at hj
-  | cons a rest ih =>
-      intro hex
-      cases a with
-      | job j =>
-          obtain h | h := Classical.em (∃ j, SplitArc.job (G := G) j ∈ rest)
-          · obtain ⟨pre, j', post, hsplit, hfree⟩ := ih h
-            exact ⟨SplitArc.job (G := G) j :: pre, j', post, by simp [hsplit], hfree⟩
-          · have hfree_rest : ∀ x ∈ rest, x.job? = none := by
-              intro x hx
-              cases x with
-              | job j' => exact absurd ⟨j', hx⟩ h
-              | precedence _ _ _ => rfl
-              | fromSource _ _ => rfl
-              | toSink _ _ => rfl
-              | sourceSink => rfl
-            exact ⟨[], j, rest, by simp, hfree_rest⟩
-      | precedence i j h =>
-          exact split_last_job_cons ih hex (fun j' heq => by cases heq)
-      | fromSource j h =>
-          exact split_last_job_cons ih hex (fun j' heq => by cases heq)
-      | toSink j h =>
-          exact split_last_job_cons ih hex (fun j' heq => by cases heq)
-      | sourceSink =>
-          exact split_last_job_cons ih hex (fun j' heq => by cases heq)
+  obtain ⟨i, hi⟩ := hex
+  obtain ⟨pre, j, post, hsplit, hfree⟩ :=
+    split_first_job (l := l.reverse) ⟨i, List.mem_reverse.mpr hi⟩
+  refine ⟨post.reverse, j, pre.reverse, ?_, fun x hx => hfree x (List.mem_reverse.mp hx)⟩
+  simpa only [List.reverse_reverse, List.reverse_append, List.reverse_singleton, List.append_assoc]
+    using congrArg List.reverse hsplit
 private theorem transGen_of_chain_append {J : Type*} {G : Digraph J} {b : J}
     {c : List J} {a : J} (hc : (a :: (c ++ [b])).IsChain G.Adj) :
     Relation.TransGen G.Adj a b := by

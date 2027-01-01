@@ -28,3 +28,4 @@ Turn the strict subcritical exponent into an eventual lower bound on the double-
 
 - [EgyptianFractions.lean — `prescribed_denominator_corollary`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L107-L119)
 - [Source missing set, infimum and slope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L35-L46)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -231,14 +231,8 @@ private theorem _root_.Cslib.Bioinformatics.RNA.Nussinov.IsStructure.union
     {P₁ P₂ : Finset (ℕ × ℕ)} {lo u hi : ℕ}
     (h₁ : IsStructure pair m s P₁) (h₂ : IsStructure pair m s P₂)
     (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) : IsStructure pair m s (P₁ ∪ P₂) where
-  loop p hp := by
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact h₁.loop p hp
-    · exact h₂.loop p hp
-  compl p hp := by
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact h₁.compl p hp
-    · exact h₂.compl p hp
+  loop := Finset.forall_mem_union.mpr ⟨h₁.loop, h₂.loop⟩
+  compl := Finset.forall_mem_union.mpr ⟨h₁.compl, h₂.compl⟩
   disjoint p hp q hq hne := by
     rcases Finset.mem_union.mp hp with hp | hp <;> rcases Finset.mem_union.mp hq with hq | hq
     · exact h₁.disjoint p hp q hq hne
@@ -256,14 +250,8 @@ private theorem _root_.Cslib.Bioinformatics.RNA.Nussinov.IsStructure.insert
     {Q : Finset (ℕ × ℕ)} {i j : ℕ}
     (hQ : IsStructure pair m s Q) (hr : Rng (i + 1) j Q) (hij : i + m < j)
     (hc : CanPair pair s i j) : IsStructure pair m s (insert (i, j) Q) where
-  loop p hp := by
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · exact hij
-    · exact hQ.loop p hp
-  compl p hp := by
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · exact hc
-    · exact hQ.compl p hp
+  loop := (Finset.forall_mem_insert _ _ _).mpr ⟨hij, hQ.loop⟩
+  compl := (Finset.forall_mem_insert _ _ _).mpr ⟨hc, hQ.compl⟩
   disjoint p hp q hq hne := by
     rcases Finset.mem_insert.mp hp with rfl | hp <;> rcases Finset.mem_insert.mp hq with rfl | hq
     · exact absurd rfl hne
@@ -281,11 +269,9 @@ private theorem Rng.mono {lo hi lo' hi' : ℕ} {P : Finset (ℕ × ℕ)} (h : Rn
     (h₁ : lo' ≤ lo) (h₂ : hi ≤ hi') : Rng lo' hi' P := fun p hp => by
   have := h p hp; omega
 
-private theorem Rng.union {lo hi : ℕ} {P₁ P₂ : Finset (ℕ × ℕ)} (h₁ : Rng lo hi P₁)
-    (h₂ : Rng lo hi P₂) : Rng lo hi (P₁ ∪ P₂) := fun p hp => by
-  rcases Finset.mem_union.mp hp with hp | hp
-  · exact h₁ p hp
-  · exact h₂ p hp
+private theorem Rng.union {lo u hi : ℕ} {P₁ P₂ : Finset (ℕ × ℕ)} (r₁ : Rng lo u P₁)
+    (r₂ : Rng u hi P₂) (hlo : lo ≤ u) (hhi : u ≤ hi) : Rng lo hi (P₁ ∪ P₂) :=
+  Finset.forall_mem_union.mpr ⟨r₁.mono le_rfl hhi, r₂.mono hlo le_rfl⟩
 
 private theorem rng_empty (lo hi : ℕ) : Rng lo hi (∅ : Finset (ℕ × ℕ)) := by
   intro p hp; simp at hp
@@ -298,17 +284,19 @@ private theorem isStructure_empty : IsStructure pair m s (∅ : Finset (ℕ × �
 
 /-! ### Locality of loop energies -/
 
-private theorem branches_congr {P Q : Finset (ℕ × ℕ)} {p : ℕ × ℕ}
-    (h : P.filter (Encloses p) = Q.filter (Encloses p)) : branches P p = branches Q p := by
+private theorem branches_eq_exteriorBranches_filter (P : Finset (ℕ × ℕ)) (p : ℕ × ℕ) :
+    branches P p = exteriorBranches (P.filter (Encloses p)) := by
   ext q
-  have key : ∀ r, (r ∈ P ∧ Encloses p r) ↔ (r ∈ Q ∧ Encloses p r) := fun r => by
-    rw [← Finset.mem_filter, ← Finset.mem_filter, h]
-  simp only [branches, Finset.mem_filter]
+  simp only [branches, exteriorBranches, Finset.mem_filter]
   constructor
   · rintro ⟨hq, he, hall⟩
-    refine ⟨((key q).mp ⟨hq, he⟩).1, he, fun r hr hpr => hall r ((key r).mpr ⟨hr, hpr⟩).1 hpr⟩
-  · rintro ⟨hq, he, hall⟩
-    refine ⟨((key q).mpr ⟨hq, he⟩).1, he, fun r hr hpr => hall r ((key r).mp ⟨hr, hpr⟩).1 hpr⟩
+    exact ⟨⟨hq, he⟩, fun r ⟨hr, hpr⟩ => hall r hr hpr⟩
+  · rintro ⟨⟨hq, he⟩, hall⟩
+    exact ⟨hq, he, fun r hr hpr => hall r ⟨hr, hpr⟩⟩
+
+private theorem branches_congr {P Q : Finset (ℕ × ℕ)} {p : ℕ × ℕ}
+    (h : P.filter (Encloses p) = Q.filter (Encloses p)) : branches P p = branches Q p := by
+  simp only [branches_eq_exteriorBranches_filter, h]
 
 private theorem loopEnergy_congr (E : LoopEnergy) {P Q : Finset (ℕ × ℕ)} {p : ℕ × ℕ}
     (h : P.filter (Encloses p) = Q.filter (Encloses p)) :
@@ -388,6 +376,11 @@ private theorem freeEnergy_union (E : LoopEnergy) {P₁ P₂ : Finset (ℕ × �
 private theorem exteriorBranches_subset (P : Finset (ℕ × ℕ)) : exteriorBranches P ⊆ P :=
   Finset.filter_subset _ _
 
+private theorem disjoint_exteriorBranches_of_rng {P₁ P₂ : Finset (ℕ × ℕ)} {lo u hi : ℕ}
+    (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) (h₁ : IsStructure pair m s P₁) :
+    Disjoint (exteriorBranches P₁) (exteriorBranches P₂) :=
+  Finset.disjoint_filter_filter (disjoint_of_rng r₁ r₂ h₁)
+
 private theorem exteriorBranches_union {P₁ P₂ : Finset (ℕ × ℕ)} {lo u hi : ℕ}
     (h₁ : IsStructure pair m s P₁) (h₂ : IsStructure pair m s P₂)
     (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) :
@@ -427,19 +420,9 @@ private theorem freeEnergy_insert (E : LoopEnergy) {Q : Finset (ℕ × ℕ)} {i 
 
 private theorem branches_insert {Q : Finset (ℕ × ℕ)} {i j : ℕ} (hr : Rng (i + 1) j Q) :
     branches (insert (i, j) Q) (i, j) = exteriorBranches Q := by
-  ext q
-  simp only [branches, exteriorBranches, Finset.mem_filter, Finset.mem_insert]
-  constructor
-  · rintro ⟨hq | hq, he, hall⟩
-    · subst hq; unfold Encloses at he; dsimp only at he; omega
-    · refine ⟨hq, fun r hr' => hall r (Or.inr hr') ?_⟩
-      have := hr r hr'; unfold Encloses; omega
-  · rintro ⟨hq, hall⟩
-    refine ⟨Or.inr hq, ?_, ?_⟩
-    · have := hr q hq; unfold Encloses; omega
-    · rintro r (rfl | hr') hpr
-      · unfold Encloses at hpr; omega
-      · exact hall r hr'
+  rw [branches_eq_exteriorBranches_filter, Finset.filter_insert,
+    ite_eq_right (fun h => lt_irrefl i h.1)]
+  exact congrArg exteriorBranches (Finset.filter_true_of_mem hr)
 
 private theorem exteriorBranches_insert {Q : Finset (ℕ × ℕ)} {i j : ℕ} (hr : Rng (i + 1) j Q) :
     exteriorBranches (insert (i, j) Q) = {(i, j)} := by
@@ -477,16 +460,6 @@ private theorem exteriorBranches_nonempty {Q : Finset (ℕ × ℕ)} (hQ : Q.None
   obtain ⟨q, hq⟩ := hQ
   obtain ⟨e, he, -⟩ := exists_exterior_cover q hq
   exact ⟨e, he⟩
-
-private theorem branches_eq_exteriorBranches_filter (P : Finset (ℕ × ℕ)) (p : ℕ × ℕ) :
-    branches P p = exteriorBranches (P.filter (Encloses p)) := by
-  ext q
-  simp only [branches, exteriorBranches, Finset.mem_filter]
-  constructor
-  · rintro ⟨hq, he, hall⟩
-    exact ⟨⟨hq, he⟩, fun r ⟨hr, hpr⟩ => hall r hr hpr⟩
-  · rintro ⟨⟨hq, he⟩, hall⟩
-    exact ⟨hq, he, fun r hr hpr => hall r ⟨hr, hpr⟩⟩
 
 end Locality
 
@@ -541,33 +514,6 @@ open Classical in
 private noncomputable def unp (lo hi : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
   ((Finset.Ico lo hi).filter fun x => ∀ q ∈ exteriorBranches P, ¬ (q.1 ≤ x ∧ x ≤ q.2)).card
 
-private theorem unp_union {P₁ P₂ : Finset (ℕ × ℕ)} {lo u hi : ℕ}
-    (h₁ : IsStructure pair m s P₁) (h₂ : IsStructure pair m s P₂)
-    (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) (hlo : lo ≤ u) (hhi : u ≤ hi) :
-    unp lo hi (P₁ ∪ P₂) = unp lo u P₁ + unp u hi P₂ := by
-  classical
-  unfold unp
-  rw [exteriorBranches_union h₁ h₂ r₁ r₂, ← Finset.Ico_union_Ico_eq_Ico hlo hhi,
-    Finset.filter_union, Finset.card_union_of_disjoint
-      (Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive lo u hi))]
-  congr 1
-  · refine congrArg Finset.card (Finset.filter_congr fun x hx => ?_)
-    rw [Finset.mem_Ico] at hx
-    constructor
-    · exact fun h q hq => h q (Finset.mem_union_left _ hq)
-    · intro h q hq
-      rcases Finset.mem_union.mp hq with hq | hq
-      · exact h q hq
-      · have := r₂ q (exteriorBranches_subset _ hq); omega
-  · refine congrArg Finset.card (Finset.filter_congr fun x hx => ?_)
-    rw [Finset.mem_Ico] at hx
-    constructor
-    · exact fun h q hq => h q (Finset.mem_union_right _ hq)
-    · intro h q hq
-      rcases Finset.mem_union.mp hq with hq | hq
-      · have := r₁ q (exteriorBranches_subset _ hq); omega
-      · exact h q hq
-
 private theorem unp_empty (lo hi : ℕ) : unp lo hi (∅ : Finset (ℕ × ℕ)) = hi - lo := by
   classical
   unfold unp
@@ -587,16 +533,6 @@ private theorem exteriorBranches_closed {P : Finset (ℕ × ℕ)} {i j : ℕ}
     exteriorBranches P = {(i, j)} := by
   conv_lhs => rw [← Finset.insert_erase hij]
   exact exteriorBranches_insert (erase_rng hP hr hij)
-
-private theorem unp_closed {P : Finset (ℕ × ℕ)} {i j : ℕ}
-    (hP : IsStructure pair m s P) (hr : Rng i (j + 1) P) (hij : (i, j) ∈ P) :
-    unp i (j + 1) P = 0 := by
-  classical
-  unfold unp
-  rw [exteriorBranches_closed hP hr hij, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro x hx h
-  rw [Finset.mem_Ico] at hx
-  exact h (i, j) (Finset.mem_singleton_self _) ⟨hx.1, by dsimp only; omega⟩
 
 /-- If the pair `(a, b)` of the structure `P` is strictly inside no pair of `P`, then every pair
 `q ∈ P` lies on one side of `b + 1` (`q.2 < b + 1` or `b + 1 ≤ q.1`) and on one side of `a`
@@ -648,6 +584,24 @@ private theorem sum_span_add_unp {Q : Finset (ℕ × ℕ)} {lo hi : ℕ}
       not_exists, not_and]
   rw [← hcard, hunp, add_comm, Finset.card_sdiff_add_card_eq_card hsub, Nat.card_Ico]
 
+private theorem unp_union {P₁ P₂ : Finset (ℕ × ℕ)} {lo u hi : ℕ}
+    (h₁ : IsStructure pair m s P₁) (h₂ : IsStructure pair m s P₂)
+    (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) (hlo : lo ≤ u) (hhi : u ≤ hi) :
+    unp lo hi (P₁ ∪ P₂) = unp lo u P₁ + unp u hi P₂ := by
+  have hu := sum_span_add_unp (h₁.union h₂ r₁ r₂) (r₁.union r₂ hlo hhi)
+  rw [exteriorBranches_union h₁ h₂ r₁ r₂,
+    Finset.sum_union (disjoint_exteriorBranches_of_rng r₁ r₂ h₁)] at hu
+  have hleft := sum_span_add_unp h₁ r₁
+  have hright := sum_span_add_unp h₂ r₂
+  omega
+
+private theorem unp_closed {P : Finset (ℕ × ℕ)} {i j : ℕ}
+    (hP : IsStructure pair m s P) (hr : Rng i (j + 1) P) (hij : (i, j) ∈ P) :
+    unp i (j + 1) P = 0 := by
+  have hspan := sum_span_add_unp hP hr
+  rw [exteriorBranches_closed hP hr hij, Finset.sum_singleton] at hspan
+  omega
+
 end Unpaired
 
 section Costs
@@ -667,19 +621,15 @@ private theorem le_inf_add {ι : Type*} {T : Finset ι} {g : ι → WithTop ℝ}
 
 private theorem le_inf_add_inf {ι κ : Type*} {T₁ : Finset ι} {T₂ : Finset κ}
     {g₁ : ι → WithTop ℝ} {g₂ : κ → WithTop ℝ} {X : WithTop ℝ}
-    (h : ∀ Q₁ ∈ T₁, ∀ Q₂ ∈ T₂, X ≤ g₁ Q₁ + g₂ Q₂) : X ≤ T₁.inf g₁ + T₂.inf g₂ := by
-  rcases T₁.eq_empty_or_nonempty with rfl | hT
-  · simp
-  · obtain ⟨Q, hQ, he⟩ := Finset.exists_mem_eq_inf T₁ hT g₁
-    rw [he]; exact le_add_inf fun Q₂ hQ₂ => h Q hQ Q₂ hQ₂
+    (h : ∀ Q₁ ∈ T₁, ∀ Q₂ ∈ T₂, X ≤ g₁ Q₁ + g₂ Q₂) : X ≤ T₁.inf g₁ + T₂.inf g₂ :=
+  le_inf_add fun Q₁ h₁ => le_add_inf (h Q₁ h₁)
 
 private theorem le_add_inf_add_inf {ι κ : Type*} {T₁ : Finset ι} {T₂ : Finset κ}
     {g₁ : ι → WithTop ℝ} {g₂ : κ → WithTop ℝ} {X c : WithTop ℝ}
     (h : ∀ Q₁ ∈ T₁, ∀ Q₂ ∈ T₂, X ≤ c + g₁ Q₁ + g₂ Q₂) : X ≤ c + T₁.inf g₁ + T₂.inf g₂ := by
-  rcases T₁.eq_empty_or_nonempty with rfl | hT
-  · simp
-  · obtain ⟨Q, hQ, he⟩ := Finset.exists_mem_eq_inf T₁ hT g₁
-    rw [he]; exact le_add_inf fun Q₂ hQ₂ => h Q hQ Q₂ hQ₂
+  refine le_add_inf fun Q₂ h₂ => ?_
+  rw [add_right_comm]
+  exact le_add_inf fun Q₁ h₁ => (h Q₁ h₁ Q₂ h₂).trans_eq (add_right_comm ..)
 
 /-- The cost of a multiloop fragment on `[lo, hi)`: `b` per exterior branch, `c` per
 uncovered position, plus the free energy. -/
@@ -690,11 +640,9 @@ private theorem fragCost_union (E : LoopEnergy) {P₁ P₂ : Finset (ℕ × ℕ)
     (h₁ : IsStructure pair m s P₁) (h₂ : IsStructure pair m s P₂)
     (r₁ : Rng lo u P₁) (r₂ : Rng u hi P₂) (hlo : lo ≤ u) (hhi : u ≤ hi) :
     fragCost E lo hi (P₁ ∪ P₂) = fragCost E lo u P₁ + fragCost E u hi P₂ := by
-  have hd : Disjoint (exteriorBranches P₁) (exteriorBranches P₂) :=
-    Finset.disjoint_of_subset_left (exteriorBranches_subset _)
-      (Finset.disjoint_of_subset_right (exteriorBranches_subset _) (disjoint_of_rng r₁ r₂ h₁))
   unfold fragCost
-  rw [exteriorBranches_union h₁ h₂ r₁ r₂, Finset.card_union_of_disjoint hd,
+  rw [exteriorBranches_union h₁ h₂ r₁ r₂,
+    Finset.card_union_of_disjoint (disjoint_exteriorBranches_of_rng r₁ r₂ h₁),
     unp_union h₁ h₂ r₁ r₂ hlo hhi, freeEnergy_union E h₁ h₂ r₁ r₂]
   push_cast; ring
 
@@ -730,43 +678,18 @@ private theorem freeEnergy_multi (E : LoopEnergy) {Q₁ Q₂ : Finset (ℕ × �
     (hiu : i + 1 ≤ u) (huj : u ≤ j) :
     freeEnergy E (insert (i, j) (Q₁ ∪ Q₂)) =
       E.multiA + fragCost E (i + 1) u Q₁ + fragCost E u j Q₂ := by
-  have hQ := h₁.union h₂ r₁ r₂
-  have hr : Rng (i + 1) j (Q₁ ∪ Q₂) := (r₁.mono le_rfl huj).union (r₂.mono hiu le_rfl)
-  have hd : Disjoint (exteriorBranches Q₁) (exteriorBranches Q₂) :=
-    Finset.disjoint_of_subset_left (exteriorBranches_subset _)
-      (Finset.disjoint_of_subset_right (exteriorBranches_subset _) (disjoint_of_rng r₁ r₂ h₁))
-  have hcard : (branches (insert (i, j) (Q₁ ∪ Q₂)) (i, j)).card =
-      (exteriorBranches Q₁).card + (exteriorBranches Q₂).card := by
-    rw [branches_insert hr, exteriorBranches_union h₁ h₂ r₁ r₂, Finset.card_union_of_disjoint hd]
-  have c₁ := (exteriorBranches_nonempty n₁).card_pos
-  have c₂ := (exteriorBranches_nonempty n₂).card_pos
-  have hspan := sum_span_add_unp hQ hr
-  rw [freeEnergy_insert E hr, loopEnergy_eq_multiloop E (by omega), hcard,
-    branches_insert hr, freeEnergy_union E h₁ h₂ r₁ r₂]
+  have hr := r₁.union r₂ hiu huj
+  have hcard : 2 ≤ (branches (insert (i, j) (Q₁ ∪ Q₂)) (i, j)).card := by
+    rw [branches_insert hr, exteriorBranches_union h₁ h₂ r₁ r₂,
+      Finset.card_union_of_disjoint (disjoint_exteriorBranches_of_rng r₁ r₂ h₁)]
+    exact Nat.add_le_add (exteriorBranches_nonempty n₁).card_pos
+      (exteriorBranches_nonempty n₂).card_pos
+  have hspan := sum_span_add_unp (h₁.union h₂ r₁ r₂) hr
   have hu : (j - i - 1 - ∑ q ∈ exteriorBranches (Q₁ ∪ Q₂), (q.2 - q.1 + 1) : ℕ) =
-      unp (i + 1) u Q₁ + unp u j Q₂ := by
-    rw [← unp_union h₁ h₂ r₁ r₂ hiu huj]; omega
-  rw [hu]
-  unfold fragCost
-  push_cast; ring
-
-private theorem split_union (P : Finset (ℕ × ℕ)) (u : ℕ) (h : ∀ q ∈ P, q.2 < u ∨ u ≤ q.1) :
-    P = P.filter (fun q => q.2 < u) ∪ P.filter (fun q => u ≤ q.1) := by
-  ext q
-  simp only [Finset.mem_union, Finset.mem_filter]
-  constructor
-  · intro hq; rcases h q hq with h' | h'
-    · exact Or.inl ⟨hq, h'⟩
-    · exact Or.inr ⟨hq, h'⟩
-  · rintro (⟨hq, -⟩ | ⟨hq, -⟩) <;> exact hq
-
-private theorem rng_filter_left {P : Finset (ℕ × ℕ)} {lo hi : ℕ} (u : ℕ) (hr : Rng lo hi P) :
-    Rng lo u (P.filter fun q => q.2 < u) := fun q hq => by
-  rw [Finset.mem_filter] at hq; exact ⟨(hr q hq.1).1, hq.2⟩
-
-private theorem rng_filter_right {P : Finset (ℕ × ℕ)} {lo hi : ℕ} (u : ℕ) (hr : Rng lo hi P) :
-    Rng u hi (P.filter fun q => u ≤ q.1) := fun q hq => by
-  rw [Finset.mem_filter] at hq; exact ⟨hq.2, (hr q hq.1).2⟩
+      unp (i + 1) j (Q₁ ∪ Q₂) := by omega
+  rw [add_assoc E.multiA, ← fragCost_union E h₁ h₂ r₁ r₂ hiu huj,
+    freeEnergy_insert E hr, loopEnergy_eq_multiloop E hcard, branches_insert hr, hu, fragCost]
+  simp only [add_assoc]
 
 /-- A structure `P` on `[lo, hi)` whose pairs each lie left of `u` (`q.2 < u`) or right of `u`
 (`u ≤ q.1`) is the union of its pairs left of `u`, a structure on `[lo, u)`, and its pairs
@@ -776,9 +699,15 @@ private theorem split_structure {P : Finset (ℕ × ℕ)} {lo hi u : ℕ}
     P = P.filter (fun q => q.2 < u) ∪ P.filter (fun q => u ≤ q.1) ∧
       IsStructure pair m s (P.filter fun q => q.2 < u) ∧
       IsStructure pair m s (P.filter fun q => u ≤ q.1) ∧
-      Rng lo u (P.filter fun q => q.2 < u) ∧ Rng u hi (P.filter fun q => u ≤ q.1) :=
-  ⟨split_union P u h, hP.mono (Finset.filter_subset _ _), hP.mono (Finset.filter_subset _ _),
-    rng_filter_left u hr, rng_filter_right u hr⟩
+      Rng lo u (P.filter fun q => q.2 < u) ∧ Rng u hi (P.filter fun q => u ≤ q.1) := by
+  refine ⟨?_, hP.mono (Finset.filter_subset _ _), hP.mono (Finset.filter_subset _ _), ?_, ?_⟩
+  · rw [← Finset.filter_or, Finset.filter_true_of_mem h]
+  · intro q hq
+    obtain ⟨hq, hlt⟩ := Finset.mem_filter.mp hq
+    exact ⟨(hr q hq).1, hlt⟩
+  · intro q hq
+    obtain ⟨hq, hle⟩ := Finset.mem_filter.mp hq
+    exact ⟨hle, (hr q hq).2⟩
 
 private theorem rng_insert {Q : Finset (ℕ × ℕ)} {i j hi : ℕ} (hr : Rng (i + 1) j Q)
     (hj : j < hi) : Rng i hi (insert (i, j) Q) := fun q hq => by
@@ -1085,8 +1014,7 @@ private theorem V_step (E : LoopEnergy) (len i : ℕ)
           obtain ⟨s₂, r₂, n₂⟩ := mem_SW.mp h₂
           rw [show i + 1 + a.val = i + a.val + 1 by omega] at r₁ ⊢
           rw [show i + a.val + 1 + (len - a.val - 2) = j by omega] at r₂ ⊢
-          have hQr : Rng (i + 1) j (Q₁ ∪ Q₂) :=
-            (r₁.mono le_rfl (by omega)).union (r₂.mono (by omega) le_rfl)
+          have hQr := r₁.union r₂ (by omega) (by omega)
           have hPs := (s₁.union s₂ r₁ r₂).insert hQr hlt hcp
           have hmem : insert (i, j) (Q₁ ∪ Q₂) ∈ SV pair m s i len :=
             mem_SV.mpr ⟨hPs, rng_insert hQr (by omega), Finset.mem_insert_self _ _⟩
@@ -1210,8 +1138,7 @@ private theorem WM_step (E : LoopEnergy) (len i : ℕ)
         obtain ⟨s₂, r₂, n₂⟩ := mem_SW.mp h₂
         rw [show i + a.val + (len - a.val) = i + len by omega] at r₂ ⊢
         have hmem : P₁ ∪ P₂ ∈ SW pair m s i len :=
-          mem_SW.mpr ⟨s₁.union s₂ r₁ r₂,
-            (r₁.mono le_rfl (by omega)).union (r₂.mono (by omega) le_rfl),
+          mem_SW.mpr ⟨s₁.union s₂ r₁ r₂, r₁.union r₂ (by omega) (by omega),
             n₁.mono Finset.subset_union_left⟩
         refine (Finset.inf_le hmem).trans (le_of_eq ?_)
         rw [fragCost_union E s₁ s₂ r₁ r₂ (by omega) (by omega), WithTop.coe_add]
@@ -1276,8 +1203,7 @@ private theorem exterior_char (E : LoopEnergy) (len : ℕ) :
         have r₂' : Rng i.val (0 + (len + 1)) P₂ := by
           rwa [show i.val + (len + 1 - i.val) = 0 + (len + 1) by omega] at r₂
         have hmem : P₁ ∪ P₂ ∈ structuresIn pair m s 0 (len + 1) :=
-          mem_structuresIn.mpr ⟨s₁.union s₂ r₁ r₂',
-            (r₁.mono le_rfl (by omega)).union (r₂'.mono (by omega) le_rfl)⟩
+          mem_structuresIn.mpr ⟨s₁.union s₂ r₁ r₂', r₁.union r₂' (by omega) (by omega)⟩
         refine (Finset.inf_le hmem).trans (le_of_eq ?_)
         rw [freeEnergy_union E s₁ s₂ r₁ r₂', WithTop.coe_add]
 

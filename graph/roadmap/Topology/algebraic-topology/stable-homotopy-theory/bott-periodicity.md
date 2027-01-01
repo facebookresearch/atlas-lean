@@ -15,15 +15,21 @@ $$
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 
+## Proof depends on
+
+- [Locally finite vectors are the sum of the generalized eigenspaces](../../../LinearAlgebra/eigenvalues-and-canonical-forms/generalized-eigenspaces-and-nilpotent-endomorphisms/locally-finite/locally-finite-submodule-eq-i-sup-max-ge.md)
+- [Independence of maximal generalized eigenspaces](../../../LinearAlgebra/eigenvalues-and-canonical-forms/independent-max-gen-eigenspace.md)
+- [Spectral projector onto a generalized eigenspace](../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/projector.md)
+- [Sum projector](../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/sum-projector.md)
+
 ## Expansion
 
-Separate the clutching description of bundles over $X\times S^2$
-from the product theorem for $K^0(X\times S^2)$. Prove that theorem
-by reducing the clutching maps to linear ones and splitting the
-resulting bundles using the parts of the spectrum inside and outside
-the unit circle. Pass to reduced summands using the split exact
-sequence for the wedge and the generator $[L]-1$ of
-$\widetilde K^0(S^2)$.
+- The clutching description of complex vector bundles on $X\times S^2$.
+- Reduction of clutching maps to linear pencils.
+- Continuity of the projections onto the spectral summands inside and outside the unit circle and the corresponding splitting into subbundles.
+- The product theorem for $K^0(X\times S^2)$.
+- The split exact sequence for the inclusion of the coordinate wedge in $S^2\times X$.
+- The generator $[L]-1$ of $\widetilde K^0(S^2)$.
 
 ## Sources
 

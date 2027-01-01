@@ -227,11 +227,6 @@ private lemma cochain_v_of_component (P : ChainComplex C ℤ) (Q : CochainComple
     homCochainPhysicalPiEquiv_apply P Q n (-r) z₀
   exact hv.trans (congrArg (fun a : P.X (-r) ⟶ Q.X (n - (-r)) => a ≫ e) hc)
 
-private lemma inv_XIsoOfEq_d (P : ChainComplex C ℤ) {i i' : ℤ} (h : i = i') (j : ℤ) :
-    (P.XIsoOfEq h).inv ≫ P.d i j = P.d i' j := by
-  subst i'
-  simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv, Category.id_comp]
-
 private lemma precomp_component_eq (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ)
     (n m p : ℤ) (z : (homCochainComplex P Q).X n) {i j : ℤ}
     (h : i = j) (hi : n - i = m - p) (hj : n - j = m - p) :
@@ -275,7 +270,7 @@ lemma homCochainComponent_d_general (P : ChainComplex C ℤ) (Q : CochainComplex
         ((congrArg (fun f : A.X (-p) ⟶ Q.X (m - p) => u • f) hRaw).trans hWeighted)
   have hd : a ≫ d = P.d p r := by
     change (P.XIsoOfEq (Int.neg_neg p)).inv ≫ P.d (-(-p)) r = P.d p r
-    exact inv_XIsoOfEq_d P (Int.neg_neg p) r
+    exact HomologicalComplex.XIsoOfEq_inv_comp_d P (Int.neg_neg p) r
   have hv : v = homCochainComponent P Q n z₀ r ≫ e :=
     cochain_v_of_component P Q n z₀ (-p + 1) (m - p) (by omega)
   have hPre : a ≫ (d ≫ v) = pre :=

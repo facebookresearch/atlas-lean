@@ -21,8 +21,18 @@ coefficients there. For $K = 2$ this is the stationarity of the
 
 - [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
 - [The K-allele generator with parent-independent mutation](k-allele-generator-with-parent-independent-mutation.md)
+- [Dirichlet distribution](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md): the law $\pi$ on allele frequencies.
 - [Zero probability flux of the Beta density](../wright-fisher-diffusion-with-mutation/flux-beta-pdfreal.md)
 - [Dirichlet-process stationary law of the Fleming–Viot process](../fleming-viot-processes/dirichlet-process-stationary-law.md)
+
+## Proof depends on
+
+- [Concentration of the Dirichlet law on the open simplex](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/ae-dirichlet-measure.md): the almost-sure bounds on the coordinates.
+- [The marginal likelihood is a Dirichlet integral](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/lintegral-prod-pow-dirichlet-measure.md): the mixed moments of the allele frequencies.
+- [Rising-factorial form of the marginal likelihood](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-marginal-eq-prod-asc-pochhamme.md): the product formula for $\mathbb E\,x^n$.
+- [Sequential Pólya update of the marginal likelihood](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-marginal-add-indicator.md): the recurrence between moments at $n-e_i$ and $n$ for $n_i\ge 1$.
+- [Derivative of a polynomial function via formal partial derivatives](../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-fderiv-at-mv-polynomial-eval.md): the derivatives of polynomial test functions in $L$.
+- [C² polynomial approximation on a compact set](../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t.md): uniform approximation through order two on the closed frequency simplex in $\mathbb R^K$.
 
 ## Sources
 

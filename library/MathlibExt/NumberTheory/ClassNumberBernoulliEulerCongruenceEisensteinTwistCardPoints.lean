@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.SlHurwitzNumbers
 public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceEisensteinRealPeriodEqBetaGamma
 
 import Mathlib.Data.ZMod.Factorial
+import Mathlib.NumberTheory.MulChar.Lemmas
 import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 import Mathlib.NumberTheory.Wilson
 
@@ -97,8 +98,7 @@ private lemma cubicPoints {F R : Type*} [Field F] [Fintype F] [CommRing R] [IsDo
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   have hs := cubicChar_value_cube χ hχ ha
-  have hs' : (χ a ^ 2) ^ 2 = χ a := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by decide, pow_succ, hs, one_mul]
+  have hs' : (χ a ^ 2) ^ 2 = χ a := by linear_combination χ a * hs
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_sigma, Nat.cast_sum]
   simp_rw [← Nat.card_eq_fintype_card, cubicFiber hξ χ hχ hker]
   rw [← Fintype.sum_equiv (Equiv.mulLeft₀ (-a) (neg_ne_zero.mpr ha)) _ _ (fun _ ↦ rfl)]
@@ -154,53 +154,55 @@ private lemma roots_reduce_injective {R F : Type*} [CommRing R] [IsDomain R] [Fi
   rw [map_pow, map_pow] at h
   rw [hfζ.pow_inj hi hj h]
 
-private lemma exists_cubicChar {R F : Type*} [CommRing R] [IsDomain R] [Field F] [Fintype F]
+private lemma exists_cubicChar {R F : Type*} [CommRing R] [Field F] [Fintype F]
     (f : R →+* F) {ζ : R} (hζ : IsPrimitiveRoot ζ 3) (hfζ : IsPrimitiveRoot (f ζ) 3)
     {k : ℕ} (hk : Fintype.card F - 1 = 3 * k) :
     ∃ χ : MulChar F R, χ ^ 3 = 1 ∧ χ ≠ 1 ∧ ∀ a, f (χ a) = a ^ k := by
   classical
   have hk0 : k ≠ 0 := by have := Fintype.one_lt_card (α := F); omega
-  have hex (a : F) : ∃ b : R, f b = a ^ k ∧ (a ≠ 0 → b ^ 3 = 1) ∧ (a = 0 → b = 0) := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
+  have hg3 : ((g : F) ^ k) ^ 3 = 1 := by
+    rw [← pow_mul, mul_comm, ← hk, FiniteField.pow_card_sub_one_eq_one _ g.ne_zero]
+  obtain ⟨i, _, hi⟩ := hfζ.eq_pow_of_pow_eq_one hg3
+  have hi3 : (ζ ^ i) ^ 3 = 1 := by rw [pow_right_comm, hζ.pow_eq_one, one_pow]
+  let u : Rˣ := Units.ofPowEqOne (ζ ^ i) 3 hi3 (by decide)
+  have hu : u ∈ rootsOfUnity (Fintype.card Fˣ) R := by
+    rw [mem_rootsOfUnity, Fintype.card_units, hk, pow_mul, Units.pow_ofPowEqOne, one_pow]
+  let χ : MulChar F R := MulChar.ofRootOfUnity hu hg
+  have hχg : χ g = ζ ^ i := MulChar.ofRootOfUnity_spec hu hg
+  have hl (a : F) : f (χ a) = a ^ k := by
     by_cases ha : a = 0
-    · subst a
-      exact ⟨0, by simp [hk0]⟩
-    have ha3 : (a ^ k) ^ 3 = 1 := by
-      rw [← pow_mul, mul_comm, ← hk, FiniteField.pow_card_sub_one_eq_one a ha]
-    obtain ⟨i, _, hi⟩ := hfζ.eq_pow_of_pow_eq_one ha3
-    exact ⟨ζ ^ i, by rw [map_pow, hi], fun _ ↦ by rw [← pow_mul, mul_comm, pow_mul,
-      hζ.pow_eq_one, one_pow], fun h ↦ (ha h).elim⟩
-  choose lift hl hl3 hl0 using hex
-  let χ : MulChar F R :=
-    { toFun := lift
-      map_one' := by
-        apply roots_reduce_injective f hζ hfζ (hl3 1 one_ne_zero) (by simp)
-        rw [hl, one_pow, map_one]
-      map_mul' := fun a b ↦ by
-        by_cases ha : a = 0
-        · simp [ha, hl0 0 rfl]
-        by_cases hb : b = 0
-        · simp [hb, hl0 0 rfl]
-        apply roots_reduce_injective f hζ hfζ (hl3 _ (mul_ne_zero ha hb))
-        · rw [mul_pow, hl3 a ha, hl3 b hb, mul_one]
-        rw [hl, map_mul, hl, hl, mul_pow]
-      map_nonunit' := fun a h ↦ hl0 a (by by_contra hne; exact h (Ne.isUnit hne)) }
+    · rw [ha, χ.map_zero, map_zero, zero_pow hk0]
+    obtain ⟨n, hn⟩ := mem_powers_iff_mem_zpowers.mpr (hg (Units.mk0 a ha))
+    have hn' : (g : F) ^ n = a := congrArg Units.val hn
+    rw [← hn', map_pow, hχg, map_pow, map_pow, hi, pow_right_comm]
   refine ⟨χ, ?_, ?_, hl⟩
-  · refine MulChar.ext fun a ↦ ?_
-    rw [MulChar.pow_apply' χ (by decide : 3 ≠ 0), MulChar.one_apply_coe]
-    exact hl3 _ a.ne_zero
+  · rw [MulChar.eq_iff hg, MulChar.pow_apply_coe, hχg, hi3, MulChar.one_apply_coe]
   · intro h
     have hg : ∀ x : Fˣ, x ^ k = 1 := fun x ↦ Units.ext <| by
-      change (x : F) ^ k = (1 : F)
-      rw [← hl, show lift (x : F) = χ (x : F) by rfl, h, MulChar.one_apply_coe, map_one]
+      rw [Units.val_pow_eq_pow_val, ← hl, h, MulChar.one_apply_coe, map_one, Units.val_one]
     have hd := (FiniteField.forall_pow_eq_one_iff (K := F) k).mp hg
     have := Nat.le_of_dvd (Nat.pos_of_ne_zero hk0) hd
     omega
 
+private lemma char_kernel {R F : Type*} [CommRing R] [IsDomain R] [Field F] [Fintype F]
+    {ζ : R} (hζ : IsPrimitiveRoot ζ 3) {f : R →+* F} (hfζ : IsPrimitiveRoot (f ζ) 3)
+    {k : ℕ} (hk : Fintype.card F - 1 = 3 * k) (χ : MulChar F R) (hχ3 : χ ^ 3 = 1)
+    (hχ : ∀ a, f (χ a) = a ^ k) {a : F} (ha : a ≠ 0) : χ a = 1 ↔ ∃ x : F, x ^ 3 = a := by
+  rw [← pow_cube_iff hk ha, ← hχ, ← map_one f]
+  exact ⟨congrArg f, roots_reduce_injective f hζ hfζ (cubicChar_value_cube χ hχ3 ha) (one_pow 3)⟩
+
 private lemma primitive_cube_of_pow {F : Type*} [CommMonoid F] {x : F} (hx : x ^ 3 = 1)
-    (hx1 : x ≠ 1) : IsPrimitiveRoot x 3 := by
-  rw [IsPrimitiveRoot.iff_orderOf]
-  exact (Nat.dvd_prime Nat.prime_three |>.mp (orderOf_dvd_of_pow_eq_one hx)).resolve_left
-    (fun h ↦ hx1 (orderOf_eq_one_iff.mp h))
+    (hx1 : x ≠ 1) : IsPrimitiveRoot x 3 :=
+  IsPrimitiveRoot.iff_orderOf.mpr (orderOf_eq_prime hx hx1)
+
+/-- If $w^3 = 1$ in a nontrivial monoid with zero and $a^n = w$ with $n \ne 0$, then
+$a \ne 0$. -/
+private lemma ne_zero_of_pow_eq {R : Type*} [MonoidWithZero R] [Nontrivial R] {a w : R} {n : ℕ}
+    (hn : n ≠ 0) (h : a ^ n = w) (hw : w ^ 3 = 1) : a ≠ 0 := by
+  rintro rfl
+  rw [← h, zero_pow hn, zero_pow (by decide : 3 ≠ 0)] at hw
+  exact zero_ne_one hw
 
 private lemma split_absNorm {K : Type*} [Field K] [NumberField K] (μ : 𝓞 K) (p : ℕ)
     (hN : Algebra.norm ℤ μ = p) : (Ideal.span {μ}).absNorm = p := by
@@ -241,14 +243,8 @@ private lemma integralConjugation_cube {x : 𝓞 K} (hx : x ^ 3 = 1) :
   rw [map_pow]
   exact conjugation_cube (by simp only [← map_pow, hx, map_one])
 
-private lemma conjugation_ne_one : conjugation K ≠ 1 := by
-  intro h
-  have hζ := IsCyclotomicExtension.zeta_spec 3 ℚ K
-  have he := conjugation_cube hζ.pow_eq_one
-  rw [h, AlgEquiv.one_apply, pow_two] at he
-  apply hζ.ne_one (by decide)
-  apply mul_left_cancel₀ (hζ.ne_zero (by decide))
-  simpa only [mul_one] using he.symm
+private lemma conjugation_ne_one : conjugation K ≠ 1 :=
+  (map_ne_one_iff _ (MulEquiv.injective _)).mpr (by decide)
 
 open scoped Classical in
 private lemma automorphisms_eq_pair :
@@ -324,14 +320,23 @@ private lemma residue_natCast_eq_zero (μ : 𝓞 K) (p : ℕ)
   rw [← map_natCast (Ideal.Quotient.mk _), Ideal.Quotient.eq_zero_iff_mem, ← hN]
   exact Ideal.absNorm_mem _
 
+/-- Let $K$ be a third cyclotomic extension of $\mathbb{Q}$, let $\mu \in \mathcal{O}_K$ satisfy
+$\mu \equiv 1 \pmod 3$ and have prime norm $p$, and let $\zeta \in \mathcal{O}_K$ be a primitive
+cube root of unity. If the ideal $(\mu)$ is maximal with finite quotient $F$, then the field $F$ has
+$p$ elements and characteristic $p$, the image of $\zeta$ in $F$ is a primitive cube root of unity,
+and there is a nontrivial multiplicative character $\chi : F \to \mathcal{O}_K$ with $\chi^3 = 1$
+such that $\chi(a)$ reduces to $a^{(p-1)/3}$ in $F$ for all $a \in F$, such that for $a \ne 0$ one
+has $\chi(a) = 1$ exactly when $a$ is a cube in $F$, and such that the Jacobi sum
+$J(\chi, \chi)$ equals $-\mu$. -/
 private lemma split_character (μ : 𝓞 K) (hμ : (3 : 𝓞 K) ∣ μ - 1) (p : ℕ)
     (hp : p.Prime) (hN : Algebra.norm ℤ μ = p) {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3)
     [hmax : (Ideal.span {μ}).IsMaximal] [Fintype (𝓞 K ⧸ Ideal.span {μ})] :
     letI : Field (𝓞 K ⧸ Ideal.span {μ}) := Ideal.Quotient.field _
-    ∃ χ : MulChar (𝓞 K ⧸ Ideal.span {μ}) (𝓞 K),
-      χ ^ 3 = 1 ∧ χ ≠ 1 ∧
+    Fintype.card (𝓞 K ⧸ Ideal.span {μ}) = p ∧ CharP (𝓞 K ⧸ Ideal.span {μ}) p ∧
+      IsPrimitiveRoot (Ideal.Quotient.mk (Ideal.span {μ}) ζ) 3 ∧
+      ∃ χ : MulChar (𝓞 K ⧸ Ideal.span {μ}) (𝓞 K), χ ^ 3 = 1 ∧ χ ≠ 1 ∧
         (∀ a, Ideal.Quotient.mk (Ideal.span {μ}) (χ a) = a ^ ((p - 1) / 3)) ∧
-        jacobiSum χ χ = -μ := by
+        (∀ {a}, a ≠ 0 → (χ a = 1 ↔ ∃ x, x ^ 3 = a)) ∧ jacobiSum χ χ = -μ := by
   classical
   let F := 𝓞 K ⧸ Ideal.span {μ}
   let : Field F := Ideal.Quotient.field _
@@ -346,9 +351,9 @@ private lemma split_character (μ : 𝓞 K) (hμ : (3 : 𝓞 K) ∣ μ - 1) (p :
     have h := CharP.cast_ne_zero_of_ne_of_prime F Nat.prime_three (p := p) (by omega)
     exact h
   have hζ' := reduce_primitive f h3 hζ
-  obtain ⟨χ, hχ3, hχ1, hχ⟩ := exists_cubicChar f hζ hζ'
-    (k := (p - 1) / 3) (by rw [hc]; omega)
-  refine ⟨χ, hχ3, hχ1, hχ, ?_⟩
+  have hk : Fintype.card F - 1 = 3 * ((p - 1) / 3) := by rw [hc]; omega
+  obtain ⟨χ, hχ3, hχ1, hχ⟩ := exists_cubicChar f hζ hζ' hk
+  refine ⟨hc, inferInstance, hζ', χ, hχ3, hχ1, hχ, char_kernel hζ hζ' hk χ hχ3 hχ, ?_⟩
   let e : ZMod p ≃+* F := ZMod.ringEquiv F hc
   let χ' : MulChar (ZMod p) (𝓞 K) :=
     { toFun := fun a ↦ χ (e a)
@@ -400,32 +405,25 @@ private lemma inert_maximal (q : ℕ) (hq : q.Prime) (hq3 : q % 3 = 2) :
       rw [← Ideal.over_def P I]
       exact Ideal.subset_span (Set.mem_singleton _)
     simpa using hmem
-  have he : Ideal.span {(q : 𝓞 K)} = P := by
-    have hcard : ∀ J : Ideal (𝓞 K), Nat.card (𝓞 K ⧸ J) = J.absNorm :=
-      fun J ↦ (Ideal.absNorm_eq_natCard J).symm
-    have : Finite (𝓞 K ⧸ Ideal.span {(q : 𝓞 K)}) :=
-      Nat.finite_of_card_ne_zero (by rw [hcard, inert_absNorm]; exact pow_ne_zero _ hq.ne_zero)
-    have : Finite (𝓞 K ⧸ P) :=
-      Nat.finite_of_card_ne_zero (by rw [hcard, hNP]; exact pow_ne_zero _ hq.ne_zero)
-    let := Fintype.ofFinite (𝓞 K ⧸ Ideal.span {(q : 𝓞 K)})
-    let := Fintype.ofFinite (𝓞 K ⧸ P)
-    have hinj : Function.Injective (Ideal.Quotient.factor hle) := by
-      refine ((Fintype.bijective_iff_surjective_and_card _).mpr
-        ⟨Ideal.Quotient.factor_surjective hle, ?_⟩).1
-      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hcard, hcard, hNP, inert_absNorm]
-    apply le_antisymm hle
-    intro x hx
-    apply (Ideal.Quotient.eq_zero_iff_mem).mp
-    apply hinj
-    rw [Ideal.Quotient.factor_mk, map_zero, Ideal.Quotient.eq_zero_iff_mem]
-    exact hx
-  exact he ▸ hP
+  obtain ⟨J, hJ⟩ := Ideal.dvd_iff_le.mpr hle
+  have h := congrArg Ideal.absNorm hJ
+  rw [map_mul, inert_absNorm, hNP] at h
+  have hJ1 : J = ⊤ := Ideal.absNorm_eq_one_iff.mp
+    (Nat.eq_of_mul_eq_mul_left (pow_pos hq.pos 2) (by rw [← h, mul_one]))
+  rwa [hJ, hJ1, Ideal.mul_top]
 
-private lemma cubicChar_conj {F : Type*} [Field F] (χ : MulChar F (𝓞 K)) (hχ : χ ^ 3 = 1) :
-    χ.ringHomComp (integralConjugation K).toRingHom = χ ^ 2 := by
-  refine MulChar.ext fun a ↦ ?_
-  rw [MulChar.ringHomComp_apply, MulChar.pow_apply' χ (by decide : 2 ≠ 0)]
-  exact integralConjugation_cube (cubicChar_value_cube χ hχ a.ne_zero)
+/-- Let $K$ be a third cyclotomic extension of $\mathbb{Q}$ and let $\chi$ be a multiplicative
+character of a finite field with values in $\mathcal{O}_K$ and $\chi^3 = 1$. Conjugation on
+$\mathcal{O}_K$ sends the Jacobi sum $J(\chi, \chi)$ to $J(\chi^2, \chi^2)$. -/
+private lemma integralConjugation_jacobiSum {F : Type*} [Field F] [Fintype F]
+    (χ : MulChar F (𝓞 K)) (hχ : χ ^ 3 = 1) :
+    integralConjugation K (jacobiSum χ χ) = jacobiSum (χ ^ 2) (χ ^ 2) := by
+  have h : χ.ringHomComp (integralConjugation K).toRingHom = χ ^ 2 := by
+    refine MulChar.ext fun a ↦ ?_
+    rw [MulChar.ringHomComp_apply, MulChar.pow_apply' χ (by decide : 2 ≠ 0)]
+    exact integralConjugation_cube (cubicChar_value_cube χ hχ a.ne_zero)
+  rw [← h, jacobiSum_ringHomComp]
+  rfl
 
 private lemma residue_point_formula {F : Type*} [Field F] [Fintype F]
     {ξ : F} (hξ : IsPrimitiveRoot ξ 3) (χ : MulChar F (𝓞 K)) (hχ : χ ^ 3 = 1)
@@ -434,14 +432,10 @@ private lemma residue_point_formula {F : Type*} [Field F] [Fintype F]
       (Fintype.card F : ℤ) + Algebra.trace ℤ (𝓞 K) (χ a ^ 2 * jacobiSum χ χ) := by
   apply Int.cast_injective (α := 𝓞 K)
   push_cast
-  have hJ := (jacobiSum_ringHomComp χ χ (integralConjugation K).toRingHom).symm
-  rw [cubicChar_conj χ hχ] at hJ
   have ha3 := cubicChar_value_cube χ hχ ha
-  have ha4 : (χ a ^ 2) ^ 2 = χ a := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by decide, pow_succ, ha3, one_mul]
-  change integralConjugation K (jacobiSum χ χ) = jacobiSum (χ ^ 2) (χ ^ 2) at hJ
+  have ha4 : (χ a ^ 2) ^ 2 = χ a := by linear_combination χ a * ha3
   rw [trace_eq_conj_add, cubicPoints hξ χ hχ hker ha, add_assoc, map_mul, map_pow,
-    hJ, integralConjugation_cube ha3, ha4]
+    integralConjugation_jacobiSum χ hχ, integralConjugation_cube ha3, ha4]
 
 private lemma char_pow_mod_three {F R : Type*} [Field F] [CommRing R]
     (χ : MulChar F R) (hχ : χ ^ 3 = 1) (q : ℕ) : χ ^ q = χ ^ (q % 3) := by
@@ -454,8 +448,8 @@ private lemma char_square_eq_inv {F R : Type*} [Field F] [CommRing R]
 omit [NumberField K] [IsCyclotomicExtension {3} ℚ K] in
 private lemma cubicGauss {F G : Type*} [Field F] [Fintype F] [Field G]
     {q : ℕ} [Fact q.Prime] [CharP G q] (hq : (q : F) ≠ 0)
-    (f : 𝓞 K →+* G) (χ : MulChar F (𝓞 K)) (hχ3 : χ ^ 3 = 1) (hχ1 : χ ≠ 1)
-    (hfζ : ∀ a : F, a ≠ 0 → (f (χ a) = 1 → χ a = 1))
+    (f : 𝓞 K →+* G) {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (hfζ : IsPrimitiveRoot (f ζ) 3)
+    (χ : MulChar F (𝓞 K)) (hχ3 : χ ^ 3 = 1) (hχ1 : χ ≠ 1)
     (hc : ringChar F ≠ q) (hn : (Fintype.card F : G) ≠ 0) :
     (q % 3 = 1 →
       f (jacobiSum χ χ * Fintype.card F) ^ ((q - 1) / 3) = f (χ (q : F)) ^ 2) ∧
@@ -477,13 +471,11 @@ private lemma cubicGauss {F G : Type*} [Field F] [Fintype F] [Field G]
     apply hχ1
     refine MulChar.ext fun a ↦ ?_
     rw [MulChar.one_apply_coe]
-    apply hfζ _ a.ne_zero
+    apply roots_reduce_injective f hζ hfζ (cubicChar_value_cube χ hχ3 a.ne_zero) (one_pow 3)
     apply j.injective
-    change η a = j 1
-    rw [h, MulChar.one_apply_coe, map_one]
-  have ho : orderOf η = 3 := by
-    exact (Nat.dvd_prime Nat.prime_three |>.mp (orderOf_dvd_of_pow_eq_one hη3)).resolve_left
-      (fun hh ↦ hη1 (orderOf_eq_one_iff.mp hh))
+    change η a = j (f 1)
+    rw [h, MulChar.one_apply_coe, map_one, map_one]
+  have ho : orderOf η = 3 := orderOf_eq_prime hη3 hη1
   let g := gaussSum η ψ.char
   have hg3 : g ^ 3 = j (f (jacobiSum χ χ * Fintype.card F)) := by
     have h := gaussSum_pow_eq_prod_jacobiSum
@@ -538,13 +530,6 @@ private lemma root_of_mem {ζ ω : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3)
   · exact hζ.pow_eq_one
   · rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
 
-private lemma char_kernel {R F : Type*} [CommRing R] [IsDomain R] [Field F] [Fintype F]
-    {ζ : R} (hζ : IsPrimitiveRoot ζ 3) {f : R →+* F} (hfζ : IsPrimitiveRoot (f ζ) 3)
-    {k : ℕ} (hk : Fintype.card F - 1 = 3 * k) (χ : MulChar F R) (hχ3 : χ ^ 3 = 1)
-    (hχ : ∀ a, f (χ a) = a ^ k) {a : F} (ha : a ≠ 0) : χ a = 1 ↔ ∃ x : F, x ^ 3 = a := by
-  rw [← pow_cube_iff hk ha, ← hχ, ← map_one f]
-  exact ⟨congrArg f, roots_reduce_injective f hζ hfζ (cubicChar_value_cube χ hχ3 ha) (one_pow 3)⟩
-
 private lemma inert_jacobi {F : Type*} [Field F] [Fintype F] (q : ℕ) (hq : q.Prime)
     (hq3 : q % 3 = 2) [CharP F q] (hF : Fintype.card F = q ^ 2)
     (χ : MulChar F (𝓞 K)) (hχ3 : χ ^ 3 = 1) (hχ1 : χ ≠ 1) :
@@ -580,12 +565,7 @@ private lemma inert_jacobi {F : Type*} [Field F] [Fintype F] (q : ℕ) (hq : q.P
   have hj : jacobiSum χ χ = -(q : 𝓞 K) := eq_neg_of_add_eq_zero_left h
   have hζ := IsCyclotomicExtension.zeta_spec 3 ℚ K
   have hd : 3 ∣ Fintype.card F - 1 := by
-    rw [hF, ← Nat.modEq_zero_iff_dvd]
-    change (q ^ 2 - 1) % 3 = 0
-    have hq' : q ≡ 2 [MOD 3] := hq3
-    have hx := hq'.pow 2
-    change q ^ 2 % 3 = 1 at hx
-    have hpos : 0 < q ^ 2 := pow_pos hq.pos _
+    have hx : q ^ 2 % 3 = 1 := by simp [Nat.pow_mod, hq3]
     omega
   obtain ⟨z, _, hz⟩ := exists_jacobiSum_eq_neg_one_add (by decide : 2 < 3) hχ3 hχ3 hd
     hζ.toInteger_isPrimitiveRoot
@@ -609,30 +589,21 @@ private lemma inert_reciprocity {F G : Type*} [Field F] [Fintype F] [Field G]
   have hc : ringChar F ≠ q := by rwa [ringChar.eq F ℓ]
   have hqF := CharP.cast_ne_zero_of_ne_of_prime F hq hne
   have hℓG := CharP.cast_ne_zero_of_ne_of_prime G hℓ hne.symm
-  have hred (a : F) (ha : a ≠ 0) : f (χ a) = 1 → χ a = 1 := fun h ↦
-    roots_reduce_injective f hζ hfζ (cubicChar_value_cube χ hχ3 ha) (one_pow 3)
-      (h.trans (map_one f).symm)
-  have hg := (cubicGauss hqF f χ hχ3 hχ1 hred hc (by rwa [hF])).2 hq3
+  have hg := (cubicGauss hqF f hζ hfζ χ hχ3 hχ1 hc (by rwa [hF])).2 hq3
   rw [hJ, hF, map_mul, map_neg, map_natCast] at hg
   have hq1 : q - 1 = 3 * (q / 3) + 1 := by omega
   have hk : (q ^ 2 - 1) / 3 = ((q + 1) / 3) * (q - 1) := by
-    have hmul : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-      rw [Nat.mul_sub_left_distrib, mul_one, show (q + 1) * q = q ^ 2 + q by ring]
-      have hle : 1 ≤ q ^ 2 := one_le_pow₀ hq.one_lt.le
-      omega
-    have h3 : 3 * ((q + 1) / 3) = q + 1 := by omega
-    rw [← Nat.mul_div_cancel_left (((q + 1) / 3) * (q - 1)) (by decide : 0 < 3),
-      ← mul_assoc, h3, ← hmul]
+    rw [show q ^ 2 - 1 = (q + 1) * (q - 1) from Nat.sq_sub_sq q 1,
+      Nat.div_mul_right_comm (by omega)]
+  have hfermat {a : ZMod q} (ha : ZMod.castHom (dvd_refl q) G a ≠ 0) :
+      ZMod.castHom (dvd_refl q) G a ^ (q - 1) = 1 := by
+    rw [← map_pow, ZMod.pow_card_sub_one_eq_one (fun h ↦ ha (by rw [h, map_zero])), map_one]
   have hprimepow : (ℓ : G) ^ (q - 1) = 1 := by
-    have hp := ZMod.pow_card_sub_one_eq_one (p := q) (a := (ℓ : ZMod q))
-      (fun h ↦ hℓG (by simpa using congrArg (ZMod.castHom (dvd_refl q) G) h))
-    simpa using congrArg (ZMod.castHom (dvd_refl q) G) hp
+    simpa using hfermat (a := ℓ) (by simpa using hℓG)
   have hω : f (χ (q : F)) ^ 3 = 1 := by
     rw [← map_pow, cubicChar_value_cube χ hχ3 hqF, map_one]
   have hneg : (-(ℓ : G)) ^ (q - 1) = 1 := by
-    have hp := ZMod.pow_card_sub_one_eq_one (p := q) (a := -(ℓ : ZMod q))
-      (fun h ↦ hℓG (by simpa using congrArg (ZMod.castHom (dvd_refl q) G) h))
-    simpa using congrArg (ZMod.castHom (dvd_refl q) G) hp
+    simpa using hfermat (a := -ℓ) (by simpa using hℓG)
   rw [neg_mul, ← mul_neg] at hg
   calc
     f lam ^ ((q ^ 2 - 1) / 3) =
@@ -666,13 +637,10 @@ private lemma inert_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
     (by rw [inert_absNorm]; exact pow_ne_zero _ hq.ne_zero)
   let := Fintype.ofFinite F
   let := Fintype.ofFinite G
-  have hF : Fintype.card F = ℓ := by
-    rw [← Nat.card_eq_fintype_card, ← Ideal.absNorm_eq_natCard, split_absNorm lam ℓ hN]
   have hG : Fintype.card G = q ^ 2 := by
     rw [← Nat.card_eq_fintype_card, ← Ideal.absNorm_eq_natCard, inert_absNorm]
   have : Fact q.Prime := ⟨hq⟩
-  have : CharP F ℓ := (CharP.charP_iff_prime_eq_zero hℓ).mpr
-    (residue_natCast_eq_zero lam ℓ (split_absNorm lam ℓ hN))
+  obtain ⟨hF, _, hζF, φ, hφ3, hφ1, hφ, -, hJφ⟩ := split_character lam hlam ℓ hℓ hN hζ
   have : CharP G q := (CharP.charP_iff_prime_eq_zero hq).mpr
     (by rw [← map_natCast (Ideal.Quotient.mk _), Ideal.Quotient.eq_zero_iff_mem]
         exact Ideal.subset_span (Set.mem_singleton _))
@@ -680,13 +648,9 @@ private lemma inert_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
   have hne : ℓ ≠ q := by omega
   let f : 𝓞 K →+* F := Ideal.Quotient.mk _
   let g : 𝓞 K →+* G := Ideal.Quotient.mk _
-  have hℓne : ℓ ≠ 3 := by rintro rfl; simp at hℓ3
-  have hζF := reduce_primitive f
-    (CharP.cast_ne_zero_of_ne_of_prime F Nat.prime_three hℓne) hζ
   have hqne : q ≠ 3 := by rintro rfl; simp at hq3
   have hζG := reduce_primitive g
     (CharP.cast_ne_zero_of_ne_of_prime G Nat.prime_three hqne) hζ
-  obtain ⟨φ, hφ3, hφ1, hφ, hJφ⟩ := split_character lam hlam ℓ hℓ hN hζ
   have hφq : φ (q : F) = ω := by
     have hqF := CharP.cast_ne_zero_of_ne_of_prime F hq hne
     apply roots_reduce_injective f hζ hζF (cubicChar_value_cube φ hφ3 hqF) hω
@@ -694,23 +658,14 @@ private lemma inert_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
     exact (residue_eq_iff_dvd _ _ _).mpr hres
   have hk : Fintype.card G - 1 = 3 * ((q ^ 2 - 1) / 3) := by
     rw [hG]
-    have hmod : q ^ 2 ≡ 2 ^ 2 [MOD 3] := (show q ≡ 2 [MOD 3] from hq3).pow 2
-    change q ^ 2 % 3 = 1 at hmod
-    have hq2 := hq.two_le
+    have hmod : q ^ 2 % 3 = 1 := by simp [Nat.pow_mod, hq3]
     omega
   obtain ⟨χ, hχ3, hχ1, hχ⟩ := exists_cubicChar g hζ hζG hk
   have hr := inert_reciprocity hq3 hℓ hne hF g hζ hζG φ hφ3 hφ1 hJφ
   rw [hφq] at hr
   have hl0 : g lam ≠ 0 := by
-    intro h
-    have hq2 : 0 < (q ^ 2 - 1) / 3 := by
-      have hq2' : 4 ≤ q ^ 2 := by
-        simpa using (Nat.pow_le_pow_left hq.two_le 2)
-      omega
-    rw [h, zero_pow hq2.ne'] at hr
-    have h3 : g ω ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-    rw [← hr, zero_pow (by decide : 3 ≠ 0)] at h3
-    exact zero_ne_one h3
+    have hq2 := Nat.pow_le_pow_left hq.two_le 2
+    exact ne_zero_of_pow_eq (by omega) hr (by rw [← map_pow, hω, map_one])
   have hχlam : χ (g lam) = ω := by
     apply roots_reduce_injective g hζ hζG (cubicChar_value_cube χ hχ3 hl0) hω
     rw [hχ]
@@ -723,10 +678,7 @@ private lemma inert_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
     apply Int.cast_injective (α := 𝓞 K)
     push_cast [trace_eq_conj_add]
     rw [map_mul, map_natCast, integralConjugation_cube hω, map_pow, integralConjugation_cube hω]
-    have hh : (ω ^ 2) ^ 2 = ω := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by decide, pow_succ, hω, one_mul]
-    rw [hh]
-    ring
+    linear_combination (q : 𝓞 K) * ω * hω
   rw [htr, Nat.cast_pow] at hcount
   exact hcount
 
@@ -742,10 +694,7 @@ private lemma split_gauss_identity {F G : Type*} [Field F] [Fintype F] [Field G]
   have hc : ringChar F ≠ ℓ := by rwa [ringChar.eq F p]
   have hℓF := CharP.cast_ne_zero_of_ne_of_prime F hℓ hne
   have hpG := CharP.cast_ne_zero_of_ne_of_prime G hp hne.symm
-  have hred (a : F) (ha : a ≠ 0) : f (χ a) = 1 → χ a = 1 := fun h ↦
-    roots_reduce_injective f hζ hfζ (cubicChar_value_cube χ hχ3 ha) (one_pow 3)
-      (h.trans (map_one f).symm)
-  have hg := (cubicGauss hℓF f χ hχ3 hχ1 hred hc (by rwa [hF])).1 hℓ3
+  have hg := (cubicGauss hℓF f hζ hfζ χ hχ3 hχ1 hc (by rwa [hF])).1 hℓ3
   rw [hJ, hF, map_mul, map_neg, map_natCast, ← hφ, ← map_pow f, neg_eq_neg_one_mul (f μ),
     map_mul φ, map_mul φ, cubicChar_neg_one φ hφ3, one_mul,
     mul_comm (φ (f μ))] at hg
@@ -814,15 +763,8 @@ private lemma sum_cubic_polynomial {F : Type*} [Field F] [Fintype F] {k : ℕ}
   · intro i hi hne
     have hki : ¬ 3 * k ∣ 2 * k + i := by
       intro hi'
-      obtain ⟨m, hm⟩ := hi'
-      have hi := Finset.mem_range.mp hi
-      have hm0 : m ≠ 0 := by rintro rfl; simp at hm; omega
-      have hm2 : m < 2 := by
-        by_contra! h
-        have hb := Nat.mul_le_mul_left (3 * k) h
-        omega
-      have : m = 1 := by omega
-      rw [this, mul_one] at hm
+      have := Finset.mem_range.mp hi
+      have := Nat.eq_of_dvd_of_lt_two_mul (by omega) hi' (by omega)
       omega
     simp [hki]
   · simp [Finset.mem_range, show k < 2 * k + 1 by omega]
@@ -868,13 +810,10 @@ private lemma cube_of_conjugate_prime {F : Type*} [Field F] [Fintype F]
   set k := (p - 1) / 3
   have hk : p - 1 = 3 * k := by omega
   have hk0 : k ≠ 0 := by have := hp.two_le; omega
-  have hh := (jacobiSum_ringHomComp χ χ (integralConjugation K).toRingHom).symm
-  rw [cubicChar_conj χ hχ3, hJ, map_neg] at hh
+  have hh := integralConjugation_jacobiSum χ hχ3
+  rw [hJ, map_neg] at hh
   have hs : -(f (integralConjugation K μ)) = ∑ x : F, x ^ (2 * k) * (1 - x) ^ (2 * k) := by
-    have h := congrArg f hh
-    change f (-(integralConjugation K μ)) = f (jacobiSum (χ ^ 2) (χ ^ 2)) at h
-    rw [map_neg, jacobiSum, map_sum] at h
-    rw [h]
+    rw [← map_neg, hh, jacobiSum, map_sum]
     apply Finset.sum_congr rfl
     intro a _
     simp only [map_mul, MulChar.pow_apply' χ (by decide : 2 ≠ 0), map_pow, hχ, ← pow_mul,
@@ -900,49 +839,17 @@ private lemma integralConjugation_norm (x : 𝓞 K) :
 
 private lemma primary_unit_eq_one (u : (𝓞 K)ˣ) (hu : (3 : 𝓞 K) ∣ (u : 𝓞 K) - 1) :
     (u : 𝓞 K) = 1 := by
-  have hnorm : Algebra.norm ℤ (3 : 𝓞 K) = 9 := by
-    apply Int.cast_injective (α := 𝓞 K)
-    rw [norm_eq_conj_mul, map_ofNat]
-    norm_num
-  have hd : (9 : ℤ) ∣ Algebra.norm ℤ ((u : 𝓞 K) - 1) := by
-    rw [← hnorm]
-    exact map_dvd (Algebra.norm ℤ) hu
-  have hpos {x : 𝓞 K} (h₃ : x ^ 3 = 1) (h₁ : x ≠ 1) : Algebra.norm ℤ (x - 1) = 3 := by
-    apply Int.cast_injective (α := 𝓞 K)
-    rw [norm_eq_conj_mul, map_sub, map_one, integralConjugation_cube h₃]
-    push_cast
-    linear_combination h₃ - cube_root_sum h₃ h₁
-  have hneg {x : 𝓞 K} (h₃ : x ^ 3 = 1) (h₁ : x ≠ 1) : Algebra.norm ℤ (-x - 1) = 1 := by
-    apply Int.cast_injective (α := 𝓞 K)
-    rw [norm_eq_conj_mul, map_sub, map_neg, map_one, integralConjugation_cube h₃]
-    push_cast
-    linear_combination h₃ + cube_root_sum h₃ h₁
-  have hneg1 : Algebra.norm ℤ (-1 - 1 : 𝓞 K) = 4 := by
-    apply Int.cast_injective (α := 𝓞 K)
-    rw [norm_eq_conj_mul, map_sub, map_neg, map_one]
-    norm_num
   have hζ := IsCyclotomicExtension.zeta_spec 3 ℚ K
-  let z := hζ.toInteger
   have hz := hζ.toInteger_isPrimitiveRoot
-  have hz1 : z ≠ 1 := hz.ne_one (by decide)
-  have hz2 : z ^ 2 ≠ 1 := fun h ↦ by
-    have := hz.pow_eq_one_iff_dvd 2 |>.mp h
-    omega
-  have hz23 : (z ^ 2) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, hz.pow_eq_one, one_pow]
-  have hmem := IsCyclotomicExtension.Rat.Three.Units.mem hζ u
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl
+  have h3 : (hζ.toInteger - 1) ^ 2 ∣ (3 : 𝓞 K) := ⟨-hζ.toInteger ^ 2, by
+    linear_combination (hζ.toInteger - 2) * hz.pow_eq_one +
+      cube_root_sum hz.pow_eq_one (hz.ne_one (by decide))⟩
+  rcases IsCyclotomicExtension.Rat.Three.eq_one_or_neg_one_of_unit_of_congruent hζ u
+    ⟨1, by simpa using h3.trans hu⟩ with rfl | rfl
   · rfl
-  all_goals
-    simp only [Units.val_neg, Units.val_one, Units.val_pow_eq_pow_val, IsUnit.unit_spec] at hd
-    change (9 : ℤ) ∣ _ at hd
-    first
-    | rw [hneg1] at hd
-    | rw [hpos hz.pow_eq_one hz1] at hd
-    | rw [hneg hz.pow_eq_one hz1] at hd
-    | rw [hpos hz23 hz2] at hd
-    | rw [hneg hz23 hz2] at hd
+  · have hd := (dvd_pow_self _ two_ne_zero).trans (h3.trans hu)
+    have h := (IsCyclotomicExtension.Rat.zeta_sub_one_dvd_intCast_iff' 3 hζ (n := -2)).mp
+      (by convert hd using 1; push_cast; ring)
     omega
 
 private lemma primary_eq_of_dvd {x y : 𝓞 K} (hx : (3 : 𝓞 K) ∣ x - 1)
@@ -985,38 +892,20 @@ private lemma split_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
   have : Finite G := residue_finite lam (by rw [split_absNorm lam ℓ hlamN]; exact hℓ.ne_zero)
   let := Fintype.ofFinite F
   let := Fintype.ofFinite G
-  have hF : Fintype.card F = p := by
-    rw [← Nat.card_eq_fintype_card, ← Ideal.absNorm_eq_natCard, split_absNorm μ p hμN]
-  have hG : Fintype.card G = ℓ := by
-    rw [← Nat.card_eq_fintype_card, ← Ideal.absNorm_eq_natCard, split_absNorm lam ℓ hlamN]
-  have : CharP F p := (CharP.charP_iff_prime_eq_zero hp).mpr
-    (residue_natCast_eq_zero μ p (split_absNorm μ p hμN))
-  have : CharP G ℓ := (CharP.charP_iff_prime_eq_zero hℓ).mpr
-    (residue_natCast_eq_zero lam ℓ (split_absNorm lam ℓ hlamN))
   have hp3 := split_mod_three μ hμ p hμN
   have hℓ3 := split_mod_three lam hlam ℓ hlamN
-  have hpne : p ≠ 3 := by rintro rfl; simp at hp3
-  have hℓne : ℓ ≠ 3 := by rintro rfl; simp at hℓ3
   let f : 𝓞 K →+* F := Ideal.Quotient.mk _
   let g : 𝓞 K →+* G := Ideal.Quotient.mk _
-  have hfζ := reduce_primitive f (CharP.cast_ne_zero_of_ne_of_prime F Nat.prime_three hpne) hζ
-  have hgζ := reduce_primitive g (CharP.cast_ne_zero_of_ne_of_prime G Nat.prime_three hℓne) hζ
-  obtain ⟨χ, hχ3, hχ1, hχ, hJχ⟩ := split_character μ hμ p hp hμN hζ
-  obtain ⟨φ, hφ3, hφ1, hφ, hJφ⟩ := split_character lam hlam ℓ hℓ hlamN hζ
-  have hgω : g ω ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-  have hmG : g μ ≠ 0 := by
-    intro he
-    have hr := (residue_eq_iff_dvd _ _ _).mpr hres
-    change g (μ ^ ((ℓ - 1) / 3)) = g ω at hr
-    have hk0 : (ℓ - 1) / 3 ≠ 0 := by have := hℓ.two_le; omega
-    rw [map_pow, he, zero_pow hk0] at hr
-    rw [← hr, zero_pow (by decide : 3 ≠ 0)] at hgω
-    exact zero_ne_one hgω
+  obtain ⟨hF, _, hfζ, χ, hχ3, hχ1, hχ, hkerF, hJχ⟩ := split_character μ hμ p hp hμN hζ
+  obtain ⟨hG, _, hgζ, φ, hφ3, hφ1, hφ, hkerG, hJφ⟩ := split_character lam hlam ℓ hℓ hlamN hζ
+  have hgμ : g μ ^ ((ℓ - 1) / 3) = g ω := by
+    rw [← map_pow]
+    exact (residue_eq_iff_dvd _ _ _).mpr hres
+  have hmG : g μ ≠ 0 := ne_zero_of_pow_eq (by have := hℓ.two_le; omega) hgμ
+    (by rw [← map_pow, hω, map_one])
   have hlF : f lam ≠ 0 := by
     intro he
-    have hdiv : μ ∣ lam := by
-      rw [← sub_zero lam, ← residue_eq_iff_dvd μ lam 0]
-      exact he.trans (map_zero f).symm
+    have hdiv : μ ∣ lam := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp he)
     have hdiv' := map_dvd (Algebra.norm ℤ) hdiv
     rw [hμN, hlamN] at hdiv'
     have hd : p ∣ ℓ := by exact_mod_cast hdiv'
@@ -1025,23 +914,17 @@ private lemma split_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
     symm
     exact primary_eq_of_dvd hμ hlam (by rw [hμN, hlamN, heq])
       (by rw [hμN]; exact_mod_cast hp.ne_zero) hdiv
-  have hkF : Fintype.card F - 1 = 3 * ((p - 1) / 3) := by rw [hF]; omega
-  have hkG : Fintype.card G - 1 = 3 * ((ℓ - 1) / 3) := by rw [hG]; omega
-  have hkerF (a : F) (ha : a ≠ 0) := char_kernel hζ hfζ hkF χ hχ3 hχ ha
-  have hkerG (a : G) (ha : a ≠ 0) := char_kernel hζ hgζ hkG φ hφ3 hφ ha
   have hφμ : φ (g μ) = ω := by
     apply roots_reduce_injective g hζ hgζ (cubicChar_value_cube φ hφ3 hmG) hω
-    rw [hφ, ← map_pow]
-    exact (residue_eq_iff_dvd _ _ _).mpr hres
+    rw [hφ, hgμ]
   have hrec : χ (f lam) = φ (g μ) := by
     by_cases hpℓ : p = ℓ
     · -- If the norms agree, the nonzero residue of μ forces λ to be its conjugate.
       have hgNorm := congrArg g (norm_eq_conj_mul μ)
       rw [hμN, Int.cast_natCast, map_natCast, hpℓ, CharP.cast_eq_zero G ℓ, map_mul] at hgNorm
       have hgConj := (mul_eq_zero.mp hgNorm.symm).resolve_left hmG
-      have hd : lam ∣ integralConjugation K μ := by
-        rw [← sub_zero (integralConjugation K μ), ← residue_eq_iff_dvd lam _ 0]
-        exact hgConj.trans (map_zero g).symm
+      have hd : lam ∣ integralConjugation K μ :=
+        Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hgConj)
       have he : integralConjugation K μ = lam :=
         primary_eq_of_dvd hlam (integralConjugation_primary hμ)
           (by rw [integralConjugation_norm, hμN, hlamN, hpℓ])
@@ -1049,17 +932,17 @@ private lemma split_count {ζ : 𝓞 K} (hζ : IsPrimitiveRoot ζ 3) (lam : 𝓞
       have he' : integralConjugation K lam = μ := by
         rw [← he, integralConjugation_involutive]
       have hχlam : χ (f lam) = 1 := by
-        apply (hkerF _ hlF).mpr
+        apply (hkerF hlF).mpr
         rw [← he]
         exact cube_of_conjugate_prime hp hF hp3 f χ hχ3 hχ hJχ
       have hφμ' : φ (g μ) = 1 := by
-        apply (hkerG _ hmG).mpr
+        apply (hkerG hmG).mpr
         rw [← he']
         exact cube_of_conjugate_prime hℓ hG hℓ3 g φ hφ3 hφ hJφ
       exact hχlam.trans hφμ'.symm
     · exact split_reciprocity_distinct hp hℓ hpℓ hp3 hℓ3 hF hG f g hζ hfζ hgζ hμN hlamN
         χ hχ3 hχ1 hχ hJχ φ hφ3 hφ1 hφ hJφ
-  have hcount := residue_point_formula hfζ χ hχ3 (fun {a} ↦ hkerF a) hlF
+  have hcount := residue_point_formula hfζ χ hχ3 hkerF hlF
   rw [hF, hrec, hφμ, hJχ, mul_neg, map_neg, ← sub_eq_add_neg] at hcount
   exact hcount
 

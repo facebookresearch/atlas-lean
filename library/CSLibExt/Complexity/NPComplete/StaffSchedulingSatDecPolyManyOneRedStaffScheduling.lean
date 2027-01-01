@@ -56,12 +56,6 @@ private def instanceOf (N : ℕ) (es : Edges) (k : ℕ) : StaffSchedulingInstanc
   (2 * es.length + 1, es.length + 1, List.ofFn (fun v : Fin N => row es v.val),
     requirements es, k)
 
-private theorem paired_length {α : Type} (es : Edges) (f g : ℕ × ℕ → α) :
-    (es.flatMap fun e => [f e, g e]).length = 2 * es.length := by
-  induction es with
-  | nil => rfl
-  | cons e es ih => simp [ih]; omega
-
 private theorem paired_get {α : Type} (es : Edges) (f g : ℕ × ℕ → α) (d : α)
     (q : ℕ) (hq : q < es.length) :
     (es.flatMap fun e => [f e, g e]).getD (2 * q) d = f (es.getD q (0, 0)) ∧

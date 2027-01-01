@@ -7,3 +7,6 @@
 - [Reflexivity of Banach spaces finitely representable in a space of nontrivial Markov type, as a statement](reflexivity-of-spaces-finitely-represented-in-markov-type.md)
 - [Tingley extension of a surjective sphere isometry](tingley-sphere-isometry-extension.md)
 - [Volumetric covering bound for Euclidean balls](euclidean-ball-net.md)
+- [Bi-Lipschitz embeddings of metric spaces](bilipschitz-embeddings-of-metric-spaces.md)
+- [Translate covering number](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/translate-covers-and-covering-numbers/translate-covering-number.md)
+- [Polar body](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/polar-body.md)

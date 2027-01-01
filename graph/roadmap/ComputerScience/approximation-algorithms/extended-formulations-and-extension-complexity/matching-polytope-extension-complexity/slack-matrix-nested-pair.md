@@ -8,7 +8,9 @@ $$
 
 When $Q=P$ and $Ax \le b$ is an inequality description of $P$, this is the slack matrix of $P$. Its nonnegative rank $\mathrm{rk}_+(S)$ is the least $r$ with $S=UV$, $U \in \mathbb{R}_{\ge 0}^{f \times r}$, $V \in \mathbb{R}_{\ge 0}^{r \times N}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nonnegative rank of a matrix](../../../machine-learning/unsupervised-learning/non-negative-matrix-factorization/nonneg-rank.md)
 - [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md)

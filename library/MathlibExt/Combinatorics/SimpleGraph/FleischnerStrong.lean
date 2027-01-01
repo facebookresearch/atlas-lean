@@ -1216,15 +1216,16 @@ private theorem trailSystemMultigraph_cycle_edge
       exact G.mem_edgeSet.mpr (c.adj_getVert_succ i.down.isLt)
   | inr e => exact (cover e.1).cycle_edge e.2 u v he hcycle
 
-/-- A graph is connected when its cycle vertices reach the root and every outside component
-cover maps into it. -/
+/-- Let `c` be a closed walk at `x` in `G`, let `cover` give a trail cover of every component
+outside `c`, and let `H` be a graph on the same vertices. If every vertex of `c` is reachable from
+`x` in `H` (`hcycle`) and the two ends of every edge of every cover are adjacent in `H` (`hcover`),
+then `H` is connected. -/
 private theorem connected_of_cycle_reachable_and_component_covers
     (c : G.Walk x x)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     (H : SimpleGraph V)
     (hcycle : ∀ v, v ∈ c.support → H.Reachable v x)
-    (hcover : ∀ D, (cover D).multigraph.underlying →g H)
-    (hcover_id : ∀ D v, hcover D v = v) : H.Connected := by
+    (hcover : ∀ D e u v, (cover D).multigraph.ends e = s(u, v) → H.Adj u v) : H.Connected := by
   refine { preconnected := ?_, nonempty := ⟨x⟩ }
   intro u v
   suffices ∀ w, H.Reachable w x by
@@ -1238,9 +1239,10 @@ private theorem connected_of_cycle_reachable_and_component_covers
       apply (c.mem_componentVertices_iff D w).mpr
       exact ⟨hw, ConnectedComponent.connectedComponentMk_mem⟩
     obtain ⟨z, hzc, hwz⟩ := (cover D).reachable_cycle w hwD
-    have hwz' : H.Reachable w z := by
-      simpa only [hcover_id] using hwz.map (hcover D)
-    exact hwz'.trans (hcycle z hzc)
+    have hle : (cover D).multigraph.underlying ≤ H := fun u v huv ↦
+      let ⟨e, he⟩ := (cover D).multigraph.underlying_adj.mp huv
+      hcover D e u v he
+    exact (hwz.mono hle).trans (hcycle z hzc)
 
 private def outsideComponent (c : G.Walk x x) {v : V} (hv : v ∉ c.support) :
     c.outsideGraph.ConnectedComponent :=
@@ -1886,6 +1888,25 @@ private def compressTransitions {T : Type*} (transition : T → M.EdgeTransition
         rcases Sym2.eq_iff.mp he with h | h
         · exact (transition t).before_ne_after (h.1.trans h.2.symm)
         · exact (transition t).before_ne_after (h.1.trans h.2.symm)
+
+/-- Let `transition` be a family of transitions of `M` and let `e` be an edge with ends `u` and `v`
+(`he`). If `e` is neither the left edge (`hleft`) nor the right edge (`hright`) of any transition of
+the family, then `u` and `v` are still adjacent after the family is compressed. -/
+private theorem compressTransitions_adj_of_ne {T : Type*} (transition : T → M.EdgeTransition)
+    {e : E} {u v : V} (he : M.ends e = s(u, v)) (hleft : ∀ t, (transition t).left ≠ e)
+    (hright : ∀ t, (transition t).right ≠ e) :
+    (M.compressTransitions transition).underlying.Adj u v := by
+  refine (M.compressTransitions transition).underlying_adj.mpr ⟨Sum.inl ⟨e, ?_⟩, he⟩
+  rintro ⟨⟨t, side⟩, h⟩
+  by_cases hside : side = 0
+  · exact hleft t (by simpa [transitionEdge, hside] using h)
+  · exact hright t (by simpa [transitionEdge, hside] using h)
+
+/-- Compressing a family of transitions makes the two outer endpoints of each of them adjacent. -/
+private theorem compressTransitions_adj_before_after {T : Type*}
+    (transition : T → M.EdgeTransition) (t : T) :
+    (M.compressTransitions transition).underlying.Adj (transition t).before (transition t).after :=
+  (M.compressTransitions transition).underlying_adj.mpr ⟨Sum.inr t, rfl⟩
 
 private theorem degree_eq_sum_incidence [Fintype E] (v : V)
     [DecidablePred (M.Inc v)] :
@@ -2841,28 +2862,6 @@ private noncomputable def forwardLastCutCycleTransition (c : G.Walk x x)
       hc.getVert_sub_one_ne_getVert_add_one (Nat.le_of_lt i.1.1.isLt) }
 
 @[simp]
-private theorem forwardLastCutCycleTransition_before (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1)
-    (i : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast)) :
-    (c.forwardLastCutCycleTransition hc cover q hlast i).before =
-      c.getVert (i.1.1.val - 1) :=
-  rfl
-
-@[simp]
-private theorem forwardLastCutCycleTransition_after (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1)
-    (i : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast)) :
-    (c.forwardLastCutCycleTransition hc cover q hlast i).after =
-      c.getVert (i.1.1.val + 1) :=
-  rfl
-
-@[simp]
 private theorem forwardLastCutCycleTransition_center (c : G.Walk x x)
     (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
@@ -2934,19 +2933,17 @@ private theorem forwardLastCutCycleTransition_edge_injective (c : G.Walk x x)
 private def splitPartnerIndex {n : ℕ} [NeZero n] (k : Fin n) (i : Fin n) : Fin n :=
   if i.val < k.val then i - 1 else i + 1
 
-private theorem splitPartnerIndex_val_on_active {n : ℕ} [NeZero n]
-    {d : Fin n → ℕ} (q : CyclicParityCompletion d) (k : Fin n)
-    (hlast : q.copies (cycleLastIndex n) = 0) (i : ActiveCycleCopy q) :
-    (splitPartnerIndex k i.1).val =
-      if i.1.val < k.val then i.1.val - 1 else i.1.val + 1 := by
-  by_cases h : i.1.val < k.val
-  · rw [splitPartnerIndex, ite_eq_left h, ite_eq_left h,
-      Fin.val_sub_one_of_ne_zero (i.ne_zero q)]
-  · have hiend := i.val_add_one_lt q hlast
-    have hn2 : 1 < n :=
-      lt_of_le_of_lt (Nat.succ_le_succ (Nat.zero_le i.1.val)) hiend
+/-- For an index `i` that is neither `0` (`hi0`) nor the last one (`hiend`), the partner of `i` is
+`i - 1` when `i < k` and `i + 1` otherwise, computed without wrapping around. -/
+private theorem splitPartnerIndex_val {n : ℕ} [NeZero n] (k : Fin n) {i : Fin n}
+    (hi0 : i ≠ 0) (hiend : i.val + 1 < n) :
+    (splitPartnerIndex k i).val = if i.val < k.val then i.val - 1 else i.val + 1 := by
+  by_cases h : i.val < k.val
+  · rw [splitPartnerIndex, ite_eq_left h, ite_eq_left h, Fin.val_sub_one_of_ne_zero hi0]
+  · have hn2 : 1 < n :=
+      lt_of_le_of_lt (Nat.succ_le_succ (Nat.zero_le i.val)) hiend
     have hone : (1 : Fin n).val = 1 := Nat.mod_eq_of_lt hn2
-    have hadd : i.1.val + (1 : Fin n).val < n := by
+    have hadd : i.val + (1 : Fin n).val < n := by
       rw [hone]
       exact hiend
     rw [splitPartnerIndex, ite_eq_right h, ite_eq_right h]
@@ -2968,8 +2965,8 @@ private theorem splitPartnerIndex_injective_on_active {n : ℕ} [NeZero n]
   apply Fin.ext
   have hval := congrArg Fin.val hij
   change (splitPartnerIndex k i.1).val = (splitPartnerIndex k j.1).val at hval
-  have hvali := splitPartnerIndex_val_on_active q k hlast i
-  have hvalj := splitPartnerIndex_val_on_active q k hlast j
+  have hvali := splitPartnerIndex_val k (i.ne_zero q) (i.val_add_one_lt q hlast)
+  have hvalj := splitPartnerIndex_val k (j.ne_zero q) (j.val_add_one_lt q hlast)
   have heq : (if i.1.val < k.val then i.1.val - 1 else i.1.val + 1) =
       if j.1.val < k.val then j.1.val - 1 else j.1.val + 1 :=
     hvali.symm.trans (hval.trans hvalj)
@@ -3143,7 +3140,7 @@ private theorem splitPartnerIndex_ne_cut {n : ℕ} [NeZero n]
     splitPartnerIndex cut.1 i.1.1 ≠ cut.1 := by
   intro h
   have hval := congrArg Fin.val h
-  rw [splitPartnerIndex_val_on_active q cut.1 hlast i.1] at hval
+  rw [splitPartnerIndex_val cut.1 (i.1.ne_zero q) (i.1.val_add_one_lt q hlast)] at hval
   have hipos : 0 < i.1.1.val :=
     Nat.pos_of_ne_zero (fun hzero ↦ i.1.ne_zero q (Fin.ext hzero))
   by_cases hlt : i.1.1.val < cut.1.val
@@ -3196,36 +3193,6 @@ private noncomputable def cutSplitCycleTransition (c : G.Walk x x) (hc : c.IsCyc
     (c.splitCycleTransition hc cover q cut.1 hlast i.1)
     (splitCycleTransition_left_survives_cut c hc cover q cut hlast i)
     (splitCycleTransition_right_survives_cut c hc cover q cut hlast i)
-
-@[simp]
-private theorem cutSplitCycleTransition_before (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : UncutActiveCycleCopy q cut) :
-    (c.cutSplitCycleTransition hc cover q cut hlast i).before =
-      (c.splitCycleTransition hc cover q cut.1 hlast i.1).before :=
-  rfl
-
-@[simp]
-private theorem cutSplitCycleTransition_after (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : UncutActiveCycleCopy q cut) :
-    (c.cutSplitCycleTransition hc cover q cut hlast i).after =
-      (c.splitCycleTransition hc cover q cut.1 hlast i.1).after :=
-  rfl
-
-@[simp]
-private theorem cutSplitCycleTransition_center (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : UncutActiveCycleCopy q cut) :
-    (c.cutSplitCycleTransition hc cover q cut hlast i).center =
-      (c.splitCycleTransition hc cover q cut.1 hlast i.1).center :=
-  rfl
 
 @[simp]
 private theorem cutSplitCycleTransition_right (c : G.Walk x x) (hc : c.IsCycle)
@@ -3378,431 +3345,134 @@ private noncomputable def cutSplitCompressedMultigraph (c : G.Walk x x)
   (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions
     (c.cutSplitCycleTransition hc cover q cut hlast)
 
-private theorem split_original_not_paired (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (j : Fin c.length)
-    (hj : ∀ i : ActiveCycleCopy q, splitPartnerIndex k i.1 ≠ j) :
-    c.augmentedOriginalEdge cover q j ∉ Set.range
-      ((c.augmentedTrailMultigraph cover q).transitionEdge
-        (c.splitCycleTransition hc cover q k hlast)) := by
-  rintro ⟨⟨i, side⟩, he⟩
-  have hside : side = 0 ∨ side = 1 := by
-    have hval : side.val = 0 ∨ side.val = 1 := by omega
-    exact hval.imp Fin.ext Fin.ext
-  rcases hside with rfl | rfl
-  · apply hj i
-    simpa [EdgeIndexedMultigraph.transitionEdge, augmentedOriginalEdge] using he
-  · simp [EdgeIndexedMultigraph.transitionEdge, augmentedOriginalEdge,
-      augmentedCopiedEdge] at he
+/-- Let `c` be a closed walk at `x` of positive length, let `k` be a position of `c`, and let
+`i t`, for `t : T`, be positions of `c`, none of them the first one (`hi0`), the last one
+(`hilast`), or `k` (`hik`). Let `H` be a graph on the same vertices in which
 
-private theorem split_compressed_adj_original (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (j : Fin c.length)
-    (hj : ∀ i : ActiveCycleCopy q, splitPartnerIndex k i.1 ≠ j) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-      (c.getVert j) (c.getVert (j + 1)) := by
-  apply (c.splitCompressedMultigraph hc cover q k hlast).underlying_adj.mpr
-  exact ⟨Sum.inl ⟨c.augmentedOriginalEdge cover q j,
-    c.split_original_not_paired hc cover q k hlast j hj⟩,
-    c.augmentedTrailMultigraph_ends_original cover q j⟩
+* the vertices of `c` at positions `j` and `j + 1` are adjacent for every position `j ≠ k` that is
+  not the `splitPartnerIndex k` of some `i t` (`hadj`);
+* if `i t < k`, the vertices at positions `i t - 1` and `i t + 1` are adjacent (`hforward`);
+* if `i t ≥ k`, the vertices at positions `i t + 2` and `i t` are adjacent (`hreverse`).
 
-private theorem split_compressed_adj_forward_skip (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : ActiveCycleCopy q) (hi : i.1.val < k.val) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-      (c.getVert (i.1.val - 1)) (c.getVert (i.1.val + 1)) := by
-  apply (c.splitCompressedMultigraph hc cover q k hlast).underlying_adj.mpr
-  refine ⟨Sum.inr i, ?_⟩
-  change s((c.splitCycleTransition hc cover q k hlast i).before,
-    (c.splitCycleTransition hc cover q k hlast i).after) = _
-  rw [c.splitCycleTransition_before_of_lt hc cover q k hlast i hi,
-    c.splitCycleTransition_after_of_lt hc cover q k hlast i hi]
+Then every vertex `v` of `c` (`hv`) is reachable from `x` in `H`: walk to `k` along the arc from the
+start of `c`, or to `k + 1` along the reversed arc from its end, and skip the vertices whose edge is
+missing. -/
+private theorem reachable_root_of_adj_or_skip (c : G.Walk x x) [NeZero c.length] {T : Type*}
+    {H : SimpleGraph V} (k : Fin c.length) (i : T → Fin c.length) (hi0 : ∀ t, i t ≠ 0)
+    (hilast : ∀ t, (i t).val + 1 < c.length) (hik : ∀ t, i t ≠ k)
+    (hadj : ∀ j : Fin c.length, j ≠ k → (∀ t, splitPartnerIndex k (i t) ≠ j) →
+      H.Adj (c.getVert j) (c.getVert (j + 1)))
+    (hforward : ∀ t, (i t).val < k.val →
+      H.Adj (c.getVert ((i t).val - 1)) (c.getVert ((i t).val + 1)))
+    (hreverse : ∀ t, ¬(i t).val < k.val →
+      H.Adj (c.getVert ((i t).val + 2)) (c.getVert (i t).val))
+    {v : V} (hv : v ∈ c.support) : H.Reachable v x := by
+  have hpos (t : T) : (i t).val ≠ 0 := fun h ↦ hi0 t (Fin.ext h)
+  have hne (t : T) : (i t).val ≠ k.val := fun h ↦ hik t (Fin.ext h)
+  have hpartner (t : T) := splitPartnerIndex_val k (hi0 t) (hilast t)
+  have hk := k.isLt
+  have hzeroArc := reachable_of_adj_or_skip (G := H) c.getVert k.val
+    (fun a ↦ ∃ t, (i t).val < k.val ∧ (i t).val = a) (by rintro ⟨t, ht, h⟩; omega)
+    (fun a ha hsel ↦ hadj ⟨a, by omega⟩ (Fin.ne_of_val_ne ha.ne) fun t h ↦ by
+      have hval : _ = a := (hpartner t).symm.trans (congrArg Fin.val h)
+      have ht := hpos t
+      split_ifs at hval with hlt
+      · exact hsel ⟨t, hlt, by omega⟩
+      · omega)
+    (by rintro a - ⟨t, ht, h⟩; simpa [h] using hforward t ht)
+  have hendArc := reachable_of_adj_or_skip (G := H) (fun a ↦ c.getVert (c.length - a))
+    (c.length - (k.val + 1)) (fun a ↦ ∃ t, k.val < (i t).val ∧ (i t).val + a + 1 = c.length)
+    (by rintro ⟨t, ht, h⟩; omega)
+    (fun a ha hsel ↦ by
+      have hka : c.length - (a + 1) ≠ k.val := by omega
+      have h := hadj ⟨c.length - (a + 1), by omega⟩ (Fin.ne_of_val_ne hka) fun t h ↦ by
+        have hval : _ = c.length - (a + 1) := (hpartner t).symm.trans (congrArg Fin.val h)
+        have ht := hne t
+        split_ifs at hval with hlt
+        · omega
+        · exact hsel ⟨t, by omega, by omega⟩
+      simpa [show c.length - (a + 1) + 1 = c.length - a by omega] using h.symm)
+    (by
+      rintro a - ⟨t, ht, h⟩
+      simpa [show c.length - a = (i t).val + 2 by omega,
+        show c.length - (a + 2) = (i t).val by omega] using hreverse t (by omega))
+  obtain ⟨r, rfl, hr⟩ := Walk.mem_support_iff_exists_getVert.mp hv
+  by_cases hrk : r ≤ k.val
+  · simpa using (hzeroArc r hrk).trans (hzeroArc 0 (Nat.zero_le _)).symm
+  · simpa [Nat.sub_sub_self hr] using
+      (hendArc (c.length - r) (by omega)).trans (hendArc 0 (Nat.zero_le _)).symm
 
-private theorem split_compressed_adj_reverse_skip (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : ActiveCycleCopy q) (hi : ¬i.1.val < k.val) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-      (c.getVert (i.1.val + 2)) (c.getVert i.1.val) := by
-  apply (c.splitCompressedMultigraph hc cover q k hlast).underlying_adj.mpr
-  refine ⟨Sum.inr i, ?_⟩
-  change s((c.splitCycleTransition hc cover q k hlast i).before,
-    (c.splitCycleTransition hc cover q k hlast i).after) = _
-  rw [c.splitCycleTransition_before_of_not_lt hc cover q k hlast i hi,
-    c.splitCycleTransition_after_of_not_lt hc cover q k hlast i hi]
-
-private theorem split_partner_ne_forward_original {n : ℕ} [NeZero n]
-    {d : Fin n → ℕ} (q : CyclicParityCompletion d) (k j : Fin n)
-    (hlast : q.copies (cycleLastIndex n) = 0) (hjk : j.val < k.val)
-    (hzero : ∀ h : j.val + 1 < k.val,
-      q.copies ⟨j.val + 1, lt_trans h k.isLt⟩ = 0)
-    (i : ActiveCycleCopy q) : splitPartnerIndex k i.1 ≠ j := by
-  intro heq
-  have hval := congrArg Fin.val heq
-  rw [splitPartnerIndex_val_on_active q k hlast i] at hval
-  have hipos : 0 < i.1.val :=
-    Nat.pos_of_ne_zero (fun h ↦ i.ne_zero q (Fin.ext h))
-  by_cases hik : i.1.val < k.val
-  · simp [hik] at hval
-    have hjnext : j.val + 1 < k.val := by omega
-    have hinext : i.1 = ⟨j.val + 1, lt_trans hjnext k.isLt⟩ := by
-      apply Fin.ext
-      change i.1.val = j.val + 1
-      omega
-    have hone := i.2
-    rw [hinext, hzero hjnext] at hone
-    omega
-  · simp [hik] at hval
-    omega
-
-private theorem split_partner_ne_reverse_original {n : ℕ} [NeZero n]
-    {d : Fin n → ℕ} (q : CyclicParityCompletion d) (k j : Fin n)
-    (hlast : q.copies (cycleLastIndex n) = 0) (hkj : k.val ≤ j.val)
-    (hzero : k.val < j.val →
-      q.copies ⟨j.val - 1, by omega⟩ = 0)
-    (i : ActiveCycleCopy q) : splitPartnerIndex k i.1 ≠ j := by
-  intro heq
-  have hval := congrArg Fin.val heq
-  rw [splitPartnerIndex_val_on_active q k hlast i] at hval
-  have hipos : 0 < i.1.val :=
-    Nat.pos_of_ne_zero (fun h ↦ i.ne_zero q (Fin.ext h))
-  by_cases hik : i.1.val < k.val
-  · simp [hik] at hval
-    omega
-  · simp [hik] at hval
-    have hiend := i.val_add_one_lt q hlast
-    by_cases hkj' : k.val = j.val
-    · omega
-    · have hkjlt : k.val < j.val := by omega
-      have hiprev : i.1 = ⟨j.val - 1, by omega⟩ := by
-        apply Fin.ext
-        change i.1.val = j.val - 1
-        omega
-      have hone := i.2
-      rw [hiprev, hzero hkjlt] at hone
-      omega
-
-private theorem split_forward_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (r : ℕ) (hr : r ≤ k.val) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Reachable
-      (c.getVert r) x := by
-  let selected : ℕ → Prop := fun t ↦
-    ∃ ht : t < c.length, t < k.val ∧ q.copies ⟨t, ht⟩ = 1
-  have hterminal : ¬selected k.val := by
-    rintro ⟨hklen, hkk, hcopy⟩
-    omega
-  have hadj : ∀ i, i < k.val → ¬selected (i + 1) →
-      (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 1)) := by
-    intro i hik hnsel
-    let j : Fin c.length := ⟨i, lt_trans hik k.isLt⟩
-    apply c.split_compressed_adj_original hc cover q k hlast j
-    apply split_partner_ne_forward_original q k j hlast
-    · exact hik
-    · intro hinext
-      have hcopy : q.copies
-          ⟨j.val + 1, lt_trans hinext k.isLt⟩ = 0 := by
-        by_contra hzero
-        have hone : q.copies ⟨j.val + 1, lt_trans hinext k.isLt⟩ = 1 := by
-          have hlt := q.copies_lt_two ⟨j.val + 1, lt_trans hinext k.isLt⟩
-          omega
-        apply hnsel
-        exact ⟨lt_trans hinext k.isLt, hinext, hone⟩
-      exact hcopy
-  have hskip : ∀ i, i + 2 ≤ k.val → selected (i + 1) →
-      (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 2)) := by
-    rintro i hi2 ⟨hi1len, hi1k, hcopy⟩
-    let a : ActiveCycleCopy q := ⟨⟨i + 1, hi1len⟩, hcopy⟩
-    have h := c.split_compressed_adj_forward_skip hc cover q k hlast a hi1k
-    simpa [a] using h
-  have hpath := reachable_of_adj_or_skip
-    (G := (c.splitCompressedMultigraph hc cover q k hlast).underlying)
-    (fun i ↦ c.getVert i) k.val selected hterminal hadj hskip
-  have hroot := hpath 0 (Nat.zero_le k.val)
-  exact (hpath r hr).trans (by simpa using hroot.symm)
-
-private theorem split_reverse_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (r : ℕ) (hkr : k.val ≤ r) (hrn : r < c.length) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Reachable
-      (c.getVert r) x := by
-  let m := c.length - k.val
-  let selected : ℕ → Prop := fun t ↦
-    ∃ i : ActiveCycleCopy q, ¬i.1.val < k.val ∧ i.1.val + t + 1 = c.length
-  have hterminal : ¬selected m := by
-    rintro ⟨i, hik, hi⟩
-    dsimp [m] at hi
-    omega
-  have hadj : ∀ a, a < m → ¬selected (a + 1) →
-      (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-        (c.getVert (c.length - a)) (c.getVert (c.length - (a + 1))) := by
-    intro a ham hnsel
-    let j : Fin c.length := ⟨c.length - a - 1, by
-      have hn := NeZero.pos c.length
-      dsimp [m] at ham
-      omega⟩
-    have hkj : k.val ≤ j.val := by
-      dsimp [j, m] at ham ⊢
-      omega
-    have hnotpaired : ∀ i : ActiveCycleCopy q, splitPartnerIndex k i.1 ≠ j := by
-      apply split_partner_ne_reverse_original q k j hlast hkj
-      intro hkjlt
-      by_contra hzero
-      have hone : q.copies ⟨j.val - 1, by omega⟩ = 1 := by
-        have hlt := q.copies_lt_two ⟨j.val - 1, by omega⟩
-        omega
-      let i : ActiveCycleCopy q := ⟨⟨j.val - 1, by omega⟩, hone⟩
-      apply hnsel
-      refine ⟨i, ?_, ?_⟩
-      · dsimp [i]
-        omega
-      · change (j.val - 1) + (a + 1) + 1 = c.length
-        have hjval : j.val = c.length - a - 1 := rfl
-        omega
-    have horig := c.split_compressed_adj_original hc cover q k hlast j hnotpaired
-    have hsucc : c.getVert (j + 1) = c.getVert (c.length - a) := by
-      congr 1
-      dsimp [j, m] at ham ⊢
-      omega
-    rw [hsucc] at horig
-    exact horig.symm
-  have hskip : ∀ a, a + 2 ≤ m → selected (a + 1) →
-      (c.splitCompressedMultigraph hc cover q k hlast).underlying.Adj
-        (c.getVert (c.length - a)) (c.getVert (c.length - (a + 2))) := by
-    rintro a ha2 ⟨i, hik, hi⟩
-    have h := c.split_compressed_adj_reverse_skip hc cover q k hlast i hik
-    dsimp [m] at ha2
-    convert h using 1 <;> congr 1 <;> omega
-  have hpath := reachable_of_adj_or_skip
-    (G := (c.splitCompressedMultigraph hc cover q k hlast).underlying)
-    (fun t ↦ c.getVert (c.length - t)) m selected hterminal hadj hskip
-  have ht : c.length - r ≤ m := by
-    dsimp [m]
-    omega
-  have hroot := hpath 0 (Nat.zero_le m)
-  have hrpath := hpath (c.length - r) ht
-  simpa [m, Nat.sub_sub_self (Nat.le_of_lt hrn)] using hrpath.trans hroot.symm
-
+/-- Let `c` be a cycle at `x`, let `cover` give trail covers of the components outside `c`, and let
+`q` be a parity completion with no copy at the position `k` (`hk`) or at the last position
+(`hlast`). After the two-arc transitions are compressed, every vertex `v` of `c` (`hv`) is
+reachable from `x`. -/
 private theorem split_cycle_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
+    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0) (hk : q.copies k = 0)
     (v : V) (hv : v ∈ c.support) :
     (c.splitCompressedMultigraph hc cover q k hlast).underlying.Reachable v x := by
-  let i := hc.finLengthEquivSupport.symm ⟨v, hv⟩
-  have hvi : c.getVert i = v := by
-    apply (hc.finLengthEquivSupport_apply i).symm.trans
-    simpa only [i] using
-      congrArg Subtype.val (hc.finLengthEquivSupport.apply_symm_apply ⟨v, hv⟩)
-  rw [← hvi]
-  by_cases hik : i.val ≤ k.val
-  · exact c.split_forward_reachable_root hc cover q k hlast i.val hik
-  · exact c.split_reverse_reachable_root hc cover q k hlast i.val
-      (by omega) i.isLt
+  have hskip := (c.augmentedTrailMultigraph cover q).compressTransitions_adj_before_after
+    (c.splitCycleTransition hc cover q k hlast)
+  exact c.reachable_root_of_adj_or_skip k (fun i : ActiveCycleCopy q ↦ i.1)
+    (fun i ↦ i.ne_zero q) (fun i ↦ i.val_add_one_lt q hlast)
+    (fun i ↦ i.ne_of_copies_eq_zero q k hk)
+    (fun j _ hj ↦ (c.augmentedTrailMultigraph cover q).compressTransitions_adj_of_ne _
+      (c.augmentedTrailMultigraph_ends_original cover q j)
+      (fun i ↦ by simpa [augmentedOriginalEdge] using hj i)
+      (fun i ↦ by simp [augmentedOriginalEdge, augmentedCopiedEdge]))
+    (fun i hi ↦ by
+      rw [← c.splitCycleTransition_before_of_lt hc cover q k hlast i hi,
+        ← c.splitCycleTransition_after_of_lt hc cover q k hlast i hi]
+      exact hskip i)
+    (fun i hi ↦ by
+      rw [← c.splitCycleTransition_before_of_not_lt hc cover q k hlast i hi,
+        ← c.splitCycleTransition_after_of_not_lt hc cover q k hlast i hi]
+      exact hskip i) hv
 
-private noncomputable def splitCompressedCoverHom (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (D : c.outsideGraph.ConnectedComponent) :
-    (cover D).multigraph.underlying →g
-      (c.splitCompressedMultigraph hc cover q k hlast).underlying where
-  toFun := id
-  map_rel' := by
-    intro u v huv
-    obtain ⟨e, he⟩ := (cover D).multigraph.underlying_adj.mp huv
-    apply (c.splitCompressedMultigraph hc cover q k hlast).underlying_adj.mpr
-    refine ⟨Sum.inl ⟨c.augmentedCoverEdge cover q D e, ?_⟩, ?_⟩
-    · rintro ⟨⟨i, side⟩, hi⟩
-      have hside : side = 0 ∨ side = 1 := by
-        have hval : side.val = 0 ∨ side.val = 1 := by omega
-        exact hval.imp Fin.ext Fin.ext
-      rcases hside with rfl | rfl
-      · simp [EdgeIndexedMultigraph.transitionEdge, augmentedCoverEdge,
-          augmentedOriginalEdge] at hi
-      · simp [EdgeIndexedMultigraph.transitionEdge, augmentedCoverEdge,
-          augmentedCopiedEdge] at hi
-    · exact (c.augmentedTrailMultigraph_ends_cover cover q D e).trans he
-
-/-- Compressing the two root-to-`k` transition families preserves connectedness. -/
+/-- Let `c` be a cycle at `x`, let `cover` give trail covers of the components outside `c`, and let
+`q` be a parity completion with no copy at the position `k` (`hk`) or at the last position
+(`hlast`). Compressing the two root-to-`k` transition families preserves connectedness. -/
 private theorem splitCompressedMultigraph_connected (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0) :
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Connected := by
-  exact c.connected_of_cycle_reachable_and_component_covers cover
-    (c.splitCompressedMultigraph hc cover q k hlast).underlying
-    (c.split_cycle_reachable_root hc cover q k hlast)
-    (c.splitCompressedCoverHom hc cover q k hlast) (by intros; rfl)
+    (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0) (hk : q.copies k = 0) :
+    (c.splitCompressedMultigraph hc cover q k hlast).underlying.Connected :=
+  c.connected_of_cycle_reachable_and_component_covers cover _
+    (c.split_cycle_reachable_root hc cover q k hlast hk)
+    (fun D e _ _ he ↦ (c.augmentedTrailMultigraph cover q).compressTransitions_adj_of_ne _
+      ((c.augmentedTrailMultigraph_ends_cover cover q D e).trans he)
+      (fun i ↦ by simp [augmentedCoverEdge, augmentedOriginalEdge])
+      (fun i ↦ by simp [augmentedCoverEdge, augmentedCopiedEdge]))
 
-private theorem forwardLast_original_not_paired (c : G.Walk x x) (hc : c.IsCycle)
+/-- Let `c` be a cycle at `x`, let `cover` give trail covers of the components outside `c`, and let
+`q` be a parity completion with a copy at the last position (`hlast`). After that copy and its
+original are deleted and all forward transitions are compressed, every vertex `v` of `c` (`hv`) is
+reachable from `x`. -/
+private theorem forwardLast_cycle_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1) (j : Fin c.length)
-    (hjcut : j ≠ cycleLastIndex c.length)
-    (hj : ∀ i : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast),
-      i.1.1 - 1 ≠ j) :
-    c.cutOriginalEdge cover q (lastActiveCycleCopy q hlast) j (by
-      simpa [lastActiveCycleCopy] using hjcut) ∉ Set.range
-      ((c.cutAugmentedTrailMultigraph cover q
-        (lastActiveCycleCopy q hlast)).transitionEdge
-        (c.forwardLastCutCycleTransition hc cover q hlast)) := by
-  rintro ⟨⟨i, side⟩, he⟩
-  have hside : side = 0 ∨ side = 1 := by
-    have hval : side.val = 0 ∨ side.val = 1 := by omega
-    exact hval.imp Fin.ext Fin.ext
-  rcases hside with rfl | rfl
-  · apply hj i
-    have hval := congrArg Subtype.val he
-    simpa [EdgeIndexedMultigraph.transitionEdge, forwardLastCutCycleTransition,
-      cutOriginalEdge, augmentedOriginalEdge] using hval
-  · have hval := congrArg Subtype.val he
-    simp [EdgeIndexedMultigraph.transitionEdge, forwardLastCutCycleTransition,
-      cutOriginalEdge, cutCopiedEdge, augmentedOriginalEdge,
-      augmentedCopiedEdge] at hval
-
-private theorem forwardLast_compressed_adj_original (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1) (j : Fin c.length)
-    (hjcut : j ≠ cycleLastIndex c.length)
-    (hj : ∀ i : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast),
-      i.1.1 - 1 ≠ j) :
-    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Adj
-      (c.getVert j) (c.getVert (j + 1)) := by
+    (hlast : q.copies (cycleLastIndex c.length) = 1) (v : V) (hv : v ∈ c.support) :
+    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Reachable v x := by
   let cut := lastActiveCycleCopy q hlast
-  have hjcut' : j ≠ cut.1 := by simpa [cut, lastActiveCycleCopy] using hjcut
-  apply (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying_adj.mpr
-  exact ⟨Sum.inl ⟨c.cutOriginalEdge cover q cut j hjcut',
-    c.forwardLast_original_not_paired hc cover q hlast j hjcut hj⟩,
-    c.cutAugmentedTrailMultigraph_ends_original cover q cut j hjcut'⟩
-
-private theorem forwardLast_compressed_adj_skip (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1)
-    (i : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast)) :
-    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Adj
-      (c.getVert (i.1.1.val - 1)) (c.getVert (i.1.1.val + 1)) := by
-  apply (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying_adj.mpr
-  refine ⟨Sum.inr i, ?_⟩
-  change s((c.forwardLastCutCycleTransition hc cover q hlast i).before,
-    (c.forwardLastCutCycleTransition hc cover q hlast i).after) = _
-  rw [c.forwardLastCutCycleTransition_before hc cover q hlast i,
-    c.forwardLastCutCycleTransition_after hc cover q hlast i]
-
-private theorem forwardLast_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1)
-    (r : ℕ) (hr : r ≤ c.length - 1) :
-    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Reachable
-      (c.getVert r) x := by
-  let m := c.length - 1
-  let selected : ℕ → Prop := fun t ↦
-    ∃ ht : t < c.length, t < m ∧ q.copies ⟨t, ht⟩ = 1
-  have hterminal : ¬selected m := by
-    rintro ⟨hmlen, hmm, hcopy⟩
-    omega
-  have hadj : ∀ i, i < m → ¬selected (i + 1) →
-      (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 1)) := by
-    intro i him hnsel
-    let j : Fin c.length := ⟨i, by dsimp [m] at him; omega⟩
-    have hjcut : j ≠ cycleLastIndex c.length := by
-      intro heq
-      have hval := congrArg Fin.val heq
-      dsimp [j, cycleLastIndex, m] at hval him
-      omega
-    apply c.forwardLast_compressed_adj_original hc cover q hlast j hjcut
-    intro a heq
-    have hval := congrArg Fin.val heq
-    have hapos : 0 < a.1.1.val :=
-      Nat.pos_of_ne_zero (fun h ↦ a.1.ne_zero q (Fin.ext h))
-    rw [Fin.val_sub_one_of_ne_zero (a.1.ne_zero q)] at hval
-    dsimp [j] at hval
-    have hauncut : a.1.1 ≠ cycleLastIndex c.length := by
-      simpa [lastActiveCycleCopy] using a.2
-    have halt : a.1.1.val < m := by
-      have hne : a.1.1.val ≠ c.length - 1 := fun h ↦ hauncut (Fin.ext h)
-      dsimp [m]
-      omega
-    have haveq : a.1.1.val = i + 1 := by omega
-    apply hnsel
-    have hi1len : i + 1 < c.length := by rw [← haveq]; exact a.1.1.isLt
-    have hi1m : i + 1 < m := by rwa [← haveq]
-    refine ⟨hi1len, hi1m, ?_⟩
-    rw [show (⟨i + 1, hi1len⟩ : Fin c.length) = a.1.1 by exact Fin.ext haveq.symm]
-    exact a.1.2
-  have hskip : ∀ i, i + 2 ≤ m → selected (i + 1) →
-      (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 2)) := by
-    rintro i hi2 ⟨hi1len, hi1m, hcopy⟩
-    let a : ActiveCycleCopy q := ⟨⟨i + 1, hi1len⟩, hcopy⟩
-    have hane : a.1 ≠ (lastActiveCycleCopy q hlast).1 := by
-      intro heq
-      have hval := congrArg Fin.val heq
-      dsimp [a, lastActiveCycleCopy, cycleLastIndex, m] at hval hi1m
-      omega
-    let a' : UncutActiveCycleCopy q (lastActiveCycleCopy q hlast) := ⟨a, hane⟩
-    have h := c.forwardLast_compressed_adj_skip hc cover q hlast a'
-    change (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Adj
-      (c.getVert ((i + 1) - 1)) (c.getVert ((i + 1) + 1)) at h
-    convert h using 1
-    all_goals congr 1
-  have hpath := reachable_of_adj_or_skip
-    (G := (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying)
-    (fun i ↦ c.getVert i) m selected hterminal hadj hskip
-  have hroot := hpath 0 (Nat.zero_le m)
-  exact (hpath r hr).trans (by simpa using hroot.symm)
-
-private noncomputable def forwardLastCompressedCoverHom (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (hlast : q.copies (cycleLastIndex c.length) = 1)
-    (D : c.outsideGraph.ConnectedComponent) :
-    (cover D).multigraph.underlying →g
-      (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying where
-  toFun := id
-  map_rel' := by
-    intro u v huv
-    obtain ⟨e, he⟩ := (cover D).multigraph.underlying_adj.mp huv
-    let cut := lastActiveCycleCopy q hlast
-    let edge := c.cutCoverEdge cover q cut D e
-    apply (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying_adj.mpr
-    refine ⟨Sum.inl ⟨edge, ?_⟩, ?_⟩
-    · rintro ⟨⟨i, side⟩, hi⟩
-      have hval := congrArg Subtype.val hi
-      have hside : side = 0 ∨ side = 1 := by
-        have hsval : side.val = 0 ∨ side.val = 1 := by omega
-        exact hsval.imp Fin.ext Fin.ext
-      rcases hside with rfl | rfl
-      · have hcycle : c.augmentedCoverEdge cover q D e =
-            c.augmentedOriginalEdge cover q (i.1.1 - 1) := by
-          simpa [edge, EdgeIndexedMultigraph.transitionEdge,
-            forwardLastCutCycleTransition, cutCoverEdge, cutOriginalEdge] using hval.symm
-        simp [augmentedCoverEdge, augmentedOriginalEdge] at hcycle
-      · have hcycle : c.augmentedCoverEdge cover q D e =
-            c.augmentedCopiedEdge cover q i.1.2 := by
-          simpa [edge, EdgeIndexedMultigraph.transitionEdge,
-            forwardLastCutCycleTransition, cutCoverEdge, cutCopiedEdge] using hval.symm
-        simp [augmentedCoverEdge, augmentedCopiedEdge] at hcycle
-    · exact (c.cutAugmentedTrailMultigraph_ends_cover cover q cut D e).trans he
+  have hilast (i : UncutActiveCycleCopy q cut) : i.1.1.val + 1 < c.length :=
+    fin_val_add_one_lt_of_ne_cycleLastIndex i.1.1 i.2
+  have hlt (i : UncutActiveCycleCopy q cut) : i.1.1.val < cut.1.val :=
+    Nat.lt_sub_of_add_lt (hilast i)
+  have hskip := (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions_adj_before_after
+    (c.forwardLastCutCycleTransition hc cover q hlast)
+  exact c.reachable_root_of_adj_or_skip cut.1 (fun i : UncutActiveCycleCopy q cut ↦ i.1.1)
+    (fun i ↦ i.1.ne_zero q) hilast (fun i ↦ i.2)
+    (fun j hjcut hj ↦ (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions_adj_of_ne _
+      (c.cutAugmentedTrailMultigraph_ends_original cover q cut j hjcut)
+      (fun i h ↦ hj i (by
+        rw [splitPartnerIndex, ite_eq_left (hlt i)]
+        simpa [forwardLastCutCycleTransition, cutOriginalEdge, augmentedOriginalEdge] using
+          congrArg Subtype.val h))
+      (fun i h ↦ by
+        simpa [cutOriginalEdge, cutCopiedEdge, augmentedOriginalEdge, augmentedCopiedEdge] using
+          congrArg Subtype.val h))
+    (fun i _ ↦ hskip i) (fun i hi ↦ absurd (hlt i) hi) hv
 
 /-- Deleting the copied closing edge and compressing all forward transitions preserves
 connectedness. -/
@@ -3811,305 +3481,49 @@ private theorem forwardLastCutCompressedMultigraph_connected (c : G.Walk x x)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
     (hlast : q.copies (cycleLastIndex c.length) = 1) :
-    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Connected := by
-  have hcycle : ∀ v, v ∈ c.support →
-      (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Reachable v x := by
-    intro v hv
-    let i := hc.finLengthEquivSupport.symm ⟨v, hv⟩
-    have hvi : c.getVert i = v := by
-      apply (hc.finLengthEquivSupport_apply i).symm.trans
-      simpa only [i] using
-        congrArg Subtype.val (hc.finLengthEquivSupport.apply_symm_apply ⟨v, hv⟩)
-    rw [← hvi]
-    apply c.forwardLast_reachable_root hc cover q hlast i.val
-    omega
-  exact c.connected_of_cycle_reachable_and_component_covers cover
-    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying hcycle
-    (c.forwardLastCompressedCoverHom hc cover q hlast) (by intros; rfl)
+    (c.forwardLastCutCompressedMultigraph hc cover q hlast).underlying.Connected :=
+  c.connected_of_cycle_reachable_and_component_covers cover _
+    (c.forwardLast_cycle_reachable_root hc cover q hlast)
+    (fun D e _ _ he ↦ (c.cutAugmentedTrailMultigraph cover q
+        (lastActiveCycleCopy q hlast)).compressTransitions_adj_of_ne _
+      ((c.cutAugmentedTrailMultigraph_ends_cover cover q _ D e).trans he)
+      (fun i h ↦ by
+        simpa [forwardLastCutCycleTransition, cutOriginalEdge, cutCoverEdge,
+          augmentedOriginalEdge, augmentedCoverEdge] using congrArg Subtype.val h)
+      (fun i h ↦ by
+        simpa [cutCopiedEdge, cutCoverEdge, augmentedCopiedEdge, augmentedCoverEdge] using
+          congrArg Subtype.val h))
 
-private theorem cutSplit_original_not_paired (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (j : Fin c.length) (hjcut : j ≠ cut.1)
-    (hj : ∀ i : UncutActiveCycleCopy q cut,
-      splitPartnerIndex cut.1 i.1.1 ≠ j) :
-    c.cutOriginalEdge cover q cut j hjcut ∉ Set.range
-      ((c.cutAugmentedTrailMultigraph cover q cut).transitionEdge
-        (c.cutSplitCycleTransition hc cover q cut hlast)) := by
-  rintro ⟨⟨i, side⟩, he⟩
-  have hside : side = 0 ∨ side = 1 := by
-    have hval : side.val = 0 ∨ side.val = 1 := by omega
-    exact hval.imp Fin.ext Fin.ext
-  rcases hside with rfl | rfl
-  · apply hj i
-    have hval := congrArg Subtype.val he
-    simpa [EdgeIndexedMultigraph.transitionEdge, cutSplitCycleTransition,
-      EdgeIndexedMultigraph.ParallelPair.liftTransition, cutOriginalEdge,
-      augmentedOriginalEdge] using hval
-  · have hval := congrArg Subtype.val he
-    simp [EdgeIndexedMultigraph.transitionEdge, cutSplitCycleTransition,
-      EdgeIndexedMultigraph.ParallelPair.liftTransition, cutOriginalEdge,
-      augmentedOriginalEdge, augmentedCopiedEdge] at hval
-
-private theorem cutSplit_compressed_adj_original (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (j : Fin c.length) (hjcut : j ≠ cut.1)
-    (hj : ∀ i : UncutActiveCycleCopy q cut,
-      splitPartnerIndex cut.1 i.1.1 ≠ j) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-      (c.getVert j) (c.getVert (j + 1)) := by
-  apply (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying_adj.mpr
-  exact ⟨Sum.inl ⟨c.cutOriginalEdge cover q cut j hjcut,
-    c.cutSplit_original_not_paired hc cover q cut hlast j hjcut hj⟩,
-    c.cutAugmentedTrailMultigraph_ends_original cover q cut j hjcut⟩
-
-private theorem cutSplit_compressed_adj_forward_skip (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : UncutActiveCycleCopy q cut) (hi : i.1.1.val < cut.1.val) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-      (c.getVert (i.1.1.val - 1)) (c.getVert (i.1.1.val + 1)) := by
-  apply (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying_adj.mpr
-  refine ⟨Sum.inr i, ?_⟩
-  change s((c.cutSplitCycleTransition hc cover q cut hlast i).before,
-    (c.cutSplitCycleTransition hc cover q cut hlast i).after) = _
-  rw [c.cutSplitCycleTransition_before, c.cutSplitCycleTransition_after,
-    c.splitCycleTransition_before_of_lt hc cover q cut.1 hlast i.1 hi,
-    c.splitCycleTransition_after_of_lt hc cover q cut.1 hlast i.1 hi]
-
-private theorem cutSplit_compressed_adj_reverse_skip (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (i : UncutActiveCycleCopy q cut) (hi : ¬i.1.1.val < cut.1.val) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-      (c.getVert (i.1.1.val + 2)) (c.getVert i.1.1.val) := by
-  apply (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying_adj.mpr
-  refine ⟨Sum.inr i, ?_⟩
-  change s((c.cutSplitCycleTransition hc cover q cut hlast i).before,
-    (c.cutSplitCycleTransition hc cover q cut hlast i).after) = _
-  rw [c.cutSplitCycleTransition_before, c.cutSplitCycleTransition_after,
-    c.splitCycleTransition_before_of_not_lt hc cover q cut.1 hlast i.1 hi,
-    c.splitCycleTransition_after_of_not_lt hc cover q cut.1 hlast i.1 hi]
-
-private theorem cutSplit_forward_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (r : ℕ) (hr : r ≤ cut.1.val) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Reachable
-      (c.getVert r) x := by
-  let selected : ℕ → Prop := fun t ↦
-    ∃ ht : t < c.length, t < cut.1.val ∧ q.copies ⟨t, ht⟩ = 1
-  have hterminal : ¬selected cut.1.val := by
-    rintro ⟨hlen, hlt, hcopy⟩
-    omega
-  have hadj : ∀ i, i < cut.1.val → ¬selected (i + 1) →
-      (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 1)) := by
-    intro i hicut hnsel
-    let j : Fin c.length := ⟨i, lt_trans hicut cut.1.isLt⟩
-    have hjcut : j ≠ cut.1 := by
-      intro heq
-      have hval := congrArg Fin.val heq
-      dsimp [j] at hval
-      omega
-    apply c.cutSplit_compressed_adj_original hc cover q cut hlast j hjcut
-    intro a
-    apply split_partner_ne_forward_original q cut.1 j hlast hicut
-    intro hinext
-    by_contra hzero
-    have hone : q.copies ⟨j.val + 1, lt_trans hinext cut.1.isLt⟩ = 1 := by
-      have hlt := q.copies_lt_two ⟨j.val + 1, lt_trans hinext cut.1.isLt⟩
-      omega
-    apply hnsel
-    exact ⟨lt_trans hinext cut.1.isLt, hinext, hone⟩
-  have hskip : ∀ i, i + 2 ≤ cut.1.val → selected (i + 1) →
-      (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-        (c.getVert i) (c.getVert (i + 2)) := by
-    rintro i hi2 ⟨hi1len, hi1cut, hcopy⟩
-    let a : ActiveCycleCopy q := ⟨⟨i + 1, hi1len⟩, hcopy⟩
-    have hane : a.1 ≠ cut.1 := by
-      intro heq
-      have hval := congrArg Fin.val heq
-      dsimp [a] at hval
-      omega
-    let a' : UncutActiveCycleCopy q cut := ⟨a, hane⟩
-    have h := c.cutSplit_compressed_adj_forward_skip hc cover q cut hlast a' hi1cut
-    change (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-      (c.getVert ((i + 1) - 1)) (c.getVert ((i + 1) + 1)) at h
-    convert h using 1
-    all_goals congr 1
-  have hpath := reachable_of_adj_or_skip
-    (G := (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying)
-    (fun i ↦ c.getVert i) cut.1.val selected hterminal hadj hskip
-  have hroot := hpath 0 (Nat.zero_le cut.1.val)
-  exact (hpath r hr).trans (by simpa using hroot.symm)
-
-private theorem cut_split_partner_ne_reverse_original {n : ℕ} [NeZero n]
-    {d : Fin n → ℕ} (q : CyclicParityCompletion d) (cut : ActiveCycleCopy q)
-    (j : Fin n) (hlast : q.copies (cycleLastIndex n) = 0)
-    (hcutj : cut.1.val < j.val)
-    (hzero : cut.1.val + 1 < j.val → q.copies ⟨j.val - 1, by omega⟩ = 0)
-    (i : UncutActiveCycleCopy q cut) :
-    splitPartnerIndex cut.1 i.1.1 ≠ j := by
-  intro heq
-  have hval := congrArg Fin.val heq
-  rw [splitPartnerIndex_val_on_active q cut.1 hlast i.1] at hval
-  have hipos : 0 < i.1.1.val :=
-    Nat.pos_of_ne_zero (fun h ↦ i.1.ne_zero q (Fin.ext h))
-  by_cases hik : i.1.1.val < cut.1.val
-  · simp [hik] at hval
-    omega
-  · simp [hik] at hval
-    by_cases hjnext : j.val = cut.1.val + 1
-    · apply i.2
-      apply Fin.ext
-      omega
-    · have hcutj' : cut.1.val + 1 < j.val := by omega
-      have hiprev : i.1.1 = ⟨j.val - 1, by omega⟩ := by
-        apply Fin.ext
-        change i.1.1.val = j.val - 1
-        omega
-      have hone := i.1.2
-      rw [hiprev, hzero hcutj'] at hone
-      omega
-
-private theorem cutSplit_reverse_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (r : ℕ) (hcutr : cut.1.val + 1 ≤ r) (hrn : r < c.length) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Reachable
-      (c.getVert r) x := by
-  let m := c.length - (cut.1.val + 1)
-  let selected : ℕ → Prop := fun t ↦
-    ∃ i : UncutActiveCycleCopy q cut,
-      ¬i.1.1.val < cut.1.val ∧ i.1.1.val + t + 1 = c.length
-  have hterminal : ¬selected m := by
-    rintro ⟨i, hik, hi⟩
-    have hval : i.1.1.val = cut.1.val := by
-      dsimp [m] at hi
-      omega
-    exact i.2 (Fin.ext hval)
-  have hadj : ∀ a, a < m → ¬selected (a + 1) →
-      (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-        (c.getVert (c.length - a)) (c.getVert (c.length - (a + 1))) := by
-    intro a ham hnsel
-    let j : Fin c.length := ⟨c.length - a - 1, by
-      have hn := NeZero.pos c.length
-      dsimp [m] at ham
-      omega⟩
-    have hcutj : cut.1.val < j.val := by
-      dsimp [j, m] at ham ⊢
-      omega
-    have hjcut : j ≠ cut.1 := fun h ↦ by
-      have hval := congrArg Fin.val h
-      omega
-    have hnotpaired : ∀ i : UncutActiveCycleCopy q cut,
-        splitPartnerIndex cut.1 i.1.1 ≠ j := by
-      intro i
-      apply cut_split_partner_ne_reverse_original q cut j hlast hcutj
-      intro hcutj'
-      by_contra hzero
-      have hone : q.copies ⟨j.val - 1, by omega⟩ = 1 := by
-        have hlt := q.copies_lt_two ⟨j.val - 1, by omega⟩
-        omega
-      let i' : ActiveCycleCopy q := ⟨⟨j.val - 1, by omega⟩, hone⟩
-      have hine : i'.1 ≠ cut.1 := by
-        intro heq
-        have hval := congrArg Fin.val heq
-        dsimp [i'] at hval
-        omega
-      apply hnsel
-      refine ⟨⟨i', hine⟩, ?_, ?_⟩
-      · dsimp [i']
-        omega
-      · change (j.val - 1) + (a + 1) + 1 = c.length
-        have hjval : j.val = c.length - a - 1 := rfl
-        omega
-    have horig :=
-      c.cutSplit_compressed_adj_original hc cover q cut hlast j hjcut hnotpaired
-    have hsucc : c.getVert (j + 1) = c.getVert (c.length - a) := by
-      congr 1
-      dsimp [j, m] at ham ⊢
-      omega
-    rw [hsucc] at horig
-    exact horig.symm
-  have hskip : ∀ a, a + 2 ≤ m → selected (a + 1) →
-      (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Adj
-        (c.getVert (c.length - a)) (c.getVert (c.length - (a + 2))) := by
-    rintro a ha2 ⟨i, hik, hi⟩
-    have h := c.cutSplit_compressed_adj_reverse_skip hc cover q cut hlast i hik
-    dsimp [m] at ha2
-    convert h using 1 <;> congr 1 <;> omega
-  have hpath := reachable_of_adj_or_skip
-    (G := (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying)
-    (fun t ↦ c.getVert (c.length - t)) m selected hterminal hadj hskip
-  have ht : c.length - r ≤ m := by
-    dsimp [m]
-    omega
-  have hroot := hpath 0 (Nat.zero_le m)
-  have hrpath := hpath (c.length - r) ht
-  simpa [m, Nat.sub_sub_self (Nat.le_of_lt hrn)] using hrpath.trans hroot.symm
-
+/-- Let `c` be a cycle at `x`, let `cover` give trail covers of the components outside `c`, and let
+`q` be a parity completion with a copy at `cut` and none at the last position (`hlast`). After the
+copy at `cut` and its original are deleted and the remaining two-arc transitions are compressed,
+every vertex `v` of `c` (`hv`) is reachable from `x`. -/
 private theorem cutSplit_cycle_reachable_root (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
     (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
     (v : V) (hv : v ∈ c.support) :
     (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Reachable v x := by
-  let i := hc.finLengthEquivSupport.symm ⟨v, hv⟩
-  have hvi : c.getVert i = v := by
-    apply (hc.finLengthEquivSupport_apply i).symm.trans
-    simpa only [i] using
-      congrArg Subtype.val (hc.finLengthEquivSupport.apply_symm_apply ⟨v, hv⟩)
-  rw [← hvi]
-  by_cases hicut : i.val ≤ cut.1.val
-  · exact c.cutSplit_forward_reachable_root hc cover q cut hlast i.val hicut
-  · exact c.cutSplit_reverse_reachable_root hc cover q cut hlast i.val
-      (by omega) i.isLt
-
-private noncomputable def cutSplitCompressedCoverHom (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (D : c.outsideGraph.ConnectedComponent) :
-    (cover D).multigraph.underlying →g
-      (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying where
-  toFun := id
-  map_rel' := by
-    intro u v huv
-    obtain ⟨e, he⟩ := (cover D).multigraph.underlying_adj.mp huv
-    let edge := c.cutCoverEdge cover q cut D e
-    apply (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying_adj.mpr
-    refine ⟨Sum.inl ⟨edge, ?_⟩, ?_⟩
-    · rintro ⟨⟨i, side⟩, hi⟩
-      have hval := congrArg Subtype.val hi
-      have hside : side = 0 ∨ side = 1 := by
-        have hsval : side.val = 0 ∨ side.val = 1 := by omega
-        exact hsval.imp Fin.ext Fin.ext
-      rcases hside with rfl | rfl
-      · have hcycle : c.augmentedCoverEdge cover q D e =
-            c.augmentedOriginalEdge cover q (splitPartnerIndex cut.1 i.1.1) := by
-          simpa [edge, EdgeIndexedMultigraph.transitionEdge,
-            cutSplitCycleTransition, EdgeIndexedMultigraph.ParallelPair.liftTransition,
-            cutCoverEdge, cutOriginalEdge] using hval.symm
-        simp [augmentedCoverEdge, augmentedOriginalEdge] at hcycle
-      · have hcycle : c.augmentedCoverEdge cover q D e =
-            c.augmentedCopiedEdge cover q i.1.2 := by
-          simpa [edge, EdgeIndexedMultigraph.transitionEdge,
-            cutSplitCycleTransition, EdgeIndexedMultigraph.ParallelPair.liftTransition,
-            cutCoverEdge, cutCopiedEdge] using hval.symm
-        simp [augmentedCoverEdge, augmentedCopiedEdge] at hcycle
-    · exact (c.cutAugmentedTrailMultigraph_ends_cover cover q cut D e).trans he
+  have hskip := (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions_adj_before_after
+    (c.cutSplitCycleTransition hc cover q cut hlast)
+  exact c.reachable_root_of_adj_or_skip cut.1 (fun i : UncutActiveCycleCopy q cut ↦ i.1.1)
+    (fun i ↦ i.1.ne_zero q) (fun i ↦ i.1.val_add_one_lt q hlast) (fun i ↦ i.2)
+    (fun j hjcut hj ↦ (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions_adj_of_ne _
+      (c.cutAugmentedTrailMultigraph_ends_original cover q cut j hjcut)
+      (fun i h ↦ hj i (by
+        simpa [cutSplitCycleTransition, EdgeIndexedMultigraph.ParallelPair.liftTransition,
+          cutOriginalEdge, augmentedOriginalEdge] using congrArg Subtype.val h))
+      (fun i h ↦ by
+        simpa [cutOriginalEdge, cutCopiedEdge, augmentedOriginalEdge, augmentedCopiedEdge] using
+          congrArg Subtype.val h))
+    (fun i hi ↦ by
+      rw [← c.splitCycleTransition_before_of_lt hc cover q cut.1 hlast i.1 hi,
+        ← c.splitCycleTransition_after_of_lt hc cover q cut.1 hlast i.1 hi]
+      exact hskip i)
+    (fun i hi ↦ by
+      rw [← c.splitCycleTransition_before_of_not_lt hc cover q cut.1 hlast i.1 hi,
+        ← c.splitCycleTransition_after_of_not_lt hc cover q cut.1 hlast i.1 hi]
+      exact hskip i) hv
 
 /-- Deleting the copied edge at the arc endpoint and compressing the remaining two-arc
 transitions preserves connectedness. -/
@@ -4117,11 +3531,17 @@ private theorem cutSplitCompressedMultigraph_connected (c : G.Walk x x) (hc : c.
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
     (cut : ActiveCycleCopy q) (hlast : q.copies (cycleLastIndex c.length) = 0) :
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Connected := by
-  exact c.connected_of_cycle_reachable_and_component_covers cover
-    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying
+    (c.cutSplitCompressedMultigraph hc cover q cut hlast).underlying.Connected :=
+  c.connected_of_cycle_reachable_and_component_covers cover _
     (c.cutSplit_cycle_reachable_root hc cover q cut hlast)
-    (c.cutSplitCompressedCoverHom hc cover q cut hlast) (by intros; rfl)
+    (fun D e _ _ he ↦ (c.cutAugmentedTrailMultigraph cover q cut).compressTransitions_adj_of_ne _
+      ((c.cutAugmentedTrailMultigraph_ends_cover cover q cut D e).trans he)
+      (fun i h ↦ by
+        simpa [cutSplitCycleTransition, EdgeIndexedMultigraph.ParallelPair.liftTransition,
+          cutCoverEdge, augmentedOriginalEdge, augmentedCoverEdge] using congrArg Subtype.val h)
+      (fun i h ↦ by
+        simpa [cutCopiedEdge, cutCoverEdge, augmentedCopiedEdge, augmentedCoverEdge] using
+          congrArg Subtype.val h))
 
 end Walk
 
@@ -4138,13 +3558,17 @@ universe u
 
 variable {V : Type u} {G : SimpleGraph V} {x : V}
 
-/-- The compressed two-arc transition multigraph has an Euler circuit. -/
+/-- Let `c` be a cycle in a graph on finitely many vertices, let `cover` give trail covers of the
+components outside `c`, and suppose its parity completion has no copy at the position `k` (`hk`) or
+at the last position (`hlast`). Then the compressed two-arc transition multigraph has an Euler
+circuit. -/
 private theorem exists_split_compressed_eulerian [Finite V] (c : G.Walk x x)
     (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] (k : Fin c.length)
     (hlast : (c.cycleEulerizationCompletion hc cover).copies
-      (cycleLastIndex c.length) = 0) :
+      (cycleLastIndex c.length) = 0)
+    (hk : (c.cycleEulerizationCompletion hc cover).copies k = 0) :
     let q := c.cycleEulerizationCompletion hc cover
     let M := c.augmentedTrailMultigraph cover q
     let transition := c.splitCycleTransition hc cover q k hlast
@@ -4162,7 +3586,7 @@ private theorem exists_split_compressed_eulerian [Finite V] (c : G.Walk x x)
     apply M.compressTransitions_even_degree transition hinj
     exact c.cycleEulerization_even_degree hc cover
   exact (M.compressTransitions transition).exists_indexedEulerian
-    (c.splitCompressedMultigraph_connected hc cover q k hlast) heven
+    (c.splitCompressedMultigraph_connected hc cover q k hlast hk) heven
 
 /-- The compressed closing-edge-cut transition multigraph has an Euler circuit. -/
 private theorem exists_forwardLastCut_compressed_eulerian [Finite V]
@@ -5492,22 +4916,8 @@ private theorem cutSplitCycleAnchor_inc (c : G.Walk x x)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
     (cut : ActiveCycleCopy q) (i : Fin c.length) :
     (c.cutAugmentedTrailMultigraph cover q cut).Inc (c.getVert i)
-      (c.cutSplitCycleAnchor cover q cut i) := by
-  change c.getVert i ∈
-    (c.cutAugmentedTrailMultigraph cover q cut).ends
-      (c.cutOriginalEdge cover q cut (splitCycleAnchorIndex cut.1 i) _)
-  rw [c.cutAugmentedTrailMultigraph_ends_original, Sym2.mem_iff]
-  by_cases hi : i = 0
-  · simp [splitCycleAnchorIndex, hi]
-  · by_cases hik : i.val ≤ cut.1.val
-    · right
-      simp only [splitCycleAnchorIndex, hi, hik, ↓reduceIte]
-      rw [Fin.val_sub_one_of_ne_zero hi]
-      congr 1
-      have hipos : 0 < i.val := Nat.pos_of_ne_zero (fun h ↦ hi (Fin.ext h))
-      omega
-    · left
-      simp [splitCycleAnchorIndex, hi, hik]
+      (c.cutSplitCycleAnchor cover q cut i) :=
+  c.splitCycleAnchor_inc cover q cut.1 i
 
 /-- Every retained original cycle edge is anchored at its endpoint away from the split. -/
 private theorem exists_cutSplitCycleAnchor_eq_original (c : G.Walk x x)
@@ -5519,49 +4929,42 @@ private theorem exists_cutSplitCycleAnchor_eq_original (c : G.Walk x x)
       (c.cutAugmentedTrailMultigraph cover q cut).Inc (c.getVert i)
         (c.cutOriginalEdge cover q cut j hj) ∧
       c.cutSplitCycleAnchor cover q cut i =
-        c.cutOriginalEdge cover q cut j hj := by
-  by_cases hlt : j.val < cut.1.val
-  · have hbound : j.val + 1 < c.length := lt_of_le_of_lt hlt cut.1.isLt
-    let i : Fin c.length := ⟨j.val + 1, hbound⟩
-    have hi0 : i ≠ 0 := by
-      intro h
-      have hval := congrArg Fin.val h
-      simp [i] at hval
-    have hik : i.val ≤ cut.1.val := by simp [i]; omega
-    have hindex : splitCycleAnchorIndex cut.1 i = j := by
-      apply Fin.ext
-      rw [splitCycleAnchorIndex, ite_eq_right hi0, ite_eq_left hik,
-        Fin.val_sub_one_of_ne_zero hi0]
-      simp [i]
-    refine ⟨i, hi0, ?_, ?_⟩
-    · change c.getVert i ∈
-        (c.cutAugmentedTrailMultigraph cover q cut).ends
-          (c.cutOriginalEdge cover q cut j hj)
-      rw [c.cutAugmentedTrailMultigraph_ends_original, Sym2.mem_iff]
+        c.cutOriginalEdge cover q cut j hj :=
+  let ⟨i, hi, hinc, hanchor⟩ := c.exists_splitCycleAnchor_eq_original cover q cut.1 j hj
+  ⟨i, hi, hinc, Subtype.ext hanchor⟩
+
+/-- Every augmented edge is an original cycle edge, a component-cover edge, or an active
+copied cycle edge. -/
+private theorem augmentedTrailEdge_cases (c : G.Walk x x)
+    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
+    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
+    (e : c.AugmentedTrailEdge cover q) :
+    (∃ j : Fin c.length, e = c.augmentedOriginalEdge cover q j) ∨
+    (∃ (D : c.outsideGraph.ConnectedComponent) (f : (cover D).Edge),
+      e = c.augmentedCoverEdge cover q D f) ∨
+    ∃ i : ActiveCycleCopy q, e = c.augmentedCopiedEdge cover q i.2 := by
+  cases e with
+  | inl e =>
+      cases e with
+      | inl j => exact Or.inl ⟨j.down, rfl⟩
+      | inr f => exact Or.inr (Or.inl ⟨f.1, f.2, rfl⟩)
+  | inr f =>
+      rcases f with ⟨j, r⟩
+      have hcopy : q.copies j = 1 := by
+        have hpos : 0 < q.copies j := Nat.pos_of_ne_zero (by
+          intro hzero
+          simpa [hzero] using r.isLt)
+        have hlt := q.copies_lt_two j
+        omega
+      let i : ActiveCycleCopy q := ⟨j, hcopy⟩
       right
-      simp [i]
-    · apply Subtype.ext
-      simp only [cutSplitCycleAnchor, cutOriginalEdge]
-      rw [hindex]
-  · have hgt : cut.1.val < j.val := by
-      have hneval : j.val ≠ cut.1.val := fun h ↦ hj (Fin.ext h)
+      right
+      refine ⟨i, ?_⟩
+      apply congrArg Sum.inr
+      dsimp only [i]
+      congr 1
+      apply Fin.ext
       omega
-    have hj0 : j ≠ 0 := by
-      intro h
-      have hval := congrArg Fin.val h
-      simp only [Fin.val_zero] at hval
-      omega
-    have hindex : splitCycleAnchorIndex cut.1 j = j := by
-      simp [splitCycleAnchorIndex, hj0, show ¬j.val ≤ cut.1.val by omega]
-    refine ⟨j, hj0, ?_, ?_⟩
-    · change c.getVert j ∈
-        (c.cutAugmentedTrailMultigraph cover q cut).ends
-          (c.cutOriginalEdge cover q cut j hj)
-      rw [c.cutAugmentedTrailMultigraph_ends_original, Sym2.mem_iff]
-      exact Or.inl rfl
-    · apply Subtype.ext
-      simp only [cutSplitCycleAnchor, cutOriginalEdge]
-      rw [hindex]
 
 /-- Every edge surviving a parallel-pair deletion is an original cycle edge, a cover edge,
 or an uncut copied cycle edge. -/
@@ -5575,55 +4978,13 @@ private theorem cutAugmentedTrailEdge_cases (c : G.Walk x x)
       e = c.cutCoverEdge cover q cut D f) ∨
     ∃ i : UncutActiveCycleCopy q cut,
       e = c.cutCopiedEdge cover q cut i := by
-  rcases e with ⟨e, he⟩
-  cases e with
-  | inl e =>
-      cases e with
-      | inl j =>
-          have hj : j.down ≠ cut.1 := by
-            intro h
-            apply he
-            rw [(c.cycleParallelPair cover q cut.2).mem_range_edge_iff]
-            left
-            apply congrArg Sum.inl
-            apply congrArg Sum.inl
-            exact ULift.ext h
-          left
-          exact ⟨j.down, hj, by rfl⟩
-      | inr f =>
-          right
-          left
-          exact ⟨f.1, f.2, by rfl⟩
-  | inr f =>
-      rcases f with ⟨j, r⟩
-      have hcopy : q.copies j = 1 := by
-        have hpos : 0 < q.copies j := Nat.pos_of_ne_zero (by
-          intro hzero
-          simpa [hzero] using r.isLt)
-        have hlt := q.copies_lt_two j
-        omega
-      let active : ActiveCycleCopy q := ⟨j, hcopy⟩
-      have hne : active.1 ≠ cut.1 := by
-        intro h
-        have hj : j = cut.1 := h
-        subst j
-        apply he
-        rw [(c.cycleParallelPair cover q cut.2).mem_range_edge_iff]
-        right
-        apply congrArg Sum.inr
-        congr 1
-        apply Fin.ext
-        omega
-      right
-      right
-      let i : UncutActiveCycleCopy q cut := ⟨active, hne⟩
-      refine ⟨i, ?_⟩
-      apply Subtype.ext
-      apply congrArg Sum.inr
-      dsimp only [i, active]
-      congr 1
-      apply Fin.ext
-      omega
+  obtain ⟨e, he⟩ := e
+  rw [(c.cycleParallelPair cover q cut.2).mem_range_edge_iff] at he
+  push Not at he
+  rcases c.augmentedTrailEdge_cases cover q e with ⟨j, rfl⟩ | ⟨D, f, rfl⟩ | ⟨i, rfl⟩
+  · exact Or.inl ⟨j, fun h ↦ he.1 (by rw [h]; rfl), rfl⟩
+  · exact Or.inr (Or.inl ⟨D, f, rfl⟩)
+  · exact Or.inr (Or.inr ⟨⟨i, fun h ↦ he.2 (by obtain rfl := Subtype.ext h; rfl)⟩, rfl⟩)
 
 /-- A copied cycle edge away from the closing index is not incident with the cycle root. -/
 private theorem augmentedCopiedEdge_not_inc_getVert_zero (c : G.Walk x x)
@@ -5661,27 +5022,8 @@ private theorem cutCopiedEdge_not_inc_getVert_zero (c : G.Walk x x) (hc : c.IsCy
     (cut : ActiveCycleCopy q) (i : UncutActiveCycleCopy q cut)
     (hlast : i.1.1 ≠ cycleLastIndex c.length) :
     ¬(c.cutAugmentedTrailMultigraph cover q cut).Inc (c.getVert 0)
-      (c.cutCopiedEdge cover q cut i) := by
-  intro hinc
-  change c.getVert 0 ∈
-    s(c.getVert i.1.1, c.getVert (i.1.1.val + 1)) at hinc
-  rw [hc.getVert_succ_eq_add_one] at hinc
-  rcases Sym2.mem_iff.mp hinc with h | h
-  · have hi0 : (0 : Fin c.length) = i.1.1 := hc.getVert_injective_fin h
-    exact i.1.ne_zero q hi0.symm
-  · have hadd : i.1.1 + 1 = 0 := hc.getVert_injective_fin h.symm
-    have hsub : i.1.1 = (0 : Fin c.length) - 1 :=
-      eq_sub_iff_add_eq.mpr hadd
-    have hone : (0 : Fin c.length) - 1 = cycleLastIndex c.length := by
-      apply Fin.ext
-      rw [sub_eq_add_neg, zero_add, Fin.val_neg]
-      have htwo : 1 < c.length := lt_of_lt_of_le (by omega) hc.three_le_length
-      have hne : (1 : Fin c.length) ≠ 0 := by
-        intro heq
-        have hval := congrArg Fin.val heq
-        simp [Nat.mod_eq_of_lt htwo] at hval
-      simp [hne, cycleLastIndex, Nat.mod_eq_of_lt htwo]
-    exact hlast (hsub.trans hone)
+      (c.cutCopiedEdge cover q cut i) :=
+  c.augmentedCopiedEdge_not_inc_getVert_zero hc cover q i.1 hlast
 
 /-- In the closing-edge-cut preparation, the left transition edge is the split anchor at
 the transition center. -/
@@ -5712,14 +5054,16 @@ private theorem forwardLastCutCycleTransition_left_eq_anchor [Finite V]
     c.augmentedOriginalEdge cover q (i.1.1 - 1)
   rw [hindex]
 
-/-- In the uncut split preparation, every copied-edge transition is anchored at its center
-by its left edge when the distinguished edge has no copy. -/
+/-- Let `c` be a cycle, let `cover` give trail covers of the components outside `c`, and let `q` be
+a parity completion with no copy at the last position (`hlast`). In the uncut split preparation, the
+transition of every copied edge `i` other than one at the distinguished position `k` (`hik`) is
+anchored at its center by its left edge. -/
 private theorem exists_splitCycleTransition_center_anchor (c : G.Walk x x)
     (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
     (k : Fin c.length) (hlast : q.copies (cycleLastIndex c.length) = 0)
-    (hk : q.copies k = 0) (i : ActiveCycleCopy q) :
+    (i : ActiveCycleCopy q) (hik : i.1 ≠ k) :
     let transition := c.splitCycleTransition hc cover q k hlast
     ∃ a : Fin c.length, (transition i).center = c.getVert a ∧
       c.splitCycleAnchor cover q k a = (transition i).left := by
@@ -5735,8 +5079,7 @@ private theorem exists_splitCycleTransition_center_anchor (c : G.Walk x x)
       rw [c.splitCycleTransition_left, splitPartnerIndex,
         ite_eq_left hlt, hindex]
   · have hgt : k.val < i.1.val := by
-      have hneval : i.1.val ≠ k.val := fun h ↦
-        i.ne_of_copies_eq_zero q k hk (Fin.ext h)
+      have hneval : i.1.val ≠ k.val := fun h ↦ hik (Fin.ext h)
       omega
     have hbound : i.1.val + 1 < c.length := i.val_add_one_lt q hlast
     let a : Fin c.length := ⟨i.1.val + 1, hbound⟩
@@ -5775,187 +5118,29 @@ private theorem exists_cutSplitCycleTransition_center_anchor [Finite V]
     let q := c.cycleEulerizationCompletion hc cover
     let transition := c.cutSplitCycleTransition hc cover q cut hlast
     ∃ a : Fin c.length, (transition i).center = c.getVert a ∧
-      c.cutSplitCycleAnchor cover q cut a = (transition i).left := by
-  classical
-  dsimp only
-  let q := c.cycleEulerizationCompletion hc cover
-  let transition := c.cutSplitCycleTransition hc cover q cut hlast
-  by_cases hlt : i.1.1.val < cut.1.val
-  · refine ⟨i.1.1, ?_, ?_⟩
-    · rw [c.cutSplitCycleTransition_center,
-        c.splitCycleTransition_center_of_lt hc cover q cut.1 hlast i.1 hlt]
-    · have hi0 := i.1.ne_zero q
-      have hindex : splitCycleAnchorIndex cut.1 i.1.1 = i.1.1 - 1 := by
-        simp [splitCycleAnchorIndex, hi0, show i.1.1.val ≤ cut.1.val by omega]
-      apply Subtype.ext
-      change c.augmentedOriginalEdge cover q (splitCycleAnchorIndex cut.1 i.1.1) =
-        (c.splitCycleTransition hc cover q cut.1 hlast i.1).left
-      rw [c.splitCycleTransition_left, splitPartnerIndex, ite_eq_left hlt, hindex]
-  · have hgt : cut.1.val < i.1.1.val := by
-      have hneval : i.1.1.val ≠ cut.1.val := fun h ↦ i.2 (Fin.ext h)
-      omega
-    have hbound : i.1.1.val + 1 < c.length := i.1.val_add_one_lt q hlast
-    let a : Fin c.length := ⟨i.1.1.val + 1, hbound⟩
-    refine ⟨a, ?_, ?_⟩
-    · rw [c.cutSplitCycleTransition_center,
-        c.splitCycleTransition_center_of_not_lt hc cover q cut.1 hlast i.1 hlt]
-    · have ha0 : a ≠ 0 := by
-        intro h
-        have hval := congrArg Fin.val h
-        simp [a] at hval
-      have haCut : ¬a.val ≤ cut.1.val := by
-        change ¬ i.1.1.val + 1 ≤ cut.1.val
-        omega
-      have htwo : 1 < c.length := by omega
-      have hone : (1 : Fin c.length).val = 1 := Nat.mod_eq_of_lt htwo
-      have hadd : i.1.1.val + (1 : Fin c.length).val < c.length := by
-        simpa only [hone] using hbound
-      have hindex : splitCycleAnchorIndex cut.1 a = i.1.1 + 1 := by
-        apply Fin.ext
-        rw [Fin.val_add_eq_of_add_lt hadd, hone]
-        simp [splitCycleAnchorIndex, ha0, haCut, a]
-      apply Subtype.ext
-      change c.augmentedOriginalEdge cover q (splitCycleAnchorIndex cut.1 a) =
-        (c.splitCycleTransition hc cover q cut.1 hlast i.1).left
-      rw [c.splitCycleTransition_left, splitPartnerIndex, ite_eq_right hlt, hindex]
+      c.cutSplitCycleAnchor cover q cut a = (transition i).left :=
+  let ⟨a, hcenter, hleft⟩ := c.exists_splitCycleTransition_center_anchor hc cover
+    (c.cycleEulerizationCompletion hc cover) cut.1 hlast i.1 i.2
+  ⟨a, hcenter, Subtype.ext hleft⟩
 
-/-- At an edge incident with the cycle root, the other endpoint is either anchored by that
-edge or is an off-cycle degree-two vertex. -/
-private theorem cutRootEdge_other_endpoint [Finite V] (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (cut : ActiveCycleCopy q)
-    (anchor : V → c.CutAugmentedTrailEdge cover q cut)
-    (hcycleAnchor : ∀ i : Fin c.length, anchor (c.getVert i) =
-      c.cutSplitCycleAnchor cover q cut i)
-    (hcopyLast : ∀ i : UncutActiveCycleCopy q cut,
-      i.1.1 ≠ cycleLastIndex c.length)
-    (e : c.CutAugmentedTrailEdge cover q cut)
-    (hrootInc : (c.cutAugmentedTrailMultigraph cover q cut).Inc x e) :
-    (∃ z, z ≠ x ∧
-      (c.cutAugmentedTrailMultigraph cover q cut).Inc z e ∧ anchor z = e) ∨
-    ∃ z, z ≠ x ∧
-      (c.cutAugmentedTrailMultigraph cover q cut).Inc z e ∧
-      (c.cutAugmentedTrailMultigraph cover q cut).degree z = 2 := by
-  rcases c.cutAugmentedTrailEdge_cases cover q cut e with
-    ⟨j, hj, rfl⟩ | ⟨D, f, rfl⟩ | ⟨i, rfl⟩
-  · obtain ⟨a, ha0, hainc, haanchor⟩ :=
-      c.exists_cutSplitCycleAnchor_eq_original cover q cut j hj
-    left
-    refine ⟨c.getVert a, ?_, hainc, ?_⟩
-    · intro hax
-      have ha : a = 0 := by
-        apply hc.getVert_injective_fin
-        exact hax.trans c.getVert_zero.symm
-      exact ha0 ha
-    · rw [hcycleAnchor a, haanchor]
-  · obtain ⟨z, hzD, hzends⟩ := (cover D).meets_component f
-    have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
-    right
-    refine ⟨z, ?_, ?_, c.cutAugmentedTrailMultigraph_degree_eq_two_of_not_mem
-      hc cover q cut hzout⟩
-    · intro hzx
-      apply hzout
-      subst z
-      simpa only [c.getVert_zero] using c.getVert_mem_support 0
-    · exact hzends
-  · exfalso
-    apply c.cutCopiedEdge_not_inc_getVert_zero hc cover q cut i (hcopyLast i)
-    simpa only [c.getVert_zero] using hrootInc
+/-- An anchor at a nonzero cycle index gives an anchored endpoint distinct from the root. -/
+private theorem IsCycle.exists_anchored_endpoint_ne_root {c : G.Walk x x} (hc : c.IsCycle)
+    [nz : NeZero c.length] {E : Type*} {M : EdgeIndexedMultigraph V E} {e : E}
+    {anchor : V → E} {cycleAnchor : Fin c.length → E}
+    (hcycleAnchor : ∀ i : Fin c.length, anchor (c.getVert i) = cycleAnchor i)
+    (h : ∃ i : Fin c.length, i ≠ 0 ∧ M.Inc (c.getVert i) e ∧ cycleAnchor i = e) :
+    ∃ z, z ≠ x ∧ M.Inc z e ∧ anchor z = e := by
+  obtain ⟨i, hi, hinc, he⟩ := h
+  refine ⟨c.getVert i, ?_, hinc, (hcycleAnchor i).trans he⟩
+  exact fun hx ↦ hi (hc.getVert_injective_fin (hx.trans c.getVert_zero.symm))
 
-/-- Every augmented edge is an original cycle edge, a component-cover edge, or an active
-copied cycle edge. -/
-private theorem augmentedTrailEdge_cases (c : G.Walk x x)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (e : c.AugmentedTrailEdge cover q) :
-    (∃ j : Fin c.length, e = c.augmentedOriginalEdge cover q j) ∨
-    (∃ (D : c.outsideGraph.ConnectedComponent) (f : (cover D).Edge),
-      e = c.augmentedCoverEdge cover q D f) ∨
-    ∃ i : ActiveCycleCopy q, e = c.augmentedCopiedEdge cover q i.2 := by
-  cases e with
-  | inl e =>
-      cases e with
-      | inl j => exact Or.inl ⟨j.down, rfl⟩
-      | inr f => exact Or.inr (Or.inl ⟨f.1, f.2, rfl⟩)
-  | inr f =>
-      rcases f with ⟨j, r⟩
-      have hcopy : q.copies j = 1 := by
-        have hpos : 0 < q.copies j := Nat.pos_of_ne_zero (by
-          intro hzero
-          simpa [hzero] using r.isLt)
-        have hlt := q.copies_lt_two j
-        omega
-      let i : ActiveCycleCopy q := ⟨j, hcopy⟩
-      right
-      right
-      refine ⟨i, ?_⟩
-      apply congrArg Sum.inr
-      dsimp only [i]
-      congr 1
-      apply Fin.ext
-      omega
-
-/-- At a root-incident edge in the uncut split preparation, the other endpoint is either
-anchored or has degree two. -/
-private theorem splitRootEdge_other_endpoint [Finite V] (c : G.Walk x x)
-    (hc : c.IsCycle)
-    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
-    [NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
-    (k : Fin c.length) (hk0 : k ≠ 0)
-    (anchor : V → c.AugmentedTrailEdge cover q)
-    (hcycleAnchor : ∀ i : Fin c.length, anchor (c.getVert i) =
-      c.splitCycleAnchor cover q k i)
-    (hdegreeK : (c.augmentedTrailMultigraph cover q).degree (c.getVert k) = 2)
-    (hcopyLast : ∀ i : ActiveCycleCopy q,
-      i.1 ≠ cycleLastIndex c.length)
-    (e : c.AugmentedTrailEdge cover q)
-    (hrootInc : (c.augmentedTrailMultigraph cover q).Inc x e) :
-    (∃ z, z ≠ x ∧
-      (c.augmentedTrailMultigraph cover q).Inc z e ∧ anchor z = e) ∨
-    ∃ z, z ≠ x ∧
-      (c.augmentedTrailMultigraph cover q).Inc z e ∧
-      (c.augmentedTrailMultigraph cover q).degree z = 2 := by
-  rcases c.augmentedTrailEdge_cases cover q e with
-    ⟨j, rfl⟩ | ⟨D, f, rfl⟩ | ⟨i, rfl⟩
-  · by_cases hj : j = k
-    · subst j
-      right
-      refine ⟨c.getVert k, ?_, ?_, hdegreeK⟩
-      · intro hyx
-        have hk : k = 0 := by
-          apply hc.getVert_injective_fin
-          exact hyx.trans c.getVert_zero.symm
-        exact hk0 hk
-      · change c.getVert k ∈
-          (c.augmentedTrailMultigraph cover q).ends
-            (c.augmentedOriginalEdge cover q k)
-        rw [c.augmentedTrailMultigraph_ends_original, Sym2.mem_iff]
-        exact Or.inl rfl
-    · obtain ⟨a, ha0, hainc, haanchor⟩ :=
-        c.exists_splitCycleAnchor_eq_original cover q k j hj
-      left
-      refine ⟨c.getVert a, ?_, hainc, ?_⟩
-      · intro hax
-        have ha : a = 0 := by
-          apply hc.getVert_injective_fin
-          exact hax.trans c.getVert_zero.symm
-        exact ha0 ha
-      · rw [hcycleAnchor a, haanchor]
-  · obtain ⟨z, hzD, hzends⟩ := (cover D).meets_component f
-    have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
-    right
-    refine ⟨z, ?_, ?_, c.augmentedTrailMultigraph_degree_eq_two_of_not_mem
-      hc cover q hzout⟩
-    · intro hzx
-      apply hzout
-      subst z
-      simpa only [c.getVert_zero] using c.getVert_mem_support 0
-    · exact hzends
-  · exfalso
-    apply c.augmentedCopiedEdge_not_inc_getVert_zero hc cover q i (hcopyLast i)
-    simpa only [c.getVert_zero] using hrootInc
+/-- A cover edge has an off-cycle endpoint, in particular one distinct from the root. -/
+private theorem ComponentTrailCover.exists_endpoint_ne_root {c : G.Walk x x}
+    {D : c.outsideGraph.ConnectedComponent} (T : c.ComponentTrailCover D) (f : T.Edge) :
+    ∃ z, z ≠ x ∧ z ∈ T.multigraph.ends f ∧ z ∉ c.support := by
+  obtain ⟨z, hzD, hzends⟩ := T.meets_component f
+  have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
+  exact ⟨z, fun h ↦ hzout (h.symm ▸ c.start_mem_support), hzends, hzout⟩
 
 end Walk
 
@@ -5975,55 +5160,34 @@ private theorem toCyclicCircuit_exists_pass_of_edgesAdjacent [Nonempty E]
       (C.incoming M i = f ∧ C.edge i = e) := by
   classical
   let C := p.toCyclicCircuit M hp
-  rcases h with ⟨before, after, h | h⟩
-  · have hlt : before.length + 1 < C.size := by
+  obtain ⟨before, after, h⟩ := h
+  have hpass (a b : E) (h : p.edges = before ++ a :: b :: after) :
+      ∃ i, C.incoming M i = a ∧ C.edge i = b := by
+    have hlt : before.length + 1 < C.size := by
       change before.length + 1 < p.edges.length
       rw [h]
       simp
     let i : Fin C.size := ⟨before.length + 1, hlt⟩
     have hi : i.val ≠ 0 := by simp [i]
-    have hincoming : C.incoming M i = e := by
-      rw [CyclicCircuit.incoming, show cyclicPrev C.size C.size_pos i =
+    refine ⟨i, ?_, ?_⟩
+    · rw [CyclicCircuit.incoming, show cyclicPrev C.size C.size_pos i =
         ⟨before.length, by omega⟩ by
           apply Fin.ext
           rw [cyclicPrev_val_of_ne_zero C.size C.size_pos i hi]
           simp [i]]
       have hbound : before.length < p.edges.length := by rw [h]; simp
-      change p.edges.get ⟨before.length, hbound⟩ = e
-      have hget : p.edges[before.length]? = some e := by rw [h]; simp
+      change p.edges.get ⟨before.length, hbound⟩ = a
+      have hget : p.edges[before.length]? = some a := by rw [h]; simp
       obtain ⟨_, hvalue⟩ := List.getElem?_eq_some_iff.mp hget
       simpa using hvalue
-    have houtgoing : C.edge i = f := by
-      have hbound : before.length + 1 < p.edges.length := by rw [h]; simp
-      change p.edges.get ⟨before.length + 1, hbound⟩ = f
-      have hget : p.edges[before.length + 1]? = some f := by rw [h]; simp
+    · have hbound : before.length + 1 < p.edges.length := by rw [h]; simp
+      change p.edges.get ⟨before.length + 1, hbound⟩ = b
+      have hget : p.edges[before.length + 1]? = some b := by rw [h]; simp
       obtain ⟨_, hvalue⟩ := List.getElem?_eq_some_iff.mp hget
       simpa using hvalue
-    exact ⟨i, Or.inl ⟨hincoming, houtgoing⟩⟩
-  · have hlt : before.length + 1 < C.size := by
-      change before.length + 1 < p.edges.length
-      rw [h]
-      simp
-    let i : Fin C.size := ⟨before.length + 1, hlt⟩
-    have hi : i.val ≠ 0 := by simp [i]
-    have hincoming : C.incoming M i = f := by
-      rw [CyclicCircuit.incoming, show cyclicPrev C.size C.size_pos i =
-        ⟨before.length, by omega⟩ by
-          apply Fin.ext
-          rw [cyclicPrev_val_of_ne_zero C.size C.size_pos i hi]
-          simp [i]]
-      have hbound : before.length < p.edges.length := by rw [h]; simp
-      change p.edges.get ⟨before.length, hbound⟩ = f
-      have hget : p.edges[before.length]? = some f := by rw [h]; simp
-      obtain ⟨_, hvalue⟩ := List.getElem?_eq_some_iff.mp hget
-      simpa using hvalue
-    have houtgoing : C.edge i = e := by
-      have hbound : before.length + 1 < p.edges.length := by rw [h]; simp
-      change p.edges.get ⟨before.length + 1, hbound⟩ = e
-      have hget : p.edges[before.length + 1]? = some e := by rw [h]; simp
-      obtain ⟨_, hvalue⟩ := List.getElem?_eq_some_iff.mp hget
-      simpa using hvalue
-    exact ⟨i, Or.inr ⟨hincoming, houtgoing⟩⟩
+  rcases h with h | h
+  · exact (hpass e f h).imp fun _ ↦ Or.inl
+  · exact (hpass f e h).imp fun _ ↦ Or.inr
 
 end IndexedWalk
 
@@ -6133,65 +5297,35 @@ private theorem degreeTwo_has_unmarked_endpoint
     apply C.anchorMarked_eq_false_of_degree_eq_two M anchor hanchorInc
     simpa [h] using hdegree
 
-/-- An anchored non-root endpoint of the outgoing root edge is unmarked. -/
-private theorem anchorEdge_next_unmarked
-    (anchor : V → E) (start : Fin C.size) (root z : V)
-    (hroot : C.vertex start = root) (hz : z ≠ root)
-    (hinc : M.Inc z (C.edge start)) (hanchor : anchor z = C.edge start) :
-    C.anchorMarked M anchor (cyclicNext C.size C.size_pos start) = false := by
+/-- Let every anchor `anchor z` be incident with `z` (`hanchorInc`), and suppose that every edge `e`
+incident with the vertex at position `start` has an endpoint `z` other than that vertex that is
+anchored by `e` or has degree two (`hends`). Then the positions after and before `start` are
+unmarked. -/
+private theorem next_and_prev_unmarked
+    (anchor : V → E) (hanchorInc : ∀ z, M.Inc z (anchor z)) (start : Fin C.size)
+    (hends : ∀ e, M.Inc (C.vertex start) e →
+      ∃ z, z ≠ C.vertex start ∧ M.Inc z e ∧ (anchor z = e ∨ M.degree z = 2)) :
+    C.anchorMarked M anchor (cyclicNext C.size C.size_pos start) = false ∧
+      C.anchorMarked M anchor (cyclicPrev C.size C.size_pos start) = false := by
   classical
-  rw [EdgeIndexedMultigraph.Inc, C.ends_edge] at hinc
-  rcases Sym2.mem_iff.mp hinc with h | h
-  · exact False.elim (hz (h.trans hroot))
-  · have hkeeps : C.Keeps M anchor
-        (cyclicNext C.size C.size_pos start) := by
-      left
-      rw [CyclicCircuit.incoming, cyclicPrev_next]
-      exact hanchor.symm.trans (congrArg anchor h)
-    simp [CyclicCircuit.anchorMarked, hkeeps]
-
-/-- A degree-two non-root endpoint of the outgoing root edge is unmarked. -/
-private theorem degreeTwo_next_unmarked
-    (anchor : V → E) (hanchorInc : ∀ z, M.Inc z (anchor z))
-    (start : Fin C.size) (root z : V) (hroot : C.vertex start = root)
-    (hz : z ≠ root) (hinc : M.Inc z (C.edge start))
-    (hdegree : M.degree z = 2) :
-    C.anchorMarked M anchor (cyclicNext C.size C.size_pos start) = false := by
-  rw [EdgeIndexedMultigraph.Inc, C.ends_edge] at hinc
-  rcases Sym2.mem_iff.mp hinc with h | h
-  · exact False.elim (hz (h.trans hroot))
-  · apply C.anchorMarked_eq_false_of_degree_eq_two M anchor hanchorInc
-    simpa [h] using hdegree
-
-/-- An anchored non-root endpoint of the incoming root edge is unmarked. -/
-private theorem anchorEdge_prev_unmarked
-    (anchor : V → E) (start : Fin C.size) (root z : V)
-    (hroot : C.vertex start = root) (hz : z ≠ root)
-    (hinc : M.Inc z (C.incoming M start))
-    (hanchor : anchor z = C.incoming M start) :
-    C.anchorMarked M anchor (cyclicPrev C.size C.size_pos start) = false := by
-  classical
-  rw [EdgeIndexedMultigraph.Inc, C.ends_incoming] at hinc
-  rcases Sym2.mem_iff.mp hinc with h | h
-  · have hkeeps : C.Keeps M anchor
-        (cyclicPrev C.size C.size_pos start) := by
-      right
-      exact hanchor.symm.trans (congrArg anchor h)
-    simp [CyclicCircuit.anchorMarked, hkeeps]
-  · exact False.elim (hz (h.trans hroot))
-
-/-- A degree-two non-root endpoint of the incoming root edge is unmarked. -/
-private theorem degreeTwo_prev_unmarked
-    (anchor : V → E) (hanchorInc : ∀ z, M.Inc z (anchor z))
-    (start : Fin C.size) (root z : V) (hroot : C.vertex start = root)
-    (hz : z ≠ root) (hinc : M.Inc z (C.incoming M start))
-    (hdegree : M.degree z = 2) :
-    C.anchorMarked M anchor (cyclicPrev C.size C.size_pos start) = false := by
-  rw [EdgeIndexedMultigraph.Inc, C.ends_incoming] at hinc
-  rcases Sym2.mem_iff.mp hinc with h | h
-  · apply C.anchorMarked_eq_false_of_degree_eq_two M anchor hanchorInc
-    simpa [h] using hdegree
-  · exact False.elim (hz (h.trans hroot))
+  constructor
+  · obtain ⟨z, hz, hinc, h⟩ := hends (C.edge start) (by
+      rw [EdgeIndexedMultigraph.Inc, C.ends_edge]
+      exact Sym2.mem_mk_left _ _)
+    rw [EdgeIndexedMultigraph.Inc, C.ends_edge] at hinc
+    obtain rfl := (Sym2.mem_iff.mp hinc).resolve_left hz
+    rcases h with h | h
+    · simp [CyclicCircuit.anchorMarked, CyclicCircuit.Keeps, CyclicCircuit.incoming,
+        cyclicPrev_next, h]
+    · exact C.anchorMarked_eq_false_of_degree_eq_two M anchor hanchorInc _ h
+  · obtain ⟨z, hz, hinc, h⟩ := hends (C.incoming M start) (by
+      rw [EdgeIndexedMultigraph.Inc, C.ends_incoming]
+      exact Sym2.mem_mk_right _ _)
+    rw [EdgeIndexedMultigraph.Inc, C.ends_incoming] at hinc
+    obtain rfl := (Sym2.mem_iff.mp hinc).resolve_right hz
+    rcases h with h | h
+    · simp [CyclicCircuit.anchorMarked, CyclicCircuit.Keeps, h, CyclicCircuit.incoming]
+    · exact C.anchorMarked_eq_false_of_degree_eq_two M anchor hanchorInc _ h
 
 /-- An anchor marking satisfying the local endpoint conditions shortcuts to a rooted
 Hamiltonian cycle in the graph square. -/
@@ -6264,6 +5398,73 @@ universe u
 
 variable {V : Type u} {G : SimpleGraph V} {x : V}
 
+/-- Let `c` be a cycle at `x` in a graph `G` on finitely many, and at least three (`hcard`),
+vertices. Let `M` be a multigraph on the same vertices, and let `transition` be a family of pairwise
+edge-disjoint transitions of `M` (`hinj`) whose compression has an Euler circuit (`heuler`). Let
+`cycleAnchor` give for each position of `c` an edge of `M` incident with the vertex there
+(`hcycleInc`), and assume that
+
+* every vertex off `c` has degree two in `M` (`hdegree`);
+* every edge of `M` joins two vertices adjacent in the square of `G` (`hsquare`), and in `G` itself
+  if one of them lies on `c` (`horiginal`);
+* the center of every transition is a vertex of `c` whose cycle anchor is the left edge of the
+  transition (`hcenter`);
+* every edge of `M` is the cycle anchor of an incident position other than `0`, or has an endpoint
+  of degree two other than `x`, or is not incident with `x` and is the right edge of a transition
+  (`hends`).
+
+Then the square of `G` has a Hamiltonian cycle whose two edges at `x` are edges of `G`. -/
+private theorem hasStrongSquareCycle_of_transitions [Fintype V] [DecidableEq V]
+    (c : G.Walk x x) (hc : c.IsCycle) [NeZero c.length] {E T : Type*}
+    (M : EdgeIndexedMultigraph V E) (transition : T → M.EdgeTransition)
+    (hinj : Function.Injective (M.transitionEdge transition))
+    (heuler : ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u), p.IsEulerian)
+    (cycleAnchor : Fin c.length → E)
+    (hcycleInc : ∀ i : Fin c.length, M.Inc (c.getVert i) (cycleAnchor i))
+    (hdegree : ∀ z ∉ c.support, M.degree z = 2)
+    (hsquare : ∀ e, M.ends e ∈ G.square.edgeSet)
+    (horiginal : ∀ e a b, M.ends e = s(a, b) → (a ∈ c.support ∨ b ∈ c.support) → G.Adj a b)
+    (hcenter : ∀ t, ∃ a : Fin c.length, (transition t).center = c.getVert a ∧
+      cycleAnchor a = (transition t).left)
+    (hends : ∀ e, (∃ i : Fin c.length, i ≠ 0 ∧ M.Inc (c.getVert i) e ∧ cycleAnchor i = e) ∨
+      (∃ z, z ≠ x ∧ M.Inc z e ∧ M.degree z = 2) ∨ ∃ t, ¬M.Inc x e ∧ e = (transition t).right)
+    (hcard : 3 ≤ Fintype.card V) : G.HasStrongSquareCycle x := by
+  classical
+  obtain ⟨u, p, hp⟩ := heuler
+  let tour := M.expandTransitions transition p
+  have htour : tour.IsEulerian :=
+    M.expandTransitions_isEulerian transition hinj p hp
+  let _ : Nonempty E := ⟨cycleAnchor 0⟩
+  let C := tour.toCyclicCircuit M htour
+  obtain ⟨anchor, hanchorInc, hcycleAnchor⟩ :=
+    hc.exists_incident_anchor M cycleAnchor hcycleInc hdegree
+  obtain ⟨start, ⟨hstartVertex, hstart⟩, _⟩ :=
+    C.existsUnique_anchorMarked M anchor hanchorInc x
+  have hedge (pos : Fin C.size) :
+      C.anchorMarked M anchor pos = false ∨
+        C.anchorMarked M anchor
+          (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos pos) = false := by
+    rcases hends (C.edge pos) with h | ⟨z, _, hzinc, hz⟩ | ⟨t, _, ht⟩
+    · obtain ⟨z, _, hzinc, hz⟩ := hc.exists_anchored_endpoint_ne_root hcycleAnchor h
+      exact C.anchorEdge_has_unmarked_endpoint M anchor pos z hzinc hz
+    · exact C.degreeTwo_has_unmarked_endpoint M anchor hanchorInc pos z hzinc hz
+    · have hpass := tour.toCyclicCircuit_exists_pass_of_edgesAdjacent M htour
+        (transition t).left (transition t).right
+        (M.expandTransitions_edges_adjacent transition p t (hp.2 (Sum.inr t)))
+      obtain ⟨a, ha, hleft⟩ := hcenter t
+      exact C.transitionRight_has_unmarked_endpoint M anchor (transition t)
+        (by rw [ha, hcycleAnchor a, hleft]) hpass pos ht
+  obtain ⟨hnext, hprev⟩ := C.next_and_prev_unmarked M anchor hanchorInc start (by
+    rw [hstartVertex]
+    intro e he
+    rcases hends e with h | ⟨z, hzx, hzinc, hz⟩ | ⟨t, ht, _⟩
+    · obtain ⟨z, hzx, hzinc, hz⟩ := hc.exists_anchored_endpoint_ne_root hcycleAnchor h
+      exact ⟨z, hzx, hzinc, Or.inl hz⟩
+    · exact ⟨z, hzx, hzinc, Or.inr hz⟩
+    · exact absurd he ht)
+  exact C.anchorMarked_toHasStrongSquareCycle M G x {z | z ∈ c.support} anchor hanchorInc hdegree
+    hsquare horiginal start hstartVertex hstart hedge hnext hprev c.start_mem_support hcard
+
 /-- The uncut two-arc prepared Euler circuit lifts to a rooted Hamiltonian cycle in the
 square when the distinguished bound vertex has no outgoing copied edge. -/
 private theorem hasStrongSquareCycle_of_split [Fintype V] [DecidableEq V]
@@ -6275,110 +5476,68 @@ private theorem hasStrongSquareCycle_of_split [Fintype V] [DecidableEq V]
       (cycleLastIndex c.length) = 0)
     (hk : (c.cycleEulerizationCompletion hc cover).copies k = 0)
     (hcard : 3 ≤ Fintype.card V) : G.HasStrongSquareCycle x := by
-  classical
   let q := c.cycleEulerizationCompletion hc cover
-  let M := c.augmentedTrailMultigraph cover q
-  let transition := c.splitCycleTransition hc cover q k hlast
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.splitCycleTransition_edge_injective hc cover q k hlast
-  obtain ⟨u, p, hp⟩ := c.exists_split_compressed_eulerian hc cover k hlast
-  let tour := M.expandTransitions transition p
-  have htour : tour.IsEulerian :=
-    M.expandTransitions_isEulerian transition hinj p hp
-  let edge0 := c.augmentedOriginalEdge cover q 0
-  let _ : Nonempty (c.AugmentedTrailEdge cover q) := ⟨edge0⟩
-  let C := tour.toCyclicCircuit M htour
-  let cycleAnchor := c.splitCycleAnchor cover q k
-  have hcycleInc : ∀ i : Fin c.length, M.Inc (c.getVert i) (cycleAnchor i) :=
-    c.splitCycleAnchor_inc cover q k
-  have hdegree : ∀ z ∉ c.support, M.degree z = 2 := by
-    intro z hz
-    exact c.augmentedTrailMultigraph_degree_eq_two_of_not_mem hc cover q hz
-  have hdegreeK : M.degree (c.getVert k) = 2 := by
-    exact c.augmentedTrailMultigraph_degree_eq_two_of_bound hc cover k hbound hk
-  obtain ⟨anchor, hanchorInc, hcycleAnchor⟩ :=
-    hc.exists_incident_anchor M cycleAnchor hcycleInc hdegree
-  obtain ⟨start, ⟨hstartVertex, hstart⟩, _⟩ :=
-    C.existsUnique_anchorMarked M anchor hanchorInc x
-  have hedge (pos : Fin C.size) :
-      C.anchorMarked M anchor pos = false ∨
-        C.anchorMarked M anchor
-          (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos pos) = false := by
-    rcases c.augmentedTrailEdge_cases cover q (C.edge pos) with
-      ⟨j, he⟩ | ⟨D, f, he⟩ | ⟨i, he⟩
-    · by_cases hj : j = k
-      · subst j
-        apply C.degreeTwo_has_unmarked_endpoint M anchor hanchorInc pos
-          (c.getVert k)
-        · rw [he]
-          change c.getVert k ∈
-            M.ends (c.augmentedOriginalEdge cover q k)
-          rw [c.augmentedTrailMultigraph_ends_original, Sym2.mem_iff]
-          exact Or.inl rfl
-        · exact hdegreeK
-      · obtain ⟨a, _, hainc, haedge⟩ :=
-          c.exists_splitCycleAnchor_eq_original cover q k j hj
-        apply C.anchorEdge_has_unmarked_endpoint M anchor pos (c.getVert a)
-        · simpa only [he] using hainc
-        · rw [hcycleAnchor a]
-          change c.splitCycleAnchor cover q k a = C.edge pos
-          exact haedge.trans he.symm
-    · obtain ⟨z, hzD, hzends⟩ := (cover D).meets_component f
-      have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
-      apply C.degreeTwo_has_unmarked_endpoint M anchor hanchorInc pos z
-      · rw [he]
-        exact hzends
-      · exact hdegree z hzout
-    · have hadjacent := M.expandTransitions_edges_adjacent transition p i
-        (hp.2 (Sum.inr i))
-      have hpass := tour.toCyclicCircuit_exists_pass_of_edgesAdjacent M htour
-        (transition i).left (transition i).right hadjacent
-      obtain ⟨a, hcenter, hleft⟩ :=
-        c.exists_splitCycleTransition_center_anchor hc cover q k hlast hk i
-      apply C.transitionRight_has_unmarked_endpoint M anchor (transition i)
-      · rw [hcenter, hcycleAnchor a]
-        exact hleft
-      · exact hpass
-      · rw [c.splitCycleTransition_right]
-        exact he
-  have hcopyLast : ∀ i : ActiveCycleCopy q,
-      i.1 ≠ cycleLastIndex c.length := by
-    intro i
-    exact i.ne_of_copies_eq_zero q _ hlast
-  have hnext : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.edge start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_edge, Sym2.mem_iff]
-      exact Or.inl hstartVertex.symm
-    rcases c.splitRootEdge_other_endpoint hc cover q k hk0 anchor hcycleAnchor
-        hdegreeK hcopyLast (C.edge start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_next_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_next_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  have hprev : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicPrev C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.incoming M start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_incoming, Sym2.mem_iff]
-      exact Or.inr hstartVertex.symm
-    rcases c.splitRootEdge_other_endpoint hc cover q k hk0 anchor hcycleAnchor
-        hdegreeK hcopyLast (C.incoming M start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_prev_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_prev_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  apply C.anchorMarked_toHasStrongSquareCycle M G x {z | z ∈ c.support}
-    anchor hanchorInc
-    hdegree (c.augmentedTrailMultigraph_square_adj cover q)
-    (c.augmentedTrailMultigraph_cycle_edge cover q) start
-    hstartVertex hstart hedge hnext hprev
-  · change x ∈ c.support
-    simpa only [c.getVert_zero] using c.getVert_mem_support 0
-  · exact hcard
+  refine c.hasStrongSquareCycle_of_transitions hc (c.augmentedTrailMultigraph cover q)
+    (c.splitCycleTransition hc cover q k hlast)
+    (c.splitCycleTransition_edge_injective hc cover q k hlast)
+    (c.exists_split_compressed_eulerian hc cover k hlast hk)
+    (c.splitCycleAnchor cover q k) (c.splitCycleAnchor_inc cover q k)
+    (fun _ ↦ c.augmentedTrailMultigraph_degree_eq_two_of_not_mem hc cover q)
+    (c.augmentedTrailMultigraph_square_adj cover q)
+    (c.augmentedTrailMultigraph_cycle_edge cover q)
+    (fun i ↦ c.exists_splitCycleTransition_center_anchor hc cover q k hlast i
+      (i.ne_of_copies_eq_zero q k hk)) (fun e ↦ ?_) hcard
+  rcases c.augmentedTrailEdge_cases cover q e with ⟨j, rfl⟩ | ⟨D, f, rfl⟩ | ⟨i, rfl⟩
+  · by_cases hj : j = k
+    · subst j
+      refine Or.inr (Or.inl ⟨c.getVert k, fun h ↦ hk0 ?_, ?_,
+        c.augmentedTrailMultigraph_degree_eq_two_of_bound hc cover k hbound hk⟩)
+      · exact hc.getVert_injective_fin (h.trans c.getVert_zero.symm)
+      · rw [EdgeIndexedMultigraph.Inc, c.augmentedTrailMultigraph_ends_original]
+        exact Sym2.mem_mk_left _ _
+    · exact Or.inl (c.exists_splitCycleAnchor_eq_original cover q k j hj)
+  · obtain ⟨z, hzx, hzends, hzout⟩ := (cover D).exists_endpoint_ne_root f
+    exact Or.inr (Or.inl ⟨z, hzx, hzends,
+      c.augmentedTrailMultigraph_degree_eq_two_of_not_mem hc cover q hzout⟩)
+  · refine Or.inr (Or.inr ⟨i, fun h ↦ ?_,
+      (c.splitCycleTransition_right hc cover q k hlast i).symm⟩)
+    exact c.augmentedCopiedEdge_not_inc_getVert_zero hc cover q i
+      (i.ne_of_copies_eq_zero q _ hlast) (by simpa only [c.getVert_zero] using h)
+
+/-- If no closing copy remains after the cut, a compressed Euler circuit lifts to a strong
+square cycle at `x` when the edge-disjoint transitions pair each surviving copy on the right
+with the split anchor of the transition center on the left. -/
+private theorem hasStrongSquareCycle_of_cutTransitions [fin : Fintype V] [dec : DecidableEq V]
+    (c : G.Walk x x) (hc : c.IsCycle)
+    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
+    [nz : NeZero c.length] {d : Fin c.length → ℕ} (q : CyclicParityCompletion d)
+    (cut : ActiveCycleCopy q) (transition : UncutActiveCycleCopy q cut →
+      (c.cutAugmentedTrailMultigraph cover q cut).EdgeTransition)
+    (hinj : Function.Injective
+      ((c.cutAugmentedTrailMultigraph cover q cut).transitionEdge transition))
+    (heuler :
+      let M := c.cutAugmentedTrailMultigraph cover q cut
+      ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u), p.IsEulerian)
+    (hcenterAnchor : ∀ i, ∃ a : Fin c.length, (transition i).center = c.getVert a ∧
+      c.cutSplitCycleAnchor cover q cut a = (transition i).left)
+    (hright : ∀ i, (transition i).right = c.cutCopiedEdge cover q cut i)
+    (hcopyLast : ∀ i : UncutActiveCycleCopy q cut, i.1.1 ≠ cycleLastIndex c.length)
+    (hcard : 3 ≤ Fintype.card V) : G.HasStrongSquareCycle x := by
+  refine c.hasStrongSquareCycle_of_transitions hc (c.cutAugmentedTrailMultigraph cover q cut)
+    transition hinj heuler (c.cutSplitCycleAnchor cover q cut)
+    (c.cutSplitCycleAnchor_inc cover q cut)
+    (fun _ ↦ c.cutAugmentedTrailMultigraph_degree_eq_two_of_not_mem hc cover q cut)
+    (c.cutAugmentedTrailMultigraph_square_adj cover q cut)
+    (c.cutAugmentedTrailMultigraph_cycle_edge cover q cut) hcenterAnchor (fun e ↦ ?_) hcard
+  rcases c.cutAugmentedTrailEdge_cases cover q cut e with
+    ⟨j, hj, rfl⟩ | ⟨D, f, rfl⟩ | ⟨i, rfl⟩
+  · exact Or.inl (c.exists_cutSplitCycleAnchor_eq_original cover q cut j hj)
+  · obtain ⟨z, hzx, hzends, hzout⟩ := (cover D).exists_endpoint_ne_root f
+    exact Or.inr (Or.inl ⟨z, hzx, hzends,
+      c.cutAugmentedTrailMultigraph_degree_eq_two_of_not_mem hc cover q cut hzout⟩)
+  · refine Or.inr (Or.inr ⟨i, fun h ↦ ?_, (hright i).symm⟩)
+    exact c.cutCopiedEdge_not_inc_getVert_zero hc cover q cut i (hcopyLast i)
+      (by simpa only [c.getVert_zero] using h)
 
 /-- The prepared Euler circuit with its closing parallel pair deleted lifts to a rooted
 Hamiltonian cycle in the square. -/
@@ -6389,105 +5548,15 @@ private theorem hasStrongSquareCycle_of_forwardLastCut [Fintype V] [DecidableEq 
     (hlast : (c.cycleEulerizationCompletion hc cover).copies
       (cycleLastIndex c.length) = 1)
     (hcard : 3 ≤ Fintype.card V) : G.HasStrongSquareCycle x := by
-  classical
   let q := c.cycleEulerizationCompletion hc cover
-  let cut := lastActiveCycleCopy q hlast
-  let M := c.cutAugmentedTrailMultigraph cover q cut
-  let transition := c.forwardLastCutCycleTransition hc cover q hlast
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.forwardLastCutCycleTransition_edge_injective hc cover q hlast
-  obtain ⟨u, p, hp⟩ := c.exists_forwardLastCut_compressed_eulerian hc cover hlast
-  let tour := M.expandTransitions transition p
-  have htour : tour.IsEulerian :=
-    M.expandTransitions_isEulerian transition hinj p hp
-  have hzeroLast : (0 : Fin c.length) ≠ cut.1 := by
-    intro h
-    have hval := congrArg Fin.val h
-    change 0 = c.length - 1 at hval
-    have hthree := hc.three_le_length
-    omega
-  let edge0 := c.cutOriginalEdge cover q cut 0 hzeroLast
-  let _ : Nonempty (c.CutAugmentedTrailEdge cover q cut) := ⟨edge0⟩
-  let C := tour.toCyclicCircuit M htour
-  let cycleAnchor := c.cutSplitCycleAnchor cover q cut
-  have hcycleInc : ∀ i : Fin c.length, M.Inc (c.getVert i) (cycleAnchor i) :=
-    c.cutSplitCycleAnchor_inc cover q cut
-  have hdegree : ∀ z ∉ c.support, M.degree z = 2 := by
-    intro z hz
-    exact c.cutAugmentedTrailMultigraph_degree_eq_two_of_not_mem
-      hc cover q cut hz
-  obtain ⟨anchor, hanchorInc, hcycleAnchor⟩ :=
-    hc.exists_incident_anchor M cycleAnchor hcycleInc hdegree
-  obtain ⟨start, ⟨hstartVertex, hstart⟩, _⟩ :=
-    C.existsUnique_anchorMarked M anchor hanchorInc x
-  have hedge (pos : Fin C.size) :
-      C.anchorMarked M anchor pos = false ∨
-        C.anchorMarked M anchor
-          (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos pos) = false := by
-    rcases c.cutAugmentedTrailEdge_cases cover q cut (C.edge pos) with
-      ⟨j, hj, he⟩ | ⟨D, f, he⟩ | ⟨i, he⟩
-    · obtain ⟨a, _, hainc, haedge⟩ :=
-        c.exists_cutSplitCycleAnchor_eq_original cover q cut j hj
-      apply C.anchorEdge_has_unmarked_endpoint M anchor pos (c.getVert a)
-      · simpa only [he] using hainc
-      · rw [hcycleAnchor a]
-        change c.cutSplitCycleAnchor cover q cut a = C.edge pos
-        exact haedge.trans he.symm
-    · obtain ⟨z, hzD, hzends⟩ := (cover D).meets_component f
-      have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
-      apply C.degreeTwo_has_unmarked_endpoint M anchor hanchorInc pos z
-      · rw [he]
-        exact hzends
-      · exact hdegree z hzout
-    · have hadjacent := M.expandTransitions_edges_adjacent transition p i
-        (hp.2 (Sum.inr i))
-      have hpass := tour.toCyclicCircuit_exists_pass_of_edgesAdjacent M htour
-        (transition i).left (transition i).right hadjacent
-      apply C.transitionRight_has_unmarked_endpoint M anchor (transition i)
-      · rw [c.forwardLastCutCycleTransition_center,
-          hcycleAnchor i.1.1]
-        exact c.forwardLastCutCycleTransition_left_eq_anchor hc cover hlast i
-      · exact hpass
-      · rw [c.forwardLastCutCycleTransition_right]
-        exact he
-  have hcopyLast : ∀ i : UncutActiveCycleCopy q cut,
-      i.1.1 ≠ cycleLastIndex c.length := by
-    intro i
-    simpa only [cut, lastActiveCycleCopy] using i.2
-  have hnext : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.edge start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_edge, Sym2.mem_iff]
-      exact Or.inl hstartVertex.symm
-    rcases c.cutRootEdge_other_endpoint hc cover q cut anchor hcycleAnchor
-        hcopyLast (C.edge start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_next_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_next_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  have hprev : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicPrev C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.incoming M start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_incoming, Sym2.mem_iff]
-      exact Or.inr hstartVertex.symm
-    rcases c.cutRootEdge_other_endpoint hc cover q cut anchor hcycleAnchor
-        hcopyLast (C.incoming M start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_prev_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_prev_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  apply C.anchorMarked_toHasStrongSquareCycle M G x {z | z ∈ c.support}
-    anchor hanchorInc
-    hdegree (c.cutAugmentedTrailMultigraph_square_adj cover q cut)
-    (c.cutAugmentedTrailMultigraph_cycle_edge cover q cut) start
-    hstartVertex hstart hedge hnext hprev
-  · change x ∈ c.support
-    simpa only [c.getVert_zero] using c.getVert_mem_support 0
-  · exact hcard
+  exact c.hasStrongSquareCycle_of_cutTransitions hc cover q (lastActiveCycleCopy q hlast)
+    (c.forwardLastCutCycleTransition hc cover q hlast)
+    (c.forwardLastCutCycleTransition_edge_injective hc cover q hlast)
+    (c.exists_forwardLastCut_compressed_eulerian hc cover hlast)
+    (fun i ↦ ⟨i.1.1, c.forwardLastCutCycleTransition_center hc cover q hlast i,
+      c.forwardLastCutCycleTransition_left_eq_anchor hc cover hlast i⟩)
+    (c.forwardLastCutCycleTransition_right hc cover q hlast)
+    (fun i ↦ i.2) hcard
 
 /-- The prepared Euler circuit with a distinguished parallel pair deleted lifts to a rooted
 Hamiltonian cycle in the square. -/
@@ -6499,100 +5568,14 @@ private theorem hasStrongSquareCycle_of_cutSplit [Fintype V] [DecidableEq V]
     (hlast : (c.cycleEulerizationCompletion hc cover).copies
       (cycleLastIndex c.length) = 0)
     (hcard : 3 ≤ Fintype.card V) : G.HasStrongSquareCycle x := by
-  classical
   let q := c.cycleEulerizationCompletion hc cover
-  let M := c.cutAugmentedTrailMultigraph cover q cut
-  let transition := c.cutSplitCycleTransition hc cover q cut hlast
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.cutSplitCycleTransition_edge_injective hc cover q cut hlast
-  obtain ⟨u, p, hp⟩ := c.exists_cutSplit_compressed_eulerian hc cover cut hlast
-  let tour := M.expandTransitions transition p
-  have htour : tour.IsEulerian :=
-    M.expandTransitions_isEulerian transition hinj p hp
-  have hzeroCut : (0 : Fin c.length) ≠ cut.1 := (cut.ne_zero q).symm
-  let edge0 := c.cutOriginalEdge cover q cut 0 hzeroCut
-  let _ : Nonempty (c.CutAugmentedTrailEdge cover q cut) := ⟨edge0⟩
-  let C := tour.toCyclicCircuit M htour
-  let cycleAnchor := c.cutSplitCycleAnchor cover q cut
-  have hcycleInc : ∀ i : Fin c.length, M.Inc (c.getVert i) (cycleAnchor i) :=
-    c.cutSplitCycleAnchor_inc cover q cut
-  have hdegree : ∀ z ∉ c.support, M.degree z = 2 := by
-    intro z hz
-    exact c.cutAugmentedTrailMultigraph_degree_eq_two_of_not_mem
-      hc cover q cut hz
-  obtain ⟨anchor, hanchorInc, hcycleAnchor⟩ :=
-    hc.exists_incident_anchor M cycleAnchor hcycleInc hdegree
-  obtain ⟨start, ⟨hstartVertex, hstart⟩, _⟩ :=
-    C.existsUnique_anchorMarked M anchor hanchorInc x
-  have hedge (pos : Fin C.size) :
-      C.anchorMarked M anchor pos = false ∨
-        C.anchorMarked M anchor
-          (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos pos) = false := by
-    rcases c.cutAugmentedTrailEdge_cases cover q cut (C.edge pos) with
-      ⟨j, hj, he⟩ | ⟨D, f, he⟩ | ⟨i, he⟩
-    · obtain ⟨a, _, hainc, haedge⟩ :=
-        c.exists_cutSplitCycleAnchor_eq_original cover q cut j hj
-      apply C.anchorEdge_has_unmarked_endpoint M anchor pos (c.getVert a)
-      · simpa only [he] using hainc
-      · rw [hcycleAnchor a]
-        change c.cutSplitCycleAnchor cover q cut a = C.edge pos
-        exact haedge.trans he.symm
-    · obtain ⟨z, hzD, hzends⟩ := (cover D).meets_component f
-      have hzout : z ∉ c.support := c.componentVertices_subset_compl D hzD
-      apply C.degreeTwo_has_unmarked_endpoint M anchor hanchorInc pos z
-      · rw [he]
-        exact hzends
-      · exact hdegree z hzout
-    · have hadjacent := M.expandTransitions_edges_adjacent transition p i
-        (hp.2 (Sum.inr i))
-      have hpass := tour.toCyclicCircuit_exists_pass_of_edgesAdjacent M htour
-        (transition i).left (transition i).right hadjacent
-      obtain ⟨a, hcenter, hleft⟩ :=
-        c.exists_cutSplitCycleTransition_center_anchor hc cover cut hlast i
-      apply C.transitionRight_has_unmarked_endpoint M anchor (transition i)
-      · rw [hcenter, hcycleAnchor a]
-        exact hleft
-      · exact hpass
-      · rw [c.cutSplitCycleTransition_right]
-        exact he
-  have hcopyLast : ∀ i : UncutActiveCycleCopy q cut,
-      i.1.1 ≠ cycleLastIndex c.length := by
-    intro i
-    exact i.1.ne_of_copies_eq_zero q _ hlast
-  have hnext : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicNext C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.edge start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_edge, Sym2.mem_iff]
-      exact Or.inl hstartVertex.symm
-    rcases c.cutRootEdge_other_endpoint hc cover q cut anchor hcycleAnchor
-        hcopyLast (C.edge start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_next_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_next_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  have hprev : C.anchorMarked M anchor
-      (EdgeIndexedMultigraph.cyclicPrev C.size C.size_pos start) = false := by
-    have hrootInc : M.Inc x (C.incoming M start) := by
-      rw [EdgeIndexedMultigraph.Inc, C.ends_incoming, Sym2.mem_iff]
-      exact Or.inr hstartVertex.symm
-    rcases c.cutRootEdge_other_endpoint hc cover q cut anchor hcycleAnchor
-        hcopyLast (C.incoming M start) hrootInc with h | h
-    · obtain ⟨z, hzx, hzinc, hzanchor⟩ := h
-      exact C.anchorEdge_prev_unmarked M anchor start x z hstartVertex hzx
-        hzinc hzanchor
-    · obtain ⟨z, hzx, hzinc, hzdegree⟩ := h
-      exact C.degreeTwo_prev_unmarked M anchor hanchorInc start x z
-        hstartVertex hzx hzinc hzdegree
-  apply C.anchorMarked_toHasStrongSquareCycle M G x {z | z ∈ c.support}
-    anchor hanchorInc
-    hdegree (c.cutAugmentedTrailMultigraph_square_adj cover q cut)
-    (c.cutAugmentedTrailMultigraph_cycle_edge cover q cut) start
-    hstartVertex hstart hedge hnext hprev
-  · change x ∈ c.support
-    simpa only [c.getVert_zero] using c.getVert_mem_support 0
-  · exact hcard
+  exact c.hasStrongSquareCycle_of_cutTransitions hc cover q cut
+    (c.cutSplitCycleTransition hc cover q cut hlast)
+    (c.cutSplitCycleTransition_edge_injective hc cover q cut hlast)
+    (c.exists_cutSplit_compressed_eulerian hc cover cut hlast)
+    (c.exists_cutSplitCycleTransition_center_anchor hc cover cut hlast)
+    (c.cutSplitCycleTransition_right hc cover q cut hlast)
+    (fun i ↦ i.1.ne_of_copies_eq_zero q _ hlast) hcard
 
 /-- The three parity-preparation cases all lift to a rooted Hamiltonian cycle in the graph
 square. -/

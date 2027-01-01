@@ -231,7 +231,7 @@ private theorem descend_invariant {T : Over base} (P : Torsor Gm T) (s : Γ(P.to
   simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
   exact congrArg (fun x => m.appTop x) hs.symm
 
-private theorem affine_split_cover {T : Over base} [IsAffine T.left] (P : Torsor Gm T) :
+private theorem affine_split_cover {T : Over base} [CompactSpace T.left] (P : Torsor Gm T) :
     ∃ (U : Scheme.{0}) (u : U ⟶ P.total.left), IsAffine U ∧
       Surjective (u ≫ P.projection.left) ∧ Flat (u ≫ P.projection.left) := by
   let f := P.projection.left
@@ -432,7 +432,7 @@ private theorem groupAffine : IsAffineHom Gm.hom := by
 
 private theorem split_qcqs {T U : Over base} [IsAffine U.left] (P : Torsor Gm T)
     (u : U ⟶ P.total) [Surjective (u ≫ P.projection).left] [Flat (u ≫ P.projection).left]
-    [QuasiCompact (u ≫ P.projection).left] [IsAffine T.left] :
+    [IsAffine T.left] :
     CompactSpace P.total.left ∧ QuasiSeparatedSpace P.total.left := by
   have s := splitSquare P u
   have gmAff : IsAffineHom Gm.hom := groupAffine
@@ -603,13 +603,13 @@ open scoped TensorProduct Pointwise
 private theorem base_change_from_pairing {R S A B : Type} [CommRing R] [CommRing S]
     [CommRing A] [CommRing B] [Algebra R A] [Algebra S B] [Algebra R S]
     (I J : Submodule R A) (I' J' : Submodule S B) [Module R I'] [IsScalarTower R S I']
-    [Module.Invertible R I] [Module.Invertible S I'] (f : A →+* B) (hIJ : I * J = 1)
+    [Module.Invertible R I] [Module.Invertible S I'] (f : A →+* B) (hIJ : 1 ≤ I * J)
     (hIJ' : I' * J' ≤ 1) (hj : ∀ y ∈ J, f y ∈ J') (l : I →ₗ[R] I') (hl : ∀ x : I, (l x).val = f x) :
     IsBaseChange S l := by
   let L := l.liftBaseChange S
   have hs : Function.Surjective L := by
     intro z
-    have mem : (1 : A) ∈ I * J := hIJ.symm ▸ Submodule.one_le.mp le_rfl
+    have mem : (1 : A) ∈ I * J := Submodule.one_le.mp hIJ
     have ex (a : A) (ha : a ∈ I * J) : ∃ w : S ⊗[R] I, (L w).val = f a * z.val := by
       refine Submodule.mul_induction_on
         (C := fun t => ∃ w : S ⊗[R] I, (L w).val = f t * z.val) ha ?_ ?_
@@ -855,7 +855,7 @@ private theorem cartesian_sections {X : Over base} [ModObj Gm X] (Q : Equivarian
   let l : I →ₗ[R] I' := (restrictionHom Q chi f).hom
   have hb : IsBaseChange S l := base_change_from_pairing I (weight P z⁻¹) I' (weight D z⁻¹)
     u.left.appTop.hom
-    (by simpa only [I, sections_eq_weight] using weight_pair P z (char_groupLike chi))
+    (by simpa only [I, sections_eq_weight] using (weight_pair P z (char_groupLike chi)).ge)
     (by simpa only [I', sections_eq_weight] using pair_le_one D z)
     (weight_pull (P := P) (D := D) u z⁻¹) l (fun _ => rfl)
   constructor

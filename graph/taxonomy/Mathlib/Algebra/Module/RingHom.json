@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Module/RingHom", "title": "Restriction of scalars for modules and submodules", "to": "Algebra/modules"}
+{"module": "Mathlib/Algebra/Module/RingHom", "title": "Restriction of semimodule scalars along a homomorphism", "to": "Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars"}

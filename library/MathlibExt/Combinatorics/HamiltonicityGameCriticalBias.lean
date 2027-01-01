@@ -41,8 +41,6 @@ the critical bias `(1 + o(1)) n / ln n`, stated without the bias-monotonicity le
 positive integer) and loses for every `b ≥ (1 + ε) n / ln n`.
 -/
 
-@[expose] public section
-
 namespace MathlibExt.Combinatorics.HamiltonicityGameCriticalBiasOWR1782Problem013Wanted
 
 open Filter
@@ -50,13 +48,14 @@ open Filter
 /-- **Edges of the complete graph $K_n$.** For a natural number $n$, the complete board is the
 finite set of edges of the complete graph $K_n$ on the vertex set $\{0, 1, \dots, n - 1\}$, that is,
 the set of all unordered pairs $\{i, j\}$ of distinct vertices $i \ne j$. -/
-def completeBoard (n : ℕ) : Finset (Sym2 (Fin n)) :=
+@[expose] public def completeBoard (n : ℕ) : Finset (Sym2 (Fin n)) :=
   (⊤ : SimpleGraph (Fin n)).edgeFinset
 
 /-- **Free elements of a position.** For finite sets $X$ (the board), $M$ (the elements claimed
 by Maker) and $R$ (the elements claimed by Breaker), the free elements are the elements of $X$
 claimed by neither player, that is, the set $X \setminus (M \cup R)$. -/
-def freeElems {α : Type*} [DecidableEq α] (board maker breaker : Finset α) : Finset α :=
+@[expose] public def freeElems {α : Type*} [DecidableEq α]
+    (board maker breaker : Finset α) : Finset α :=
   board \ (maker ∪ breaker)
 
 /-- **Maker can force a win in the biased Maker-Breaker game.** Fix a finite board $X$, a bias
@@ -69,7 +68,7 @@ $\min(b, r)$ of the $r$ elements that are free after $e$ is claimed, Maker can f
 $(M \cup \{e\}, R \cup R')$. Thus Maker claims one free element per turn, Breaker answers with
 $b$ of them (all remaining ones if fewer are free), play ends when the board is exhausted, and
 Maker wins if his set satisfies the target. -/
-inductive MakerCanForce {α : Type*} [DecidableEq α] (board : Finset α) (b : ℕ)
+public inductive MakerCanForce {α : Type*} [DecidableEq α] (board : Finset α) (b : ℕ)
     (target : Finset α → Prop) : Finset α → Finset α → Prop where
   | terminal (maker breaker : Finset α) (exhausted : freeElems board maker breaker = ∅)
       (won : target maker) : MakerCanForce board b target maker breaker
@@ -88,7 +87,7 @@ when it is his turn at the position where he has claimed nothing and Breaker has
 
 Breaker moving first is the convention of both sources (Krivelevich, Section 1: "We assume that
 Breaker moves first"; Chvátal-Erdős, Section 1: "with the Breaker going first"). -/
-def MakerWinsBreakerFirst {α : Type*} [DecidableEq α] (board : Finset α) (b : ℕ)
+@[expose] public def MakerWinsBreakerFirst {α : Type*} [DecidableEq α] (board : Finset α) (b : ℕ)
     (target : Finset α → Prop) : Prop :=
   ∀ first : Finset α, first ⊆ board → first.card = min b board.card →
     MakerCanForce board b target ∅ first
@@ -98,7 +97,7 @@ vertices from $\{0, 1, \dots, n - 1\}$ meets the Hamiltonicity target when the s
 these $n$ vertices whose edges are the pairs of distinct vertices in $C$ is Hamiltonian: it has a
 cycle passing through every vertex exactly once, with the convention that the one-vertex graph is
 Hamiltonian. -/
-def HamiltonianTarget (n : ℕ) (claimed : Finset (Sym2 (Fin n))) : Prop :=
+@[expose] public def HamiltonianTarget (n : ℕ) (claimed : Finset (Sym2 (Fin n))) : Prop :=
   (SimpleGraph.fromEdgeSet (claimed : Set (Sym2 (Fin n)))).IsHamiltonian
 
 /-- **The Hamiltonicity critical-bias property.** This is the statement that the critical bias of
@@ -109,7 +108,7 @@ and Maker wins if, once every edge is claimed, his edges contain a Hamilton cycl
 says that for every real $\varepsilon > 0$ there is $n_0$ such that for every $n \ge n_0$, Maker
 has a winning strategy for every natural number $b$ with $0 < b \le (1 - \varepsilon)\, n / \ln n$,
 and Maker has no winning strategy for any natural number $b \ge (1 + \varepsilon)\, n / \ln n$. -/
-def hamiltonicityCriticalBias : Prop :=
+@[expose] public def hamiltonicityCriticalBias : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
     (∀ b : ℕ, 0 < b → (b : ℝ) ≤ (1 - ε) * n / Real.log n →
       MakerWinsBreakerFirst (completeBoard n) b (HamiltonianTarget n)) ∧
@@ -697,10 +696,15 @@ private theorem no_survivor {ι : Type*} (alive : Finset ι) (p : ι → ℝ) (r
 private def arena {n : ℕ} (M : Finset (Sym2 (Fin n))) : SimpleGraph (Fin n) :=
   SimpleGraph.fromEdgeSet (M : Set (Sym2 (Fin n)))
 
-private noncomputable def outside {n : ℕ} (M : Finset (Sym2 (Fin n)))
+/-- **External neighbourhood of a vertex set.** For a natural number $n$, let $M$ be a set of
+unordered pairs of vertices of $\{0,\ldots,n-1\}$ and let $I$ be a set of these vertices.
+The external neighbourhood consists of all vertices outside $I$ paired in $M$ with at least
+one vertex of $I$. Pairs with equal endpoints do not contribute. -/
+@[expose] public noncomputable def outside {n : ℕ} (M : Finset (Sym2 (Fin n)))
     (I : Finset (Fin n)) : Finset (Fin n) := by
   classical
-  exact (Finset.univ \ I).filter fun y => ∃ x ∈ I, (arena M).Adj x y
+  exact (Finset.univ \ I).filter fun y => ∃ x ∈ I,
+    (SimpleGraph.fromEdgeSet (M : Set (Sym2 (Fin n)))).Adj x y
 
 private def expands {n : ℕ} (M : Finset (Sym2 (Fin n))) (k : ℕ) : Prop :=
   ∀ I : Finset (Fin n), 0 < I.card → I.card ≤ k → 2 * I.card ≤ (outside M I).card
@@ -1666,7 +1670,7 @@ private theorem path_three {n k : ℕ} {M : Finset (Sym2 (Fin n))} (v : Fin n) (
   obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp H'
   have getadj (z : Fin n) (hz : z ∈ outside M {v}) : (arena M).Adj v z := by
     obtain ⟨_, w, hw, h⟩ := Finset.mem_filter.mp hz
-    simpa only [Finset.mem_singleton.mp hw] using h
+    simpa only [arena, Finset.mem_singleton.mp hw] using h
   have vx := getadj x hx
   have vy := getadj y hy
   exact below_height [x, v, y] (by simp [vx.ne.symm, hxy, vy.ne])
@@ -1788,6 +1792,78 @@ private theorem posa_boosters {n k : ℕ} (v : Fin n) (hk : 0 < k) (M : Finset (
     have hmax := perm.length_eq.trans hm
     exact booster_of_path v conn notWon x y (y :: t) rfl ((rotated_last ht).trans hl)
       (perm.nodup_iff.mpr hs) (rotated_chain ht hc) hmax (hmax.symm ▸ h3)
+
+open Finset in
+/-- **A bounded rank for Hamiltonicity.** For every positive integer $n$ there is a function
+$r$ on sets of unordered pairs of vertices of $\{0,\ldots,n-1\}$, nondecreasing under inclusion
+and taking integer values from $0$ to $2n+1$. For any such set $M$, let $G$ be the simple graph
+whose edges are the pairs in $M$ with distinct endpoints. Suppose $G$ is not Hamiltonian
+(the one-vertex graph counts as Hamiltonian). If $k$ is a positive integer and every set of
+$s$ vertices with $1 \le s \le k$ has at least $2s$ neighbours outside that set, then at least
+$k^2/2$ unordered pairs $e \notin M$ with distinct endpoints satisfy $r(M \cup \{e\}) > r(M)$. -/
+public theorem exists_hamiltonian_rank {n : ℕ} (hn : 0 < n) :
+    ∃ r : Finset (Sym2 (Fin n)) → ℕ, Monotone r ∧ (∀ M, r M ≤ 2 * n + 1) ∧
+      ∀ (M : Finset (Sym2 (Fin n))) (k : ℕ), 0 < k → ¬ HamiltonianTarget n M →
+        (∀ S : Finset (Fin n), 0 < S.card → S.card ≤ k → 2 * S.card ≤ (outside M S).card) →
+        k * k ≤ 2 * ((completeBoard n \ M).filter fun e => r M < r (insert e M)).card := by
+  -- Count the vertices in the component of `v` and on a longest path. Joining components
+  -- increases the first term; after connectivity, Pósa boosters increase the second term or
+  -- reach the top rank, reserved for Hamiltonian graphs.
+  classical
+  let v : Fin n := ⟨0, hn⟩
+  let r (M : Finset (Sym2 (Fin n))) :=
+    if HamiltonianTarget n M then 2 * n + 1 else (component M v).card + pathHeight M
+  have cap (M : Finset (Sym2 (Fin n))) : (component M v).card + pathHeight M ≤ 2 * n := by
+    have hc : (component M v).card ≤ n := by simpa using card_le_univ (component M v)
+    have := pathHeight_le M
+    omega
+  have height {M N : Finset (Sym2 (Fin n))} (h : M ⊆ N) : pathHeight M ≤ pathHeight N := by
+    obtain ⟨p, hp, hn, hc⟩ := longest M
+    rw [← hp]
+    exact below_height p hn (hc.imp fun _ _ hxy => arena_mono h hxy)
+  have comp {M N : Finset (Sym2 (Fin n))} (h : M ⊆ N) :
+      (component M v).card ≤ (component N v).card :=
+    card_le_card fun _ hx => mem_component.mpr ((mem_component.mp hx).mono (arena_mono h))
+  refine ⟨r, ?_, ?_, ?_⟩
+  · intro M N h
+    by_cases hm : HamiltonianTarget n M
+    · simp [r, hm, hamiltonianTarget_mono n h hm]
+    simp only [r, ite_eq_right hm]
+    split
+    · exact (cap M).trans (Nat.le_succ _)
+    · exact Nat.add_le_add (comp h) (height h)
+  · intro M
+    unfold r
+    split
+    · exact le_rfl
+    · exact (cap M).trans (Nat.le_succ _)
+  intro M k hk hn hexp
+  let A := (completeBoard n \ M).filter fun e => r M < r (insert e M)
+  have grows (e : Sym2 (Fin n)) (he : e ∈ completeBoard n \ M)
+      (h : HamiltonianTarget n (insert e M) ∨
+        (component M v).card < (component (insert e M) v).card ∨
+        pathHeight M < pathHeight (insert e M)) : e ∈ A := by
+    apply mem_filter.mpr ⟨he, ?_⟩
+    simp only [r, ite_eq_right hn]
+    split
+    · exact Nat.lt_succ_of_le (cap M)
+    · have := comp (subset_insert e M)
+      have := height (subset_insert e M)
+      rcases h with ht | hc | hp
+      · contradiction
+      · omega
+      · omega
+  by_cases hc : component M v = univ
+  · apply (posa_boosters v hk M hexp hc hn).trans (Nat.mul_le_mul_left 2 (card_le_card ?_))
+    intro e he
+    obtain ⟨he, hb⟩ := mem_filter.mp he
+    exact grows e he (hb.imp_right Or.inr)
+  · change k * k ≤ 2 * A.card
+    by_contra! h
+    obtain ⟨e, he, hg⟩ := connect_pick (R := A) v hexp (by omega) hc
+    obtain ⟨hb, hf⟩ := mem_sdiff.mp he
+    exact hf (mem_union_right _ (grows e
+      (mem_sdiff.mpr ⟨hb, fun h => hf (mem_union_left _ h)⟩) (.inr (.inl hg))))
 
 private theorem maker_asymptotic (ε : ℝ) (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ b : ℕ, 0 < b → (b : ℝ) ≤ (1 - ε) * n / Real.log n →

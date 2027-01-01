@@ -11,14 +11,7 @@ The source proves this through an intermediate statement (its Lemma 2). Under th
 3. if $(s, c)$ blocks $\mu'$, then $c$ prefers every student of $\mu(c)$ to $s$;
 4. if $(s, c)$ blocks $\mu'$ and $\mu'(c) \ne \varnothing$, then $c$ ranks every student of $\mu'(c)$ above $s$ under $P'_c$.
 
-## Depends on
-
-- [The rejection-chains algorithm](the-rejection-chains-algorithm.md)
-
-## Proof depends on
-
-- [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-- [Colleges are worst off at the student-optimal stable matching](colleges-are-worst-off-at-the-student-optimal-stable-matching.md)
+## Proof sketch
 
 The proof in the source first establishes items 1–4 from the definitions of the SOSM and of the algorithm. It then lets $c$ admit, to $\mu'$, its $P'_c$-best students among those who prefer $c$ to their assignment, up to its quota, giving a matching $\mu''$. By item 3 and responsiveness, $\mu(c) \succeq_c \mu''(c)$. Next, while some college with a vacant seat is in a blocking pair, that college admits its best blocking student. This ends at a matching $\mu'''$ that is stable under the dropping report, with $\mu''(c)$ weakly preferred to $\mu'''(c)$ under $P'_c$, because students only improve. Finally, the outcome of the SOSM is every college's least preferred stable matching. So $\mu'''(c)$ is weakly preferred to $\varphi((P'_c, P_{-c}), q)(c)$ under $P'_c$, and hence under $P_c$ for the dropping strategy.
 

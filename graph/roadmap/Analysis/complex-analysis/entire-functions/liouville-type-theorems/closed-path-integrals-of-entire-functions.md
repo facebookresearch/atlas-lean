@@ -25,6 +25,9 @@ $$
 
 Link the winding-number form of Cauchy's theorem (Wilkins, Course 214, Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
 
+- Let $f$ be holomorphic on an open set $U \subseteq \mathbb C$, and let $\gamma : [a, b] \to U$ be a loop cut by finitely many times into regular pieces: on each closed piece, both endpoints included, the restriction of $\gamma$ is continuously differentiable with nowhere-zero derivative, one-sided at the two ends. Suppose $\gamma$ can be contracted in $U$ through loops, that is, some continuous $H : [a, b] \times [0, 1] \to U$ has $H(t, 0) = \gamma(t)$ for every $t$, $H(a, s) = H(b, s)$ for every $s$, and $H(\cdot, 1)$ constant. Show that $\int_\gamma f(z)\,dz = 0$ (Lebl, 2026, Definition 3.1.1, p. 52; §4.5, Theorem 4.5.8, p. 112).
+- Prove that every continuous closed path $\gamma : [a, b] \to \mathbb C$ is homotopic in $\mathbb C$ to a constant, by the homotopy $H(t, s) = (1 - s)\gamma(t)$ (Lebl, 2026, §4.5, Example 4.5.11 with Example 4.5.2, pp. 109 and 113).
+
 ## Related topics
 
 - [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)

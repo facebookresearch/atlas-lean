@@ -95,7 +95,8 @@ smoothness, flatness, and rational conditions of each form of the result.
 - [The derived category](../../homotopy-and-derived-categories/derived-category-of-an-abelian-category/derived-category.md)
 - [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
 - [Mixed and cyclic totalization methods](mixed-complexes/cyclic-totalization-methods.md)
-- [Cotangent and deformation methods](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
+- [Cotangent homology with coefficients](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/cotangent-coefficients.md)
+- [Cotangent maps for commutative squares](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/cotangent-functoriality.md)
 
 ## Proof depends on
 

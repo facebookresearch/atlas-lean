@@ -42,7 +42,7 @@
 - [Continuous hilbert Sum Linear Map](continuous-hilbert-sum-linear-map.md)
 - [Hilbert Sum Linear Map one](hilbert-sum-linear-map-one.md)
 
-## Contractivity of unital completely positive maps
+## Contractivity of subunital completely positive maps
 
 - [Star mul self le map star mul self of unital](star-mul-self-le-map-star-mul-self-of-un.md)
 - [Norm apply le of unital](norm-apply-le-of-unital.md)
