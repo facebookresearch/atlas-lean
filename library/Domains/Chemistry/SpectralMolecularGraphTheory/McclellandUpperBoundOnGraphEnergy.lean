@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
+import MathlibExt.Combinatorics.SimpleGraph.McclellandGraphEnergy
 
 /-!
 # McClelland's bounds on graph energy
@@ -39,7 +39,7 @@ Source: [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version 
 crediting B. J. McClelland (J. Chem. Phys. 54, 1971) and I. Gutman (*The energy of a graph:
 old and new results*, 2001), for the two bounds; the cited source does not prove the cases of
 equality. -/
-public theorem_wanted mcclelland_bounds {V : Type*} [Fintype V] [DecidableEq V]
+public theorem mcclelland_bounds {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Real.sqrt (2 * (G.edgeFinset.card : ℝ) +
         (Fintype.card V : ℝ) * ((Fintype.card V : ℝ) - 1) *
@@ -50,6 +50,7 @@ public theorem_wanted mcclelland_bounds {V : Type*} [Fintype V] [DecidableEq V]
       (Real.sqrt (2 * (G.edgeFinset.card : ℝ) +
           (Fintype.card V : ℝ) * ((Fintype.card V : ℝ) - 1) *
             |(G.adjMatrix ℝ).det| ^ ((2 : ℝ) / (Fintype.card V : ℝ))) = graphEnergy G ↔
-        Fintype.card V ≤ 2 ∨ G.edgeFinset.card = 0 ∨ G.IsRegularOfDegree 1)
+        Fintype.card V ≤ 2 ∨ G.edgeFinset.card = 0 ∨ G.IsRegularOfDegree 1) :=
+  G.mcclelland_energy_bounds
 
 end WantedExt.Chemistry.SpectralMolecularGraphTheory
