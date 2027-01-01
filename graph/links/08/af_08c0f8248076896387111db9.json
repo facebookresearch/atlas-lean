@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/mcclelland-graph-energy/mcclelland-energy-bounds.md"}], "id": "af_08c0f8248076896387111db9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.mcclelland_energy_bounds"}}]}
